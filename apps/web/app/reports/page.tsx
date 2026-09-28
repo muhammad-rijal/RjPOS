@@ -7,7 +7,7 @@ import { useAuth } from '@/lib/auth-context';
 import { api } from '@/lib/api';
 
 export default function ReportsCenterPage() {
-  const { t, locale } = useI18n();
+  const { locale } = useI18n();
   const { selectedOutletIds } = useAuth();
   const [activeTab, setActiveTab] = useState<'SALES' | 'MARGIN' | 'SESSIONS' | 'INVENTORY'>('SALES');
   const [startDate, setStartDate] = useState(
@@ -149,100 +149,107 @@ export default function ReportsCenterPage() {
 
   return (
     <div className="container" style={{ paddingBottom: '40px' }}>
-      {/* Header Banner */}
-      <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px', marginBottom: '20px' }}>
+      {/* Header */}
+      <div
+        className="page-header"
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          flexWrap: 'wrap',
+          gap: '16px',
+          marginBottom: '20px',
+        }}
+      >
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span>📊</span> {t('reports.overviewTitle')}
+            <span>📊</span> Pusat Laporan &amp; Analitik Transaksi
           </h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: '4px' }}>
-            {t('reports.overviewSubtitle')}
+            Analisis multi-dimensi transaksi penjualan, margin keuntungan produk, performa kasir &amp; valuasi inventaris
           </p>
         </div>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-          <Link href="/finance/profit-loss" className="btn btn-secondary">
-            📈 Laporan Laba Rugi (P&L) →
+          <Link href="/marketing/insights" className="btn btn-secondary">
+            💡 Marketing &amp; Business Insights →
           </Link>
-          <button type="button" onClick={handleExportCsv} className="btn btn-primary">
-            📥 {t('reports.exportCsv')}
+          <button type="button" onClick={handleExportCsv} className="btn btn-primary" disabled={loading}>
+            📥 Export CSV ({activeTab})
           </button>
         </div>
       </div>
 
       {/* Filter Bar */}
-      <div className="card" style={{ padding: '16px', marginBottom: '20px' }}>
-        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 600 }}>Dari:</span>
-              <input
-                type="date"
-                className="form-input"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                style={{ height: '36px', width: '150px' }}
-              />
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 600 }}>Sampai:</span>
-              <input
-                type="date"
-                className="form-input"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                style={{ height: '36px', width: '150px' }}
-              />
-            </div>
+      <div
+        className="card"
+        style={{
+          padding: '16px',
+          marginBottom: '20px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '12px',
+        }}
+      >
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          {[
+            { key: 'SALES', label: '💰 Penjualan & Pendapatan' },
+            { key: 'MARGIN', label: '📈 Analisis Margin & Laba' },
+            { key: 'SESSIONS', label: '🧾 Sesi Kasir & Shift' },
+            { key: 'INVENTORY', label: '📦 Valuasi Aset Stok' },
+          ].map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              className={`btn ${activeTab === tab.key ? 'btn-primary' : 'btn-secondary'} btn-sm`}
+              style={{ fontWeight: activeTab === tab.key ? 700 : 500 }}
+              onClick={() => setActiveTab(tab.key as any)}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Periode:</span>
+            <input
+              type="date"
+              className="form-input"
+              style={{ fontSize: '12px', padding: '4px 8px', height: '34px' }}
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+            />
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>s/d</span>
+            <input
+              type="date"
+              className="form-input"
+              style={{ fontSize: '12px', padding: '4px 8px', height: '34px' }}
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+            />
           </div>
-          <button type="button" onClick={loadActiveReport} className="btn btn-secondary btn-sm" style={{ height: '36px' }}>
-            🔄 Refresh
+          <button type="button" onClick={loadActiveReport} className="btn btn-secondary btn-sm" disabled={loading}>
+            🔄 Terapkan
           </button>
         </div>
       </div>
 
-      {/* Tab Selector */}
-      <div style={{ display: 'flex', borderBottom: '1px solid var(--border-subtle)', marginBottom: '20px', gap: '8px' }}>
-        <button
-          type="button"
-          className={`btn ${activeTab === 'SALES' ? 'btn-primary' : 'btn-ghost'}`}
-          onClick={() => setActiveTab('SALES')}
-        >
-          🛒 {t('reports.salesReport')}
-        </button>
-        <button
-          type="button"
-          className={`btn ${activeTab === 'MARGIN' ? 'btn-primary' : 'btn-ghost'}`}
-          onClick={() => setActiveTab('MARGIN')}
-        >
-          📈 {t('reports.marginReport')}
-        </button>
-        <button
-          type="button"
-          className={`btn ${activeTab === 'SESSIONS' ? 'btn-primary' : 'btn-ghost'}`}
-          onClick={() => setActiveTab('SESSIONS')}
-        >
-          🧾 {t('reports.sessionReport')}
-        </button>
-        <button
-          type="button"
-          className={`btn ${activeTab === 'INVENTORY' ? 'btn-primary' : 'btn-ghost'}`}
-          onClick={() => setActiveTab('INVENTORY')}
-        >
-          📦 {t('reports.inventoryReport')}
-        </button>
-      </div>
-
       {/* Tab 1: Sales & Revenue Report */}
       {activeTab === 'SALES' && (
-        <div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {salesData?.summary && (
-            <div className="grid-4" style={{ gap: '14px', marginBottom: '20px' }}>
+            <div className="grid-4" style={{ gap: '14px' }}>
               <div className="card" style={{ padding: '16px' }}>
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  Total Pendapatan Bersih
+                  Total Penjualan Bersih
                 </div>
                 <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '4px' }}>
                   Rp {(salesData.summary.totalSalesNet || 0).toLocaleString('id-ID')}
+                </div>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                  Kotor: Rp {(salesData.summary.totalSalesGross || 0).toLocaleString('id-ID')}
                 </div>
               </div>
               <div className="card" style={{ padding: '16px' }}>
@@ -252,13 +259,19 @@ export default function ReportsCenterPage() {
                 <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--color-danger)', marginTop: '4px' }}>
                   Rp {(salesData.summary.totalDiscount || 0).toLocaleString('id-ID')}
                 </div>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                  Pajak: Rp {(salesData.summary.totalTax || 0).toLocaleString('id-ID')}
+                </div>
               </div>
               <div className="card" style={{ padding: '16px' }}>
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  Total Pajak (PPN)
+                  Rata-rata / Struk (AOV)
                 </div>
-                <div style={{ fontSize: '20px', fontWeight: 800, color: '#ca8a04', marginTop: '4px' }}>
-                  Rp {(salesData.summary.totalTax || 0).toLocaleString('id-ID')}
+                <div style={{ fontSize: '20px', fontWeight: 800, color: '#10b981', marginTop: '4px' }}>
+                  Rp {(salesData.summary.avgOrderValue || 0).toLocaleString('id-ID')}
+                </div>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                  Basket: ~{salesData.summary.avgBasketSize || 0} unit / transaksi
                 </div>
               </div>
               <div className="card" style={{ padding: '16px' }}>
@@ -272,7 +285,91 @@ export default function ReportsCenterPage() {
             </div>
           )}
 
+          {/* Hourly Traffic & Category Breakdown Grid */}
+          {salesData && (
+            <div className="grid-2" style={{ gap: '16px' }}>
+              {/* Category Breakdown */}
+              <div className="card" style={{ padding: '18px' }}>
+                <h3 style={{ fontSize: '15px', fontWeight: 800, marginBottom: '12px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span>🏷️</span> Penjualan Berdasarkan Kategori Produk
+                </h3>
+                {(!salesData.categoryBreakdown || salesData.categoryBreakdown.length === 0) ? (
+                  <div style={{ color: 'var(--text-muted)', fontSize: '13px', textAlign: 'center', padding: '20px' }}>
+                    Belum ada data kategori produk terjual.
+                  </div>
+                ) : (
+                  <div className="table-responsive" style={{ maxHeight: '280px', overflowY: 'auto' }}>
+                    <table className="data-table" style={{ width: '100%', fontSize: '12.5px' }}>
+                      <thead>
+                        <tr>
+                          <th>Kategori</th>
+                          <th style={{ textAlign: 'right' }}>Qty Terjual</th>
+                          <th style={{ textAlign: 'right' }}>Total Omset</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {salesData.categoryBreakdown.map((c: any, idx: number) => (
+                          <tr key={idx}>
+                            <td><strong>{c.categoryName}</strong></td>
+                            <td style={{ textAlign: 'right' }}>{c.qty} pcs</td>
+                            <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                              Rp {c.amount.toLocaleString('id-ID')}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              {/* Payment Method Breakdown */}
+              <div className="card" style={{ padding: '18px' }}>
+                <h3 style={{ fontSize: '15px', fontWeight: 800, marginBottom: '12px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span>💳</span> Penjualan Berdasarkan Metode Pembayaran
+                </h3>
+                {(!salesData.paymentBreakdown || salesData.paymentBreakdown.length === 0) ? (
+                  <div style={{ color: 'var(--text-muted)', fontSize: '13px', textAlign: 'center', padding: '20px' }}>
+                    Belum ada data pembayaran.
+                  </div>
+                ) : (
+                  <div className="table-responsive" style={{ maxHeight: '280px', overflowY: 'auto' }}>
+                    <table className="data-table" style={{ width: '100%', fontSize: '12.5px' }}>
+                      <thead>
+                        <tr>
+                          <th>Metode</th>
+                          <th style={{ textAlign: 'center' }}>Frekuensi</th>
+                          <th style={{ textAlign: 'right' }}>Total Nominal</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {salesData.paymentBreakdown.map((p: any, idx: number) => (
+                          <tr key={idx}>
+                            <td>
+                              <strong>{p.name}</strong>
+                              <span className="badge badge-ghost" style={{ marginLeft: '6px', fontSize: '10px' }}>{p.type}</span>
+                            </td>
+                            <td style={{ textAlign: 'center' }}>{p.count}x</td>
+                            <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-success)' }}>
+                              Rp {p.amount.toLocaleString('id-ID')}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Orders Transaction Table */}
           <div className="card">
+            <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 style={{ fontSize: '15px', fontWeight: 800, margin: 0 }}>
+                📋 Rincian Transaksi Penjualan ({salesData?.orders?.length || 0} Transaksi)
+              </h3>
+            </div>
             <div className="table-responsive" style={{ overflowX: 'auto' }}>
               <table className="data-table" style={{ minWidth: '920px', fontSize: '13px' }}>
                 <thead>

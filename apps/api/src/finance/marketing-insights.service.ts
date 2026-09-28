@@ -97,6 +97,49 @@ export interface PromoRoiEvaluation {
   advice: string;
 }
 
+export interface StaffPerformanceMetric {
+  cashierId: string;
+  cashierName: string;
+  orderCount: number;
+  totalRevenue: number;
+  avgOrderValue: number;
+  avgItemsPerOrder: number;
+  totalItemsSold: number;
+  topSoldProduct?: string;
+  totalDiscountGiven: number;
+  performanceGrade: 'A+' | 'A' | 'B' | 'C';
+}
+
+export interface HourlyCategoryInsight {
+  hourlyDistribution: Array<{
+    hour: number;
+    hourLabel: string;
+    orderCount: number;
+    totalRevenue: number;
+    topCategoryName: string;
+  }>;
+  timeSlotSummary: Array<{
+    slotName: string;
+    orderCount: number;
+    totalRevenue: number;
+    revenuePercent: number;
+    topCategories: Array<{ categoryName: string; quantity: number; revenue: number }>;
+  }>;
+  peakHour: {
+    hour: number;
+    hourLabel: string;
+    orderCount: number;
+    totalRevenue: number;
+  };
+}
+
+export interface PaymentPreferenceInsight {
+  paymentMethod: string;
+  transactionCount: number;
+  totalAmount: number;
+  percentage: number;
+}
+
 @Injectable()
 export class MarketingInsightsService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
@@ -115,7 +158,7 @@ export class MarketingInsightsService {
       orderWhere.outletId = { in: allowedOutletIds };
     }
 
-    // 1. Fetch sales orders with lines and customer info for data mining
+    // 1. Fetch sales orders with lines, customer, cashier, and payment info
     const orders = await this.prisma.salesOrder.findMany({
       where: orderWhere,
       include: {
@@ -126,6 +169,18 @@ export class MarketingInsightsService {
             name: true,
             phone: true,
             createdAt: true,
+          },
+        },
+        cashier: {
+          select: {
+            id: true,
+            displayName: true,
+            email: true,
+          },
+        },
+        payments: {
+          include: {
+            paymentMethod: { select: { name: true, type: true } },
           },
         },
         lines: {
@@ -139,7 +194,7 @@ export class MarketingInsightsService {
                 baseSellingPrice: true,
                 basePurchasePrice: true,
                 categoryId: true,
-                category: { select: { name: true } },
+                category: { select: { id: true, name: true } },
               },
             },
           },
@@ -163,7 +218,16 @@ export class MarketingInsightsService {
     // 6. Compute Promotion & Voucher ROI Evaluator
     const promoEvaluations = await this.computePromoRoi(organizationId, ninetyDaysAgo);
 
-    // 7. General Marketing Health KPIs
+    // 7. Compute Staff / Cashier Productivity Scorecard
+    const staffPerformance = this.computeStaffPerformance(orders);
+
+    // 8. Compute Hourly Category Heatmap & Peak Shopping Slots
+    const hourlyCategoryInsights = this.computeHourlyCategoryHeatmap(orders);
+
+    // 9. Compute Payment Method Preferences
+    const paymentPreferences = this.computePaymentPreferences(orders);
+
+    // 10. General Marketing Health KPIs
     const totalRevenue90d = orders.reduce((sum, o) => sum + o.totalAmount, 0);
     const totalOrders90d = orders.length;
     const avgBasketSize = totalOrders90d > 0
@@ -195,6 +259,9 @@ export class MarketingInsightsService {
       deadstockRecommendations,
       trafficBooster,
       promoEvaluations,
+      staffPerformance,
+      hourlyCategoryInsights,
+      paymentPreferences,
     };
   }
 
@@ -697,5 +764,264 @@ export class MarketingInsightsService {
     });
 
     return evaluations.sort((a, b) => b.salesGenerated - a.salesGenerated);
+  }
+
+  // =========================================================================
+  // 6. STAFF / CASHIER PRODUCTIVITY & UP-SELLING SCORECARD
+  // =========================================================================
+  private computeStaffPerformance(orders: any[]): StaffPerformanceMetric[] {
+    const staffMap: Record<string, {
+      cashierId: string;
+      cashierName: string;
+      orderCount: number;
+      totalRevenue: number;
+      totalItems: number;
+      totalDiscount: number;
+      productCounts: Record<string, { name: string; count: number }>;
+    }> = {};
+
+    for (const order of orders) {
+      const cashierId = order.cashierUserId || order.cashier?.id || 'unknown';
+      const cashierName = order.cashier?.displayName || order.cashier?.email || 'Kasir Default';
+
+      if (!staffMap[cashierId]) {
+        staffMap[cashierId] = {
+          cashierId,
+          cashierName,
+          orderCount: 0,
+          totalRevenue: 0,
+          totalItems: 0,
+          totalDiscount: 0,
+          productCounts: {},
+        };
+      }
+
+      const s = staffMap[cashierId];
+      s.orderCount += 1;
+      s.totalRevenue += Number(order.totalAmount || 0);
+      s.totalDiscount += Number(order.discountAmount || 0);
+
+      if (order.lines) {
+        for (const line of order.lines) {
+          const qty = Number(line.quantity || 0);
+          s.totalItems += qty;
+          if (line.product) {
+            const pId = line.product.id;
+            if (!s.productCounts[pId]) {
+              s.productCounts[pId] = { name: line.product.name, count: 0 };
+            }
+            s.productCounts[pId].count += qty;
+          }
+        }
+      }
+    }
+
+    const totalAllRevenue = orders.reduce((sum, o) => sum + Number(o.totalAmount || 0), 0);
+    const avgStoreBasket = orders.length > 0 ? totalAllRevenue / orders.length : 0;
+
+    return Object.values(staffMap).map((s) => {
+      const avgOrderValue = s.orderCount > 0 ? s.totalRevenue / s.orderCount : 0;
+      const avgItemsPerOrder = s.orderCount > 0 ? s.totalItems / s.orderCount : 0;
+
+      // Find top sold product
+      let topSoldProduct = '-';
+      let maxPCount = 0;
+      for (const p of Object.values(s.productCounts)) {
+        if (p.count > maxPCount) {
+          maxPCount = p.count;
+          topSoldProduct = `${p.name} (${p.count} pcs)`;
+        }
+      }
+
+      let performanceGrade: StaffPerformanceMetric['performanceGrade'] = 'B';
+      if (avgOrderValue >= avgStoreBasket * 1.15 && s.orderCount >= 5) {
+        performanceGrade = 'A+'; // Star up-seller
+      } else if (avgOrderValue >= avgStoreBasket && s.orderCount >= 3) {
+        performanceGrade = 'A';
+      } else if (s.orderCount < 3) {
+        performanceGrade = 'C';
+      }
+
+      return {
+        cashierId: s.cashierId,
+        cashierName: s.cashierName,
+        orderCount: s.orderCount,
+        totalRevenue: Number(s.totalRevenue.toFixed(2)),
+        avgOrderValue: Number(avgOrderValue.toFixed(2)),
+        avgItemsPerOrder: Number(avgItemsPerOrder.toFixed(1)),
+        totalItemsSold: Number(s.totalItems.toFixed(0)),
+        topSoldProduct,
+        totalDiscountGiven: Number(s.totalDiscount.toFixed(2)),
+        performanceGrade,
+      };
+    }).sort((a, b) => b.totalRevenue - a.totalRevenue);
+  }
+
+  // =========================================================================
+  // 7. HOURLY & CATEGORY SALES DISTRIBUTION MATRIX
+  // =========================================================================
+  private computeHourlyCategoryHeatmap(orders: any[]): HourlyCategoryInsight {
+    const hourlyMap: Record<number, {
+      orderCount: number;
+      totalRevenue: number;
+      categories: Record<string, { name: string; qty: number; revenue: number }>;
+    }> = {};
+
+    for (let h = 0; h < 24; h++) {
+      hourlyMap[h] = { orderCount: 0, totalRevenue: 0, categories: {} };
+    }
+
+    const timeSlots = [
+      { key: 'MORNING', slotName: 'Pagi (06:00 - 10:59)', start: 6, end: 10, orderCount: 0, totalRevenue: 0, categories: {} as Record<string, { name: string; qty: number; revenue: number }> },
+      { key: 'AFTERNOON', slotName: 'Siang (11:00 - 14:59)', start: 11, end: 14, orderCount: 0, totalRevenue: 0, categories: {} as Record<string, { name: string; qty: number; revenue: number }> },
+      { key: 'EVENING', slotName: 'Sore (15:00 - 17:59)', start: 15, end: 17, orderCount: 0, totalRevenue: 0, categories: {} as Record<string, { name: string; qty: number; revenue: number }> },
+      { key: 'NIGHT', slotName: 'Malam (18:00 - 23:59)', start: 18, end: 23, orderCount: 0, totalRevenue: 0, categories: {} as Record<string, { name: string; qty: number; revenue: number }> },
+      { key: 'LATE_NIGHT', slotName: 'Dini Hari (00:00 - 05:59)', start: 0, end: 5, orderCount: 0, totalRevenue: 0, categories: {} as Record<string, { name: string; qty: number; revenue: number }> },
+    ];
+
+    let grandTotalRevenue = 0;
+
+    for (const o of orders) {
+      const date = new Date(o.orderDate || o.createdAt);
+      const h = date.getHours();
+      const rev = Number(o.totalAmount || 0);
+      grandTotalRevenue += rev;
+
+      const hourEntry = hourlyMap[h];
+      if (hourEntry) {
+        hourEntry.orderCount += 1;
+        hourEntry.totalRevenue += rev;
+      }
+
+      // Slot
+      const slot = timeSlots.find(s => (s.start <= s.end ? (h >= s.start && h <= s.end) : (h >= s.start || h <= s.end)));
+      if (slot) {
+        slot.orderCount += 1;
+        slot.totalRevenue += rev;
+      }
+
+      if (o.lines) {
+        for (const line of o.lines) {
+          const catName = line.product?.category?.name || 'Umum / Tanpa Kategori';
+          const lineQty = Number(line.quantity || 0);
+          const lineRev = Number(line.subtotal || 0);
+
+          if (hourEntry) {
+            if (!hourEntry.categories[catName]) {
+              hourEntry.categories[catName] = { name: catName, qty: 0, revenue: 0 };
+            }
+            hourEntry.categories[catName].qty += lineQty;
+            hourEntry.categories[catName].revenue += lineRev;
+          }
+
+          if (slot) {
+            if (!slot.categories[catName]) {
+              slot.categories[catName] = { name: catName, qty: 0, revenue: 0 };
+            }
+            slot.categories[catName].qty += lineQty;
+            slot.categories[catName].revenue += lineRev;
+          }
+        }
+      }
+    }
+
+    let peakH = 12;
+    let maxHourOrders = -1;
+    let maxHourRev = -1;
+
+    const hourlyDistribution = Object.entries(hourlyMap).map(([hStr, data]) => {
+      const h = parseInt(hStr, 10);
+      if (data.orderCount > maxHourOrders) {
+        maxHourOrders = data.orderCount;
+        maxHourRev = data.totalRevenue;
+        peakH = h;
+      }
+
+      let topCat = '-';
+      let maxCatRev = 0;
+      for (const cat of Object.values(data.categories)) {
+        if (cat.revenue > maxCatRev) {
+          maxCatRev = cat.revenue;
+          topCat = cat.name;
+        }
+      }
+
+      return {
+        hour: h,
+        hourLabel: `${String(h).padStart(2, '0')}:00 - ${String(h).padStart(2, '0')}:59`,
+        orderCount: data.orderCount,
+        totalRevenue: Number(data.totalRevenue.toFixed(2)),
+        topCategoryName: topCat,
+      };
+    });
+
+    const timeSlotSummary = timeSlots.map(s => {
+      const sortedCats = Object.values(s.categories)
+        .sort((a, b) => b.revenue - a.revenue)
+        .slice(0, 3)
+        .map(c => ({
+          categoryName: c.name,
+          quantity: Number(c.qty.toFixed(0)),
+          revenue: Number(c.revenue.toFixed(2)),
+        }));
+
+      return {
+        slotName: s.slotName,
+        orderCount: s.orderCount,
+        totalRevenue: Number(s.totalRevenue.toFixed(2)),
+        revenuePercent: grandTotalRevenue > 0 ? Number(((s.totalRevenue / grandTotalRevenue) * 100).toFixed(1)) : 0,
+        topCategories: sortedCats,
+      };
+    });
+
+    return {
+      hourlyDistribution,
+      timeSlotSummary,
+      peakHour: {
+        hour: peakH,
+        hourLabel: `${String(peakH).padStart(2, '0')}:00 - ${String(peakH).padStart(2, '0')}:59`,
+        orderCount: maxHourOrders,
+        totalRevenue: Number(maxHourRev.toFixed(2)),
+      },
+    };
+  }
+
+  // =========================================================================
+  // 8. PAYMENT METHOD PREFERENCE INSIGHTS
+  // =========================================================================
+  private computePaymentPreferences(orders: any[]): PaymentPreferenceInsight[] {
+    const paymentMap: Record<string, { count: number; total: number }> = {};
+    let grandTotal = 0;
+
+    for (const o of orders) {
+      if (o.payments && o.payments.length > 0) {
+        for (const p of o.payments) {
+          const method = p.paymentMethod?.name || p.method || 'CASH';
+          const amt = Number(p.amount || 0);
+          if (!paymentMap[method]) {
+            paymentMap[method] = { count: 0, total: 0 };
+          }
+          paymentMap[method].count += 1;
+          paymentMap[method].total += amt;
+          grandTotal += amt;
+        }
+      } else {
+        const method = 'CASH';
+        const amt = Number(o.totalAmount || 0);
+        if (!paymentMap[method]) {
+          paymentMap[method] = { count: 0, total: 0 };
+        }
+        paymentMap[method].count += 1;
+        paymentMap[method].total += amt;
+        grandTotal += amt;
+      }
+    }
+
+    return Object.entries(paymentMap).map(([method, val]) => ({
+      paymentMethod: method,
+      transactionCount: val.count,
+      totalAmount: Number(val.total.toFixed(2)),
+      percentage: grandTotal > 0 ? Number(((val.total / grandTotal) * 100).toFixed(1)) : 0,
+    })).sort((a, b) => b.totalAmount - a.totalAmount);
   }
 }
