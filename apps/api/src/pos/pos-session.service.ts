@@ -357,7 +357,12 @@ export class PosSessionService {
         status: 'COMPLETED',
       },
       include: {
-        lines: true,
+        lines: {
+          include: {
+            product: { select: { id: true, name: true, sku: true, barcode: true } },
+            uom: { select: { id: true, name: true, code: true } },
+          },
+        },
         customer: { select: { id: true, name: true, phone: true } },
         cashier: { select: { id: true, displayName: true, email: true } },
         payments: {
@@ -527,6 +532,17 @@ export class PosSessionService {
           paymentMethodStr: paymentNames.join(', ') || '-',
           customerName: order.customer?.name || '-',
           cashierName: order.cashier?.displayName || order.cashier?.email || '-',
+          lines: (order.lines || []).map((l: any) => ({
+            id: l.id,
+            productName: l.product?.name || l.productName || 'Item',
+            productSku: l.product?.sku || '-',
+            quantity: Number(l.quantity) || 0,
+            unitPrice: Number(l.unitPrice) || 0,
+            discountAmount: Number(l.discountAmount) || 0,
+            taxAmount: Number(l.taxAmount) || 0,
+            subtotal: Number(l.subtotal) || 0,
+            uomName: l.uom?.name || l.uom?.code || 'Pcs',
+          })),
         };
       }),
       paymentBreakdown: Object.values(paymentTotals),

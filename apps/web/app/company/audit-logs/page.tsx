@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
 import { Pagination } from '@/components/common/Pagination';
 import { useI18n } from '@/lib/i18n';
+import { useToast } from '@/lib/toast-context';
 
 interface AuditActor {
   id: string;
@@ -32,6 +33,8 @@ interface FilterOptions {
 
 export default function AuditLogsPage() {
   const { t, locale } = useI18n();
+  const { showToast } = useToast();
+
   const [logs, setLogs] = useState<AuditLogItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterOptions, setFilterOptions] = useState<FilterOptions>({
@@ -57,6 +60,7 @@ export default function AuditLogsPage() {
   // Metadata Modal
   const [activeLog, setActiveLog] = useState<AuditLogItem | null>(null);
   const [viewRawJson, setViewRawJson] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   // Fetch filter dropdown options
   const fetchFilterOptions = useCallback(async () => {
@@ -102,6 +106,7 @@ export default function AuditLogsPage() {
       }
     } catch (err) {
       console.error('Failed to load audit logs:', err);
+      showToast('error', 'Gagal memuat jejak audit log');
     } finally {
       setLoading(false);
     }
@@ -144,11 +149,11 @@ export default function AuditLogsPage() {
   // Export CSV
   const handleExportCsv = () => {
     if (logs.length === 0) return;
-    const headers = ['ID', 'Timestamp', 'Actor Name', 'Actor Email', 'Action', 'Entity Type', 'Entity ID', 'Metadata'];
+    const headers = ['Log ID', 'Waktu', 'Operator (Nama)', 'Operator (Email)', 'Aksi', 'Tipe Entitas', 'Entity ID', 'Metadata JSON'];
     const rows = logs.map((log) => [
       log.id,
       new Date(log.createdAt).toLocaleString('id-ID'),
-      log.actor?.displayName || 'System / Anonymous',
+      log.actor?.displayName || 'System / Auto',
       log.actor?.email || '-',
       log.action,
       log.entityType,
@@ -160,60 +165,85 @@ export default function AuditLogsPage() {
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `Audit_Logs_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.href = url;
+    link.download = `Jejak_Audit_Log_${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast('success', 'File CSV jejak audit berhasil diekspor');
   };
 
-  // Color badge helper based on action severity/category
-  const getActionBadgeClass = (action: string) => {
+  const handleCopyJson = () => {
+    if (!activeLog?.metadata) return;
+    navigator.clipboard.writeText(JSON.stringify(activeLog.metadata, null, 2));
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+    showToast('success', 'Metadata JSON berhasil disalin ke clipboard');
+  };
+
+  // Badge class helper
+  const getActionBadge = (action: string) => {
     const act = action.toUpperCase();
-    if (act.includes('LOGIN') || act.includes('AUTH') || act.includes('SESSION')) {
-      return 'badge badge-blue';
-    }
-    if (act.includes('VOID') || act.includes('DELETE') || act.includes('CANCEL') || act.includes('REVOKE')) {
-      return 'badge badge-rose';
+    if (act.includes('VOID') || act.includes('DELETE') || act.includes('CANCEL') || act.includes('PURGE')) {
+      return { className: 'badge badge-danger', icon: '🚨', label: action };
     }
     if (act.includes('OVERRIDE') || act.includes('SUPERVISOR') || act.includes('PIN') || act.includes('ALERT')) {
-      return 'badge badge-amber';
+      return { className: 'badge badge-warning', icon: '⚡', label: action };
     }
-    if (act.includes('REFUND') || act.includes('RETURN') || act.includes('CREDIT_NOTE')) {
-      return 'badge badge-purple';
+    if (act.includes('LOGIN') || act.includes('AUTH') || act.includes('SESSION')) {
+      return { className: 'badge badge-primary', icon: '🔐', label: action };
     }
-    if (act.includes('CREATE') || act.includes('POST') || act.includes('APPROVE') || act.includes('RECEIPT')) {
-      return 'badge badge-green';
+    if (act.includes('PAY') || act.includes('CHECKOUT') || act.includes('CREDIT') || act.includes('ALLOCATE')) {
+      return { className: 'badge badge-success', icon: '💰', label: action };
     }
-    return 'badge badge-slate';
+    if (act.includes('STOCK') || act.includes('MOVEMENT') || act.includes('OPNAME') || act.includes('RECEIPT')) {
+      return { className: 'badge badge-secondary', icon: '📦', label: action };
+    }
+    return { className: 'badge badge-secondary', icon: '📝', label: action };
   };
 
+  // Compute summary stats from current logs
+  const stats = useMemo(() => {
+    const totalCount = total;
+    let criticalCount = 0;
+    let overrideCount = 0;
+    let posCount = 0;
+
+    logs.forEach((l) => {
+      const act = l.action.toUpperCase();
+      if (act.includes('VOID') || act.includes('DELETE') || act.includes('CANCEL')) criticalCount++;
+      if (act.includes('OVERRIDE') || act.includes('SUPERVISOR') || act.includes('PIN')) overrideCount++;
+      if (act.includes('POS') || act.includes('CHECKOUT') || act.includes('SESSION')) posCount++;
+    });
+
+    return { totalCount, criticalCount, overrideCount, posCount };
+  }, [logs, total]);
+
   return (
-    <div className="page-container">
-      {/* Page Header */}
-      <div className="page-header-container">
-        <div className="page-header">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-lg">
-              🛡️
-            </div>
-            <div>
-              <h1 className="page-title">{t('audit.title')}</h1>
-              <p className="page-subtitle">{t('audit.subtitle')}</p>
-            </div>
-          </div>
+    <div className="container" style={{ paddingBottom: '40px' }}>
+      {/* Header Banner */}
+      <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px', marginBottom: '20px' }}>
+        <div>
+          <h1 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span>🛡️</span> {t('audit.title')}
+          </h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: '4px' }}>
+            {t('audit.subtitle')} • Immutable Append-Only Trail (UU PDP &amp; ISO 27001 Compliance)
+          </p>
         </div>
 
-        <div className="page-actions">
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <button
+            type="button"
             onClick={fetchLogs}
             disabled={loading}
             className="btn btn-secondary"
           >
-            <span className={loading ? 'animate-spin inline-block' : ''}>🔄</span>
-            {t('common.loading') === 'Loading...' ? 'Refresh' : 'Muat Ulang'}
+            🔄 {locale === 'id' ? 'Muat Ulang' : 'Refresh'}
           </button>
           <button
+            type="button"
             onClick={handleExportCsv}
             disabled={logs.length === 0}
             className="btn btn-primary"
@@ -223,11 +253,62 @@ export default function AuditLogsPage() {
         </div>
       </div>
 
+      {/* KPI Cards: Audit Statistics */}
+      <div className="grid-4" style={{ gap: '14px', marginBottom: '16px' }}>
+        <div className="card" style={{ padding: '16px', borderLeft: '4px solid var(--brand-ocean)', background: 'var(--bg-surface)' }}>
+          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
+            Total Catatan Jejak Audit
+          </div>
+          <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
+            {stats.totalCount.toLocaleString('id-ID')}
+          </div>
+          <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
+            Aktivitas tersimpan append-only
+          </div>
+        </div>
+
+        <div className="card" style={{ padding: '16px', borderLeft: '4px solid var(--color-success)', background: 'var(--bg-surface)' }}>
+          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
+            Transaksi &amp; Shift POS
+          </div>
+          <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--color-success)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
+            {stats.posCount} Event
+          </div>
+          <div style={{ fontSize: '11px', color: 'var(--color-success)', fontWeight: 600, marginTop: '4px' }}>
+            Checkout, shift buka &amp; tutup
+          </div>
+        </div>
+
+        <div className="card" style={{ padding: '16px', borderLeft: '4px solid var(--color-warning)', background: 'var(--bg-surface)' }}>
+          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
+            Supervisor Override / PIN
+          </div>
+          <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--color-warning)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
+            {stats.overrideCount} Event
+          </div>
+          <div style={{ fontSize: '11px', color: 'var(--color-warning)', fontWeight: 600, marginTop: '4px' }}>
+            Otorisasi tindakan supervisor
+          </div>
+        </div>
+
+        <div className="card" style={{ padding: '16px', borderLeft: '4px solid var(--color-danger)', background: 'var(--bg-surface)' }}>
+          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
+            Tindakan Kritis &amp; Void
+          </div>
+          <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--color-danger)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
+            {stats.criticalCount} Event
+          </div>
+          <div style={{ fontSize: '11px', color: 'var(--color-danger)', fontWeight: 700, marginTop: '4px' }}>
+            Pembatalan struk &amp; hapus master
+          </div>
+        </div>
+      </div>
+
       {/* Filter Card */}
-      <div className="card">
-        <div className="card-body p-4 space-y-4">
-          {/* Top Filter Bar */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="card" style={{ padding: '16px', marginBottom: '20px', background: 'var(--bg-surface)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          {/* Top Dropdowns Grid */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px' }}>
             {/* Search */}
             <div>
               <input
@@ -238,7 +319,8 @@ export default function AuditLogsPage() {
                   setSearch(e.target.value);
                   setPage(1);
                 }}
-                className="form-input w-full"
+                className="form-input"
+                style={{ height: '36px', fontSize: '12px' }}
               />
             </div>
 
@@ -250,9 +332,10 @@ export default function AuditLogsPage() {
                   setSelectedAction(e.target.value);
                   setPage(1);
                 }}
-                className="form-select w-full"
+                className="form-input"
+                style={{ height: '36px', fontSize: '12px' }}
               >
-                <option value="">{t('audit.allActions')}</option>
+                <option value="">{t('audit.allActions')} (Semua Aksi)</option>
                 {filterOptions.actions.map((act) => (
                   <option key={act} value={act}>
                     {act}
@@ -269,9 +352,10 @@ export default function AuditLogsPage() {
                   setSelectedEntityType(e.target.value);
                   setPage(1);
                 }}
-                className="form-select w-full"
+                className="form-input"
+                style={{ height: '36px', fontSize: '12px' }}
               >
-                <option value="">{t('audit.allEntities')}</option>
+                <option value="">{t('audit.allEntities')} (Semua Entitas)</option>
                 {filterOptions.entityTypes.map((ent) => (
                   <option key={ent} value={ent}>
                     {ent}
@@ -288,9 +372,10 @@ export default function AuditLogsPage() {
                   setSelectedActor(e.target.value);
                   setPage(1);
                 }}
-                className="form-select w-full"
+                className="form-input"
+                style={{ height: '36px', fontSize: '12px' }}
               >
-                <option value="">{t('audit.allActors')}</option>
+                <option value="">{t('audit.allActors')} (Semua Operator)</option>
                 {filterOptions.actors.map((usr) => (
                   <option key={usr.id} value={usr.id}>
                     {usr.displayName} ({usr.email})
@@ -300,18 +385,16 @@ export default function AuditLogsPage() {
             </div>
           </div>
 
-          {/* Date Filter & Presets */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--border)]">
-            <div className="flex items-center gap-1.5 p-1 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border)]">
+          {/* Date Filter & Quick Presets */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-subtle)', paddingTop: '10px', flexWrap: 'wrap', gap: '10px' }}>
+            <div style={{ display: 'flex', background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '2px' }}>
               {(['ALL', 'TODAY', '7D', '30D'] as const).map((preset) => (
                 <button
                   key={preset}
+                  type="button"
                   onClick={() => handleDatePreset(preset)}
-                  className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
-                    datePreset === preset
-                      ? 'bg-primary text-white shadow-sm'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
-                  }`}
+                  className={`btn btn-xs ${datePreset === preset ? 'btn-primary' : 'btn-ghost'}`}
+                  style={{ fontWeight: datePreset === preset ? 700 : 500, borderRadius: '6px' }}
                 >
                   {preset === 'ALL' && t('audit.quickDateAll')}
                   {preset === 'TODAY' && t('audit.quickDateToday')}
@@ -321,8 +404,8 @@ export default function AuditLogsPage() {
               ))}
             </div>
 
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-[var(--text-muted)] font-medium">Custom:</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 600 }}>Rentang:</span>
               <input
                 type="date"
                 value={startDate}
@@ -331,9 +414,10 @@ export default function AuditLogsPage() {
                   setDatePreset('ALL');
                   setPage(1);
                 }}
-                className="form-input text-xs py-1 px-2.5"
+                className="form-input"
+                style={{ height: '32px', width: '140px', fontSize: '12px' }}
               />
-              <span className="text-[var(--text-muted)] text-xs">-</span>
+              <span style={{ color: 'var(--text-muted)' }}>-</span>
               <input
                 type="date"
                 value={endDate}
@@ -342,10 +426,12 @@ export default function AuditLogsPage() {
                   setDatePreset('ALL');
                   setPage(1);
                 }}
-                className="form-input text-xs py-1 px-2.5"
+                className="form-input"
+                style={{ height: '32px', width: '140px', fontSize: '12px' }}
               />
               {(startDate || endDate || search || selectedAction || selectedEntityType || selectedActor) && (
                 <button
+                  type="button"
                   onClick={() => {
                     setSearch('');
                     setSelectedAction('');
@@ -356,9 +442,10 @@ export default function AuditLogsPage() {
                     setDatePreset('ALL');
                     setPage(1);
                   }}
-                  className="text-xs text-rose-500 hover:text-rose-600 font-medium ml-2 underline"
+                  className="btn btn-ghost btn-xs"
+                  style={{ color: 'var(--color-danger)', fontWeight: 600 }}
                 >
-                  Reset
+                  ✕ Reset Filter
                 </button>
               )}
             </div>
@@ -367,130 +454,126 @@ export default function AuditLogsPage() {
       </div>
 
       {/* Logs Table */}
-      <div className="data-table-container">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th className="w-48">{t('audit.timestamp')}</th>
-              <th className="w-56">{t('audit.actor')}</th>
-              <th className="w-48">{t('audit.action')}</th>
-              <th className="w-48">{t('audit.entity')}</th>
-              <th>{t('audit.payloadPreview')}</th>
-              <th className="text-right w-28">{t('common.actions')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
+      <div className="card" style={{ background: 'var(--bg-surface)' }}>
+        <div className="table-responsive" style={{ overflowX: 'auto' }}>
+          <table className="data-table" style={{ minWidth: '980px', fontSize: '12px' }}>
+            <thead>
               <tr>
-                <td colSpan={6} className="text-center py-12 text-[var(--text-muted)]">
-                  <div className="flex flex-col items-center justify-center gap-2">
-                    <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                    <span>{t('common.loading')}</span>
-                  </div>
-                </td>
+                <th style={{ width: '170px' }}>{t('audit.timestamp')}</th>
+                <th style={{ width: '220px' }}>{t('audit.actor')}</th>
+                <th style={{ width: '200px' }}>{t('audit.action')}</th>
+                <th style={{ width: '180px' }}>{t('audit.entity')}</th>
+                <th>{t('audit.payloadPreview')}</th>
+                <th style={{ textAlign: 'right', width: '100px' }}>{t('common.actions')}</th>
               </tr>
-            ) : logs.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="text-center py-12 text-[var(--text-muted)]">
-                  <div className="flex flex-col items-center justify-center gap-2">
-                    <span className="text-3xl">📭</span>
-                    <span className="font-medium">{t('audit.noLogs')}</span>
-                  </div>
-                </td>
-              </tr>
-            ) : (
-              logs.map((log) => {
-                const logDate = new Date(log.createdAt);
-                return (
-                  <tr key={log.id} className="hover:bg-[var(--bg-hover)] transition-colors">
-                    {/* Timestamp */}
-                    <td className="whitespace-nowrap">
-                      <div className="font-mono text-xs font-semibold text-[var(--text-main)]">
-                        {logDate.toLocaleDateString('id-ID', {
-                          day: '2-digit',
-                          month: 'short',
-                          year: 'numeric',
-                        })}
-                      </div>
-                      <div className="font-mono text-[11px] text-[var(--text-muted)]">
-                        {logDate.toLocaleTimeString('id-ID', {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                          second: '2-digit',
-                        })}
-                      </div>
-                    </td>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={6} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
+                    Memuat catatan jejak audit...
+                  </td>
+                </tr>
+              ) : logs.length === 0 ? (
+                <tr>
+                  <td colSpan={6} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
+                    Tidak ada catatan log aktivitas yang cocok dengan kriteria filter.
+                  </td>
+                </tr>
+              ) : (
+                logs.map((log) => {
+                  const logDate = new Date(log.createdAt);
+                  const badge = getActionBadge(log.action);
 
-                    {/* Actor */}
-                    <td className="whitespace-nowrap">
-                      {log.actor ? (
-                        <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs uppercase">
-                            {log.actor.displayName.charAt(0)}
-                          </div>
-                          <div>
-                            <div className="font-medium text-xs text-[var(--text-main)]">
-                              {log.actor.displayName}
+                  return (
+                    <tr key={log.id}>
+                      {/* Timestamp */}
+                      <td>
+                        <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '12px', color: 'var(--text-main)' }}>
+                          {logDate.toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                          })}
+                        </div>
+                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-muted)', marginTop: '1px' }}>
+                          🕒 {logDate.toLocaleTimeString(locale === 'id' ? 'id-ID' : 'en-US')}
+                        </div>
+                      </td>
+
+                      {/* Actor */}
+                      <td>
+                        {log.actor ? (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'rgba(37,141,203,0.12)', color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '11px', textTransform: 'uppercase' }}>
+                              {log.actor.displayName.charAt(0)}
                             </div>
-                            <div className="text-[11px] text-[var(--text-muted)]">{log.actor.email}</div>
+                            <div>
+                              <strong style={{ fontSize: '12px', color: 'var(--text-main)' }}>
+                                {log.actor.displayName}
+                              </strong>
+                              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{log.actor.email}</div>
+                            </div>
                           </div>
-                        </div>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)] italic">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)]" />
-                          System / Auto
+                        ) : (
+                          <span style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
+                            ⚙️ Sistem / Auto
+                          </span>
+                        )}
+                      </td>
+
+                      {/* Action */}
+                      <td>
+                        <span className={badge.className} style={{ fontSize: '11px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                          <span>{badge.icon}</span>
+                          <span>{badge.label}</span>
                         </span>
-                      )}
-                    </td>
+                      </td>
 
-                    {/* Action */}
-                    <td className="whitespace-nowrap">
-                      <span className={getActionBadgeClass(log.action)}>
-                        {log.action}
-                      </span>
-                    </td>
+                      {/* Entity */}
+                      <td>
+                        <strong style={{ fontSize: '12px', color: 'var(--text-main)' }}>
+                          {log.entityType}
+                        </strong>
+                        {log.entityId && (
+                          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--brand-ocean)', marginTop: '2px', maxWidth: '160px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={log.entityId}>
+                            #{log.entityId}
+                          </div>
+                        )}
+                      </td>
 
-                    {/* Entity */}
-                    <td className="whitespace-nowrap">
-                      <div className="text-xs font-semibold text-[var(--text-main)]">
-                        {log.entityType}
-                      </div>
-                      {log.entityId && (
-                        <div className="font-mono text-[11px] text-primary truncate max-w-[150px]">
-                          {log.entityId}
-                        </div>
-                      )}
-                    </td>
+                      {/* Preview Metadata */}
+                      <td>
+                        {log.metadata && Object.keys(log.metadata).length > 0 ? (
+                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', padding: '2px 8px', borderRadius: '4px', color: 'var(--text-main)', display: 'inline-block', maxWidth: '320px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {JSON.stringify(log.metadata).slice(0, 50)}...
+                          </span>
+                        ) : (
+                          <span style={{ color: 'var(--text-muted)', fontStyle: 'italic', fontSize: '11px' }}>-</span>
+                        )}
+                      </td>
 
-                    {/* Preview Metadata */}
-                    <td className="max-w-xs truncate text-xs text-[var(--text-muted)]">
-                      {log.metadata && Object.keys(log.metadata).length > 0 ? (
-                        <span className="font-mono text-[11px] bg-[var(--bg-secondary)] border border-[var(--border)] px-2 py-0.5 rounded text-[var(--text-main)]">
-                          {JSON.stringify(log.metadata).slice(0, 45)}...
-                        </span>
-                      ) : (
-                        <span className="text-[var(--text-muted)] italic">-</span>
-                      )}
-                    </td>
-
-                    {/* View Action */}
-                    <td className="text-right whitespace-nowrap">
-                      <button
-                        onClick={() => {
-                          setActiveLog(log);
-                          setViewRawJson(false);
-                        }}
-                        className="btn btn-secondary btn-sm text-xs py-1 px-2.5"
-                      >
-                        {t('audit.viewDetail')}
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+                      {/* View Action */}
+                      <td style={{ textAlign: 'right' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveLog(log);
+                            setViewRawJson(false);
+                          }}
+                          className="btn btn-secondary btn-xs"
+                          style={{ fontWeight: 600 }}
+                        >
+                          🔍 Detail
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Pagination */}
@@ -509,138 +592,135 @@ export default function AuditLogsPage() {
       {/* Metadata Detail Modal */}
       {activeLog && (
         <ModalPortal isOpen={!!activeLog} onClose={() => setActiveLog(null)}>
-          <div className="modal-backdrop">
-            <div className="modal-card max-w-2xl w-full max-h-[90vh] flex flex-col">
-              {/* Modal Header */}
-              <div className="modal-header">
-                <div className="flex items-center gap-2.5">
-                  <span className={getActionBadgeClass(activeLog.action)}>
-                    {activeLog.action}
-                  </span>
-                  <h3 className="modal-title">
-                    {t('audit.detailTitle')}
-                  </h3>
-                </div>
-                <button
-                  onClick={() => setActiveLog(null)}
-                  className="modal-close-btn"
-                >
-                  ✕
-                </button>
+          <div className="modal-card" style={{ maxWidth: '720px', width: '94vw', padding: '24px', background: 'var(--bg-surface)', border: '1px solid var(--border-strong)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-xl)', maxHeight: '92vh', overflowY: 'auto' }}>
+            {/* Modal Header */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span className={getActionBadge(activeLog.action).className} style={{ fontSize: '12px', fontWeight: 700 }}>
+                  {getActionBadge(activeLog.action).icon} {activeLog.action}
+                </span>
+                <h3 style={{ fontSize: '17px', fontWeight: 800, margin: 0 }}>
+                  {t('audit.detailTitle')}
+                </h3>
               </div>
+              <button
+                type="button"
+                onClick={() => setActiveLog(null)}
+                className="btn btn-ghost btn-sm"
+              >
+                ✕
+              </button>
+            </div>
 
-              {/* Modal Body */}
-              <div className="modal-body space-y-4 overflow-y-auto">
-                {/* General Info Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3.5 bg-[var(--bg-secondary)] rounded-xl border border-[var(--border)] text-xs">
-                  <div>
-                    <span className="text-[var(--text-muted)] font-medium block">Log ID</span>
-                    <span className="font-mono text-[var(--text-main)] font-semibold">{activeLog.id}</span>
-                  </div>
-                  <div>
-                    <span className="text-[var(--text-muted)] font-medium block">{t('audit.timestamp')}</span>
-                    <span className="text-[var(--text-main)] font-medium">
-                      {new Date(activeLog.createdAt).toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-[var(--text-muted)] font-medium block">{t('audit.actor')}</span>
-                    <span className="text-[var(--text-main)] font-medium">
-                      {activeLog.actor?.displayName || (locale === 'id' ? 'Sistem / Auto' : 'System / Auto')}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-[var(--text-muted)] font-medium block">Email</span>
-                    <span className="text-[var(--text-main)] font-medium">
-                      {activeLog.actor?.email || '-'}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-[var(--text-muted)] font-medium block">{t('audit.entity')}</span>
-                    <span className="font-semibold text-primary">{activeLog.entityType}</span>
-                  </div>
-                  <div>
-                    <span className="text-[var(--text-muted)] font-medium block">Entity ID</span>
-                    <span className="font-mono text-[var(--text-main)]">{activeLog.entityId || '-'}</span>
-                  </div>
-                </div>
+            {/* General Info Grid */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', background: 'var(--bg-canvas)', padding: '12px 14px', borderRadius: '8px', border: '1px solid var(--border-subtle)', marginBottom: '16px', fontSize: '12px' }}>
+              <div>
+                <span style={{ color: 'var(--text-muted)', fontSize: '11px', display: 'block' }}>Log Event ID</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700 }}>{activeLog.id}</span>
+              </div>
+              <div>
+                <span style={{ color: 'var(--text-muted)', fontSize: '11px', display: 'block' }}>{t('audit.timestamp')}</span>
+                <span style={{ fontWeight: 600 }}>
+                  {new Date(activeLog.createdAt).toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')}
+                </span>
+              </div>
+              <div>
+                <span style={{ color: 'var(--text-muted)', fontSize: '11px', display: 'block' }}>{t('audit.actor')}</span>
+                <strong>{activeLog.actor?.displayName || (locale === 'id' ? 'Sistem / Auto' : 'System / Auto')}</strong>
+              </div>
+              <div>
+                <span style={{ color: 'var(--text-muted)', fontSize: '11px', display: 'block' }}>Email Operator</span>
+                <span>{activeLog.actor?.email || '-'}</span>
+              </div>
+              <div>
+                <span style={{ color: 'var(--text-muted)', fontSize: '11px', display: 'block' }}>{t('audit.entity')}</span>
+                <strong style={{ color: 'var(--brand-ocean)' }}>{activeLog.entityType}</strong>
+              </div>
+              <div>
+                <span style={{ color: 'var(--text-muted)', fontSize: '11px', display: 'block' }}>Entity Reference ID</span>
+                <span style={{ fontFamily: 'var(--font-mono)' }}>{activeLog.entityId || '-'}</span>
+              </div>
+            </div>
 
-                {/* Metadata Payload Section */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                      {t('audit.payloadPreview')}
-                    </span>
-                    <div className="flex items-center gap-1 bg-[var(--bg-secondary)] border border-[var(--border)] p-0.5 rounded-lg text-xs">
-                      <button
-                        onClick={() => setViewRawJson(false)}
-                        className={`px-2.5 py-0.5 rounded-md font-medium transition-colors ${
-                          !viewRawJson
-                            ? 'bg-primary text-white shadow-sm'
-                            : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
-                        }`}
-                      >
-                        {t('audit.visualTable')}
-                      </button>
-                      <button
-                        onClick={() => setViewRawJson(true)}
-                        className={`px-2.5 py-0.5 rounded-md font-medium transition-colors ${
-                          viewRawJson
-                            ? 'bg-primary text-white shadow-sm'
-                            : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
-                        }`}
-                      >
-                        {t('audit.rawJson')}
-                      </button>
-                    </div>
+            {/* Metadata Payload Section */}
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                <span style={{ fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  📦 Payload &amp; Parameter Event
+                </span>
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  <button
+                    type="button"
+                    onClick={handleCopyJson}
+                    className="btn btn-secondary btn-xs"
+                    disabled={!activeLog.metadata}
+                  >
+                    {copied ? '✓ Disalin' : '📋 Copy JSON'}
+                  </button>
+                  <div style={{ display: 'flex', background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '6px', padding: '2px' }}>
+                    <button
+                      type="button"
+                      onClick={() => setViewRawJson(false)}
+                      className={`btn btn-xs ${!viewRawJson ? 'btn-primary' : 'btn-ghost'}`}
+                      style={{ borderRadius: '4px', fontSize: '11px', padding: '2px 8px' }}
+                    >
+                      {t('audit.visualTable')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewRawJson(true)}
+                      className={`btn btn-xs ${viewRawJson ? 'btn-primary' : 'btn-ghost'}`}
+                      style={{ borderRadius: '4px', fontSize: '11px', padding: '2px 8px' }}
+                    >
+                      {t('audit.rawJson')}
+                    </button>
                   </div>
-
-                  {activeLog.metadata && Object.keys(activeLog.metadata).length > 0 ? (
-                    viewRawJson ? (
-                      <pre className="p-3.5 rounded-xl bg-slate-950 text-emerald-400 font-mono text-xs overflow-x-auto max-h-60 border border-slate-800">
-                        {JSON.stringify(activeLog.metadata, null, 2)}
-                      </pre>
-                    ) : (
-                      <div className="data-table-container">
-                        <table className="data-table text-xs">
-                          <thead>
-                            <tr>
-                              <th className="w-1/3">{t('audit.key')}</th>
-                              <th>{t('audit.value')}</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {Object.entries(activeLog.metadata).map(([key, val]) => (
-                              <tr key={key}>
-                                <td className="font-mono font-medium text-[var(--text-main)]">
-                                  {key}
-                                </td>
-                                <td className="font-mono text-[var(--text-muted)] break-all">
-                                  {typeof val === 'object' ? JSON.stringify(val) : String(val)}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )
-                  ) : (
-                    <div className="p-6 text-center text-xs text-[var(--text-muted)] bg-[var(--bg-secondary)] rounded-xl border border-dashed border-[var(--border)]">
-                      {locale === 'id' ? 'Tidak ada metadata tambahan untuk catatan log ini.' : 'No additional metadata available for this log entry.'}
-                    </div>
-                  )}
                 </div>
               </div>
 
-              {/* Modal Footer */}
-              <div className="modal-footer">
-                <button
-                  onClick={() => setActiveLog(null)}
-                  className="btn btn-secondary"
-                >
-                  {t('common.cancel')}
-                </button>
-              </div>
+              {activeLog.metadata && Object.keys(activeLog.metadata).length > 0 ? (
+                viewRawJson ? (
+                  <pre style={{ padding: '14px', borderRadius: '8px', background: 'var(--bg-canvas)', color: 'var(--text-main)', fontFamily: 'var(--font-mono)', fontSize: '11px', overflowX: 'auto', maxHeight: '260px', border: '1px solid var(--border-subtle)', margin: 0 }}>
+                    {JSON.stringify(activeLog.metadata, null, 2)}
+                  </pre>
+                ) : (
+                  <div style={{ border: '1px solid var(--border-subtle)', borderRadius: '8px', overflow: 'hidden', maxHeight: '260px', overflowY: 'auto' }}>
+                    <table className="data-table" style={{ margin: 0, fontSize: '11px' }}>
+                      <thead>
+                        <tr style={{ background: 'var(--bg-canvas)' }}>
+                          <th style={{ width: '35%' }}>{t('audit.key')}</th>
+                          <th>{t('audit.value')}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {Object.entries(activeLog.metadata).map(([key, val]) => (
+                          <tr key={key}>
+                            <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 700 }}>{key}</td>
+                            <td style={{ fontFamily: 'var(--font-mono)', wordBreak: 'break-all' }}>
+                              {typeof val === 'object' ? JSON.stringify(val) : String(val)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )
+              ) : (
+                <div style={{ padding: '24px', textAlign: 'center', fontSize: '12px', color: 'var(--text-muted)', background: 'var(--bg-canvas)', borderRadius: '8px', border: '1px dashed var(--border-subtle)' }}>
+                  {locale === 'id' ? 'Tidak ada metadata tambahan untuk catatan log ini.' : 'No additional metadata available for this log entry.'}
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-subtle)', paddingTop: '16px', marginTop: '16px' }}>
+              <button
+                type="button"
+                onClick={() => setActiveLog(null)}
+                className="btn btn-primary"
+              >
+                {t('common.cancel') === 'Cancel' ? 'Tutup' : t('common.cancel')}
+              </button>
             </div>
           </div>
         </ModalPortal>

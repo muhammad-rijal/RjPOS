@@ -52,7 +52,7 @@ export function Sidebar() {
         {
           key: 'nav.posTerminal',
           href: '/pos',
-          permission: 'pos.cart.view',
+          permission: 'pos.view',
           badge: 'Live',
           icon: (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -76,7 +76,7 @@ export function Sidebar() {
         {
           key: 'nav.customerDisplay',
           href: '/pos/display',
-          permission: 'pos.cart.view',
+          permission: 'pos.view',
           badge: 'Kiosk',
           icon: (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -145,7 +145,7 @@ export function Sidebar() {
         {
           key: 'nav.stockOverview',
           href: '/inventory/stock',
-          permission: 'inventory.stock_card.view',
+          permission: 'inventory.view',
           icon: (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
@@ -157,7 +157,7 @@ export function Sidebar() {
         {
           key: 'nav.stockCard',
           href: '/inventory/stock-card',
-          permission: 'inventory.stock_card.view',
+          permission: 'inventory.view',
           icon: (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="12" y1="1" x2="12" y2="23" />
@@ -168,7 +168,7 @@ export function Sidebar() {
         {
           key: 'nav.stockMovements',
           href: '/inventory/movements',
-          permission: 'inventory.movement.create',
+          permission: 'inventory.view',
           icon: (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polyline points="17 1 21 5 17 9" />
@@ -181,7 +181,7 @@ export function Sidebar() {
         {
           key: 'nav.stockOpname',
           href: '/inventory/opname',
-          permission: 'inventory.opname.view',
+          permission: 'inventory.view',
           icon: (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M9 11l3 3L22 4" />
@@ -192,7 +192,7 @@ export function Sidebar() {
         {
           key: 'nav.stockTransfers',
           href: '/inventory/transfers',
-          permission: 'inventory.transfer.view',
+          permission: 'inventory.view',
           icon: (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M16 3h5v5" />
@@ -211,7 +211,7 @@ export function Sidebar() {
         {
           key: 'nav.purchaseOrders',
           href: '/procurement/orders',
-          permission: 'procurement.po.view',
+          permission: 'purchase.view',
           icon: (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -225,7 +225,7 @@ export function Sidebar() {
         {
           key: 'nav.goodsReceipt',
           href: '/procurement/receipts',
-          permission: 'procurement.grn.view',
+          permission: 'purchase.view',
           icon: (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polyline points="20 6 9 17 4 12" />
@@ -235,7 +235,7 @@ export function Sidebar() {
         {
           key: 'nav.vendorBills',
           href: '/procurement/bills',
-          permission: 'procurement.po.view',
+          permission: 'purchase.view',
           icon: (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <rect x="2" y="4" width="20" height="16" rx="2" />
@@ -248,7 +248,7 @@ export function Sidebar() {
         {
           key: 'nav.purchaseReturns',
           href: '/procurement/returns',
-          permission: 'procurement.po.view',
+          permission: 'purchase.view',
           icon: (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polyline points="1 4 1 10 7 10" />
@@ -276,7 +276,7 @@ export function Sidebar() {
         {
           key: 'nav.categoryHierarchy',
           href: '/catalog/categories',
-          permission: 'category.view',
+          permission: 'product.view',
           icon: (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="6" y1="3" x2="6" y2="15" />
@@ -380,7 +380,7 @@ export function Sidebar() {
         {
           key: 'nav.profitLoss',
           href: '/finance/profit-loss',
-          permission: 'report.view',
+          permission: 'reports.view',
           icon: (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="18" y1="20" x2="18" y2="10" />
@@ -392,7 +392,7 @@ export function Sidebar() {
         {
           key: 'nav.arAging',
           href: '/finance/ar-aging',
-          permission: 'customer_debt.view',
+          permission: 'finance.view',
           icon: (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <rect x="2" y="4" width="20" height="16" rx="2" />
@@ -403,7 +403,7 @@ export function Sidebar() {
         {
           key: 'nav.reportsCenter',
           href: '/reports',
-          permission: 'report.view',
+          permission: 'reports.view',
           icon: (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
@@ -414,7 +414,7 @@ export function Sidebar() {
         {
           key: 'nav.marketingInsights',
           href: '/marketing/insights',
-          permission: 'report.view',
+          permission: 'reports.view',
           icon: (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
@@ -429,7 +429,7 @@ export function Sidebar() {
         {
           key: 'nav.outletsWarehouses',
           href: '/company/outlets',
-          permission: 'outlet.view',
+          permission: 'company.view',
           icon: (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
@@ -464,7 +464,7 @@ export function Sidebar() {
         {
           key: 'nav.systemSettings',
           href: '/company/settings',
-          permission: 'company.settings.view',
+          permission: 'company.view',
           icon: (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="3" />

@@ -68,6 +68,33 @@ export default function PosSessionsPage() {
   const [xReportData, setXReportData] = useState<any>(null);
   const [xReportModalOpen, setXReportModalOpen] = useState(false);
   const [reportModalType, setReportModalType] = useState<'X_REPORT' | 'Z_REPORT'>('X_REPORT');
+  const [printFormat, setPrintFormat] = useState<'THERMAL' | 'A4'>('THERMAL');
+  const [reportContentType, setReportContentType] = useState<'SUMMARY' | 'ITEM_SALES' | 'DETAIL'>('SUMMARY');
+  const [selectedSessionIds, setSelectedSessionIds] = useState<string[]>([]);
+
+  const toggleSelectSession = (id: string) => {
+    setSelectedSessionIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  const toggleSelectAll = (list: PosSessionSummary[]) => {
+    const allIds = list.map((s) => s.id);
+    const allSelected = allIds.length > 0 && allIds.every((id) => selectedSessionIds.includes(id));
+    if (allSelected) {
+      setSelectedSessionIds((prev) => prev.filter((id) => !allIds.includes(id)));
+    } else {
+      setSelectedSessionIds((prev) => Array.from(new Set([...prev, ...allIds])));
+    }
+  };
+
+  const handlePrint = (format: 'THERMAL' | 'A4', contentType?: 'SUMMARY' | 'ITEM_SALES' | 'DETAIL') => {
+    setPrintFormat(format);
+    if (contentType) setReportContentType(contentType);
+    setTimeout(() => {
+      window.print();
+    }, 150);
+  };
 
   const [closeModalOpen, setCloseModalOpen] = useState(false);
   const [sessionToClose, setSessionToClose] = useState<PosSessionSummary | null>(null);
@@ -75,6 +102,33 @@ export default function PosSessionsPage() {
   const [supervisorPin, setSupervisorPin] = useState('');
   const [closingNotes, setClosingNotes] = useState('');
   const [closingInProgress, setClosingInProgress] = useState(false);
+
+  // Interactive Session Orders Explorer State (Bukan Print Report)
+  const [orderDetailModalOpen, setOrderDetailModalOpen] = useState(false);
+  const [orderDetailSession, setOrderDetailSession] = useState<PosSessionSummary | null>(null);
+  const [orderDetailData, setOrderDetailData] = useState<any>(null);
+  const [orderDetailLoading, setOrderDetailLoading] = useState(false);
+  const [orderSearchQuery, setOrderSearchQuery] = useState('');
+  const [expandedOrderIds, setExpandedOrderIds] = useState<string[]>([]);
+
+  const handleOpenOrderDetails = async (session: PosSessionSummary) => {
+    setOrderDetailSession(session);
+    setOrderDetailModalOpen(true);
+    setOrderDetailLoading(true);
+    setOrderSearchQuery('');
+    setExpandedOrderIds([]);
+    try {
+      const res = await api.get<any>(`/pos/sessions/${session.id}/summary`);
+      setOrderDetailData(res);
+      if (res?.transactions) {
+        setExpandedOrderIds(res.transactions.map((t: any) => t.id || t.orderNumber));
+      }
+    } catch (err: any) {
+      showToast('error', err.message || (locale === 'id' ? 'Gagal memuat rincian order sesi' : 'Failed to load session orders'));
+    } finally {
+      setOrderDetailLoading(false);
+    }
+  };
 
   const [cashAdjustModalOpen, setCashAdjustModalOpen] = useState(false);
   const [sessionToAdjust, setSessionToAdjust] = useState<PosSessionSummary | null>(null);
@@ -85,6 +139,7 @@ export default function PosSessionsPage() {
 
   const formatCurrency = (val: number | undefined | null) =>
     new Intl.NumberFormat(locale === 'id' ? 'id-ID' : 'en-US', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val || 0);
+
 
   const fmtDate = (dt?: string) => dt ? new Date(dt).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US') : '-';
   const fmtTime = (dt?: string) => dt ? new Date(dt).toLocaleTimeString(locale === 'id' ? 'id-ID' : 'en-US') : '-';
@@ -207,9 +262,124 @@ export default function PosSessionsPage() {
   };
 
   const handleOpenReportModal = async (session: PosSessionSummary, type: 'X_REPORT' | 'Z_REPORT') => {
-    setSelectedSession(session); setReportModalType(type);
-    try { const summary = await api.get<any>(`/pos/sessions/${session.id}/summary`); setXReportData(summary); setXReportModalOpen(true); }
-    catch (err: any) { showToast('error', err.message || (locale === 'id' ? 'Gagal memuat laporan' : 'Failed to load report')); }
+    setSelectedSession(session);
+    setReportModalType(type);
+    setReportContentType('SUMMARY');
+    try {
+      const summary = await api.get<any>(`/pos/sessions/${session.id}/summary`);
+      setXReportData(summary);
+      setXReportModalOpen(true);
+    } catch (err: any) {
+      showToast('error', err.message || (locale === 'id' ? 'Gagal memuat laporan' : 'Failed to load report'));
+    }
+  };
+
+  const handleOpenCombinedReport = async (sessionIds: string[]) => {
+    if (!sessionIds.length) {
+      showToast('warning', locale === 'id' ? 'Pilih minimal 1 atau 2 sesi kasir terlebih dahulu' : 'Select at least 1 or 2 cashier sessions first');
+      return;
+    }
+    setReportContentType('SUMMARY');
+    setLoading(true);
+
+    try {
+      const summaries = await Promise.all(
+        sessionIds.map((id) => api.get<any>(`/pos/sessions/${id}/summary`))
+      );
+
+      const sessionNumbers = summaries.map((s) => s.session?.sessionNumber || s.sessionNumber).filter(Boolean);
+      const outlets = Array.from(new Set(summaries.map((s) => s.session?.outlet?.name).filter(Boolean)));
+      const registers = Array.from(new Set(summaries.map((s) => s.session?.register?.name).filter(Boolean)));
+      const cashiers = Array.from(new Set(summaries.map((s) => s.session?.cashier?.displayName || s.session?.cashier?.email).filter(Boolean)));
+
+      const allTransactions = summaries
+        .flatMap((s) => s.transactions || [])
+        .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+
+      const paymentMap: Record<string, { paymentMethodId: string; name: string; type: string; totalReceived: number; totalRefunded: number; netAmount: number }> = {};
+      for (const s of summaries) {
+        for (const pb of s.paymentBreakdown || []) {
+          const key = `${pb.name}_${pb.type}`;
+          const curr = paymentMap[key] || {
+            paymentMethodId: pb.paymentMethodId,
+            name: pb.name,
+            type: pb.type,
+            totalReceived: 0,
+            totalRefunded: 0,
+            netAmount: 0,
+          };
+          curr.totalReceived += (pb.totalReceived || 0);
+          curr.totalRefunded += (pb.totalRefunded || 0);
+          curr.netAmount += (pb.netAmount || 0);
+          paymentMap[key] = curr;
+        }
+      }
+
+      const totalOpeningFloat = summaries.reduce((sum, s) => sum + (s.session?.openingCashFloat ?? s.openingBalance ?? 0), 0);
+      const totalCashSales = summaries.reduce((sum, s) => sum + (s.cashSales ?? s.cashReconciliation?.cashSales ?? 0), 0);
+      const totalCashRefunds = summaries.reduce((sum, s) => sum + (s.cashRefunds ?? s.cashReconciliation?.cashRefunds ?? 0), 0);
+      const totalCashIn = summaries.reduce((sum, s) => sum + (s.cashIn ?? s.cashReconciliation?.cashIn ?? 0), 0);
+      const totalCashOut = summaries.reduce((sum, s) => sum + (s.cashOut ?? s.cashReconciliation?.cashOut ?? 0), 0);
+      const totalExpectedCash = summaries.reduce((sum, s) => sum + (s.expectedCash ?? s.cashReconciliation?.expectedCashInDrawer ?? 0), 0);
+      const totalActualCash = summaries.reduce((sum, s) => sum + (s.session?.closingCashActual ?? s.cashReconciliation?.actualCashInDrawer ?? 0), 0);
+      const totalCashDifference = totalActualCash - totalExpectedCash;
+
+      const totalGrossSales = summaries.reduce((sum, s) => sum + (s.salesSummary?.totalGrossSales ?? s.totalSales ?? 0), 0);
+      const totalDiscounts = summaries.reduce((sum, s) => sum + (s.salesSummary?.totalDiscounts ?? 0), 0);
+      const totalRefunds = summaries.reduce((sum, s) => sum + (s.salesSummary?.totalRefunds ?? 0), 0);
+      const totalNetSales = summaries.reduce((sum, s) => sum + (s.salesSummary?.totalNetSales ?? s.totalSales ?? 0), 0);
+
+      const earliestOpened = summaries.map((s) => s.session?.openedAt).filter(Boolean).sort()[0];
+      const latestClosed = summaries.map((s) => s.session?.closedAt).filter(Boolean).sort().reverse()[0];
+
+      const combinedReport = {
+        isCombined: true,
+        sessionCount: summaries.length,
+        sessionNumbers,
+        session: {
+          id: 'COMBINED',
+          sessionNumber: sessionNumbers.join(' + '),
+          status: summaries.every((s) => s.session?.status === 'CLOSED') ? 'CLOSED' : 'OPEN',
+          openedAt: earliestOpened,
+          closedAt: latestClosed,
+          openingCashFloat: totalOpeningFloat,
+          closingCashActual: totalActualCash,
+          closingCashExpected: totalExpectedCash,
+          cashDifference: totalCashDifference,
+          cashier: { displayName: cashiers.join(', ') || '-' },
+          outlet: { name: outlets.join(', ') || 'Multi-Outlet' },
+          register: { name: registers.join(', ') || 'Multi-Register' },
+        },
+        salesSummary: {
+          orderCount: allTransactions.length,
+          totalGrossSales,
+          totalDiscounts,
+          totalRefunds,
+          totalNetSales,
+        },
+        paymentBreakdown: Object.values(paymentMap),
+        transactions: allTransactions,
+        cashReconciliation: {
+          openingCashFloat: totalOpeningFloat,
+          cashSales: totalCashSales,
+          cashRefunds: totalCashRefunds,
+          cashIn: totalCashIn,
+          cashOut: totalCashOut,
+          expectedCashInDrawer: totalExpectedCash,
+          actualCashInDrawer: totalActualCash,
+          cashDifference: totalCashDifference,
+        },
+      };
+
+      setSelectedSession(combinedReport.session as any);
+      setXReportData(combinedReport);
+      setReportModalType('Z_REPORT');
+      setXReportModalOpen(true);
+    } catch (err: any) {
+      showToast('error', err.message || (locale === 'id' ? 'Gagal memuat data laporan gabungan' : 'Failed to load combined report'));
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleOpenCloseModal = async (session: PosSessionSummary) => {
@@ -375,6 +545,40 @@ export default function PosSessionsPage() {
         </div>
       </div>
 
+      {/* Multi-Session Selection Action Banner */}
+      {selectedSessionIds.length > 0 && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(37,141,203,0.12)', border: '1px solid var(--brand-ocean)', padding: '10px 16px', borderRadius: '8px', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <span style={{ fontSize: '20px' }}>📑</span>
+            <div>
+              <strong style={{ color: 'var(--brand-ocean)', fontSize: '13px' }}>
+                {selectedSessionIds.length} {locale === 'id' ? 'Sesi Kasir Dipilih' : 'Shifts Selected'}
+              </strong>
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                {locale === 'id' ? 'Gabungkan beberapa shift menjadi 1 laporan rekonsiliasi kas, rekap per item produk, dan buku order.' : 'Combine multiple cashier shifts into 1 consolidated report.'}
+              </div>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              style={{ fontWeight: 700 }}
+              onClick={() => handleOpenCombinedReport(selectedSessionIds)}
+            >
+              📊 {locale === 'id' ? `Buka Laporan Gabungan (${selectedSessionIds.length} Sesi)` : `Combined Report (${selectedSessionIds.length})`}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => setSelectedSessionIds([])}
+            >
+              {locale === 'id' ? 'Batal Pilih' : 'Deselect All'}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Tabs */}
       <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '8px' }}>
         <button type="button" className={`btn ${activeTab === 'ACTIVE' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => { setActiveTab('ACTIVE'); setCurrentPage(1); }} style={{ fontWeight: 700 }}>
@@ -393,6 +597,14 @@ export default function PosSessionsPage() {
           <thead>
             {activeTab === 'ACTIVE' ? (
               <tr>
+                <th style={{ width: '38px', textAlign: 'center' }}>
+                  <input
+                    type="checkbox"
+                    checked={paginatedList.length > 0 && paginatedList.every((s) => selectedSessionIds.includes(s.id))}
+                    onChange={() => toggleSelectAll(paginatedList)}
+                    title={locale === 'id' ? 'Pilih Semua di Halaman Ini' : 'Select All on Page'}
+                  />
+                </th>
                 <th>{t('sessions.sessionNo')}</th><th>{t('sessions.cashier')}</th><th>{t('sessions.register')}</th>
                 <th>{locale === 'id' ? 'Outlet & Gudang' : 'Outlet & Warehouse'}</th><th>{t('sessions.openedAt')}</th>
                 <th>{t('sessions.openingFloat')}</th><th>{locale === 'id' ? 'Omzet Shift' : 'Shift Sales'}</th>
@@ -400,6 +612,14 @@ export default function PosSessionsPage() {
               </tr>
             ) : (
               <tr>
+                <th style={{ width: '38px', textAlign: 'center' }}>
+                  <input
+                    type="checkbox"
+                    checked={paginatedList.length > 0 && paginatedList.every((s) => selectedSessionIds.includes(s.id))}
+                    onChange={() => toggleSelectAll(paginatedList)}
+                    title={locale === 'id' ? 'Pilih Semua di Halaman Ini' : 'Select All on Page'}
+                  />
+                </th>
                 <th>{t('sessions.sessionNo')}</th><th>{t('sessions.cashier')}</th><th>{locale === 'id' ? 'Register & Outlet' : 'Register & Outlet'}</th>
                 <th>{t('sessions.closedAt')}</th><th>{t('sessions.openingFloat')}</th><th>{locale === 'id' ? 'Total Omzet' : 'Total Sales'}</th>
                 <th>{t('sessions.actualEndingCash')}</th><th>{t('sessions.cashDifference')}</th>
@@ -409,19 +629,26 @@ export default function PosSessionsPage() {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={activeTab === 'ACTIVE' ? 9 : 10} style={{ textAlign: 'center', padding: '48px', color: 'var(--text-muted)' }}>
+              <tr><td colSpan={activeTab === 'ACTIVE' ? 10 : 11} style={{ textAlign: 'center', padding: '48px', color: 'var(--text-muted)' }}>
                 <div style={{ display: 'inline-block', animation: 'spin 1s linear infinite', fontSize: '22px' }}>⏳</div>
                 <div style={{ marginTop: '10px', fontSize: '13px' }}>{t('common.loading')}</div>
               </td></tr>
             ) : activeTab === 'ACTIVE' ? (
               filteredList.length === 0 ? (
-                <tr><td colSpan={9} style={{ textAlign: 'center', padding: '56px', color: 'var(--text-muted)' }}>
+                <tr><td colSpan={10} style={{ textAlign: 'center', padding: '56px', color: 'var(--text-muted)' }}>
                   <div style={{ fontSize: '40px', marginBottom: '12px' }}>🍃</div>
                   <div style={{ fontWeight: 700, fontSize: '15px', marginBottom: '6px' }}>{locale === 'id' ? 'Tidak Ada Shift Kasir Aktif' : 'No Active Cashier Shifts'}</div>
                   <div style={{ fontSize: '12px' }}>{locale === 'id' ? 'Klik "Buka Shift Baru" untuk memulai.' : 'Click "Open New Shift" to get started.'}</div>
                 </td></tr>
               ) : paginatedList.map((s) => (
-                <tr key={s.id}>
+                <tr key={s.id} style={{ background: selectedSessionIds.includes(s.id) ? 'rgba(37,141,203,0.06)' : undefined }}>
+                  <td style={{ textAlign: 'center' }}>
+                    <input
+                      type="checkbox"
+                      checked={selectedSessionIds.includes(s.id)}
+                      onChange={() => toggleSelectSession(s.id)}
+                    />
+                  </td>
                   <td><strong style={{ color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)', fontSize: '13px' }}>#{s.sessionNumber}</strong></td>
                   <td>
                     <div style={{ fontWeight: 600, fontSize: '13px' }}>{s.cashier?.displayName || s.cashier?.email || (locale === 'id' ? 'Kasir' : 'Cashier')}</div>
@@ -442,12 +669,21 @@ export default function PosSessionsPage() {
                   <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, fontSize: '13px' }}>{formatCurrency(s.openingBalance ?? s.openingCashFloat ?? 0)}</td>
                   <td>
                     <div style={{ color: 'var(--color-success)', fontWeight: 700, fontFamily: 'var(--font-mono)', fontSize: '13px' }}>{formatCurrency(s.totalSales || 0)}</div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{s.totalTransactions ?? (s as any)._count?.salesOrders ?? 0} {locale === 'id' ? 'Nota' : 'Receipts'}</div>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-xs"
+                      style={{ fontSize: '11px', padding: '1px 6px', color: 'var(--brand-ocean)', textDecoration: 'underline', marginTop: '2px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                      onClick={() => handleOpenOrderDetails(s)}
+                      title={locale === 'id' ? 'Klik untuk melihat rincian order sesi ini' : 'Click to inspect orders'}
+                    >
+                      📦 {s.totalTransactions ?? (s as any)._count?.salesOrders ?? 0} {locale === 'id' ? 'Nota (Lihat)' : 'Receipts'}
+                    </button>
                   </td>
                   <td><span className="badge badge-success" style={{ fontSize: '11px' }}>🟢 {locale === 'id' ? 'AKTIF' : 'ACTIVE'}</span></td>
                   <td style={{ textAlign: 'right' }}>
                     <div style={{ display: 'flex', gap: '5px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
                       <Link href="/pos" className="btn btn-primary btn-xs">POS</Link>
+                      <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleOpenOrderDetails(s)}>📦 {locale === 'id' ? 'Detail Order' : 'Orders'}</button>
                       <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleOpenCashAdjustModal(s)}>{locale === 'id' ? 'Kas In/Out' : 'Cash Adjust'}</button>
                       <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleOpenReportModal(s, 'X_REPORT')}>📊 X-Report</button>
                       <button type="button" className="btn btn-ghost btn-xs" style={{ color: 'var(--color-danger)', border: '1px solid rgba(239,68,68,0.3)' }} onClick={() => handleOpenCloseModal(s)}>
@@ -459,7 +695,7 @@ export default function PosSessionsPage() {
               ))
             ) : (
               filteredList.length === 0 ? (
-                <tr><td colSpan={10} style={{ textAlign: 'center', padding: '56px', color: 'var(--text-muted)' }}>
+                <tr><td colSpan={11} style={{ textAlign: 'center', padding: '56px', color: 'var(--text-muted)' }}>
                   <div style={{ fontSize: '40px', marginBottom: '12px' }}>📂</div>
                   <div style={{ fontWeight: 700, fontSize: '15px' }}>{locale === 'id' ? 'Belum Ada Riwayat Shift Ditutup' : 'No Closed Shift Records'}</div>
                 </td></tr>
@@ -468,7 +704,14 @@ export default function PosSessionsPage() {
                 const expCalc = s.expectedBalance ?? s.closingCashExpected ?? 0;
                 const diff = s.discrepancy ?? s.cashDifference ?? (closingCash - expCalc);
                 return (
-                  <tr key={s.id}>
+                  <tr key={s.id} style={{ background: selectedSessionIds.includes(s.id) ? 'rgba(37,141,203,0.06)' : undefined }}>
+                    <td style={{ textAlign: 'center' }}>
+                      <input
+                        type="checkbox"
+                        checked={selectedSessionIds.includes(s.id)}
+                        onChange={() => toggleSelectSession(s.id)}
+                      />
+                    </td>
                     <td><strong style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: '13px' }}>#{s.sessionNumber}</strong></td>
                     <td>
                       <div style={{ fontWeight: 600, fontSize: '13px' }}>{s.cashier?.displayName || s.cashier?.email || (locale === 'id' ? 'Kasir' : 'Cashier')}</div>
@@ -480,7 +723,18 @@ export default function PosSessionsPage() {
                     </td>
                     <td>{s.closedAt ? <><div style={{ fontSize: '13px' }}>{fmtDate(s.closedAt)}</div><div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{fmtTime(s.closedAt)}</div></> : '-'}</td>
                     <td style={{ fontFamily: 'var(--font-mono)', fontSize: '13px' }}>{formatCurrency(s.openingBalance ?? s.openingCashFloat ?? 0)}</td>
-                    <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, fontSize: '13px' }}>{formatCurrency(s.totalSales || 0)}</td>
+                    <td>
+                      <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, fontSize: '13px' }}>{formatCurrency(s.totalSales || 0)}</div>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-xs"
+                        style={{ fontSize: '11px', padding: '1px 6px', color: 'var(--brand-ocean)', textDecoration: 'underline', marginTop: '2px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                        onClick={() => handleOpenOrderDetails(s)}
+                        title={locale === 'id' ? 'Klik untuk melihat rincian order sesi ini' : 'Click to inspect orders'}
+                      >
+                        📦 {s.totalTransactions ?? (s as any)._count?.salesOrders ?? 0} {locale === 'id' ? 'Nota (Lihat)' : 'Orders'}
+                      </button>
+                    </td>
                     <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '13px' }}>{formatCurrency(closingCash)}</td>
                     <td>
                       {diff === 0 ? <span className="badge badge-success">✓ {locale === 'id' ? 'Sesuai' : 'Balanced'}</span>
@@ -488,227 +742,814 @@ export default function PosSessionsPage() {
                         : <span className="badge badge-danger">{formatCurrency(diff)} ({locale === 'id' ? 'Kurang' : 'Short'})</span>}
                     </td>
                     <td><span className="badge badge-neutral">🔒 {locale === 'id' ? 'DITUTUP' : 'CLOSED'}</span></td>
-                    <td style={{ textAlign: 'right' }}><button type="button" className="btn btn-secondary btn-xs" onClick={() => handleOpenReportModal(s, 'Z_REPORT')}>📄 Z-Report</button></td>
+                    <td style={{ textAlign: 'right' }}>
+                      <div style={{ display: 'flex', gap: '5px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                        <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleOpenOrderDetails(s)}>📦 {locale === 'id' ? 'Detail Order' : 'Orders'}</button>
+                        <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleOpenReportModal(s, 'Z_REPORT')}>📄 Z-Report</button>
+                      </div>
+                    </td>
                   </tr>
                 );
               })
             )}
+
           </tbody>
         </table>
       </div>
 
       <Pagination currentPage={currentPage} totalItems={filteredList.length} pageSize={pageSize} onPageChange={setCurrentPage} onPageSizeChange={setPageSize} itemLabel={locale === 'id' ? 'sesi kasir' : 'cashier shifts'} />
 
-      {/* X/Z Report Modal */}
+      {/* X/Z Report & Multi-Session Combined Report Modal */}
       <ModalPortal isOpen={xReportModalOpen && !!selectedSession && !!xReportData} onClose={() => setXReportModalOpen(false)}>
-        {selectedSession && xReportData && (
-          <div className="modal-card" style={{ maxWidth: '820px', width: '96vw', padding: '24px', background: 'var(--bg-surface)', border: '1px solid var(--border-strong)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-xl)', maxHeight: '92vh', overflowY: 'auto' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '14px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div style={{ fontSize: '26px', background: 'rgba(56,189,248,0.12)', padding: '8px 12px', borderRadius: '10px' }}>{reportModalType === 'X_REPORT' ? '📊' : '📜'}</div>
-                <div>
-                  <h3 style={{ fontSize: '18px', fontWeight: 800, margin: 0 }}>{reportModalType === 'X_REPORT' ? (locale === 'id' ? 'X-Report — Shift Berjalan' : 'X-Report — Real-Time Shift') : (locale === 'id' ? 'Z-Report — Tutup Shift' : 'Z-Report — End of Shift')}</h3>
-                  <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>#{selectedSession.sessionNumber} • {selectedSession.outlet?.name || 'Store'} • {selectedSession.register?.name || 'POS'}</p>
+        {selectedSession && xReportData && (() => {
+          const modalFloat = xReportData?.openingBalance ?? xReportData?.openingCashFloat ?? selectedSession?.openingCashFloat ?? 0;
+          const modalCashSales = xReportData?.cashSales ?? xReportData?.cashReconciliation?.cashSales ?? 0;
+          const modalCashIn = xReportData?.cashIn ?? xReportData?.cashReconciliation?.cashIn ?? 0;
+          const modalCashOut = xReportData?.cashOut ?? xReportData?.cashReconciliation?.cashOut ?? 0;
+          const expectedCash = xReportData?.expectedCash ?? xReportData?.cashReconciliation?.expectedCashInDrawer ?? (modalFloat + modalCashSales + modalCashIn - modalCashOut);
+          const totalOrderCount = (xReportData?.transactions || []).length;
+          const totalItemCountSold = (xReportData?.transactions || []).reduce((acc: number, t: any) => acc + (t.totalQty || 0), 0);
+          const totalNetSales = xReportData?.salesSummary?.totalNetSales || xReportData?.totalSales || 0;
+          const totalDiscounts = xReportData?.salesSummary?.totalDiscounts || 0;
+          const totalGrossSales = xReportData?.salesSummary?.totalGrossSales || xReportData?.totalSales || 0;
+          const totalRefunds = xReportData?.salesSummary?.totalRefunds || 0;
+          const totalTaxes = xReportData?.salesSummary?.totalTaxes || 0;
+          const actualCash = selectedSession?.closingCashActual ?? selectedSession?.closingBalance ?? xReportData?.session?.closingCashActual ?? xReportData?.session?.closingBalance ?? xReportData?.closingCashActual ?? null;
+          const cashDiff = selectedSession?.cashDifference ?? selectedSession?.discrepancy ?? xReportData?.session?.cashDifference ?? (actualCash != null ? (actualCash - expectedCash) : 0);
+
+
+
+          // Aggregated item sales computation
+          const itemMap: Record<string, {
+            productName: string;
+            productSku: string;
+            uomName: string;
+            totalQty: number;
+            unitPrice: number;
+            totalGross: number;
+            totalDiscount: number;
+            totalNet: number;
+            orderCount: number;
+          }> = {};
+
+          for (const tx of (xReportData?.transactions || [])) {
+            for (const line of (tx.lines || [])) {
+              const key = line.productSku && line.productSku !== '-' ? line.productSku : line.productName;
+              if (!itemMap[key]) {
+                itemMap[key] = {
+                  productName: line.productName || 'Item',
+                  productSku: line.productSku || '-',
+                  uomName: line.uomName || 'Pcs',
+                  totalQty: 0,
+                  unitPrice: Number(line.unitPrice) || 0,
+                  totalGross: 0,
+                  totalDiscount: 0,
+                  totalNet: 0,
+                  orderCount: 0,
+                };
+              }
+              const qty = Number(line.quantity) || 0;
+              const price = Number(line.unitPrice) || 0;
+              const disc = Number(line.discountAmount) || 0;
+              const net = Number(line.subtotal) || (qty * price - disc);
+
+              itemMap[key].totalQty += qty;
+              itemMap[key].totalGross += (qty * price);
+              itemMap[key].totalDiscount += disc;
+              itemMap[key].totalNet += net;
+              itemMap[key].orderCount += 1;
+            }
+          }
+
+          const itemSalesList = Object.values(itemMap).sort((a, b) => b.totalNet - a.totalNet);
+          const totalVariants = itemSalesList.length;
+
+          return (
+            <div className="modal-card" style={{ maxWidth: printFormat === 'THERMAL' ? '540px' : (reportContentType === 'DETAIL' || reportContentType === 'ITEM_SALES' ? '1020px' : '900px'), width: '96vw', padding: '24px', background: 'var(--bg-surface)', border: '1px solid var(--border-strong)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-xl)', maxHeight: '92vh', overflowY: 'auto' }}>
+              {/* Modal Header & Controls Switcher */}
+              <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '14px', flexWrap: 'wrap', gap: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div style={{ fontSize: '26px', background: xReportData.isCombined ? 'rgba(168,85,247,0.14)' : 'rgba(56,189,248,0.12)', padding: '8px 12px', borderRadius: '10px' }}>
+                    {xReportData.isCombined ? '📑' : (reportModalType === 'X_REPORT' ? '📊' : '📜')}
+                  </div>
+                  <div>
+                    <h3 style={{ fontSize: '18px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      {xReportData.isCombined ? (
+                        <>
+                          <span>Laporan Gabungan ({xReportData.sessionCount} Sesi Kasir)</span>
+                          <span className="badge badge-primary" style={{ fontSize: '11px' }}>COMBINED SHIFTS</span>
+                        </>
+                      ) : reportModalType === 'X_REPORT' ? (
+                        locale === 'id' ? 'X-Report — Shift Berjalan' : 'X-Report — Real-Time Shift'
+                      ) : (
+                        locale === 'id' ? 'Z-Report — Rekonsiliasi Tutup Shift' : 'Z-Report — End of Shift'
+                      )}
+                    </h3>
+                    <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
+                      {xReportData.isCombined
+                        ? `Sesi Terpilih: #${xReportData.sessionNumbers?.join(' • #')} • ${selectedSession.outlet?.name || 'Multi-Outlet'}`
+                        : `#{selectedSession.sessionNumber} • ${selectedSession.outlet?.name || 'Store'} • ${selectedSession.register?.name || 'POS'}`}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Double Toggle Pills: Tipe Laporan (3 Tipe) & Format Kertas (Thermal / A4) */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                  {/* Tipe Konten Laporan (3 Options) */}
+                  <div style={{ display: 'flex', background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '2px' }}>
+                    <button
+                      type="button"
+                      className={`btn btn-xs ${reportContentType === 'SUMMARY' ? 'btn-primary' : 'btn-ghost'}`}
+                      style={{ fontWeight: reportContentType === 'SUMMARY' ? 700 : 500, borderRadius: '6px', fontSize: '11px', padding: '4px 10px' }}
+                      onClick={() => setReportContentType('SUMMARY')}
+                    >
+                      📊 {locale === 'id' ? 'Z-Report Kas' : 'Z-Report'}
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn btn-xs ${reportContentType === 'ITEM_SALES' ? 'btn-primary' : 'btn-ghost'}`}
+                      style={{ fontWeight: reportContentType === 'ITEM_SALES' ? 700 : 500, borderRadius: '6px', fontSize: '11px', padding: '4px 10px' }}
+                      onClick={() => setReportContentType('ITEM_SALES')}
+                    >
+                      📦 {locale === 'id' ? 'Totalan Per Item' : 'Item Sales Recap'}
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn btn-xs ${reportContentType === 'DETAIL' ? 'btn-primary' : 'btn-ghost'}`}
+                      style={{ fontWeight: reportContentType === 'DETAIL' ? 700 : 500, borderRadius: '6px', fontSize: '11px', padding: '4px 10px' }}
+                      onClick={() => setReportContentType('DETAIL')}
+                    >
+                      📋 {locale === 'id' ? 'Rincian Per Struk' : 'Itemized Ledger'}
+                    </button>
+                  </div>
+
+                  {/* Format Kertas Print */}
+                  <div style={{ display: 'flex', background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '2px' }}>
+                    <button
+                      type="button"
+                      className={`btn btn-xs ${printFormat === 'THERMAL' ? 'btn-primary' : 'btn-ghost'}`}
+                      style={{ fontWeight: printFormat === 'THERMAL' ? 700 : 500, borderRadius: '6px', fontSize: '11px', padding: '4px 10px' }}
+                      onClick={() => setPrintFormat('THERMAL')}
+                    >
+                      🧾 {locale === 'id' ? 'Thermal (Struk)' : 'Thermal'}
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn btn-xs ${printFormat === 'A4' ? 'btn-primary' : 'btn-ghost'}`}
+                      style={{ fontWeight: printFormat === 'A4' ? 700 : 500, borderRadius: '6px', fontSize: '11px', padding: '4px 10px' }}
+                      onClick={() => setPrintFormat('A4')}
+                    >
+                      📄 {locale === 'id' ? 'Dokumen (A4)' : 'A4 Document'}
+                    </button>
+                  </div>
+
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => setXReportModalOpen(false)}>✕</button>
                 </div>
               </div>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setXReportModalOpen(false)}>✕</button>
-            </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px', marginBottom: '16px', background: 'var(--bg-canvas)', padding: '12px 16px', borderRadius: '8px', border: '1px solid var(--border-subtle)', fontSize: '12px' }}>
-              <div><span style={{ color: 'var(--text-muted)' }}>{t('sessions.cashier')}:</span> <strong>{selectedSession.cashier?.displayName || selectedSession.cashier?.email || '-'}</strong></div>
-              <div><span style={{ color: 'var(--text-muted)' }}>{t('sessions.warehouse')}:</span> <strong>{selectedSession.warehouse?.name || '-'}</strong></div>
-              <div><span style={{ color: 'var(--text-muted)' }}>{t('sessions.openedAt')}:</span> <strong>{fmtDateTime(selectedSession.openedAt)}</strong></div>
-              <div><span style={{ color: 'var(--text-muted)' }}>{t('sessions.closedAt')}:</span> <strong>{selectedSession.closedAt ? fmtDateTime(selectedSession.closedAt) : (locale === 'id' ? 'Sedang Berjalan' : 'Running')}</strong></div>
-            </div>
-
-            <div style={{ marginBottom: '16px' }}>
-              <div style={{ fontSize: '13px', fontWeight: 800, marginBottom: '8px' }}>📈 {locale === 'id' ? 'Ringkasan Penjualan' : 'Sales Summary'}</div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
-                {[
-                  { label: locale === 'id' ? 'PENJUALAN KOTOR' : 'GROSS SALES', val: xReportData?.salesSummary?.totalGrossSales || xReportData?.totalSales || 0, color: 'var(--text-main)' },
-                  { label: locale === 'id' ? 'DISKON' : 'DISCOUNTS', val: -(xReportData?.salesSummary?.totalDiscounts || 0), color: 'var(--color-warning)' },
-                  { label: locale === 'id' ? 'RETUR' : 'RETURNS', val: -(xReportData?.salesSummary?.totalRefunds || 0), color: 'var(--color-danger)' },
-                  { label: locale === 'id' ? 'OMZET BERSIH' : 'NET SALES', val: xReportData?.salesSummary?.totalNetSales || xReportData?.totalSales || 0, color: 'var(--color-success)' },
-                ].map((k, i) => (
-                  <div key={i} style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '6px', padding: '10px 12px' }}>
-                    <div style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 700 }}>{k.label}</div>
-                    <div style={{ fontSize: '13px', fontWeight: 800, color: k.color, marginTop: '3px', fontFamily: 'var(--font-mono)' }}>{k.val < 0 ? `-${formatCurrency(Math.abs(k.val))}` : formatCurrency(k.val)}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div style={{ marginBottom: '16px' }}>
-              <div style={{ fontSize: '13px', fontWeight: 800, marginBottom: '8px' }}>💳 {locale === 'id' ? 'Rincian Metode Pembayaran' : 'Payment Breakdown'}</div>
-              <div style={{ border: '1px solid var(--border-subtle)', borderRadius: '8px', overflow: 'hidden' }}>
-                <table className="data-table" style={{ margin: 0 }}>
-                  <thead><tr>
-                    <th style={{ fontSize: '11px' }}>{locale === 'id' ? 'Metode' : 'Method'}</th><th style={{ fontSize: '11px' }}>{locale === 'id' ? 'Tipe' : 'Type'}</th>
-                    <th style={{ fontSize: '11px', textAlign: 'right' }}>{locale === 'id' ? 'Diterima' : 'Received'}</th>
-                    <th style={{ fontSize: '11px', textAlign: 'right' }}>{locale === 'id' ? 'Refund' : 'Refunded'}</th>
-                    <th style={{ fontSize: '11px', textAlign: 'right' }}>{locale === 'id' ? 'Neto' : 'Net'}</th>
-                  </tr></thead>
-                  <tbody>
-                    {(xReportData?.paymentBreakdown || []).length === 0 ? (
-                      <tr><td colSpan={5} style={{ textAlign: 'center', padding: '16px', color: 'var(--text-muted)', fontSize: '12px' }}>{locale === 'id' ? 'Belum ada transaksi pembayaran' : 'No payments recorded'}</td></tr>
-                    ) : xReportData.paymentBreakdown.map((pm: any, idx: number) => (
-                      <tr key={idx}>
-                        <td style={{ fontWeight: 600, fontSize: '12px' }}>{pm.type === 'CASH' ? '💵' : pm.type === 'EWALLET' ? '📱' : '💳'} {pm.name}</td>
-                        <td style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{pm.type}</td>
-                        <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>{formatCurrency(pm.totalReceived)}</td>
-                        <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--color-danger)' }}>{pm.totalRefunded > 0 ? `-${formatCurrency(pm.totalRefunded)}` : '-'}</td>
-                        <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '12px', color: 'var(--brand-ocean)' }}>{formatCurrency(pm.netAmount)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Daftar Transaksi Penjualan Sesi */}
-            <div style={{ marginBottom: '16px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                <div style={{ fontSize: '13px', fontWeight: 800 }}>🧾 {locale === 'id' ? 'Daftar Transaksi Sesi' : 'Session Transactions'}</div>
-                <span className="badge badge-secondary" style={{ fontSize: '11px', fontWeight: 700 }}>
-                  {(xReportData?.transactions || []).length} {locale === 'id' ? 'Nota Transaksi' : 'Receipts'}
-                </span>
-              </div>
-              <div style={{ border: '1px solid var(--border-subtle)', borderRadius: '8px', overflow: 'hidden', maxHeight: '280px', overflowY: 'auto' }}>
-                <table className="data-table" style={{ margin: 0, fontSize: '12px' }}>
-                  <thead>
-                    <tr style={{ position: 'sticky', top: 0, background: 'var(--bg-canvas)', zIndex: 1 }}>
-                      <th style={{ fontSize: '11px', width: '32px' }}>#</th>
-                      <th style={{ fontSize: '11px' }}>{locale === 'id' ? 'No. Order' : 'Order No.'}</th>
-                      <th style={{ fontSize: '11px' }}>{locale === 'id' ? 'Waktu' : 'Time'}</th>
-                      <th style={{ fontSize: '11px' }}>{locale === 'id' ? 'Pelanggan' : 'Customer'}</th>
-                      <th style={{ fontSize: '11px', textAlign: 'center' }}>{locale === 'id' ? 'Item / Qty' : 'Items / Qty'}</th>
-                      <th style={{ fontSize: '11px', textAlign: 'right' }}>{locale === 'id' ? 'Diskon' : 'Discount'}</th>
-                      <th style={{ fontSize: '11px', textAlign: 'right' }}>{locale === 'id' ? 'Pajak' : 'Tax'}</th>
-                      <th style={{ fontSize: '11px' }}>{locale === 'id' ? 'Metode Bayar' : 'Payment'}</th>
-                      <th style={{ fontSize: '11px', textAlign: 'right' }}>{locale === 'id' ? 'Total' : 'Total'}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(xReportData?.transactions || []).length === 0 ? (
-                      <tr>
-                        <td colSpan={9} style={{ textAlign: 'center', padding: '20px', color: 'var(--text-muted)', fontSize: '12px' }}>
-                          {locale === 'id' ? 'Belum ada transaksi penjualan pada sesi ini' : 'No sales transactions in this session yet'}
-                        </td>
-                      </tr>
-                    ) : (
-                      xReportData.transactions.map((tx: any, idx: number) => (
-                        <tr key={tx.id || idx}>
-                          <td style={{ color: 'var(--text-muted)', fontSize: '11px' }}>{idx + 1}</td>
-                          <td>
-                            <strong style={{ color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
-                              {tx.orderNumber}
-                            </strong>
-                          </td>
-                          <td style={{ fontSize: '11px', whiteSpace: 'nowrap' }}>
-                            {fmtTime(tx.createdAt)}
-                          </td>
-                          <td style={{ fontSize: '11px', color: tx.customerName !== '-' ? 'var(--text-main)' : 'var(--text-muted)' }}>
-                            {tx.customerName || '-'}
-                          </td>
-                          <td style={{ textAlign: 'center', fontSize: '11px' }}>
-                            <span style={{ fontWeight: 600 }}>{tx.totalQty || 0}</span>
-                            <span style={{ color: 'var(--text-muted)', fontSize: '10px', marginLeft: '3px' }}>
-                              ({tx.itemCount || 0} item)
-                            </span>
-                          </td>
-                          <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: '11px', color: tx.discountAmount > 0 ? 'var(--color-warning)' : 'var(--text-muted)' }}>
-                            {tx.discountAmount > 0 ? `-${formatCurrency(tx.discountAmount)}` : '-'}
-                          </td>
-                          <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: '11px', color: tx.taxAmount > 0 ? 'var(--text-main)' : 'var(--text-muted)' }}>
-                            {tx.taxAmount > 0 ? formatCurrency(tx.taxAmount) : '-'}
-                          </td>
-                          <td style={{ fontSize: '11px' }}>
-                            <span className="badge badge-secondary" style={{ fontSize: '10px', padding: '1px 6px' }}>
-                              {tx.paymentMethodStr || '-'}
-                            </span>
-                          </td>
-                          <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '12px', color: 'var(--color-success)' }}>
-                            {formatCurrency(tx.totalAmount)}
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                  {(xReportData?.transactions || []).length > 0 && (
-                    <tfoot>
-                      <tr style={{ background: 'var(--bg-canvas)', fontWeight: 800 }}>
-                        <td colSpan={4} style={{ textAlign: 'right', fontSize: '11px' }}>
-                          {locale === 'id' ? 'TOTAL TRANSAKSI:' : 'TOTAL:'}
-                        </td>
-                        <td style={{ textAlign: 'center', fontSize: '11px', fontFamily: 'var(--font-mono)' }}>
-                          {(xReportData.transactions || []).reduce((s: number, t: any) => s + (t.totalQty || 0), 0)} pcs
-                        </td>
-                        <td style={{ textAlign: 'right', fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--color-warning)' }}>
-                          {(xReportData.transactions || []).reduce((s: number, t: any) => s + (t.discountAmount || 0), 0) > 0 ? `-${formatCurrency((xReportData.transactions || []).reduce((s: number, t: any) => s + (t.discountAmount || 0), 0))}` : '-'}
-                        </td>
-                        <td style={{ textAlign: 'right', fontSize: '11px', fontFamily: 'var(--font-mono)' }}>
-                          {formatCurrency((xReportData.transactions || []).reduce((s: number, t: any) => s + (t.taxAmount || 0), 0))}
-                        </td>
-                        <td></td>
-                        <td style={{ textAlign: 'right', fontSize: '12px', fontFamily: 'var(--font-mono)', color: 'var(--color-success)', fontWeight: 800 }}>
-                          {formatCurrency((xReportData.transactions || []).reduce((s: number, t: any) => s + (t.totalAmount || 0), 0))}
-                        </td>
-                      </tr>
-                    </tfoot>
-                  )}
-                </table>
-              </div>
-            </div>
-
-            <div style={{ background: 'rgba(37,141,203,0.05)', border: '1px solid rgba(37,141,203,0.2)', borderRadius: '8px', padding: '14px', marginBottom: '16px' }}>
-              <div style={{ fontSize: '13px', fontWeight: 800, marginBottom: '10px' }}>🗄️ {locale === 'id' ? 'Rekonsiliasi Kas Laci' : 'Cash Drawer Reconciliation'}</div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px' }}>
-                {[
-                  { label: locale === 'id' ? 'Modal Awal Kas:' : 'Opening Float:', val: modalFloat, sign: '' },
-                  { label: locale === 'id' ? '(+) Penjualan Tunai:' : '(+) Cash Sales:', val: modalCashSales, sign: '+', color: 'var(--color-success)' },
-                  { label: locale === 'id' ? '(+) Kas Masuk:' : '(+) Cash In:', val: modalCashIn, sign: '+' },
-                  { label: locale === 'id' ? '(-) Kas Keluar:' : '(-) Cash Out:', val: modalCashOut, sign: '-', color: 'var(--color-danger)' },
-                ].map((row: any, i) => (
-                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: 'var(--text-muted)' }}>{row.label}</span>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, color: row.color }}>{row.sign}{formatCurrency(row.val)}</span>
-                  </div>
-                ))}
-                <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed var(--border-subtle)', paddingTop: '6px', marginTop: '2px', fontWeight: 800, fontSize: '13px' }}>
-                  <span>{locale === 'id' ? '(=) Ekspektasi Kas di Laci:' : '(=) Expected Cash in Drawer:'}</span>
-                  <span style={{ color: 'var(--brand-ocean)', fontSize: '15px', fontFamily: 'var(--font-mono)' }}>{formatCurrency(expectedCash)}</span>
-                </div>
-                {selectedSession.status === 'CLOSED' && selectedSession.closingCashActual != null && (
-                  <>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--border-subtle)', paddingTop: '6px', marginTop: '4px', fontSize: '13px' }}>
-                      <span style={{ fontWeight: 700 }}>{locale === 'id' ? 'Kas Fisik Aktual:' : 'Actual Physical Cash:'}</span>
-                      <span style={{ fontWeight: 800, fontSize: '15px', fontFamily: 'var(--font-mono)' }}>{formatCurrency(selectedSession.closingCashActual)}</span>
+              {/* ================================================================= */}
+              {/* 1. THERMAL PRINT CONTAINER (SUMMARY / ITEM_SALES / DETAIL)        */}
+              {/* ================================================================= */}
+              {printFormat === 'THERMAL' && (
+                <div className="printable-thermal" style={{ background: '#ffffff', color: '#000000', border: '1px dashed var(--border-strong)', padding: '16px', borderRadius: '8px', margin: '0 auto', maxWidth: '380px', fontFamily: 'var(--font-mono)', fontSize: '11px', lineHeight: 1.35 }}>
+                  {/* Thermal Header */}
+                  <div style={{ textAlign: 'center', marginBottom: '8px' }}>
+                    <div style={{ fontWeight: 800, fontSize: '14px', textTransform: 'uppercase' }}>{selectedSession.outlet?.name || 'RjPOS STORE'}</div>
+                    <div style={{ fontSize: '10px', color: '#555' }}>
+                      {xReportData.isCombined ? `LAPORAN GABUNGAN ${xReportData.sessionCount} SESI KASIR` : 'SISTEM KASIR & MANAJEMEN OPERASIONAL'}
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
-                      <span style={{ fontWeight: 700 }}>{locale === 'id' ? 'Selisih Kas:' : 'Cash Discrepancy:'}</span>
-                      <span style={{ fontWeight: 800, fontFamily: 'var(--font-mono)', color: (selectedSession.cashDifference || 0) === 0 ? 'var(--color-success)' : (selectedSession.cashDifference || 0) > 0 ? 'var(--color-warning)' : 'var(--color-danger)' }}>
-                        {(selectedSession.cashDifference || 0) === 0 ? (locale === 'id' ? 'Rp 0 (Sesuai)' : 'Rp 0 (Balanced)')
-                          : `${(selectedSession.cashDifference || 0) > 0 ? '+' : ''}${formatCurrency(selectedSession.cashDifference)} (${(selectedSession.cashDifference || 0) > 0 ? (locale === 'id' ? 'Lebih' : 'Surplus') : (locale === 'id' ? 'Kurang' : 'Short')})`}
+                    <div className="thermal-double-divider" style={{ borderBottom: '2px solid #000', margin: '6px 0' }} />
+                    <div style={{ fontWeight: 800, fontSize: '12px' }}>
+                      {reportContentType === 'SUMMARY'
+                        ? (xReportData.isCombined ? 'Z-REPORT (COMBINED RECAP)' : reportModalType === 'X_REPORT' ? 'X-REPORT (MID-SHIFT SUMMARY)' : 'Z-REPORT (CLOSING RECAP)')
+                        : reportContentType === 'ITEM_SALES'
+                        ? (xReportData.isCombined ? 'COMBINED ITEM SALES RECAP' : 'PRODUCT ITEM SALES RECAP')
+                        : (xReportData.isCombined ? 'COMBINED ORDER AUDIT' : 'DETAILED ORDER AUDIT')}
+                    </div>
+                    <div style={{ fontSize: '10px' }}>#{selectedSession.sessionNumber}</div>
+                  </div>
+
+                  <div className="thermal-divider" style={{ borderBottom: '1px dashed #000', margin: '6px 0' }} />
+
+                  {/* Metadata */}
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>Register:</span> <strong>{selectedSession.register?.name || 'POS'}</strong>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>Kasir:</span> <strong>{selectedSession.cashier?.displayName || '-'}</strong>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>Buka:</span> <span>{fmtDateTime(selectedSession.openedAt)}</span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>Tutup:</span> <span>{selectedSession.closedAt ? fmtDateTime(selectedSession.closedAt) : (locale === 'id' ? 'Sedang Berjalan' : 'Running')}</span>
+                    </div>
+                  </div>
+
+                  {/* THERMAL: 1. SUMMARY MODE (Z-REPORT KAS) */}
+                  {reportContentType === 'SUMMARY' && (
+                    <>
+                      <div className="thermal-divider" style={{ borderBottom: '1px dashed #000', margin: '6px 0' }} />
+                      <div style={{ fontWeight: 800, textTransform: 'uppercase', marginBottom: '4px' }}>[ RINGKASAN PENJUALAN ]</div>
+
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>Penjualan Kotor:</span>
+                        <span>{formatCurrency(totalGrossSales)}</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>Total Diskon:</span>
+                        <span>-{formatCurrency(totalDiscounts)}</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>Total Retur/Refund:</span>
+                        <span>-{formatCurrency(totalRefunds)}</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: '12px', marginTop: '2px' }}>
+                        <span>PENJUALAN BERSIH:</span>
+                        <span>{formatCurrency(totalNetSales)}</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: '#555', marginTop: '2px' }}>
+                        <span>Total Struk: {totalOrderCount} Struk</span>
+                        <span>Item Terjual: {totalItemCountSold} Pcs</span>
+                      </div>
+
+                      <div className="thermal-divider" style={{ borderBottom: '1px dashed #000', margin: '6px 0' }} />
+                      <div style={{ fontWeight: 800, textTransform: 'uppercase', marginBottom: '4px' }}>[ RINCIAN PEMBAYARAN ]</div>
+
+                      {(xReportData?.paymentBreakdown || []).map((pm: any, idx: number) => (
+                        <div key={idx} style={{ display: 'flex', justifyContent: 'space-between' }}>
+                          <span>{pm.name} ({pm.type}):</span>
+                          <span>{formatCurrency(pm.netAmount)}</span>
+                        </div>
+                      ))}
+
+                      <div className="thermal-divider" style={{ borderBottom: '1px dashed #000', margin: '6px 0' }} />
+                      <div style={{ fontWeight: 800, textTransform: 'uppercase', marginBottom: '4px' }}>[ REKONSILIASI KAS LACI ]</div>
+
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>Modal Kas Awal:</span>
+                        <span>{formatCurrency(modalFloat)}</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>(+) Penjualan Tunai:</span>
+                        <span>+{formatCurrency(modalCashSales)}</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>(+) Kas Masuk (In):</span>
+                        <span>+{formatCurrency(modalCashIn)}</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>(-) Kas Keluar (Out):</span>
+                        <span>-{formatCurrency(modalCashOut)}</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, borderTop: '1px dotted #000', paddingTop: '3px', marginTop: '2px' }}>
+                        <span>(=) Ekspektasi Kas:</span>
+                        <span>{formatCurrency(expectedCash)}</span>
+                      </div>
+
+                      {actualCash != null && (
+                        <>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}>
+                            <span>Kas Fisik Aktual:</span>
+                            <span>{formatCurrency(actualCash)}</span>
+                          </div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}>
+                            <span>Selisih Kas:</span>
+                            <span>
+                              {(cashDiff || 0) === 0 ? 'Rp 0 (SESUAI)' : `${(cashDiff || 0) > 0 ? '+' : ''}${formatCurrency(cashDiff)} (${(cashDiff || 0) > 0 ? 'LEBIH' : 'KURANG'})`}
+                            </span>
+                          </div>
+                        </>
+                      )}
+
+                    </>
+                  )}
+
+                  {/* THERMAL: 2. ITEM_SALES MODE (TOTALAN PENJUALAN PER PRODUK) */}
+                  {reportContentType === 'ITEM_SALES' && (
+                    <>
+                      <div className="thermal-divider" style={{ borderBottom: '1px dashed #000', margin: '6px 0' }} />
+                      <div style={{ fontWeight: 800, textTransform: 'uppercase', marginBottom: '6px', textAlign: 'center' }}>
+                        [ REKAP PENJUALAN PER PRODUK ]
+                      </div>
+                      <div style={{ textAlign: 'center', fontSize: '10px', color: '#555', marginBottom: '8px' }}>
+                        {totalVariants} Varian Produk • {totalItemCountSold} Pcs Terjual
+                      </div>
+
+                      {itemSalesList.length === 0 ? (
+                        <div style={{ textAlign: 'center', padding: '12px 0', color: '#666' }}>Belum ada item terjual</div>
+                      ) : (
+                        itemSalesList.map((it, idx) => {
+                          const pct = totalNetSales > 0 ? Math.round((it.totalNet / totalNetSales) * 100) : 0;
+                          return (
+                            <div key={idx} style={{ marginBottom: '8px', borderBottom: '1px dotted #aaa', paddingBottom: '6px' }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+                                <span>{idx + 1}. {it.productName}</span>
+                              </div>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: '#444' }}>
+                                <span>SKU: {it.productSku}</span>
+                                <span>{it.totalQty} {it.uomName}</span>
+                              </div>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px' }}>
+                                <span>@ {formatCurrency(it.unitPrice)}</span>
+                                <span style={{ fontWeight: 700 }}>{formatCurrency(it.totalNet)} ({pct}%)</span>
+                              </div>
+                              {it.totalDiscount > 0 && (
+                                <div style={{ fontSize: '9px', color: '#d97706', textAlign: 'right' }}>
+                                  Diskon Item: -{formatCurrency(it.totalDiscount)}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })
+                      )}
+
+                      <div className="thermal-double-divider" style={{ borderBottom: '2px solid #000', margin: '8px 0' }} />
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}>
+                        <span>TOTAL ITEM TERJUAL:</span>
+                        <span>{totalItemCountSold} Pcs</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: '12px', marginTop: '2px' }}>
+                        <span>GRAND TOTAL OMZET:</span>
+                        <span>{formatCurrency(totalNetSales)}</span>
+                      </div>
+                    </>
+                  )}
+
+                  {/* THERMAL: 3. DETAIL MODE (RINCIAN ORDER LENGKAP) */}
+                  {reportContentType === 'DETAIL' && (
+                    <>
+                      <div className="thermal-divider" style={{ borderBottom: '1px dashed #000', margin: '6px 0' }} />
+                      <div style={{ fontWeight: 800, textTransform: 'uppercase', marginBottom: '6px', textAlign: 'center' }}>
+                        [ RINCIAN STRUK &amp; ITEM TRANSAKSI ]
+                      </div>
+
+                      {(xReportData?.transactions || []).length === 0 ? (
+                        <div style={{ textAlign: 'center', padding: '12px 0', color: '#666' }}>Belum ada transaksi</div>
+                      ) : (
+                        xReportData.transactions.map((tx: any, idx: number) => (
+                          <div key={idx} style={{ marginBottom: '10px', borderBottom: '1px dotted #888', paddingBottom: '8px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+                              <span>#{idx + 1} {tx.orderNumber}</span>
+                              <span>{fmtTime(tx.createdAt)}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: '#444', marginBottom: '4px' }}>
+                              <span>Cust: {tx.customerName || 'Umum'}</span>
+                              <span>Bayar: {tx.paymentMethodStr || 'CASH'}</span>
+                            </div>
+
+                            <div style={{ paddingLeft: '4px' }}>
+                              {(tx.lines || []).map((line: any, lIdx: number) => (
+                                <div key={lIdx} style={{ marginBottom: '3px' }}>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                    <span>{line.quantity}x {line.productName}</span>
+                                    <span style={{ fontWeight: 600 }}>{formatCurrency(line.subtotal)}</span>
+                                  </div>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '9px', color: '#666' }}>
+                                    <span>@ {formatCurrency(line.unitPrice)}</span>
+                                    {line.discountAmount > 0 && <span style={{ color: '#d97706' }}>Disc: -{formatCurrency(line.discountAmount)}</span>}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, borderTop: '1px dotted #ccc', paddingTop: '3px', marginTop: '4px' }}>
+                              <span>Total Order:</span>
+                              <span>{formatCurrency(tx.totalAmount)}</span>
+                            </div>
+                          </div>
+                        ))
+                      )}
+
+                      <div className="thermal-double-divider" style={{ borderBottom: '2px solid #000', margin: '8px 0' }} />
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}>
+                        <span>TOTAL TRANSAKSI:</span>
+                        <span>{totalOrderCount} Struk</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: '12px', marginTop: '2px' }}>
+                        <span>GRAND TOTAL OMZET:</span>
+                        <span>{formatCurrency(totalNetSales)}</span>
+                      </div>
+                    </>
+                  )}
+
+                  <div className="thermal-divider" style={{ borderBottom: '1px dashed #000', margin: '10px 0 6px' }} />
+
+                  {/* Signatures */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', textAlign: 'center', marginTop: '12px', fontSize: '10px' }}>
+                    <div>
+                      <div>Kasir Bertugas</div>
+                      <div style={{ height: '36px' }} />
+                      <div style={{ borderTop: '1px solid #000', paddingTop: '2px' }}>
+                        ({selectedSession.cashier?.displayName || 'Kasir'})
+                      </div>
+                    </div>
+                    <div>
+                      <div>Supervisor / Lead</div>
+                      <div style={{ height: '36px' }} />
+                      <div style={{ borderTop: '1px solid #000', paddingTop: '2px' }}>
+                        ({selectedSession.supervisorApprovedBy?.displayName || 'Supervisor'})
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ textAlign: 'center', fontSize: '9px', color: '#666', marginTop: '12px' }}>
+                    *** DOKUMEN RESMI AUDIT KASIR RjPOS ***<br />
+                    Waktu Cetak: {new Date().toLocaleString('id-ID')}
+                  </div>
+                </div>
+              )}
+
+              {/* ================================================================= */}
+              {/* 2. A4 CORPORATE REPORT CONTAINER (SUMMARY / ITEM_SALES / DETAIL)  */}
+              {/* ================================================================= */}
+              {printFormat === 'A4' && (
+                <div className="printable-a4" style={{ background: '#ffffff', color: '#000000', padding: '16px', borderRadius: '8px' }}>
+                  {/* A4 Header */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2px solid #0f172a', paddingBottom: '12px', marginBottom: '14px' }}>
+                    <div>
+                      <h2 style={{ fontSize: '18px', fontWeight: 800, margin: '0 0 2px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                        {selectedSession.outlet?.name || 'RjPOS Flagship Store'}
+                      </h2>
+                      <p style={{ margin: 0, fontSize: '11px', color: '#475569' }}>
+                        {xReportData.isCombined
+                          ? `Laporan Konsolidasi Gabungan ${xReportData.sessionCount} Sesi Shift Kasir`
+                          : reportContentType === 'SUMMARY'
+                          ? 'Laporan Resmi Rekonsiliasi Finansial & Penutupan Sesi Kasir (Z-Report)'
+                          : reportContentType === 'ITEM_SALES'
+                          ? 'Laporan Rekapitulasi Totalan Penjualan Per Item Produk (Product Sales Summary)'
+                          : 'Laporan Buku Besar & Rincian Lengkap Seluruh Transaksi Shift Kasir (Itemized Audit Ledger)'}
+                      </p>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <div style={{ fontSize: '13px', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>
+                        #{selectedSession.sessionNumber}
+                      </div>
+                      <span className={`badge ${selectedSession.status === 'CLOSED' ? 'badge-success' : 'badge-warning'}`} style={{ fontSize: '10px' }}>
+                        {xReportData.isCombined ? `GABUNGAN ${xReportData.sessionCount} SHIFT` : selectedSession.status === 'CLOSED' ? '✓ SHIFT SELESAI' : '⏳ SEDANG BERJALAN'}
                       </span>
                     </div>
-                  </>
-                )}
+                  </div>
+
+                  {/* Metadata Grid */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', background: '#f8fafc', padding: '10px 14px', borderRadius: '6px', border: '1px solid #e2e8f0', marginBottom: '14px', fontSize: '11px' }}>
+                    <div><span style={{ color: '#64748b' }}>Kasir Bertugas:</span><br /><strong>{selectedSession.cashier?.displayName || '-'}</strong></div>
+                    <div><span style={{ color: '#64748b' }}>Terminal Register:</span><br /><strong>{selectedSession.register?.name || 'POS'}</strong></div>
+                    <div><span style={{ color: '#64748b' }}>Waktu Buka:</span><br /><strong>{fmtDateTime(selectedSession.openedAt)}</strong></div>
+                    <div><span style={{ color: '#64748b' }}>Waktu Tutup:</span><br /><strong>{selectedSession.closedAt ? fmtDateTime(selectedSession.closedAt) : 'Berjalan'}</strong></div>
+                  </div>
+
+                  {/* 4 Summary Cards */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginBottom: '14px' }}>
+                    {[
+                      { label: 'TOTAL TRANSAKSI', val: `${totalOrderCount} Struk`, color: '#0f172a', sub: `${totalItemCountSold} Pcs Item Terjual` },
+                      { label: 'PENJUALAN KOTOR', val: formatCurrency(totalGrossSales), color: '#475569', sub: `Diskon: -${formatCurrency(totalDiscounts)}` },
+                      {
+                        label: totalTaxes > 0 ? 'PAJAK (PPN)' : 'TOTAL RETUR/REFUND',
+                        val: totalTaxes > 0 ? `+${formatCurrency(totalTaxes)}` : `-${formatCurrency(totalRefunds)}`,
+                        color: totalTaxes > 0 ? '#0284c7' : (totalRefunds > 0 ? '#dc2626' : '#64748b'),
+                        sub: totalTaxes > 0 ? 'Pajak Transaksi Kasir' : `${xReportData?.salesSummary?.returnCount || 0} Retur`
+                      },
+                      { label: 'TOTAL OMZET BERSIH', val: formatCurrency(totalNetSales), color: '#16a34a', sub: 'Gross - Diskon + PPN' },
+                    ].map((k, i) => (
+                      <div key={i} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '8px 12px' }}>
+                        <div style={{ fontSize: '10px', color: '#64748b', fontWeight: 700 }}>{k.label}</div>
+                        <div style={{ fontSize: '13px', fontWeight: 800, color: k.color, marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
+                          {k.val}
+                        </div>
+                        <div style={{ fontSize: '10px', color: '#64748b', marginTop: '2px' }}>{k.sub}</div>
+                      </div>
+                    ))}
+                  </div>
+
+
+                  {/* A4: 1. SUMMARY MODE (Z-REPORT KAS) */}
+                  {reportContentType === 'SUMMARY' && (
+                    <>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '14px', marginBottom: '14px' }}>
+                        {/* Payment Breakdown */}
+                        <div>
+                          <div style={{ fontSize: '12px', fontWeight: 800, marginBottom: '6px' }}>💳 Rincian Metode Pembayaran</div>
+                          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px', border: '1px solid #e2e8f0' }}>
+                            <thead>
+                              <tr style={{ background: '#f1f5f9', borderBottom: '1px solid #cbd5e1' }}>
+                                <th style={{ padding: '5px 8px', textAlign: 'left' }}>Metode</th>
+                                <th style={{ padding: '5px 8px', textAlign: 'right' }}>Diterima</th>
+                                <th style={{ padding: '5px 8px', textAlign: 'right' }}>Neto</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {(xReportData?.paymentBreakdown || []).map((pm: any, idx: number) => (
+                                <tr key={idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                                  <td style={{ padding: '5px 8px', fontWeight: 600 }}>{pm.name} ({pm.type})</td>
+                                  <td style={{ padding: '5px 8px', textAlign: 'right', fontFamily: 'var(--font-mono)' }}>{formatCurrency(pm.totalReceived)}</td>
+                                  <td style={{ padding: '5px 8px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>{formatCurrency(pm.netAmount)}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+
+                        {/* Cash Drawer Reconciliation */}
+                        <div>
+                          <div style={{ fontSize: '12px', fontWeight: 800, marginBottom: '6px' }}>🗄️ Rekonsiliasi Kas Laci (Cash Drawer)</div>
+                          <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '8px 12px', display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <span style={{ color: '#64748b' }}>Modal Kas Awal:</span>
+                              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{formatCurrency(modalFloat)}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <span style={{ color: '#64748b' }}>(+) Penjualan Tunai:</span>
+                              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, color: '#16a34a' }}>+{formatCurrency(modalCashSales)}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <span style={{ color: '#64748b' }}>(+) Kas Masuk:</span>
+                              <span style={{ fontFamily: 'var(--font-mono)' }}>+{formatCurrency(modalCashIn)}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <span style={{ color: '#64748b' }}>(-) Kas Keluar:</span>
+                              <span style={{ fontFamily: 'var(--font-mono)', color: '#dc2626' }}>-{formatCurrency(modalCashOut)}</span>
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed #cbd5e1', paddingTop: '4px', marginTop: '2px', fontWeight: 800 }}>
+                              <span>(=) Ekspektasi Kas:</span>
+                              <span style={{ color: '#0284c7', fontFamily: 'var(--font-mono)' }}>{formatCurrency(expectedCash)}</span>
+                            </div>
+                            {actualCash != null && (
+                              <>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}>
+                                  <span>Kas Fisik Aktual:</span>
+                                  <span style={{ fontFamily: 'var(--font-mono)' }}>{formatCurrency(actualCash)}</span>
+                                </div>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}>
+                                  <span>Selisih Kas:</span>
+                                  <span style={{ fontFamily: 'var(--font-mono)', color: (cashDiff || 0) === 0 ? '#16a34a' : '#dc2626' }}>
+                                    {(cashDiff || 0) === 0 ? 'Rp 0 (Sesuai)' : `${(cashDiff || 0) > 0 ? '+' : ''}${formatCurrency(cashDiff)} (${(cashDiff || 0) > 0 ? 'Lebih' : 'Kurang'})`}
+                                  </span>
+                                </div>
+                              </>
+                            )}
+
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Brief Session Transactions Table */}
+                      <div style={{ marginBottom: '14px' }}>
+                        <div style={{ fontSize: '12px', fontWeight: 800, marginBottom: '6px' }}>
+                          🧾 Buku Rekap Transaksi ({totalOrderCount} Transaksi)
+                        </div>
+                        <div className="report-scroll-container-sm">
+                          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '9.5px', tableLayout: 'fixed' }}>
+                            <thead>
+                              <tr style={{ background: '#f1f5f9', borderBottom: '1px solid #cbd5e1' }}>
+                                <th style={{ padding: '4px 6px', textAlign: 'center', width: '30px' }}>#</th>
+                                <th style={{ padding: '4px 6px', textAlign: 'left', width: '150px' }}>No. Order</th>
+                                <th style={{ padding: '4px 6px', textAlign: 'left', width: '80px' }}>Waktu</th>
+                                <th style={{ padding: '4px 6px', textAlign: 'left' }}>Pelanggan</th>
+                                <th style={{ padding: '4px 6px', textAlign: 'center', width: '55px' }}>Qty</th>
+                                <th style={{ padding: '4px 6px', textAlign: 'right', width: '80px' }}>Diskon</th>
+                                <th style={{ padding: '4px 6px', textAlign: 'right', width: '85px' }}>Metode</th>
+                                <th style={{ padding: '4px 6px', textAlign: 'right', width: '100px' }}>Total</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {(xReportData?.transactions || []).length === 0 ? (
+                                <tr><td colSpan={8} style={{ textAlign: 'center', padding: '12px', color: '#64748b' }}>Belum ada transaksi</td></tr>
+                              ) : (
+                                xReportData.transactions.map((tx: any, idx: number) => (
+                                  <tr key={idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                                    <td style={{ padding: '4px 6px', textAlign: 'center', color: '#64748b' }}>{idx + 1}</td>
+                                    <td style={{ padding: '4px 6px', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{tx.orderNumber}</td>
+                                    <td style={{ padding: '4px 6px' }}>{fmtTime(tx.createdAt)}</td>
+                                    <td style={{ padding: '4px 6px', wordBreak: 'break-word' }}>{tx.customerName || '-'}</td>
+                                    <td style={{ padding: '4px 6px', textAlign: 'center' }}>{tx.totalQty || 0}</td>
+                                    <td style={{ padding: '4px 6px', textAlign: 'right', fontFamily: 'var(--font-mono)' }}>{tx.discountAmount > 0 ? `-${formatCurrency(tx.discountAmount)}` : '-'}</td>
+                                    <td style={{ padding: '4px 6px', textAlign: 'right', fontSize: '9px' }}>{tx.paymentMethodStr || '-'}</td>
+                                    <td style={{ padding: '4px 6px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>{formatCurrency(tx.totalAmount)}</td>
+                                  </tr>
+                                ))
+                              )}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  {/* A4: 2. ITEM_SALES MODE (REKAP TOTALAN PENJUALAN PER PRODUK) */}
+                  {reportContentType === 'ITEM_SALES' && (
+                    <div style={{ marginBottom: '16px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 800, marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px' }}>
+                        <span>📦 Tabel Rekapitulasi Penjualan Per Produk ({totalVariants} Jenis Barang)</span>
+                        <span style={{ fontSize: '11px', color: '#475569', fontWeight: 600 }}>
+                          Volume: <strong style={{ color: '#0f172a' }}>{totalItemCountSold} Pcs</strong> • Total Omzet: <strong style={{ color: '#16a34a' }}>{formatCurrency(totalNetSales)}</strong>
+                        </span>
+                      </div>
+
+                      <div className="report-scroll-container">
+                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '9.5px', tableLayout: 'fixed' }}>
+                          <thead>
+                            <tr style={{ background: '#0f172a', color: '#ffffff' }}>
+                              <th style={{ padding: '5px 4px', textAlign: 'center', width: '28px' }}>#</th>
+                              <th style={{ padding: '5px 6px', textAlign: 'left' }}>Nama Produk / Barang</th>
+                              <th style={{ padding: '5px 6px', textAlign: 'left', width: '90px' }}>SKU</th>
+                              <th style={{ padding: '5px 4px', textAlign: 'center', width: '65px' }}>Qty</th>
+                              <th style={{ padding: '5px 6px', textAlign: 'right', width: '85px' }}>Harga Satuan</th>
+                              <th style={{ padding: '5px 6px', textAlign: 'right', width: '75px' }}>Diskon Item</th>
+                              <th style={{ padding: '5px 6px', textAlign: 'right', width: '90px' }}>Penjualan Kotor</th>
+                              <th style={{ padding: '5px 6px', textAlign: 'right', width: '95px' }}>Omzet Bersih</th>
+                              <th style={{ padding: '5px 4px', textAlign: 'center', width: '45px' }}>%</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {itemSalesList.length === 0 ? (
+                              <tr><td colSpan={9} style={{ textAlign: 'center', padding: '24px', color: '#64748b' }}>Belum ada produk yang terjual</td></tr>
+                            ) : (
+                              itemSalesList.map((it, idx) => {
+                                const pct = totalNetSales > 0 ? Math.round((it.totalNet / totalNetSales) * 100) : 0;
+                                return (
+                                  <tr key={idx} style={{ borderBottom: '1px solid #e2e8f0', background: idx % 2 === 0 ? '#ffffff' : '#f8fafc' }}>
+                                    <td style={{ padding: '5px 4px', textAlign: 'center', fontWeight: 700, color: '#475569' }}>{idx + 1}</td>
+                                    <td style={{ padding: '5px 6px', fontWeight: 600, wordBreak: 'break-word', lineHeight: 1.25 }}>{it.productName}</td>
+                                    <td style={{ padding: '5px 6px', fontFamily: 'var(--font-mono)', color: '#64748b', fontSize: '8.5px', wordBreak: 'break-all' }}>{it.productSku || '-'}</td>
+                                    <td style={{ padding: '5px 4px', textAlign: 'center', fontWeight: 700, color: '#0369a1', whiteSpace: 'nowrap' }}>
+                                      {it.totalQty} {it.uomName ? (it.uomName.length > 5 ? 'Pcs' : it.uomName) : 'Pcs'}
+                                    </td>
+                                    <td style={{ padding: '5px 6px', textAlign: 'right', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>{formatCurrency(it.unitPrice)}</td>
+                                    <td style={{ padding: '5px 6px', textAlign: 'right', fontFamily: 'var(--font-mono)', color: it.totalDiscount > 0 ? '#d97706' : '#94a3b8', whiteSpace: 'nowrap' }}>
+                                      {it.totalDiscount > 0 ? `-${formatCurrency(it.totalDiscount)}` : '-'}
+                                    </td>
+                                    <td style={{ padding: '5px 6px', textAlign: 'right', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>{formatCurrency(it.totalGross)}</td>
+                                    <td style={{ padding: '5px 6px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 800, color: '#16a34a', whiteSpace: 'nowrap' }}>
+                                      {formatCurrency(it.totalNet)}
+                                    </td>
+                                    <td style={{ padding: '5px 4px', textAlign: 'center', fontWeight: 700, fontSize: '9px' }}>
+                                      {pct}%
+                                    </td>
+                                  </tr>
+                                );
+                              })
+                            )}
+                          </tbody>
+                          {itemSalesList.length > 0 && (
+                            <tfoot>
+                              <tr style={{ background: '#f1f5f9', borderTop: '2px solid #0f172a', fontWeight: 800 }}>
+                                <td colSpan={3} style={{ padding: '6px 8px', textAlign: 'right' }}>TOTAL:</td>
+                                <td style={{ padding: '6px 4px', textAlign: 'center', color: '#0369a1' }}>{totalItemCountSold} Pcs</td>
+                                <td style={{ padding: '6px' }}>-</td>
+                                <td style={{ padding: '6px', textAlign: 'right', color: '#d97706', fontFamily: 'var(--font-mono)' }}>-{formatCurrency(totalDiscounts)}</td>
+                                <td style={{ padding: '6px', textAlign: 'right', fontFamily: 'var(--font-mono)' }}>{formatCurrency(totalGrossSales)}</td>
+                                <td style={{ padding: '6px', textAlign: 'right', color: '#16a34a', fontFamily: 'var(--font-mono)' }}>{formatCurrency(totalNetSales)}</td>
+                                <td style={{ padding: '6px', textAlign: 'center' }}>100%</td>
+                              </tr>
+                            </tfoot>
+                          )}
+                        </table>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* A4: 3. DETAIL MODE (RINCIAN STRUK LENGKAP) */}
+                  {reportContentType === 'DETAIL' && (
+                    <div style={{ marginBottom: '16px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 800, marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px' }}>
+                        <span>📋 Rincian Lengkap Seluruh Order &amp; Item Terjual ({totalOrderCount} Transaksi)</span>
+                        <span style={{ fontSize: '11px', color: '#64748b' }}>Total Item Terjual: <strong>{totalItemCountSold} Pcs</strong></span>
+                      </div>
+
+                      <div className="report-scroll-container">
+                        {(xReportData?.transactions || []).length === 0 ? (
+                          <div style={{ textAlign: 'center', padding: '24px', color: '#64748b' }}>Belum ada transaksi</div>
+                        ) : (
+                          xReportData.transactions.map((tx: any, idx: number) => (
+                            <div key={idx} style={{ borderBottom: idx < xReportData.transactions.length - 1 ? '2px solid #cbd5e1' : 'none', padding: '8px 10px', background: idx % 2 === 0 ? '#ffffff' : '#f8fafc', pageBreakInside: 'avoid' }}>
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px', fontSize: '10.5px' }}>
+                                <div>
+                                  <strong style={{ color: '#0f172a', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>#{idx + 1} {tx.orderNumber}</strong>
+                                  <span style={{ color: '#64748b', marginLeft: '8px' }}>• Waktu: <strong>{fmtDateTime(tx.createdAt)}</strong></span>
+                                  <span style={{ color: '#64748b', marginLeft: '8px' }}>• Pelanggan: <strong>{tx.customerName || 'Umum'}</strong></span>
+                                </div>
+                                <div style={{ textAlign: 'right' }}>
+                                  <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '2px 6px', borderRadius: '4px', fontWeight: 700, fontSize: '9px' }}>
+                                    💳 {tx.paymentMethodStr || 'CASH'}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '9px', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '4px', marginBottom: '4px', tableLayout: 'fixed' }}>
+                                <thead>
+                                  <tr style={{ background: '#f1f5f9', borderBottom: '1px solid #e2e8f0', color: '#475569' }}>
+                                    <th style={{ padding: '3px 4px', textAlign: 'center', width: '24px' }}>No</th>
+                                    <th style={{ padding: '3px 6px', textAlign: 'left' }}>Nama Produk / SKU</th>
+                                    <th style={{ padding: '3px 4px', textAlign: 'center', width: '55px' }}>Qty</th>
+                                    <th style={{ padding: '3px 6px', textAlign: 'right', width: '80px' }}>Harga</th>
+                                    <th style={{ padding: '3px 6px', textAlign: 'right', width: '70px' }}>Diskon</th>
+                                    <th style={{ padding: '3px 6px', textAlign: 'right', width: '90px' }}>Subtotal</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {(tx.lines || []).map((line: any, lIdx: number) => (
+                                    <tr key={lIdx} style={{ borderBottom: '1px solid #f8fafc' }}>
+                                      <td style={{ padding: '3px 4px', textAlign: 'center', color: '#64748b' }}>{lIdx + 1}</td>
+                                      <td style={{ padding: '3px 6px', fontWeight: 600, wordBreak: 'break-word' }}>
+                                        {line.productName}
+                                        {line.productSku && line.productSku !== '-' && <span style={{ color: '#64748b', fontSize: '8.5px', marginLeft: '4px' }}>({line.productSku})</span>}
+                                      </td>
+                                      <td style={{ padding: '3px 4px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                                        {line.quantity} {line.uomName ? (line.uomName.length > 5 ? 'Pcs' : line.uomName) : 'Pcs'}
+                                      </td>
+                                      <td style={{ padding: '3px 6px', textAlign: 'right', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>{formatCurrency(line.unitPrice)}</td>
+                                      <td style={{ padding: '3px 6px', textAlign: 'right', fontFamily: 'var(--font-mono)', color: line.discountAmount > 0 ? '#d97706' : '#94a3b8', whiteSpace: 'nowrap' }}>
+                                        {line.discountAmount > 0 ? `-${formatCurrency(line.discountAmount)}` : '-'}
+                                      </td>
+                                      <td style={{ padding: '3px 6px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, whiteSpace: 'nowrap' }}>{formatCurrency(line.subtotal)}</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+
+                              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '14px', fontSize: '10px', fontWeight: 700 }}>
+                                {tx.discountAmount > 0 && (
+                                  <span style={{ color: '#d97706' }}>Diskon Order: -{formatCurrency(tx.discountAmount)}</span>
+                                )}
+                                <span style={{ color: '#0f172a' }}>Total Transaksi: <strong style={{ color: '#16a34a', fontFamily: 'var(--font-mono)' }}>{formatCurrency(tx.totalAmount)}</strong></span>
+                              </div>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+
+                  {/* Signatures */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', textAlign: 'center', marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #e2e8f0', fontSize: '11px' }}>
+                    <div>
+                      <div style={{ fontWeight: 600, color: '#475569' }}>Kasir / Petugas</div>
+                      <div style={{ height: '40px' }} />
+                      <div style={{ borderTop: '1px solid #94a3b8', paddingTop: '2px', fontWeight: 700 }}>
+                        {selectedSession.cashier?.displayName || 'Kasir'}
+                      </div>
+                    </div>
+                    <div>
+                      <div style={{ fontWeight: 600, color: '#475569' }}>Supervisor Toko</div>
+                      <div style={{ height: '40px' }} />
+                      <div style={{ borderTop: '1px solid #94a3b8', paddingTop: '2px', fontWeight: 700 }}>
+                        {selectedSession.supervisorApprovedBy?.displayName || 'Supervisor'}
+                      </div>
+                    </div>
+                    <div>
+                      <div style={{ fontWeight: 600, color: '#475569' }}>Finance &amp; Audit</div>
+                      <div style={{ height: '40px' }} />
+                      <div style={{ borderTop: '1px solid #94a3b8', paddingTop: '2px', fontWeight: 700 }}>
+                        (................................)
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Modal Actions Footer */}
+              <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-subtle)', paddingTop: '16px', marginTop: '16px', flexWrap: 'wrap', gap: '8px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                  💡 Mode Aktif: <strong>
+                    {reportContentType === 'SUMMARY'
+                      ? 'Z-Report (Rekonsiliasi Kas)'
+                      : reportContentType === 'ITEM_SALES'
+                      ? 'Rekapitulasi Totalan Per Item Produk'
+                      : 'Buku Rincian Struk & Item Transaksi'}
+                  </strong> • Kertas: <strong>{printFormat === 'THERMAL' ? 'Struk Kasir (Thermal 80mm)' : 'Dokumen Resmi (A4)'}</strong>
+                </div>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => handlePrint('THERMAL')}
+                    style={{ fontWeight: 700 }}
+                  >
+                    🧾 {locale === 'id' ? 'Cetak Struk Thermal' : 'Print Thermal'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => handlePrint('A4')}
+                    style={{ fontWeight: 700 }}
+                  >
+                    📄 {locale === 'id' ? 'Cetak Dokumen A4' : 'Print A4'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() => setXReportModalOpen(false)}
+                  >
+                    {locale === 'id' ? 'Tutup' : 'Close'}
+                  </button>
+                </div>
               </div>
             </div>
-
-            {selectedSession.status === 'CLOSED' && (selectedSession.closingNotes || selectedSession.supervisorApprovedBy) && (
-              <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '12px', marginBottom: '16px', fontSize: '12px' }}>
-                {selectedSession.supervisorApprovedBy && <div style={{ marginBottom: '4px' }}><span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? 'Supervisor:' : 'Supervisor:'}</span> <strong>{selectedSession.supervisorApprovedBy.displayName || selectedSession.supervisorApprovedBy.email}</strong></div>}
-                {selectedSession.closingNotes && <div><span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? 'Catatan:' : 'Notes:'}</span> <em>"{selectedSession.closingNotes}"</em></div>}
-              </div>
-            )}
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-subtle)', paddingTop: '14px' }}>
-              <button type="button" className="btn btn-secondary" onClick={() => window.print()}>🖨️ {reportModalType === 'X_REPORT' ? (locale === 'id' ? 'Cetak X-Report' : 'Print X-Report') : (locale === 'id' ? 'Cetak Z-Report' : 'Print Z-Report')}</button>
-              <button type="button" className="btn btn-primary" onClick={() => setXReportModalOpen(false)}>{locale === 'id' ? 'Tutup' : 'Close'}</button>
-            </div>
-          </div>
-        )}
+          );
+        })()}
       </ModalPortal>
 
       {/* Close Session Modal */}
@@ -934,6 +1775,248 @@ export default function PosSessionsPage() {
           </div>
         </ModalPortal>
       )}
+
+      {/* ========================================================================= */}
+      {/* INTERACTIVE SESSION ORDERS EXPLORER MODAL (BUKAN REPORT CETAK)          */}
+      {/* ========================================================================= */}
+      <ModalPortal isOpen={orderDetailModalOpen && !!orderDetailSession} onClose={() => setOrderDetailModalOpen(false)}>
+        {orderDetailSession && (
+          <div className="modal-card" style={{ maxWidth: '1000px', width: '96vw', padding: '24px', background: 'var(--bg-surface)', border: '1px solid var(--border-strong)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-xl)', maxHeight: '92vh', display: 'flex', flexDirection: 'column' }}>
+            {/* Header */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div style={{ fontSize: '26px', background: 'rgba(37,141,203,0.12)', padding: '8px 12px', borderRadius: '10px', color: 'var(--brand-ocean)' }}>
+                  📦
+                </div>
+                <div>
+                  <h3 style={{ fontSize: '18px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span>{locale === 'id' ? 'Daftar & Detail Order Sesi' : 'Session Orders & Items'} #{orderDetailSession.sessionNumber}</span>
+                    <span className={`badge ${orderDetailSession.status === 'CLOSED' ? 'badge-neutral' : 'badge-success'}`} style={{ fontSize: '11px' }}>
+                      {orderDetailSession.status === 'CLOSED' ? (locale === 'id' ? '🔒 Shift Ditutup' : 'Closed') : (locale === 'id' ? '🟢 Shift Aktif' : 'Active')}
+                    </span>
+                  </h3>
+                  <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
+                    🏪 {orderDetailSession.outlet?.name || '-'} • 🖥️ {orderDetailSession.register?.name || 'POS'} • 👤 Kasir: <strong>{orderDetailSession.cashier?.displayName || orderDetailSession.cashier?.email || '-'}</strong>
+                  </p>
+                </div>
+              </div>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOrderDetailModalOpen(false)}>✕</button>
+            </div>
+
+            {/* Content */}
+            {orderDetailLoading ? (
+              <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
+                <div style={{ fontSize: '28px', animation: 'spin 1s linear infinite', display: 'inline-block' }}>⏳</div>
+                <div style={{ marginTop: '12px', fontSize: '14px' }}>{locale === 'id' ? 'Memuat seluruh transaksi dan item order...' : 'Loading session transactions & lines...'}</div>
+              </div>
+            ) : !orderDetailData ? (
+              <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Data transaksi tidak ditemukan.' : 'No transactions found.'}</div>
+            ) : (() => {
+              const txList: any[] = orderDetailData.transactions || [];
+              const totalOrders = txList.length;
+              const totalVolume = txList.reduce((acc, t) => acc + (t.totalQty || 0), 0);
+              const totalNet = orderDetailData.salesSummary?.totalNetSales || orderDetailData.totalSales || txList.reduce((acc, t) => acc + (t.totalAmount || 0), 0);
+              const totalDisc = orderDetailData.salesSummary?.totalDiscounts || 0;
+
+              const filteredTxs = txList.filter((tx) => {
+                if (!orderSearchQuery) return true;
+                const q = orderSearchQuery.toLowerCase();
+                const orderNoMatch = tx.orderNumber?.toLowerCase().includes(q);
+                const custMatch = tx.customerName?.toLowerCase().includes(q);
+                const payMatch = tx.paymentMethodStr?.toLowerCase().includes(q);
+                const lineMatch = (tx.lines || []).some((l: any) => l.productName?.toLowerCase().includes(q) || l.productSku?.toLowerCase().includes(q));
+                return orderNoMatch || custMatch || payMatch || lineMatch;
+              });
+
+              return (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', overflowY: 'auto', flex: 1, paddingRight: '4px' }}>
+                  {/* KPI Strip */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '10px' }}>
+                    <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '10px 14px' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>TOTAL STRUK / NOTA</div>
+                      <div style={{ fontSize: '18px', fontWeight: 800, color: 'var(--text-main)', marginTop: '2px' }}>{totalOrders} <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-muted)' }}>Transaksi</span></div>
+                    </div>
+                    <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '10px 14px' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>VOLUME ITEM TERJUAL</div>
+                      <div style={{ fontSize: '18px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '2px' }}>{totalVolume} <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-muted)' }}>Pcs</span></div>
+                    </div>
+                    <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '10px 14px' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>TOTAL DISKON DIBERIKAN</div>
+                      <div style={{ fontSize: '18px', fontWeight: 800, color: 'var(--color-warning)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>{totalDisc > 0 ? `-${formatCurrency(totalDisc)}` : 'Rp 0'}</div>
+                    </div>
+                    <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '10px 14px' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>TOTAL OMZET BERSIH</div>
+                      <div style={{ fontSize: '18px', fontWeight: 800, color: 'var(--color-success)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>{formatCurrency(totalNet)}</div>
+                    </div>
+                  </div>
+
+                  {/* Toolbar Search & Bulk Actions */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                    <div style={{ flex: 1, minWidth: '220px' }}>
+                      <input
+                        type="text"
+                        className="form-input"
+                        style={{ height: '36px', fontSize: '12px' }}
+                        placeholder={locale === 'id' ? '🔍 Cari no. order, pelanggan, nama produk, SKU, metode bayar...' : '🔍 Search order#, customer, product, SKU...'}
+                        value={orderSearchQuery}
+                        onChange={(e) => setOrderSearchQuery(e.target.value)}
+                      />
+                    </div>
+                    <div style={{ display: 'flex', gap: '6px' }}>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-xs"
+                        onClick={() => setExpandedOrderIds(filteredTxs.map((t) => t.id || t.orderNumber))}
+                      >
+                        📂 {locale === 'id' ? 'Buka Semua Rincian' : 'Expand All'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-xs"
+                        onClick={() => setExpandedOrderIds([])}
+                      >
+                        📁 {locale === 'id' ? 'Tutup Rincian' : 'Collapse All'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Orders List Accordion */}
+                  {filteredTxs.length === 0 ? (
+                    <div style={{ textAlign: 'center', padding: '40px', background: 'var(--bg-canvas)', borderRadius: '8px', color: 'var(--text-muted)' }}>
+                      <div style={{ fontSize: '30px', marginBottom: '8px' }}>🔍</div>
+                      <div>{locale === 'id' ? 'Tidak ada transaksi yang cocok dengan pencarian.' : 'No matching transactions.'}</div>
+                    </div>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                      {filteredTxs.map((tx: any, idx: number) => {
+                        const txKey = tx.id || tx.orderNumber;
+                        const isExpanded = expandedOrderIds.includes(txKey);
+                        const toggleExpand = () => {
+                          setExpandedOrderIds((prev) =>
+                            prev.includes(txKey) ? prev.filter((k) => k !== txKey) : [...prev, txKey]
+                          );
+                        };
+
+                        return (
+                          <div key={idx} style={{ background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', borderRadius: '8px', overflow: 'hidden', transition: 'border-color 0.2s' }}>
+                            {/* Order Card Header */}
+                            <div
+                              style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 14px', background: isExpanded ? 'rgba(37,141,203,0.05)' : 'var(--bg-canvas)', cursor: 'pointer', userSelect: 'none', borderBottom: isExpanded ? '1px solid var(--border-subtle)' : 'none', flexWrap: 'wrap', gap: '8px' }}
+                              onClick={toggleExpand}
+                            >
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{isExpanded ? '▼' : '▶'}</span>
+                                <strong style={{ color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)', fontSize: '13px' }}>
+                                  #{idx + 1} {tx.orderNumber}
+                                </strong>
+                                <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                                  ⏱️ {fmtDateTime(tx.createdAt)}
+                                </span>
+                                <span style={{ fontSize: '11px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', padding: '2px 8px', borderRadius: '12px' }}>
+                                  👤 {tx.customerName || (locale === 'id' ? 'Pelanggan Umum' : 'Walk-in Customer')}
+                                </span>
+                              </div>
+
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <span className="badge badge-neutral" style={{ fontSize: '11px' }}>
+                                  💳 {tx.paymentMethodStr || 'CASH'}
+                                </span>
+                                <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                                  {tx.totalQty || (tx.lines || []).reduce((s: number, l: any) => s + (l.quantity || 0), 0)} Pcs ({(tx.lines || []).length} Item)
+                                </span>
+                                <strong style={{ color: 'var(--color-success)', fontFamily: 'var(--font-mono)', fontSize: '14px' }}>
+                                  {formatCurrency(tx.totalAmount)}
+                                </strong>
+                              </div>
+                            </div>
+
+                            {/* Order Lines Table (When expanded) */}
+                            {isExpanded && (
+                              <div style={{ padding: '12px 14px', background: 'var(--bg-surface)' }}>
+                                <table className="data-table" style={{ fontSize: '12px', width: '100%' }}>
+                                  <thead>
+                                    <tr>
+                                      <th style={{ width: '30px' }}>#</th>
+                                      <th>{locale === 'id' ? 'Nama Produk & SKU' : 'Product & SKU'}</th>
+                                      <th style={{ width: '90px', textAlign: 'center' }}>Qty</th>
+                                      <th style={{ width: '120px', textAlign: 'right' }}>{locale === 'id' ? 'Harga Satuan' : 'Unit Price'}</th>
+                                      <th style={{ width: '100px', textAlign: 'right' }}>{locale === 'id' ? 'Diskon Item' : 'Discount'}</th>
+                                      <th style={{ width: '130px', textAlign: 'right' }}>Subtotal</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {(tx.lines || []).length === 0 ? (
+                                      <tr><td colSpan={6} style={{ textAlign: 'center', padding: '10px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Tidak ada rincian item' : 'No items recorded'}</td></tr>
+                                    ) : (
+                                      tx.lines.map((line: any, lIdx: number) => (
+                                        <tr key={lIdx}>
+                                          <td style={{ color: 'var(--text-muted)' }}>{lIdx + 1}</td>
+                                          <td>
+                                            <div style={{ fontWeight: 600 }}>{line.productName}</div>
+                                            {line.productSku && line.productSku !== '-' && (
+                                              <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                                                SKU: {line.productSku}
+                                              </div>
+                                            )}
+                                          </td>
+                                          <td style={{ textAlign: 'center', fontWeight: 600, color: 'var(--brand-ocean)' }}>
+                                            {line.quantity} {line.uomName || 'Pcs'}
+                                          </td>
+                                          <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
+                                            {formatCurrency(line.unitPrice)}
+                                          </td>
+                                          <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', color: line.discountAmount > 0 ? 'var(--color-warning)' : 'var(--text-muted)' }}>
+                                            {line.discountAmount > 0 ? `-${formatCurrency(line.discountAmount)}` : '-'}
+                                          </td>
+                                          <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--color-success)' }}>
+                                            {formatCurrency(line.subtotal)}
+                                          </td>
+                                        </tr>
+                                      ))
+                                    )}
+                                  </tbody>
+                                </table>
+
+                                {/* Order Footer summary */}
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px dashed var(--border-subtle)', paddingTop: '8px', marginTop: '8px', fontSize: '12px' }}>
+                                  <div style={{ color: 'var(--text-muted)' }}>
+                                    👤 Kasir: <strong>{tx.cashierName || orderDetailSession.cashier?.displayName || '-'}</strong>
+                                  </div>
+                                  <div style={{ display: 'flex', gap: '16px' }}>
+                                    {tx.discountAmount > 0 && (
+                                      <span style={{ color: 'var(--color-warning)' }}>
+                                        Diskon Order: -{formatCurrency(tx.discountAmount)}
+                                      </span>
+                                    )}
+                                    <span>
+                                      Total Order: <strong style={{ color: 'var(--color-success)', fontFamily: 'var(--font-mono)', fontSize: '13px' }}>{formatCurrency(tx.totalAmount)}</strong>
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+
+            {/* Modal Footer */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-subtle)', paddingTop: '14px', marginTop: '14px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                💡 Klik salah satu baris order untuk melihat atau menutup rincian item belanja.
+              </div>
+              <button type="button" className="btn btn-secondary" onClick={() => setOrderDetailModalOpen(false)}>
+                {locale === 'id' ? 'Tutup Rincian' : 'Close'}
+              </button>
+            </div>
+          </div>
+        )}
+      </ModalPortal>
     </div>
   );
 }
+
