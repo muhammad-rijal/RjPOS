@@ -291,6 +291,7 @@ export type WarehouseWhereInput = {
   stockMovements?: Prisma.StockMovementListRelationFilter
   stockBalances?: Prisma.StockBalanceListRelationFilter
   stockReservations?: Prisma.StockReservationListRelationFilter
+  purchaseOrders?: Prisma.PurchaseOrderListRelationFilter
   purchaseReceipts?: Prisma.PurchaseReceiptListRelationFilter
   stockAdjustments?: Prisma.StockAdjustmentListRelationFilter
   stockOpnames?: Prisma.StockOpnameListRelationFilter
@@ -328,6 +329,7 @@ export type WarehouseOrderByWithRelationInput = {
   stockMovements?: Prisma.StockMovementOrderByRelationAggregateInput
   stockBalances?: Prisma.StockBalanceOrderByRelationAggregateInput
   stockReservations?: Prisma.StockReservationOrderByRelationAggregateInput
+  purchaseOrders?: Prisma.PurchaseOrderOrderByRelationAggregateInput
   purchaseReceipts?: Prisma.PurchaseReceiptOrderByRelationAggregateInput
   stockAdjustments?: Prisma.StockAdjustmentOrderByRelationAggregateInput
   stockOpnames?: Prisma.StockOpnameOrderByRelationAggregateInput
@@ -370,6 +372,7 @@ export type WarehouseWhereUniqueInput = Prisma.AtLeast<{
   stockMovements?: Prisma.StockMovementListRelationFilter
   stockBalances?: Prisma.StockBalanceListRelationFilter
   stockReservations?: Prisma.StockReservationListRelationFilter
+  purchaseOrders?: Prisma.PurchaseOrderListRelationFilter
   purchaseReceipts?: Prisma.PurchaseReceiptListRelationFilter
   stockAdjustments?: Prisma.StockAdjustmentListRelationFilter
   stockOpnames?: Prisma.StockOpnameListRelationFilter
@@ -453,6 +456,7 @@ export type WarehouseCreateInput = {
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutWarehouseInput
@@ -488,6 +492,7 @@ export type WarehouseUncheckedCreateInput = {
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutWarehouseInput
@@ -523,6 +528,7 @@ export type WarehouseUpdateInput = {
   stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutWarehouseNestedInput
@@ -558,6 +564,7 @@ export type WarehouseUncheckedUpdateInput = {
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -720,6 +727,11 @@ export type WarehouseScalarRelationFilter = {
   isNot?: Prisma.WarehouseWhereInput
 }
 
+export type WarehouseNullableScalarRelationFilter = {
+  is?: Prisma.WarehouseWhereInput | null
+  isNot?: Prisma.WarehouseWhereInput | null
+}
+
 export type WarehouseCreateNestedManyWithoutOrganizationInput = {
   create?: Prisma.XOR<Prisma.WarehouseCreateWithoutOrganizationInput, Prisma.WarehouseUncheckedCreateWithoutOrganizationInput> | Prisma.WarehouseCreateWithoutOrganizationInput[] | Prisma.WarehouseUncheckedCreateWithoutOrganizationInput[]
   connectOrCreate?: Prisma.WarehouseCreateOrConnectWithoutOrganizationInput | Prisma.WarehouseCreateOrConnectWithoutOrganizationInput[]
@@ -862,6 +874,22 @@ export type WarehouseUpdateOneRequiredWithoutStockReservationsNestedInput = {
   upsert?: Prisma.WarehouseUpsertWithoutStockReservationsInput
   connect?: Prisma.WarehouseWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.WarehouseUpdateToOneWithWhereWithoutStockReservationsInput, Prisma.WarehouseUpdateWithoutStockReservationsInput>, Prisma.WarehouseUncheckedUpdateWithoutStockReservationsInput>
+}
+
+export type WarehouseCreateNestedOneWithoutPurchaseOrdersInput = {
+  create?: Prisma.XOR<Prisma.WarehouseCreateWithoutPurchaseOrdersInput, Prisma.WarehouseUncheckedCreateWithoutPurchaseOrdersInput>
+  connectOrCreate?: Prisma.WarehouseCreateOrConnectWithoutPurchaseOrdersInput
+  connect?: Prisma.WarehouseWhereUniqueInput
+}
+
+export type WarehouseUpdateOneWithoutPurchaseOrdersNestedInput = {
+  create?: Prisma.XOR<Prisma.WarehouseCreateWithoutPurchaseOrdersInput, Prisma.WarehouseUncheckedCreateWithoutPurchaseOrdersInput>
+  connectOrCreate?: Prisma.WarehouseCreateOrConnectWithoutPurchaseOrdersInput
+  upsert?: Prisma.WarehouseUpsertWithoutPurchaseOrdersInput
+  disconnect?: Prisma.WarehouseWhereInput | boolean
+  delete?: Prisma.WarehouseWhereInput | boolean
+  connect?: Prisma.WarehouseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WarehouseUpdateToOneWithWhereWithoutPurchaseOrdersInput, Prisma.WarehouseUpdateWithoutPurchaseOrdersInput>, Prisma.WarehouseUncheckedUpdateWithoutPurchaseOrdersInput>
 }
 
 export type WarehouseCreateNestedOneWithoutPurchaseReceiptsInput = {
@@ -1026,6 +1054,7 @@ export type WarehouseCreateWithoutOrganizationInput = {
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutWarehouseInput
@@ -1060,6 +1089,7 @@ export type WarehouseUncheckedCreateWithoutOrganizationInput = {
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutWarehouseInput
@@ -1144,6 +1174,7 @@ export type WarehouseCreateWithoutOutletInput = {
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutWarehouseInput
@@ -1178,6 +1209,7 @@ export type WarehouseUncheckedCreateWithoutOutletInput = {
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutWarehouseInput
@@ -1238,6 +1270,7 @@ export type WarehouseCreateWithoutProductSettingsInput = {
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutWarehouseInput
@@ -1272,6 +1305,7 @@ export type WarehouseUncheckedCreateWithoutProductSettingsInput = {
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutWarehouseInput
@@ -1322,6 +1356,7 @@ export type WarehouseUpdateWithoutProductSettingsInput = {
   stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutWarehouseNestedInput
@@ -1356,6 +1391,7 @@ export type WarehouseUncheckedUpdateWithoutProductSettingsInput = {
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -1390,6 +1426,7 @@ export type WarehouseCreateWithoutStockMovementsInput = {
   productSettings?: Prisma.ProductWarehouseCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutWarehouseInput
@@ -1424,6 +1461,7 @@ export type WarehouseUncheckedCreateWithoutStockMovementsInput = {
   productSettings?: Prisma.ProductWarehouseUncheckedCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutWarehouseInput
@@ -1474,6 +1512,7 @@ export type WarehouseUpdateWithoutStockMovementsInput = {
   productSettings?: Prisma.ProductWarehouseUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutWarehouseNestedInput
@@ -1508,6 +1547,7 @@ export type WarehouseUncheckedUpdateWithoutStockMovementsInput = {
   productSettings?: Prisma.ProductWarehouseUncheckedUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -1542,6 +1582,7 @@ export type WarehouseCreateWithoutStockBalancesInput = {
   productSettings?: Prisma.ProductWarehouseCreateNestedManyWithoutWarehouseInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutWarehouseInput
@@ -1576,6 +1617,7 @@ export type WarehouseUncheckedCreateWithoutStockBalancesInput = {
   productSettings?: Prisma.ProductWarehouseUncheckedCreateNestedManyWithoutWarehouseInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutWarehouseInput
@@ -1626,6 +1668,7 @@ export type WarehouseUpdateWithoutStockBalancesInput = {
   productSettings?: Prisma.ProductWarehouseUpdateManyWithoutWarehouseNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutWarehouseNestedInput
@@ -1660,6 +1703,7 @@ export type WarehouseUncheckedUpdateWithoutStockBalancesInput = {
   productSettings?: Prisma.ProductWarehouseUncheckedUpdateManyWithoutWarehouseNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -1694,6 +1738,7 @@ export type WarehouseCreateWithoutStockReservationsInput = {
   productSettings?: Prisma.ProductWarehouseCreateNestedManyWithoutWarehouseInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutWarehouseInput
@@ -1728,6 +1773,7 @@ export type WarehouseUncheckedCreateWithoutStockReservationsInput = {
   productSettings?: Prisma.ProductWarehouseUncheckedCreateNestedManyWithoutWarehouseInput
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutWarehouseInput
@@ -1778,6 +1824,7 @@ export type WarehouseUpdateWithoutStockReservationsInput = {
   productSettings?: Prisma.ProductWarehouseUpdateManyWithoutWarehouseNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutWarehouseNestedInput
@@ -1812,6 +1859,163 @@ export type WarehouseUncheckedUpdateWithoutStockReservationsInput = {
   productSettings?: Prisma.ProductWarehouseUncheckedUpdateManyWithoutWarehouseNestedInput
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutWarehouseNestedInput
+  stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutWarehouseNestedInput
+  transfersSent?: Prisma.StockTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
+  transfersReceived?: Prisma.StockTransferUncheckedUpdateManyWithoutToWarehouseNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutWarehouseNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWarehouseNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWarehouseNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutWarehouseNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutWarehouseNestedInput
+}
+
+export type WarehouseCreateWithoutPurchaseOrdersInput = {
+  id?: string
+  code: string
+  name: string
+  logoUrl?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  socialMedia?: string | null
+  receiptHeaderNotes?: string | null
+  receiptFooter?: string | null
+  isDefault?: boolean
+  isSalesWarehouse?: boolean
+  status?: $Enums.WarehouseStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutWarehousesInput
+  outlet?: Prisma.OutletCreateNestedOneWithoutWarehousesInput
+  productSettings?: Prisma.ProductWarehouseCreateNestedManyWithoutWarehouseInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutWarehouseInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutWarehouseInput
+  purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
+  stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutWarehouseInput
+  stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutWarehouseInput
+  transfersSent?: Prisma.StockTransferCreateNestedManyWithoutFromWarehouseInput
+  transfersReceived?: Prisma.StockTransferCreateNestedManyWithoutToWarehouseInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutWarehouseInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutWarehouseInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWarehouseInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutWarehouseInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutWarehouseInput
+}
+
+export type WarehouseUncheckedCreateWithoutPurchaseOrdersInput = {
+  id?: string
+  organizationId: string
+  outletId?: string | null
+  code: string
+  name: string
+  logoUrl?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  socialMedia?: string | null
+  receiptHeaderNotes?: string | null
+  receiptFooter?: string | null
+  isDefault?: boolean
+  isSalesWarehouse?: boolean
+  status?: $Enums.WarehouseStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  productSettings?: Prisma.ProductWarehouseUncheckedCreateNestedManyWithoutWarehouseInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutWarehouseInput
+  stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutWarehouseInput
+  transfersSent?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
+  transfersReceived?: Prisma.StockTransferUncheckedCreateNestedManyWithoutToWarehouseInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutWarehouseInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWarehouseInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWarehouseInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutWarehouseInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutWarehouseInput
+}
+
+export type WarehouseCreateOrConnectWithoutPurchaseOrdersInput = {
+  where: Prisma.WarehouseWhereUniqueInput
+  create: Prisma.XOR<Prisma.WarehouseCreateWithoutPurchaseOrdersInput, Prisma.WarehouseUncheckedCreateWithoutPurchaseOrdersInput>
+}
+
+export type WarehouseUpsertWithoutPurchaseOrdersInput = {
+  update: Prisma.XOR<Prisma.WarehouseUpdateWithoutPurchaseOrdersInput, Prisma.WarehouseUncheckedUpdateWithoutPurchaseOrdersInput>
+  create: Prisma.XOR<Prisma.WarehouseCreateWithoutPurchaseOrdersInput, Prisma.WarehouseUncheckedCreateWithoutPurchaseOrdersInput>
+  where?: Prisma.WarehouseWhereInput
+}
+
+export type WarehouseUpdateToOneWithWhereWithoutPurchaseOrdersInput = {
+  where?: Prisma.WarehouseWhereInput
+  data: Prisma.XOR<Prisma.WarehouseUpdateWithoutPurchaseOrdersInput, Prisma.WarehouseUncheckedUpdateWithoutPurchaseOrdersInput>
+}
+
+export type WarehouseUpdateWithoutPurchaseOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialMedia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutWarehousesNestedInput
+  outlet?: Prisma.OutletUpdateOneWithoutWarehousesNestedInput
+  productSettings?: Prisma.ProductWarehouseUpdateManyWithoutWarehouseNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutWarehouseNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutWarehouseNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutWarehouseNestedInput
+  stockOpnames?: Prisma.StockOpnameUpdateManyWithoutWarehouseNestedInput
+  transfersSent?: Prisma.StockTransferUpdateManyWithoutFromWarehouseNestedInput
+  transfersReceived?: Prisma.StockTransferUpdateManyWithoutToWarehouseNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutWarehouseNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutWarehouseNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutWarehouseNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutWarehouseNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutWarehouseNestedInput
+}
+
+export type WarehouseUncheckedUpdateWithoutPurchaseOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialMedia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  productSettings?: Prisma.ProductWarehouseUncheckedUpdateManyWithoutWarehouseNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -1847,6 +2051,7 @@ export type WarehouseCreateWithoutPurchaseReceiptsInput = {
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutWarehouseInput
   transfersSent?: Prisma.StockTransferCreateNestedManyWithoutFromWarehouseInput
@@ -1881,6 +2086,7 @@ export type WarehouseUncheckedCreateWithoutPurchaseReceiptsInput = {
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutWarehouseInput
   transfersSent?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
@@ -1931,6 +2137,7 @@ export type WarehouseUpdateWithoutPurchaseReceiptsInput = {
   stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutWarehouseNestedInput
   transfersSent?: Prisma.StockTransferUpdateManyWithoutFromWarehouseNestedInput
@@ -1965,6 +2172,7 @@ export type WarehouseUncheckedUpdateWithoutPurchaseReceiptsInput = {
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutWarehouseNestedInput
   transfersSent?: Prisma.StockTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
@@ -1999,6 +2207,7 @@ export type WarehouseCreateWithoutStockAdjustmentsInput = {
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutWarehouseInput
   transfersSent?: Prisma.StockTransferCreateNestedManyWithoutFromWarehouseInput
@@ -2033,6 +2242,7 @@ export type WarehouseUncheckedCreateWithoutStockAdjustmentsInput = {
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutWarehouseInput
   transfersSent?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
@@ -2083,6 +2293,7 @@ export type WarehouseUpdateWithoutStockAdjustmentsInput = {
   stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutWarehouseNestedInput
   transfersSent?: Prisma.StockTransferUpdateManyWithoutFromWarehouseNestedInput
@@ -2117,6 +2328,7 @@ export type WarehouseUncheckedUpdateWithoutStockAdjustmentsInput = {
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutWarehouseNestedInput
   transfersSent?: Prisma.StockTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
@@ -2151,6 +2363,7 @@ export type WarehouseCreateWithoutStockOpnamesInput = {
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutWarehouseInput
   transfersSent?: Prisma.StockTransferCreateNestedManyWithoutFromWarehouseInput
@@ -2185,6 +2398,7 @@ export type WarehouseUncheckedCreateWithoutStockOpnamesInput = {
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutWarehouseInput
   transfersSent?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFromWarehouseInput
@@ -2235,6 +2449,7 @@ export type WarehouseUpdateWithoutStockOpnamesInput = {
   stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutWarehouseNestedInput
   transfersSent?: Prisma.StockTransferUpdateManyWithoutFromWarehouseNestedInput
@@ -2269,6 +2484,7 @@ export type WarehouseUncheckedUpdateWithoutStockOpnamesInput = {
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutWarehouseNestedInput
   transfersSent?: Prisma.StockTransferUncheckedUpdateManyWithoutFromWarehouseNestedInput
@@ -2303,6 +2519,7 @@ export type WarehouseCreateWithoutTransfersSentInput = {
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutWarehouseInput
@@ -2337,6 +2554,7 @@ export type WarehouseUncheckedCreateWithoutTransfersSentInput = {
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutWarehouseInput
@@ -2376,6 +2594,7 @@ export type WarehouseCreateWithoutTransfersReceivedInput = {
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutWarehouseInput
@@ -2410,6 +2629,7 @@ export type WarehouseUncheckedCreateWithoutTransfersReceivedInput = {
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutWarehouseInput
@@ -2460,6 +2680,7 @@ export type WarehouseUpdateWithoutTransfersSentInput = {
   stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutWarehouseNestedInput
@@ -2494,6 +2715,7 @@ export type WarehouseUncheckedUpdateWithoutTransfersSentInput = {
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -2539,6 +2761,7 @@ export type WarehouseUpdateWithoutTransfersReceivedInput = {
   stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutWarehouseNestedInput
@@ -2573,6 +2796,7 @@ export type WarehouseUncheckedUpdateWithoutTransfersReceivedInput = {
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -2607,6 +2831,7 @@ export type WarehouseCreateWithoutPosSessionsInput = {
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutWarehouseInput
@@ -2641,6 +2866,7 @@ export type WarehouseUncheckedCreateWithoutPosSessionsInput = {
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutWarehouseInput
@@ -2691,6 +2917,7 @@ export type WarehouseUpdateWithoutPosSessionsInput = {
   stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutWarehouseNestedInput
@@ -2725,6 +2952,7 @@ export type WarehouseUncheckedUpdateWithoutPosSessionsInput = {
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -2759,6 +2987,7 @@ export type WarehouseCreateWithoutPosCartsInput = {
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutWarehouseInput
@@ -2793,6 +3022,7 @@ export type WarehouseUncheckedCreateWithoutPosCartsInput = {
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutWarehouseInput
@@ -2843,6 +3073,7 @@ export type WarehouseUpdateWithoutPosCartsInput = {
   stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutWarehouseNestedInput
@@ -2877,6 +3108,7 @@ export type WarehouseUncheckedUpdateWithoutPosCartsInput = {
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -2911,6 +3143,7 @@ export type WarehouseCreateWithoutSalesOrdersInput = {
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutWarehouseInput
@@ -2945,6 +3178,7 @@ export type WarehouseUncheckedCreateWithoutSalesOrdersInput = {
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutWarehouseInput
@@ -2995,6 +3229,7 @@ export type WarehouseUpdateWithoutSalesOrdersInput = {
   stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutWarehouseNestedInput
@@ -3029,6 +3264,7 @@ export type WarehouseUncheckedUpdateWithoutSalesOrdersInput = {
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -3063,6 +3299,7 @@ export type WarehouseCreateWithoutSalesInvoicesInput = {
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutWarehouseInput
@@ -3097,6 +3334,7 @@ export type WarehouseUncheckedCreateWithoutSalesInvoicesInput = {
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutWarehouseInput
@@ -3147,6 +3385,7 @@ export type WarehouseUpdateWithoutSalesInvoicesInput = {
   stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutWarehouseNestedInput
@@ -3181,6 +3420,7 @@ export type WarehouseUncheckedUpdateWithoutSalesInvoicesInput = {
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -3215,6 +3455,7 @@ export type WarehouseCreateWithoutSalesReturnsInput = {
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutWarehouseInput
@@ -3249,6 +3490,7 @@ export type WarehouseUncheckedCreateWithoutSalesReturnsInput = {
   stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutWarehouseInput
   stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutWarehouseInput
   stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutWarehouseInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutWarehouseInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutWarehouseInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutWarehouseInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutWarehouseInput
@@ -3299,6 +3541,7 @@ export type WarehouseUpdateWithoutSalesReturnsInput = {
   stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutWarehouseNestedInput
@@ -3333,6 +3576,7 @@ export type WarehouseUncheckedUpdateWithoutSalesReturnsInput = {
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -3386,6 +3630,7 @@ export type WarehouseUpdateWithoutOrganizationInput = {
   stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutWarehouseNestedInput
@@ -3420,6 +3665,7 @@ export type WarehouseUncheckedUpdateWithoutOrganizationInput = {
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -3494,6 +3740,7 @@ export type WarehouseUpdateWithoutOutletInput = {
   stockMovements?: Prisma.StockMovementUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutWarehouseNestedInput
@@ -3528,6 +3775,7 @@ export type WarehouseUncheckedUpdateWithoutOutletInput = {
   stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutWarehouseNestedInput
   stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutWarehouseNestedInput
   stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutWarehouseNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutWarehouseNestedInput
   purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutWarehouseNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutWarehouseNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutWarehouseNestedInput
@@ -3570,6 +3818,7 @@ export type WarehouseCountOutputType = {
   stockMovements: number
   stockBalances: number
   stockReservations: number
+  purchaseOrders: number
   purchaseReceipts: number
   stockAdjustments: number
   stockOpnames: number
@@ -3587,6 +3836,7 @@ export type WarehouseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensi
   stockMovements?: boolean | WarehouseCountOutputTypeCountStockMovementsArgs
   stockBalances?: boolean | WarehouseCountOutputTypeCountStockBalancesArgs
   stockReservations?: boolean | WarehouseCountOutputTypeCountStockReservationsArgs
+  purchaseOrders?: boolean | WarehouseCountOutputTypeCountPurchaseOrdersArgs
   purchaseReceipts?: boolean | WarehouseCountOutputTypeCountPurchaseReceiptsArgs
   stockAdjustments?: boolean | WarehouseCountOutputTypeCountStockAdjustmentsArgs
   stockOpnames?: boolean | WarehouseCountOutputTypeCountStockOpnamesArgs
@@ -3635,6 +3885,13 @@ export type WarehouseCountOutputTypeCountStockBalancesArgs<ExtArgs extends runti
  */
 export type WarehouseCountOutputTypeCountStockReservationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.StockReservationWhereInput
+}
+
+/**
+ * WarehouseCountOutputType without action
+ */
+export type WarehouseCountOutputTypeCountPurchaseOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PurchaseOrderWhereInput
 }
 
 /**
@@ -3733,6 +3990,7 @@ export type WarehouseSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   stockMovements?: boolean | Prisma.Warehouse$stockMovementsArgs<ExtArgs>
   stockBalances?: boolean | Prisma.Warehouse$stockBalancesArgs<ExtArgs>
   stockReservations?: boolean | Prisma.Warehouse$stockReservationsArgs<ExtArgs>
+  purchaseOrders?: boolean | Prisma.Warehouse$purchaseOrdersArgs<ExtArgs>
   purchaseReceipts?: boolean | Prisma.Warehouse$purchaseReceiptsArgs<ExtArgs>
   stockAdjustments?: boolean | Prisma.Warehouse$stockAdjustmentsArgs<ExtArgs>
   stockOpnames?: boolean | Prisma.Warehouse$stockOpnamesArgs<ExtArgs>
@@ -3777,6 +4035,7 @@ export type WarehouseInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   stockMovements?: boolean | Prisma.Warehouse$stockMovementsArgs<ExtArgs>
   stockBalances?: boolean | Prisma.Warehouse$stockBalancesArgs<ExtArgs>
   stockReservations?: boolean | Prisma.Warehouse$stockReservationsArgs<ExtArgs>
+  purchaseOrders?: boolean | Prisma.Warehouse$purchaseOrdersArgs<ExtArgs>
   purchaseReceipts?: boolean | Prisma.Warehouse$purchaseReceiptsArgs<ExtArgs>
   stockAdjustments?: boolean | Prisma.Warehouse$stockAdjustmentsArgs<ExtArgs>
   stockOpnames?: boolean | Prisma.Warehouse$stockOpnamesArgs<ExtArgs>
@@ -3799,6 +4058,7 @@ export type $WarehousePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     stockMovements: Prisma.$StockMovementPayload<ExtArgs>[]
     stockBalances: Prisma.$StockBalancePayload<ExtArgs>[]
     stockReservations: Prisma.$StockReservationPayload<ExtArgs>[]
+    purchaseOrders: Prisma.$PurchaseOrderPayload<ExtArgs>[]
     purchaseReceipts: Prisma.$PurchaseReceiptPayload<ExtArgs>[]
     stockAdjustments: Prisma.$StockAdjustmentPayload<ExtArgs>[]
     stockOpnames: Prisma.$StockOpnamePayload<ExtArgs>[]
@@ -4175,6 +4435,7 @@ export interface Prisma__WarehouseClient<T, Null = never, ExtArgs extends runtim
   stockMovements<T extends Prisma.Warehouse$stockMovementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Warehouse$stockMovementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   stockBalances<T extends Prisma.Warehouse$stockBalancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Warehouse$stockBalancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockBalancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   stockReservations<T extends Prisma.Warehouse$stockReservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Warehouse$stockReservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockReservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  purchaseOrders<T extends Prisma.Warehouse$purchaseOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Warehouse$purchaseOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   purchaseReceipts<T extends Prisma.Warehouse$purchaseReceiptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Warehouse$purchaseReceiptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseReceiptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   stockAdjustments<T extends Prisma.Warehouse$stockAdjustmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Warehouse$stockAdjustmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockAdjustmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   stockOpnames<T extends Prisma.Warehouse$stockOpnamesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Warehouse$stockOpnamesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockOpnamePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4687,6 +4948,30 @@ export type Warehouse$stockReservationsArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.StockReservationScalarFieldEnum | Prisma.StockReservationScalarFieldEnum[]
+}
+
+/**
+ * Warehouse.purchaseOrders
+ */
+export type Warehouse$purchaseOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PurchaseOrder
+   */
+  select?: Prisma.PurchaseOrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PurchaseOrder
+   */
+  omit?: Prisma.PurchaseOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PurchaseOrderInclude<ExtArgs> | null
+  where?: Prisma.PurchaseOrderWhereInput
+  orderBy?: Prisma.PurchaseOrderOrderByWithRelationInput | Prisma.PurchaseOrderOrderByWithRelationInput[]
+  cursor?: Prisma.PurchaseOrderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PurchaseOrderScalarFieldEnum | Prisma.PurchaseOrderScalarFieldEnum[]
 }
 
 /**

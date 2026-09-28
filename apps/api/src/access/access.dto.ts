@@ -52,6 +52,11 @@ export class CreateUserDto {
   @ApiPropertyOptional({ type: Boolean, default: false, description: 'Enable 2FA / OTP verification for this user' })
   @IsOptional()
   twoFactorEnabled?: boolean;
+
+  @ApiPropertyOptional({ type: String, example: '123456', description: '4-6 digit numeric supervisor/authorization PIN' })
+  @IsString()
+  @IsOptional()
+  pin?: string;
 }
 
 export class UpdateUserDto {
@@ -69,6 +74,11 @@ export class UpdateUserDto {
   @IsString()
   @IsOptional()
   password?: string;
+
+  @ApiPropertyOptional({ type: String, example: '123456', description: 'Update 4-6 digit supervisor PIN' })
+  @IsString()
+  @IsOptional()
+  pin?: string;
 
   @ApiPropertyOptional({ enum: UserStatusEnum })
   @IsEnum(UserStatusEnum)

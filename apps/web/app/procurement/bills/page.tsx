@@ -3,6 +3,7 @@
 import React, { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useI18n } from '@/lib/i18n';
+import { useAuth } from '@/lib/auth-context';
 import { api } from '@/lib/api';
 import { SearchableSelect, SearchableMultiSelect } from '@/components/common/SearchableSelect';
 import { ModalPortal } from '@/components/common/Modal';
@@ -123,6 +124,7 @@ const STATUS_MAP: Record<string, { label: string; badge: string }> = {
 function VendorBillsContent() {
   const { locale } = useI18n();
   const { showToast } = useToast();
+  const { selectedOutletIds } = useAuth();
   const searchParams = useSearchParams();
   const initialPoId = searchParams.get('poId') || '';
 
@@ -207,7 +209,7 @@ function VendorBillsContent() {
       setSelectedPoId(initialPoId);
       setCreateModalOpen(true);
     }
-  }, []);
+  }, [selectedOutletIds]);
 
   useEffect(() => {
     setCurrentPage(1);

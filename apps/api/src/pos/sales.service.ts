@@ -610,7 +610,7 @@ export class SalesService {
   // VOID SALE (M3-010)
   // -------------------------------------------------------------------------
 
-  async voidSale(organizationId: string, cashierUserId: string, dto: VoidSaleDto) {
+  async voidSale(organizationId: string, cashierUserId: string, dto: VoidSaleDto, activeOutletId?: string) {
     let supervisorAuth: { authorized: boolean; supervisor?: { id: string; displayName: string } } = { authorized: true };
     const policy = this.companyService.getPosAuthorizationPolicy(organizationId);
     if (policy.voidRefund?.required) {
@@ -658,6 +658,12 @@ export class SalesService {
 
       if (!order) {
         throw new NotFoundException(`Sales order ${dto.salesOrderId} not found`);
+      }
+
+      if (activeOutletId && activeOutletId !== 'ALL' && order.outletId && order.outletId !== activeOutletId) {
+        throw new BadRequestException(
+          `Pesanan Penjualan ${order.orderNumber} diterbitkan di outlet lain. Pembatalan/Void hanya dapat diproses pada outlet aktif yang bersangkutan.`,
+        );
       }
 
       if (order.status === 'VOIDED') {
@@ -754,7 +760,7 @@ export class SalesService {
   // PROCESS RETURN / REFUND (M3-010)
   // -------------------------------------------------------------------------
 
-  async processReturn(organizationId: string, cashierUserId: string, dto: ReturnSaleDto) {
+  async processReturn(organizationId: string, cashierUserId: string, dto: ReturnSaleDto, activeOutletId?: string) {
     let supervisorAuth: { authorized: boolean; supervisor?: { id: string; displayName: string } } = { authorized: true };
     const policy = this.companyService.getPosAuthorizationPolicy(organizationId);
     if (policy.voidRefund?.required) {
@@ -802,6 +808,12 @@ export class SalesService {
 
       if (!order) {
         throw new NotFoundException(`Sales order ${dto.salesOrderId} not found or not eligible for return`);
+      }
+
+      if (activeOutletId && activeOutletId !== 'ALL' && order.outletId && order.outletId !== activeOutletId) {
+        throw new BadRequestException(
+          `Pesanan Penjualan ${order.orderNumber} dibuat di outlet lain. Retur penjualan hanya dapat diproses pada outlet aktif yang bersangkutan.`,
+        );
       }
 
       // Accounting Guard: If the order is already invoiced, auto-enable Credit Note creation for customer deposit

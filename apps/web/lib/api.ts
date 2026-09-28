@@ -30,14 +30,37 @@ export function getApiUrl(endpoint: string): string {
   return `${API_BASE_URL.replace(/\/$/, '')}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
 }
 
-export function getAuthHeaders() {
+export function getAuthHeaders(): Record<string, string> {
   const token = typeof window !== 'undefined'
     ? (localStorage.getItem('rjpos_access_token') || localStorage.getItem('rjpos_token') || '')
     : '';
-  return {
+  const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     Authorization: `Bearer ${token}`,
   };
+
+  if (typeof window !== 'undefined') {
+    const storedSelected = localStorage.getItem('rjpos_selected_outlet_ids');
+    if (storedSelected) {
+      try {
+        const parsed = JSON.parse(storedSelected);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          headers['X-Selected-Outlet-Ids'] = parsed.join(',');
+        }
+      } catch {}
+    }
+    const storedOutlet = localStorage.getItem('rjpos_active_outlet');
+    if (storedOutlet) {
+      try {
+        const parsed = JSON.parse(storedOutlet);
+        if (parsed?.id) {
+          headers['X-Outlet-Id'] = parsed.id;
+        }
+      } catch {}
+    }
+  }
+
+  return headers;
 }
 
 export async function apiClient<T = any>(

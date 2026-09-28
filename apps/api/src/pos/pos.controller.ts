@@ -508,7 +508,8 @@ export class PosController {
   @ApiOperation({ summary: 'Supervisor-authorized void sale with inventory reversal (M3-010)' })
   @ApiBody({ type: VoidSaleDto })
   voidSale(@Req() req: AuthenticatedRequest, @Body() dto: VoidSaleDto) {
-    return this.salesService.voidSale(req.user.organizationId, req.user.sub, dto);
+    const activeOutletId = req.user.activeOutletId;
+    return this.salesService.voidSale(req.user.organizationId, req.user.sub, dto, activeOutletId);
   }
 
   @Post('orders/return')
@@ -516,7 +517,8 @@ export class PosController {
   @ApiOperation({ summary: 'Supervisor-authorized sales return / refund with inventory restock (M3-010)' })
   @ApiBody({ type: ReturnSaleDto })
   processReturn(@Req() req: AuthenticatedRequest, @Body() dto: ReturnSaleDto) {
-    return this.salesService.processReturn(req.user.organizationId, req.user.sub, dto);
+    const activeOutletId = req.user.activeOutletId;
+    return this.salesService.processReturn(req.user.organizationId, req.user.sub, dto, activeOutletId);
   }
 
   // =========================================================================

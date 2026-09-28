@@ -328,7 +328,7 @@ export class ReportingService {
             name: true,
             sku: true,
             categoryId: true,
-            basePrice: true,
+            baseSellingPrice: true,
             category: { select: { name: true } },
           },
         },
@@ -395,7 +395,7 @@ export class ReportingService {
         qtyReserved: b.qtyReserved,
         qtyAvailable: b.qtyAvailable,
         avgCost: b.avgCost,
-        sellingPrice: b.product.basePrice,
+        sellingPrice: b.product.baseSellingPrice,
         totalValuation: lineValuation,
         sales30d: monthlySales,
         estimatedDsiDays: dsi,
@@ -563,15 +563,28 @@ export class ReportingService {
   // =========================================================================
   // 5. PROCUREMENT & SUPPLIER PERFORMANCE REPORT
   // =========================================================================
-  async getProcurementReport(organizationId: string, filter: ReportFilterDto) {
+  async getProcurementReport(organizationId: string, filter: ReportFilterDto, allowedOutletIds?: string[]) {
     const startDate = filter.startDate ? new Date(filter.startDate) : new Date(0);
     const endDate = filter.endDate ? new Date(filter.endDate) : new Date();
 
+    const poWhere: any = {
+      organizationId,
+      createdAt: { gte: startDate, lte: endDate },
+    };
+    if (filter.outletId) {
+      poWhere.OR = [
+        { outletId: filter.outletId },
+        { receipts: { some: { warehouse: { outletId: filter.outletId } } } },
+      ];
+    } else if (allowedOutletIds && allowedOutletIds.length > 0) {
+      poWhere.OR = [
+        { outletId: { in: allowedOutletIds } },
+        { receipts: { some: { warehouse: { outletId: { in: allowedOutletIds } } } } },
+      ];
+    }
+
     const poList = await this.prisma.purchaseOrder.findMany({
-      where: {
-        organizationId,
-        createdAt: { gte: startDate, lte: endDate },
-      },
+      where: poWhere,
       include: {
         supplier: { select: { id: true, name: true, code: true } },
         lines: true,
@@ -586,12 +599,19 @@ export class ReportingService {
     });
 
     // Fetch purchase return stock movements for this organization
+    const retWhere: any = {
+      organizationId,
+      referenceType: 'PURCHASE_RETURN',
+      createdAt: { gte: startDate, lte: endDate },
+    };
+    if (filter.outletId) {
+      retWhere.warehouse = { outletId: filter.outletId };
+    } else if (allowedOutletIds && allowedOutletIds.length > 0) {
+      retWhere.warehouse = { outletId: { in: allowedOutletIds } };
+    }
+
     const returnMovements = await this.prisma.stockMovement.findMany({
-      where: {
-        organizationId,
-        type: 'PURCHASE_RETURN',
-        createdAt: { gte: startDate, lte: endDate },
-      },
+      where: retWhere,
     });
 
     let totalSpend = 0;
@@ -685,19 +705,26 @@ export class ReportingService {
   // =========================================================================
   // 6. CUSTOMER COHORT & LOYALTY REPORT
   // =========================================================================
-  async getCustomerCohortReport(organizationId: string, filter: ReportFilterDto) {
+  async getCustomerCohortReport(organizationId: string, filter: ReportFilterDto, allowedOutletIds?: string[]) {
     const startDate = filter.startDate ? new Date(filter.startDate) : new Date(0);
     const endDate = filter.endDate ? new Date(filter.endDate) : new Date();
+
+    const orderWhere: any = {
+      status: { not: 'VOIDED' },
+      createdAt: { gte: startDate, lte: endDate },
+    };
+    if (filter.outletId) {
+      orderWhere.outletId = filter.outletId;
+    } else if (allowedOutletIds && allowedOutletIds.length > 0) {
+      orderWhere.outletId = { in: allowedOutletIds };
+    }
 
     const customers = await this.prisma.customer.findMany({
       where: { organizationId },
       include: {
         memberLevel: { select: { name: true } },
         salesOrders: {
-          where: {
-            status: { not: 'VOIDED' },
-            createdAt: { gte: startDate, lte: endDate },
-          },
+          where: orderWhere,
           select: {
             id: true,
             totalAmount: true,
@@ -761,15 +788,22 @@ export class ReportingService {
   // =========================================================================
   // 7. PROMOTIONS & VOUCHERS REPORT (M5-009)
   // =========================================================================
-  async getPromotionReport(organizationId: string, filter: ReportFilterDto) {
+  async getPromotionReport(organizationId: string, filter: ReportFilterDto, allowedOutletIds?: string[]) {
     const startDate = filter.startDate ? new Date(filter.startDate) : new Date(0);
     const endDate = filter.endDate ? new Date(filter.endDate) : new Date();
 
+    const usagesWhere: any = {
+      organizationId,
+      usedAt: { gte: startDate, lte: endDate },
+    };
+    if (filter.outletId) {
+      usagesWhere.salesOrder = { outletId: filter.outletId };
+    } else if (allowedOutletIds && allowedOutletIds.length > 0) {
+      usagesWhere.salesOrder = { outletId: { in: allowedOutletIds } };
+    }
+
     const usages = await this.prisma.promotionUsage.findMany({
-      where: {
-        organizationId,
-        usedAt: { gte: startDate, lte: endDate },
-      },
+      where: usagesWhere,
       include: {
         promotion: true,
         customer: { select: { id: true, code: true, name: true } },
@@ -845,7 +879,7 @@ export class ReportingService {
   // =========================================================================
   // 8. LOYALTY REPORT
   // =========================================================================
-  async getLoyaltyReport(organizationId: string, filter: ReportFilterDto) {
+  async getLoyaltyReport(organizationId: string, filter: ReportFilterDto, _allowedOutletIds?: string[]) {
     const startDate = filter.startDate ? new Date(filter.startDate) : new Date(0);
     const endDate = filter.endDate ? new Date(filter.endDate) : new Date();
 

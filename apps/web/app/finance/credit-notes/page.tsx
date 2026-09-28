@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useI18n } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth-context';
@@ -60,7 +60,7 @@ export default function CreditNotesPage() {
   const [issueSalesInvoiceId, setIssueSalesInvoiceId] = useState('');
   const [issueReason, setIssueReason] = useState('Retur Barang / Koreksi Faktur');
   const [issueNotes, setIssueNotes] = useState('');
-  const [issueSupervisorPin, setIssueSupervisorPin] = useState('123456');
+  const [issueSupervisorPin, setIssueSupervisorPin] = useState('');
   const [issueLines, setIssueLines] = useState<{ description: string; quantity: number; unitPrice: number; subtotal: number }[]>([
     { description: 'Kompensasi retur barang / koreksi harga faktur', quantity: 1, unitPrice: 50000, subtotal: 50000 },
   ]);
@@ -69,7 +69,7 @@ export default function CreditNotesPage() {
   // Approve Modal
   const [approveModalOpen, setApproveModalOpen] = useState(false);
   const [targetApproveCn, setTargetApproveCn] = useState<CreditNoteItem | null>(null);
-  const [supervisorPin, setSupervisorPin] = useState('123456');
+  const [supervisorPin, setSupervisorPin] = useState('');
   const [isApproving, setIsApproving] = useState(false);
 
   // Apply to Invoice Modal
@@ -85,7 +85,10 @@ export default function CreditNotesPage() {
     setTimeout(() => setToastMsg(null), 4500);
   };
 
+  const latestReqIdRef = useRef(0);
+
   const loadData = async () => {
+    const reqId = ++latestReqIdRef.current;
     setLoading(true);
     try {
       const [cnRes, custRes, outRes, invRes] = await Promise.all([
@@ -95,24 +98,30 @@ export default function CreditNotesPage() {
         api.get<any[]>('/pos/invoices').catch(() => []),
       ]);
 
-      setCreditNotes(Array.isArray(cnRes) ? cnRes : (cnRes as any)?.data || []);
-      const custList = Array.isArray(custRes) ? custRes : (custRes as any)?.data || [];
-      const outList = Array.isArray(outRes) ? outRes : (outRes as any)?.data || [];
-      const invList = Array.isArray(invRes) ? invRes : (invRes as any)?.data || [];
+      if (reqId === latestReqIdRef.current) {
+        setCreditNotes(Array.isArray(cnRes) ? cnRes : (cnRes as any)?.data || []);
+        const custList = Array.isArray(custRes) ? custRes : (custRes as any)?.data || [];
+        const outList = Array.isArray(outRes) ? outRes : (outRes as any)?.data || [];
+        const invList = Array.isArray(invRes) ? invRes : (invRes as any)?.data || [];
 
-      setCustomers(custList);
-      setOutlets(outList);
-      setInvoices(invList);
+        setCustomers(custList);
+        setOutlets(outList);
+        setInvoices(invList);
 
-      if (activeOutlet?.id) {
-        setIssueOutletId(activeOutlet.id);
-      } else if (outList.length > 0 && !issueOutletId) {
-        setIssueOutletId(outList[0].id);
+        if (activeOutlet?.id) {
+          setIssueOutletId(activeOutlet.id);
+        } else if (outList.length > 0 && !issueOutletId) {
+          setIssueOutletId(outList[0].id);
+        }
       }
     } catch (e) {
-      console.error('Failed to load credit notes:', e);
+      if (reqId === latestReqIdRef.current) {
+        console.error('Failed to load credit notes:', e);
+      }
     } finally {
-      setLoading(false);
+      if (reqId === latestReqIdRef.current) {
+        setLoading(false);
+      }
     }
   };
 
@@ -122,6 +131,11 @@ export default function CreditNotesPage() {
 
   useEffect(() => {
     const handleOutletChanged = () => {
+      setIssueModalOpen(false);
+      setApproveModalOpen(false);
+      setApplyModalOpen(false);
+      setTargetApproveCn(null);
+      setTargetApplyCn(null);
       loadData();
     };
     window.addEventListener('rjpos:outlet-changed', handleOutletChanged);
@@ -270,7 +284,7 @@ export default function CreditNotesPage() {
       {toastMsg && (
         <div
           className={`alert ${toastMsg.type === 'success' ? 'alert-success' : 'alert-danger'}`}
-          style={{ position: 'fixed', top: '16px', right: '16px', zIndex: 9999, minWidth: '280px', boxShadow: 'var(--shadow-lg)' }}
+          style={{ position: 'fixed', top: '16px', right: '16px', zIndex: 1000001, minWidth: '280px', boxShadow: 'var(--shadow-lg)' }}
         >
           {toastMsg.text}
         </div>
@@ -427,7 +441,7 @@ export default function CreditNotesPage() {
                             className="btn btn-primary btn-xs"
                             onClick={() => {
                               setTargetApproveCn(cn);
-                              setSupervisorPin('123456');
+                              setSupervisorPin('');
                               setApproveModalOpen(true);
                             }}
                           >
@@ -628,7 +642,7 @@ export default function CreditNotesPage() {
                 <input
                   type="password"
                   className="form-control"
-                  placeholder="Masukkan PIN (Default: 123456) agar langsung APPROVED"
+                  placeholder="Masukkan PIN Supervisor agar langsung APPROVED"
                   value={issueSupervisorPin}
                   onChange={(e) => setIssueSupervisorPin(e.target.value)}
                 />
@@ -670,7 +684,7 @@ export default function CreditNotesPage() {
                 <input
                   type="password"
                   className="form-control"
-                  placeholder="Default PIN: 123456"
+                  placeholder="Masukkan PIN Supervisor"
                   value={supervisorPin}
                   onChange={(e) => setSupervisorPin(e.target.value)}
                   required

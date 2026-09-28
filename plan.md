@@ -19,7 +19,7 @@
 | Overall status     | In progress (F0, M1-M7 Selesai, Data Isolation OK)    |
 | Owner              | Project Owner                                         |
 | Target MVP         | POS, Inventory, Procurement, Master Data, Audit Trail |
-| Last updated       | 2026-09-28                                            |
+| Last updated       | 2026-09-28 (Git push & plan update)                   |
 | Source requirement | `rencana awal.txt` dan dokumen Word awal              |
 
 ## Rules for Updating This File
@@ -153,6 +153,18 @@ rjpos/
 - Error harus berupa typed/domain error dengan code stabil; jangan mengembalikan stack trace atau data sensitif ke client.
 - Gunakan formatter dan linter otomatis; tidak ada formatting manual yang menyimpang dari konfigurasi repository.
 - Komentar hanya untuk alasan bisnis/teknis yang tidak jelas dari kode; jangan menulis komentar yang sekadar mengulang kode.
+
+### UI Architecture & Presentation Standards (Modals & Notifications)
+
+- **Modal Popup Architecture (`ModalPortal`)**:
+  - Seluruh modal popup di semua halaman aplikasi WAJIB dibungkus menggunakan `<ModalPortal isOpen={...} onClose={...}>` dari `@/components/common/Modal.tsx`.
+  - `ModalPortal` me-mount dialog langsung ke `document.body` menggunakan React Portal (`createPortal`), dengan backdrop gelap transparan (`rgba(0, 0, 0, 0.72)`) dan `backdropFilter: blur(6px)`.
+  - Dialog modal selalu berada tepat di tengah layar viewport (dead-center) tanpa terpengaruh posisi scroll dokumen, padding container, atau stacking context (`z-index`) komponen induk.
+  - Dialog container di dalam `ModalPortal` wajib memiliki `onClick={(e) => e.stopPropagation()}` agar klik di dalam form modal tidak menutup modal secara tidak sengaja.
+  - Dilarang membuat inline fixed backdrop div kustom yang menempel di dalam DOM tree page tanpa portal.
+- **Toast & Notification Layer (`z-index: 1000000`)**:
+  - Seluruh toast notifikasi, pesan sukses, alert, dan error WAJIB tampil di **sudut kanan atas layar** (`position: fixed; top: 20px; right: 20px`).
+  - Viewport toast (`.global-toast-viewport` di `lib/toast-context.tsx`) memiliki stacking context tertinggi (`z-index: 1000000`), sehingga setiap pesan error, validasi, atau sukses selalu berada di depan modal popup yang sedang aktif tanpa tertutup.
 
 ### API, database, dan transaksi
 
@@ -630,6 +642,7 @@ Sebuah task hanya boleh diubah menjadi `[x]` jika:
 | 2026-09-27 | M7.7 POS Scope  | POS Open Session auto-header outlet, Sales WH filter, & Warehouse/Register Edit/Archive in /company/outlets | Build API & Web 0 error | Antigravity |
 | 2026-09-27 | M7.8 Cashier Ssn| Endpoint GET /pos/sessions/current & penguncian transaksi kasir strictly pada active session outlet & WH | Build API & Web 0 error | Antigravity |
 | 2026-09-27 | M7.9 Stock Sync | Sinkronisasi total Stock Overview, Stock Card Statement & Stock Movements (Immutable Ledger SSoT) | `db:seed` 0 error, Typecheck 0 error | Antigravity |
+| 2026-09-28 | Git & DevOps    | Inisialisasi git, push ke GitHub (`muhammad-rijal/RjPOS`), hapus `Video Project.mp4` dari history via `filter-branch`, tambah `.gitattributes` (LF enforcement) & `.gitignore` (exclude media files) | Repo live di GitHub, 0 blocker | Antigravity |
 
 ## Change Log
 
@@ -654,6 +667,9 @@ Sebuah task hanya boleh diubah menjadi `[x]` jika:
 | 2026-09-27 | Cashier Active Session Auto-Bind & Scope Locking      | Transaksi POS strictly bound ke active session outlet | Deteksi open shift kasir, isolasi stok/katalog pada sesi aktif       | Project owner |
 | 2026-09-27 | Inventory Triple-Screen Ledger & Balance Alignment    | Menyelaraskan Stok Akhir, Kartu Stok, dan Buku Besar  | Formula matematis Stok Akhir = Stok Awal + In - Out konsisten 100%   | Project owner |
 | 2026-09-28 | M7.10 Guard & Outlet | Guard arsip Warehouse (stok > 0) & Register POS (active session) + Outlet Status Lifecycle (Aktif, Renovasi, Tutup Sementara, Segera Hadir, Diarsipkan) | Typecheck API & Web 0 error | Antigravity |
+| 2026-09-28 | M7.11 Zero Hardcode & Isolation | Eliminasi 100% hardcoded PIN/kredensial (Argon2 DB user.pinHash) + Full Data Isolation Procurement & Purchasing (PO, GRN, Pret, Bills) dan Finance & Ledger (AR, AP, Aging, Statements, P&L, Credit Notes) dengan pemisahan Active Outlet (write) vs Selection Outlets (read) | Build API & Web 0 error, DB push & seed OK | Antigravity |
+| 2026-09-28 | Git & DevOps         | Inisialisasi git, push ke GitHub (`muhammad-rijal/RjPOS`), hapus file besar dari history, `.gitattributes` LF enforcement, `.gitignore` media exclusion | Repo live di GitHub `main` | Antigravity |
+| 2026-09-28 | UI Modal & Toast Stacking Standard | Standardisasi 100% modal popup di seluruh halaman menggunakan `ModalPortal` (`createPortal` ke `document.body`) agar dead-center foreground + penempatan seluruh notifikasi & error di kanan atas layar dengan `z-index: 1000000` (selalu berada di depan modal aktif) | 40/40 routes web build lolos tanpa error | Antigravity |
 
 ## Change Log
 
@@ -677,5 +693,7 @@ Sebuah task hanya boleh diubah menjadi `[x]` jika:
 | 2026-09-27 | POS Auto-Outlet & Outlets WH/Register Management      | Memenuhi 4 aturan bisnis POS & master outlet         | Modal POS otomatis outlet header, filter gudang sales, edit/arsip    | Project owner |
 | 2026-09-27 | Cashier Active Session Auto-Bind & Scope Locking      | Transaksi POS strictly bound ke active session outlet | Deteksi open shift kasir, isolasi stok/katalog pada sesi aktif       | Project owner |
 | 2026-09-27 | Inventory Triple-Screen Ledger & Balance Alignment    | Menyelaraskan Stok Akhir, Kartu Stok, dan Buku Besar  | Formula matematis Stok Akhir = Stok Awal + In - Out konsisten 100%   | Project owner |
-| 2026-09-28 | Warehouse & Register Archiving Guards + Outlet Status Lifecycle | Mencegah arsip gudang berisi stok dan register bersesi aktif, serta menambahkan status siklus hidup outlet lengkap | Validasi backend + frontend terpadu, bilingual i18n | Project owner |
-| 2026-09-28 | Outlet Active-Lock & POS Session Open Guard | Melarang pembukaan sesi kasir pada outlet non-aktif dan melarang perubahan status outlet ke non-aktif bila masih ada sesi kasir aktif | Penjagaan backend (`openSession`, `updateOutlet`, `deleteOutlet`) & frontend POS, Sessions, Outlets | Project owner |
+| 2026-09-28 | M7.10 Guard & Outlet | Guard arsip Warehouse (stok > 0) & Register POS (active session) + Outlet Status Lifecycle (Aktif, Renovasi, Tutup Sementara, Segera Hadir, Diarsipkan) | Typecheck API & Web 0 error | Antigravity |
+| 2026-09-28 | M7.11 Zero Hardcode & Data Isolation | Pembersihan total seluruh hardcoded PIN & OTP, migrasi verifikasi Supervisor PIN ke DB argon2 `user.pinHash`, serta isolasi penuh data Procurement & Purchasing dan Finance & Ledger berbasis Active vs Selection Outlets | Penegakan isolasi 100% data transaksi & riwayat | Project owner |
+| 2026-09-28 | Git & DevOps         | Inisialisasi git, push ke GitHub (`muhammad-rijal/RjPOS`), hapus file besar dari history, `.gitattributes` LF enforcement, `.gitignore` media exclusion | Repo live di GitHub `main` | Antigravity |
+| 2026-09-28 | UI Modal & Toast Stacking Standard | Standardisasi arsitektur seluruh modal popup via `ModalPortal` (`createPortal`) & seluruh toast/alert di kanan atas ber-layer tertinggi (`z-index: 1000000`) di depan setiap modal aktif | Konsistensi UI absolut & tidak ada modal tertutup/posisi meleset | Project owner |

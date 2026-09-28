@@ -2,11 +2,16 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useI18n } from '@/lib/i18n';
 import { getApiUrl, getAuthHeaders } from '@/lib/api';
+import { ModalPortal } from '@/components/common/Modal';
 
 export default function MarketingInsightsPage() {
+  const { locale } = useI18n();
   const [loading, setLoading] = useState(true);
   const [marketingData, setMarketingData] = useState<any | null>(null);
+  const [selectedRfmSegment, setSelectedRfmSegment] = useState<any | null>(null);
+  const [searchCustomerQuery, setSearchCustomerQuery] = useState('');
 
   useEffect(() => {
     const handleOutletChanged = () => {
@@ -45,6 +50,17 @@ export default function MarketingInsightsPage() {
     (marketingData.deadstock || []).forEach((d: any) => {
       rows.push(['Dead Stock Liquidation', d.productName, `Stok: ${d.stockOnHand} pcs (Modal mengendap: Rp ${(d.stalledCapital || 0).toLocaleString('id-ID')})`, d.recommendedAction, `Diskon disarankan: ${d.recommendedDiscountPercent}%`]);
     });
+    (marketingData.rfmSegments || []).forEach((rfm: any) => {
+      (rfm.customers || []).forEach((c: any) => {
+        rows.push([
+          `RFM Segment: ${rfm.title}`,
+          `${c.name} (${c.code || '-'})`,
+          `Telp: ${c.phone || '-'} | Total Belanja: Rp ${c.totalSpent || 0} | Order: ${c.orderCount || 0}x`,
+          rfm.recommendedAction,
+          `Voucher: ${rfm.suggestedVoucherPrefix} (${rfm.suggestedDiscountPercent}% OFF)`
+        ]);
+      });
+    });
     if (rows.length <= 1) return;
     const csvContent = 'data:text/csv;charset=utf-8,' + rows.map((e) => e.join(',')).join('\n');
     const link = document.createElement('a');
@@ -54,6 +70,16 @@ export default function MarketingInsightsPage() {
     link.click();
     document.body.removeChild(link);
   };
+
+  const filteredCustomers = (selectedRfmSegment?.customers || []).filter((c: any) => {
+    if (!searchCustomerQuery.trim()) return true;
+    const q = searchCustomerQuery.toLowerCase();
+    return (
+      (c.name && c.name.toLowerCase().includes(q)) ||
+      (c.code && c.code.toLowerCase().includes(q)) ||
+      (c.phone && c.phone.toLowerCase().includes(q))
+    );
+  });
 
   return (
     <div className="container" style={{ paddingBottom: '40px' }}>
@@ -264,6 +290,26 @@ export default function MarketingInsightsPage() {
                           </div>
                         )}
                       </div>
+
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        style={{
+                          marginTop: '6px',
+                          width: '100%',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '6px',
+                          fontWeight: 700,
+                        }}
+                        onClick={() => {
+                          setSelectedRfmSegment(rfm);
+                          setSearchCustomerQuery('');
+                        }}
+                      >
+                        👥 {locale === 'id' ? `Lihat ${rfm.customerCount} Pelanggan` : `View ${rfm.customerCount} Customers`} →
+                      </button>
                     </div>
                   );
                 })}
@@ -437,6 +483,210 @@ export default function MarketingInsightsPage() {
           )}
         </div>
       )}
+
+      {/* Customer RFM Segment Detail Modal (Mounted to Document Body via ModalPortal) */}
+      <ModalPortal isOpen={!!selectedRfmSegment} onClose={() => setSelectedRfmSegment(null)} zIndex={90000}>
+        {selectedRfmSegment && (
+          <div
+            className="card"
+            style={{
+              maxWidth: '920px',
+              width: '100%',
+              maxHeight: 'calc(100vh - 48px)',
+              overflowY: 'auto',
+              padding: '24px',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.45)',
+              background: 'var(--bg-surface)',
+              borderRadius: 'var(--radius-lg)',
+              border: '1px solid var(--border-subtle)',
+              margin: 'auto',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'flex-start',
+                borderBottom: '1px solid var(--border-subtle)',
+                paddingBottom: '16px',
+                marginBottom: '16px',
+                gap: '12px',
+              }}
+            >
+              <div>
+                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span>👥</span> {selectedRfmSegment.title}
+                </h3>
+                <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
+                  {selectedRfmSegment.description}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setSelectedRfmSegment(null)}
+                style={{ fontSize: '18px', padding: '6px 10px', borderRadius: 'var(--radius-md)' }}
+                title="Tutup Popup (Esc)"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {/* Recommendation action strip */}
+              <div
+                style={{
+                  background: 'var(--bg-canvas)',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '14px 16px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '12px',
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--brand-ocean)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    💡 Rekomendasi Tindakan Strategis:
+                  </div>
+                  <div style={{ fontSize: '13px', color: 'var(--text-main)', marginTop: '3px', fontWeight: 500 }}>
+                    {selectedRfmSegment.recommendedAction}
+                  </div>
+                </div>
+                {selectedRfmSegment.suggestedVoucherPrefix && (
+                  <Link
+                    href={`/promotions?type=VOUCHER&code=${selectedRfmSegment.suggestedVoucherPrefix}`}
+                    className="btn btn-primary btn-sm"
+                    style={{ whiteSpace: 'nowrap' }}
+                  >
+                    🎟️ Buat Voucher {selectedRfmSegment.suggestedVoucherPrefix} ({selectedRfmSegment.suggestedDiscountPercent}% OFF)
+                  </Link>
+                )}
+              </div>
+
+              {/* Search filter bar */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="🔍 Cari nama, kode, atau no. telepon pelanggan..."
+                  value={searchCustomerQuery}
+                  onChange={(e) => setSearchCustomerQuery(e.target.value)}
+                  style={{ width: '340px', height: '38px' }}
+                  autoFocus
+                />
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 600 }}>
+                  Menampilkan <strong style={{ color: 'var(--text-main)' }}>{filteredCustomers.length}</strong> dari {selectedRfmSegment.customers?.length || 0} pelanggan
+                </div>
+              </div>
+
+              {/* Customers Table */}
+              <div className="table-responsive" style={{ maxHeight: '380px', overflowY: 'auto', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)' }}>
+                <table className="data-table" style={{ fontSize: '13px', width: '100%', margin: 0 }}>
+                  <thead>
+                    <tr>
+                      <th>Kode &amp; Nama Pelanggan</th>
+                      <th>Kontak / WhatsApp</th>
+                      <th style={{ textAlign: 'right' }}>Total Belanja</th>
+                      <th style={{ textAlign: 'center' }}>Total Order</th>
+                      <th style={{ textAlign: 'right' }}>Terakhir Belanja</th>
+                      <th style={{ textAlign: 'center' }}>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredCustomers.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
+                          {searchCustomerQuery ? 'Tidak ada pelanggan yang cocok dengan pencarian.' : 'Belum ada data pelanggan di segmen ini.'}
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredCustomers.map((c: any) => {
+                        const cleanPhone = c.phone ? c.phone.replace(/[^0-9]/g, '') : '';
+                        const waNumber = cleanPhone.startsWith('0')
+                          ? '62' + cleanPhone.slice(1)
+                          : cleanPhone;
+                        const waMessage = encodeURIComponent(
+                          `Halo Kak ${c.name}, terima kasih telah berbelanja di toko kami! Kami ada penawaran/voucher spesial (${selectedRfmSegment.suggestedVoucherPrefix}) diskon ${selectedRfmSegment.suggestedDiscountPercent}% khusus untuk Anda.`
+                        );
+
+                        return (
+                          <tr key={c.id}>
+                            <td>
+                              <strong>{c.name}</strong>
+                              <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                                {c.code || '-'}
+                              </div>
+                            </td>
+                            <td>
+                              {c.phone ? (
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                  <span>{c.phone}</span>
+                                  <a
+                                    href={`https://wa.me/${waNumber}?text=${waMessage}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="badge badge-success"
+                                    style={{ textDecoration: 'none', fontSize: '11px', padding: '2px 8px', display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}
+                                    title="Hubungi langsung via WhatsApp"
+                                  >
+                                    💬 WA
+                                  </a>
+                                </div>
+                              ) : (
+                                <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>-</span>
+                              )}
+                            </td>
+                            <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                              Rp {(c.totalSpent || 0).toLocaleString('id-ID')}
+                            </td>
+                            <td style={{ textAlign: 'center' }}>
+                              <span className="badge badge-ghost">{c.orderCount || 0}x</span>
+                            </td>
+                            <td style={{ textAlign: 'right' }}>
+                              {c.daysSinceLastPurchase === 999
+                                ? 'Belum pernah'
+                                : c.daysSinceLastPurchase === 0
+                                ? 'Hari ini'
+                                : `${c.daysSinceLastPurchase} hari lalu`}
+                            </td>
+                            <td style={{ textAlign: 'center' }}>
+                              <Link
+                                href={`/contacts/customers?search=${encodeURIComponent(c.name)}`}
+                                className="btn btn-ghost btn-xs"
+                                target="_blank"
+                                title="Lihat profil pelanggan di master data"
+                              >
+                                👤 Profil
+                              </Link>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', borderTop: '1px solid var(--border-subtle)', paddingTop: '16px', marginTop: '16px' }}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setSelectedRfmSegment(null)}
+              >
+                Tutup Popup
+              </button>
+            </div>
+          </div>
+        )}
+      </ModalPortal>
     </div>
   );
 }

@@ -62,10 +62,15 @@ export class CheckCreditLimitDto {
 
 // ----- Payment Allocation Item -----
 export class InvoiceAllocationItemDto {
-  @ApiProperty({ description: 'Customer Debt ID or Sales Invoice ID' })
+  @ApiPropertyOptional({ description: 'Customer Debt ID or Sales Invoice ID' })
   @IsString()
-  @IsNotEmpty()
-  invoiceId!: string;
+  @IsOptional()
+  invoiceId?: string;
+
+  @ApiPropertyOptional({ description: 'Sales Invoice ID alias' })
+  @IsString()
+  @IsOptional()
+  salesInvoiceId?: string;
 
   @ApiProperty({ description: 'Amount to allocate to this invoice' })
   @IsNumber()
@@ -220,6 +225,11 @@ export class CreateConsolidatedBillingDto {
 
 // ----- Query Filters -----
 export class ArQueryDto {
+  @ApiPropertyOptional({ description: 'Outlet ID filter' })
+  @IsString()
+  @IsOptional()
+  outletId?: string;
+
   @ApiPropertyOptional({ description: 'Customer ID' })
   @IsString()
   @IsOptional()
@@ -249,6 +259,11 @@ export class ArQueryDto {
 }
 
 export class StatementQueryDto {
+  @ApiPropertyOptional({ description: 'Outlet ID filter' })
+  @IsString()
+  @IsOptional()
+  outletId?: string;
+
   @ApiPropertyOptional({ description: 'Start Date (YYYY-MM-DD)' })
   @IsDateString()
   @IsOptional()
@@ -261,6 +276,11 @@ export class StatementQueryDto {
 }
 
 export class AgingQueryDto {
+  @ApiPropertyOptional({ description: 'Outlet ID filter' })
+  @IsString()
+  @IsOptional()
+  outletId?: string;
+
   @ApiPropertyOptional({ description: 'As of Date (YYYY-MM-DD), defaults to today' })
   @IsDateString()
   @IsOptional()

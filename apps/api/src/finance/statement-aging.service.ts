@@ -21,6 +21,7 @@ export class StatementAgingService {
     organizationId: string,
     customerId: string,
     query: StatementQueryDto,
+    allowedOutletIds?: string[],
   ) {
     const customer = await this.prisma.customer.findFirst({
       where: { id: customerId, organizationId },
@@ -32,12 +33,17 @@ export class StatementAgingService {
     const endDate = query.endDate ? new Date(query.endDate) : new Date();
 
     // 1. Fetch Sales Invoices
+    const invoiceWhere: any = {
+      organizationId,
+      customerId,
+      invoiceDate: { gte: startDate, lte: endDate },
+    };
+    if (allowedOutletIds && allowedOutletIds.length > 0) {
+      invoiceWhere.outletId = { in: allowedOutletIds };
+    }
+
     const invoices = await this.prisma.salesInvoice.findMany({
-      where: {
-        organizationId,
-        customerId,
-        invoiceDate: { gte: startDate, lte: endDate },
-      },
+      where: invoiceWhere,
       select: {
         id: true,
         invoiceNumber: true,
@@ -49,12 +55,17 @@ export class StatementAgingService {
     });
 
     // 2. Fetch Allocations / Payments
+    const allocWhere: any = {
+      organizationId,
+      customerDebt: { customerId },
+      allocatedAt: { gte: startDate, lte: endDate },
+    };
+    if (allowedOutletIds && allowedOutletIds.length > 0) {
+      allocWhere.salesInvoice = { outletId: { in: allowedOutletIds } };
+    }
+
     const allocations = await this.prisma.arPaymentAllocation.findMany({
-      where: {
-        organizationId,
-        customerDebt: { customerId },
-        allocatedAt: { gte: startDate, lte: endDate },
-      },
+      where: allocWhere,
       include: {
         salesInvoice: { select: { invoiceNumber: true } },
         creditNote: { select: { creditNoteNumber: true } },
@@ -150,6 +161,7 @@ export class StatementAgingService {
     organizationId: string,
     supplierId: string,
     query: StatementQueryDto,
+    allowedOutletIds?: string[],
   ) {
     const supplier = await this.prisma.supplier.findFirst({
       where: { id: supplierId, organizationId },
@@ -160,12 +172,20 @@ export class StatementAgingService {
     const startDate = query.startDate ? new Date(query.startDate) : new Date(0);
     const endDate = query.endDate ? new Date(query.endDate) : new Date();
 
+    const invoiceWhere: any = {
+      organizationId,
+      supplierId,
+      invoiceDate: { gte: startDate, lte: endDate },
+    };
+    if (allowedOutletIds && allowedOutletIds.length > 0) {
+      invoiceWhere.OR = [
+        { outletId: { in: allowedOutletIds } },
+        { purchaseReceipt: { warehouse: { outletId: { in: allowedOutletIds } } } },
+      ];
+    }
+
     const invoices = await this.prisma.purchaseInvoice.findMany({
-      where: {
-        organizationId,
-        supplierId,
-        invoiceDate: { gte: startDate, lte: endDate },
-      },
+      where: invoiceWhere,
       select: {
         id: true,
         invoiceNumber: true,
@@ -217,17 +237,22 @@ export class StatementAgingService {
   /**
    * Calculate AR Aging with configurable buckets (e.g. 0-30, 31-60, 61-90, >90)
    */
-  async getArAgingReport(organizationId: string, query: AgingQueryDto) {
+  async getArAgingReport(organizationId: string, query: AgingQueryDto, allowedOutletIds?: string[]) {
     const asOf = query.asOfDate ? new Date(query.asOfDate) : new Date();
 
+    const debtWhere: any = {
+      organizationId,
+      status: { in: ['OPEN', 'PARTIALLY_PAID', 'OVERDUE'] },
+    };
+    if (allowedOutletIds && allowedOutletIds.length > 0) {
+      debtWhere.salesInvoice = { outletId: { in: allowedOutletIds } };
+    }
+
     const openDebts = await this.prisma.customerDebt.findMany({
-      where: {
-        organizationId,
-        status: { in: ['OPEN', 'PARTIALLY_PAID', 'OVERDUE'] },
-      },
+      where: debtWhere,
       include: {
         customer: { select: { id: true, code: true, name: true, phone: true } },
-        salesInvoice: { select: { invoiceDate: true, dueDate: true } },
+        salesInvoice: { select: { invoiceDate: true, dueDate: true, outletId: true } },
       },
     });
 
@@ -306,14 +331,24 @@ export class StatementAgingService {
   /**
    * Calculate AP Aging report
    */
-  async getApAgingReport(organizationId: string, query: AgingQueryDto) {
+  async getApAgingReport(organizationId: string, query: AgingQueryDto, allowedOutletIds?: string[]) {
     const asOf = query.asOfDate ? new Date(query.asOfDate) : new Date();
 
+    const debtWhere: any = {
+      organizationId,
+      status: { in: ['OPEN', 'PARTIALLY_PAID', 'OVERDUE'] },
+    };
+    if (allowedOutletIds && allowedOutletIds.length > 0) {
+      debtWhere.purchaseInvoice = {
+        OR: [
+          { outletId: { in: allowedOutletIds } },
+          { purchaseReceipt: { warehouse: { outletId: { in: allowedOutletIds } } } },
+        ],
+      };
+    }
+
     const openDebts = await this.prisma.supplierDebt.findMany({
-      where: {
-        organizationId,
-        status: { in: ['OPEN', 'PARTIALLY_PAID', 'OVERDUE'] },
-      },
+      where: debtWhere,
       include: {
         supplier: { select: { id: true, code: true, name: true } },
       },

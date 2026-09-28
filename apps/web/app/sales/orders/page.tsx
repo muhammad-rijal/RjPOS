@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, Suspense } from 'react';
+import React, { useEffect, useState, Suspense, useRef } from 'react';
 import Link from 'next/link';
 import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
@@ -9,6 +9,7 @@ import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { useToast } from '@/lib/toast-context';
+import { ModalPortal } from '@/components/common/Modal';
 
 interface TaxOption {
   id: string;
@@ -135,33 +136,31 @@ function SalesOrdersContent() {
   const [returnsLoading, setReturnsLoading] = useState(false);
   const [selectedReturn, setSelectedReturn] = useState<any | null>(null);
   const [returnDetailModalOpen, setReturnDetailModalOpen] = useState(false);
+  const latestReqIdRef = useRef(0);
 
   const loadOrders = async () => {
+    const reqId = ++latestReqIdRef.current;
     try {
       setLoading(true);
-      const queryParams = new URLSearchParams();
-      if (activeOutlet?.id && activeOutlet.id !== 'ALL') {
-        queryParams.set('outletId', activeOutlet.id);
+      const res = await api.get<SalesOrderItem[]>('/pos/orders');
+      if (reqId === latestReqIdRef.current) {
+        setOrders(Array.isArray(res) ? res : (res as any)?.data || []);
       }
-      const url = `/pos/orders${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
-      const res = await api.get<SalesOrderItem[]>(url);
-      setOrders(Array.isArray(res) ? res : (res as any)?.data || []);
     } catch (err: any) {
-      console.warn('Failed loading sales orders:', err);
+      if (reqId === latestReqIdRef.current) {
+        console.warn('Failed loading sales orders:', err);
+      }
     } finally {
-      setLoading(false);
+      if (reqId === latestReqIdRef.current) {
+        setLoading(false);
+      }
     }
   };
 
   const loadReturns = async () => {
     try {
       setReturnsLoading(true);
-      const queryParams = new URLSearchParams();
-      if (activeOutlet?.id && activeOutlet.id !== 'ALL') {
-        queryParams.set('outletId', activeOutlet.id);
-      }
-      const url = `/pos/returns${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
-      const res = await api.get<any[]>(url);
+      const res = await api.get<any[]>('/pos/returns');
       setReturnsList(Array.isArray(res) ? res : (res as any)?.data || []);
     } catch (err: any) {
       console.warn('Failed loading sales returns:', err);
@@ -173,16 +172,24 @@ function SalesOrdersContent() {
   useEffect(() => {
     loadOrders();
     loadReturns();
-  }, [activeOutlet]);
+  }, []);
 
   useEffect(() => {
     const handleOutletChanged = () => {
+      // Auto reset modals and close drafts on outlet change
+      setCreateModalOpen(false);
+      setDetailModalOpen(false);
+      setReceiptModalOpen(false);
+      setVoidModalOpen(false);
+      setReturnModalOpen(false);
+      setReturnDetailModalOpen(false);
+      setSelectedOrder(null);
       loadOrders();
       loadReturns();
     };
     window.addEventListener('rjpos:outlet-changed', handleOutletChanged);
     return () => window.removeEventListener('rjpos:outlet-changed', handleOutletChanged);
-  }, [activeOutlet]);
+  }, []);
 
   const openCreateModal = async () => {
     if (activeOutlet && activeOutlet.id === 'ALL') {
@@ -808,13 +815,9 @@ function SalesOrdersContent() {
       )}
 
       {/* Order Detail Modal */}
-      {detailModalOpen && (
-        <div style={{
-          position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 9999,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
-        }}>
-          <div className="card" style={{ maxWidth: '750px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+      <ModalPortal isOpen={detailModalOpen} onClose={() => setDetailModalOpen(false)}>
+        <div className="card" style={{ maxWidth: '750px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }} onClick={(e) => e.stopPropagation()}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
                 <h2 style={{ fontSize: '18px', fontWeight: 700 }}>Detail Transaksi #{selectedOrder?.orderNumber}</h2>
                 <span className={`badge ${selectedOrder?.status === 'COMPLETED' ? 'badge-success' : 'badge-danger'}`}>
@@ -1015,18 +1018,13 @@ function SalesOrdersContent() {
               </div>
               );
             })()}
-          </div>
         </div>
-      )}
+      </ModalPortal>
 
       {/* Modal Direct Order Creation */}
-      {createModalOpen && (
-        <div style={{
-          position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 10000,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
-        }}>
-          <div className="card" style={{ maxWidth: '850px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+      <ModalPortal isOpen={createModalOpen} onClose={() => setCreateModalOpen(false)}>
+        <div className="card" style={{ maxWidth: '850px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }} onClick={(e) => e.stopPropagation()}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
                 <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                   ➕ Form Penjualan Direct (Back-Office Order)
@@ -1350,16 +1348,12 @@ function SalesOrdersContent() {
               </div>
             </form>
           </div>
-        </div>
-      )}
+      </ModalPortal>
 
       {/* Return Modal */}
-      {returnModalOpen && selectedOrder && (
-        <div style={{
-          position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 10000,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
-        }}>
-          <div className="card" style={{ maxWidth: '650px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
+      <ModalPortal isOpen={returnModalOpen && !!selectedOrder} onClose={() => setReturnModalOpen(false)}>
+        {selectedOrder && (
+          <div className="card" style={{ maxWidth: '650px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
               <div>
                 <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-warning)' }}>
@@ -1511,17 +1505,13 @@ function SalesOrdersContent() {
               </div>
             </form>
           </div>
-        </div>
-      )}
+        )}
+      </ModalPortal>
 
       {/* Receipt Modal */}
-      {receiptModalOpen && (
-        <div style={{
-          position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 9999,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
-        }}>
-          <div className="card" style={{ maxWidth: '420px', width: '100%', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+      <ModalPortal isOpen={receiptModalOpen} onClose={() => setReceiptModalOpen(false)}>
+        <div className="card" style={{ maxWidth: '420px', width: '100%', padding: '24px', boxShadow: 'var(--shadow-xl)' }} onClick={(e) => e.stopPropagation()}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
               <h3 style={{ fontSize: '16px', fontWeight: 700 }}>Pratinjau Struk Kasir</h3>
               <button className="btn btn-ghost" onClick={() => setReceiptModalOpen(false)}>✕</button>
             </div>
@@ -1583,72 +1573,63 @@ function SalesOrdersContent() {
               <button className="btn btn-primary" onClick={() => window.print()}>🖨️ Cetak Printer Termal</button>
             </div>
           </div>
-        </div>
-      )}
+      </ModalPortal>
 
       {/* Void Modal */}
-      {voidModalOpen && (
-        <div style={{
-          position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 10000,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
-        }}>
-          <div className="card" style={{ maxWidth: '480px', width: '100%', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
-            <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-danger)', marginBottom: '8px' }}>
-              Otorisasi Void Transaksi Kasir
-            </h3>
-            <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-              Membatalkan transaksi akan merestorasi stok barang kembali ke gudang dan membatalkan status pembayaran. Membutuhkan verifikasi PIN Supervisor.
-            </p>
+      <ModalPortal isOpen={voidModalOpen} onClose={() => setVoidModalOpen(false)}>
+        <div className="card" style={{ maxWidth: '480px', width: '100%', padding: '24px', boxShadow: 'var(--shadow-xl)' }} onClick={(e) => e.stopPropagation()}>
+          <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-danger)', marginBottom: '8px' }}>
+            Otorisasi Void Transaksi Kasir
+          </h3>
+          <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px' }}>
+            Membatalkan transaksi akan merestorasi stok barang kembali ke gudang dan membatalkan status pembayaran. Membutuhkan verifikasi PIN Supervisor.
+          </p>
 
-            <form onSubmit={handleVoidOrder} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
-                  Alasan Pembatalan (Void) <span style={{ color: 'var(--color-danger)' }}>*</span>
-                </label>
-                <input
-                  type="text"
-                  className="form-control"
-                  value={voidReason}
-                  onChange={(e) => setVoidReason(e.target.value)}
-                  placeholder="Contoh: Kesalahan input kasir / pelanggan batal bayar..."
-                  required
-                />
-              </div>
+          <form onSubmit={handleVoidOrder} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
+                Alasan Pembatalan (Void) <span style={{ color: 'var(--color-danger)' }}>*</span>
+              </label>
+              <input
+                type="text"
+                className="form-control"
+                value={voidReason}
+                onChange={(e) => setVoidReason(e.target.value)}
+                placeholder="Contoh: Kesalahan input kasir / pelanggan batal bayar..."
+                required
+              />
+            </div>
 
-              <div>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
-                  PIN Supervisor (Otorisasi) <span style={{ color: 'var(--color-danger)' }}>*</span>
-                </label>
-                <input
-                  type="password"
-                  className="form-control"
-                  value={voidSupervisorPin}
-                  onChange={(e) => setVoidSupervisorPin(e.target.value)}
-                  placeholder="Masukkan 4-6 digit PIN Supervisor..."
-                  required
-                />
-              </div>
+            <div>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
+                PIN Supervisor (Otorisasi) <span style={{ color: 'var(--color-danger)' }}>*</span>
+              </label>
+              <input
+                type="password"
+                className="form-control"
+                value={voidSupervisorPin}
+                onChange={(e) => setVoidSupervisorPin(e.target.value)}
+                placeholder="Masukkan 4-6 digit PIN Supervisor..."
+                required
+              />
+            </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '12px' }}>
-                <button type="button" className="btn btn-ghost" onClick={() => setVoidModalOpen(false)}>
-                  Batal
-                </button>
-                <button type="submit" className="btn btn-danger" disabled={voiding}>
-                  {voiding ? 'Membatalkan Transaksi...' : 'Konfirmasi VOID'}
-                </button>
-              </div>
-            </form>
-          </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '12px' }}>
+              <button type="button" className="btn btn-ghost" onClick={() => setVoidModalOpen(false)}>
+                Batal
+              </button>
+              <button type="submit" className="btn btn-danger" disabled={voiding}>
+                {voiding ? 'Membatalkan Transaksi...' : 'Konfirmasi VOID'}
+              </button>
+            </div>
+          </form>
         </div>
-      )}
+      </ModalPortal>
 
       {/* Return Detail Modal */}
-      {returnDetailModalOpen && selectedReturn && (
-        <div style={{
-          position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 10000,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
-        }}>
-          <div className="card" style={{ maxWidth: '700px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
+      <ModalPortal isOpen={returnDetailModalOpen && !!selectedReturn} onClose={() => setReturnDetailModalOpen(false)}>
+        {selectedReturn && (
+          <div className="card" style={{ maxWidth: '700px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
                 <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-warning)' }}>
@@ -1778,8 +1759,8 @@ function SalesOrdersContent() {
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </ModalPortal>
     </div>
   );
 }

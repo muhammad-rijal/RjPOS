@@ -45,7 +45,7 @@ interface StockCardLedgerEntry {
 
 export default function StockCardPage() {
   const { t, locale } = useI18n();
-  const { activeOutlet } = useAuth();
+  const { activeOutlet, selectedOutletIds } = useAuth();
 
   const [warehouses, setWarehouses] = useState<{ id: string; name: string; code: string; outletId?: string }[]>([]);
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
@@ -154,7 +154,7 @@ export default function StockCardPage() {
   useEffect(() => {
     loadStockCardSummary();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [startDate, endDate, selectedWarehouseId, selectedCategoryId]);
+  }, [startDate, endDate, selectedWarehouseId, selectedCategoryId, selectedOutletIds]);
 
   const handleFilterSubmit = (e: React.FormEvent) => {
     e.preventDefault();

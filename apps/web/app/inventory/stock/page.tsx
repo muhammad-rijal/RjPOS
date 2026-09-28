@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useI18n } from '@/lib/i18n';
+import { useAuth } from '@/lib/auth-context';
 import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
@@ -121,6 +122,7 @@ interface WarehouseItem {
 
 export default function StockOverviewPage() {
   const { t, locale } = useI18n();
+  const { selectedOutletIds } = useAuth();
 
   const [warehouses, setWarehouses] = useState<WarehouseItem[]>([]);
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
@@ -199,7 +201,7 @@ export default function StockOverviewPage() {
   useEffect(() => {
     loadStockData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedWarehouseId, selectedCategoryId]);
+  }, [selectedWarehouseId, selectedCategoryId, selectedOutletIds]);
 
   useEffect(() => {
     setCurrentPage(1);

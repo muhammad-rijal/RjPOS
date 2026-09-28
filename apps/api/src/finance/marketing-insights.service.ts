@@ -136,7 +136,7 @@ export class MarketingInsightsService {
                 code: true,
                 name: true,
                 sku: true,
-                basePrice: true,
+                baseSellingPrice: true,
                 basePurchasePrice: true,
                 categoryId: true,
                 category: { select: { name: true } },
@@ -248,7 +248,7 @@ export class MarketingInsightsService {
       if (pair.count >= 2) { // At least bought together twice
         const freqA = productFrequency[pair.productA.id]?.count || pair.count;
         const confidence = (pair.count / freqA) * 100;
-        const regularTotal = pair.productA.basePrice + pair.productB.basePrice;
+        const regularTotal = (pair.productA.baseSellingPrice || 0) + (pair.productB.baseSellingPrice || 0);
         const bundlePrice = Math.round((regularTotal * 0.88) / 1000) * 1000; // ~12% bundle discount rounded
         const savingPercent = regularTotal > 0 ? ((regularTotal - bundlePrice) / regularTotal) * 100 : 10;
 
@@ -256,11 +256,11 @@ export class MarketingInsightsService {
           productAId: pair.productA.id,
           productAName: pair.productA.name,
           productASku: pair.productA.sku || pair.productA.code,
-          productAPrice: pair.productA.basePrice,
+          productAPrice: pair.productA.baseSellingPrice || 0,
           productBId: pair.productB.id,
           productBName: pair.productB.name,
           productBSku: pair.productB.sku || pair.productB.code,
-          productBPrice: pair.productB.basePrice,
+          productBPrice: pair.productB.baseSellingPrice || 0,
           pairCount: pair.count,
           confidencePercent: Number(confidence.toFixed(1)),
           recommendedBundlePrice: bundlePrice,
@@ -341,17 +341,18 @@ export class MarketingInsightsService {
       discount: number,
       prefix: string
     ): RfmSegmentSummary => {
-      const totalSpent = list.reduce((sum, c) => sum + c.totalSpent, 0);
+      const sortedList = [...list].sort((a, b) => b.totalSpent - a.totalSpent);
+      const totalSpent = sortedList.reduce((sum, c) => sum + c.totalSpent, 0);
       return {
         segment,
         title,
         description,
-        customerCount: list.length,
-        averageSpending: list.length > 0 ? Number((totalSpent / list.length).toFixed(2)) : 0,
+        customerCount: sortedList.length,
+        averageSpending: sortedList.length > 0 ? Number((totalSpent / sortedList.length).toFixed(2)) : 0,
         recommendedAction,
         suggestedDiscountPercent: discount,
         suggestedVoucherPrefix: prefix,
-        customers: list.slice(0, 10),
+        customers: sortedList,
       };
     };
 
@@ -456,7 +457,7 @@ export class MarketingInsightsService {
             code: true,
             name: true,
             sku: true,
-            basePrice: true,
+            baseSellingPrice: true,
             basePurchasePrice: true,
             category: { select: { name: true } },
           },
@@ -486,7 +487,7 @@ export class MarketingInsightsService {
           categoryName: b.product.category?.name || 'Umum',
           stockOnHand: b.qtyOnHand,
           avgCost: b.avgCost > 0 ? b.avgCost : b.product.basePurchasePrice || 0,
-          currentSellingPrice: b.product.basePrice,
+          currentSellingPrice: b.product.baseSellingPrice || 0,
           stalledCapital: stalledVal,
           daysWithoutSales: soldQty === 0 ? 90 : 45,
           recommendedAction: action,
@@ -496,7 +497,7 @@ export class MarketingInsightsService {
               ? {
                   id: bestSellerProduct.id,
                   name: bestSellerProduct.name,
-                  price: bestSellerProduct.basePrice,
+                  price: bestSellerProduct.baseSellingPrice || 0,
                 }
               : undefined,
         });

@@ -15,6 +15,7 @@ import { ProcurementService } from './procurement.service';
 import { JwtAuthGuard, type AuthenticatedRequest } from '../auth/jwt-auth.guard';
 import { PermissionsGuard } from '../auth/permissions.guard';
 import { RequirePermissions } from '../auth/require-permissions.decorator';
+import { OutletAccessService } from '../auth/outlet-access.guard';
 import {
   ClosePurchaseOrderDto,
   CreateProductLotDto,
@@ -36,6 +37,7 @@ export class InventoryController {
   constructor(
     @Inject(InventoryService) private readonly inventoryService: InventoryService,
     @Inject(ProcurementService) private readonly procurementService: ProcurementService,
+    @Inject(OutletAccessService) private readonly outletAccess: OutletAccessService,
   ) {}
 
   // =========================================================================
@@ -229,8 +231,9 @@ export class InventoryController {
   @Get('procurement/purchase-orders')
   @RequirePermissions('purchase.view')
   @ApiOperation({ summary: 'List purchase orders' })
-  listPurchaseOrders(@Req() req: AuthenticatedRequest) {
-    return this.procurementService.listPurchaseOrders(req.user.organizationId);
+  listPurchaseOrders(@Req() req: AuthenticatedRequest, @Query('outletId') outletId?: string) {
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, outletId);
+    return this.procurementService.listPurchaseOrders(req.user.organizationId, allowedOutletIds);
   }
 
   @Get('procurement/purchase-orders/:id')
@@ -245,7 +248,8 @@ export class InventoryController {
   @ApiOperation({ summary: 'Create a new purchase order' })
   @ApiBody({ type: CreatePurchaseOrderDto })
   createPurchaseOrder(@Req() req: AuthenticatedRequest, @Body() dto: CreatePurchaseOrderDto) {
-    return this.procurementService.createPurchaseOrder(req.user.organizationId, req.user.sub, dto);
+    const activeOutletId = this.outletAccess.resolveWriteOutlet(req.user, dto.outletId);
+    return this.procurementService.createPurchaseOrder(req.user.organizationId, req.user.sub, dto, activeOutletId);
   }
 
   @Post('procurement/purchase-orders/:id/confirm')
@@ -295,10 +299,11 @@ export class InventoryController {
   @Get('procurement/returns')
   @RequirePermissions('purchase.view')
   @ApiOperation({ summary: 'List purchase returns (supplier returns)' })
-  listPurchaseReturns(@Req() req: AuthenticatedRequest) {
+  listPurchaseReturns(@Req() req: AuthenticatedRequest, @Query('outletId') outletId?: string) {
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, outletId);
     return this.procurementService.listPurchaseReturns(
       req.user.organizationId,
-      req.user.effectiveOutletIds,
+      allowedOutletIds,
     );
   }
 
@@ -310,10 +315,12 @@ export class InventoryController {
     @Req() req: AuthenticatedRequest,
     @Body() dto: CreatePurchaseReturnDto,
   ) {
+    const activeOutletId = this.outletAccess.resolveWriteOutlet(req.user);
     return this.procurementService.createPurchaseReturn(
       req.user.organizationId,
       req.user.sub,
       dto,
+      activeOutletId,
     );
   }
 
@@ -324,10 +331,11 @@ export class InventoryController {
   @Get('procurement/purchase-receipts')
   @RequirePermissions('purchase.view')
   @ApiOperation({ summary: 'List purchase receipts (GRN)' })
-  listPurchaseReceipts(@Req() req: AuthenticatedRequest) {
+  listPurchaseReceipts(@Req() req: AuthenticatedRequest, @Query('outletId') outletId?: string) {
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, outletId);
     return this.procurementService.listPurchaseReceipts(
       req.user.organizationId,
-      req.user.effectiveOutletIds,
+      allowedOutletIds,
     );
   }
 
@@ -365,8 +373,9 @@ export class InventoryController {
   @Get('procurement/purchase-invoices')
   @RequirePermissions('purchase.view')
   @ApiOperation({ summary: 'List purchase invoices (AP)' })
-  listPurchaseInvoices(@Req() req: AuthenticatedRequest) {
-    return this.procurementService.listPurchaseInvoices(req.user.organizationId);
+  listPurchaseInvoices(@Req() req: AuthenticatedRequest, @Query('outletId') outletId?: string) {
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, outletId);
+    return this.procurementService.listPurchaseInvoices(req.user.organizationId, allowedOutletIds);
   }
 
   @Get('procurement/purchase-invoices/:id')
@@ -381,10 +390,12 @@ export class InventoryController {
   @ApiOperation({ summary: 'Create purchase invoice / vendor bill' })
   @ApiBody({ type: CreatePurchaseInvoiceDto })
   createPurchaseInvoice(@Req() req: AuthenticatedRequest, @Body() dto: CreatePurchaseInvoiceDto) {
+    const activeOutletId = this.outletAccess.resolveWriteOutlet(req.user, dto.outletId);
     return this.procurementService.createPurchaseInvoice(
       req.user.organizationId,
       req.user.sub,
       dto,
+      activeOutletId,
     );
   }
 
@@ -397,11 +408,13 @@ export class InventoryController {
     @Param('id') id: string,
     @Body() dto: PayPurchaseInvoiceDto,
   ) {
+    const activeOutletId = this.outletAccess.resolveWriteOutlet(req.user);
     return this.procurementService.payPurchaseInvoice(
       req.user.organizationId,
       req.user.sub,
       id,
       dto,
+      activeOutletId,
     );
   }
 }

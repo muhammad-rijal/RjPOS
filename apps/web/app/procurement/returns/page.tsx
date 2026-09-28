@@ -90,7 +90,7 @@ interface PurchaseReturnItem {
 function PurchaseReturnsContent() {
   const { locale } = useI18n();
   const { showToast } = useToast();
-  const { activeOutlet } = useAuth();
+  const { selectedOutletIds } = useAuth();
   const searchParams = useSearchParams();
   const initialReceiptId = searchParams.get('receiptId') || '';
 
@@ -125,13 +125,9 @@ function PurchaseReturnsContent() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const queryParams = new URLSearchParams();
-      if (activeOutlet?.id && activeOutlet.id !== 'ALL') {
-        queryParams.set('outletId', activeOutlet.id);
-      }
       const [retRes, rcRes] = await Promise.all([
-        api.get<PurchaseReturnItem[]>(`/procurement/returns${queryParams.toString() ? `?${queryParams.toString()}` : ''}`),
-        api.get<PurchaseReceiptOption[]>(`/procurement/purchase-receipts${queryParams.toString() ? `?${queryParams.toString()}` : ''}`),
+        api.get<PurchaseReturnItem[]>('/procurement/returns'),
+        api.get<PurchaseReceiptOption[]>('/procurement/purchase-receipts'),
       ]);
 
       setReturns(Array.isArray(retRes) ? retRes : (retRes as any)?.data || []);
@@ -145,7 +141,7 @@ function PurchaseReturnsContent() {
 
   useEffect(() => {
     loadData();
-  }, [activeOutlet]);
+  }, [selectedOutletIds]);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -157,7 +153,7 @@ function PurchaseReturnsContent() {
     };
     window.addEventListener('rjpos:outlet-changed', handleOutletChanged);
     return () => window.removeEventListener('rjpos:outlet-changed', handleOutletChanged);
-  }, [activeOutlet]);
+  }, []);
 
   const loadReceiptReturnableInfo = async (receiptId: string) => {
     if (!receiptId) {

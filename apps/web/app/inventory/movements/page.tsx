@@ -58,7 +58,7 @@ interface UserOption {
 
 export default function StockMovementsPage() {
   const { t, locale } = useI18n();
-  const { activeOutlet, activeWarehouse } = useAuth();
+  const { activeOutlet, activeWarehouse, selectedOutletIds } = useAuth();
   const { toast } = useToast();
 
   const [outlets, setOutlets] = useState<OutletOption[]>([]);
@@ -166,7 +166,7 @@ export default function StockMovementsPage() {
   useEffect(() => {
     loadMovements();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, limit, selectedWarehouseId, selectedProductId, selectedType, startDate, endDate]);
+  }, [page, limit, selectedWarehouseId, selectedProductId, selectedType, startDate, endDate, selectedOutletIds]);
 
   // Open Record Modal
   const openRecordModal = () => {

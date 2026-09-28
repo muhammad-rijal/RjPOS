@@ -5368,6 +5368,7 @@ export const UserScalarFieldEnum = {
   email: 'email',
   displayName: 'displayName',
   passwordHash: 'passwordHash',
+  pinHash: 'pinHash',
   status: 'status',
   twoFactorEnabled: 'twoFactorEnabled',
   preferredLanguage: 'preferredLanguage',
@@ -5926,6 +5927,8 @@ export type StockReservationScalarFieldEnum = (typeof StockReservationScalarFiel
 export const PurchaseOrderScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
+  outletId: 'outletId',
+  warehouseId: 'warehouseId',
   poNumber: 'poNumber',
   supplierId: 'supplierId',
   orderDate: 'orderDate',
@@ -5994,6 +5997,7 @@ export type PurchaseReceiptLineScalarFieldEnum = (typeof PurchaseReceiptLineScal
 export const PurchaseInvoiceScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
+  outletId: 'outletId',
   invoiceNumber: 'invoiceNumber',
   supplierId: 'supplierId',
   purchaseReceiptId: 'purchaseReceiptId',
@@ -6669,6 +6673,7 @@ export const UserOrderByRelevanceFieldEnum = {
   email: 'email',
   displayName: 'displayName',
   passwordHash: 'passwordHash',
+  pinHash: 'pinHash',
   preferredLanguage: 'preferredLanguage'
 } as const
 
@@ -7079,6 +7084,8 @@ export type StockReservationOrderByRelevanceFieldEnum = (typeof StockReservation
 export const PurchaseOrderOrderByRelevanceFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
+  outletId: 'outletId',
+  warehouseId: 'warehouseId',
   poNumber: 'poNumber',
   supplierId: 'supplierId',
   notes: 'notes',
@@ -7128,6 +7135,7 @@ export type PurchaseReceiptLineOrderByRelevanceFieldEnum = (typeof PurchaseRecei
 export const PurchaseInvoiceOrderByRelevanceFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
+  outletId: 'outletId',
   invoiceNumber: 'invoiceNumber',
   supplierId: 'supplierId',
   purchaseReceiptId: 'purchaseReceiptId'

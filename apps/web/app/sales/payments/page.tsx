@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useEffect, useState, Suspense } from 'react';
+import React, { useEffect, useState, Suspense, useRef } from 'react';
 import Link from 'next/link';
 import { useI18n } from '@/lib/i18n';
+import { useAuth } from '@/lib/auth-context';
 import { api } from '@/lib/api';
 import { useToast } from '@/lib/toast-context';
 import { Pagination } from '@/components/common/Pagination';
+import { ModalPortal } from '@/components/common/Modal';
 
 interface SalesPaymentItem {
   id: string;
@@ -65,6 +67,7 @@ interface CustomerDebtItem {
 
 function SalesPaymentsContent() {
   const { locale, t } = useI18n();
+  const { activeOutlet } = useAuth();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<'PAYMENTS' | 'BILLINGS' | 'CREDIT_NOTES'>('PAYMENTS');
   const [payments, setPayments] = useState<SalesPaymentItem[]>([]);
@@ -101,7 +104,10 @@ function SalesPaymentsContent() {
     else toast.error(message);
   };
 
+  const latestReqIdRef = useRef(0);
+
   const loadData = async () => {
+    const reqId = ++latestReqIdRef.current;
     try {
       setLoading(true);
       const [payRes, billRes, cnRes, custRes, pmRes] = await Promise.all([
@@ -112,25 +118,31 @@ function SalesPaymentsContent() {
         api.get<any[]>('/company/payment-methods').catch(() => []),
       ]);
 
-      const payList = Array.isArray(payRes) ? payRes : (payRes as any)?.data || [];
-      const billList = Array.isArray(billRes) ? billRes : (billRes as any)?.data || [];
-      const cnList = Array.isArray(cnRes) ? cnRes : (cnRes as any)?.data || [];
-      const custList = Array.isArray(custRes) ? custRes : (custRes as any)?.data || [];
-      const pmList = Array.isArray(pmRes) ? pmRes : (pmRes as any)?.data || [];
+      if (reqId === latestReqIdRef.current) {
+        const payList = Array.isArray(payRes) ? payRes : (payRes as any)?.data || [];
+        const billList = Array.isArray(billRes) ? billRes : (billRes as any)?.data || [];
+        const cnList = Array.isArray(cnRes) ? cnRes : (cnRes as any)?.data || [];
+        const custList = Array.isArray(custRes) ? custRes : (custRes as any)?.data || [];
+        const pmList = Array.isArray(pmRes) ? pmRes : (pmRes as any)?.data || [];
 
-      setPayments(payList);
-      setBillings(billList);
-      setCreditNotes(cnList);
-      setCustomers(custList);
-      setPaymentMethods(pmList);
+        setPayments(payList);
+        setBillings(billList);
+        setCreditNotes(cnList);
+        setCustomers(custList);
+        setPaymentMethods(pmList);
 
-      if (pmList.length > 0 && !paymentMethodId) {
-        setPaymentMethodId(pmList[0].id);
+        if (pmList.length > 0 && !paymentMethodId) {
+          setPaymentMethodId(pmList[0].id);
+        }
       }
     } catch (err: any) {
-      console.warn('Failed loading sales payment data:', err);
+      if (reqId === latestReqIdRef.current) {
+        console.warn('Failed loading sales payment data:', err);
+      }
     } finally {
-      setLoading(false);
+      if (reqId === latestReqIdRef.current) {
+        setLoading(false);
+      }
     }
   };
 
@@ -144,6 +156,10 @@ function SalesPaymentsContent() {
 
   useEffect(() => {
     const handleOutletChanged = () => {
+      setReceiveModalOpen(false);
+      setBillingModalOpen(false);
+      setSelectedCustomerId('');
+      setCustomerDebts([]);
       loadData();
     };
     window.addEventListener('rjpos:outlet-changed', handleOutletChanged);
@@ -158,7 +174,8 @@ function SalesPaymentsContent() {
     }
     setDebtsLoading(true);
     try {
-      const res = await api.get<any>(`/finance/ar/debts?customerId=${encodeURIComponent(customerId)}&status=OPEN`);
+      const outletFilter = (activeOutlet && activeOutlet.id && activeOutlet.id !== 'ALL') ? `&outletId=${activeOutlet.id}` : '';
+      const res = await api.get<any>(`/finance/ar/debts?customerId=${encodeURIComponent(customerId)}&status=OPEN${outletFilter}`);
       const list = Array.isArray(res) ? res : (res as any)?.data || [];
       setCustomerDebts(list);
       // Default amount to total remaining debts
@@ -173,6 +190,10 @@ function SalesPaymentsContent() {
 
   const handleAllocatePayment = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (activeOutlet && activeOutlet.id === 'ALL') {
+      showNotification('error', locale === 'id' ? 'Silakan pilih spesifik outlet pada header (bukan Semua Outlet) sebelum menerima pembayaran piutang.' : 'Please select a specific active outlet in header before receiving payments.');
+      return;
+    }
     if (!selectedCustomerId) {
       showNotification('error', 'Pilih pelanggan terlebih dahulu');
       return;
@@ -529,12 +550,9 @@ function SalesPaymentsContent() {
       )}
 
       {/* Receive Payment Modal */}
-      {receiveModalOpen && (
-        <div style={{
-          position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 9999,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
-        }}>
-          <div className="card" style={{ maxWidth: '680px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
+      <ModalPortal isOpen={receiveModalOpen} onClose={() => setReceiveModalOpen(false)}>
+        {receiveModalOpen && (
+          <div className="card" style={{ maxWidth: '680px', width: '96vw', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)', margin: 'auto' }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
                 <h3 style={{ fontSize: '18px', fontWeight: 700 }}>💳 Terima Pembayaran Piutang (AR)</h3>
@@ -661,16 +679,13 @@ function SalesPaymentsContent() {
               </div>
             </form>
           </div>
-        </div>
-      )}
+        )}
+      </ModalPortal>
 
       {/* Consolidated Billing Modal */}
-      {billingModalOpen && (
-        <div style={{
-          position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 9999,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
-        }}>
-          <div className="card" style={{ maxWidth: '520px', width: '100%', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
+      <ModalPortal isOpen={billingModalOpen} onClose={() => setBillingModalOpen(false)}>
+        {billingModalOpen && (
+          <div className="card" style={{ maxWidth: '520px', width: '96vw', padding: '24px', boxShadow: 'var(--shadow-xl)', margin: 'auto' }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <h3 style={{ fontSize: '18px', fontWeight: 700 }}>🗓️ Buat Rekap Tagihan Bulanan</h3>
               <button className="btn btn-ghost" onClick={() => setBillingModalOpen(false)}>✕</button>
@@ -716,8 +731,8 @@ function SalesPaymentsContent() {
               </div>
             </form>
           </div>
-        </div>
-      )}
+        )}
+      </ModalPortal>
     </div>
   );
 }

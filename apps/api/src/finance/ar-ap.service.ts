@@ -176,7 +176,7 @@ export class ArApService {
   /**
    * Query customer AR debts with filters & pagination
    */
-  async listCustomerDebts(organizationId: string, query: ArQueryDto) {
+  async listCustomerDebts(organizationId: string, query: ArQueryDto, allowedOutletIds?: string[]) {
     const page = query.page ?? 1;
     const limit = Math.min(query.limit ?? 20, 100);
     const skip = (page - 1) * limit;
@@ -187,6 +187,9 @@ export class ArApService {
     if (query.overdueOnly) {
       where.dueDate = { lt: new Date() };
       where.status = { in: [ArStatus.OPEN, ArStatus.PARTIALLY_PAID] };
+    }
+    if (allowedOutletIds && allowedOutletIds.length > 0) {
+      where.salesInvoice = { outletId: { in: allowedOutletIds } };
     }
 
     const [total, data] = await Promise.all([
@@ -222,6 +225,7 @@ export class ArApService {
     organizationId: string,
     actorUserId: string,
     dto: AllocatePaymentDto,
+    activeOutletId?: string,
   ) {
     return this.prisma.$transaction(async (tx) => {
       const customer = await tx.customer.findFirst({
@@ -234,19 +238,26 @@ export class ArApService {
       });
       if (!paymentMethod) throw new NotFoundException(`Payment Method ${dto.paymentMethodId} not found`);
 
-      // Determine target open debts
-      let openDebts = await tx.customerDebt.findMany({
-        where: {
-          organizationId,
-          customerId: dto.customerId,
-          status: { in: [ArStatus.OPEN, ArStatus.PARTIALLY_PAID, ArStatus.OVERDUE] },
-        },
+      // Determine target open debts strictly scoped to active outlet (BR: no cross-outlet payment allowed)
+      const debtWhere: any = {
+        organizationId,
+        customerId: dto.customerId,
+        status: { in: [ArStatus.OPEN, ArStatus.PARTIALLY_PAID, ArStatus.OVERDUE] },
+      };
+      if (activeOutletId && activeOutletId !== 'ALL') {
+        debtWhere.salesInvoice = { outletId: activeOutletId };
+      }
+
+      const openDebts = await tx.customerDebt.findMany({
+        where: debtWhere,
         include: { salesInvoice: true },
         orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }],
       });
 
       if (openDebts.length === 0) {
-        throw new BadRequestException(`Customer ${customer.name} has no outstanding open invoices to pay`);
+        throw new BadRequestException(
+          `Pelanggan ${customer.name} tidak memiliki tagihan faktur terbuka di outlet aktif saat ini. Anda hanya dapat memproses pembayaran jika outlet aktif pada header sesuai dengan outlet asal faktur.`,
+        );
       }
 
       let remainingPayment = dto.totalAmount;
@@ -256,15 +267,21 @@ export class ArApService {
         // Explicit allocation requested by user
         let totalExplicit = 0;
         for (const item of dto.allocations) {
+          const targetId = item.invoiceId || item.salesInvoiceId;
           const debt = openDebts.find(
-            (d) => d.id === item.invoiceId || d.salesInvoiceId === item.invoiceId,
+            (d) => d.id === targetId || d.salesInvoiceId === targetId,
           );
           if (!debt) {
-            throw new NotFoundException(`Open debt invoice ${item.invoiceId} not found for this customer`);
+            throw new NotFoundException(`Tagihan faktur ${targetId} tidak ditemukan pada outlet aktif saat ini.`);
+          }
+          if (activeOutletId && activeOutletId !== 'ALL' && debt.salesInvoice?.outletId && debt.salesInvoice.outletId !== activeOutletId) {
+            throw new BadRequestException(
+              `Faktur ${debt.invoiceNumber} milik outlet lain. Pembayaran faktur hanya diizinkan jika outlet yang aktif pada header sesuai dengan outlet faktur tersebut.`,
+            );
           }
           if (item.amount > debt.remainingAmount + 0.001) {
             throw new BadRequestException(
-              `Allocation amount Rp ${item.amount.toLocaleString()} exceeds invoice ${debt.invoiceNumber} remaining balance of Rp ${debt.remainingAmount.toLocaleString()}`,
+              `Nominal alokasi Rp ${item.amount.toLocaleString()} melebihi sisa tagihan faktur ${debt.invoiceNumber} (Rp ${debt.remainingAmount.toLocaleString()})`,
             );
           }
           totalExplicit += item.amount;
@@ -272,7 +289,7 @@ export class ArApService {
         }
         if (Math.abs(totalExplicit - dto.totalAmount) > 0.01) {
           throw new BadRequestException(
-            `Sum of explicit allocations (Rp ${totalExplicit.toLocaleString()}) does not match total payment (Rp ${dto.totalAmount.toLocaleString()})`,
+            `Total rincian alokasi (Rp ${totalExplicit.toLocaleString()}) tidak sama dengan total nominal pembayaran (Rp ${dto.totalAmount.toLocaleString()})`,
           );
         }
       } else {
@@ -291,8 +308,79 @@ export class ArApService {
         }
       }
 
+      // Determine target payment outlet (prefer activeOutletId where user is collecting money, fallback to invoice outlet)
+      const targetPaymentOutletId =
+        (activeOutletId && activeOutletId !== 'ALL')
+          ? activeOutletId
+          : (plannedAllocations[0]?.debt?.salesInvoice?.outletId || (await tx.outlet.findFirst({ where: { organizationId } }))?.id || '');
+
+      // Find or resolve posSession for payment recording
+      let session = await tx.posSession.findFirst({
+        where: { organizationId, outletId: targetPaymentOutletId, status: 'OPEN' },
+      });
+      if (!session) {
+        session = await tx.posSession.findFirst({
+          where: { organizationId, outletId: targetPaymentOutletId },
+          orderBy: { createdAt: 'desc' },
+        });
+      }
+      if (!session) {
+        let defaultReg = await tx.register.findFirst({
+          where: { outletId: targetPaymentOutletId },
+        });
+        if (!defaultReg) {
+          defaultReg = await tx.register.create({
+            data: {
+              outletId: targetPaymentOutletId,
+              name: 'Back-Office Register',
+              code: `REG-BO-${targetPaymentOutletId.slice(-4)}`,
+            },
+          });
+        }
+        let wh = await tx.warehouse.findFirst({
+          where: { organizationId, outletId: targetPaymentOutletId },
+        });
+        if (!wh) {
+          wh = await tx.warehouse.findFirst({ where: { organizationId } });
+        }
+        const sessionCount = await tx.posSession.count({ where: { organizationId } });
+        session = await tx.posSession.create({
+          data: {
+            organizationId,
+            outletId: targetPaymentOutletId,
+            warehouseId: wh?.id || '',
+            registerId: defaultReg.id,
+            cashierUserId: actorUserId,
+            sessionNumber: `SES-BO-${(sessionCount + 1).toString().padStart(4, '0')}`,
+            openingCashFloat: 0,
+            status: 'CLOSED',
+            openedAt: new Date(),
+            closedAt: new Date(),
+          },
+        });
+      }
+
       // Generate sequence payment number
-      const paymentNumber = `PAY-${Date.now().toString().slice(-6)}`;
+      const paymentCount = await tx.salesPayment.count({ where: { organizationId } });
+      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const paymentNumber = dto.referenceNumber || `PAY-${dateStr}-${(paymentCount + 1).toString().padStart(4, '0')}`;
+
+      // Create SalesPayment record so it is recorded in Payment History (BR-015)
+      const salesPayment = await tx.salesPayment.create({
+        data: {
+          organizationId,
+          outletId: targetPaymentOutletId,
+          salesInvoiceId: plannedAllocations.length === 1 && plannedAllocations[0]?.debt ? plannedAllocations[0].debt.salesInvoiceId : null,
+          paymentMethodId: dto.paymentMethodId,
+          posSessionId: session!.id,
+          cashierUserId: actorUserId,
+          paymentNumber,
+          amount: dto.totalAmount,
+          referenceNumber: dto.referenceNumber || null,
+          status: 'COMPLETED',
+          notes: dto.notes || `Terima Pembayaran Piutang AR (${customer.name})`,
+        },
+      });
 
       // Execute allocations
       const allocationRecords: any[] = [];
@@ -328,12 +416,13 @@ export class ArApService {
           },
         });
 
-        // Create ArPaymentAllocation record
+        // Create ArPaymentAllocation record linking salesPaymentId
         const alloc = await tx.arPaymentAllocation.create({
           data: {
             organizationId,
             customerDebtId: debt.id,
             salesInvoiceId: debt.salesInvoiceId,
+            salesPaymentId: salesPayment.id,
             allocationType: AllocationType.INVOICE_PAYMENT,
             amount: allocAmount,
             notes: dto.notes ?? `Payment ${paymentNumber}`,

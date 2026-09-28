@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, Suspense } from 'react';
+import React, { useEffect, useState, Suspense, useRef } from 'react';
 import Link from 'next/link';
 import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
@@ -9,6 +9,7 @@ import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { useToast } from '@/lib/toast-context';
+import { ModalPortal } from '@/components/common/Modal';
 
 interface TaxOption {
   id: string;
@@ -151,15 +152,13 @@ function SalesInvoicesContent() {
     (tax) => !tax.scope || tax.scope === 'SALES' || tax.scope === 'BOTH',
   );
   const defaultSalesTax = salesTaxes.find((tax) => tax.isDefault);
+  const latestReqIdRef = useRef(0);
 
   const loadData = async () => {
+    const reqId = ++latestReqIdRef.current;
     try {
       setLoading(true);
-      const queryParams = new URLSearchParams();
-      if (activeOutlet?.id && activeOutlet.id !== 'ALL') {
-        queryParams.set('outletId', activeOutlet.id);
-      }
-      const invUrl = `/pos/invoices${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+      const invUrl = '/pos/invoices';
 
       const [invRes, custRes, prodRes, outRes, whRes, pmRes, smtpRes, taxRes] = await Promise.all([
         api.get<SalesInvoiceItem[]>(invUrl).catch(() => []),
@@ -199,21 +198,38 @@ function SalesInvoicesContent() {
         ? activeWarehouse.id
         : (availableWh[0]?.id || '');
 
-      setCreateForm((p) => ({
-        ...p,
-        outletId: targetOutletId,
-        warehouseId: (p.warehouseId && availableWh.some((w: any) => w.id === p.warehouseId)) ? p.warehouseId : targetWhId,
-      }));
+      if (reqId === latestReqIdRef.current) {
+        setCreateForm((p) => ({
+          ...p,
+          outletId: targetOutletId,
+          warehouseId: (p.warehouseId && availableWh.some((w: any) => w.id === p.warehouseId)) ? p.warehouseId : targetWhId,
+        }));
+      }
     } catch (err: any) {
-      console.warn('Failed loading data:', err);
+      if (reqId === latestReqIdRef.current) {
+        console.warn('Failed loading data:', err);
+      }
     } finally {
-      setLoading(false);
+      if (reqId === latestReqIdRef.current) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
     loadData();
-  }, [activeOutlet]);
+  }, []);
+
+  useEffect(() => {
+    const handleOutletChanged = () => {
+      setCreateModalOpen(false);
+      setDetailModalOpen(false);
+      setSelectedInvoice(null);
+      loadData();
+    };
+    window.addEventListener('rjpos:outlet-changed', handleOutletChanged);
+    return () => window.removeEventListener('rjpos:outlet-changed', handleOutletChanged);
+  }, []);
 
   const handleOpenCreateModal = () => {
     if (activeOutlet && activeOutlet.id === 'ALL') {
@@ -617,12 +633,8 @@ function SalesInvoicesContent() {
       </div>
 
       {/* Invoice Detail Modal */}
-      {detailModalOpen && (
-        <div style={{
-          position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 9999,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
-        }}>
-          <div className="card" style={{ maxWidth: '800px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
+      <ModalPortal isOpen={detailModalOpen} onClose={() => setDetailModalOpen(false)}>
+        <div className="card" style={{ maxWidth: '800px', width: '96vw', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)', margin: 'auto' }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
                 <h2 style={{ fontSize: '18px', fontWeight: 700 }}>Faktur Penjualan #{selectedInvoice?.invoiceNumber}</h2>
@@ -731,18 +743,14 @@ function SalesInvoicesContent() {
                   </button>
                 </div>
               </div>
-            )}
-          </div>
+          )}
         </div>
-      )}
+      </ModalPortal>
 
       {/* Create Invoice Modal */}
-      {createModalOpen && (
-        <div style={{
-          position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 9999,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
-        }}>
-          <div className="card" style={{ maxWidth: '850px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
+      <ModalPortal isOpen={createModalOpen} onClose={() => setCreateModalOpen(false)}>
+        {createModalOpen && (
+          <div className="card" style={{ maxWidth: '850px', width: '96vw', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)', margin: 'auto' }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
                 <h3 style={{ fontSize: '18px', fontWeight: 700 }}>📋 Buat Faktur Kredit TOP Baru</h3>
@@ -1214,8 +1222,8 @@ function SalesInvoicesContent() {
               </div>
             </form>
           </div>
-        </div>
-      )}
+        )}
+      </ModalPortal>
     </div>
   );
 }

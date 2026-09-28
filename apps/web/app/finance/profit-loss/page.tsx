@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useI18n } from '../../../lib/i18n';
+import { useAuth } from '@/lib/auth-context';
 import { getApiUrl, getAuthHeaders } from '@/lib/api';
 
 interface PnlSummary {
@@ -18,6 +19,7 @@ interface PnlSummary {
 
 export default function ProfitLossPage() {
   const { t } = useI18n();
+  const { selectedOutletIds } = useAuth();
   const [startDate, setStartDate] = useState(
     new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10)
   );
@@ -53,7 +55,7 @@ export default function ProfitLossPage() {
 
   useEffect(() => {
     loadReport();
-  }, [startDate, endDate]);
+  }, [startDate, endDate, selectedOutletIds]);
 
   const handleExportCsv = () => {
     if (!pnlData) return;

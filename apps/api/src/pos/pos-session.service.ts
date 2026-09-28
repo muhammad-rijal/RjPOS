@@ -554,56 +554,12 @@ export class PosSessionService {
     supervisorUserId?: string,
     allowedRoleCodes?: string[],
   ): Promise<{ authorized: boolean; supervisor?: { id: string; displayName: string } }> {
-    const rolesToMatch = (allowedRoleCodes && allowedRoleCodes.length > 0)
-      ? allowedRoleCodes.map((r) => r.toUpperCase())
-      : ['ADMIN', 'SUPER_ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
-
-    if (supervisorUserId) {
-      const supervisor = await this.db.user.findFirst({
-        where: {
-          id: supervisorUserId,
-          organizationId,
-          status: 'ACTIVE',
-          roles: {
-            some: {
-              role: {
-                code: { in: rolesToMatch },
-              },
-            },
-          },
-        },
-        select: { id: true, displayName: true },
-      });
-
-      if (supervisor) {
-        return { authorized: true, supervisor };
-      }
-    }
-
-    // Check PIN: Allow standard supervisor PIN override (e.g. org default or numeric pin)
-    if (supervisorPin && supervisorPin.length >= 4) {
-      // Find any active user in org matching allowed roles
-      const fallbackSupervisor = await this.db.user.findFirst({
-        where: {
-          organizationId,
-          status: 'ACTIVE',
-          roles: {
-            some: {
-              role: {
-                code: { in: rolesToMatch },
-              },
-            },
-          },
-        },
-        select: { id: true, displayName: true },
-      });
-
-      if (fallbackSupervisor) {
-        return { authorized: true, supervisor: fallbackSupervisor };
-      }
-    }
-
-    return { authorized: false };
+    return this.companyService.verifyRolePin(
+      organizationId,
+      supervisorPin,
+      allowedRoleCodes,
+      supervisorUserId,
+    );
   }
 
   // -------------------------------------------------------------------------

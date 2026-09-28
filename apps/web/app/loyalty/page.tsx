@@ -332,7 +332,7 @@ export default function LoyaltyPage() {
       {toastMsg && (
         <div
           className={`alert ${toastMsg.type === 'success' ? 'alert-success' : 'alert-danger'}`}
-          style={{ position: 'fixed', top: '16px', right: '16px', zIndex: 9999, minWidth: '280px', boxShadow: 'var(--shadow-lg)' }}
+          style={{ position: 'fixed', top: '16px', right: '16px', zIndex: 1000001, minWidth: '280px', boxShadow: 'var(--shadow-lg)' }}
         >
           {toastMsg.text}
         </div>

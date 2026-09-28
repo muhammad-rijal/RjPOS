@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 import { useI18n } from '@/lib/i18n';
@@ -123,9 +123,11 @@ export default function PurchaseOrdersPage() {
   });
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const latestReqIdRef = useRef(0);
 
   // Load Metadata & POs
   const loadData = async () => {
+    const reqId = ++latestReqIdRef.current;
     try {
       setLoading(true);
       const [poRes, suppRes, outletsRes, prodRes, taxesRes] = await Promise.all([
@@ -136,15 +138,21 @@ export default function PurchaseOrdersPage() {
         api.get<TaxOption[]>('/company/taxes'),
       ]);
 
-      setOrders(poRes || []);
-      setSuppliers(suppRes.items || (Array.isArray(suppRes) ? suppRes : []));
-      setOutlets(Array.isArray(outletsRes) ? outletsRes : []);
-      setProducts(prodRes.items || []);
-      setTaxes(Array.isArray(taxesRes) ? taxesRes : []);
+      if (reqId === latestReqIdRef.current) {
+        setOrders(poRes || []);
+        setSuppliers(suppRes.items || (Array.isArray(suppRes) ? suppRes : []));
+        setOutlets(Array.isArray(outletsRes) ? outletsRes : []);
+        setProducts(prodRes.items || []);
+        setTaxes(Array.isArray(taxesRes) ? taxesRes : []);
+      }
     } catch (err) {
-      console.warn('Could not load PO data:', err);
+      if (reqId === latestReqIdRef.current) {
+        console.warn('Could not load PO data:', err);
+      }
     } finally {
-      setLoading(false);
+      if (reqId === latestReqIdRef.current) {
+        setLoading(false);
+      }
     }
   };
 
@@ -158,6 +166,7 @@ export default function PurchaseOrdersPage() {
 
   useEffect(() => {
     const handleOutletChanged = () => {
+      setModalOpen(false);
       loadData();
     };
     window.addEventListener('rjpos:outlet-changed', handleOutletChanged);

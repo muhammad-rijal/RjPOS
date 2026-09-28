@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useI18n } from '../../../lib/i18n';
+import { useAuth } from '@/lib/auth-context';
 import { ModalPortal } from '@/components/common/Modal';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { getApiUrl, getAuthHeaders } from '@/lib/api';
@@ -33,6 +34,7 @@ interface CustomerDebtItem {
 
 export default function DebtsPage() {
   const { t, locale } = useI18n();
+  const { activeOutlet } = useAuth();
   const searchParams = useSearchParams();
   const initialCustomerId = searchParams.get('customerId') || '';
 
@@ -61,9 +63,10 @@ export default function DebtsPage() {
   const [billingNotes, setBillingNotes] = useState('');
   const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<string[]>([]);
   const [isSubmittingBilling, setIsSubmittingBilling] = useState(false);
-
+  const latestReqIdRef = useRef(0);
 
   const loadData = async () => {
+    const reqId = ++latestReqIdRef.current;
     setLoading(true);
     try {
       const headers = getAuthHeaders();
@@ -77,15 +80,21 @@ export default function DebtsPage() {
         fetch(getApiUrl('/company/settings/payment-methods'), { headers }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
       ]);
 
-      setDebts(Array.isArray(debtsRes) ? debtsRes : debtsRes.data || []);
-      setCustomers(Array.isArray(custRes) ? custRes : custRes.data || []);
-      const pmList = Array.isArray(pmRes) ? pmRes : [];
-      setPaymentMethods(pmList);
-      if (pmList.length > 0) setAllocPaymentMethodId(pmList[0].id);
+      if (reqId === latestReqIdRef.current) {
+        setDebts(Array.isArray(debtsRes) ? debtsRes : debtsRes.data || []);
+        setCustomers(Array.isArray(custRes) ? custRes : custRes.data || []);
+        const pmList = Array.isArray(pmRes) ? pmRes : [];
+        setPaymentMethods(pmList);
+        if (pmList.length > 0) setAllocPaymentMethodId(pmList[0].id);
+      }
     } catch (e) {
-      console.error('Failed to load debts:', e);
+      if (reqId === latestReqIdRef.current) {
+        console.error('Failed to load debts:', e);
+      }
     } finally {
-      setLoading(false);
+      if (reqId === latestReqIdRef.current) {
+        setLoading(false);
+      }
     }
   };
 
@@ -93,12 +102,49 @@ export default function DebtsPage() {
     loadData();
   }, [selectedCustomerId]);
 
+  useEffect(() => {
+    const handleOutletChanged = () => {
+      setAllocateModalOpen(false);
+      setBillingModalOpen(false);
+      setSelectedInvoiceIds([]);
+      loadData();
+    };
+    window.addEventListener('rjpos:outlet-changed', handleOutletChanged);
+    return () => window.removeEventListener('rjpos:outlet-changed', handleOutletChanged);
+  }, []);
+
   const openAllocateModal = (cust?: any) => {
+    if (activeOutlet && activeOutlet.id === 'ALL') {
+      setToastMsg({
+        text: locale === 'id' ? 'Silakan pilih spesifik outlet pada header (bukan Semua Outlet) sebelum melakukan pembayaran piutang.' : 'Please select a specific active outlet in header before paying debt.',
+        type: 'error',
+      });
+      return;
+    }
+
     const cId = cust?.id || selectedCustomerId || (customers[0]?.id || '');
     setAllocCustomerId(cId);
 
-    // Filter open debts for this customer
-    const openDebtsForCust = debts.filter((d) => d.customerId === cId && d.remainingAmount > 0);
+    // Filter open debts for this customer strictly in active outlet
+    const openDebtsForCust = debts.filter((d) => {
+      if (d.customerId !== cId || d.remainingAmount <= 0) return false;
+      if (activeOutlet && activeOutlet.id && activeOutlet.id !== 'ALL') {
+        const invOutletId = (d.salesInvoice as any)?.outletId || (d.salesInvoice as any)?.outlet?.id;
+        if (invOutletId && invOutletId !== activeOutlet.id) return false;
+      }
+      return true;
+    });
+
+    if (openDebtsForCust.length === 0) {
+      setToastMsg({
+        text: locale === 'id'
+          ? `Pelanggan ini tidak memiliki tagihan piutang di outlet ${activeOutlet?.name || 'aktif'}. Silakan aktifkan outlet asal faktur pada header untuk memproses pembayaran.`
+          : `This customer has no open invoices in ${activeOutlet?.name || 'active outlet'}. Please switch active outlet in the header to pay.`,
+        type: 'error',
+      });
+      return;
+    }
+
     const invoiceRows = openDebtsForCust.map((d) => ({
       debtId: d.id,
       invoiceId: d.salesInvoiceId,
@@ -142,6 +188,7 @@ export default function DebtsPage() {
     const allocationsToSubmit = allocInvoices
       .filter((l) => l.allocated > 0)
       .map((l) => ({
+        invoiceId: l.invoiceId,
         salesInvoiceId: l.invoiceId,
         amount: l.allocated,
       }));

@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { CompanyService } from '../company/company.service';
 import type {
   ApplyCreditNoteDto,
   CreateConsolidatedBillingDto,
@@ -60,6 +61,7 @@ export class BillingService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(CompanyService) private readonly companyService: CompanyService,
   ) {}
 
   // =========================================================================
@@ -74,6 +76,23 @@ export class BillingService {
     actorUserId: string,
     dto: CreateCreditNoteDto,
   ) {
+    let status: CreditNoteStatus = CreditNoteStatus.DRAFT;
+    let approvedBySupervisorId: string | null = null;
+
+    if (dto.supervisorPin) {
+      const pinAuth = await this.companyService.verifyRolePin(organizationId, dto.supervisorPin);
+      if (pinAuth.authorized && pinAuth.supervisor) {
+        status = CreditNoteStatus.APPROVED;
+        approvedBySupervisorId = pinAuth.supervisor.id;
+      } else {
+        throw new ForbiddenException('Invalid supervisor PIN for credit note approval');
+      }
+    }
+
+    if (!dto.lines || !Array.isArray(dto.lines) || dto.lines.length === 0) {
+      throw new BadRequestException('Item credit note tidak boleh kosong');
+    }
+
     return this.prisma.$transaction(async (tx) => {
       const customer = await tx.customer.findFirst({
         where: { id: dto.customerId, organizationId },
@@ -84,6 +103,23 @@ export class BillingService {
         where: { id: dto.outletId, organizationId },
       });
       if (!outlet) throw new NotFoundException(`Outlet ${dto.outletId} not found`);
+
+      if (dto.salesInvoiceId) {
+        const inv = await tx.salesInvoice.findFirst({
+          where: { id: dto.salesInvoiceId, organizationId },
+        });
+        if (!inv) {
+          throw new NotFoundException(`Faktur penjualan ${dto.salesInvoiceId} tidak ditemukan`);
+        }
+        if (inv.customerId !== dto.customerId) {
+          throw new BadRequestException(`Faktur ${inv.invoiceNumber} bukan milik pelanggan yang dipilih`);
+        }
+        if (inv.outletId && dto.outletId && inv.outletId !== dto.outletId) {
+          throw new BadRequestException(
+            `Faktur ${inv.invoiceNumber} diterbitkan di outlet lain. Credit Note hanya dapat diterbitkan oleh outlet aktif yang bersangkutan.`,
+          );
+        }
+      }
 
       let subtotal = 0;
       let taxAmount = 0;
@@ -107,18 +143,6 @@ export class BillingService {
 
       const totalAmount = subtotal + taxAmount;
       const creditNoteNumber = `CN-${Date.now().toString().slice(-6)}`;
-
-      let status: CreditNoteStatus = CreditNoteStatus.DRAFT;
-      let approvedBySupervisorId: string | null = null;
-
-      if (dto.supervisorPin) {
-        if (dto.supervisorPin === '123456') {
-          status = CreditNoteStatus.APPROVED;
-          approvedBySupervisorId = actorUserId;
-        } else {
-          throw new ForbiddenException('Invalid supervisor PIN for credit note approval');
-        }
-      }
 
       const creditNote = await tx.creditNote.create({
         data: {
@@ -178,8 +202,12 @@ export class BillingService {
       throw new BadRequestException(`Credit Note is already in status ${cn.status}`);
     }
 
-    if (supervisorPin && supervisorPin !== '123456') {
-      throw new ForbiddenException('Invalid supervisor PIN');
+    if (supervisorPin) {
+      const pinAuth = await this.companyService.verifyRolePin(organizationId, supervisorPin);
+      if (!pinAuth.authorized || !pinAuth.supervisor) {
+        throw new ForbiddenException('Invalid supervisor PIN');
+      }
+      actorUserId = pinAuth.supervisor.id;
     }
 
     const updated = await this.prisma.creditNote.update({
@@ -211,6 +239,7 @@ export class BillingService {
     actorUserId: string,
     creditNoteId: string,
     dto: ApplyCreditNoteDto,
+    activeOutletId?: string,
   ) {
     return this.prisma.$transaction(async (tx) => {
       const cn = await tx.creditNote.findFirst({
@@ -224,6 +253,12 @@ export class BillingService {
         throw new BadRequestException('Credit Note has no remaining credit balance left');
       }
 
+      if (activeOutletId && cn.outletId && cn.outletId !== activeOutletId) {
+        throw new BadRequestException(
+          `Credit Note diterbitkan untuk outlet lain. Hanya dapat diaplikasikan saat login di outlet yang bersangkutan.`,
+        );
+      }
+
       const debt = await tx.customerDebt.findFirst({
         where: {
           organizationId,
@@ -234,9 +269,26 @@ export class BillingService {
           ],
           status: { in: [ArStatus.OPEN, ArStatus.PARTIALLY_PAID, ArStatus.OVERDUE] },
         },
+        include: { salesInvoice: true },
       });
       if (!debt) {
         throw new NotFoundException(`Open AR debt for sales invoice ${dto.salesInvoiceId} not found`);
+      }
+
+      if (cn.customerId !== debt.customerId) {
+        throw new BadRequestException('Credit Note hanya dapat dialokasikan pada faktur milik pelanggan yang sama');
+      }
+
+      if (activeOutletId && debt.salesInvoice?.outletId && debt.salesInvoice.outletId !== activeOutletId) {
+        throw new BadRequestException(
+          `Faktur ${debt.invoiceNumber} diterbitkan di outlet lain. Hanya dapat dialokasikan oleh outlet aktif yang bersangkutan.`,
+        );
+      }
+
+      if (cn.outletId && debt.salesInvoice?.outletId && debt.salesInvoice.outletId !== cn.outletId) {
+        throw new BadRequestException(
+          `Faktur ${debt.invoiceNumber} diterbitkan di outlet lain. Credit Note hanya dapat dialokasikan pada faktur di outlet yang sama (${cn.outletId}).`,
+        );
       }
 
       const applyAmount = Math.min(
@@ -335,9 +387,12 @@ export class BillingService {
   /**
    * List credit notes
    */
-  async listCreditNotes(organizationId: string, customerId?: string) {
+  async listCreditNotes(organizationId: string, customerId?: string, allowedOutletIds?: string[]) {
     const where: any = { organizationId };
     if (customerId) where.customerId = customerId;
+    if (allowedOutletIds && allowedOutletIds.length > 0) {
+      where.outletId = { in: allowedOutletIds };
+    }
 
     return this.prisma.creditNote.findMany({
       where,
@@ -348,7 +403,7 @@ export class BillingService {
           select: {
             id: true,
             invoiceNumber: true,
-            termsOfPayment: true,
+            dueDate: true,
             salesOrderId: true,
             salesOrder: { select: { id: true, orderNumber: true, posSessionId: true } },
           },
@@ -371,6 +426,10 @@ export class BillingService {
     actorUserId: string,
     dto: CreateConsolidatedBillingDto,
   ) {
+    if (!dto.salesInvoiceIds || !Array.isArray(dto.salesInvoiceIds) || dto.salesInvoiceIds.length === 0) {
+      throw new BadRequestException('Pilih minimal satu faktur penjualan untuk consolidated billing');
+    }
+
     return this.prisma.$transaction(async (tx) => {
       const customer = await tx.customer.findFirst({
         where: { id: dto.customerId, organizationId },
@@ -387,6 +446,15 @@ export class BillingService {
 
       if (invoices.length !== dto.salesInvoiceIds.length) {
         throw new BadRequestException('One or more selected sales invoices do not exist or belong to a different customer');
+      }
+
+      if (dto.outletId) {
+        const diffOutletInv = invoices.find((inv) => inv.outletId && inv.outletId !== dto.outletId);
+        if (diffOutletInv) {
+          throw new BadRequestException(
+            `Faktur ${diffOutletInv.invoiceNumber} berasal dari outlet lain. Consolidated billing hanya dapat dibuat untuk faktur pada outlet yang sama (${dto.outletId}).`,
+          );
+        }
       }
 
       let subtotal = 0;
@@ -451,9 +519,12 @@ export class BillingService {
   /**
    * List consolidated billings
    */
-  async listConsolidatedBillings(organizationId: string, customerId?: string) {
+  async listConsolidatedBillings(organizationId: string, customerId?: string, allowedOutletIds?: string[]) {
     const where: any = { organizationId };
     if (customerId) where.customerId = customerId;
+    if (allowedOutletIds && allowedOutletIds.length > 0) {
+      where.outletId = { in: allowedOutletIds };
+    }
 
     return this.prisma.consolidatedBilling.findMany({
       where,

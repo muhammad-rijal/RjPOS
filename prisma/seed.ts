@@ -1501,12 +1501,18 @@ async function main(): Promise<void> {
     } catch (_) {}
   }
 
+  const defaultSupervisorPin = process.env.SEED_SUPERVISOR_PIN || '123456';
+  const defaultPinHash = await argon2.hash(defaultSupervisorPin);
+
   for (const userCfg of defaultUsersConfig) {
     const passwordHash = await argon2.hash(userCfg.password);
+    const isSupervisorRole = ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR', 'MANAGER'].includes(userCfg.roleCode);
+    const pinHash = isSupervisorRole ? defaultPinHash : null;
+
     const user = await prisma.user.upsert({
       where: { email: userCfg.email },
-      update: { displayName: userCfg.displayName, passwordHash, status: 'ACTIVE', organizationId: organization.id },
-      create: { organizationId: organization.id, email: userCfg.email, displayName: userCfg.displayName, passwordHash, status: 'ACTIVE' },
+      update: { displayName: userCfg.displayName, passwordHash, pinHash, status: 'ACTIVE', organizationId: organization.id },
+      create: { organizationId: organization.id, email: userCfg.email, displayName: userCfg.displayName, passwordHash, pinHash, status: 'ACTIVE' },
     });
 
     const roleId = roleMap.get(userCfg.roleCode);

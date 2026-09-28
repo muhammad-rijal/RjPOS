@@ -208,7 +208,7 @@ export default function PurchaseOrderDetailPage() {
             position: 'fixed',
             top: '16px',
             right: '16px',
-            zIndex: 9999,
+            zIndex: 1000001,
             minWidth: '280px',
             boxShadow: 'var(--shadow-lg)',
           }}

@@ -87,7 +87,8 @@ export class FinanceController {
   @RequirePermissions('finance.view')
   @ApiOperation({ summary: 'List customer open/overdue AR debts with filters' })
   listCustomerDebts(@Req() req: AuthenticatedRequest, @Query() query: ArQueryDto) {
-    return this.arAp.listCustomerDebts(req.user.organizationId, query);
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, query.outletId);
+    return this.arAp.listCustomerDebts(req.user.organizationId, query, allowedOutletIds);
   }
 
   @Post('ar/allocate-payment')
@@ -97,7 +98,8 @@ export class FinanceController {
     @Req() req: AuthenticatedRequest,
     @Body() dto: AllocatePaymentDto,
   ) {
-    return this.arAp.allocateCustomerPayment(req.user.organizationId, req.user.sub, dto);
+    const activeOutletId = this.outletAccess.resolveWriteOutlet(req.user);
+    return this.arAp.allocateCustomerPayment(req.user.organizationId, req.user.sub, dto, activeOutletId);
   }
 
   // =========================================================================
@@ -108,14 +110,23 @@ export class FinanceController {
   @RequirePermissions('finance.manage')
   @ApiOperation({ summary: 'Create a new Credit Note for customer' })
   createCreditNote(@Req() req: AuthenticatedRequest, @Body() dto: CreateCreditNoteDto) {
-    return this.billing.createCreditNote(req.user.organizationId, req.user.sub, dto);
+    const activeOutletId = this.outletAccess.resolveWriteOutlet(req.user, dto.outletId);
+    return this.billing.createCreditNote(req.user.organizationId, req.user.sub, {
+      ...dto,
+      outletId: activeOutletId,
+    });
   }
 
   @Get('credit-notes')
   @RequirePermissions('finance.view')
   @ApiOperation({ summary: 'List Credit Notes' })
-  listCreditNotes(@Req() req: AuthenticatedRequest, @Query('customerId') customerId?: string) {
-    return this.billing.listCreditNotes(req.user.organizationId, customerId);
+  listCreditNotes(
+    @Req() req: AuthenticatedRequest,
+    @Query('customerId') customerId?: string,
+    @Query('outletId') outletId?: string,
+  ) {
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, outletId);
+    return this.billing.listCreditNotes(req.user.organizationId, customerId, allowedOutletIds);
   }
 
   @Post('credit-notes/:id/approve')
@@ -142,7 +153,8 @@ export class FinanceController {
     @Param('id') id: string,
     @Body() dto: ApplyCreditNoteDto,
   ) {
-    return this.billing.applyCreditNoteToInvoice(req.user.organizationId, req.user.sub, id, dto);
+    const activeOutletId = this.outletAccess.resolveWriteOutlet(req.user);
+    return this.billing.applyCreditNoteToInvoice(req.user.organizationId, req.user.sub, id, dto, activeOutletId);
   }
 
   // =========================================================================
@@ -156,7 +168,11 @@ export class FinanceController {
     @Req() req: AuthenticatedRequest,
     @Body() dto: CreateConsolidatedBillingDto,
   ) {
-    return this.billing.createConsolidatedBilling(req.user.organizationId, req.user.sub, dto);
+    const activeOutletId = this.outletAccess.resolveWriteOutlet(req.user, dto.outletId);
+    return this.billing.createConsolidatedBilling(req.user.organizationId, req.user.sub, {
+      ...dto,
+      outletId: activeOutletId,
+    });
   }
 
   @Get('consolidated-billings')
@@ -165,8 +181,10 @@ export class FinanceController {
   listConsolidatedBillings(
     @Req() req: AuthenticatedRequest,
     @Query('customerId') customerId?: string,
+    @Query('outletId') outletId?: string,
   ) {
-    return this.billing.listConsolidatedBillings(req.user.organizationId, customerId);
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, outletId);
+    return this.billing.listConsolidatedBillings(req.user.organizationId, customerId, allowedOutletIds);
   }
 
   // =========================================================================
@@ -181,7 +199,8 @@ export class FinanceController {
     @Param('customerId') customerId: string,
     @Query() query: StatementQueryDto,
   ) {
-    return this.statementAging.getCustomerStatement(req.user.organizationId, customerId, query);
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, query.outletId);
+    return this.statementAging.getCustomerStatement(req.user.organizationId, customerId, query, allowedOutletIds);
   }
 
   @Get('statements/supplier/:supplierId')
@@ -192,21 +211,24 @@ export class FinanceController {
     @Param('supplierId') supplierId: string,
     @Query() query: StatementQueryDto,
   ) {
-    return this.statementAging.getSupplierStatement(req.user.organizationId, supplierId, query);
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, query.outletId);
+    return this.statementAging.getSupplierStatement(req.user.organizationId, supplierId, query, allowedOutletIds);
   }
 
   @Get('aging/ar')
   @RequirePermissions('finance.view')
   @ApiOperation({ summary: 'Accounts Receivable Aging Matrix (0-30, 31-60, 61-90, >90)' })
   getArAging(@Req() req: AuthenticatedRequest, @Query() query: AgingQueryDto) {
-    return this.statementAging.getArAgingReport(req.user.organizationId, query);
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, query.outletId);
+    return this.statementAging.getArAgingReport(req.user.organizationId, query, allowedOutletIds);
   }
 
   @Get('aging/ap')
   @RequirePermissions('finance.view')
   @ApiOperation({ summary: 'Accounts Payable Aging Matrix' })
   getApAging(@Req() req: AuthenticatedRequest, @Query() query: AgingQueryDto) {
-    return this.statementAging.getApAgingReport(req.user.organizationId, query);
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, query.outletId);
+    return this.statementAging.getApAgingReport(req.user.organizationId, query, allowedOutletIds);
   }
 
   // =========================================================================
@@ -241,14 +263,16 @@ export class FinanceController {
   @RequirePermissions('reports.view')
   @ApiOperation({ summary: 'Promotions, Vouchers & Discount Expenditure Report (M5-009)' })
   getPromotionReport(@Req() req: AuthenticatedRequest, @Query() query: ReportFilterDto) {
-    return this.reporting.getPromotionReport(req.user.organizationId, query);
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, query.outletId);
+    return this.reporting.getPromotionReport(req.user.organizationId, query, allowedOutletIds);
   }
 
   @Get('reports/loyalty')
   @RequirePermissions('reports.view')
   @ApiOperation({ summary: 'Loyalty Points Activity & Reward Liability Report (M5-010)' })
   getLoyaltyReport(@Req() req: AuthenticatedRequest, @Query() query: ReportFilterDto) {
-    return this.reporting.getLoyaltyReport(req.user.organizationId, query);
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, query.outletId);
+    return this.reporting.getLoyaltyReport(req.user.organizationId, query, allowedOutletIds);
   }
 
   @Get('reports/profit-loss')
@@ -271,14 +295,16 @@ export class FinanceController {
   @RequirePermissions('reports.view')
   @ApiOperation({ summary: 'Procurement, Supplier Fulfillment & Spend Performance Report' })
   getProcurementReport(@Req() req: AuthenticatedRequest, @Query() query: ReportFilterDto) {
-    return this.reporting.getProcurementReport(req.user.organizationId, query);
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, query.outletId);
+    return this.reporting.getProcurementReport(req.user.organizationId, query, allowedOutletIds);
   }
 
   @Get('reports/customer-cohort')
   @RequirePermissions('reports.view')
   @ApiOperation({ summary: 'Customer Cohort, Top Spenders & Loyalty Liability Report' })
   getCustomerCohortReport(@Req() req: AuthenticatedRequest, @Query() query: ReportFilterDto) {
-    return this.reporting.getCustomerCohortReport(req.user.organizationId, query);
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, query.outletId);
+    return this.reporting.getCustomerCohortReport(req.user.organizationId, query, allowedOutletIds);
   }
 
   @Get('marketing/insights')

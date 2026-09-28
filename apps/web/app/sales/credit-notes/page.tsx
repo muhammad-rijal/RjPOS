@@ -3,9 +3,11 @@
 import React, { useEffect, useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useI18n } from '@/lib/i18n';
+import { useAuth } from '@/lib/auth-context';
 import { api } from '@/lib/api';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
+import { ModalPortal } from '@/components/common/Modal';
 
 interface CreditNoteItem {
   id: string;
@@ -28,6 +30,7 @@ interface CreditNoteItem {
 
 function CreditNotesContent() {
   const { locale, t } = useI18n();
+  const { selectedOutletIds } = useAuth();
   const [creditNotes, setCreditNotes] = useState<CreditNoteItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -57,7 +60,7 @@ function CreditNotesContent() {
 
   useEffect(() => {
     loadCreditNotes();
-  }, []);
+  }, [selectedOutletIds]);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -312,12 +315,9 @@ function CreditNotesContent() {
       </div>
 
       {/* Credit Note Detail Modal */}
-      {detailModalOpen && selectedCN && (
-        <div style={{
-          position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 10000,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
-        }}>
-          <div className="card" style={{ maxWidth: '650px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
+      <ModalPortal isOpen={detailModalOpen && !!selectedCN} onClose={() => setDetailModalOpen(false)}>
+        {selectedCN && (
+          <div className="card" style={{ maxWidth: '650px', width: '96vw', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)', margin: 'auto' }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
                 <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-danger)' }}>
@@ -387,8 +387,8 @@ function CreditNotesContent() {
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </ModalPortal>
     </div>
   );
 }

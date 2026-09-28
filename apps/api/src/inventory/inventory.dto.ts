@@ -243,6 +243,16 @@ export class PurchaseOrderLineDto {
 }
 
 export class CreatePurchaseOrderDto {
+  @ApiPropertyOptional({ type: String, description: 'Target Outlet ID' })
+  @IsString()
+  @IsOptional()
+  outletId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Target Warehouse ID' })
+  @IsString()
+  @IsOptional()
+  warehouseId?: string;
+
   @ApiProperty({ type: String, description: 'Supplier ID' })
   @IsString()
   @IsNotEmpty()
@@ -431,6 +441,11 @@ export class PurchaseInvoiceLineItemDto {
 }
 
 export class CreatePurchaseInvoiceDto {
+  @ApiPropertyOptional({ type: String, description: 'Target Outlet ID' })
+  @IsString()
+  @IsOptional()
+  outletId?: string;
+
   @ApiProperty({ type: String, description: 'Supplier ID' })
   @IsString()
   @IsNotEmpty()

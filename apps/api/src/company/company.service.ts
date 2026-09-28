@@ -6,6 +6,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import * as argon2 from 'argon2';
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { MailService } from '../mail/mail.service';
@@ -915,10 +916,15 @@ export class CompanyService {
     allowedRoleCodes?: string[],
     supervisorUserId?: string,
   ): Promise<{ authorized: boolean; supervisor?: { id: string; displayName: string } }> {
+    if (!pin && !supervisorUserId) {
+      return { authorized: false };
+    }
+
     const rolesToMatch = (allowedRoleCodes && allowedRoleCodes.length > 0)
       ? allowedRoleCodes.map((r) => r.toUpperCase())
-      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
+      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
 
+    // 1. If explicit supervisor user ID provided
     if (supervisorUserId) {
       const supervisor = await this.prisma.user.findFirst({
         where: {
@@ -933,19 +939,30 @@ export class CompanyService {
             },
           },
         },
-        select: { id: true, displayName: true },
+        select: { id: true, displayName: true, pinHash: true, passwordHash: true },
       });
 
       if (supervisor) {
-        return { authorized: true, supervisor };
+        if (pin) {
+          const pinValid = supervisor.pinHash ? await argon2.verify(supervisor.pinHash, pin) : false;
+          const passValid = !pinValid && supervisor.passwordHash ? await argon2.verify(supervisor.passwordHash, pin) : false;
+          if (pinValid || passValid) {
+            return { authorized: true, supervisor: { id: supervisor.id, displayName: supervisor.displayName } };
+          }
+          return { authorized: false };
+        }
+        return { authorized: true, supervisor: { id: supervisor.id, displayName: supervisor.displayName } };
       }
+      return { authorized: false };
     }
 
-    if (pin && (pin === '123456' || pin.length >= 4)) {
-      const supervisor = await this.prisma.user.findFirst({
+    // 2. If only PIN is provided, verify against active supervisors in the organization
+    if (pin && pin.length >= 4) {
+      const supervisors = await this.prisma.user.findMany({
         where: {
           organizationId,
           status: 'ACTIVE',
+          pinHash: { not: null },
           roles: {
             some: {
               role: {
@@ -954,11 +971,13 @@ export class CompanyService {
             },
           },
         },
-        select: { id: true, displayName: true },
+        select: { id: true, displayName: true, pinHash: true },
       });
 
-      if (supervisor || pin === '123456') {
-        return { authorized: true, supervisor: supervisor || { id: 'super_admin_pin', displayName: 'Supervisor Terotorisasi' } };
+      for (const sup of supervisors) {
+        if (sup.pinHash && (await argon2.verify(sup.pinHash, pin))) {
+          return { authorized: true, supervisor: { id: sup.id, displayName: sup.displayName } };
+        }
       }
     }
 

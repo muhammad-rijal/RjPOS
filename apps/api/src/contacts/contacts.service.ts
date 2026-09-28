@@ -5,6 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import * as argon2 from 'argon2';
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import type {
@@ -375,15 +376,21 @@ export class ContactsService {
     const availableCredit = Math.max(0, customer.creditLimit - currentDebt);
 
     let supervisorApproved = false;
-    if (options?.supervisorPin) {
-      const supervisor = await this.prisma.user.findFirst({
+    if (options?.supervisorPin && options.supervisorPin.length >= 4) {
+      const supervisors = await this.prisma.user.findMany({
         where: {
           organizationId,
-          roles: { some: { role: { code: { in: ['ADMIN', 'SUPERVISOR', 'STORE_MANAGER'] } } } },
+          status: 'ACTIVE',
+          pinHash: { not: null },
+          roles: { some: { role: { code: { in: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'SUPERVISOR', 'STORE_MANAGER', 'MANAGER'] } } } },
         },
+        select: { id: true, pinHash: true },
       });
-      if (supervisor && options.supervisorPin === '123456') {
-        supervisorApproved = true;
+      for (const sup of supervisors) {
+        if (sup.pinHash && (await argon2.verify(sup.pinHash, options.supervisorPin))) {
+          supervisorApproved = true;
+          break;
+        }
       }
     }
 

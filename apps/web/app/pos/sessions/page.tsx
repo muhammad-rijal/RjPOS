@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 import { useI18n } from '@/lib/i18n';
@@ -90,12 +90,13 @@ export default function PosSessionsPage() {
   const fmtTime = (dt?: string) => dt ? new Date(dt).toLocaleTimeString(locale === 'id' ? 'id-ID' : 'en-US') : '-';
   const fmtDateTime = (dt?: string) => dt ? new Date(dt).toLocaleString(locale === 'id' ? 'id-ID' : 'en-US') : '-';
 
+  const latestReqIdRef = useRef(0);
+
   const loadSessions = async () => {
+    const reqId = ++latestReqIdRef.current;
     try {
       setLoading(true);
-      const outletParam = (activeOutlet && activeOutlet.id !== 'ALL') ? activeOutlet.id : '';
       const params = new URLSearchParams();
-      if (outletParam) params.append('outletId', outletParam);
       if (selectedWarehouseId) params.append('warehouseId', selectedWarehouseId);
 
       const activeUrl = `/pos/sessions/active${params.toString() ? `?${params.toString()}` : ''}`;
@@ -109,31 +110,45 @@ export default function PosSessionsPage() {
         api.get<any[]>('/company/outlets').catch(() => []),
       ]);
 
-      setActiveSessions(Array.isArray(activeRes) ? activeRes : []);
-      setClosedSessions(Array.isArray(closedRes) ? closedRes : []);
+      if (reqId === latestReqIdRef.current) {
+        setActiveSessions(Array.isArray(activeRes) ? activeRes : []);
+        setClosedSessions(Array.isArray(closedRes) ? closedRes : []);
 
-      const outList = Array.isArray(outletsRes) ? outletsRes : [];
-      setOutletsData(outList);
+        const outList = Array.isArray(outletsRes) ? outletsRes : [];
+        setOutletsData(outList);
 
-      if (outList.length > 0 && !openForm.outletId) {
-        const defaultOut = (activeOutlet && outList.find((o) => o.id === activeOutlet.id)) || outList[0];
-        const salesWh = defaultOut.warehouses?.find((w: any) => w.isSalesWarehouse) || defaultOut.warehouses?.[0];
-        setOpenForm((prev) => ({ ...prev, outletId: defaultOut.id, warehouseId: salesWh?.id || '', registerId: defaultOut.registers?.[0]?.id || '' }));
+        if (outList.length > 0 && !openForm.outletId) {
+          const defaultOut = (activeOutlet && outList.find((o) => o.id === activeOutlet.id)) || outList[0];
+          const salesWh = defaultOut.warehouses?.find((w: any) => w.isSalesWarehouse) || defaultOut.warehouses?.[0];
+          setOpenForm((prev) => ({ ...prev, outletId: defaultOut.id, warehouseId: salesWh?.id || '', registerId: defaultOut.registers?.[0]?.id || '' }));
+        }
       }
     } catch (err: any) {
-      showToast('error', err.message || (locale === 'id' ? 'Gagal memuat sesi kasir' : 'Failed to load cashier sessions'));
+      if (reqId === latestReqIdRef.current) {
+        showToast('error', err.message || (locale === 'id' ? 'Gagal memuat sesi kasir' : 'Failed to load cashier sessions'));
+      }
     } finally {
-      setLoading(false);
+      if (reqId === latestReqIdRef.current) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
-    const handleOutletChanged = () => { setSelectedWarehouseId(''); loadSessions(); };
+    const handleOutletChanged = () => {
+      setSelectedWarehouseId('');
+      setOpenModalOpen(false);
+      setCloseModalOpen(false);
+      setCashAdjustModalOpen(false);
+      setXReportModalOpen(false);
+      setSelectedSession(null);
+      loadSessions();
+    };
     window.addEventListener('rjpos:outlet-changed', handleOutletChanged);
     return () => window.removeEventListener('rjpos:outlet-changed', handleOutletChanged);
   }, []);
 
-  useEffect(() => { loadSessions(); /* eslint-disable-next-line */ }, [selectedWarehouseId, activeOutlet?.id]);
+  useEffect(() => { loadSessions(); /* eslint-disable-next-line */ }, [selectedWarehouseId]);
 
   useEffect(() => {
     const targetOutletId = (activeOutlet && activeOutlet.id !== 'ALL') ? activeOutlet.id : openForm.outletId;
@@ -737,7 +752,6 @@ export default function PosSessionsPage() {
               <div className="form-group" style={{ margin: 0 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                   <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', margin: 0 }}>{locale === 'id' ? 'PIN Supervisor' : 'Supervisor PIN'} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
-                  <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'PIN Default:' : 'Default PIN:'} <strong>1234</strong></span>
                 </div>
                 <input type="password" className="form-input" style={{ height: '40px', fontSize: '14px', letterSpacing: '3px' }} value={supervisorPin} onChange={(e) => setSupervisorPin(e.target.value)} placeholder="••••" required />
               </div>

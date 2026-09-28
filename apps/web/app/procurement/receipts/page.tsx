@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { useI18n } from '@/lib/i18n';
@@ -134,8 +134,11 @@ export default function GoodsReceiptPage() {
     return d.toISOString().slice(0, 10);
   };
 
+  const latestReqIdRef = useRef(0);
+
   // Load GRNs, Open POs, Outlets, and Products
   const loadData = async () => {
+    const reqId = ++latestReqIdRef.current;
     try {
       setLoading(true);
       const [grnRes, poRes, outletsRes, prodsRes] = await Promise.all([
@@ -144,21 +147,28 @@ export default function GoodsReceiptPage() {
         api.get<any[]>('/company/outlets'),
         api.get<any>('/catalog/products?limit=100'),
       ]);
-      setReceipts(grnRes || []);
-      setPurchaseOrders(poRes || []);
-      setOutlets(outletsRes || []);
-      setProducts(prodsRes?.items || prodsRes || []);
 
-      if (initialPoId && poRes && poRes.length > 0) {
-        const found = poRes.find((p) => p.id === initialPoId);
-        if (found) {
-          openCreateModal(found.id);
+      if (reqId === latestReqIdRef.current) {
+        setReceipts(grnRes || []);
+        setPurchaseOrders(poRes || []);
+        setOutlets(outletsRes || []);
+        setProducts(prodsRes?.items || prodsRes || []);
+
+        if (initialPoId && poRes && poRes.length > 0) {
+          const found = poRes.find((p) => p.id === initialPoId);
+          if (found) {
+            openCreateModal(found.id);
+          }
         }
       }
     } catch (err) {
-      console.warn('Could not load GRN data:', err);
+      if (reqId === latestReqIdRef.current) {
+        console.warn('Could not load GRN data:', err);
+      }
     } finally {
-      setLoading(false);
+      if (reqId === latestReqIdRef.current) {
+        setLoading(false);
+      }
     }
   };
 
@@ -173,6 +183,9 @@ export default function GoodsReceiptPage() {
 
   useEffect(() => {
     const handleOutletChanged = () => {
+      setModalOpen(false);
+      setDetailModalOpen(false);
+      setSelectedReceipt(null);
       loadData();
     };
     window.addEventListener('rjpos:outlet-changed', handleOutletChanged);

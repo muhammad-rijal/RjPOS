@@ -31,12 +31,28 @@ export class ProcurementService {
   // PURCHASE ORDERS
   // -------------------------------------------------------------------------
 
-  async createPurchaseOrder(organizationId: string, createdById: string, dto: CreatePurchaseOrderDto) {
+  async createPurchaseOrder(
+    organizationId: string,
+    createdById: string,
+    dto: CreatePurchaseOrderDto,
+    activeOutletId?: string,
+  ) {
     const supplier = await this.db.supplier.findFirst({
       where: { id: dto.supplierId, organizationId },
     });
     if (!supplier) {
       throw new NotFoundException('Supplier not found');
+    }
+
+    const resolvedOutletId = dto.outletId || activeOutletId || null;
+    let resolvedWarehouseId = dto.warehouseId || null;
+    if (!resolvedWarehouseId && resolvedOutletId) {
+      const defaultWh = (await this.db.warehouse.findFirst({
+        where: { organizationId, outletId: resolvedOutletId, isDefault: true },
+      })) || (await this.db.warehouse.findFirst({
+        where: { organizationId, outletId: resolvedOutletId },
+      }));
+      resolvedWarehouseId = defaultWh?.id || null;
     }
 
     const count = await this.db.purchaseOrder.count({ where: { organizationId } });
@@ -107,6 +123,8 @@ export class ProcurementService {
     const po = await this.db.purchaseOrder.create({
       data: {
         organizationId,
+        outletId: resolvedOutletId,
+        warehouseId: resolvedWarehouseId,
         poNumber,
         supplierId: dto.supplierId,
         orderDate: new Date(),
@@ -122,6 +140,8 @@ export class ProcurementService {
       include: {
         lines: { include: { product: true, uom: true } },
         supplier: true,
+        outlet: true,
+        warehouse: true,
       },
     });
 
@@ -131,16 +151,33 @@ export class ProcurementService {
       action: 'purchase_order.create',
       entityType: 'PurchaseOrder',
       entityId: po.id,
-      metadata: { poNumber, totalAmount, supplierId: dto.supplierId },
+      metadata: { poNumber, totalAmount, supplierId: dto.supplierId, outletId: resolvedOutletId, warehouseId: resolvedWarehouseId },
     });
 
     return po;
   }
 
-  async listPurchaseOrders(organizationId: string) {
+  async listPurchaseOrders(organizationId: string, allowedOutletIds?: string[]) {
+    const where: any = { organizationId };
+    if (allowedOutletIds && allowedOutletIds.length > 0) {
+      where.OR = [
+        { outletId: { in: allowedOutletIds } },
+        {
+          outletId: null,
+          receipts: {
+            some: {
+              warehouse: {
+                outletId: { in: allowedOutletIds },
+              },
+            },
+          },
+        },
+      ];
+    }
+
     return this.db.purchaseOrder.findMany({
-      where: { organizationId },
-      include: { supplier: true, createdBy: true, lines: { include: { product: true } } },
+      where,
+      include: { supplier: true, createdBy: true, outlet: true, warehouse: true, lines: { include: { product: true } } },
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -389,6 +426,17 @@ export class ProcurementService {
     });
     if (!warehouse) {
       throw new NotFoundException('Warehouse not found');
+    }
+
+    if (dto.purchaseOrderId) {
+      const po = await this.db.purchaseOrder.findFirst({
+        where: { id: dto.purchaseOrderId, organizationId },
+      });
+      if (po && warehouse.outletId && po.outletId && po.outletId !== warehouse.outletId) {
+        throw new BadRequestException(
+          `Pesanan Pembelian (PO) ${po.poNumber} dialokasikan untuk outlet lain. Penerimaan barang (GRN) harus dilakukan oleh outlet yang bersangkutan.`,
+        );
+      }
     }
 
     const count = await this.db.purchaseReceipt.count({ where: { organizationId } });
@@ -754,7 +802,7 @@ export class ProcurementService {
     };
   }
 
-  async createPurchaseReturn(organizationId: string, actorUserId: string, dto: CreatePurchaseReturnDto) {
+  async createPurchaseReturn(organizationId: string, actorUserId: string, dto: CreatePurchaseReturnDto, activeOutletId?: string) {
     if (!dto.purchaseReceiptId) {
       throw new BadRequestException('Nomor / ID Surat Penerimaan Barang (GRN) wajib dipilih untuk melakukan retur pembelian.');
     }
@@ -774,6 +822,12 @@ export class ProcurementService {
 
     if (!receipt) {
       throw new NotFoundException('Surat Penerimaan Barang (GRN) tidak ditemukan.');
+    }
+
+    if (activeOutletId && activeOutletId !== 'ALL' && receipt.warehouse?.outletId && receipt.warehouse.outletId !== activeOutletId) {
+      throw new BadRequestException(
+        `Surat Penerimaan Barang (GRN) ${receipt.receiptNumber} diproses di outlet lain. Retur pembelian hanya dapat diproses jika outlet aktif pada header sesuai dengan outlet penerimaan barang.`,
+      );
     }
 
     if (receipt.status === 'CANCELLED') {
@@ -1209,7 +1263,12 @@ export class ProcurementService {
     };
   }
 
-  async createPurchaseInvoice(organizationId: string, actorUserId: string, dto: CreatePurchaseInvoiceDto) {
+  async createPurchaseInvoice(
+    organizationId: string,
+    actorUserId: string,
+    dto: CreatePurchaseInvoiceDto,
+    activeOutletId?: string,
+  ) {
     if (!dto.purchaseOrderId && !dto.purchaseReceiptId) {
       throw new BadRequestException('Nomor Purchase Order (PO) atau Surat Penerimaan Barang (GRN) wajib dipilih untuk membuat Faktur Pembelian.');
     }
@@ -1224,6 +1283,7 @@ export class ProcurementService {
           OR: [{ id: dto.purchaseReceiptId }, { receiptNumber: dto.purchaseReceiptId }],
         },
         include: {
+          warehouse: true,
           purchaseOrder: { include: { lines: { include: { product: true } } } },
           lines: { include: { product: true } },
           supplier: true,
@@ -1253,6 +1313,8 @@ export class ProcurementService {
     }
 
     const supplierId = dto.supplierId || po?.supplierId || receipt?.supplierId;
+    const resolvedOutletId = dto.outletId || activeOutletId || po?.outletId || receipt?.warehouse?.outletId || null;
+
     const supplier = await this.db.supplier.findFirst({
       where: { id: supplierId, organizationId },
     });
@@ -1389,6 +1451,7 @@ export class ProcurementService {
     const invoice = await this.db.purchaseInvoice.create({
       data: {
         organizationId,
+        outletId: resolvedOutletId,
         invoiceNumber,
         supplierId,
         purchaseReceiptId: receipt?.id ?? null,
@@ -1406,6 +1469,7 @@ export class ProcurementService {
       include: {
         lines: { include: { product: true } },
         supplier: true,
+        outlet: true,
       },
     });
 
@@ -1437,6 +1501,7 @@ export class ProcurementService {
         receiptNumber: receipt?.receiptNumber,
         totalAmount,
         supplierId,
+        outletId: resolvedOutletId,
         itemCount: linesToCreate.length,
       },
     });
@@ -1445,15 +1510,32 @@ export class ProcurementService {
   }
 
 
-  async listPurchaseInvoices(organizationId: string) {
+  async listPurchaseInvoices(organizationId: string, allowedOutletIds?: string[]) {
+    const where: any = { organizationId };
+    if (allowedOutletIds && allowedOutletIds.length > 0) {
+      where.OR = [
+        { outletId: { in: allowedOutletIds } },
+        {
+          outletId: null,
+          purchaseReceipt: {
+            warehouse: {
+              outletId: { in: allowedOutletIds },
+            },
+          },
+        },
+      ];
+    }
+
     return this.db.purchaseInvoice.findMany({
-      where: { organizationId },
+      where,
       include: {
         supplier: true,
+        outlet: true,
         purchaseReceipt: {
           select: {
             id: true,
             receiptNumber: true,
+            warehouse: true,
             purchaseOrder: { select: { id: true, poNumber: true } },
           },
         },
@@ -1493,7 +1575,7 @@ export class ProcurementService {
     return invoice;
   }
 
-  async payPurchaseInvoice(organizationId: string, actorUserId: string, invoiceId: string, dto: PayPurchaseInvoiceDto) {
+  async payPurchaseInvoice(organizationId: string, actorUserId: string, invoiceId: string, dto: PayPurchaseInvoiceDto, activeOutletId?: string) {
     const invoice = await this.db.purchaseInvoice.findFirst({
       where: { id: invoiceId, organizationId },
       include: {
@@ -1504,6 +1586,12 @@ export class ProcurementService {
 
     if (!invoice) {
       throw new NotFoundException('Purchase invoice not found');
+    }
+
+    if (activeOutletId && activeOutletId !== 'ALL' && invoice.outletId && invoice.outletId !== activeOutletId) {
+      throw new BadRequestException(
+        `Tagihan Faktur ${invoice.invoiceNumber} milik outlet lain. Pembayaran tagihan vendor hanya dapat diproses jika outlet aktif pada header sesuai dengan outlet faktur.`,
+      );
     }
 
     if (invoice.outstandingAmount <= 0 || invoice.status === 'PAID') {

@@ -127,7 +127,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ toasts, showToast, dismissToast, clearAllToasts, toast }}>
       {children}
-      {/* Global Topmost Toast Viewport (z-index: 99999) */}
+      {/* Global Topmost Toast Viewport (z-index: 1000000 - topmost layer above all modals) */}
       <div
         className="global-toast-viewport"
         aria-live="polite"
@@ -136,7 +136,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           position: 'fixed',
           top: '20px',
           right: '20px',
-          zIndex: 99999,
+          zIndex: 1000000,
           display: 'flex',
           flexDirection: 'column',
           gap: '10px',

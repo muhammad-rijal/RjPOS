@@ -68,7 +68,7 @@ interface SimulationResult {
 }
 
 export default function PromotionSimulatorPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   // Master lists
   const [products, setProducts] = useState<any[]>([]);

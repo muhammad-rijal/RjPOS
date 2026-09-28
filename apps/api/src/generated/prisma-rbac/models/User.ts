@@ -29,6 +29,7 @@ export type UserMinAggregateOutputType = {
   email: string | null
   displayName: string | null
   passwordHash: string | null
+  pinHash: string | null
   status: $Enums.UserStatus | null
   twoFactorEnabled: boolean | null
   preferredLanguage: string | null
@@ -42,6 +43,7 @@ export type UserMaxAggregateOutputType = {
   email: string | null
   displayName: string | null
   passwordHash: string | null
+  pinHash: string | null
   status: $Enums.UserStatus | null
   twoFactorEnabled: boolean | null
   preferredLanguage: string | null
@@ -55,6 +57,7 @@ export type UserCountAggregateOutputType = {
   email: number
   displayName: number
   passwordHash: number
+  pinHash: number
   status: number
   twoFactorEnabled: number
   preferredLanguage: number
@@ -70,6 +73,7 @@ export type UserMinAggregateInputType = {
   email?: true
   displayName?: true
   passwordHash?: true
+  pinHash?: true
   status?: true
   twoFactorEnabled?: true
   preferredLanguage?: true
@@ -83,6 +87,7 @@ export type UserMaxAggregateInputType = {
   email?: true
   displayName?: true
   passwordHash?: true
+  pinHash?: true
   status?: true
   twoFactorEnabled?: true
   preferredLanguage?: true
@@ -96,6 +101,7 @@ export type UserCountAggregateInputType = {
   email?: true
   displayName?: true
   passwordHash?: true
+  pinHash?: true
   status?: true
   twoFactorEnabled?: true
   preferredLanguage?: true
@@ -182,6 +188,7 @@ export type UserGroupByOutputType = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash: string | null
   status: $Enums.UserStatus
   twoFactorEnabled: boolean
   preferredLanguage: string
@@ -216,6 +223,7 @@ export type UserWhereInput = {
   email?: Prisma.StringFilter<"User"> | string
   displayName?: Prisma.StringFilter<"User"> | string
   passwordHash?: Prisma.StringFilter<"User"> | string
+  pinHash?: Prisma.StringNullableFilter<"User"> | string | null
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFilter<"User"> | boolean
   preferredLanguage?: Prisma.StringFilter<"User"> | string
@@ -254,6 +262,7 @@ export type UserOrderByWithRelationInput = {
   email?: Prisma.SortOrder
   displayName?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
+  pinHash?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   twoFactorEnabled?: Prisma.SortOrder
   preferredLanguage?: Prisma.SortOrder
@@ -296,6 +305,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   organizationId?: Prisma.StringFilter<"User"> | string
   displayName?: Prisma.StringFilter<"User"> | string
   passwordHash?: Prisma.StringFilter<"User"> | string
+  pinHash?: Prisma.StringNullableFilter<"User"> | string | null
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFilter<"User"> | boolean
   preferredLanguage?: Prisma.StringFilter<"User"> | string
@@ -334,6 +344,7 @@ export type UserOrderByWithAggregationInput = {
   email?: Prisma.SortOrder
   displayName?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
+  pinHash?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   twoFactorEnabled?: Prisma.SortOrder
   preferredLanguage?: Prisma.SortOrder
@@ -353,6 +364,7 @@ export type UserScalarWhereWithAggregatesInput = {
   email?: Prisma.StringWithAggregatesFilter<"User"> | string
   displayName?: Prisma.StringWithAggregatesFilter<"User"> | string
   passwordHash?: Prisma.StringWithAggregatesFilter<"User"> | string
+  pinHash?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   status?: Prisma.EnumUserStatusWithAggregatesFilter<"User"> | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   preferredLanguage?: Prisma.StringWithAggregatesFilter<"User"> | string
@@ -365,6 +377,7 @@ export type UserCreateInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -403,6 +416,7 @@ export type UserUncheckedCreateInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -439,6 +453,7 @@ export type UserUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -477,6 +492,7 @@ export type UserUncheckedUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -514,6 +530,7 @@ export type UserCreateManyInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -526,6 +543,7 @@ export type UserUpdateManyMutationInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -539,6 +557,7 @@ export type UserUncheckedUpdateManyInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -568,6 +587,7 @@ export type UserCountOrderByAggregateInput = {
   email?: Prisma.SortOrder
   displayName?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
+  pinHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
   twoFactorEnabled?: Prisma.SortOrder
   preferredLanguage?: Prisma.SortOrder
@@ -581,6 +601,7 @@ export type UserMaxOrderByAggregateInput = {
   email?: Prisma.SortOrder
   displayName?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
+  pinHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
   twoFactorEnabled?: Prisma.SortOrder
   preferredLanguage?: Prisma.SortOrder
@@ -594,6 +615,7 @@ export type UserMinOrderByAggregateInput = {
   email?: Prisma.SortOrder
   displayName?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
+  pinHash?: Prisma.SortOrder
   status?: Prisma.SortOrder
   twoFactorEnabled?: Prisma.SortOrder
   preferredLanguage?: Prisma.SortOrder
@@ -1012,6 +1034,7 @@ export type UserCreateWithoutOrganizationInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -1048,6 +1071,7 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -1114,6 +1138,7 @@ export type UserScalarWhereInput = {
   email?: Prisma.StringFilter<"User"> | string
   displayName?: Prisma.StringFilter<"User"> | string
   passwordHash?: Prisma.StringFilter<"User"> | string
+  pinHash?: Prisma.StringNullableFilter<"User"> | string | null
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFilter<"User"> | boolean
   preferredLanguage?: Prisma.StringFilter<"User"> | string
@@ -1126,6 +1151,7 @@ export type UserCreateWithoutOtpsInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -1163,6 +1189,7 @@ export type UserUncheckedCreateWithoutOtpsInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -1214,6 +1241,7 @@ export type UserUpdateWithoutOtpsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1251,6 +1279,7 @@ export type UserUncheckedUpdateWithoutOtpsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1286,6 +1315,7 @@ export type UserCreateWithoutTrustedDevicesInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -1323,6 +1353,7 @@ export type UserUncheckedCreateWithoutTrustedDevicesInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -1374,6 +1405,7 @@ export type UserUpdateWithoutTrustedDevicesInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1411,6 +1443,7 @@ export type UserUncheckedUpdateWithoutTrustedDevicesInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1446,6 +1479,7 @@ export type UserCreateWithoutSessionsInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -1483,6 +1517,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -1534,6 +1569,7 @@ export type UserUpdateWithoutSessionsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1571,6 +1607,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1606,6 +1643,7 @@ export type UserCreateWithoutRolesInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -1643,6 +1681,7 @@ export type UserUncheckedCreateWithoutRolesInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -1694,6 +1733,7 @@ export type UserUpdateWithoutRolesInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1731,6 +1771,7 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1766,6 +1807,7 @@ export type UserCreateWithoutOutletAccessInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -1803,6 +1845,7 @@ export type UserUncheckedCreateWithoutOutletAccessInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -1854,6 +1897,7 @@ export type UserUpdateWithoutOutletAccessInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1891,6 +1935,7 @@ export type UserUncheckedUpdateWithoutOutletAccessInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1926,6 +1971,7 @@ export type UserCreateWithoutAuditLogsInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -1963,6 +2009,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -2014,6 +2061,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2051,6 +2099,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2086,6 +2135,7 @@ export type UserCreateWithoutStockMovementsInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -2123,6 +2173,7 @@ export type UserUncheckedCreateWithoutStockMovementsInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -2174,6 +2225,7 @@ export type UserUpdateWithoutStockMovementsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2211,6 +2263,7 @@ export type UserUncheckedUpdateWithoutStockMovementsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2246,6 +2299,7 @@ export type UserCreateWithoutStockReservationsInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -2283,6 +2337,7 @@ export type UserUncheckedCreateWithoutStockReservationsInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -2334,6 +2389,7 @@ export type UserUpdateWithoutStockReservationsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2371,6 +2427,7 @@ export type UserUncheckedUpdateWithoutStockReservationsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2406,6 +2463,7 @@ export type UserCreateWithoutPoCreatedInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -2443,6 +2501,7 @@ export type UserUncheckedCreateWithoutPoCreatedInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -2483,6 +2542,7 @@ export type UserCreateWithoutPoApprovedInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -2520,6 +2580,7 @@ export type UserUncheckedCreateWithoutPoApprovedInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -2571,6 +2632,7 @@ export type UserUpdateWithoutPoCreatedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2608,6 +2670,7 @@ export type UserUncheckedUpdateWithoutPoCreatedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2654,6 +2717,7 @@ export type UserUpdateWithoutPoApprovedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2691,6 +2755,7 @@ export type UserUncheckedUpdateWithoutPoApprovedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2726,6 +2791,7 @@ export type UserCreateWithoutReceiptsReceivedInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -2763,6 +2829,7 @@ export type UserUncheckedCreateWithoutReceiptsReceivedInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -2814,6 +2881,7 @@ export type UserUpdateWithoutReceiptsReceivedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2851,6 +2919,7 @@ export type UserUncheckedUpdateWithoutReceiptsReceivedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2886,6 +2955,7 @@ export type UserCreateWithoutAdjCreatedInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -2923,6 +2993,7 @@ export type UserUncheckedCreateWithoutAdjCreatedInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -2963,6 +3034,7 @@ export type UserCreateWithoutAdjApprovedInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -3000,6 +3072,7 @@ export type UserUncheckedCreateWithoutAdjApprovedInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -3051,6 +3124,7 @@ export type UserUpdateWithoutAdjCreatedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3088,6 +3162,7 @@ export type UserUncheckedUpdateWithoutAdjCreatedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3134,6 +3209,7 @@ export type UserUpdateWithoutAdjApprovedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3171,6 +3247,7 @@ export type UserUncheckedUpdateWithoutAdjApprovedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3206,6 +3283,7 @@ export type UserCreateWithoutOpnamesCreatedInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -3243,6 +3321,7 @@ export type UserUncheckedCreateWithoutOpnamesCreatedInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -3294,6 +3373,7 @@ export type UserUpdateWithoutOpnamesCreatedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3331,6 +3411,7 @@ export type UserUncheckedUpdateWithoutOpnamesCreatedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3366,6 +3447,7 @@ export type UserCreateWithoutTransfersCreatedInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -3403,6 +3485,7 @@ export type UserUncheckedCreateWithoutTransfersCreatedInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -3454,6 +3537,7 @@ export type UserUpdateWithoutTransfersCreatedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3491,6 +3575,7 @@ export type UserUncheckedUpdateWithoutTransfersCreatedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3526,6 +3611,7 @@ export type UserCreateWithoutPosSessionsInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -3563,6 +3649,7 @@ export type UserUncheckedCreateWithoutPosSessionsInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -3603,6 +3690,7 @@ export type UserCreateWithoutPosSessionsApprovedInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -3640,6 +3728,7 @@ export type UserUncheckedCreateWithoutPosSessionsApprovedInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -3680,6 +3769,7 @@ export type UserCreateWithoutPosSessionsReconciledInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -3717,6 +3807,7 @@ export type UserUncheckedCreateWithoutPosSessionsReconciledInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -3768,6 +3859,7 @@ export type UserUpdateWithoutPosSessionsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3805,6 +3897,7 @@ export type UserUncheckedUpdateWithoutPosSessionsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3851,6 +3944,7 @@ export type UserUpdateWithoutPosSessionsApprovedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3888,6 +3982,7 @@ export type UserUncheckedUpdateWithoutPosSessionsApprovedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3934,6 +4029,7 @@ export type UserUpdateWithoutPosSessionsReconciledInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3971,6 +4067,7 @@ export type UserUncheckedUpdateWithoutPosSessionsReconciledInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4006,6 +4103,7 @@ export type UserCreateWithoutPosCartsInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -4043,6 +4141,7 @@ export type UserUncheckedCreateWithoutPosCartsInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -4094,6 +4193,7 @@ export type UserUpdateWithoutPosCartsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4131,6 +4231,7 @@ export type UserUncheckedUpdateWithoutPosCartsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4166,6 +4267,7 @@ export type UserCreateWithoutSalesOrdersInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -4203,6 +4305,7 @@ export type UserUncheckedCreateWithoutSalesOrdersInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -4254,6 +4357,7 @@ export type UserUpdateWithoutSalesOrdersInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4291,6 +4395,7 @@ export type UserUncheckedUpdateWithoutSalesOrdersInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4326,6 +4431,7 @@ export type UserCreateWithoutSalesPaymentsInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -4363,6 +4469,7 @@ export type UserUncheckedCreateWithoutSalesPaymentsInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -4414,6 +4521,7 @@ export type UserUpdateWithoutSalesPaymentsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4451,6 +4559,7 @@ export type UserUncheckedUpdateWithoutSalesPaymentsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4486,6 +4595,7 @@ export type UserCreateWithoutSalesReturnsInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -4523,6 +4633,7 @@ export type UserUncheckedCreateWithoutSalesReturnsInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -4563,6 +4674,7 @@ export type UserCreateWithoutSalesReturnsApprovedInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -4600,6 +4712,7 @@ export type UserUncheckedCreateWithoutSalesReturnsApprovedInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -4651,6 +4764,7 @@ export type UserUpdateWithoutSalesReturnsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4688,6 +4802,7 @@ export type UserUncheckedUpdateWithoutSalesReturnsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4734,6 +4849,7 @@ export type UserUpdateWithoutSalesReturnsApprovedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4771,6 +4887,7 @@ export type UserUncheckedUpdateWithoutSalesReturnsApprovedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4806,6 +4923,7 @@ export type UserCreateWithoutCreditNotesApprovedInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -4843,6 +4961,7 @@ export type UserUncheckedCreateWithoutCreditNotesApprovedInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -4894,6 +5013,7 @@ export type UserUpdateWithoutCreditNotesApprovedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4931,6 +5051,7 @@ export type UserUncheckedUpdateWithoutCreditNotesApprovedInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -4966,6 +5087,7 @@ export type UserCreateManyOrganizationInput = {
   email: string
   displayName: string
   passwordHash: string
+  pinHash?: string | null
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
@@ -4978,6 +5100,7 @@ export type UserUpdateWithoutOrganizationInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5014,6 +5137,7 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5050,6 +5174,7 @@ export type UserUncheckedUpdateManyWithoutOrganizationInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
@@ -5301,6 +5426,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   email?: boolean
   displayName?: boolean
   passwordHash?: boolean
+  pinHash?: boolean
   status?: boolean
   twoFactorEnabled?: boolean
   preferredLanguage?: boolean
@@ -5342,6 +5468,7 @@ export type UserSelectScalar = {
   email?: boolean
   displayName?: boolean
   passwordHash?: boolean
+  pinHash?: boolean
   status?: boolean
   twoFactorEnabled?: boolean
   preferredLanguage?: boolean
@@ -5349,7 +5476,7 @@ export type UserSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "email" | "displayName" | "passwordHash" | "status" | "twoFactorEnabled" | "preferredLanguage" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "email" | "displayName" | "passwordHash" | "pinHash" | "status" | "twoFactorEnabled" | "preferredLanguage" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
@@ -5414,6 +5541,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     email: string
     displayName: string
     passwordHash: string
+    pinHash: string | null
     status: $Enums.UserStatus
     twoFactorEnabled: boolean
     preferredLanguage: string
@@ -5818,6 +5946,7 @@ export interface UserFieldRefs {
   readonly email: Prisma.FieldRef<"User", 'String'>
   readonly displayName: Prisma.FieldRef<"User", 'String'>
   readonly passwordHash: Prisma.FieldRef<"User", 'String'>
+  readonly pinHash: Prisma.FieldRef<"User", 'String'>
   readonly status: Prisma.FieldRef<"User", 'UserStatus'>
   readonly twoFactorEnabled: Prisma.FieldRef<"User", 'Boolean'>
   readonly preferredLanguage: Prisma.FieldRef<"User", 'String'>

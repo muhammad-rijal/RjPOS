@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useI18n } from '../../../lib/i18n';
+import { useAuth } from '@/lib/auth-context';
 import { ModalPortal } from '@/components/common/Modal';
 import { getApiUrl, getAuthHeaders } from '@/lib/api';
 
@@ -34,6 +35,7 @@ interface ArAgingResponse {
 
 export default function ArAgingPage() {
   const { t, locale } = useI18n();
+  const { selectedOutletIds } = useAuth();
   const [agingData, setAgingData] = useState<ArAgingResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [asOfDate, setAsOfDate] = useState(new Date().toISOString().slice(0, 10));
@@ -63,7 +65,7 @@ export default function ArAgingPage() {
 
   useEffect(() => {
     loadAging();
-  }, [asOfDate]);
+  }, [asOfDate, selectedOutletIds]);
 
   const openStatement = async (custId: string) => {
     setStatementModalOpen(true);

@@ -161,6 +161,7 @@ export class AccessService {
     }
 
     const passwordHash = await argon2.hash(dto.password);
+    const pinHash = dto.pin ? await argon2.hash(dto.pin) : null;
 
     const newUser = await this.prisma.user.create({
       data: {
@@ -168,6 +169,7 @@ export class AccessService {
         email: dto.email,
         displayName: dto.displayName,
         passwordHash,
+        pinHash,
         status: dto.status ?? 'ACTIVE',
         twoFactorEnabled: dto.twoFactorEnabled ?? false,
         roles: dto.roleIds?.length
@@ -224,6 +226,9 @@ export class AccessService {
     }
     if (dto.password) {
       updateData.passwordHash = await argon2.hash(dto.password);
+    }
+    if (dto.pin !== undefined) {
+      updateData.pinHash = dto.pin ? await argon2.hash(dto.pin) : null;
     }
 
     if (dto.roleIds !== undefined) {

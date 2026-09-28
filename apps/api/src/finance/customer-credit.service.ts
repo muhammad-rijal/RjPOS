@@ -247,10 +247,6 @@ export class CustomerCreditService {
     const entry = CustomerCreditService.otpStore.get(key);
 
     if (!entry) {
-      // Fallback master bypass for simulation / demo
-      if (code === '123456') {
-        return { verified: true, message: 'OTP verified (master authorization)' };
-      }
       return { verified: false, message: 'Kode OTP belum diminta atau telah kedaluwarsa. Silakan minta OTP baru.' };
     }
 
@@ -259,7 +255,7 @@ export class CustomerCreditService {
       return { verified: false, message: 'Kode OTP telah kedaluwarsa. Silakan minta OTP baru.' };
     }
 
-    if (entry.code !== code && code !== '123456') {
+    if (entry.code !== code) {
       return { verified: false, message: 'Kode OTP tidak cocok. Silakan periksa kembali.' };
     }
 

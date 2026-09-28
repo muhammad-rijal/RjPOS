@@ -164,7 +164,9 @@ function OutletSwitcherPopover({
   t,
 }: OutletSwitcherPopoverProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isSwitching, setIsSwitching] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
+  const debounceTimerRef = useRef<any>(null);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -180,6 +182,27 @@ function OutletSwitcherPopover({
     };
   }, [isOpen]);
 
+  const handleSelectActive = (ot: any) => {
+    if (isSwitching || activeOutlet?.id === ot.id) return;
+    setIsSwitching(true);
+    onSelectOutlet(ot);
+    setIsOpen(false);
+    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    debounceTimerRef.current = setTimeout(() => {
+      setIsSwitching(false);
+    }, 300);
+  };
+
+  const handleToggle = (outletId: string) => {
+    if (isSwitching) return;
+    setIsSwitching(true);
+    onToggleOutlet(outletId);
+    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    debounceTimerRef.current = setTimeout(() => {
+      setIsSwitching(false);
+    }, 200);
+  };
+
   const allSelected = outlets.length > 0 && selectedOutletIds.length === outlets.length;
   const multiCount = selectedOutletIds.length;
 
@@ -191,7 +214,8 @@ function OutletSwitcherPopover({
     >
       <button
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => !isSwitching && setIsOpen(!isOpen)}
+        disabled={isSwitching}
         className="btn btn-ghost btn-sm"
         style={{
           display: 'flex',
@@ -204,23 +228,39 @@ function OutletSwitcherPopover({
           fontWeight: 600,
           fontSize: '13px',
           color: 'var(--text-main)',
+          opacity: isSwitching ? 0.7 : 1,
+          transition: 'all 0.15s ease',
         }}
         title="Klik untuk memilih outlet aktif dan mengatur filter tampilan cabang"
       >
-        <svg
-          width="15"
-          height="15"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="var(--color-primary)"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          style={{ flexShrink: 0 }}
-        >
-          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-          <polyline points="9 22 9 12 15 12 15 22" />
-        </svg>
+        {isSwitching ? (
+          <span
+            style={{
+              width: '14px',
+              height: '14px',
+              border: '2px solid var(--color-primary)',
+              borderTopColor: 'transparent',
+              borderRadius: '50%',
+              display: 'inline-block',
+              animation: 'spin 0.6s linear infinite',
+            }}
+          />
+        ) : (
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="var(--color-primary)"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ flexShrink: 0 }}
+          >
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <polyline points="9 22 9 12 15 12 15 22" />
+          </svg>
+        )}
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'nowrap' }}>
           <span className="header-hide-mobile" style={{ color: 'var(--text-muted)', fontSize: '11.5px', fontWeight: 500 }}>
@@ -307,7 +347,11 @@ function OutletSwitcherPopover({
                 <button
                   type="button"
                   className="btn btn-ghost btn-xs"
-                  onClick={onSelectAllOutlets}
+                  onClick={() => {
+                    if (!isSwitching) {
+                      onSelectAllOutlets();
+                    }
+                  }}
                   style={{ fontSize: '11px', padding: '2px 6px' }}
                   title="Centang semua outlet yang diizinkan untuk melihat seluruh data"
                 >
@@ -316,7 +360,11 @@ function OutletSwitcherPopover({
                 <button
                   type="button"
                   className="btn btn-ghost btn-xs"
-                  onClick={onSelectOnlyActive}
+                  onClick={() => {
+                    if (!isSwitching) {
+                      onSelectOnlyActive();
+                    }
+                  }}
                   style={{ fontSize: '11px', padding: '2px 6px' }}
                   title="Hanya centang outlet aktif saat ini"
                 >
@@ -338,11 +386,7 @@ function OutletSwitcherPopover({
               return (
                 <div
                   key={ot.id}
-                  onClick={() => {
-                    if (!isActive) {
-                      onSelectOutlet(ot);
-                    }
-                  }}
+                  onClick={() => handleSelectActive(ot)}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -379,7 +423,7 @@ function OutletSwitcherPopover({
                       checked={isChecked}
                       onChange={(e) => {
                         e.stopPropagation();
-                        onToggleOutlet(ot.id);
+                        handleToggle(ot.id);
                       }}
                       onClick={(e) => e.stopPropagation()}
                       style={{
@@ -429,9 +473,7 @@ function OutletSwitcherPopover({
                         type="radio"
                         name="headerActiveOutletRadio"
                         checked={isActive}
-                        onChange={() => {
-                          onSelectOutlet(ot);
-                        }}
+                        onChange={() => handleSelectActive(ot)}
                         style={{ cursor: 'pointer', accentColor: 'var(--color-primary)' }}
                       />
                       <span>{isActive ? '● Aktif' : 'Pilih'}</span>
