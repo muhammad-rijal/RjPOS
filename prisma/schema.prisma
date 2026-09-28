@@ -1,0 +1,2026 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../apps/api/src/generated/prisma-rbac"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum OrganizationStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum OutletStatus {
+  ACTIVE
+  RENOVATION
+  TEMPORARILY_CLOSED
+  COMING_SOON
+  INACTIVE
+}
+
+enum WarehouseStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum RegisterStatus {
+  ACTIVE
+  INACTIVE
+  OPEN
+  CLOSED
+}
+
+enum SequenceResetCycle {
+  DAILY
+  MONTHLY
+  YEARLY
+  NEVER
+}
+
+enum CustomerStatus {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+}
+
+enum SupplierStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum TaxType {
+  INCLUSIVE
+  EXCLUSIVE
+}
+
+enum TaxScope {
+  SALES
+  PURCHASE
+  BOTH
+}
+
+enum PaymentMethodType {
+  CASH
+  TRANSFER
+  CARD
+  EWALLET
+  OTHER
+}
+
+enum SalesChannelType {
+  STORE
+  MARKETPLACE
+  OTHER
+}
+
+enum ProductType {
+  STORABLE
+  CONSUMABLE
+  SERVICE
+  COMBO
+}
+
+enum AllocationPolicy {
+  FIFO
+  FEFO
+  LIFO
+}
+
+enum InvoicePolicy {
+  ORDERED_QTY
+  RECEIVED_QTY
+}
+
+enum StockMovementType {
+  IN
+  OUT
+  TRANSFER_IN
+  TRANSFER_OUT
+  ADJUSTMENT_IN
+  ADJUSTMENT_OUT
+  OPNAME_ADJUSTMENT
+  PO_RECEIPT
+  POS_SALE
+  POS_RETURN
+}
+
+enum ReservationStatus {
+  ACTIVE
+  RELEASED
+  CONSUMED
+  EXPIRED
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  SUBMITTED
+  PARTIALLY_RECEIVED
+  RECEIVED
+  CLOSED
+  CANCELLED
+}
+
+enum PurchaseReceiptStatus {
+  DRAFT
+  POSTED
+  CANCELLED
+}
+
+enum PurchaseInvoiceStatus {
+  DRAFT
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+  CANCELLED
+}
+
+enum AdjustmentStatus {
+  DRAFT
+  APPROVED
+  REJECTED
+  POSTED
+}
+
+enum OpnameStatus {
+  DRAFT
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum TransferStatus {
+  DRAFT
+  WAITING_APPROVAL
+  IN_TRANSIT
+  PARTIALLY_RECEIVED
+  RECEIVED
+  CANCELLED
+}
+
+enum PosSessionStatus {
+  OPEN
+  ACTIVE
+  CLOSE_PENDING
+  RECONCILED
+  CLOSED
+}
+
+enum CartStatus {
+  ACTIVE
+  HOLD
+  CHECKED_OUT
+  CANCELLED
+}
+
+enum SalesOrderStatus {
+  DRAFT
+  COMPLETED
+  VOIDED
+  REFUNDED
+}
+
+enum SalesInvoiceStatus {
+  DRAFT
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+  VOIDED
+}
+
+enum SalesPaymentStatus {
+  COMPLETED
+  VOIDED
+  REFUNDED
+}
+
+enum SalesReturnStatus {
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+}
+
+enum ArStatus {
+  OPEN
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+  WRITTEN_OFF
+}
+
+enum ApStatus {
+  OPEN
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+}
+
+enum CreditNoteStatus {
+  DRAFT
+  APPROVED
+  APPLIED
+  REFUNDED
+  CANCELLED
+}
+
+enum AllocationType {
+  INVOICE_PAYMENT
+  CREDIT_NOTE_APPLICATION
+  DEPOSIT_DEDUCTION
+}
+
+enum ConsolidatedBillingStatus {
+  DRAFT
+  ISSUED
+  PAID
+  CANCELLED
+}
+
+enum TwoFactorMode {
+  DISABLED
+  OPTIONAL
+  ENFORCED_ADMIN
+  ENFORCED_ALL
+}
+
+enum OtpPurpose {
+  LOGIN_2FA
+  PASSWORD_RESET
+  TRANSACTION_AUTHORIZATION
+}
+
+
+
+model Organization {
+  id                String             @id @default(cuid())
+  code              String             @unique @db.VarChar(50)
+  name              String             @db.VarChar(150)
+  currency          String             @default("IDR") @db.VarChar(10)
+  timezone          String             @default("Asia/Jakarta") @db.VarChar(64)
+  address           String?            @db.Text
+  phone             String?            @db.VarChar(50)
+  status            OrganizationStatus @default(ACTIVE)
+  blockNegativeStock Boolean           @default(true)
+  invoicePolicy     InvoicePolicy      @default(RECEIVED_QTY)
+  allocationPolicy  AllocationPolicy   @default(FIFO)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  users             User[]
+  outlets           Outlet[]
+  warehouses        Warehouse[]
+  roles             Role[]
+  permissions       Permission[]
+  auditLogs         AuditLog[]
+  documentSequences DocumentSequence[]
+  categories        Category[]
+  brands            Brand[]
+  uoms              Uom[]
+  products          Product[]
+  memberLevels      MemberLevel[]
+  customers         Customer[]
+  suppliers         Supplier[]
+  paymentMethods    PaymentMethod[]
+  paymentTerms      PaymentTerm[]
+  taxes             Tax[]
+  salesChannels     SalesChannel[]
+  productLots       ProductLot[]
+  stockMovements    StockMovement[]
+  stockBalances     StockBalance[]
+  stockReservations StockReservation[]
+  purchaseOrders    PurchaseOrder[]
+  purchaseReceipts  PurchaseReceipt[]
+  purchaseInvoices  PurchaseInvoice[]
+  stockAdjustments  StockAdjustment[]
+  stockOpnames      StockOpname[]
+  stockTransfers    StockTransfer[]
+  posSessions       PosSession[]
+  posCarts          PosCart[]
+  salesOrders       SalesOrder[]
+  salesInvoices     SalesInvoice[]
+  salesPayments     SalesPayment[]
+  salesReturns      SalesReturn[]
+  customerDebts     CustomerDebt[]
+  supplierDebts     SupplierDebt[]
+  arAllocations     ArPaymentAllocation[]
+  apAllocations     ApPaymentAllocation[]
+  creditNotes       CreditNote[]
+  consolidatedBillings ConsolidatedBilling[]
+  promotions        Promotion[]
+  promotionUsages   PromotionUsage[]
+  loyaltyConfig     LoyaltyProgramConfig?
+  loyaltyLedgers    LoyaltyPointLedger[]
+  smtpConfig        SmtpConfig?
+
+  @@map("organizations")
+}
+
+model User {
+  id             String             @id @default(cuid())
+  organizationId String
+  email          String             @unique @db.VarChar(191)
+  displayName    String             @db.VarChar(150)
+  passwordHash   String             @db.VarChar(255)
+  status         UserStatus         @default(ACTIVE)
+  twoFactorEnabled Boolean          @default(false)
+  preferredLanguage String            @default("en") @db.VarChar(10)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  organization   Organization       @relation(fields: [organizationId], references: [id])
+  sessions       UserSession[]
+  roles          UserRole[]
+  outletAccess   UserOutletAccess[]
+  otps           UserOtp[]
+  trustedDevices TrustedDevice[]
+  auditLogs      AuditLog[]
+  stockMovements StockMovement[]
+  stockReservations StockReservation[]
+  poCreated      PurchaseOrder[]       @relation("POCreatedBy")
+  poApproved     PurchaseOrder[]       @relation("POApprovedBy")
+  receiptsReceived PurchaseReceipt[]
+  adjCreated     StockAdjustment[]     @relation("AdjCreatedBy")
+  adjApproved    StockAdjustment[]     @relation("AdjApprovedBy")
+  opnamesCreated StockOpname[]
+  transfersCreated StockTransfer[]
+  posSessions    PosSession[]          @relation("CashierSessions")
+  posSessionsApproved PosSession[]     @relation("SupervisorApprovedSessions")
+  posSessionsReconciled PosSession[]   @relation("ReconciledSessions")
+  posCarts       PosCart[]
+  salesOrders    SalesOrder[]
+  salesPayments  SalesPayment[]
+  salesReturns   SalesReturn[]
+  salesReturnsApproved SalesReturn[]   @relation("SupervisorApprovedReturns")
+  creditNotesApproved CreditNote[]     @relation("SupervisorApprovedCreditNotes")
+
+  @@index([organizationId])
+  @@map("users")
+}
+
+model SmtpConfig {
+  id                String        @id @default(cuid())
+  organizationId    String        @unique
+  host              String        @db.VarChar(255)
+  port              Int           @default(587)
+  secure            Boolean       @default(false)
+  username          String?       @db.VarChar(255)
+  password          String?       @db.VarChar(255)
+  fromName          String        @default("RjPOS Notification") @db.VarChar(150)
+  fromEmail         String        @db.VarChar(191)
+  twoFactorMode     TwoFactorMode @default(DISABLED)
+  topOtpEnabled     Boolean       @default(false)
+  otpExpiryMinutes  Int           @default(5)
+  trustedDeviceDays Int           @default(30)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  organization      Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("smtp_configs")
+}
+
+model UserOtp {
+  id          String     @id @default(cuid())
+  userId      String
+  code        String     @db.VarChar(10)
+  purpose     OtpPurpose @default(LOGIN_2FA)
+  referenceId String?    @db.VarChar(191)
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime   @default(now())
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@map("user_otps")
+}
+
+model TrustedDevice {
+  id          String   @id @default(cuid())
+  userId      String
+  deviceToken String   @unique @db.VarChar(191)
+  deviceName  String?  @db.VarChar(255)
+  ipAddress   String?  @db.VarChar(100)
+  userAgent   String?  @db.Text
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("trusted_devices")
+}
+
+model UserSession {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique @db.VarChar(64)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@index([userId, revokedAt])
+  @@map("user_sessions")
+}
+
+model Outlet {
+  id                String             @id @default(cuid())
+  organizationId    String
+  code              String             @db.VarChar(50)
+  name              String             @db.VarChar(150)
+  status            OutletStatus       @default(ACTIVE)
+  timezone          String             @default("Asia/Jakarta") @db.VarChar(64)
+  logoUrl           String?            @db.LongText
+  promoMediaUrl     String?            @db.LongText
+  promoMediaType    String?            @default("IMAGE") @db.VarChar(20)
+  promoBannerText   String?            @db.Text
+  address           String?            @db.Text
+  phone             String?            @db.VarChar(50)
+  email             String?            @db.VarChar(100)
+  website           String?            @db.VarChar(150)
+  socialMedia       String?            @db.Text
+  receiptHeaderNotes String?           @db.Text
+  receiptFooter     String?            @db.Text
+  isDefault         Boolean            @default(false)
+  allocationPolicy  AllocationPolicy?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  organization      Organization       @relation(fields: [organizationId], references: [id])
+  userAccess        UserOutletAccess[]
+  warehouses        Warehouse[]
+  registers         Register[]
+  documentSequences DocumentSequence[]
+  posSessions       PosSession[]
+  posCarts          PosCart[]
+  salesOrders       SalesOrder[]
+  salesInvoices     SalesInvoice[]
+  salesPayments     SalesPayment[]
+  salesReturns      SalesReturn[]
+  creditNotes       CreditNote[]
+  consolidatedBillings ConsolidatedBilling[]
+  promotionScopes   PromotionOutletScope[]
+  productPrices     ProductOutletPrice[]
+
+  @@unique([organizationId, code])
+  @@map("outlets")
+}
+
+model Warehouse {
+  id              String             @id @default(cuid())
+  organizationId  String
+  outletId        String?
+  code            String             @db.VarChar(50)
+  name            String             @db.VarChar(150)
+  logoUrl         String?            @db.LongText
+  address         String?            @db.Text
+  phone           String?            @db.VarChar(50)
+  email           String?            @db.VarChar(100)
+  website         String?            @db.VarChar(150)
+  socialMedia     String?            @db.Text
+  receiptHeaderNotes String?         @db.Text
+  receiptFooter   String?            @db.Text
+  isDefault       Boolean            @default(false)
+  isSalesWarehouse Boolean           @default(true)
+  status          WarehouseStatus    @default(ACTIVE)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  organization    Organization       @relation(fields: [organizationId], references: [id])
+  outlet          Outlet?            @relation(fields: [outletId], references: [id])
+  productSettings ProductWarehouse[]
+  stockMovements  StockMovement[]
+  stockBalances   StockBalance[]
+  stockReservations StockReservation[]
+  purchaseReceipts PurchaseReceipt[]
+  stockAdjustments StockAdjustment[]
+  stockOpnames    StockOpname[]
+  transfersSent   StockTransfer[]    @relation("TransferFromWarehouse")
+  transfersReceived StockTransfer[]  @relation("TransferToWarehouse")
+  posSessions     PosSession[]
+  posCarts        PosCart[]
+  salesOrders     SalesOrder[]
+  salesInvoices   SalesInvoice[]
+  salesReturns    SalesReturn[]
+
+  @@unique([organizationId, code])
+  @@map("warehouses")
+}
+
+model Register {
+  id        String         @id @default(cuid())
+  outletId  String
+  code      String         @db.VarChar(50)
+  name      String         @db.VarChar(150)
+  status    RegisterStatus @default(ACTIVE)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  outlet    Outlet         @relation(fields: [outletId], references: [id])
+  posSessions PosSession[]
+  posCarts    PosCart[]
+  salesOrders SalesOrder[]
+
+  @@unique([outletId, code])
+  @@map("registers")
+}
+
+model DocumentSequence {
+  id             String             @id @default(cuid())
+  organizationId String
+  outletId       String?
+  docType        String             @db.VarChar(50)
+  prefix         String             @default("{docType}/{outletCode}/{YYYY}{MM}/") @db.VarChar(100)
+  suffix         String?            @db.VarChar(50)
+  currentSeq     Int                @default(0)
+  seqLength      Int                @default(5)
+  resetCycle     SequenceResetCycle @default(MONTHLY)
+  lastResetAt    DateTime           @default(now())
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  organization   Organization       @relation(fields: [organizationId], references: [id])
+  outlet         Outlet?            @relation(fields: [outletId], references: [id])
+
+  @@unique([organizationId, outletId, docType])
+  @@map("document_sequences")
+}
+
+model Category {
+  id             String           @id @default(cuid())
+  organizationId String
+  code           String           @db.VarChar(50)
+  name           String           @db.VarChar(150)
+  parentId       String?
+  allocationPolicy AllocationPolicy?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  organization   Organization     @relation(fields: [organizationId], references: [id])
+  parent         Category?        @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children       Category[]       @relation("CategoryHierarchy")
+  products       Product[]
+
+  @@unique([organizationId, code])
+  @@map("categories")
+}
+
+model Brand {
+  id             String       @id @default(cuid())
+  organizationId String
+  code           String       @db.VarChar(50)
+  name           String       @db.VarChar(150)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  products       Product[]
+
+  @@unique([organizationId, code])
+  @@map("brands")
+}
+
+model Uom {
+  id                 String                 @id @default(cuid())
+  organizationId     String
+  code               String                 @db.VarChar(50)
+  name               String                 @db.VarChar(100)
+  symbol             String?                @db.VarChar(20)
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+  organization       Organization           @relation(fields: [organizationId], references: [id])
+  baseProducts       Product[]              @relation("ProductBaseUom")
+  fromUomConversions ProductUomConversion[] @relation("FromUom")
+  toUomConversions   ProductUomConversion[] @relation("ToUom")
+  poLines            PurchaseOrderLine[]
+  receiptLines       PurchaseReceiptLine[]
+  invoiceLines       PurchaseInvoiceLine[]
+  posCartLines       PosCartLine[]
+  salesOrderLines    SalesOrderLine[]
+  salesInvoiceLines  SalesInvoiceLine[]
+  salesReturnLines   SalesReturnLine[]
+
+  @@unique([organizationId, code])
+  @@map("uoms")
+}
+
+model Product {
+  id                String                 @id @default(cuid())
+  organizationId    String
+  code              String                 @db.VarChar(50)
+  name              String                 @db.VarChar(150)
+  sku               String                 @db.VarChar(100)
+  barcode           String?                @db.VarChar(100)
+  imageUrl          String?                @db.LongText
+  description       String?                @db.Text
+  type              ProductType            @default(STORABLE)
+  categoryId        String?
+  brandId           String?
+  baseUomId         String
+  basePurchasePrice Float                  @default(0)
+  baseSellingPrice  Float                  @default(0)
+  salesTaxIds       Json?
+  purchaseTaxIds    Json?
+  invoicePolicy     InvoicePolicy?
+  allocationPolicy  AllocationPolicy?
+  blockNegativeStock Boolean?
+  isLotTracked      Boolean                @default(false)
+  isExpiryTracked   Boolean                @default(false)
+  isArchived        Boolean                @default(false)
+  archivedAt        DateTime?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  organization      Organization           @relation(fields: [organizationId], references: [id])
+  category          Category?              @relation(fields: [categoryId], references: [id])
+  brand             Brand?                 @relation(fields: [brandId], references: [id])
+  baseUom           Uom                    @relation("ProductBaseUom", fields: [baseUomId], references: [id])
+  warehouseSettings ProductWarehouse[]
+  outletPrices      ProductOutletPrice[]
+  uomConversions    ProductUomConversion[]
+  lots              ProductLot[]
+  stockMovements    StockMovement[]
+  stockBalances     StockBalance[]
+  stockReservations StockReservation[]
+  poLines           PurchaseOrderLine[]
+  receiptLines      PurchaseReceiptLine[]
+  invoiceLines      PurchaseInvoiceLine[]
+  adjustmentLines   StockAdjustmentLine[]
+  opnameLines       StockOpnameLine[]
+  transferLines     StockTransferLine[]
+  posCartLines      PosCartLine[]
+  salesOrderLines   SalesOrderLine[]
+  salesInvoiceLines SalesInvoiceLine[]
+  salesReturnLines  SalesReturnLine[]
+  comboItems        ProductComboItem[]     @relation("ComboParent")
+  partOfCombos      ProductComboItem[]     @relation("ComboComponent")
+
+  @@unique([organizationId, sku])
+  @@unique([organizationId, barcode])
+  @@unique([organizationId, code])
+  @@map("products")
+}
+
+model ProductWarehouse {
+  id            String    @id @default(cuid())
+  productId     String
+  warehouseId   String
+  purchasePrice Float?
+  sellingPrice  Float?
+  valuationCost Float?
+  taxRate       Float?
+  salesTaxIds   Json?
+  purchaseTaxIds Json?
+  minStock      Float?
+  maxStock      Float?
+  rackLocation  String?   @db.VarChar(100)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  product       Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  warehouse     Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, warehouseId])
+  @@map("product_warehouses")
+}
+
+model ProductOutletPrice {
+  id            String   @id @default(cuid())
+  productId     String
+  outletId      String
+  purchasePrice Float?
+  sellingPrice  Float?
+  valuationCost Float?
+  taxRate       Float?
+  salesTaxIds   Json?
+  purchaseTaxIds Json?
+  minStock      Float?
+  maxStock      Float?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  outlet        Outlet   @relation(fields: [outletId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, outletId])
+  @@map("product_outlet_prices")
+}
+
+model ProductUomConversion {
+  id              String   @id @default(cuid())
+  productId       String
+  fromUomId       String
+  toUomId         String
+  conversionRatio Float
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  fromUom         Uom      @relation("FromUom", fields: [fromUomId], references: [id])
+  toUom           Uom      @relation("ToUom", fields: [toUomId], references: [id])
+
+  @@unique([productId, fromUomId, toUomId])
+  @@map("product_uom_conversions")
+}
+
+model ProductComboItem {
+  id                 String   @id @default(cuid())
+  comboProductId     String
+  componentProductId String
+  quantity           Float    @default(1)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  comboProduct       Product  @relation("ComboParent", fields: [comboProductId], references: [id], onDelete: Cascade)
+  componentProduct   Product  @relation("ComboComponent", fields: [componentProductId], references: [id])
+
+  @@unique([comboProductId, componentProductId])
+  @@map("product_combo_items")
+}
+
+model Role {
+  id             String           @id @default(cuid())
+  organizationId String
+  code           String           @db.VarChar(50)
+  name           String           @db.VarChar(100)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  organization   Organization     @relation(fields: [organizationId], references: [id])
+  users          UserRole[]
+  permissions    RolePermission[]
+
+  @@unique([organizationId, code])
+  @@map("roles")
+}
+
+model Permission {
+  id             String           @id @default(cuid())
+  organizationId String
+  code           String           @db.VarChar(100)
+  resource       String           @db.VarChar(100)
+  action         String           @db.VarChar(50)
+  createdAt      DateTime         @default(now())
+  organization   Organization     @relation(fields: [organizationId], references: [id])
+  roles          RolePermission[]
+
+  @@unique([organizationId, code])
+  @@map("permissions")
+}
+
+model UserRole {
+  userId     String
+  roleId     String
+  assignedAt DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id])
+  role       Role     @relation(fields: [roleId], references: [id])
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id])
+  permission   Permission @relation(fields: [permissionId], references: [id])
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model UserOutletAccess {
+  userId   String
+  outletId String
+  user     User   @relation(fields: [userId], references: [id])
+  outlet   Outlet @relation(fields: [outletId], references: [id])
+
+  @@id([userId, outletId])
+  @@map("user_outlet_access")
+}
+
+model AuditLog {
+  id             String       @id @default(cuid())
+  organizationId String
+  actorUserId    String?
+  action         String       @db.VarChar(100)
+  entityType     String       @db.VarChar(100)
+  entityId       String?      @db.VarChar(191)
+  metadata       Json?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  actor          User?        @relation(fields: [actorUserId], references: [id])
+
+  @@index([organizationId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@map("audit_logs")
+}
+
+model MemberLevel {
+  id                String       @id @default(cuid())
+  organizationId    String
+  code              String       @db.VarChar(50)
+  name              String       @db.VarChar(150)
+  minPoint          Int          @default(0)
+  discountPercent   Float        @default(0)
+  isDefault         Boolean      @default(false)
+  tierOrder         Int          @default(0)
+  upgradeMinPoints  Int          @default(0)
+  maintainMinPoints Int          @default(0)
+  downgradeLevelId  String?
+  pointMultiplier   Float        @default(1.0)
+  rewardDescription String?      @db.Text
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  organization      Organization @relation(fields: [organizationId], references: [id])
+  customers         Customer[]
+
+  @@unique([organizationId, code])
+  @@map("member_levels")
+}
+
+model Customer {
+  id             String         @id @default(cuid())
+  organizationId String
+  code           String         @db.VarChar(50)
+  name           String         @db.VarChar(150)
+  phone          String?        @db.VarChar(50)
+  email          String?        @db.VarChar(191)
+  address        String?        @db.Text
+  memberLevelId  String?
+  paymentTermId  String?
+  loyaltyPoints          Int                  @default(0)
+  tierPeriodPoints       Float                @default(0)
+  redeemablePoints       Float                @default(0)
+  totalEarnedPoints      Float                @default(0)
+  lifetimeRedeemedPoints Float                @default(0)
+  tierPeriodStartDate    DateTime?
+  tierPeriodEndDate      DateTime?
+  creditLimit            Float                @default(0)
+  allowTop               Boolean              @default(false)
+  status                 CustomerStatus       @default(ACTIVE)
+  isArchived             Boolean              @default(false)
+  archivedAt             DateTime?
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
+  organization           Organization         @relation(fields: [organizationId], references: [id])
+  memberLevel            MemberLevel?         @relation(fields: [memberLevelId], references: [id])
+  paymentTerm            PaymentTerm?         @relation(fields: [paymentTermId], references: [id])
+  posCarts               PosCart[]
+  salesOrders            SalesOrder[]
+  salesInvoices          SalesInvoice[]
+  customerDebts          CustomerDebt[]
+  creditNotes            CreditNote[]
+  consolidatedBillings   ConsolidatedBilling[]
+  promotionUsages        PromotionUsage[]
+  loyaltyLedgers         LoyaltyPointLedger[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, status])
+  @@map("customers")
+}
+
+model PaymentTerm {
+  id              String       @id @default(cuid())
+  organizationId  String
+  code            String       @db.VarChar(50)
+  name            String       @db.VarChar(150)
+  dueDays         Int          @default(0)
+  discountPercent Float        @default(0)
+  discountDays    Int          @default(0)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  organization    Organization @relation(fields: [organizationId], references: [id])
+  suppliers       Supplier[]
+  customers       Customer[]
+
+  @@unique([organizationId, code])
+  @@map("payment_terms")
+}
+
+model Supplier {
+  id             String         @id @default(cuid())
+  organizationId String
+  code           String         @db.VarChar(50)
+  name           String         @db.VarChar(150)
+  phone          String?        @db.VarChar(50)
+  email          String?        @db.VarChar(191)
+  address        String?        @db.Text
+  taxId          String?        @db.VarChar(50)
+  paymentTermId  String?
+  status         SupplierStatus @default(ACTIVE)
+  isArchived     Boolean        @default(false)
+  archivedAt     DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  organization   Organization   @relation(fields: [organizationId], references: [id])
+  paymentTerm    PaymentTerm?   @relation(fields: [paymentTermId], references: [id])
+  productLots    ProductLot[]
+  purchaseOrders PurchaseOrder[]
+  purchaseReceipts PurchaseReceipt[]
+  purchaseInvoices PurchaseInvoice[]
+  supplierDebts    SupplierDebt[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, status])
+  @@map("suppliers")
+}
+
+model PaymentMethod {
+  id             String            @id @default(cuid())
+  organizationId String
+  code           String            @db.VarChar(50)
+  name           String            @db.VarChar(150)
+  type           PaymentMethodType @default(CASH)
+  isActive       Boolean           @default(true)
+  sortOrder      Int               @default(0)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  organization   Organization      @relation(fields: [organizationId], references: [id])
+  posSessionSummaries PosSessionPaymentSummary[]
+  salesPayments  SalesPayment[]
+  refundPayments SalesReturn[]
+
+  @@unique([organizationId, code])
+  @@map("payment_methods")
+}
+
+model Tax {
+  id             String       @id @default(cuid())
+  organizationId String
+  code           String       @db.VarChar(50)
+  name           String       @db.VarChar(150)
+  rate           Float        @default(0)
+  type           TaxType      @default(EXCLUSIVE)
+  scope          TaxScope     @default(BOTH)
+  isDefault      Boolean      @default(false)
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  salesChannels  SalesChannel[]
+
+  @@unique([organizationId, code])
+  @@map("taxes")
+}
+
+model SalesChannel {
+  id              String            @id @default(cuid())
+  organizationId  String
+  code            String            @db.VarChar(50)
+  name            String            @db.VarChar(150)
+  channelType     SalesChannelType  @default(STORE)
+  markupPercent   Float             @default(0)
+  markupAmount    Float             @default(0)
+  taxId           String?
+  isActive        Boolean           @default(true)
+  sortOrder       Int               @default(0)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  organization    Organization      @relation(fields: [organizationId], references: [id])
+  tax             Tax?              @relation(fields: [taxId], references: [id])
+  posCarts        PosCart[]
+  salesOrders     SalesOrder[]
+  promotionScopes PromotionChannelScope[]
+
+  @@unique([organizationId, code])
+  @@map("sales_channels")
+}
+
+model ProductLot {
+  id              String                 @id @default(cuid())
+  organizationId  String
+  productId       String
+  lotNumber       String                 @db.VarChar(100)
+  manufactureDate DateTime?
+  expiryDate      DateTime?
+  supplierId      String?
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+  organization    Organization           @relation(fields: [organizationId], references: [id])
+  product         Product                @relation(fields: [productId], references: [id])
+  supplier        Supplier?              @relation(fields: [supplierId], references: [id])
+  stockMovements  StockMovement[]
+  stockBalances   StockBalance[]
+  reservations    StockReservation[]
+  receiptLines    PurchaseReceiptLine[]
+  adjustmentLines StockAdjustmentLine[]
+  opnameLines     StockOpnameLine[]
+  transferLines   StockTransferLine[]
+  posCartLines    PosCartLine[]
+  salesOrderLines SalesOrderLine[]
+  salesInvoiceLines SalesInvoiceLine[]
+  salesReturnLines SalesReturnLine[]
+
+  @@unique([organizationId, productId, lotNumber])
+  @@map("product_lots")
+}
+
+model StockMovement {
+  id             String            @id @default(cuid())
+  organizationId String
+  warehouseId    String
+  productId      String
+  lotId          String?
+  movementType   StockMovementType
+  quantity       Float
+  unitCost       Float             @default(0)
+  totalCost      Float             @default(0)
+  referenceType  String            @db.VarChar(50)
+  referenceId    String?           @db.VarChar(100)
+  notes          String?           @db.Text
+  actorUserId    String
+  createdAt      DateTime          @default(now())
+  organization   Organization      @relation(fields: [organizationId], references: [id])
+  warehouse      Warehouse         @relation(fields: [warehouseId], references: [id])
+  product        Product           @relation(fields: [productId], references: [id])
+  lot            ProductLot?       @relation(fields: [lotId], references: [id])
+  actor          User              @relation(fields: [actorUserId], references: [id])
+
+  @@index([organizationId, warehouseId, productId])
+  @@index([referenceType, referenceId])
+  @@map("stock_movements")
+}
+
+model StockBalance {
+  id             String       @id @default(cuid())
+  organizationId String
+  warehouseId    String
+  productId      String
+  lotId          String?
+  qtyOnHand      Float        @default(0)
+  qtyReserved    Float        @default(0)
+  qtyAvailable   Float        @default(0)
+  avgCost        Float        @default(0)
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  warehouse      Warehouse    @relation(fields: [warehouseId], references: [id])
+  product        Product      @relation(fields: [productId], references: [id])
+  lot            ProductLot?  @relation(fields: [lotId], references: [id])
+
+  @@unique([organizationId, warehouseId, productId, lotId])
+  @@map("stock_balances")
+}
+
+model StockReservation {
+  id             String            @id @default(cuid())
+  organizationId String
+  warehouseId    String
+  productId      String
+  lotId          String?
+  cartId         String            @db.VarChar(100)
+  cashierUserId  String
+  qtyReserved    Float
+  expiresAt      DateTime
+  status         ReservationStatus @default(ACTIVE)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  organization   Organization      @relation(fields: [organizationId], references: [id])
+  warehouse      Warehouse         @relation(fields: [warehouseId], references: [id])
+  product        Product           @relation(fields: [productId], references: [id])
+  lot            ProductLot?       @relation(fields: [lotId], references: [id])
+  cashier        User              @relation(fields: [cashierUserId], references: [id])
+
+  @@index([organizationId, warehouseId, productId])
+  @@index([cartId, status])
+  @@map("stock_reservations")
+}
+
+model PurchaseOrder {
+  id                   String              @id @default(cuid())
+  organizationId       String
+  poNumber             String              @db.VarChar(100)
+  supplierId           String
+  orderDate            DateTime
+  expectedDeliveryDate DateTime?
+  status               PurchaseOrderStatus @default(DRAFT)
+  notes                String?             @db.Text
+  totalAmount          Float               @default(0)
+  createdById          String
+  approvedById         String?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  organization         Organization        @relation(fields: [organizationId], references: [id])
+  supplier             Supplier            @relation(fields: [supplierId], references: [id])
+  createdBy            User                @relation("POCreatedBy", fields: [createdById], references: [id])
+  approvedBy           User?               @relation("POApprovedBy", fields: [approvedById], references: [id])
+  lines                PurchaseOrderLine[]
+  receipts             PurchaseReceipt[]
+
+  @@unique([organizationId, poNumber])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderLine {
+  id              String            @id @default(cuid())
+  purchaseOrderId String
+  productId       String
+  uomId           String
+  qtyOrdered      Float
+  qtyReceived     Float             @default(0)
+  unitPrice       Float             @default(0)
+  taxRate         Float             @default(0)
+  taxIds          Json?
+  subtotal        Float             @default(0)
+  purchaseOrder   PurchaseOrder     @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  product         Product           @relation(fields: [productId], references: [id])
+  uom             Uom               @relation(fields: [uomId], references: [id])
+  receiptLines    PurchaseReceiptLine[]
+
+  @@map("purchase_order_lines")
+}
+
+model PurchaseReceipt {
+  id              String                @id @default(cuid())
+  organizationId String
+  receiptNumber   String                @db.VarChar(100)
+  purchaseOrderId String?
+  supplierId      String
+  warehouseId     String
+  receivedDate    DateTime
+  status          PurchaseReceiptStatus @default(DRAFT)
+  notes           String?               @db.Text
+  receivedById    String
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  organization    Organization          @relation(fields: [organizationId], references: [id])
+  purchaseOrder   PurchaseOrder?        @relation(fields: [purchaseOrderId], references: [id])
+  supplier        Supplier              @relation(fields: [supplierId], references: [id])
+  warehouse       Warehouse             @relation(fields: [warehouseId], references: [id])
+  receivedBy      User                  @relation(fields: [receivedById], references: [id])
+  lines           PurchaseReceiptLine[]
+  invoices        PurchaseInvoice[]
+
+  @@unique([organizationId, receiptNumber])
+  @@map("purchase_receipts")
+}
+
+model PurchaseReceiptLine {
+  id                String            @id @default(cuid())
+  purchaseReceiptId String
+  poLineId          String?
+  productId         String
+  lotId             String?
+  uomId             String
+  qtyReceived       Float
+  unitCost          Float             @default(0)
+  subtotal          Float             @default(0)
+  purchaseReceipt   PurchaseReceipt   @relation(fields: [purchaseReceiptId], references: [id], onDelete: Cascade)
+  poLine            PurchaseOrderLine? @relation(fields: [poLineId], references: [id])
+  product           Product           @relation(fields: [productId], references: [id])
+  lot               ProductLot?       @relation(fields: [lotId], references: [id])
+  uom               Uom               @relation(fields: [uomId], references: [id])
+
+  @@map("purchase_receipt_lines")
+}
+
+model PurchaseInvoice {
+  id                String                @id @default(cuid())
+  organizationId    String
+  invoiceNumber     String                @db.VarChar(100)
+  supplierId        String
+  purchaseReceiptId String?
+  invoiceDate       DateTime
+  dueDate           DateTime?
+  status            PurchaseInvoiceStatus @default(UNPAID)
+  subtotal          Float                 @default(0)
+  taxAmount         Float                 @default(0)
+  totalAmount       Float                 @default(0)
+  outstandingAmount Float                 @default(0)
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  organization      Organization          @relation(fields: [organizationId], references: [id])
+  supplier          Supplier              @relation(fields: [supplierId], references: [id])
+  purchaseReceipt   PurchaseReceipt?      @relation(fields: [purchaseReceiptId], references: [id])
+  lines             PurchaseInvoiceLine[]
+  supplierDebts     SupplierDebt[]
+  apAllocations     ApPaymentAllocation[]
+
+  @@unique([organizationId, invoiceNumber])
+  @@map("purchase_invoices")
+}
+
+model PurchaseInvoiceLine {
+  id                String          @id @default(cuid())
+  purchaseInvoiceId String
+  productId         String
+  uomId             String
+  qty               Float
+  unitPrice         Float           @default(0)
+  subtotal          Float           @default(0)
+  purchaseInvoice   PurchaseInvoice @relation(fields: [purchaseInvoiceId], references: [id], onDelete: Cascade)
+  product           Product         @relation(fields: [productId], references: [id])
+  uom               Uom             @relation(fields: [uomId], references: [id])
+
+  @@map("purchase_invoice_lines")
+}
+
+model StockAdjustment {
+  id             String                @id @default(cuid())
+  organizationId String
+  adjNumber      String                @db.VarChar(100)
+  warehouseId    String
+  reason         String                @db.VarChar(255)
+  status         AdjustmentStatus      @default(DRAFT)
+  createdById    String
+  approvedById   String?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  organization   Organization          @relation(fields: [organizationId], references: [id])
+  warehouse      Warehouse             @relation(fields: [warehouseId], references: [id])
+  createdBy      User                  @relation("AdjCreatedBy", fields: [createdById], references: [id])
+  approvedBy     User?                 @relation("AdjApprovedBy", fields: [approvedById], references: [id])
+  lines          StockAdjustmentLine[]
+
+  @@unique([organizationId, adjNumber])
+  @@map("stock_adjustments")
+}
+
+model StockAdjustmentLine {
+  id            String          @id @default(cuid())
+  adjustmentId  String
+  productId     String
+  lotId         String?
+  qtyBefore     Float
+  qtyAdjustment Float
+  qtyAfter      Float
+  unitCost      Float           @default(0)
+  adjustment    StockAdjustment @relation(fields: [adjustmentId], references: [id], onDelete: Cascade)
+  product       Product         @relation(fields: [productId], references: [id])
+  lot           ProductLot?     @relation(fields: [lotId], references: [id])
+
+  @@map("stock_adjustment_lines")
+}
+
+model StockOpname {
+  id             String            @id @default(cuid())
+  organizationId String
+  opnameNumber   String            @db.VarChar(100)
+  warehouseId    String
+  opnameDate     DateTime
+  status         OpnameStatus      @default(DRAFT)
+  notes          String?           @db.Text
+  createdById    String
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  organization   Organization      @relation(fields: [organizationId], references: [id])
+  warehouse      Warehouse         @relation(fields: [warehouseId], references: [id])
+  createdBy      User              @relation(fields: [createdById], references: [id])
+  lines          StockOpnameLine[]
+
+  @@unique([organizationId, opnameNumber])
+  @@map("stock_opnames")
+}
+
+model StockOpnameLine {
+  id           String      @id @default(cuid())
+  opnameId     String
+  productId    String
+  lotId        String?
+  expectedQty  Float
+  actualQty    Float
+  varianceQty  Float
+  unitCost     Float       @default(0)
+  stockOpname  StockOpname @relation(fields: [opnameId], references: [id], onDelete: Cascade)
+  product      Product     @relation(fields: [productId], references: [id])
+  lot          ProductLot? @relation(fields: [lotId], references: [id])
+
+  @@map("stock_opname_lines")
+}
+
+model StockTransfer {
+  id              String              @id @default(cuid())
+  organizationId  String
+  transferNumber  String              @db.VarChar(100)
+  fromWarehouseId String
+  toWarehouseId   String
+  status          TransferStatus      @default(DRAFT)
+  dispatchDate    DateTime?
+  receiveDate     DateTime?
+  notes           String?             @db.Text
+  createdById     String
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  organization    Organization        @relation(fields: [organizationId], references: [id])
+  fromWarehouse   Warehouse           @relation("TransferFromWarehouse", fields: [fromWarehouseId], references: [id])
+  toWarehouse     Warehouse           @relation("TransferToWarehouse", fields: [toWarehouseId], references: [id])
+  createdBy       User                @relation(fields: [createdById], references: [id])
+  lines           StockTransferLine[]
+
+  @@unique([organizationId, transferNumber])
+  @@map("stock_transfers")
+}
+
+model StockTransferLine {
+  id            String        @id @default(cuid())
+  transferId    String
+  productId     String
+  lotId         String?
+  qtySent       Float
+  qtyReceived   Float         @default(0)
+  unitCost      Float         @default(0)
+  stockTransfer StockTransfer @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  product       Product       @relation(fields: [productId], references: [id])
+  lot           ProductLot?   @relation(fields: [lotId], references: [id])
+
+  @@map("stock_transfer_lines")
+}
+
+model PosSession {
+  id                     String                     @id @default(cuid())
+  organizationId         String
+  outletId               String
+  warehouseId            String
+  registerId             String
+  cashierUserId          String
+  sessionNumber          String                     @db.VarChar(100)
+  status                 PosSessionStatus           @default(OPEN)
+  openingCashFloat       Float                      @default(0)
+  openedAt               DateTime                   @default(now())
+  closedAt               DateTime?
+  closingCashExpected    Float?
+  closingCashActual      Float?
+  cashDifference         Float?
+  closingNotes           String?                    @db.Text
+  supervisorApprovedById String?
+  reconciledById         String?
+  createdAt              DateTime                   @default(now())
+  updatedAt              DateTime                   @updatedAt
+  organization           Organization               @relation(fields: [organizationId], references: [id])
+  outlet                 Outlet                     @relation(fields: [outletId], references: [id])
+  warehouse              Warehouse                  @relation(fields: [warehouseId], references: [id])
+  register               Register                   @relation(fields: [registerId], references: [id])
+  cashier                User                       @relation("CashierSessions", fields: [cashierUserId], references: [id])
+  supervisorApprovedBy   User?                      @relation("SupervisorApprovedSessions", fields: [supervisorApprovedById], references: [id])
+  reconciledBy           User?                      @relation("ReconciledSessions", fields: [reconciledById], references: [id])
+  paymentSummaries       PosSessionPaymentSummary[]
+  carts                  PosCart[]
+  salesOrders            SalesOrder[]
+  salesPayments          SalesPayment[]
+  salesReturns           SalesReturn[]
+
+  @@unique([organizationId, sessionNumber])
+  @@index([organizationId, warehouseId, status])
+  @@map("pos_sessions")
+}
+
+model PosSessionPaymentSummary {
+  id               String         @id @default(cuid())
+  posSessionId     String
+  paymentMethodId  String
+  expectedAmount   Float          @default(0)
+  actualAmount     Float          @default(0)
+  differenceAmount Float          @default(0)
+  notes            String?        @db.Text
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  posSession       PosSession     @relation(fields: [posSessionId], references: [id], onDelete: Cascade)
+  paymentMethod    PaymentMethod  @relation(fields: [paymentMethodId], references: [id])
+
+  @@unique([posSessionId, paymentMethodId])
+  @@map("pos_session_payment_summaries")
+}
+
+model PosCart {
+  id             String        @id @default(cuid())
+  organizationId String
+  outletId       String
+  warehouseId    String
+  registerId     String
+  cashierUserId  String
+  posSessionId   String
+  customerId     String?
+  salesChannelId        String?
+  cartNumber            String        @db.VarChar(100)
+  status                CartStatus    @default(ACTIVE)
+  voucherCode           String?       @db.VarChar(100)
+  loyaltyPointsRedeemed Float         @default(0)
+  loyaltyDiscountAmount Float         @default(0)
+  notes                 String?       @db.Text
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  organization   Organization  @relation(fields: [organizationId], references: [id])
+  outlet         Outlet        @relation(fields: [outletId], references: [id])
+  warehouse      Warehouse     @relation(fields: [warehouseId], references: [id])
+  register       Register      @relation(fields: [registerId], references: [id])
+  cashier        User          @relation(fields: [cashierUserId], references: [id])
+  posSession     PosSession    @relation(fields: [posSessionId], references: [id])
+  customer       Customer?     @relation(fields: [customerId], references: [id])
+  salesChannel   SalesChannel? @relation(fields: [salesChannelId], references: [id])
+  lines          PosCartLine[]
+
+  @@unique([organizationId, cartNumber])
+  @@map("pos_carts")
+}
+
+model PosCartLine {
+  id             String      @id @default(cuid())
+  cartId         String
+  productId      String
+  lotId          String?
+  uomId          String
+  quantity       Float
+  unitPrice      Float       @default(0)
+  discountAmount Float       @default(0)
+  taxRate        Float       @default(0)
+  taxAmount      Float       @default(0)
+  subtotal       Float       @default(0)
+  notes          String?     @db.Text
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  cart           PosCart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product        Product     @relation(fields: [productId], references: [id])
+  lot            ProductLot? @relation(fields: [lotId], references: [id])
+  uom            Uom         @relation(fields: [uomId], references: [id])
+
+  @@map("pos_cart_lines")
+}
+
+model SalesOrder {
+  id                String            @id @default(cuid())
+  organizationId    String
+  outletId          String
+  warehouseId       String
+  registerId        String
+  posSessionId      String
+  cashierUserId     String
+  customerId        String?
+  salesChannelId    String?
+  orderNumber       String            @db.VarChar(100)
+  orderDate         DateTime          @default(now())
+  status            SalesOrderStatus  @default(COMPLETED)
+  subtotal          Float             @default(0)
+  discountAmount        Float             @default(0)
+  taxAmount             Float             @default(0)
+  roundingAmount        Float             @default(0)
+  totalAmount           Float             @default(0)
+  paidAmount            Float             @default(0)
+  changeAmount          Float             @default(0)
+  voucherCode           String?           @db.VarChar(100)
+  loyaltyPointsRedeemed Float             @default(0)
+  loyaltyDiscountAmount Float             @default(0)
+  loyaltyPointsEarned   Float             @default(0)
+  paymentStatus         PaymentStatus     @default(PAID)
+  notes                 String?           @db.Text
+  receiptPrintCount     Int               @default(0)
+  voidReason            String?           @db.Text
+  voidedById            String?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+  organization          Organization      @relation(fields: [organizationId], references: [id])
+  outlet                Outlet            @relation(fields: [outletId], references: [id])
+  warehouse             Warehouse         @relation(fields: [warehouseId], references: [id])
+  register              Register          @relation(fields: [registerId], references: [id])
+  posSession            PosSession        @relation(fields: [posSessionId], references: [id])
+  cashier               User              @relation(fields: [cashierUserId], references: [id])
+  customer              Customer?         @relation(fields: [customerId], references: [id])
+  salesChannel          SalesChannel?     @relation(fields: [salesChannelId], references: [id])
+  lines                 SalesOrderLine[]
+  invoices              SalesInvoice[]
+  payments              SalesPayment[]
+  returns               SalesReturn[]
+  promotionUsages       PromotionUsage[]
+  loyaltyLedgers        LoyaltyPointLedger[]
+
+  @@unique([organizationId, orderNumber])
+  @@map("sales_orders")
+}
+
+model SalesOrderLine {
+  id             String      @id @default(cuid())
+  salesOrderId   String
+  productId      String
+  lotId          String?
+  uomId          String
+  quantity       Float
+  unitPrice      Float       @default(0)
+  unitCost       Float       @default(0)
+  discountAmount Float       @default(0)
+  taxRate        Float       @default(0)
+  taxAmount      Float       @default(0)
+  subtotal       Float       @default(0)
+  notes          String?     @db.Text
+  salesOrder     SalesOrder  @relation(fields: [salesOrderId], references: [id], onDelete: Cascade)
+  product        Product     @relation(fields: [productId], references: [id])
+  lot            ProductLot? @relation(fields: [lotId], references: [id])
+  uom            Uom         @relation(fields: [uomId], references: [id])
+
+  @@map("sales_order_lines")
+}
+
+model SalesInvoice {
+  id                String             @id @default(cuid())
+  organizationId    String
+  outletId          String
+  warehouseId       String
+  salesOrderId      String?
+  customerId        String?
+  invoiceNumber     String             @db.VarChar(100)
+  invoiceDate       DateTime           @default(now())
+  dueDate           DateTime?
+  status            SalesInvoiceStatus @default(PAID)
+  subtotal          Float              @default(0)
+  discountAmount    Float              @default(0)
+  taxAmount         Float              @default(0)
+  roundingAmount    Float              @default(0)
+  totalAmount       Float              @default(0)
+  paidAmount        Float              @default(0)
+  outstandingAmount Float              @default(0)
+  notes             String?            @db.Text
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  organization      Organization       @relation(fields: [organizationId], references: [id])
+  outlet            Outlet             @relation(fields: [outletId], references: [id])
+  warehouse         Warehouse          @relation(fields: [warehouseId], references: [id])
+  salesOrder        SalesOrder?        @relation(fields: [salesOrderId], references: [id])
+  customer          Customer?          @relation(fields: [customerId], references: [id])
+  lines                    SalesInvoiceLine[]
+  payments                 SalesPayment[]
+  customerDebts            CustomerDebt[]
+  arAllocations            ArPaymentAllocation[]
+  creditNotes              CreditNote[]
+  consolidatedBillingLines ConsolidatedBillingLine[]
+  promotionUsages          PromotionUsage[]
+
+  @@unique([organizationId, invoiceNumber])
+  @@map("sales_invoices")
+}
+
+model SalesInvoiceLine {
+  id             String       @id @default(cuid())
+  salesInvoiceId String
+  productId      String
+  lotId          String?
+  uomId          String
+  quantity       Float
+  unitPrice      Float        @default(0)
+  taxRate        Float        @default(0)
+  taxAmount      Float        @default(0)
+  subtotal       Float        @default(0)
+  salesInvoice   SalesInvoice @relation(fields: [salesInvoiceId], references: [id], onDelete: Cascade)
+  product        Product      @relation(fields: [productId], references: [id])
+  lot            ProductLot?  @relation(fields: [lotId], references: [id])
+  uom            Uom          @relation(fields: [uomId], references: [id])
+
+  @@map("sales_invoice_lines")
+}
+
+model SalesPayment {
+  id              String             @id @default(cuid())
+  organizationId  String
+  outletId        String
+  salesInvoiceId  String?
+  salesOrderId    String?
+  paymentMethodId String
+  posSessionId    String
+  cashierUserId   String
+  paymentNumber   String             @db.VarChar(100)
+  amount          Float
+  paymentDate     DateTime           @default(now())
+  referenceNumber String?            @db.VarChar(100)
+  status          SalesPaymentStatus @default(COMPLETED)
+  notes           String?            @db.Text
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  organization    Organization       @relation(fields: [organizationId], references: [id])
+  outlet          Outlet             @relation(fields: [outletId], references: [id])
+  salesInvoice    SalesInvoice?      @relation(fields: [salesInvoiceId], references: [id])
+  salesOrder      SalesOrder?        @relation(fields: [salesOrderId], references: [id])
+  paymentMethod   PaymentMethod      @relation(fields: [paymentMethodId], references: [id])
+  posSession      PosSession         @relation(fields: [posSessionId], references: [id])
+  cashier         User               @relation(fields: [cashierUserId], references: [id])
+  arAllocations   ArPaymentAllocation[]
+
+  @@unique([organizationId, paymentNumber])
+  @@map("sales_payments")
+}
+
+model SalesReturn {
+  id                      String            @id @default(cuid())
+  organizationId          String
+  outletId                String
+  warehouseId             String
+  salesOrderId            String
+  posSessionId            String
+  cashierUserId           String
+  returnNumber            String            @db.VarChar(100)
+  returnDate              DateTime          @default(now())
+  reason                  String            @db.VarChar(255)
+  refundAmount            Float             @default(0)
+  refundPaymentMethodId   String?
+  authorizedBySupervisorId String?
+  status                  SalesReturnStatus @default(COMPLETED)
+  notes                   String?           @db.Text
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
+  organization            Organization      @relation(fields: [organizationId], references: [id])
+  outlet                  Outlet            @relation(fields: [outletId], references: [id])
+  warehouse               Warehouse         @relation(fields: [warehouseId], references: [id])
+  salesOrder              SalesOrder        @relation(fields: [salesOrderId], references: [id])
+  posSession              PosSession        @relation(fields: [posSessionId], references: [id])
+  cashier                 User              @relation(fields: [cashierUserId], references: [id])
+  refundPaymentMethod     PaymentMethod?    @relation(fields: [refundPaymentMethodId], references: [id])
+  authorizedBySupervisor  User?             @relation("SupervisorApprovedReturns", fields: [authorizedBySupervisorId], references: [id])
+  lines                   SalesReturnLine[]
+
+  @@unique([organizationId, returnNumber])
+  @@map("sales_returns")
+}
+
+model SalesReturnLine {
+  id            String      @id @default(cuid())
+  salesReturnId String
+  productId     String
+  lotId         String?
+  uomId         String
+  quantity      Float
+  unitPrice     Float       @default(0)
+  subtotal      Float       @default(0)
+  salesReturn   SalesReturn @relation(fields: [salesReturnId], references: [id], onDelete: Cascade)
+  product       Product     @relation(fields: [productId], references: [id])
+  lot           ProductLot? @relation(fields: [lotId], references: [id])
+  uom           Uom         @relation(fields: [uomId], references: [id])
+
+  @@map("sales_return_lines")
+}
+
+model CustomerDebt {
+  id             String                @id @default(cuid())
+  organizationId String
+  customerId     String
+  salesInvoiceId String
+  invoiceNumber  String                @db.VarChar(100)
+  totalAmount    Float                 @default(0)
+  paidAmount     Float                 @default(0)
+  remainingAmount Float                @default(0)
+  dueDate        DateTime?
+  status         ArStatus              @default(OPEN)
+  notes          String?               @db.Text
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  organization   Organization          @relation(fields: [organizationId], references: [id])
+  customer       Customer              @relation(fields: [customerId], references: [id])
+  salesInvoice   SalesInvoice          @relation(fields: [salesInvoiceId], references: [id], onDelete: Cascade)
+  allocations    ArPaymentAllocation[]
+
+  @@unique([organizationId, salesInvoiceId])
+  @@index([organizationId, customerId, status])
+  @@index([organizationId, dueDate])
+  @@map("customer_debts")
+}
+
+model SupplierDebt {
+  id                String                @id @default(cuid())
+  organizationId    String
+  supplierId        String
+  purchaseInvoiceId String
+  invoiceNumber     String                @db.VarChar(100)
+  totalAmount       Float                 @default(0)
+  paidAmount        Float                 @default(0)
+  remainingAmount   Float                 @default(0)
+  dueDate           DateTime?
+  status            ApStatus              @default(OPEN)
+  notes             String?               @db.Text
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  organization      Organization          @relation(fields: [organizationId], references: [id])
+  supplier          Supplier              @relation(fields: [supplierId], references: [id])
+  purchaseInvoice   PurchaseInvoice       @relation(fields: [purchaseInvoiceId], references: [id], onDelete: Cascade)
+  allocations       ApPaymentAllocation[]
+
+  @@unique([organizationId, purchaseInvoiceId])
+  @@index([organizationId, supplierId, status])
+  @@index([organizationId, dueDate])
+  @@map("supplier_debts")
+}
+
+model ArPaymentAllocation {
+  id             String         @id @default(cuid())
+  organizationId String
+  customerDebtId String
+  salesInvoiceId String
+  salesPaymentId String?
+  creditNoteId   String?
+  allocationType AllocationType @default(INVOICE_PAYMENT)
+  amount         Float
+  allocatedAt    DateTime       @default(now())
+  notes          String?        @db.Text
+  organization   Organization   @relation(fields: [organizationId], references: [id])
+  customerDebt   CustomerDebt   @relation(fields: [customerDebtId], references: [id], onDelete: Cascade)
+  salesInvoice   SalesInvoice   @relation(fields: [salesInvoiceId], references: [id], onDelete: Cascade)
+  salesPayment   SalesPayment?  @relation(fields: [salesPaymentId], references: [id])
+  creditNote     CreditNote?    @relation(fields: [creditNoteId], references: [id])
+
+  @@index([organizationId, customerDebtId])
+  @@index([organizationId, salesInvoiceId])
+  @@map("ar_payment_allocations")
+}
+
+model ApPaymentAllocation {
+  id                String          @id @default(cuid())
+  organizationId    String
+  supplierDebtId    String
+  purchaseInvoiceId String
+  allocationType    AllocationType  @default(INVOICE_PAYMENT)
+  amount            Float
+  allocatedAt       DateTime        @default(now())
+  notes             String?         @db.Text
+  organization      Organization    @relation(fields: [organizationId], references: [id])
+  supplierDebt      SupplierDebt    @relation(fields: [supplierDebtId], references: [id], onDelete: Cascade)
+  purchaseInvoice   PurchaseInvoice @relation(fields: [purchaseInvoiceId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, supplierDebtId])
+  @@index([organizationId, purchaseInvoiceId])
+  @@map("ap_payment_allocations")
+}
+
+model CreditNote {
+  id                      String                @id @default(cuid())
+  organizationId          String
+  outletId                String
+  customerId              String
+  salesInvoiceId          String?
+  creditNoteNumber        String                @db.VarChar(100)
+  creditDate              DateTime              @default(now())
+  reason                  String                @db.VarChar(255)
+  subtotal                Float                 @default(0)
+  taxAmount               Float                 @default(0)
+  totalAmount             Float                 @default(0)
+  appliedAmount           Float                 @default(0)
+  remainingAmount         Float                 @default(0)
+  status                  CreditNoteStatus      @default(DRAFT)
+  approvedBySupervisorId  String?
+  notes                   String?               @db.Text
+  createdAt               DateTime              @default(now())
+  updatedAt               DateTime              @updatedAt
+  organization            Organization          @relation(fields: [organizationId], references: [id])
+  outlet                  Outlet                @relation(fields: [outletId], references: [id])
+  customer                Customer              @relation(fields: [customerId], references: [id])
+  salesInvoice            SalesInvoice?         @relation(fields: [salesInvoiceId], references: [id])
+  approvedBySupervisor    User?                 @relation("SupervisorApprovedCreditNotes", fields: [approvedBySupervisorId], references: [id])
+  lines                   CreditNoteLine[]
+  allocations             ArPaymentAllocation[]
+
+  @@unique([organizationId, creditNoteNumber])
+  @@index([organizationId, customerId])
+  @@map("credit_notes")
+}
+
+model CreditNoteLine {
+  id           String     @id @default(cuid())
+  creditNoteId String
+  productId    String?
+  description  String     @db.VarChar(255)
+  quantity     Float      @default(1)
+  unitPrice    Float      @default(0)
+  taxRate      Float      @default(0)
+  taxAmount    Float      @default(0)
+  subtotal     Float      @default(0)
+  creditNote   CreditNote @relation(fields: [creditNoteId], references: [id], onDelete: Cascade)
+
+  @@map("credit_note_lines")
+}
+
+model ConsolidatedBilling {
+  id             String                    @id @default(cuid())
+  organizationId String
+  outletId       String
+  customerId     String
+  billingNumber  String                    @db.VarChar(100)
+  billingDate    DateTime                  @default(now())
+  dueDate        DateTime?
+  subtotal       Float                     @default(0)
+  taxAmount      Float                     @default(0)
+  totalAmount    Float                     @default(0)
+  paidAmount     Float                     @default(0)
+  status         ConsolidatedBillingStatus @default(DRAFT)
+  notes          String?                   @db.Text
+  createdAt      DateTime                  @default(now())
+  updatedAt      DateTime                  @updatedAt
+  organization   Organization              @relation(fields: [organizationId], references: [id])
+  outlet         Outlet                    @relation(fields: [outletId], references: [id])
+  customer       Customer                  @relation(fields: [customerId], references: [id])
+  lines          ConsolidatedBillingLine[]
+
+  @@unique([organizationId, billingNumber])
+  @@index([organizationId, customerId])
+  @@map("consolidated_billings")
+}
+
+model ConsolidatedBillingLine {
+  id                    String              @id @default(cuid())
+  consolidatedBillingId String
+  salesInvoiceId        String
+  amount                Float               @default(0)
+  consolidatedBilling   ConsolidatedBilling @relation(fields: [consolidatedBillingId], references: [id], onDelete: Cascade)
+  salesInvoice          SalesInvoice        @relation(fields: [salesInvoiceId], references: [id])
+
+  @@unique([consolidatedBillingId, salesInvoiceId])
+  @@map("consolidated_billing_lines")
+}
+
+enum PromotionType {
+  PERCENTAGE
+  FIXED_AMOUNT
+  BUY_X_GET_Y
+  TIERED_DISCOUNT
+  BUNDLE_PRICE
+}
+
+enum PromotionStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  EXPIRED
+}
+
+enum StackingMode {
+  EXCLUSIVE
+  STACKABLE
+  BEST_BENEFIT
+}
+
+enum ApplyTarget {
+  ORDER_HEADER
+  LINE_ITEM
+  SPECIFIC_PRODUCTS
+  SPECIFIC_CATEGORIES
+}
+
+enum PromotionTierType {
+  QUANTITY
+  AMOUNT
+}
+
+model Promotion {
+  id                      String                  @id @default(cuid())
+  organizationId          String
+  code                    String                  @db.VarChar(100)
+  name                    String                  @db.VarChar(255)
+  description             String?                 @db.Text
+  voucherCode             String?                 @db.VarChar(100)
+  isVoucher               Boolean                 @default(false)
+  type                    PromotionType           @default(PERCENTAGE)
+  status                  PromotionStatus         @default(ACTIVE)
+  priority                Int                     @default(0)
+  stackingMode            StackingMode            @default(STACKABLE)
+  stackGroup              String?                 @db.VarChar(100)
+  ignoreOtherPromo        Boolean                 @default(false)
+  isMultiple              Boolean                 @default(true)
+  startDate               DateTime                @default(now())
+  endDate                 DateTime?
+  applyTarget             ApplyTarget             @default(ORDER_HEADER)
+  discountValue           Float                   @default(0)
+  maxDiscountAmount       Float?
+  minSpendAmount          Float?
+  minQuantity             Float?
+  buyQty                  Float?
+  getQty                  Float?
+  getDiscountPercent      Float?                  @default(100)
+  rewardType              String?                 @db.VarChar(50)
+  rewardProductId         String?                 @db.VarChar(100)
+  domainConditions        Json?
+  targetCategoryIds       Json?
+  minCategorySpend        Float?
+  minCategoryQty          Float?
+  usageLimitGlobal            Int?
+  usageLimitPerCustomer       Int?
+  usageLimitPerDay            Int?
+  usageLimitPerWeek           Int?
+  usageLimitPerMonth          Int?
+  usageLimitPerYear           Int?
+  usageLimitPerCustomerPerDay Int?
+  currentUsageCount           Int                     @default(0)
+  isChannelExclusive      Boolean                 @default(false)
+  isOutletExclusive       Boolean                 @default(false)
+  isCustomerTierExclusive Boolean                 @default(false)
+  allowedCustomerTierIds  Json?
+  includedProductIds      Json?
+  excludedProductIds      Json?
+  includedCategoryIds     Json?
+  excludedCategoryIds     Json?
+  createdAt               DateTime                @default(now())
+  updatedAt               DateTime                @updatedAt
+  organization            Organization            @relation(fields: [organizationId], references: [id])
+  channelScopes           PromotionChannelScope[]
+  outletScopes            PromotionOutletScope[]
+  tiers                   PromotionTier[]
+  usages                  PromotionUsage[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, status])
+  @@index([organizationId, voucherCode])
+  @@map("promotions")
+}
+
+model PromotionChannelScope {
+  id             String       @id @default(cuid())
+  promotionId    String
+  salesChannelId String
+  promotion      Promotion    @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  salesChannel   SalesChannel @relation(fields: [salesChannelId], references: [id])
+
+  @@unique([promotionId, salesChannelId])
+  @@map("promotion_channel_scopes")
+}
+
+model PromotionOutletScope {
+  id          String    @id @default(cuid())
+  promotionId String
+  outletId    String
+  promotion   Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  outlet      Outlet    @relation(fields: [outletId], references: [id])
+
+  @@unique([promotionId, outletId])
+  @@map("promotion_outlet_scopes")
+}
+
+model PromotionTier {
+  id            String            @id @default(cuid())
+  promotionId   String
+  tierNumber    Int               @default(1)
+  minThreshold  Float             @default(0)
+  discountValue Float             @default(0)
+  tierType      PromotionTierType @default(AMOUNT)
+  promotion     Promotion         @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+
+  @@index([promotionId])
+  @@map("promotion_tiers")
+}
+
+model PromotionUsage {
+  id             String        @id @default(cuid())
+  organizationId String
+  promotionId    String
+  salesOrderId   String?
+  salesInvoiceId String?
+  customerId     String?
+  discountAmount Float         @default(0)
+  usedAt         DateTime      @default(now())
+  organization   Organization  @relation(fields: [organizationId], references: [id])
+  promotion      Promotion     @relation(fields: [promotionId], references: [id])
+  salesOrder     SalesOrder?   @relation(fields: [salesOrderId], references: [id])
+  salesInvoice   SalesInvoice? @relation(fields: [salesInvoiceId], references: [id])
+  customer       Customer?     @relation(fields: [customerId], references: [id])
+
+  @@index([organizationId, promotionId])
+  @@index([organizationId, customerId])
+  @@map("promotion_usages")
+}
+
+enum LoyaltyTransactionType {
+  EARN
+  REDEEM
+  EXPIRE
+  TIER_UPGRADE
+  TIER_DOWNGRADE
+  TIER_MAINTAIN
+  MANUAL_ADJUSTMENT
+}
+
+enum LoyaltyPeriodType {
+  YEARLY_CALENDAR
+  ROLLING_MONTHS
+  MONTHLY
+  CUSTOM
+}
+
+model LoyaltyProgramConfig {
+  id                   String            @id @default(cuid())
+  organizationId       String            @unique
+  isActive             Boolean           @default(true)
+  earnRateAmount       Float             @default(10000)
+  earnPoints           Float             @default(1)
+  redeemRateValue      Float             @default(100)
+  minRedeemPoints      Float             @default(10)
+  maxRedeemPercent     Float             @default(100)
+  evaluationPeriodType LoyaltyPeriodType @default(YEARLY_CALENDAR)
+  periodEndMonth       Int               @default(12)
+  periodEndDay         Int               @default(31)
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  organization         Organization      @relation(fields: [organizationId], references: [id])
+
+  @@map("loyalty_program_configs")
+}
+
+model LoyaltyPointLedger {
+  id                     String                 @id @default(cuid())
+  organizationId         String
+  customerId             String
+  salesOrderId           String?
+  type                   LoyaltyTransactionType @default(EARN)
+  points                 Float                  @default(0)
+  pointBalanceAfter      Float                  @default(0)
+  tierPeriodBalanceAfter Float                  @default(0)
+  referenceDocNumber     String?                @db.VarChar(100)
+  notes                  String?                @db.Text
+  createdAt              DateTime               @default(now())
+  organization           Organization           @relation(fields: [organizationId], references: [id])
+  customer               Customer               @relation(fields: [customerId], references: [id])
+  salesOrder             SalesOrder?            @relation(fields: [salesOrderId], references: [id])
+
+  @@index([organizationId, customerId])
+  @@index([organizationId, type])
+  @@map("loyalty_point_ledgers")
+}
+
+

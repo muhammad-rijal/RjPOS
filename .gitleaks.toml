@@ -1,0 +1,36 @@
+# Gitleaks Security Scan Configuration for RjPOS
+title = "RjPOS Secret Scanning Rules"
+
+[allowlist]
+description = "Global allowlist"
+paths = [
+  '''apps/api/test/''',
+  '''node_modules/''',
+  '''dist/''',
+  '''build/''',
+  '''\.env\.example$''',
+]
+
+[[rules]]
+id = "generic-api-key"
+description = "Generic API Key / Secret Token"
+regex = '''(?i)(api[_-]?key|secret[_-]?key|auth[_-]?token|bearer[_-]?token)\s*[:=]\s*['"]([A-Za-z0-9_\-=]{16,})['"]'''
+tags = ["key", "secret"]
+
+[[rules]]
+id = "aws-access-key-id"
+description = "AWS Access Key ID"
+regex = '''(A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA|ASIA)[A-Z0-9]{16}'''
+tags = ["aws", "key"]
+
+[[rules]]
+id = "jwt-secret-hardcoded"
+description = "Hardcoded JWT Secret Assignment"
+regex = '''(?i)(jwt_secret|jwt_access_secret)\s*[:=]\s*['"](?!supersecretpassword)([A-Za-z0-9_\-=]{10,})['"]'''
+tags = ["jwt", "secret"]
+
+[[rules]]
+id = "private-key"
+description = "RSA / Elliptic Curve Private Key"
+regex = '''-----BEGIN (RSA|EC|DSA|OPENSSH|PRIVATE) KEY-----'''
+tags = ["private-key"]

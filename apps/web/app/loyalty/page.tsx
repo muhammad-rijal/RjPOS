@@ -1,0 +1,1047 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { useI18n } from '@/lib/i18n';
+import { api } from '@/lib/api';
+import { SearchableSelect } from '@/components/common/SearchableSelect';
+import { ModalPortal } from '@/components/common/Modal';
+
+interface LoyaltyConfig {
+  id?: string;
+  isActive: boolean;
+  earnRateAmount: number;
+  earnPoints: number;
+  redeemRateValue: number;
+  minRedeemPoints: number;
+  maxRedeemPercent: number;
+  evaluationPeriodType: 'YEARLY_CALENDAR' | 'ROLLING_MONTHS' | 'MONTHLY' | 'CUSTOM';
+  periodEndMonth?: number;
+  periodEndDay?: number;
+}
+
+interface MemberLevel {
+  id: string;
+  code: string;
+  name: string;
+  minPoint: number;
+  discountPercent: number;
+  isDefault: boolean;
+  tierOrder: number;
+  upgradeMinPoints: number;
+  maintainMinPoints: number;
+  pointMultiplier: number;
+  rewardDescription?: string;
+  _count?: { customers: number };
+}
+
+interface PointLedger {
+  id: string;
+  createdAt: string;
+  type: 'EARN' | 'REDEEM' | 'EXPIRE' | 'TIER_UPGRADE' | 'TIER_DOWNGRADE' | 'TIER_MAINTAIN' | 'MANUAL_ADJUSTMENT';
+  points: number;
+  pointBalanceAfter: number;
+  tierPeriodBalanceAfter: number;
+  referenceDocNumber?: string;
+  notes?: string;
+  customer?: {
+    id: string;
+    name: string;
+    phone?: string;
+    code?: string;
+  };
+}
+
+export default function LoyaltyPage() {
+  const { locale } = useI18n();
+  const [activeTab, setActiveTab] = useState<'CONFIG' | 'TIERS' | 'EVALUATION' | 'LEDGER'>('CONFIG');
+  const [loading, setLoading] = useState(false);
+  const [toastMsg, setToastMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+
+  // Config State
+  const [config, setConfig] = useState<LoyaltyConfig>({
+    isActive: true,
+    earnRateAmount: 10000,
+    earnPoints: 1,
+    redeemRateValue: 100,
+    minRedeemPoints: 10,
+    maxRedeemPercent: 100,
+    evaluationPeriodType: 'YEARLY_CALENDAR',
+    periodEndMonth: 12,
+    periodEndDay: 31,
+  });
+  const [isSavingConfig, setIsSavingConfig] = useState(false);
+
+  // Tiers & Customers State
+  const [tiers, setTiers] = useState<MemberLevel[]>([]);
+  const [customers, setCustomers] = useState<any[]>([]);
+
+  // Tier Modal State
+  const [tierModalOpen, setTierModalOpen] = useState(false);
+  const [editingTier, setEditingTier] = useState<MemberLevel | null>(null);
+  const [tierForm, setTierForm] = useState<{
+    code: string;
+    name: string;
+    tierOrder: number;
+    minPoint: number;
+    upgradeMinPoints: number;
+    maintainMinPoints: number;
+    pointMultiplier: number;
+    discountPercent: number;
+    isDefault: boolean;
+    rewardDescription: string;
+  }>({
+    code: '',
+    name: '',
+    tierOrder: 1,
+    minPoint: 0,
+    upgradeMinPoints: 0,
+    maintainMinPoints: 0,
+    pointMultiplier: 1.0,
+    discountPercent: 0,
+    isDefault: false,
+    rewardDescription: '',
+  });
+  const [isSavingTier, setIsSavingTier] = useState(false);
+
+  // Evaluation Cycle State
+  const [evalDryRun, setEvalDryRun] = useState(true);
+  const [evaluating, setEvaluating] = useState(false);
+  const [evalResult, setEvalResult] = useState<any | null>(null);
+
+  // Ledger State
+  const [ledgers, setLedgers] = useState<PointLedger[]>([]);
+  const [filterCustomerId, setFilterCustomerId] = useState('');
+  const [filterLedgerType, setFilterLedgerType] = useState('ALL');
+
+  // Manual Adjust Modal
+  const [adjustModalOpen, setAdjustModalOpen] = useState(false);
+  const [adjustCustomerId, setAdjustCustomerId] = useState('');
+  const [adjustPoints, setAdjustPoints] = useState(10);
+  const [adjustType, setAdjustType] = useState<'MANUAL_ADJUSTMENT' | 'EARN' | 'REDEEM' | 'EXPIRE'>('MANUAL_ADJUSTMENT');
+  const [adjustNotes, setAdjustNotes] = useState('');
+  const [isAdjusting, setIsAdjusting] = useState(false);
+
+  const showToast = (text: string, type: 'success' | 'error') => {
+    setToastMsg({ text, type });
+    setTimeout(() => setToastMsg(null), 4000);
+  };
+
+  const loadAllData = async () => {
+    setLoading(true);
+    try {
+      const [cfgRes, tierRes, custRes, ledgersRes] = await Promise.all([
+        api.get<LoyaltyConfig>('/loyalty/config').catch(() => null),
+        api.get<MemberLevel[]>('/contacts/member-levels').catch(() => []),
+        api.get<any>('/contacts/customers?limit=200').catch(() => []),
+        api.get<PointLedger[]>('/loyalty/ledgers?limit=100').catch(() => []),
+      ]);
+
+      if (cfgRes) {
+        setConfig({
+          isActive: cfgRes.isActive ?? true,
+          earnRateAmount: cfgRes.earnRateAmount ?? 10000,
+          earnPoints: cfgRes.earnPoints ?? 1,
+          redeemRateValue: cfgRes.redeemRateValue ?? 100,
+          minRedeemPoints: cfgRes.minRedeemPoints ?? 10,
+          maxRedeemPercent: cfgRes.maxRedeemPercent ?? 100,
+          evaluationPeriodType: cfgRes.evaluationPeriodType ?? 'YEARLY_CALENDAR',
+          periodEndMonth: cfgRes.periodEndMonth ?? 12,
+          periodEndDay: cfgRes.periodEndDay ?? 31,
+        });
+      }
+
+      setTiers(Array.isArray(tierRes) ? tierRes : []);
+      const custList = Array.isArray(custRes) ? custRes : (custRes as any)?.data || (custRes as any)?.items || [];
+      setCustomers(custList);
+      setLedgers(Array.isArray(ledgersRes) ? ledgersRes : []);
+    } catch (e: any) {
+      console.error('Failed to load loyalty data:', e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadAllData();
+  }, []);
+
+  const handleSaveConfig = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSavingConfig(true);
+    try {
+      await api.put('/loyalty/config', config);
+      showToast('Konfigurasi program loyalty berhasil diperbarui.', 'success');
+      await loadAllData();
+    } catch (err: any) {
+      showToast(err.message || 'Gagal menyimpan konfigurasi loyalty', 'error');
+    } finally {
+      setIsSavingConfig(false);
+    }
+  };
+
+  const openCreateTierModal = () => {
+    setEditingTier(null);
+    setTierForm({
+      code: '',
+      name: '',
+      tierOrder: tiers.length + 1,
+      minPoint: 0,
+      upgradeMinPoints: 0,
+      maintainMinPoints: 0,
+      pointMultiplier: 1.0,
+      discountPercent: 0,
+      isDefault: tiers.length === 0,
+      rewardDescription: '',
+    });
+    setTierModalOpen(true);
+  };
+
+  const openEditTierModal = (t: MemberLevel) => {
+    setEditingTier(t);
+    setTierForm({
+      code: t.code,
+      name: t.name,
+      tierOrder: t.tierOrder ?? 1,
+      minPoint: t.minPoint ?? 0,
+      upgradeMinPoints: t.upgradeMinPoints ?? 0,
+      maintainMinPoints: t.maintainMinPoints ?? 0,
+      pointMultiplier: t.pointMultiplier ?? 1.0,
+      discountPercent: t.discountPercent ?? 0,
+      isDefault: t.isDefault ?? false,
+      rewardDescription: t.rewardDescription ?? '',
+    });
+    setTierModalOpen(true);
+  };
+
+  const handleSaveTier = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!tierForm.code || !tierForm.name) {
+      showToast('Kode dan Nama tier wajib diisi', 'error');
+      return;
+    }
+    setIsSavingTier(true);
+    try {
+      if (editingTier) {
+        await api.put(`/contacts/member-levels/${editingTier.id}`, {
+          name: tierForm.name,
+          tierOrder: Number(tierForm.tierOrder),
+          minPoint: Number(tierForm.minPoint),
+          upgradeMinPoints: Number(tierForm.upgradeMinPoints),
+          maintainMinPoints: Number(tierForm.maintainMinPoints),
+          pointMultiplier: Number(tierForm.pointMultiplier),
+          discountPercent: Number(tierForm.discountPercent),
+          isDefault: Boolean(tierForm.isDefault),
+          rewardDescription: tierForm.rewardDescription,
+        });
+        showToast('Member tier berhasil diperbarui.', 'success');
+      } else {
+        await api.post('/contacts/member-levels', {
+          code: tierForm.code.toUpperCase().trim(),
+          name: tierForm.name,
+          tierOrder: Number(tierForm.tierOrder),
+          minPoint: Number(tierForm.minPoint),
+          upgradeMinPoints: Number(tierForm.upgradeMinPoints),
+          maintainMinPoints: Number(tierForm.maintainMinPoints),
+          pointMultiplier: Number(tierForm.pointMultiplier),
+          discountPercent: Number(tierForm.discountPercent),
+          isDefault: Boolean(tierForm.isDefault),
+          rewardDescription: tierForm.rewardDescription,
+        });
+        showToast('Member tier baru berhasil ditambahkan.', 'success');
+      }
+      setTierModalOpen(false);
+      await loadAllData();
+    } catch (err: any) {
+      showToast(err.message || 'Gagal menyimpan member tier', 'error');
+    } finally {
+      setIsSavingTier(false);
+    }
+  };
+
+  const handleDeleteTier = async (t: MemberLevel) => {
+    if (!window.confirm(`Hapus tier "${t.name}"? Pastikan tidak ada member yang sedang berada di tier ini.`)) return;
+    try {
+      await api.delete(`/contacts/member-levels/${t.id}`);
+      showToast(`Tier "${t.name}" berhasil dihapus.`, 'success');
+      await loadAllData();
+    } catch (err: any) {
+      showToast(err.message || 'Gagal menghapus tier', 'error');
+    }
+  };
+
+  const handleRunEvaluation = async () => {
+    setEvaluating(true);
+    setEvalResult(null);
+    try {
+      const res = await api.post<any>('/loyalty/evaluate-cycle', { dryRun: evalDryRun });
+      setEvalResult(res);
+      showToast(
+        evalDryRun ? 'Simulasi evaluasi tier selesai.' : 'Evaluasi berkala tier member berhasil dieksekusi!',
+        'success',
+      );
+      if (!evalDryRun) {
+        await loadAllData();
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Gagal menjalankan evaluasi tier', 'error');
+    } finally {
+      setEvaluating(false);
+    }
+  };
+
+  const handleAdjustPoints = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!adjustCustomerId || !adjustPoints) {
+      showToast('Pilih pelanggan dan masukkan nominal poin', 'error');
+      return;
+    }
+    setIsAdjusting(true);
+    try {
+      await api.post(`/loyalty/customers/${adjustCustomerId}/adjust-points`, {
+        points: Number(adjustPoints),
+        type: adjustType,
+        notes: adjustNotes,
+      });
+      showToast('Penyesuaian poin berhasil dicatat.', 'success');
+      setAdjustModalOpen(false);
+      await loadAllData();
+    } catch (err: any) {
+      showToast(err.message || 'Gagal menyesuaikan poin', 'error');
+    } finally {
+      setIsAdjusting(false);
+    }
+  };
+
+  const fmtDate = (d?: string) =>
+    d ? new Date(d).toLocaleString(locale === 'id' ? 'id-ID' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+
+  const [ledgerPage, setLedgerPage] = useState(1);
+  const ledgerPageSize = 10;
+
+  const filteredLedgers = ledgers.filter((l) => {
+    if (filterCustomerId && l.customer?.id !== filterCustomerId) return false;
+    if (filterLedgerType !== 'ALL' && l.type !== filterLedgerType) return false;
+    return true;
+  });
+
+  const totalLedgerPages = Math.max(1, Math.ceil(filteredLedgers.length / ledgerPageSize));
+  const paginatedLedgers = filteredLedgers.slice((ledgerPage - 1) * ledgerPageSize, ledgerPage * ledgerPageSize);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+      {toastMsg && (
+        <div
+          className={`alert ${toastMsg.type === 'success' ? 'alert-success' : 'alert-danger'}`}
+          style={{ position: 'fixed', top: '16px', right: '16px', zIndex: 9999, minWidth: '280px', boxShadow: 'var(--shadow-lg)' }}
+        >
+          {toastMsg.text}
+        </div>
+      )}
+
+      {/* Header */}
+      <div className="page-header-container">
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', fontSize: '13px', color: 'var(--text-muted)' }}>
+            <span>Promosi & Pelanggan</span>
+            <span>/</span>
+            <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>Loyalty & Member Tier</span>
+          </div>
+          <h1 style={{ fontSize: '24px', marginBottom: '6px' }}>Program Loyalty & Tingkatan Member</h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>
+            Atur aturan konversi poin belanja, tingkatan member kustom (Bronze, Silver, Gold, Platinum), kebijakan evaluasi otomatis, dan audit mutasi poin.
+          </p>
+        </div>
+
+        <div className="page-header-actions">
+          <button className="btn btn-secondary" onClick={() => setAdjustModalOpen(true)}>
+            ± Sesuaikan Poin Manual
+          </button>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-color)', paddingBottom: '8px' }}>
+        {[
+          { key: 'CONFIG', label: '⚙️ Konfigurasi Dasar Program' },
+          { key: 'TIERS', label: `🏆 Tingkatan Member Tier (${tiers.length})` },
+          { key: 'EVALUATION', label: '🔄 Evaluasi & Siklus Tier' },
+          { key: 'LEDGER', label: '📜 Riwayat Mutasi Ledger Poin' },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            className={`btn btn-sm ${activeTab === tab.key ? 'btn-primary' : 'btn-ghost'}`}
+            style={{ border: activeTab === tab.key ? 'none' : '1px solid var(--border-color)' }}
+            onClick={() => setActiveTab(tab.key as any)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {loading && (
+        <div style={{ fontSize: '13px', color: 'var(--text-muted)', padding: '8px' }}>
+          Memuat data loyalty & member tier...
+        </div>
+      )}
+
+      {/* TAB 1: CONFIG */}
+      {activeTab === 'CONFIG' && (
+        <form onSubmit={handleSaveConfig} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div className="card" style={{ padding: '24px' }}>
+            <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '16px' }}>Pengaturan Konversi Poin Belanja</h3>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px', padding: '12px', backgroundColor: 'var(--bg-secondary)', borderRadius: '6px' }}>
+              <input
+                type="checkbox"
+                id="loyaltyActive"
+                checked={config.isActive}
+                onChange={(e) => setConfig((prev) => ({ ...prev, isActive: e.target.checked }))}
+                style={{ width: '18px', height: '18px' }}
+              />
+              <label htmlFor="loyaltyActive" style={{ fontWeight: 600, fontSize: '14px', cursor: 'pointer' }}>
+                Aktifkan Program Loyalty Member pada POS & Transaksi
+              </label>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px' }}>
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label className="form-label">
+                  Nilai Belanja untuk 1 Poin (Earn Rate Rp)
+                </label>
+                <input
+                  type="number"
+                  className="form-control"
+                  min="100"
+                  value={config.earnRateAmount}
+                  onChange={(e) => setConfig((prev) => ({ ...prev, earnRateAmount: Number(e.target.value) }))}
+                  required
+                />
+                <span className="form-hint">Contoh: Rp 10.000 belanja = 1 Poin didapat</span>
+              </div>
+
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label className="form-label">
+                  Nilai Tukar 1 Poin ke Rupiah (Redeem Rate Rp)
+                </label>
+                <input
+                  type="number"
+                  className="form-control"
+                  min="1"
+                  value={config.redeemRateValue}
+                  onChange={(e) => setConfig((prev) => ({ ...prev, redeemRateValue: Number(e.target.value) }))}
+                  required
+                />
+                <span className="form-hint">Contoh: 1 Poin dapat memotong tagihan Rp 100</span>
+              </div>
+
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label className="form-label">
+                  Minimum Poin untuk Dapat Ditukar
+                </label>
+                <input
+                  type="number"
+                  className="form-control"
+                  min="1"
+                  value={config.minRedeemPoints}
+                  onChange={(e) => setConfig((prev) => ({ ...prev, minRedeemPoints: Number(e.target.value) }))}
+                  required
+                />
+                <span className="form-hint">Minimal saldo poin agar dapat digunakan saat kasir</span>
+              </div>
+
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label className="form-label">
+                  Maksimum Persentase Pemotongan Tagihan (%)
+                </label>
+                <input
+                  type="number"
+                  className="form-control"
+                  min="1"
+                  max="100"
+                  value={config.maxRedeemPercent}
+                  onChange={(e) => setConfig((prev) => ({ ...prev, maxRedeemPercent: Number(e.target.value) }))}
+                  required
+                />
+                <span className="form-hint">Maksimum diskon dari poin terhadap total tagihan</span>
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <button type="submit" className="btn btn-primary" disabled={isSavingConfig}>
+              {isSavingConfig ? 'Menyimpan...' : 'Simpan Pengaturan Loyalty'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* TAB 2: TIERS */}
+      {activeTab === 'TIERS' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <h3 style={{ fontSize: '16px', fontWeight: 700 }}>Daftar Tingkatan Member Tier</h3>
+              <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
+                Urutan tier menentukan prioritas kenaikan tingkat, multiplier perolehan poin belanja, dan diskon otomatis.
+              </p>
+            </div>
+            <button className="btn btn-primary btn-sm" onClick={openCreateTierModal}>
+              + Tambah Tier Baru
+            </button>
+          </div>
+
+          <div className="card">
+            <div className="table-container">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>{locale === 'id' ? 'Urutan' : 'Order'}</th>
+                    <th>{locale === 'id' ? 'Kode / Nama Tier' : 'Code / Tier Name'}</th>
+                    <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Min Poin Awal' : 'Min Start Points'}</th>
+                    <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Syarat Naik Tier' : 'Upgrade Requirement'}</th>
+                    <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Syarat Bertahan' : 'Retention Requirement'}</th>
+                    <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Multiplier Poin' : 'Point Multiplier'}</th>
+                    <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Diskon Member' : 'Member Discount'}</th>
+                    <th>{locale === 'id' ? 'Default' : 'Default'}</th>
+                    <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Aksi' : 'Actions'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tiers.length === 0 ? (
+                    <tr>
+                      <td colSpan={9} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                        Belum ada tingkatan member. Klik tombol Tambah Tier Baru.
+                      </td>
+                    </tr>
+                  ) : (
+                    tiers.map((t) => (
+                      <tr key={t.id}>
+                        <td>
+                          <span className="badge badge-neutral" style={{ fontWeight: 700 }}>
+                            #{t.tierOrder}
+                          </span>
+                        </td>
+                        <td>
+                          <strong>{t.name}</strong>
+                          <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>{t.code}</div>
+                        </td>
+                        <td style={{ textAlign: 'right', fontWeight: 600 }}>{t.minPoint.toLocaleString()} pts</td>
+                        <td style={{ textAlign: 'right', color: 'var(--brand-ocean)', fontWeight: 600 }}>
+                          {t.upgradeMinPoints ? `${t.upgradeMinPoints.toLocaleString()} pts` : '-'}
+                        </td>
+                        <td style={{ textAlign: 'right', color: 'var(--color-warning)', fontWeight: 600 }}>
+                          {t.maintainMinPoints ? `${t.maintainMinPoints.toLocaleString()} pts` : '-'}
+                        </td>
+                        <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--color-success)' }}>
+                          {t.pointMultiplier || 1.0}x
+                        </td>
+                        <td style={{ textAlign: 'right', fontWeight: 600 }}>{t.discountPercent}%</td>
+                        <td>
+                          {t.isDefault ? <span className="badge badge-success">Default Tier</span> : '-'}
+                        </td>
+                        <td style={{ textAlign: 'center' }}>
+                          <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
+                            <button className="btn btn-ghost btn-sm" onClick={() => openEditTierModal(t)}>
+                              Edit
+                            </button>
+                            <button
+                              className="btn btn-ghost btn-sm"
+                              style={{ color: 'var(--color-danger)' }}
+                              onClick={() => handleDeleteTier(t)}
+                            >
+                              Hapus
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: EVALUATION */}
+      {activeTab === 'EVALUATION' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div className="card" style={{ padding: '24px' }}>
+            <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '8px' }}>Kebijakan Siklus Evaluasi Tier Member</h3>
+            <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '20px' }}>
+              Pilih mode periode evaluasi untuk menghitung akumulasi poin tier pelanggan dan menentukan apakah member berhak naik tier (*Upgrade*), tetap bertahan (*Maintain*), atau diturunkan (*Downgrade*).
+            </p>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginBottom: '20px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
+                  Tipe Periode Evaluasi
+                </label>
+                <select
+                  className="form-control"
+                  value={config.evaluationPeriodType}
+                  onChange={(e) => setConfig((prev) => ({ ...prev, evaluationPeriodType: e.target.value as any }))}
+                >
+                  <option value="YEARLY_CALENDAR">Kalender Tahunan (1 Jan - 31 Des)</option>
+                  <option value="ROLLING_MONTHS">Rolling 12 Bulan (12 bulan terakhir sejak transaksi)</option>
+                  <option value="MONTHLY">Bulanan (Reset setiap akhir bulan)</option>
+                  <option value="CUSTOM">Kustom Tanggal Tetap</option>
+                </select>
+              </div>
+
+              {config.evaluationPeriodType === 'CUSTOM' && (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>Bulan Berakhir</label>
+                    <input
+                      type="number"
+                      className="form-control"
+                      min="1"
+                      max="12"
+                      value={config.periodEndMonth || 12}
+                      onChange={(e) => setConfig((prev) => ({ ...prev, periodEndMonth: Number(e.target.value) }))}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>Hari Berakhir</label>
+                    <input
+                      type="number"
+                      className="form-control"
+                      min="1"
+                      max="31"
+                      value={config.periodEndDay || 31}
+                      onChange={(e) => setConfig((prev) => ({ ...prev, periodEndDay: Number(e.target.value) }))}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '20px' }}>
+              <h4 style={{ fontSize: '15px', fontWeight: 600, marginBottom: '8px' }}>Eksekusi Evaluasi Siklus Tier</h4>
+              <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px' }}>
+                Jalankan evaluasi untuk seluruh member terdaftar. Anda dapat menjalankan <strong>Simulasi (Dry Run)</strong> terlebih dahulu untuk meninjau proyeksi tanpa mengubah data aktual.
+              </p>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px' }}>
+                  <input
+                    type="checkbox"
+                    checked={evalDryRun}
+                    onChange={(e) => setEvalDryRun(e.target.checked)}
+                    style={{ width: '16px', height: '16px' }}
+                  />
+                  <span>Mode Simulasi / Dry Run (Tidak mengubah data pelanggan)</span>
+                </label>
+
+                <button
+                  type="button"
+                  className={`btn ${evalDryRun ? 'btn-secondary' : 'btn-warning'}`}
+                  disabled={evaluating}
+                  onClick={handleRunEvaluation}
+                >
+                  {evaluating ? 'Memproses Evaluasi...' : evalDryRun ? '▶ Jalankan Simulasi Evaluasi' : '⚡ Eksekusi Evaluasi Tier & Terapkan'}
+                </button>
+              </div>
+
+              {/* Eval Result View */}
+              {evalResult && (
+                <div style={{ marginTop: '20px', padding: '16px', backgroundColor: 'var(--bg-secondary)', borderRadius: '8px' }}>
+                  <h4 style={{ fontSize: '14px', fontWeight: 700, marginBottom: '12px' }}>
+                    Hasil Evaluasi ({evalResult.isDryRun ? 'SIMULASI' : 'TEREKSEKUSI'})
+                  </h4>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '16px' }}>
+                    <div className="card" style={{ padding: '12px' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Total Member Dievaluasi</div>
+                      <div style={{ fontWeight: 700, fontSize: '16px' }}>{evalResult.totalEvaluated || 0}</div>
+                    </div>
+                    <div className="card" style={{ padding: '12px' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--color-success)' }}>Naik Tier (Upgrade)</div>
+                      <div style={{ fontWeight: 700, fontSize: '16px', color: 'var(--color-success)' }}>{evalResult.upgradedCount || 0}</div>
+                    </div>
+                    <div className="card" style={{ padding: '12px' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--brand-ocean)' }}>Tetap Bertahan (Maintain)</div>
+                      <div style={{ fontWeight: 700, fontSize: '16px' }}>{evalResult.maintainedCount || 0}</div>
+                    </div>
+                    <div className="card" style={{ padding: '12px' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--color-danger)' }}>Turun Tier (Downgrade)</div>
+                      <div style={{ fontWeight: 700, fontSize: '16px', color: 'var(--color-danger)' }}>{evalResult.downgradedCount || 0}</div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: LEDGER */}
+      {activeTab === 'LEDGER' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <div className="card" style={{ padding: '16px' }}>
+            <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <div style={{ minWidth: '240px' }}>
+                <SearchableSelect
+                  options={[
+                    { value: '', label: 'Semua Pelanggan' },
+                    ...customers.map((c) => ({ value: c.id, label: `${c.name} (${c.phone || c.code})` })),
+                  ]}
+                  value={filterCustomerId}
+                  onChange={(val) => setFilterCustomerId(val)}
+                  placeholder="Filter Pelanggan..."
+                />
+              </div>
+
+              <select
+                className="form-control"
+                value={filterLedgerType}
+                onChange={(e) => setFilterLedgerType(e.target.value)}
+                style={{ maxWidth: '200px' }}
+              >
+                <option value="ALL">Semua Tipe Transaksi</option>
+                <option value="EARN">Perolehan (EARN)</option>
+                <option value="REDEEM">Penukaran (REDEEM)</option>
+                <option value="TIER_UPGRADE">Kenaikan Tier</option>
+                <option value="TIER_DOWNGRADE">Penurunan Tier</option>
+                <option value="MANUAL_ADJUSTMENT">Penyesuaian Manual</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="card">
+            <div className="table-container">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>{locale === 'id' ? 'Waktu' : 'Time'}</th>
+                    <th>{locale === 'id' ? 'Pelanggan' : 'Customer'}</th>
+                    <th>{locale === 'id' ? 'Tipe Aksi' : 'Action Type'}</th>
+                    <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Perubahan Poin' : 'Points Change'}</th>
+                    <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Saldo Poin Akhir' : 'Ending Balance'}</th>
+                    <th>{locale === 'id' ? 'Ref Dokumen' : 'Doc Reference'}</th>
+                    <th>{locale === 'id' ? 'Catatan' : 'Notes'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredLedgers.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                        Belum ada riwayat mutasi ledger poin.
+                      </td>
+                    </tr>
+                  ) : (
+                    paginatedLedgers.map((l) => (
+                      <tr key={l.id}>
+                        <td>{fmtDate(l.createdAt)}</td>
+                        <td>
+                          <strong>{l.customer?.name || 'Pelanggan'}</strong>
+                          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{l.customer?.phone}</div>
+                        </td>
+                        <td>
+                          <span className={`badge ${l.points >= 0 ? 'badge-success' : 'badge-danger'}`}>
+                            {l.type}
+                          </span>
+                        </td>
+                        <td style={{ textAlign: 'right', fontWeight: 700, color: l.points >= 0 ? 'var(--color-success)' : 'var(--color-danger)' }}>
+                          {l.points >= 0 ? `+${l.points}` : l.points}
+                        </td>
+                        <td style={{ textAlign: 'right', fontWeight: 600 }}>{l.pointBalanceAfter} pts</td>
+                        <td style={{ fontFamily: 'var(--font-mono)', fontSize: '12px' }}>{l.referenceDocNumber || '-'}</td>
+                        <td style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{l.notes || '-'}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination Footer */}
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '12px 16px',
+                borderTop: '1px solid var(--border-subtle)',
+                flexWrap: 'wrap',
+                gap: '12px',
+                fontSize: '13px',
+                color: 'var(--text-muted)',
+              }}
+            >
+              <div>
+                Menampilkan {filteredLedgers.length === 0 ? 0 : (ledgerPage - 1) * ledgerPageSize + 1} -{' '}
+                {Math.min(ledgerPage * ledgerPageSize, filteredLedgers.length)} dari {filteredLedgers.length} mutasi poin
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setLedgerPage((p) => Math.max(1, p - 1))}
+                  disabled={ledgerPage <= 1}
+                >
+                  &larr; Sebelumnya
+                </button>
+                <span style={{ fontWeight: 600, color: 'var(--text-main)', padding: '0 4px' }}>
+                  {ledgerPage} / {totalLedgerPages}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setLedgerPage((p) => Math.min(totalLedgerPages, p + 1))}
+                  disabled={ledgerPage >= totalLedgerPages}
+                >
+                  Selanjutnya &rarr;
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tier Create/Edit Modal */}
+      {tierModalOpen && (
+        <ModalPortal isOpen={tierModalOpen} onClose={() => setTierModalOpen(false)}>
+          <div className="modal-card modal-card-lg" style={{ maxWidth: '640px', maxHeight: '90vh', overflowY: 'auto' }}>
+            <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0 }}>
+                {editingTier ? `Edit Member Tier: ${editingTier.name}` : 'Tambah Member Tier Baru'}
+              </h2>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setTierModalOpen(false)}>✕</button>
+            </div>
+
+            <form onSubmit={handleSaveTier} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
+                    Kode Tier <span style={{ color: 'var(--color-danger)' }}>*</span>
+                  </label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={tierForm.code}
+                    disabled={!!editingTier}
+                    onChange={(e) => setTierForm((prev) => ({ ...prev, code: e.target.value.toUpperCase() }))}
+                    placeholder="Contoh: GOLD"
+                    required
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
+                    Nama Tingkatan <span style={{ color: 'var(--color-danger)' }}>*</span>
+                  </label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={tierForm.name}
+                    onChange={(e) => setTierForm((prev) => ({ ...prev, name: e.target.value }))}
+                    placeholder="Contoh: Gold Member"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
+                    Urutan Tier
+                  </label>
+                  <input
+                    type="number"
+                    className="form-control"
+                    min="1"
+                    value={tierForm.tierOrder}
+                    onChange={(e) => setTierForm((prev) => ({ ...prev, tierOrder: Number(e.target.value) }))}
+                    required
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
+                    Poin Multiplier
+                  </label>
+                  <input
+                    type="number"
+                    className="form-control"
+                    min="0.1"
+                    step="0.05"
+                    value={tierForm.pointMultiplier}
+                    onChange={(e) => setTierForm((prev) => ({ ...prev, pointMultiplier: Number(e.target.value) }))}
+                    required
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
+                    Diskon Otomatis (%)
+                  </label>
+                  <input
+                    type="number"
+                    className="form-control"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    value={tierForm.discountPercent}
+                    onChange={(e) => setTierForm((prev) => ({ ...prev, discountPercent: Number(e.target.value) }))}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
+                    Min Poin Registrasi
+                  </label>
+                  <input
+                    type="number"
+                    className="form-control"
+                    min="0"
+                    value={tierForm.minPoint}
+                    onChange={(e) => setTierForm((prev) => ({ ...prev, minPoint: Number(e.target.value) }))}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
+                    Syarat Naik (Upgrade)
+                  </label>
+                  <input
+                    type="number"
+                    className="form-control"
+                    min="0"
+                    value={tierForm.upgradeMinPoints}
+                    onChange={(e) => setTierForm((prev) => ({ ...prev, upgradeMinPoints: Number(e.target.value) }))}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
+                    Syarat Bertahan (Maintain)
+                  </label>
+                  <input
+                    type="number"
+                    className="form-control"
+                    min="0"
+                    value={tierForm.maintainMinPoints}
+                    onChange={(e) => setTierForm((prev) => ({ ...prev, maintainMinPoints: Number(e.target.value) }))}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
+                  Deskripsi Keuntungan & Reward Tier
+                </label>
+                <textarea
+                  className="form-control"
+                  rows={2}
+                  value={tierForm.rewardDescription}
+                  onChange={(e) => setTierForm((prev) => ({ ...prev, rewardDescription: e.target.value }))}
+                  placeholder="Contoh: Dapatkan diskon 5% seluruh produk dan bonus 1.5x perolehan poin belanja."
+                />
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <input
+                  type="checkbox"
+                  id="tierIsDefault"
+                  checked={tierForm.isDefault}
+                  onChange={(e) => setTierForm((prev) => ({ ...prev, isDefault: e.target.checked }))}
+                />
+                <label htmlFor="tierIsDefault" style={{ fontSize: '13px', cursor: 'pointer' }}>
+                  Jadikan tingkat standar (*Default Tier*) untuk member baru
+                </label>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '12px', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
+                <button type="button" className="btn btn-ghost" onClick={() => setTierModalOpen(false)}>
+                  Batal
+                </button>
+                <button type="submit" className="btn btn-primary" disabled={isSavingTier}>
+                  {isSavingTier ? 'Menyimpan...' : 'Simpan Tier'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </ModalPortal>
+      )}
+
+      {/* Manual Point Adjust Modal */}
+      {adjustModalOpen && (
+        <ModalPortal isOpen={adjustModalOpen} onClose={() => setAdjustModalOpen(false)}>
+          <div className="modal-card" style={{ maxWidth: '520px' }}>
+            <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0 }}>Penyesuaian Poin Manual</h2>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAdjustModalOpen(false)}>✕</button>
+            </div>
+
+            <form onSubmit={handleAdjustPoints} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
+                  Pilih Pelanggan <span style={{ color: 'var(--color-danger)' }}>*</span>
+                </label>
+                <SearchableSelect
+                  options={customers.map((c) => ({ value: c.id, label: `${c.name} (${c.phone || c.code})` }))}
+                  value={adjustCustomerId}
+                  onChange={(val) => setAdjustCustomerId(val)}
+                  placeholder="Cari pelanggan..."
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
+                    Tipe Mutasi
+                  </label>
+                  <select
+                    className="form-control"
+                    value={adjustType}
+                    onChange={(e) => setAdjustType(e.target.value as any)}
+                  >
+                    <option value="MANUAL_ADJUSTMENT">Koreksi Manual (+/-)</option>
+                    <option value="EARN">Hadiah / Bonus (EARN)</option>
+                    <option value="REDEEM">Pengurangan (REDEEM)</option>
+                    <option value="EXPIRE">Kadaluarsa (EXPIRE)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
+                    Jumlah Poin (Dapat Negatif)
+                  </label>
+                  <input
+                    type="number"
+                    className="form-control"
+                    value={adjustPoints}
+                    onChange={(e) => setAdjustPoints(Number(e.target.value))}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
+                  Alasan Penyesuaian
+                </label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={adjustNotes}
+                  onChange={(e) => setAdjustNotes(e.target.value)}
+                  placeholder="Contoh: Kompensasi kendala layanan..."
+                  required
+                />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '12px', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
+                <button type="button" className="btn btn-ghost" onClick={() => setAdjustModalOpen(false)}>
+                  Batal
+                </button>
+                <button type="submit" className="btn btn-primary" disabled={isAdjusting}>
+                  {isAdjusting ? 'Menyimpan...' : 'Simpan Mutasi Poin'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </ModalPortal>
+      )}
+    </div>
+  );
+}

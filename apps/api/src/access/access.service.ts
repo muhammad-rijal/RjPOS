@@ -1,0 +1,458 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import * as argon2 from 'argon2';
+import { PrismaService } from '../database/prisma.service';
+import { AuditService } from '../audit/audit.service';
+import type {
+  AuditQueryDto,
+  CreateRoleDto,
+  CreateUserDto,
+  PurgeAuditDto,
+  UpdateRoleDto,
+  UpdateUserDto,
+} from './access.dto';
+
+@Injectable()
+export class AccessService {
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Inject(AuditService) private readonly auditService: AuditService,
+  ) {}
+
+  async getMyAccess(userId: string) {
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      include: {
+        roles: {
+          include: {
+            role: {
+              include: {
+                permissions: { include: { permission: true } },
+              },
+            },
+          },
+        },
+        outletAccess: { include: { outlet: true } },
+      },
+    });
+
+    return {
+      roles: user.roles.map(({ role }) => role.code),
+      permissions: [
+        ...new Set(
+          user.roles.flatMap(({ role }) => role.permissions.map(({ permission }) => permission.code)),
+        ),
+      ],
+      outlets: user.outletAccess.map(({ outlet }) => ({
+        id: outlet.id,
+        code: outlet.code,
+        name: outlet.name,
+      })),
+    };
+  }
+
+  async getAuditLogs(userId: string, query?: AuditQueryDto) {
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    const page = Math.max(1, Number(query?.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(query?.limit) || 50));
+    const skip = (page - 1) * limit;
+
+    const where: any = {
+      organizationId: user.organizationId,
+    };
+
+    if (query?.action) {
+      where.action = { contains: query.action };
+    }
+    if (query?.entityType) {
+      where.entityType = query.entityType;
+    }
+    if (query?.actorUserId) {
+      where.actorUserId = query.actorUserId;
+    }
+    if (query?.startDate || query?.endDate) {
+      where.createdAt = {};
+      if (query.startDate) where.createdAt.gte = new Date(query.startDate);
+      if (query.endDate) where.createdAt.lte = new Date(query.endDate);
+    }
+
+    const [items, total] = await Promise.all([
+      this.prisma.auditLog.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit,
+        include: {
+          actor: { select: { id: true, email: true, displayName: true } },
+        },
+      }),
+      this.prisma.auditLog.count({ where }),
+    ]);
+
+    return {
+      items,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
+
+  async purgeAuditLogs(userId: string, dto?: PurgeAuditDto) {
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    const retentionDays = dto?.retentionDays ?? 90;
+    const cutoffDate = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000);
+
+    const result = await this.prisma.auditLog.deleteMany({
+      where: {
+        organizationId: user.organizationId,
+        createdAt: { lt: cutoffDate },
+      },
+    });
+
+    await this.auditService.record({
+      organizationId: user.organizationId,
+      actorUserId: userId,
+      action: 'access.audit.purge',
+      entityType: 'AuditLog',
+      metadata: { retentionDays, deletedCount: result.count, cutoffDate: cutoffDate.toISOString() },
+    });
+
+    return {
+      message: `Audit logs older than ${retentionDays} days purged successfully`,
+      deletedCount: result.count,
+      cutoffDate,
+    };
+  }
+
+  async listUsers(userId: string) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    const users = await this.prisma.user.findMany({
+      where: { organizationId: actor.organizationId },
+      include: {
+        roles: { include: { role: true } },
+        outletAccess: { include: { outlet: true } },
+      },
+      orderBy: { displayName: 'asc' },
+    });
+
+    return users.map((user) => ({
+      id: user.id,
+      email: user.email,
+      displayName: user.displayName,
+      status: user.status,
+      twoFactorEnabled: !!user.twoFactorEnabled,
+      roles: user.roles.map(({ role }) => ({ id: role.id, code: role.code, name: role.name })),
+      outlets: user.outletAccess.map(({ outlet }) => ({ id: outlet.id, code: outlet.code, name: outlet.name })),
+    }));
+  }
+
+  async createUser(actorUserId: string, dto: CreateUserDto) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+
+    const existing = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    if (existing) {
+      throw new ConflictException(`User with email ${dto.email} already exists`);
+    }
+
+    const passwordHash = await argon2.hash(dto.password);
+
+    const newUser = await this.prisma.user.create({
+      data: {
+        organizationId: actor.organizationId,
+        email: dto.email,
+        displayName: dto.displayName,
+        passwordHash,
+        status: dto.status ?? 'ACTIVE',
+        twoFactorEnabled: dto.twoFactorEnabled ?? false,
+        roles: dto.roleIds?.length
+          ? { create: dto.roleIds.map((roleId) => ({ roleId })) }
+          : undefined,
+        outletAccess: dto.outletIds?.length
+          ? { create: dto.outletIds.map((outletId) => ({ outletId })) }
+          : undefined,
+      },
+      include: {
+        roles: { include: { role: true } },
+        outletAccess: { include: { outlet: true } },
+      },
+    });
+
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId,
+      action: 'access.user.create',
+      entityType: 'User',
+      entityId: newUser.id,
+      metadata: { email: newUser.email, displayName: newUser.displayName },
+    });
+
+    return {
+      id: newUser.id,
+      email: newUser.email,
+      displayName: newUser.displayName,
+      status: newUser.status,
+      twoFactorEnabled: newUser.twoFactorEnabled,
+      roles: newUser.roles.map(({ role }) => ({ id: role.id, code: role.code })),
+      outlets: newUser.outletAccess.map(({ outlet }) => ({ id: outlet.id, code: outlet.code })),
+    };
+  }
+
+  async updateUser(actorUserId: string, targetUserId: string, dto: UpdateUserDto) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const targetUser = await this.prisma.user.findFirst({
+      where: { id: targetUserId, organizationId: actor.organizationId },
+    });
+
+    if (!targetUser) {
+      throw new NotFoundException(`User with ID ${targetUserId} not found`);
+    }
+
+    const updateData: any = {};
+    if (dto.displayName !== undefined) updateData.displayName = dto.displayName;
+    if (dto.status !== undefined) updateData.status = dto.status;
+    if (dto.twoFactorEnabled !== undefined) updateData.twoFactorEnabled = dto.twoFactorEnabled;
+    if (dto.email !== undefined && dto.email !== targetUser.email) {
+      const emailTaken = await this.prisma.user.findUnique({ where: { email: dto.email } });
+      if (emailTaken) throw new ConflictException(`Email ${dto.email} is already in use`);
+      updateData.email = dto.email;
+    }
+    if (dto.password) {
+      updateData.passwordHash = await argon2.hash(dto.password);
+    }
+
+    if (dto.roleIds !== undefined) {
+      await this.prisma.userRole.deleteMany({ where: { userId: targetUserId } });
+      if (dto.roleIds.length > 0) {
+        updateData.roles = {
+          create: dto.roleIds.map((roleId) => ({ roleId })),
+        };
+      }
+    }
+
+    if (dto.outletIds !== undefined) {
+      await this.prisma.userOutletAccess.deleteMany({ where: { userId: targetUserId } });
+      if (dto.outletIds.length > 0) {
+        updateData.outletAccess = {
+          create: dto.outletIds.map((outletId) => ({ outletId })),
+        };
+      }
+    }
+
+    const updated = await this.prisma.user.update({
+      where: { id: targetUserId },
+      data: updateData,
+      include: {
+        roles: { include: { role: true } },
+        outletAccess: { include: { outlet: true } },
+      },
+    });
+
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId,
+      action: 'access.user.update',
+      entityType: 'User',
+      entityId: targetUserId,
+      metadata: { fieldsUpdated: Object.keys(dto) },
+    });
+
+    return {
+      id: updated.id,
+      email: updated.email,
+      displayName: updated.displayName,
+      status: updated.status,
+      twoFactorEnabled: updated.twoFactorEnabled,
+      roles: updated.roles.map(({ role }) => ({ id: role.id, code: role.code })),
+      outlets: updated.outletAccess.map(({ outlet }) => ({ id: outlet.id, code: outlet.code })),
+    };
+  }
+
+  async deleteUser(actorUserId: string, targetUserId: string) {
+    if (actorUserId === targetUserId) {
+      throw new BadRequestException('Cannot delete or deactivate your own active user account');
+    }
+
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const targetUser = await this.prisma.user.findFirst({
+      where: { id: targetUserId, organizationId: actor.organizationId },
+    });
+
+    if (!targetUser) {
+      throw new NotFoundException(`User with ID ${targetUserId} not found`);
+    }
+
+    // Remove role assignments and set user to INACTIVE status as safe soft-delete
+    await this.prisma.userRole.deleteMany({ where: { userId: targetUserId } });
+    const updated = await this.prisma.user.update({
+      where: { id: targetUserId },
+      data: { status: 'INACTIVE' },
+    });
+
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId,
+      action: 'access.user.deactivate',
+      entityType: 'User',
+      entityId: targetUserId,
+    });
+
+    return { message: `User ${updated.displayName} has been deactivated`, user: updated };
+  }
+
+  async listPermissions(actorUserId: string) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    return this.prisma.permission.findMany({
+      where: { organizationId: actor.organizationId },
+      orderBy: { code: 'asc' },
+    });
+  }
+
+  async listRoles(userId: string) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    const roles = await this.prisma.role.findMany({
+      where: { organizationId: actor.organizationId },
+      include: {
+        permissions: { include: { permission: true } },
+        _count: { select: { users: true } },
+      },
+      orderBy: { code: 'asc' },
+    });
+
+    return roles.map((role) => ({
+      id: role.id,
+      code: role.code,
+      name: role.name,
+      userCount: role._count?.users || 0,
+      permissions: role.permissions.map(({ permission }) => ({
+        id: permission.id,
+        code: permission.code,
+        resource: permission.resource,
+        action: permission.action,
+      })),
+    }));
+  }
+
+  async createRole(actorUserId: string, dto: CreateRoleDto) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+
+    const existing = await this.prisma.role.findFirst({
+      where: { organizationId: actor.organizationId, code: dto.code },
+    });
+    if (existing) {
+      throw new ConflictException(`Role with code ${dto.code} already exists`);
+    }
+
+    const role = await this.prisma.role.create({
+      data: {
+        organizationId: actor.organizationId,
+        code: dto.code,
+        name: dto.name,
+        permissions: dto.permissionIds?.length
+          ? { create: dto.permissionIds.map((permissionId) => ({ permissionId })) }
+          : undefined,
+      },
+      include: { permissions: { include: { permission: true } } },
+    });
+
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId,
+      action: 'access.role.create',
+      entityType: 'Role',
+      entityId: role.id,
+      metadata: { code: role.code, name: role.name },
+    });
+
+    return {
+      id: role.id,
+      code: role.code,
+      name: role.name,
+      permissions: role.permissions.map(({ permission }) => permission.code),
+    };
+  }
+
+  async updateRole(actorUserId: string, roleId: string, dto: UpdateRoleDto) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const existing = await this.prisma.role.findFirst({
+      where: { id: roleId, organizationId: actor.organizationId },
+    });
+
+    if (!existing) {
+      throw new NotFoundException(`Role with ID ${roleId} not found`);
+    }
+
+    const updateData: any = {};
+    if (dto.name !== undefined) updateData.name = dto.name;
+
+    if (dto.permissionIds !== undefined) {
+      await this.prisma.rolePermission.deleteMany({ where: { roleId } });
+      if (dto.permissionIds.length > 0) {
+        updateData.permissions = {
+          create: dto.permissionIds.map((permissionId) => ({ permissionId })),
+        };
+      }
+    }
+
+    const updated = await this.prisma.role.update({
+      where: { id: roleId },
+      data: updateData,
+      include: { permissions: { include: { permission: true } } },
+    });
+
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId,
+      action: 'access.role.update',
+      entityType: 'Role',
+      entityId: roleId,
+      metadata: { fieldsUpdated: Object.keys(dto) },
+    });
+
+    return {
+      id: updated.id,
+      code: updated.code,
+      name: updated.name,
+      permissions: updated.permissions.map(({ permission }) => permission.code),
+    };
+  }
+
+  async deleteRole(actorUserId: string, roleId: string) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const existing = await this.prisma.role.findFirst({
+      where: { id: roleId, organizationId: actor.organizationId },
+      include: { users: true },
+    });
+
+    if (!existing) {
+      throw new NotFoundException(`Role with ID ${roleId} not found`);
+    }
+
+    if (existing.code === 'ADMIN') {
+      throw new BadRequestException('Role Administrator adalah role utama sistem dan tidak dapat dihapus');
+    }
+
+    if (existing.users.length > 0) {
+      throw new ConflictException(`Role is currently assigned to ${existing.users.length} active users`);
+    }
+
+    await this.prisma.rolePermission.deleteMany({ where: { roleId } });
+    await this.prisma.role.delete({ where: { id: roleId } });
+
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId,
+      action: 'access.role.delete',
+      entityType: 'Role',
+      entityId: roleId,
+      metadata: { code: existing.code, name: existing.name },
+    });
+
+    return { message: `Role ${existing.code} deleted successfully` };
+  }
+}

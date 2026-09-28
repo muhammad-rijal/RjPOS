@@ -1,0 +1,1036 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { useI18n } from '@/lib/i18n';
+import { api } from '@/lib/api';
+import { ModalPortal } from '@/components/common/Modal';
+import { SearchableSelect } from '@/components/common/SearchableSelect';
+import { Pagination } from '@/components/common/Pagination';
+
+interface ProductLotDetail {
+  lotId?: string;
+  lotNumber: string;
+  expiryDate?: string;
+  qtyOnHand: number;
+  qtyReserved?: number;
+  qtyAvailable: number;
+  avgCost?: number;
+  warehouseId?: string;
+  warehouseName?: string;
+  outletName?: string;
+}
+
+interface StockProductSummary {
+  productId: string;
+  sku: string;
+  barcode?: string;
+  name: string;
+  categoryName: string;
+  uomName: string;
+  isLotTracked: boolean;
+  beginningStock: number;
+  totalIn: number;
+  totalOut: number;
+  totalAdjustment: number;
+  endingStock: number;
+  currentOnHand: number;
+  currentReserved: number;
+  currentAvailable: number;
+  avgCost: number;
+  totalValuation: number;
+  lots: ProductLotDetail[];
+}
+
+interface WarehouseStockBreakdown {
+  warehouseId: string;
+  warehouseCode: string;
+  warehouseName: string;
+  outletName: string;
+  isDefault: boolean;
+  isSalesWarehouse: boolean;
+  qtyOnHand: number;
+  qtyReserved: number;
+  qtyAvailable: number;
+  avgCost: number;
+  totalValuation: number;
+  lots: {
+    lotId: string;
+    lotNumber: string;
+    expiryDate?: string;
+    manufactureDate?: string;
+    qtyOnHand: number;
+    qtyReserved: number;
+    qtyAvailable: number;
+    avgCost: number;
+  }[];
+}
+
+interface ProductWarehouseBreakdownResponse {
+  product: {
+    id: string;
+    sku: string;
+    code: string;
+    name: string;
+    barcode?: string;
+    imageUrl?: string;
+    categoryName: string;
+    uomName: string;
+    isLotTracked: boolean;
+    isExpiryTracked: boolean;
+    baseSellingPrice: number;
+    basePurchasePrice: number;
+  };
+  totals: {
+    qtyOnHand: number;
+    qtyReserved: number;
+    qtyAvailable: number;
+    totalValuation: number;
+  };
+  warehouses: WarehouseStockBreakdown[];
+}
+
+interface FlatLotStockRow {
+  key: string;
+  productId: string;
+  sku: string;
+  barcode?: string;
+  name: string;
+  categoryName: string;
+  uomName: string;
+  isLotTracked: boolean;
+  lotId?: string;
+  lotNumber: string;
+  expiryDate?: string;
+  daysUntilExpiry: number | null;
+  expiryStatus: 'SAFE' | 'EXPIRING_SOON' | 'EXPIRED' | 'NO_EXPIRY' | 'NON_LOT';
+  qtyOnHand: number;
+  qtyReserved: number;
+  qtyAvailable: number;
+  avgCost: number;
+  totalValuation: number;
+  warehouseName: string;
+  outletName: string;
+}
+
+interface WarehouseItem {
+  id: string;
+  name: string;
+  code: string;
+  outlet?: { id: string; name: string };
+}
+
+export default function StockOverviewPage() {
+  const { t, locale } = useI18n();
+
+  const [warehouses, setWarehouses] = useState<WarehouseItem[]>([]);
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
+  const [selectedWarehouseId, setSelectedWarehouseId] = useState<string>('');
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>('');
+  const [search, setSearch] = useState<string>('');
+  const [viewMode, setViewMode] = useState<'BY_ITEM' | 'BY_LOT'>('BY_ITEM');
+  const [expiryStatusFilter, setExpiryStatusFilter] = useState<'ALL' | 'EXPIRING_SOON' | 'EXPIRED' | 'SAFE' | 'NON_LOT'>('ALL');
+
+  const [stockList, setStockList] = useState<StockProductSummary[]>([]);
+  const [expandedProductIds, setExpandedProductIds] = useState<Set<string>>(new Set());
+  const [loading, setLoading] = useState(true);
+
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  // Multi-Warehouse Breakdown Modal (Catatan 12)
+  const [selectedProductIdForBreakdown, setSelectedProductIdForBreakdown] = useState<string | null>(null);
+  const [breakdownData, setBreakdownData] = useState<ProductWarehouseBreakdownResponse | null>(null);
+  const [breakdownLoading, setBreakdownLoading] = useState(false);
+  const [breakdownOnlyWithStock, setBreakdownOnlyWithStock] = useState(true);
+
+  // Load Meta
+  const loadMeta = async () => {
+    try {
+      const [whRes, catRes] = await Promise.all([
+        api.get<WarehouseItem[]>('/company/warehouses'),
+        api.get<any[]>('/catalog/categories'),
+      ]);
+      const loadedWhs = whRes || [];
+      setWarehouses(loadedWhs);
+      setCategories(catRes || []);
+    } catch (err) {
+      console.warn('Could not load metadata:', err);
+    }
+  };
+
+  useEffect(() => {
+    loadMeta();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const [recalculating, setRecalculating] = useState(false);
+
+  // Load Stock Overview Data
+  const loadStockData = async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (selectedWarehouseId) params.append('warehouseId', selectedWarehouseId);
+      if (selectedCategoryId) params.append('categoryId', selectedCategoryId);
+      if (search) params.append('search', search);
+
+      const res = await api.get<StockProductSummary[]>(`/inventory/stock-summary-by-product?${params.toString()}`);
+      setStockList(res || []);
+    } catch (err) {
+      console.warn('Could not load stock summary:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRecalculateAll = async () => {
+    setRecalculating(true);
+    try {
+      await api.post('/inventory/recalculate-all', {});
+      await loadStockData();
+    } catch (err) {
+      console.warn('Could not recalculate stock balances:', err);
+    } finally {
+      setRecalculating(false);
+    }
+  };
+
+  useEffect(() => {
+    loadStockData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedWarehouseId, selectedCategoryId]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, selectedWarehouseId, selectedCategoryId, viewMode, expiryStatusFilter]);
+
+  useEffect(() => {
+    const handleOutletChanged = async () => {
+      setSelectedWarehouseId('');
+      await loadMeta();
+      loadStockData();
+    };
+    window.addEventListener('rjpos:outlet-changed', handleOutletChanged);
+    return () => window.removeEventListener('rjpos:outlet-changed', handleOutletChanged);
+  }, []);
+
+  // Handle Search submit
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    loadStockData();
+  };
+
+  // Toggle Lot Expansion
+  const toggleLotExpansion = (productId: string) => {
+    setExpandedProductIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(productId)) next.delete(productId);
+      else next.add(productId);
+      return next;
+    });
+  };
+
+  // Open Multi-Warehouse Breakdown Modal
+  const openBreakdownModal = async (productId: string) => {
+    setSelectedProductIdForBreakdown(productId);
+    setBreakdownLoading(true);
+    setBreakdownOnlyWithStock(true);
+    try {
+      const res = await api.get<ProductWarehouseBreakdownResponse>(`/inventory/products/${productId}/warehouses-stock`);
+      setBreakdownData(res);
+    } catch (err) {
+      console.warn('Could not load warehouse stock breakdown:', err);
+    } finally {
+      setBreakdownLoading(false);
+    }
+  };
+
+  const currencyLocale = locale === 'id' ? 'id-ID' : 'en-US';
+
+  // Calculate Global KPI Totals
+  const totalOnHand = stockList.reduce((sum, item) => sum + item.currentOnHand, 0);
+  const totalValuation = stockList.reduce((sum, item) => sum + item.totalValuation, 0);
+
+  // Flatten stock list into flat rows for "View Lots & Expired" mode
+  const allFlatLotRows: FlatLotStockRow[] = stockList.flatMap((item): FlatLotStockRow[] => {
+    if (item.isLotTracked && item.lots && item.lots.length > 0) {
+      return item.lots.map((lot, lIdx) => {
+        const diffDays = lot.expiryDate
+          ? Math.ceil((new Date(lot.expiryDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+          : null;
+
+        let status: 'SAFE' | 'EXPIRING_SOON' | 'EXPIRED' | 'NO_EXPIRY' = 'NO_EXPIRY';
+        if (diffDays !== null) {
+          if (diffDays <= 0) status = 'EXPIRED';
+          else if (diffDays <= 30) status = 'EXPIRING_SOON';
+          else status = 'SAFE';
+        }
+
+        const lotValuation = lot.qtyOnHand * (lot.avgCost || item.avgCost);
+
+        return {
+          key: `${item.productId}-${lot.lotId || lIdx}`,
+          productId: item.productId,
+          sku: item.sku,
+          barcode: item.barcode,
+          name: item.name,
+          categoryName: item.categoryName,
+          uomName: item.uomName,
+          isLotTracked: true,
+          lotId: lot.lotId,
+          lotNumber: lot.lotNumber,
+          expiryDate: lot.expiryDate,
+          daysUntilExpiry: diffDays,
+          expiryStatus: status,
+          qtyOnHand: lot.qtyOnHand,
+          qtyReserved: lot.qtyReserved || 0,
+          qtyAvailable: lot.qtyAvailable,
+          avgCost: lot.avgCost || item.avgCost,
+          totalValuation: lotValuation,
+          warehouseName: lot.warehouseName || (selectedWarehouseId ? warehouses.find((w) => w.id === selectedWarehouseId)?.name || 'Semua Gudang' : 'Gudang Utama'),
+          outletName: lot.outletName || (selectedWarehouseId ? warehouses.find((w) => w.id === selectedWarehouseId)?.outlet?.name || '-' : '-'),
+        };
+      });
+    } else {
+      // Non-lot tracked product or product with no lots yet -> 1 row as requested
+      return [
+        {
+          key: `${item.productId}-nonlot`,
+          productId: item.productId,
+          sku: item.sku,
+          barcode: item.barcode,
+          name: item.name,
+          categoryName: item.categoryName,
+          uomName: item.uomName,
+          isLotTracked: false,
+          lotId: undefined,
+          lotNumber: '- (Non-Lot)',
+          expiryDate: undefined,
+          daysUntilExpiry: null,
+          expiryStatus: 'NON_LOT' as const,
+          qtyOnHand: item.currentOnHand,
+          qtyReserved: item.currentReserved,
+          qtyAvailable: item.currentAvailable,
+          avgCost: item.avgCost,
+          totalValuation: item.totalValuation,
+          warehouseName: selectedWarehouseId ? warehouses.find((w) => w.id === selectedWarehouseId)?.name || 'Semua Gudang' : 'Semua Gudang',
+          outletName: selectedWarehouseId ? warehouses.find((w) => w.id === selectedWarehouseId)?.outlet?.name || '-' : '-',
+        },
+      ];
+    }
+  });
+
+  // Filter flat lot rows based on expiry filter
+  const filteredFlatLotRows = allFlatLotRows.filter((row: FlatLotStockRow) => {
+    if (expiryStatusFilter === 'EXPIRING_SOON') return row.expiryStatus === 'EXPIRING_SOON';
+    if (expiryStatusFilter === 'EXPIRED') return row.expiryStatus === 'EXPIRED';
+    if (expiryStatusFilter === 'SAFE') return row.expiryStatus === 'SAFE';
+    if (expiryStatusFilter === 'NON_LOT') return row.expiryStatus === 'NON_LOT' || row.expiryStatus === 'NO_EXPIRY';
+    return true;
+  });
+
+  const totalLotsCount = allFlatLotRows.filter((r: FlatLotStockRow) => r.isLotTracked).length;
+  const totalExpiringSoonCount = allFlatLotRows.filter((r: FlatLotStockRow) => r.expiryStatus === 'EXPIRING_SOON').length;
+  const totalExpiredCount = allFlatLotRows.filter((r: FlatLotStockRow) => r.expiryStatus === 'EXPIRED').length;
+
+  const currentTotal = viewMode === 'BY_ITEM' ? stockList.length : filteredFlatLotRows.length;
+  const paginatedStockList = stockList.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const paginatedFlatLotRows = filteredFlatLotRows.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+      {/* Page Header */}
+      <div className="page-header-container">
+        <div>
+          <h1 style={{ fontSize: '24px', marginBottom: '4px' }}>
+            {locale === 'id' ? 'Tampilan Stok Akhir Produk & Lot' : 'Stock Overview & Batch Balances'}
+          </h1>
+          <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
+            {locale === 'id'
+              ? 'Monitoring saldo stok akhir per produk, rincian detail per lot/batch & expired date, dan sebaran stok antar gudang.'
+              : 'Real-time ending stock balances per product, lot/batch & expiry breakdown, and multi-warehouse distribution.'}
+          </p>
+        </div>
+
+        <div className="page-header-actions" style={{ display: 'flex', gap: '8px' }}>
+          <button
+            type="button"
+            onClick={handleRecalculateAll}
+            disabled={recalculating}
+            className="btn btn-primary"
+            title="Sinkronisasi & Rekalkulasi Saldo Stok dari Buku Besar Ledger Mutasi (Single Source of Truth)"
+          >
+            <span>{recalculating ? '🔄 Menyinkronkan...' : '⚡ Sinkronisasi Saldo'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={loadStockData}
+            className="btn btn-secondary"
+            title="Refresh Data Stok"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M23 4v6h-6M1 20v-6h6" />
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      {/* KPI Cards */}
+      <div className="kpi-grid">
+        <div className="kpi-card">
+          <div className="kpi-label">
+            <span>{locale === 'id' ? 'TOTAL STOK FISIK (ON-HAND)' : 'TOTAL ON-HAND STOCK'}</span>
+            <span>📦</span>
+          </div>
+          <div className="kpi-value">{totalOnHand.toLocaleString(currencyLocale)}</div>
+          <div className="kpi-subtext">{locale === 'id' ? `${stockList.length} SKU terdaftar` : `${stockList.length} SKUs registered`}</div>
+        </div>
+
+        <div className="kpi-card">
+          <div className="kpi-label">
+            <span>{locale === 'id' ? 'TOTAL LOT / BATCH AKTIF' : 'ACTIVE LOTS / BATCHES'}</span>
+            <span>🏷️</span>
+          </div>
+          <div className="kpi-value" style={{ color: 'var(--brand-ocean)' }}>{totalLotsCount.toLocaleString(currencyLocale)}</div>
+          <div className="kpi-subtext">{locale === 'id' ? 'Jumlah lot fisik di gudang' : 'Physical lots in warehouses'}</div>
+        </div>
+
+        <div className="kpi-card">
+          <div className="kpi-label">
+            <span>{locale === 'id' ? 'HAMPIR / SUDAH EXPIRED' : 'EXPIRING / EXPIRED'}</span>
+            <span>⚠️</span>
+          </div>
+          <div className="kpi-value" style={{ color: (totalExpiringSoonCount + totalExpiredCount) > 0 ? 'var(--color-danger)' : 'var(--color-success)' }}>
+            {totalExpiringSoonCount + totalExpiredCount}
+          </div>
+          <div className="kpi-subtext">
+            {totalExpiredCount > 0 ? `${totalExpiredCount} expired, ${totalExpiringSoonCount} < 30 hari` : `${totalExpiringSoonCount} lot mendekati kadaluarsa`}
+          </div>
+        </div>
+
+        <div className="kpi-card">
+          <div className="kpi-label">
+            <span>{locale === 'id' ? 'TOTAL VALUASI STOK (HPP)' : 'TOTAL VALUATION (COGS)'}</span>
+            <span>💰</span>
+          </div>
+          <div className="kpi-value" style={{ color: 'var(--brand-ocean)' }}>
+            Rp {Math.round(totalValuation).toLocaleString(currencyLocale)}
+          </div>
+          <div className="kpi-subtext">{locale === 'id' ? 'Berdasarkan Moving Average Cost' : 'Based on Moving Average Cost'}</div>
+        </div>
+      </div>
+
+      {/* View Switcher & Filter Bar */}
+      <div className="card" style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        {/* Mode Selector Tabs */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
+          <div style={{ display: 'inline-flex', gap: '4px', background: 'var(--bg-subtle)', padding: '4px', borderRadius: 'var(--radius-md)' }}>
+            <button
+              type="button"
+              onClick={() => {
+                setViewMode('BY_ITEM');
+                setCurrentPage(1);
+              }}
+              className={`btn btn-sm ${viewMode === 'BY_ITEM' ? 'btn-primary' : 'btn-ghost'}`}
+              style={{ padding: '6px 14px', fontSize: '13px', fontWeight: 600 }}
+            >
+              📦 Tampilan per Produk (View Items)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setViewMode('BY_LOT');
+                setCurrentPage(1);
+              }}
+              className={`btn btn-sm ${viewMode === 'BY_LOT' ? 'btn-primary' : 'btn-ghost'}`}
+              style={{ padding: '6px 14px', fontSize: '13px', fontWeight: 600 }}
+            >
+              🏷️ Tampilan per Lot & Expired (View Lots & Expired)
+            </button>
+          </div>
+
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+            {viewMode === 'BY_ITEM'
+              ? `Menampilkan ${stockList.length} produk master`
+              : `Menampilkan ${filteredFlatLotRows.length} baris lot & item`}
+          </div>
+        </div>
+
+        {/* Filter Controls */}
+        <form onSubmit={handleSearchSubmit} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', alignItems: 'center' }}>
+          {/* Warehouse Selector */}
+          <div>
+            <SearchableSelect
+              options={[
+                { value: '', label: '-- Semua Gudang --' },
+                ...warehouses.map((w: any) => ({
+                  value: w.id,
+                  label: `📦 ${w.name}`,
+                  subLabel: w.code,
+                })),
+              ]}
+              value={selectedWarehouseId}
+              onChange={(whId) => {
+                setSelectedWarehouseId(whId);
+                setCurrentPage(1);
+              }}
+              placeholder={locale === 'id' ? '-- Semua Gudang --' : '-- All Warehouses --'}
+              searchPlaceholder="Cari gudang..."
+            />
+          </div>
+
+          {/* Category Selector */}
+          <div>
+            <select
+              className="form-select"
+              value={selectedCategoryId}
+              onChange={(e) => {
+                setSelectedCategoryId(e.target.value);
+                setCurrentPage(1);
+              }}
+            >
+              <option value="">{locale === 'id' ? '-- Semua Kategori --' : '-- All Categories --'}</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Expiry Filter (active in BY_LOT mode) */}
+          {viewMode === 'BY_LOT' && (
+            <div>
+              <select
+                className="form-select"
+                value={expiryStatusFilter}
+                onChange={(e) => {
+                  setExpiryStatusFilter(e.target.value as any);
+                  setCurrentPage(1);
+                }}
+                style={{
+                  borderColor:
+                    expiryStatusFilter === 'EXPIRING_SOON'
+                      ? 'var(--color-warning)'
+                      : expiryStatusFilter === 'EXPIRED'
+                      ? 'var(--color-danger)'
+                      : undefined,
+                }}
+              >
+                <option value="ALL">🔍 {locale === 'id' ? 'Semua Status Expired' : 'All Expiry Statuses'}</option>
+                <option value="EXPIRING_SOON">⚠️ Hampir Expired (&lt; 30 Hari)</option>
+                <option value="EXPIRED">⛔ Sudah Expired</option>
+                <option value="SAFE">✅ Masih Aman (&gt; 30 Hari)</option>
+                <option value="NON_LOT">📦 Non-Lot / Tanpa Expired</option>
+              </select>
+            </div>
+          )}
+
+          {/* Search Input */}
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <input
+              type="text"
+              className="form-input"
+              placeholder={viewMode === 'BY_LOT' ? 'Cari SKU, Nama, atau No Lot...' : 'Cari SKU, Barcode, Nama Produk...'}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <button type="submit" className="btn btn-secondary">
+              Cari
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {/* Main Stock Table */}
+      <div className="card" style={{ padding: '0', overflow: 'hidden' }}>
+        <div className="table-container" style={{ border: 'none', borderRadius: '0' }}>
+          {viewMode === 'BY_ITEM' ? (
+            /* ========================================================================= */
+            /* MODE 1: VIEW ITEMS (AGGREGATED PER PRODUCT WITH EXPANDABLE LOTS)           */
+            /* ========================================================================= */
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th style={{ width: '40px' }}></th>
+                  <th style={{ minWidth: '180px' }}>{locale === 'id' ? 'Produk & SKU' : 'Product & SKU'}</th>
+                  <th>{locale === 'id' ? 'Kategori' : 'Category'}</th>
+                  <th>{locale === 'id' ? 'Satuan' : 'UoM'}</th>
+                  <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Stok Fisik (On-Hand)' : 'On-Hand Stock'}</th>
+                  <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Stok Dikunci (Reserved)' : 'Reserved Stock'}</th>
+                  <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Stok Tersedia' : 'Available Stock'}</th>
+                  <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'HPP (Avg Cost)' : 'COGS (Avg Cost)'}</th>
+                  <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Total Nilai Stok' : 'Total Stock Value'}</th>
+                  <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Aksi' : 'Action'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr>
+                    <td colSpan={10} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
+                      {t('common.loading')}
+                    </td>
+                  </tr>
+                ) : stockList.length === 0 ? (
+                  <tr>
+                    <td colSpan={10} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
+                      Tidak ada data stok ditemukan.
+                    </td>
+                  </tr>
+                ) : (
+                  paginatedStockList.map((item) => {
+                    const isExpanded = expandedProductIds.has(item.productId);
+                    const hasLots = item.lots && item.lots.length > 0;
+
+                    return (
+                      <React.Fragment key={item.productId}>
+                        <tr style={{ background: isExpanded ? 'var(--bg-subtle)' : undefined }}>
+                          <td>
+                            {item.isLotTracked && hasLots && (
+                              <button
+                                type="button"
+                                onClick={() => toggleLotExpansion(item.productId)}
+                                className="btn btn-ghost btn-xs"
+                                style={{ width: '26px', height: '26px', padding: 0, fontSize: '12px' }}
+                                title="Tampilkan / Sembunyikan Rincian Lot"
+                              >
+                                {isExpanded ? '▼' : '►'}
+                              </button>
+                            )}
+                          </td>
+                          <td>
+                            <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>{item.name}</div>
+                            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                              {item.sku} {item.barcode ? `• Barcode: ${item.barcode}` : ''}
+                            </div>
+                          </td>
+                          <td>
+                            <span style={{ fontSize: '13px' }}>{item.categoryName}</span>
+                          </td>
+                          <td>
+                            <span className="badge badge-neutral">{item.uomName}</span>
+                          </td>
+                          <td style={{ textAlign: 'right' }}>
+                            <strong style={{ fontSize: '14px', color: item.currentOnHand > 0 ? 'var(--text-main)' : 'var(--color-danger)' }}>
+                              {item.currentOnHand.toLocaleString(currencyLocale)}
+                            </strong>
+                          </td>
+                          <td style={{ textAlign: 'right' }}>
+                            <span style={{ color: item.currentReserved > 0 ? 'var(--color-warning)' : 'var(--text-muted)', fontWeight: item.currentReserved > 0 ? 600 : 400 }}>
+                              {item.currentReserved.toLocaleString(currencyLocale)}
+                            </span>
+                          </td>
+                          <td style={{ textAlign: 'right' }}>
+                            <strong style={{ fontSize: '14px', color: item.currentAvailable > 0 ? 'var(--color-success)' : 'var(--color-danger)' }}>
+                              {item.currentAvailable.toLocaleString(currencyLocale)}
+                            </strong>
+                          </td>
+                          <td style={{ textAlign: 'right', fontSize: '13px' }}>
+                            Rp {Math.round(item.avgCost).toLocaleString(currencyLocale)}
+                          </td>
+                          <td style={{ textAlign: 'right' }}>
+                            <strong style={{ color: 'var(--brand-ocean)' }}>
+                              Rp {Math.round(item.totalValuation).toLocaleString(currencyLocale)}
+                            </strong>
+                          </td>
+                          <td style={{ textAlign: 'center' }}>
+                            <div style={{ display: 'inline-flex', gap: '6px' }}>
+                              <button
+                                type="button"
+                                onClick={() => openBreakdownModal(item.productId)}
+                                className="btn btn-secondary btn-xs"
+                                title="Lihat sebaran stok produk ini di seluruh gudang"
+                              >
+                                🏛️ Sebaran Gudang
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+
+                        {/* Expandable Lot / Batch Details Sub-Rows */}
+                        {isExpanded && hasLots && (
+                          <tr style={{ background: 'var(--bg-canvas)' }}>
+                            <td></td>
+                            <td colSpan={9} style={{ padding: '12px 20px' }}>
+                              <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: '12px' }}>
+                                <div style={{ fontSize: '12px', fontWeight: 700, marginBottom: '8px', color: 'var(--brand-ocean)' }}>
+                                  🏷️ Rincian Batch / Lot untuk {item.name}:
+                                </div>
+                                <table style={{ width: '100%', fontSize: '12px', borderCollapse: 'collapse' }}>
+                                  <thead>
+                                    <tr style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-muted)' }}>
+                                      <th style={{ textAlign: 'left', padding: '6px 8px' }}>{locale === 'id' ? 'Nomor Lot / Batch' : 'Lot / Batch No.'}</th>
+                                      <th style={{ textAlign: 'left', padding: '6px 8px' }}>{locale === 'id' ? 'Tgl Kedaluwarsa (Expiry)' : 'Expiry Date'}</th>
+                                      <th style={{ textAlign: 'left', padding: '6px 8px' }}>{locale === 'id' ? 'Gudang' : 'Warehouse'}</th>
+                                      <th style={{ textAlign: 'right', padding: '6px 8px' }}>{locale === 'id' ? 'Stok Fisik (On-Hand)' : 'On-Hand Stock'}</th>
+                                      <th style={{ textAlign: 'right', padding: '6px 8px' }}>{locale === 'id' ? 'Stok Tersedia' : 'Available Stock'}</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {item.lots.map((lot, lIdx) => (
+                                      <tr key={`${lot.lotId}-${lIdx}`} style={{ borderBottom: '1px dashed var(--border-subtle)' }}>
+                                        <td style={{ padding: '6px 8px', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
+                                          {lot.lotNumber}
+                                        </td>
+                                        <td style={{ padding: '6px 8px' }}>
+                                          {lot.expiryDate ? (
+                                            <span style={{ color: new Date(lot.expiryDate) < new Date() ? 'var(--color-danger)' : 'var(--text-main)' }}>
+                                              {new Date(lot.expiryDate).toLocaleDateString(currencyLocale)}
+                                              {new Date(lot.expiryDate) < new Date() ? ' (Expired)' : ''}
+                                            </span>
+                                          ) : (
+                                            <span style={{ color: 'var(--text-muted)' }}>Non-Expiry</span>
+                                          )}
+                                        </td>
+                                        <td style={{ padding: '6px 8px', color: 'var(--text-muted)' }}>
+                                          {lot.warehouseName || '-'}
+                                        </td>
+                                        <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 600 }}>
+                                          {lot.qtyOnHand.toLocaleString(currencyLocale)}
+                                        </td>
+                                        <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 600, color: 'var(--color-success)' }}>
+                                          {lot.qtyAvailable.toLocaleString(currencyLocale)}
+                                        </td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          ) : (
+            /* ========================================================================= */
+            /* MODE 2: VIEW LOTS & EXPIRED (DIRECT ROW-BY-ROW LOT/BATCH STATEMENT)      */
+            /* ========================================================================= */
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th style={{ width: '40px' }}>{locale === 'id' ? 'No' : 'No.'}</th>
+                  <th style={{ minWidth: '160px' }}>{locale === 'id' ? 'Produk & SKU' : 'Product & SKU'}</th>
+                  <th>{locale === 'id' ? 'Gudang / Outlet' : 'Warehouse / Outlet'}</th>
+                  <th style={{ minWidth: '140px' }}>{locale === 'id' ? 'Nomor Lot / Batch' : 'Lot / Batch No.'}</th>
+                  <th>{locale === 'id' ? 'Tgl Kedaluwarsa' : 'Expiry Date'}</th>
+                  <th>{locale === 'id' ? 'Status Kedaluwarsa' : 'Expiry Status'}</th>
+                  <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Stok Fisik' : 'Physical Stock'}</th>
+                  <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Stok Tersedia' : 'Available Stock'}</th>
+                  <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Valuasi (HPP)' : 'Valuation (COGS)'}</th>
+                  <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Aksi' : 'Action'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr>
+                    <td colSpan={10} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
+                      {t('common.loading')}
+                    </td>
+                  </tr>
+                ) : filteredFlatLotRows.length === 0 ? (
+                  <tr>
+                    <td colSpan={10} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
+                      Tidak ada baris lot atau item yang sesuai dengan filter.
+                    </td>
+                  </tr>
+                ) : (
+                  paginatedFlatLotRows.map((row, idx) => (
+                    <tr key={row.key}>
+                      <td style={{ color: 'var(--text-muted)', fontSize: '12px' }}>{(currentPage - 1) * pageSize + idx + 1}</td>
+                      <td>
+                        <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>{row.name}</div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                          {row.sku} • {row.categoryName} ({row.uomName})
+                        </div>
+                      </td>
+                      <td>
+                        <div style={{ fontSize: '13px', fontWeight: 500 }}>{row.warehouseName}</div>
+                        <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>🏬 {row.outletName}</span>
+                      </td>
+                      <td>
+                        {row.isLotTracked ? (
+                          <strong style={{ fontFamily: 'var(--font-mono)', color: 'var(--brand-ocean)', fontSize: '13px' }}>
+                            {row.lotNumber}
+                          </strong>
+                        ) : (
+                          <span style={{ color: 'var(--text-muted)' }}>-</span>
+                        )}
+                      </td>
+                      <td>
+                        {row.expiryDate ? (
+                          <span style={{ fontSize: '13px' }}>
+                            {new Date(row.expiryDate).toLocaleDateString(currencyLocale)}
+                          </span>
+                        ) : (
+                          <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>-</span>
+                        )}
+                      </td>
+                      <td>
+                        {row.expiryStatus === 'EXPIRED' && (
+                          <span className="badge badge-danger">
+                            ⛔ Expired
+                          </span>
+                        )}
+                        {row.expiryStatus === 'EXPIRING_SOON' && (
+                          <span className="badge badge-warning">
+                            ⚠️ &lt; {row.daysUntilExpiry} Hari
+                          </span>
+                        )}
+                        {row.expiryStatus === 'SAFE' && (
+                          <span className="badge badge-success">
+                            ✓ Aman ({row.daysUntilExpiry} hr)
+                          </span>
+                        )}
+                        {row.expiryStatus === 'NO_EXPIRY' && (
+                          <span className="badge badge-neutral" style={{ fontSize: '11px' }}>
+                            No Expiry
+                          </span>
+                        )}
+                        {row.expiryStatus === 'NON_LOT' && (
+                          <span className="badge badge-neutral" style={{ fontSize: '11px' }}>
+                            Non-Lot
+                          </span>
+                        )}
+                      </td>
+                      <td style={{ textAlign: 'right' }}>
+                        <strong style={{ fontSize: '14px', color: row.qtyOnHand > 0 ? 'var(--text-main)' : 'var(--color-danger)' }}>
+                          {row.qtyOnHand.toLocaleString(currencyLocale)} {row.uomName}
+                        </strong>
+                      </td>
+                      <td style={{ textAlign: 'right' }}>
+                        <strong style={{ fontSize: '14px', color: row.qtyAvailable > 0 ? 'var(--color-success)' : 'var(--color-danger)' }}>
+                          {row.qtyAvailable.toLocaleString(currencyLocale)} {row.uomName}
+                        </strong>
+                      </td>
+                      <td style={{ textAlign: 'right' }}>
+                        <strong style={{ color: 'var(--brand-ocean)' }}>
+                          Rp {Math.round(row.totalValuation).toLocaleString(currencyLocale)}
+                        </strong>
+                      </td>
+                      <td style={{ textAlign: 'center' }}>
+                        <button
+                          type="button"
+                          onClick={() => openBreakdownModal(row.productId)}
+                          className="btn btn-secondary btn-xs"
+                          title="Lihat sebaran produk di seluruh gudang"
+                        >
+                          🏛️ Sebaran
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          )}
+        </div>
+
+        {/* Standardized Pagination */}
+        <Pagination
+          currentPage={currentPage}
+          totalItems={currentTotal}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+          itemLabel={viewMode === 'BY_ITEM' ? 'produk' : 'baris lot'}
+        />
+      </div>
+
+      {/* Modal: Multi-Warehouse Product Stock Breakdown (Catatan 12) */}
+      <ModalPortal
+        isOpen={!!selectedProductIdForBreakdown}
+        onClose={() => {
+          setSelectedProductIdForBreakdown(null);
+          setBreakdownData(null);
+        }}
+      >
+        <div className="modal-card modal-card-lg" style={{ maxWidth: '900px', width: '100%' }}>
+          <div className="card-header">
+            <div>
+              <h2 style={{ fontSize: '18px' }}>
+                Sebaran Stok per Gudang: {breakdownData?.product.name || 'Memuat...'}
+              </h2>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                SKU: <code style={{ fontFamily: 'var(--font-mono)' }}>{breakdownData?.product.sku}</code> • Satuan: {breakdownData?.product.uomName}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedProductIdForBreakdown(null);
+                setBreakdownData(null);
+              }}
+              className="btn btn-ghost btn-sm"
+            >
+              ✕
+            </button>
+          </div>
+
+          {breakdownLoading ? (
+            <div style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted)' }}>
+              {t('common.loading')}
+            </div>
+          ) : breakdownData ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {/* Total Across All Warehouses Header Banner */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', background: 'var(--bg-canvas)', padding: '14px', borderRadius: 'var(--radius-md)' }}>
+                <div>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>TOTAL ON-HAND</span>
+                  <strong style={{ fontSize: '18px' }}>{breakdownData.totals.qtyOnHand} {breakdownData.product.uomName}</strong>
+                </div>
+                <div>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>TOTAL RESERVED</span>
+                  <strong style={{ fontSize: '18px', color: 'var(--color-warning)' }}>{breakdownData.totals.qtyReserved}</strong>
+                </div>
+                <div>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>TOTAL TERSEDIA</span>
+                  <strong style={{ fontSize: '18px', color: 'var(--color-success)' }}>{breakdownData.totals.qtyAvailable}</strong>
+                </div>
+                <div>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>TOTAL NILAI STOK</span>
+                  <strong style={{ fontSize: '18px', color: 'var(--brand-ocean)' }}>
+                    Rp {Math.round(breakdownData.totals.totalValuation).toLocaleString(currencyLocale)}
+                  </strong>
+                </div>
+              </div>
+
+              {/* Warehouse Table */}
+              {(() => {
+                const warehousesWithStock = breakdownData.warehouses.filter((wh) => wh.qtyOnHand > 0 || wh.qtyReserved > 0);
+                const displayedWarehouses = breakdownOnlyWithStock ? warehousesWithStock : breakdownData.warehouses;
+
+                return (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                      <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span>🏛️</span> Rincian per Gudang ({displayedWarehouses.length} {breakdownOnlyWithStock ? 'Gudang Ada Stok' : 'Semua Gudang'})
+                      </div>
+
+                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: 'var(--text-main)', cursor: 'pointer' }}>
+                        <input
+                          type="checkbox"
+                          checked={breakdownOnlyWithStock}
+                          onChange={(e) => setBreakdownOnlyWithStock(e.target.checked)}
+                          style={{ accentColor: 'var(--brand-ocean)', cursor: 'pointer' }}
+                        />
+                        <span>Hanya gudang yang ada stok ({warehousesWithStock.length}/{breakdownData.warehouses.length})</span>
+                      </label>
+                    </div>
+
+                    <div className="table-responsive">
+                      <table className="data-table" style={{ fontSize: '12px' }}>
+                        <thead>
+                          <tr>
+                            <th>{locale === 'id' ? 'Gudang & Outlet' : 'Warehouse & Outlet'}</th>
+                            <th>{locale === 'id' ? 'Tipe Gudang' : 'Warehouse Type'}</th>
+                            <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Stok Fisik' : 'Physical Stock'}</th>
+                            <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Tersedia' : 'Available'}</th>
+                            <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'HPP (Avg Cost)' : 'COGS (Avg Cost)'}</th>
+                            <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Nilai Stok' : 'Stock Value'}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {displayedWarehouses.length === 0 ? (
+                            <tr>
+                              <td colSpan={6} style={{ textAlign: 'center', padding: '32px 16px', color: 'var(--text-muted)' }}>
+                                <div style={{ fontSize: '24px', marginBottom: '6px' }}>📦</div>
+                                <strong style={{ fontSize: '14px', color: 'var(--text-main)', display: 'block' }}>
+                                  Belum ada saldo stok fisik di gudang manapun
+                                </strong>
+                                <p style={{ fontSize: '12px', margin: '4px 0 12px', color: 'var(--text-muted)' }}>
+                                  Semua {breakdownData.warehouses.length} gudang saat ini memiliki saldo 0 {breakdownData.product.uomName}.
+                                </p>
+                                {breakdownOnlyWithStock && breakdownData.warehouses.length > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setBreakdownOnlyWithStock(false)}
+                                    className="btn btn-secondary btn-xs"
+                                  >
+                                    Tampilkan Seluruh {breakdownData.warehouses.length} Gudang (Saldo 0)
+                                  </button>
+                                )}
+                              </td>
+                            </tr>
+                          ) : (
+                            displayedWarehouses.map((wh) => (
+                              <React.Fragment key={wh.warehouseId}>
+                                <tr style={{ background: wh.qtyOnHand > 0 ? 'var(--bg-surface)' : undefined }}>
+                                  <td>
+                                    <strong>{wh.warehouseName}</strong> ({wh.warehouseCode})
+                                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                                      Outlet: {wh.outletName}
+                                    </div>
+                                  </td>
+                                  <td>
+                                    <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                                      {wh.isSalesWarehouse && <span className="badge badge-success">Gudang Sales</span>}
+                                      {wh.isDefault && <span className="badge badge-primary">Default</span>}
+                                    </div>
+                                  </td>
+                                  <td style={{ textAlign: 'right', fontWeight: 700 }}>
+                                    {wh.qtyOnHand.toLocaleString(currencyLocale)}
+                                  </td>
+                                  <td style={{ textAlign: 'right', fontWeight: 700, color: wh.qtyAvailable > 0 ? 'var(--color-success)' : 'var(--text-muted)' }}>
+                                    {wh.qtyAvailable.toLocaleString(currencyLocale)}
+                                  </td>
+                                  <td style={{ textAlign: 'right' }}>
+                                    Rp {Math.round(wh.avgCost).toLocaleString(currencyLocale)}
+                                  </td>
+                                  <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                                    Rp {Math.round(wh.totalValuation).toLocaleString(currencyLocale)}
+                                  </td>
+                                </tr>
+
+                                {/* Lots inside this warehouse if any */}
+                                {wh.lots && wh.lots.length > 0 && (
+                                  <tr>
+                                    <td colSpan={6} style={{ padding: '8px 16px', background: 'var(--bg-canvas)' }}>
+                                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px', fontWeight: 700 }}>
+                                        Lot di {wh.warehouseName}:
+                                      </div>
+                                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                                        {wh.lots.map((l) => (
+                                          <span key={l.lotId} className="badge badge-neutral" style={{ padding: '4px 8px', fontSize: '11px' }}>
+                                            <strong>{l.lotNumber}</strong>: {l.qtyAvailable} pcs {l.expiryDate ? `(Exp: ${new Date(l.expiryDate).toLocaleDateString(currencyLocale)})` : ''}
+                                          </span>
+                                        ))}
+                                      </div>
+                                    </td>
+                                  </tr>
+                                )}
+                              </React.Fragment>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '8px' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedProductIdForBreakdown(null);
+                    setBreakdownData(null);
+                  }}
+                  className="btn btn-secondary"
+                >
+                  Tutup
+                </button>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </ModalPortal>
+    </div>
+  );
+}

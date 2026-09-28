@@ -1,0 +1,815 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsArray,
+  IsBoolean,
+  IsEnum,
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Min,
+  ValidateNested,
+} from 'class-validator';
+import { Type } from 'class-transformer';
+
+export enum AllocationPolicyEnum {
+  FIFO = 'FIFO',
+  FEFO = 'FEFO',
+  LIFO = 'LIFO',
+}
+
+export enum ProductTypeEnum {
+  STORABLE = 'STORABLE',
+  CONSUMABLE = 'CONSUMABLE',
+  SERVICE = 'SERVICE',
+  COMBO = 'COMBO',
+}
+
+export class ProductComboItemDto {
+  @ApiProperty({ type: String, description: 'Component Product ID' })
+  @IsString()
+  @IsNotEmpty()
+  componentProductId!: string;
+
+  @ApiProperty({ type: Number, example: 1, description: 'Quantity of component product in the combo' })
+  @IsNumber()
+  @Min(0.0001)
+  @IsNotEmpty()
+  quantity!: number;
+}
+
+export class CreateCategoryDto {
+  @ApiProperty({ type: String, example: 'CAT_BEV', description: 'Category code' })
+  @IsString()
+  @IsNotEmpty()
+  code!: string;
+
+  @ApiProperty({ type: String, example: 'Minuman & Bebida', description: 'Category name' })
+  @IsString()
+  @IsNotEmpty()
+  name!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Parent Category ID for hierarchical structure' })
+  @IsString()
+  @IsOptional()
+  parentId?: string;
+
+  @ApiPropertyOptional({ enum: AllocationPolicyEnum, default: AllocationPolicyEnum.FIFO, description: 'Stock allocation policy (FIFO, FEFO, LIFO)' })
+  @IsEnum(AllocationPolicyEnum)
+  @IsOptional()
+  allocationPolicy?: AllocationPolicyEnum;
+}
+
+export class UpdateCategoryDto {
+  @ApiPropertyOptional({ type: String, example: 'Minuman Ringan' })
+  @IsString()
+  @IsOptional()
+  name?: string;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  parentId?: string;
+
+  @ApiPropertyOptional({ enum: AllocationPolicyEnum, description: 'Stock allocation policy (FIFO, FEFO, LIFO)' })
+  @IsEnum(AllocationPolicyEnum)
+  @IsOptional()
+  allocationPolicy?: AllocationPolicyEnum;
+}
+
+export class CreateBrandDto {
+  @ApiProperty({ type: String, example: 'BRAND_IND', description: 'Brand code' })
+  @IsString()
+  @IsNotEmpty()
+  code!: string;
+
+  @ApiProperty({ type: String, example: 'Indofood', description: 'Brand name' })
+  @IsString()
+  @IsNotEmpty()
+  name!: string;
+}
+
+export class UpdateBrandDto {
+  @ApiPropertyOptional({ type: String, example: 'Indofood Sukses Makmur' })
+  @IsString()
+  @IsOptional()
+  name?: string;
+}
+
+export class CreateUomDto {
+  @ApiProperty({ type: String, example: 'PCS', description: 'UOM code' })
+  @IsString()
+  @IsNotEmpty()
+  code!: string;
+
+  @ApiProperty({ type: String, example: 'Pieces', description: 'UOM name' })
+  @IsString()
+  @IsNotEmpty()
+  name!: string;
+
+  @ApiPropertyOptional({ type: String, example: 'pcs' })
+  @IsString()
+  @IsOptional()
+  symbol?: string;
+}
+
+export class UpdateUomDto {
+  @ApiPropertyOptional({ type: String, example: 'Pieces / Pcs' })
+  @IsString()
+  @IsOptional()
+  name?: string;
+
+  @ApiPropertyOptional({ type: String, example: 'pcs' })
+  @IsString()
+  @IsOptional()
+  symbol?: string;
+}
+
+export enum InvoicePolicyEnum {
+  ORDERED_QTY = 'ORDERED_QTY',
+  RECEIVED_QTY = 'RECEIVED_QTY',
+}
+
+export class ProductWarehouseOverrideItemDto {
+  @ApiProperty({ type: String, description: 'Warehouse ID' })
+  @IsString()
+  @IsNotEmpty()
+  warehouseId!: string;
+
+  @ApiPropertyOptional({ type: Number, example: 2900 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  purchasePrice?: number | null;
+
+  @ApiPropertyOptional({ type: Number, example: 3800 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  sellingPrice?: number | null;
+
+  @ApiPropertyOptional({ type: Number, example: 2800 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  valuationCost?: number | null;
+
+  @ApiPropertyOptional({ type: Number, example: 11 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  taxRate?: number | null;
+
+  @ApiPropertyOptional({ type: [String], description: 'Sales Tax IDs override' })
+  @IsArray()
+  @IsOptional()
+  salesTaxIds?: string[] | null;
+
+  @ApiPropertyOptional({ type: [String], description: 'Purchase Tax IDs override' })
+  @IsArray()
+  @IsOptional()
+  purchaseTaxIds?: string[] | null;
+
+  @ApiPropertyOptional({ type: Number, example: 10 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  minStock?: number | null;
+
+  @ApiPropertyOptional({ type: Number, example: 500 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  maxStock?: number | null;
+
+  @ApiPropertyOptional({ type: String, example: 'A-01-12' })
+  @IsString()
+  @IsOptional()
+  rackLocation?: string | null;
+}
+
+export class ProductOutletPriceItemDto {
+  @ApiProperty({ type: String, description: 'Outlet ID' })
+  @IsString()
+  @IsNotEmpty()
+  outletId!: string;
+
+  @ApiPropertyOptional({ type: Number, example: 2900 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  purchasePrice?: number | null;
+
+  @ApiPropertyOptional({ type: Number, example: 3800 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  sellingPrice?: number | null;
+
+  @ApiPropertyOptional({ type: Number, example: 2800 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  valuationCost?: number | null;
+
+  @ApiPropertyOptional({ type: Number, example: 11 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  taxRate?: number | null;
+
+  @ApiPropertyOptional({ type: [String], description: 'Sales Tax IDs for outlet' })
+  @IsArray()
+  @IsOptional()
+  salesTaxIds?: string[] | null;
+
+  @ApiPropertyOptional({ type: [String], description: 'Purchase Tax IDs for outlet' })
+  @IsArray()
+  @IsOptional()
+  purchaseTaxIds?: string[] | null;
+
+  @ApiPropertyOptional({ type: Number, example: 10 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  minStock?: number | null;
+
+  @ApiPropertyOptional({ type: Number, example: 500 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  maxStock?: number | null;
+
+  @ApiPropertyOptional({ type: Boolean, example: true, default: true })
+  @IsBoolean()
+  @IsOptional()
+  isActive?: boolean;
+}
+
+export class UpsertProductOutletPriceDto {
+  @ApiPropertyOptional({ type: Number, example: 2900 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  purchasePrice?: number | null;
+
+  @ApiPropertyOptional({ type: Number, example: 3800 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  sellingPrice?: number | null;
+
+  @ApiPropertyOptional({ type: Number, example: 2800 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  valuationCost?: number | null;
+
+  @ApiPropertyOptional({ type: Number, example: 11 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  taxRate?: number | null;
+
+  @ApiPropertyOptional({ type: [String], description: 'Sales Tax IDs for outlet' })
+  @IsArray()
+  @IsOptional()
+  salesTaxIds?: string[] | null;
+
+  @ApiPropertyOptional({ type: [String], description: 'Purchase Tax IDs for outlet' })
+  @IsArray()
+  @IsOptional()
+  purchaseTaxIds?: string[] | null;
+
+  @ApiPropertyOptional({ type: Number, example: 10 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  minStock?: number | null;
+
+  @ApiPropertyOptional({ type: Number, example: 500 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  maxStock?: number | null;
+
+  @ApiPropertyOptional({ type: Boolean, example: true, default: true })
+  @IsBoolean()
+  @IsOptional()
+  isActive?: boolean;
+}
+
+export class CopyProductOutletFieldDto {
+  @ApiProperty({ type: String, description: 'Source Outlet ID whose field value will be copied' })
+  @IsString()
+  @IsNotEmpty()
+  sourceOutletId!: string;
+
+  @ApiProperty({
+    type: String,
+    enum: ['sellingPrice', 'purchasePrice', 'valuationCost', 'taxRate', 'salesTaxIds', 'purchaseTaxIds', 'minStock', 'maxStock', 'isActive'],
+    description: 'Field name to copy across all outlets'
+  })
+  @IsString()
+  @IsNotEmpty()
+  fieldName!: 'sellingPrice' | 'purchasePrice' | 'valuationCost' | 'taxRate' | 'salesTaxIds' | 'purchaseTaxIds' | 'minStock' | 'maxStock' | 'isActive';
+}
+
+export class AdjustValuationCostDto {
+  @ApiProperty({ type: Number, example: 3000, description: 'New valuation cost / unit' })
+  @IsNumber()
+  @Min(0)
+  @IsNotEmpty()
+  valuationCost!: number;
+
+  @ApiPropertyOptional({ type: String, example: 'Periodic price revaluation adjustment' })
+  @IsString()
+  @IsOptional()
+  reason?: string;
+}
+
+export class ProductUomConversionItemDto {
+  @ApiProperty({ type: String, description: 'Source UOM ID (e.g. BOX, PACK, DUS)' })
+  @IsString()
+  @IsNotEmpty()
+  fromUomId!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Target UOM ID (usually Base UOM, e.g. PCS)' })
+  @IsString()
+  @IsOptional()
+  toUomId?: string;
+
+  @ApiProperty({ type: Number, example: 24, description: 'Conversion ratio: 1 fromUom = ratio toUom' })
+  @IsNumber()
+  @Min(0.0001)
+  conversionRatio!: number;
+}
+
+export class CreateProductDto {
+  @ApiProperty({ type: String, example: 'PROD_MIE_01', description: 'Unique product code' })
+  @IsString()
+  @IsNotEmpty()
+  code!: string;
+
+  @ApiProperty({ type: String, example: 'Indomie Goreng Spesial 85g', description: 'Product name' })
+  @IsString()
+  @IsNotEmpty()
+  name!: string;
+
+  @ApiProperty({ type: String, example: 'SKU_INDOMIE_01', description: 'Stock Keeping Unit SKU' })
+  @IsString()
+  @IsNotEmpty()
+  sku!: string;
+
+  @ApiPropertyOptional({ type: String, example: '899888811111', description: 'Barcode for scanner lookup' })
+  @IsString()
+  @IsOptional()
+  barcode?: string | null;
+
+  @ApiPropertyOptional({ type: String, description: 'Product image URL or base64 data URI' })
+  @IsString()
+  @IsOptional()
+  imageUrl?: string | null;
+
+  @ApiPropertyOptional({ type: String, example: 'Indomie instant noodle' })
+  @IsString()
+  @IsOptional()
+  description?: string | null;
+
+  @ApiPropertyOptional({ enum: ProductTypeEnum, default: ProductTypeEnum.STORABLE, description: 'Product type: STORABLE (inventory tracked), CONSUMABLE, or SERVICE' })
+  @IsEnum(ProductTypeEnum)
+  @IsOptional()
+  type?: ProductTypeEnum;
+
+  @ApiPropertyOptional({ enum: InvoicePolicyEnum, default: InvoicePolicyEnum.RECEIVED_QTY, description: 'PO Invoice policy: ORDERED_QTY or RECEIVED_QTY' })
+  @IsEnum(InvoicePolicyEnum)
+  @IsOptional()
+  invoicePolicy?: InvoicePolicyEnum;
+
+  @ApiPropertyOptional({ type: Boolean, description: 'Override general blockNegativeStock setting. If null/undefined, general setting applies.' })
+  @IsBoolean()
+  @IsOptional()
+  blockNegativeStock?: boolean | null;
+
+  @ApiPropertyOptional({ enum: AllocationPolicyEnum, description: 'Stock allocation policy (FIFO, FEFO, LIFO). If null/undefined, inherits from Category or General Setting.' })
+  @IsEnum(AllocationPolicyEnum)
+  @IsOptional()
+  allocationPolicy?: AllocationPolicyEnum;
+
+  @ApiPropertyOptional({ type: String, description: 'Category ID' })
+  @IsString()
+  @IsOptional()
+  categoryId?: string | null;
+
+  @ApiPropertyOptional({ type: String, description: 'Brand ID' })
+  @IsString()
+  @IsOptional()
+  brandId?: string | null;
+
+  @ApiProperty({ type: String, description: 'Base UOM ID (e.g. PCS)' })
+  @IsString()
+  @IsNotEmpty()
+  baseUomId!: string;
+
+  @ApiPropertyOptional({ type: Number, example: 2800, default: 0 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  basePurchasePrice?: number;
+
+  @ApiPropertyOptional({ type: Number, example: 3500, default: 0 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  baseSellingPrice?: number;
+
+  @ApiPropertyOptional({ type: [String], description: 'Master Sales Tax IDs applied by default' })
+  @IsArray()
+  @IsOptional()
+  salesTaxIds?: string[];
+
+  @ApiPropertyOptional({ type: [String], description: 'Master Purchase Tax IDs applied by default' })
+  @IsArray()
+  @IsOptional()
+  purchaseTaxIds?: string[];
+
+  @ApiPropertyOptional({ type: Boolean, default: false })
+  @IsBoolean()
+  @IsOptional()
+  isLotTracked?: boolean;
+
+  @ApiPropertyOptional({ type: Boolean, default: false })
+  @IsBoolean()
+  @IsOptional()
+  isExpiryTracked?: boolean;
+
+  @ApiPropertyOptional({ type: Boolean, default: false, description: 'Archived status for company-wide product' })
+  @IsBoolean()
+  @IsOptional()
+  isArchived?: boolean;
+
+  @ApiPropertyOptional({ type: [ProductWarehouseOverrideItemDto], description: 'Optional per-warehouse prices, costs, and min/max stock overrides' })
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => ProductWarehouseOverrideItemDto)
+  warehouseOverrides?: ProductWarehouseOverrideItemDto[];
+
+  @ApiPropertyOptional({ type: [ProductOutletPriceItemDto], description: 'Optional per-outlet prices, costs, and min/max stock' })
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => ProductOutletPriceItemDto)
+  outletPrices?: ProductOutletPriceItemDto[];
+
+  @ApiPropertyOptional({ type: [ProductUomConversionItemDto], description: 'Optional UOM conversions for this product' })
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => ProductUomConversionItemDto)
+  uomConversions?: ProductUomConversionItemDto[];
+
+  @ApiPropertyOptional({ type: [ProductComboItemDto], description: 'Optional combo component products and quantities when type is COMBO' })
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => ProductComboItemDto)
+  comboItems?: ProductComboItemDto[];
+}
+
+export class UpdateProductDto {
+  @ApiPropertyOptional({ type: String, example: 'Indomie Goreng Spesial Jumbo' })
+  @IsString()
+  @IsOptional()
+  name?: string;
+
+  @ApiPropertyOptional({ type: String, example: 'SKU_INDOMIE_01_MOD' })
+  @IsString()
+  @IsOptional()
+  sku?: string;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  barcode?: string | null;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  imageUrl?: string | null;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  description?: string | null;
+
+  @ApiPropertyOptional({ enum: ProductTypeEnum, description: 'Product type: STORABLE, CONSUMABLE, or SERVICE' })
+  @IsEnum(ProductTypeEnum)
+  @IsOptional()
+  type?: ProductTypeEnum;
+
+  @ApiPropertyOptional({ enum: InvoicePolicyEnum, description: 'PO Invoice policy: ORDERED_QTY or RECEIVED_QTY' })
+  @IsEnum(InvoicePolicyEnum)
+  @IsOptional()
+  invoicePolicy?: InvoicePolicyEnum;
+
+  @ApiPropertyOptional({ type: Boolean, description: 'Override general blockNegativeStock setting. If null, general setting applies.' })
+  @IsBoolean()
+  @IsOptional()
+  blockNegativeStock?: boolean | null;
+
+  @ApiPropertyOptional({ enum: AllocationPolicyEnum, description: 'Stock allocation policy (FIFO, FEFO, LIFO). If null, inherits from Category or General Setting.' })
+  @IsEnum(AllocationPolicyEnum)
+  @IsOptional()
+  allocationPolicy?: AllocationPolicyEnum;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  categoryId?: string | null;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  brandId?: string | null;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  baseUomId?: string;
+
+  @ApiPropertyOptional({ type: Number })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  basePurchasePrice?: number;
+
+  @ApiPropertyOptional({ type: Number })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  baseSellingPrice?: number;
+
+  @ApiPropertyOptional({ type: [String], description: 'Master Sales Tax IDs applied by default' })
+  @IsArray()
+  @IsOptional()
+  salesTaxIds?: string[] | null;
+
+  @ApiPropertyOptional({ type: [String], description: 'Master Purchase Tax IDs applied by default' })
+  @IsArray()
+  @IsOptional()
+  purchaseTaxIds?: string[] | null;
+
+  @ApiPropertyOptional({ type: Boolean })
+  @IsBoolean()
+  @IsOptional()
+  isLotTracked?: boolean;
+
+  @ApiPropertyOptional({ type: Boolean })
+  @IsBoolean()
+  @IsOptional()
+  isExpiryTracked?: boolean;
+
+  @ApiPropertyOptional({ type: Boolean, description: 'Archived status for company-wide product' })
+  @IsBoolean()
+  @IsOptional()
+  isArchived?: boolean;
+
+  @ApiPropertyOptional({ type: [ProductWarehouseOverrideItemDto], description: 'Optional per-warehouse prices, costs, and min/max stock overrides' })
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => ProductWarehouseOverrideItemDto)
+  warehouseOverrides?: ProductWarehouseOverrideItemDto[];
+
+  @ApiPropertyOptional({ type: [ProductOutletPriceItemDto], description: 'Optional per-outlet prices, costs, and min/max stock' })
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => ProductOutletPriceItemDto)
+  outletPrices?: ProductOutletPriceItemDto[];
+
+  @ApiPropertyOptional({ type: [ProductUomConversionItemDto], description: 'Optional UOM conversions for this product' })
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => ProductUomConversionItemDto)
+  uomConversions?: ProductUomConversionItemDto[];
+
+  @ApiPropertyOptional({ type: [ProductComboItemDto], description: 'Optional combo component products and quantities when type is COMBO' })
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => ProductComboItemDto)
+  comboItems?: ProductComboItemDto[];
+}
+
+export class ProductQueryDto {
+  @ApiPropertyOptional({ type: String, description: 'Search term for name, SKU, or barcode' })
+  @IsString()
+  @IsOptional()
+  search?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Filter by Category ID' })
+  @IsString()
+  @IsOptional()
+  categoryId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Filter by Brand ID' })
+  @IsString()
+  @IsOptional()
+  brandId?: string;
+
+  @ApiPropertyOptional({ type: Boolean, default: false, description: 'Include archived products in listing' })
+  @IsBoolean()
+  @IsOptional()
+  includeArchived?: boolean;
+
+  @ApiPropertyOptional({ type: String, description: 'Filter stock balances by Warehouse ID' })
+  @IsString()
+  @IsOptional()
+  warehouseId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Filter price by Outlet ID' })
+  @IsString()
+  @IsOptional()
+  outletId?: string;
+
+  @ApiPropertyOptional({ type: Number, example: 1, default: 1 })
+  @IsInt()
+  @Min(1)
+  @IsOptional()
+  page?: number;
+
+  @ApiPropertyOptional({ type: Number, example: 50, default: 50 })
+  @IsInt()
+  @Min(1)
+  @IsOptional()
+  limit?: number;
+}
+
+export class UpsertProductWarehouseDto {
+  @ApiPropertyOptional({ type: Number, example: 2900 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  purchasePrice?: number;
+
+  @ApiPropertyOptional({ type: Number, example: 3800 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  sellingPrice?: number;
+
+  @ApiPropertyOptional({ type: Number, example: 2800 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  valuationCost?: number;
+
+  @ApiPropertyOptional({ type: Number, example: 11 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  taxRate?: number;
+
+  @ApiPropertyOptional({ type: Number, example: 10 })
+  @IsInt()
+  @Min(0)
+  @IsOptional()
+  minStock?: number;
+
+  @ApiPropertyOptional({ type: Number, example: 500 })
+  @IsInt()
+  @Min(0)
+  @IsOptional()
+  maxStock?: number;
+
+  @ApiPropertyOptional({ type: String, example: 'A-01-12' })
+  @IsString()
+  @IsOptional()
+  rackLocation?: string;
+}
+
+export class CreateUomConversionDto {
+  @ApiProperty({ type: String, description: 'Source UOM ID (e.g. BOX)' })
+  @IsString()
+  @IsNotEmpty()
+  fromUomId!: string;
+
+  @ApiProperty({ type: String, description: 'Target UOM ID (e.g. PCS)' })
+  @IsString()
+  @IsNotEmpty()
+  toUomId!: string;
+
+  @ApiProperty({ type: Number, example: 24, description: 'Conversion ratio (1 BOX = 24 PCS)' })
+  @IsNumber()
+  @Min(0.0001)
+  conversionRatio!: number;
+}
+
+export class CalculateLineItemDto {
+  @ApiProperty({ type: String, description: 'Product ID' })
+  @IsString()
+  @IsNotEmpty()
+  productId!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Outlet ID for price resolution' })
+  @IsString()
+  @IsOptional()
+  outletId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Warehouse ID for price override resolution' })
+  @IsString()
+  @IsOptional()
+  warehouseId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Sales Channel ID for markup resolution' })
+  @IsString()
+  @IsOptional()
+  salesChannelId?: string;
+
+  @ApiProperty({ type: Number, example: 2, default: 1 })
+  @IsNumber()
+  @Min(0.0001)
+  quantity!: number;
+}
+
+export class ApplyRoundingDto {
+  @ApiProperty({ type: Number, example: 15340, description: 'Raw total amount before rounding' })
+  @IsNumber()
+  amount!: number;
+
+  @ApiPropertyOptional({ enum: ['NEAREST', 'UP', 'DOWN'], default: 'NEAREST' })
+  @IsEnum(['NEAREST', 'UP', 'DOWN'])
+  @IsOptional()
+  mode?: 'NEAREST' | 'UP' | 'DOWN';
+}
+
+export class ImportProductRowDto {
+  @ApiProperty({ type: String, example: 'Indomie Goreng' })
+  @IsString()
+  @IsNotEmpty()
+  name!: string;
+
+  @ApiProperty({ type: String, example: 'SKU_IND_01' })
+  @IsString()
+  @IsNotEmpty()
+  sku!: string;
+
+  @ApiPropertyOptional({ type: String, example: '899888123456' })
+  @IsString()
+  @IsOptional()
+  barcode?: string;
+
+  @ApiPropertyOptional({ type: String, example: 'Makanan' })
+  @IsString()
+  @IsOptional()
+  categoryName?: string;
+
+  @ApiPropertyOptional({ type: String, example: 'Indofood' })
+  @IsString()
+  @IsOptional()
+  brandName?: string;
+
+  @ApiProperty({ type: String, example: 'PCS' })
+  @IsString()
+  @IsNotEmpty()
+  uomName!: string;
+
+  @ApiProperty({ type: Number, example: 3500 })
+  @IsNumber()
+  @Min(0)
+  baseSellingPrice!: number;
+
+  @ApiPropertyOptional({ type: Number, example: 2800 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  basePurchasePrice?: number;
+
+  @ApiPropertyOptional({ type: Boolean, default: false })
+  @IsBoolean()
+  @IsOptional()
+  isLotTracked?: boolean;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  imageUrl?: string;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  description?: string;
+}
+
+export class ImportProductsDto {
+  @ApiProperty({ type: [ImportProductRowDto] })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ImportProductRowDto)
+  items!: ImportProductRowDto[];
+}
+

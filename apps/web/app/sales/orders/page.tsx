@@ -1,0 +1,1793 @@
+'use client';
+
+import React, { useEffect, useState, Suspense } from 'react';
+import Link from 'next/link';
+import { useI18n } from '@/lib/i18n';
+import { api } from '@/lib/api';
+import { useAuth } from '@/lib/auth-context';
+import { Pagination } from '@/components/common/Pagination';
+import { ActionMenu } from '@/components/common/ActionMenu';
+import { SearchableSelect } from '@/components/common/SearchableSelect';
+import { useToast } from '@/lib/toast-context';
+
+interface TaxOption {
+  id: string;
+  name: string;
+  code: string;
+  rate: number;
+  scope?: string;
+  isDefault?: boolean;
+}
+
+interface DirectOrderLine {
+  productId: string;
+  quantity: number | '';
+  unitPrice: number | '';
+  taxRate: number;
+  discountAmount: number | '';
+}
+
+interface SalesOrderLineItem {
+  id: string;
+  productId?: string;
+  product?: { id: string; name: string; sku: string; code: string; baseUom?: { name: string; code: string } };
+  uom?: { name: string; code?: string };
+  quantity: number;
+  unitPrice: number;
+  discountAmount: number;
+  taxAmount: number;
+  subtotal: number;
+}
+
+interface SalesPaymentItem {
+  id: string;
+  paymentNumber: string;
+  amount: number;
+  paymentMethod?: { name: string; type: string };
+  referenceNumber?: string;
+  status: string;
+}
+
+interface SalesOrderItem {
+  id: string;
+  orderNumber: string;
+  status: 'COMPLETED' | 'VOIDED' | 'REFUNDED' | 'DRAFT';
+  paymentStatus: 'PAID' | 'PARTIALLY_PAID' | 'UNPAID';
+  totalAmount: number;
+  paidAmount: number;
+  changeAmount: number;
+  createdAt: string;
+  outlet?: { id: string; name: string };
+  register?: { id: string; name: string };
+  cashier?: { id: string; displayName?: string; email: string };
+  customer?: { id: string; name: string; phone?: string };
+  lines?: SalesOrderLineItem[];
+  payments?: SalesPaymentItem[];
+  returns?: any[];
+  invoices?: { id: string; invoiceNumber: string; outstandingAmount: number; status: string }[];
+}
+
+function SalesOrdersContent() {
+  const { locale, t } = useI18n();
+  const { toast } = useToast();
+  const { activeOutlet, activeWarehouse } = useAuth();
+  const [orders, setOrders] = useState<SalesOrderItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Filters
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+
+  // Detail Modal
+  const [selectedOrder, setSelectedOrder] = useState<SalesOrderItem | null>(null);
+  const [detailModalOpen, setDetailModalOpen] = useState(false);
+  const [detailLoading, setDetailLoading] = useState(false);
+
+  // Reprint / Print Receipt Modal
+  const [receiptModalOpen, setReceiptModalOpen] = useState(false);
+  const [receiptData, setReceiptData] = useState<any | null>(null);
+  const [receiptLoading, setReceiptLoading] = useState(false);
+
+  // Void Modal
+  const [voidModalOpen, setVoidModalOpen] = useState(false);
+  const [voidReason, setVoidReason] = useState('');
+  const [voidSupervisorPin, setVoidSupervisorPin] = useState('');
+  const [voiding, setVoiding] = useState(false);
+
+  // Return Modal
+  const [returnModalOpen, setReturnModalOpen] = useState(false);
+  const [returnReason, setReturnReason] = useState('');
+  const [returnSupervisorPin, setReturnSupervisorPin] = useState('');
+  const [returnLines, setReturnLines] = useState<Record<string, number>>({});
+  const [refundMethod, setRefundMethod] = useState<'CASH' | 'TRANSFER' | 'CREDIT_NOTE'>('CASH');
+  const [returning, setReturning] = useState(false);
+
+  // Direct Order Creation Modal State
+  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [outlets, setOutlets] = useState<any[]>([]);
+  const [warehouses, setWarehouses] = useState<any[]>([]);
+  const [customers, setCustomers] = useState<any[]>([]);
+  const [products, setProducts] = useState<any[]>([]);
+  const [formOutletId, setFormOutletId] = useState('');
+  const [formWarehouseId, setFormWarehouseId] = useState('');
+  const [formCustomerId, setFormCustomerId] = useState('');
+  const [formTOP] = useState('CASH');
+  const [formDueDate] = useState('');
+  const [formLines, setFormLines] = useState<DirectOrderLine[]>([
+    { productId: '', quantity: 1, unitPrice: 0, taxRate: 11, discountAmount: 0 },
+  ]);
+  const [taxes, setTaxes] = useState<TaxOption[]>([]);
+  const [submittingDirectOrder, setSubmittingDirectOrder] = useState(false);
+
+  const showNotification = (type: 'success' | 'error', message: string) => {
+    if (type === 'success') toast.success(message);
+    else toast.error(message);
+  };
+
+  const salesTaxes = taxes.filter(
+    (tax) => !tax.scope || tax.scope === 'SALES' || tax.scope === 'BOTH',
+  );
+  const defaultSalesTax = salesTaxes.find((tax) => tax.isDefault);
+
+  // Active Tab state: 'ORDERS' or 'RETURNS'
+  const [activeTab, setActiveTab] = useState<'ORDERS' | 'RETURNS'>('ORDERS');
+  const [returnsList, setReturnsList] = useState<any[]>([]);
+  const [returnsLoading, setReturnsLoading] = useState(false);
+  const [selectedReturn, setSelectedReturn] = useState<any | null>(null);
+  const [returnDetailModalOpen, setReturnDetailModalOpen] = useState(false);
+
+  const loadOrders = async () => {
+    try {
+      setLoading(true);
+      const queryParams = new URLSearchParams();
+      if (activeOutlet?.id && activeOutlet.id !== 'ALL') {
+        queryParams.set('outletId', activeOutlet.id);
+      }
+      const url = `/pos/orders${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+      const res = await api.get<SalesOrderItem[]>(url);
+      setOrders(Array.isArray(res) ? res : (res as any)?.data || []);
+    } catch (err: any) {
+      console.warn('Failed loading sales orders:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadReturns = async () => {
+    try {
+      setReturnsLoading(true);
+      const queryParams = new URLSearchParams();
+      if (activeOutlet?.id && activeOutlet.id !== 'ALL') {
+        queryParams.set('outletId', activeOutlet.id);
+      }
+      const url = `/pos/returns${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+      const res = await api.get<any[]>(url);
+      setReturnsList(Array.isArray(res) ? res : (res as any)?.data || []);
+    } catch (err: any) {
+      console.warn('Failed loading sales returns:', err);
+    } finally {
+      setReturnsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadOrders();
+    loadReturns();
+  }, [activeOutlet]);
+
+  useEffect(() => {
+    const handleOutletChanged = () => {
+      loadOrders();
+      loadReturns();
+    };
+    window.addEventListener('rjpos:outlet-changed', handleOutletChanged);
+    return () => window.removeEventListener('rjpos:outlet-changed', handleOutletChanged);
+  }, [activeOutlet]);
+
+  const openCreateModal = async () => {
+    if (activeOutlet && activeOutlet.id === 'ALL') {
+      showNotification('error', 'Silakan pilih cabang outlet spesifik pada header (bukan Semua Outlet) sebelum membuat pesanan penjualan direct.');
+      return;
+    }
+    setCreateModalOpen(true);
+    try {
+      const [outs, whs, custs, prods, taxesRes] = await Promise.all([
+        api.get<any[]>('/company/outlets').catch(() => []),
+        api.get<any[]>('/company/warehouses').catch(() => []),
+        api.get<any[]>('/contacts/customers?limit=200').catch(() => []),
+        api.get<{ items: any[] }>('/catalog/products?limit=300').catch(() => ({ items: [] })),
+        api.get<TaxOption[]>('/company/taxes').catch(() => []),
+      ]);
+      const outList = Array.isArray(outs) ? outs : (outs as any)?.data || [];
+      const whList = Array.isArray(whs) ? whs : (whs as any)?.data || [];
+      const custList = Array.isArray(custs) ? custs : (custs as any)?.data || [];
+      const prodList = (prods as any)?.items || (Array.isArray(prods) ? prods : (prods as any)?.data || []);
+      const taxList = Array.isArray(taxesRes) ? taxesRes : (taxesRes as any)?.data || [];
+
+      setOutlets(outList);
+      setWarehouses(whList);
+      setCustomers(custList);
+      setProducts(prodList);
+      setTaxes(taxList);
+
+      const targetOutletId = activeOutlet?.id && activeOutlet.id !== 'ALL' ? activeOutlet.id : (outList[0]?.id || '');
+      setFormOutletId(targetOutletId);
+
+      const filteredWh = whList.filter((w: any) => !targetOutletId || !w.outletId || w.outletId === targetOutletId);
+      const availableWh = filteredWh.length > 0 ? filteredWh : whList;
+      const targetWhId = (activeWarehouse?.id && availableWh.some((w: any) => w.id === activeWarehouse.id))
+        ? activeWarehouse.id
+        : (availableWh[0]?.id || '');
+      setFormWarehouseId(targetWhId);
+    } catch (e) {
+      console.error('Error loading dropdowns:', e);
+    }
+  };
+
+  const handleProductChange = (index: number, productId: string) => {
+    const prod = products.find((p) => p.id === productId);
+    const price = Number((prod as any)?.baseSellingPrice ?? (prod as any)?.sellingPrice ?? (prod as any)?.price ?? (prod as any)?.sellPrice ?? 0);
+    const updated = [...formLines];
+    if (updated[index]) {
+      updated[index].productId = productId;
+      updated[index].unitPrice = price;
+      if (!updated[index].taxRate && defaultSalesTax) {
+        updated[index].taxRate = Number(defaultSalesTax.rate);
+      }
+    }
+    setFormLines(updated);
+  };
+
+  const calculateDirectTotal = () => {
+    let grossSubtotal = 0;
+    let totalDiscount = 0;
+    let totalTax = 0;
+    for (const l of formLines) {
+      const qty = Number(l.quantity) || 0;
+      const price = Number(l.unitPrice) || 0;
+      const disc = Number(l.discountAmount) || 0;
+      const lineGross = qty * price;
+      const lineSub = Math.max(0, lineGross - disc);
+      const lineTax = l.taxRate ? (lineSub * Number(l.taxRate)) / 100 : 0;
+      grossSubtotal += lineGross;
+      totalDiscount += disc;
+      totalTax += lineTax;
+    }
+    const netSubtotal = Math.max(0, grossSubtotal - totalDiscount);
+    const total = netSubtotal + totalTax;
+    return { grossSubtotal, totalDiscount, netSubtotal, totalTax, total };
+  };
+
+  const handleCreateDirectOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formOutletId || !formWarehouseId) {
+      showNotification('error', 'Pilih Outlet dan Gudang terlebih dahulu');
+      return;
+    }
+    const validLines = formLines
+      .filter((l) => l.productId && Number(l.quantity) > 0)
+      .map((l) => {
+        const prod = products.find((p) => p.id === l.productId);
+        return {
+          productId: l.productId,
+          uomId: (prod as any)?.baseUomId || (prod as any)?.uomId || (prod as any)?.baseUom?.id || undefined,
+          quantity: Number(l.quantity),
+          unitPrice: Number(l.unitPrice) || 0,
+          taxRate: Number(l.taxRate) || 0,
+          discountAmount: Number(l.discountAmount) || 0,
+        };
+      });
+
+    if (validLines.length === 0) {
+      showNotification('error', 'Tambahkan minimal 1 barang penjualan dengan quantity > 0');
+      return;
+    }
+
+    setSubmittingDirectOrder(true);
+    try {
+      const totals = calculateDirectTotal();
+      await api.post('/pos/invoices', {
+        outletId: formOutletId,
+        warehouseId: formWarehouseId,
+        customerId: formCustomerId || undefined,
+        termsOfPayment: formTOP,
+        dueDate: formDueDate || undefined,
+        paidAmount: formTOP === 'CASH' ? totals.total : 0,
+        lines: validLines,
+      });
+
+      showNotification('success', 'Penjualan direct berhasil diterbitkan!');
+      setCreateModalOpen(false);
+      setFormLines([{ productId: '', quantity: 1, unitPrice: 0, taxRate: defaultSalesTax ? Number(defaultSalesTax.rate) : 11, discountAmount: 0 }]);
+      await loadOrders();
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal membuat penjualan direct');
+    } finally {
+      setSubmittingDirectOrder(false);
+    }
+  };
+
+  const openDetail = async (orderId: string) => {
+    setDetailLoading(true);
+    setDetailModalOpen(true);
+    try {
+      const full = await api.get<SalesOrderItem>(`/pos/orders/${orderId}`);
+      setSelectedOrder(full);
+      const initialReturns: Record<string, number> = {};
+      if (full.lines) {
+        for (const l of full.lines) {
+          const lineProdId = l.productId || l.product?.id;
+          let returnedQty = 0;
+          if (full.returns) {
+            for (const ret of full.returns) {
+              if (ret.lines) {
+                for (const rl of ret.lines) {
+                  if ((lineProdId && rl.productId === lineProdId) || rl.salesOrderLineId === l.id) {
+                    returnedQty += rl.quantity || 0;
+                  }
+                }
+              }
+            }
+          }
+          const remainingQty = Math.max(0, l.quantity - returnedQty);
+          initialReturns[l.id] = remainingQty;
+        }
+      }
+      setReturnLines(initialReturns);
+    } catch {
+      // fallback
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  const openRefundForOrder = async (orderId: string) => {
+    try {
+      const full = await api.get<SalesOrderItem>(`/pos/orders/${orderId}`);
+      setSelectedOrder(full);
+      const initialReturns: Record<string, number> = {};
+      if (full.lines) {
+        for (const l of full.lines) {
+          const lineProdId = l.productId || l.product?.id;
+          let returnedQty = 0;
+          if (full.returns) {
+            for (const ret of full.returns) {
+              if (ret.lines) {
+                for (const rl of ret.lines) {
+                  if ((lineProdId && rl.productId === lineProdId) || rl.salesOrderLineId === l.id) {
+                    returnedQty += rl.quantity || 0;
+                  }
+                }
+              }
+            }
+          }
+          const remainingQty = Math.max(0, l.quantity - returnedQty);
+          initialReturns[l.id] = remainingQty;
+        }
+      }
+      setReturnLines(initialReturns);
+      setReturnModalOpen(true);
+    } catch {
+      showNotification('error', 'Gagal memuat detail transaksi untuk refund');
+    }
+  };
+
+  const openVoidForOrder = async (orderId: string) => {
+    try {
+      const full = await api.get<SalesOrderItem>(`/pos/orders/${orderId}`);
+      setSelectedOrder(full);
+      setVoidModalOpen(true);
+    } catch {
+      showNotification('error', 'Gagal memuat detail transaksi untuk void');
+    }
+  };
+
+  const openReceipt = async (orderId: string) => {
+    setReceiptLoading(true);
+    setReceiptModalOpen(true);
+    try {
+      const rec = await api.get<any>(`/pos/orders/${orderId}/receipt`);
+      setReceiptData(rec);
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal memuat struk kasir');
+    } finally {
+      setReceiptLoading(false);
+    }
+  };
+
+  const handleVoidOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedOrder) return;
+    if (!voidSupervisorPin.trim() || !voidReason.trim()) {
+      showNotification('error', 'PIN Supervisor dan Alasan Void wajib diisi');
+      return;
+    }
+    setVoiding(true);
+    try {
+      await api.post('/pos/orders/void', {
+        salesOrderId: selectedOrder.id,
+        reason: voidReason,
+        supervisorPin: voidSupervisorPin,
+      });
+      showNotification('success', `Transaksi #${selectedOrder.orderNumber} berhasil dibatalkan (VOID). Stok telah dikembalikan.`);
+      setVoidModalOpen(false);
+      setDetailModalOpen(false);
+      setSelectedOrder(null);
+      await Promise.all([loadOrders(), loadReturns()]);
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal melakukan pembatalan transaksi');
+    } finally {
+      setVoiding(false);
+    }
+  };
+
+  const handleReturnOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedOrder) return;
+
+    const linesToReturn = Object.entries(returnLines)
+      .filter(([_, qty]) => qty > 0)
+      .map(([salesOrderLineId, quantity]) => ({ salesOrderLineId, quantity }));
+
+    if (linesToReturn.length === 0) {
+      showNotification('error', 'Pilih minimal 1 barang dengan jumlah retur > 0');
+      return;
+    }
+
+    if (!returnReason.trim() || !returnSupervisorPin.trim()) {
+      showNotification('error', 'Alasan Retur dan PIN Supervisor wajib diisi');
+      return;
+    }
+
+    setReturning(true);
+    try {
+      const res: any = await api.post('/pos/orders/return', {
+        salesOrderId: selectedOrder.id,
+        reason: returnReason,
+        supervisorPin: returnSupervisorPin,
+        refundAsCreditNote: refundMethod === 'CREDIT_NOTE',
+        lines: linesToReturn,
+      });
+
+      let msg = `Retur penjualan #${res.returnNumber} berhasil diproses. Stok barang telah dikembalikan.`;
+      if (res.creditNoteNumber) {
+        msg += ` Nota Kredit #${res.creditNoteNumber} berhasil dibuat untuk saldo kredit pelanggan.`;
+      }
+      showNotification('success', msg);
+      setReturnModalOpen(false);
+      setDetailModalOpen(false);
+      setSelectedOrder(null);
+      await Promise.all([loadOrders(), loadReturns()]);
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal memproses retur penjualan');
+    } finally {
+      setReturning(false);
+    }
+  };
+
+  const currencyLocale = locale === 'id' ? 'id-ID' : 'en-US';
+  const fmtCurrency = (v: number) => `Rp ${Number(v).toLocaleString(currencyLocale)}`;
+  const fmtDate = (d?: string) =>
+    d ? new Date(d).toLocaleString(locale === 'id' ? 'id-ID' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, statusFilter, activeTab]);
+
+  const totalSalesVolume = orders.reduce((s, o) => {
+    if (o.status === 'VOIDED') return s;
+    const orderRefund = o.returns?.reduce((sum: number, r: any) => sum + Number(r.refundAmount || r.totalAmount || 0), 0) || 0;
+    const netTotal = Math.max(0, Number(o.totalAmount || 0) - orderRefund);
+    return s + netTotal;
+  }, 0);
+  const totalCompletedCount = orders.filter((o) => o.status === 'COMPLETED').length;
+
+  const filteredOrders = orders.filter((o) => {
+    if (statusFilter !== 'ALL' && o.status !== statusFilter) return false;
+    if (!search) return true;
+    const q = search.toLowerCase();
+    return (
+      o.orderNumber.toLowerCase().includes(q) ||
+      o.customer?.name.toLowerCase().includes(q) ||
+      o.cashier?.displayName?.toLowerCase().includes(q) ||
+      o.outlet?.name.toLowerCase().includes(q)
+    );
+  });
+
+  const paginatedOrders = filteredOrders.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+
+      {/* Header */}
+      <div className="page-header-container">
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', fontSize: '13px', color: 'var(--text-muted)' }}>
+            <span>{t('nav.cashierSales')}</span>
+            <span>/</span>
+            <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>{t('sales.ordersTitle')}</span>
+          </div>
+          <h1 style={{ fontSize: '24px', marginBottom: '6px' }}>{t('sales.ordersTitle')}</h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>
+            {t('sales.ordersSubtitle')}
+          </p>
+        </div>
+
+        <div className="page-header-actions" style={{ display: 'flex', gap: '10px' }}>
+          <button type="button" className="btn btn-primary" onClick={openCreateModal}>
+            {t('sales.createOrder')}
+          </button>
+          <Link href="/pos" className="btn btn-secondary">
+            {t('sales.openPos')}
+          </Link>
+        </div>
+      </div>
+
+      {/* Navigation Tabs */}
+      <div style={{ display: 'flex', gap: '10px', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
+        <button
+          type="button"
+          className={`btn ${activeTab === 'ORDERS' ? 'btn-primary' : 'btn-ghost'}`}
+          onClick={() => setActiveTab('ORDERS')}
+        >
+          {t('sales.tabOrders')} ({orders.length})
+        </button>
+        <button
+          type="button"
+          className={`btn ${activeTab === 'RETURNS' ? 'btn-primary' : 'btn-ghost'}`}
+          onClick={() => setActiveTab('RETURNS')}
+        >
+          {t('sales.tabReturns')} ({returnsList.length})
+        </button>
+      </div>
+
+      {activeTab === 'ORDERS' && (
+        <>
+          {/* KPI Cards */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+            <div className="card" style={{ padding: '16px' }}>
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>{t('sales.kpiTotalRevenue')}</div>
+              <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--brand-ocean)' }}>{fmtCurrency(totalSalesVolume)}</div>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{t('sales.kpiTotalRevenueDesc')}</div>
+            </div>
+            <div className="card" style={{ padding: '16px' }}>
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>{t('sales.kpiCompletedOrders')}</div>
+              <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-success)' }}>{totalCompletedCount} {locale === 'id' ? 'transaksi' : 'orders'}</div>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{t('sales.kpiCompletedOrdersDesc')}</div>
+            </div>
+            <div className="card" style={{ padding: '16px' }}>
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>{t('sales.kpiVoidedOrders')}</div>
+              <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-danger)' }}>
+                {orders.filter((o) => o.status === 'VOIDED').length} {locale === 'id' ? 'order' : 'orders'}
+              </div>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{t('sales.kpiVoidedOrdersDesc')}</div>
+            </div>
+          </div>
+
+      {/* Filter Bar */}
+      <div className="card" style={{ padding: '16px' }}>
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <input
+            type="text"
+            className="form-control"
+            placeholder={t('sales.searchPlaceholder')}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            style={{ maxWidth: '350px' }}
+          />
+
+          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+            {['ALL', 'COMPLETED', 'VOIDED', 'REFUNDED'].map((st) => (
+              <button
+                key={st}
+                type="button"
+                className={`btn btn-sm ${statusFilter === st ? 'btn-primary' : 'btn-ghost'}`}
+                style={{ border: statusFilter === st ? 'none' : '1px solid var(--border-color)' }}
+                onClick={() => setStatusFilter(st)}
+              >
+                {st === 'ALL' ? t('sales.allStatuses') : st}
+              </button>
+            ))}
+          </div>
+
+          <span style={{ fontSize: '13px', color: 'var(--text-muted)', marginLeft: 'auto' }}>
+            {locale === 'id' ? `Menampilkan ${filteredOrders.length} transaksi` : `Showing ${filteredOrders.length} transactions`}
+          </span>
+        </div>
+      </div>
+
+      {/* Orders Table */}
+      <div className="card">
+        <div className="table-container">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>{t('sales.orderNumber')}</th>
+                <th>{t('sales.orderDate')}</th>
+                <th>{t('sales.customer')}</th>
+                <th>{t('sales.cashierRegister')}</th>
+                <th>{t('sales.paymentMethod')}</th>
+                <th>{t('common.status')}</th>
+                <th style={{ textAlign: 'right' }}>{t('sales.totalAmount')}</th>
+                <th style={{ textAlign: 'center' }}>{t('common.actions')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={8} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                    {t('common.loading')}
+                  </td>
+                </tr>
+              ) : filteredOrders.length === 0 ? (
+                <tr>
+                  <td colSpan={8} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                    {t('sales.noOrders')}
+                  </td>
+                </tr>
+              ) : (
+                paginatedOrders.map((o) => (
+                  <tr key={o.id}>
+                    <td>
+                      <strong style={{ fontFamily: 'var(--font-mono)' }}>{o.orderNumber}</strong>
+                    </td>
+                    <td>{fmtDate(o.createdAt)}</td>
+                    <td>{o.customer?.name || (locale === 'id' ? 'Pelanggan Umum' : 'General Customer')}</td>
+                    <td>
+                      <div>{o.cashier?.displayName || (locale === 'id' ? 'Kasir' : 'Cashier')}</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{o.register?.name || o.outlet?.name}</div>
+                    </td>
+                    <td>
+                      {o.payments && o.payments.length > 0 ? (
+                        <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                          {o.payments.map((p, idx) => (
+                            <span key={idx} className="badge badge-neutral" style={{ fontSize: '11px' }}>
+                              {p.paymentMethod?.name || 'Cash'}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>-</span>
+                      )}
+                    </td>
+                    <td>
+                      <span className={`badge ${o.status === 'COMPLETED' ? 'badge-success' : o.status === 'VOIDED' ? 'badge-danger' : 'badge-warning'}`}>
+                        {o.status}
+                      </span>
+                    </td>
+                    <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
+                      {(() => {
+                        const orderRefund = o.returns?.reduce((sum: number, r: any) => sum + Number(r.refundAmount || r.totalAmount || (r.lines ? r.lines.reduce((s: number, l: any) => s + (l.subtotal || (l.unitPrice * l.quantity) || 0), 0) : 0)), 0) || 0;
+                        const netTotal = Math.max(0, Number(o.totalAmount || 0) - orderRefund);
+
+                        if (orderRefund > 0) {
+                          return (
+                            <div>
+                              <div style={{ textDecoration: 'line-through', color: 'var(--text-muted)', fontSize: '11px' }}>
+                                {fmtCurrency(o.totalAmount)}
+                              </div>
+                              <div style={{ fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                                {fmtCurrency(netTotal)}
+                              </div>
+                              <div style={{ fontSize: '10px', color: 'var(--color-danger)', fontWeight: 600 }}>
+                                (-{fmtCurrency(orderRefund)} {locale === 'id' ? 'Retur' : 'Return'})
+                              </div>
+                            </div>
+                          );
+                        }
+
+                        return <div style={{ fontWeight: 700 }}>{fmtCurrency(o.totalAmount)}</div>;
+                      })()}
+                    </td>
+                    <td style={{ textAlign: 'center' }}>
+                      <ActionMenu
+                        items={[
+                          {
+                            label: t('sales.viewDetail'),
+                            icon: '🔍',
+                            onClick: () => openDetail(o.id),
+                          },
+                          {
+                            label: t('sales.printReceipt'),
+                            icon: '🖨️',
+                            onClick: () => openReceipt(o.id),
+                          },
+                          {
+                            label: t('sales.returnRefund'),
+                            icon: '🔄',
+                            onClick: () => openRefundForOrder(o.id),
+                            hidden: o.status !== 'COMPLETED',
+                          },
+                          {
+                            label: t('sales.voidOrder'),
+                            icon: '⚠️',
+                            onClick: () => openVoidForOrder(o.id),
+                            danger: true,
+                            hidden: o.status === 'COMPLETED' || o.status === 'VOIDED' || o.status === 'REFUNDED',
+                          },
+                        ]}
+                      />
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <Pagination
+          currentPage={currentPage}
+          totalItems={filteredOrders.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+          itemLabel="transaksi"
+        />
+      </div>
+        </>
+      )}
+
+      {activeTab === 'RETURNS' && (
+        <div className="card">
+          <div style={{ padding: '16px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>Histori Retur & Refund Penjualan</h3>
+            <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Menampilkan {returnsList.length} catatan refund</span>
+          </div>
+
+          <div className="table-container">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>{locale === 'id' ? 'No. Retur' : 'Return No.'}</th>
+                  <th>{locale === 'id' ? 'Order Rujukan' : 'Reference Order'}</th>
+                  <th>{locale === 'id' ? 'Waktu Retur' : 'Return Time'}</th>
+                  <th>{locale === 'id' ? 'Pelanggan' : 'Customer'}</th>
+                  <th>{locale === 'id' ? 'Alasan Refund' : 'Refund Reason'}</th>
+                  <th>{locale === 'id' ? 'Otorisasi Supervisor' : 'Supervisor Authorization'}</th>
+                  <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Total Refund' : 'Total Refund'}</th>
+                  <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Aksi' : 'Actions'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {returnsLoading ? (
+                  <tr>
+                    <td colSpan={8} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                      Memuat riwayat refund...
+                    </td>
+                  </tr>
+                ) : returnsList.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                      Belum ada transaksi refund atau retur barang.
+                    </td>
+                  </tr>
+                ) : (
+                  returnsList.map((r: any) => (
+                    <tr key={r.id}>
+                      <td>
+                        <strong style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-warning)' }}>
+                          {r.returnNumber || `#RET-${r.id.slice(-6)}`}
+                        </strong>
+                      </td>
+                      <td>
+                        <strong style={{ fontFamily: 'var(--font-mono)' }}>{r.salesOrder?.orderNumber || '-'}</strong>
+                      </td>
+                      <td>{fmtDate(r.createdAt)}</td>
+                      <td>{r.salesOrder?.customer?.name || 'Pelanggan Umum'}</td>
+                      <td>{r.reason || '-'}</td>
+                      <td>
+                        <span className="badge badge-neutral">
+                          {r.authorizedBySupervisor?.displayName || r.authorizedBySupervisor?.email || 'Supervisor'}
+                        </span>
+                      </td>
+                      <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--color-danger)' }}>
+                        {fmtCurrency(r.refundAmount || r.totalAmount || (r.lines ? r.lines.reduce((s: number, l: any) => s + (l.subtotal || (l.unitPrice * l.quantity) || 0), 0) : 0))}
+                      </td>
+                      <td style={{ textAlign: 'center' }}>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          onClick={() => {
+                            setSelectedReturn(r);
+                            setReturnDetailModalOpen(true);
+                          }}
+                        >
+                          🔍 Detail Retur
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Order Detail Modal */}
+      {detailModalOpen && (
+        <div style={{
+          position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 9999,
+          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
+        }}>
+          <div className="card" style={{ maxWidth: '750px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <div>
+                <h2 style={{ fontSize: '18px', fontWeight: 700 }}>Detail Transaksi #{selectedOrder?.orderNumber}</h2>
+                <span className={`badge ${selectedOrder?.status === 'COMPLETED' ? 'badge-success' : 'badge-danger'}`}>
+                  {selectedOrder?.status}
+                </span>
+              </div>
+              <button className="btn btn-ghost" onClick={() => setDetailModalOpen(false)}>✕</button>
+            </div>
+
+            {detailLoading ? (
+              <div style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)' }}>Memuat detail...</div>
+            ) : selectedOrder && (() => {
+              const totalOrderRefund = selectedOrder.returns?.reduce((sum: number, ret: any) => sum + Number(ret.refundAmount || ret.totalAmount || (ret.lines ? ret.lines.reduce((s: number, l: any) => s + (l.subtotal || (l.unitPrice * l.quantity) || 0), 0) : 0)), 0) || 0;
+              const netOrderTotal = Math.max(0, Number(selectedOrder.totalAmount || 0) - totalOrderRefund);
+
+              const getLineReturnInfo = (line: SalesOrderLineItem) => {
+                if (!selectedOrder.returns || selectedOrder.returns.length === 0) {
+                  return { returnedQty: 0, netQty: line.quantity, returnedSubtotal: 0, netSubtotal: line.subtotal };
+                }
+                const lineProdId = line.productId || line.product?.id;
+                let returnedQty = 0;
+                let returnedSubtotal = 0;
+
+                for (const ret of selectedOrder.returns) {
+                  if (ret.lines) {
+                    for (const rl of ret.lines) {
+                      if ((lineProdId && rl.productId === lineProdId) || rl.salesOrderLineId === line.id) {
+                        returnedQty += rl.quantity || 0;
+                        returnedSubtotal += rl.subtotal || ((rl.quantity || 0) * line.unitPrice);
+                      }
+                    }
+                  }
+                }
+
+                const netQty = Math.max(0, line.quantity - returnedQty);
+                const netSubtotal = Math.max(0, line.subtotal - returnedSubtotal);
+                return { returnedQty, netQty, returnedSubtotal, netSubtotal };
+              };
+
+              return (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                {totalOrderRefund > 0 && (
+                  <div className="alert alert-warning" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px' }}>
+                    <div>
+                      <strong>⚠️ Catatan Retur Barang & Refund:</strong>
+                      <div>Transaksi ini telah mengalami retur barang sebanyak {selectedOrder.returns?.flatMap((r: any) => r.lines || []).reduce((s: number, l: any) => s + (l.quantity || 0), 0)} unit senilai <strong>{fmtCurrency(totalOrderRefund)}</strong>.</div>
+                    </div>
+                    <div style={{ textAlign: 'right', whiteSpace: 'nowrap', marginLeft: '12px' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Net Penjualan:</div>
+                      <strong style={{ fontSize: '15px', color: 'var(--brand-ocean)' }}>{fmtCurrency(netOrderTotal)}</strong>
+                    </div>
+                  </div>
+                )}
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', padding: '12px', backgroundColor: 'var(--bg-secondary)', borderRadius: '6px' }}>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Pelanggan</div>
+                    <strong>{selectedOrder.customer?.name || 'Pelanggan Umum'}</strong>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Waktu Transaksi</div>
+                    <strong>{fmtDate(selectedOrder.createdAt)}</strong>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Kasir</div>
+                    <strong>{selectedOrder.cashier?.displayName || selectedOrder.cashier?.email}</strong>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Total Pembayaran Awal</div>
+                    <strong style={{ color: 'var(--brand-ocean)' }}>{fmtCurrency(selectedOrder.totalAmount)}</strong>
+                  </div>
+                </div>
+
+                {/* Line Items */}
+                <div>
+                  <h4 style={{ fontSize: '14px', marginBottom: '8px' }}>Rincian Barang</h4>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>{locale === 'id' ? 'Produk' : 'Product'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Qty' : 'Qty'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Harga' : 'Price'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Diskon' : 'Discount'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Subtotal' : 'Subtotal'}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {selectedOrder.lines?.map((l) => {
+                        const { returnedQty, netQty, netSubtotal } = getLineReturnInfo(l);
+                        return (
+                          <tr key={l.id}>
+                            <td>
+                              <strong>{l.product?.name}</strong>
+                              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>SKU: {l.product?.sku}</div>
+                            </td>
+                            <td style={{ textAlign: 'right' }}>
+                              <div style={{ fontWeight: 600 }}>
+                                {Number(l.quantity).toLocaleString()} {l.uom?.name || l.product?.baseUom?.code || l.product?.baseUom?.name || ''}
+                              </div>
+                              {returnedQty > 0 && (
+                                <div style={{ fontSize: '11px', color: 'var(--color-danger)', fontWeight: 600 }}>
+                                  -{returnedQty} Retur (Sisa: {netQty})
+                                </div>
+                              )}
+                            </td>
+                            <td style={{ textAlign: 'right' }}>{fmtCurrency(l.unitPrice)}</td>
+                            <td style={{ textAlign: 'right', color: 'var(--color-danger)' }}>
+                              {l.discountAmount ? `-${fmtCurrency(l.discountAmount)}` : '-'}
+                            </td>
+                            <td style={{ textAlign: 'right', fontWeight: 600 }}>
+                              {returnedQty > 0 ? (
+                                <div>
+                                  <div style={{ textDecoration: 'line-through', color: 'var(--text-muted)', fontSize: '11px' }}>
+                                    {fmtCurrency(l.subtotal)}
+                                  </div>
+                                  <div style={{ color: 'var(--brand-ocean)' }}>
+                                    {fmtCurrency(netSubtotal)}
+                                  </div>
+                                </div>
+                              ) : (
+                                fmtCurrency(l.subtotal)
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Payments */}
+                <div>
+                  <h4 style={{ fontSize: '14px', marginBottom: '8px' }}>Rincian Pembayaran (Multi-Tender)</h4>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>{locale === 'id' ? 'Metode Bayar' : 'Payment Method'}</th>
+                        <th>{locale === 'id' ? 'No. Bukti / Ref' : 'Receipt No. / Ref'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Nominal' : 'Amount'}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {selectedOrder.payments?.map((p) => (
+                        <tr key={p.id}>
+                          <td><strong>{p.paymentMethod?.name || 'Cash'}</strong></td>
+                          <td>{p.referenceNumber || '-'}</td>
+                          <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-success)' }}>
+                            {fmtCurrency(p.amount)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-color)', paddingTop: '16px', flexWrap: 'wrap', gap: '8px' }}>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    {selectedOrder.status !== 'VOIDED' && selectedOrder.status !== 'REFUNDED' && (
+                      <>
+                        {selectedOrder.paymentStatus === 'UNPAID' || selectedOrder.paidAmount === 0 ? (
+                          <button
+                            type="button"
+                            className="btn btn-danger btn-sm"
+                            onClick={() => setVoidModalOpen(true)}
+                          >
+                            ⚠️ Batalkan Pesanan (Void)
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn btn-warning btn-sm"
+                            onClick={() => setReturnModalOpen(true)}
+                          >
+                            🔄 Refund Pembayaran
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => openReceipt(selectedOrder.id)}
+                    >
+                      🖨️ Cetak Ulang Struk
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => setDetailModalOpen(false)}
+                    >
+                      Tutup
+                    </button>
+                  </div>
+                </div>
+              </div>
+              );
+            })()}
+          </div>
+        </div>
+      )}
+
+      {/* Modal Direct Order Creation */}
+      {createModalOpen && (
+        <div style={{
+          position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 10000,
+          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
+        }}>
+          <div className="card" style={{ maxWidth: '850px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <div>
+                <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                  ➕ Form Penjualan Direct (Back-Office Order)
+                </h3>
+                <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
+                  Terbitkan penjualan & faktur secara langsung tanpa melalui terminal kasir POS.
+                </p>
+              </div>
+              <button className="btn btn-ghost" onClick={() => setCreateModalOpen(false)}>✕</button>
+            </div>
+
+            <form onSubmit={handleCreateDirectOrder} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', alignItems: 'center' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px', color: 'var(--text-muted)' }}>
+                    Cabang Outlet (Mengikuti Header)
+                  </label>
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '8px 12px',
+                    background: 'var(--bg-canvas)',
+                    border: '1px solid var(--border-subtle)',
+                    borderRadius: 'var(--radius-md)',
+                    minHeight: '38px',
+                  }}>
+                    <span style={{ fontWeight: 700, fontSize: '13px' }}>
+                      🏪 {outlets.find((o) => o.id === formOutletId)?.name || activeOutlet?.name || 'Outlet'}
+                    </span>
+                    <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>🔒 Otomatis</span>
+                  </div>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
+                    Gudang Stok <span style={{ color: 'var(--color-danger)' }}>*</span>
+                  </label>
+                  <select
+                    className="form-control"
+                    value={formWarehouseId}
+                    onChange={(e) => setFormWarehouseId(e.target.value)}
+                    required
+                  >
+                    {(() => {
+                      const outletWhs = warehouses.filter((w) => !formOutletId || !w.outletId || w.outletId === formOutletId);
+                      const displayWhs = outletWhs.length > 0 ? outletWhs : warehouses;
+                      return displayWhs.map((w) => (
+                        <option key={w.id} value={w.id}>
+                          {w.name} {w.isDefault ? '(Gudang Utama)' : ''}
+                        </option>
+                      ));
+                    })()}
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
+                    Pelanggan / Customer
+                  </label>
+                  <SearchableSelect
+                    options={[
+                      { value: '', label: '👤 Pelanggan Umum / Walk-in', subLabel: 'Penjualan Langsung Non-Member' },
+                      ...customers.map((c) => ({
+                        value: c.id,
+                        label: `👤 ${c.name}`,
+                        subLabel: `${c.phone ? `📞 ${c.phone}` : 'Member'}${c.allowTop ? ' • ✓ TOP' : ''}`,
+                      }))
+                    ]}
+                    value={formCustomerId}
+                    onChange={(val) => setFormCustomerId(val)}
+                    placeholder="-- Pelanggan Umum / Pilih Pelanggan --"
+                    searchPlaceholder="Cari nama atau no. telepon pelanggan..."
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
+                    Status & Syarat Pembayaran
+                  </label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value="💵 Tunai / Lunas Langsung (CASH)"
+                    disabled
+                  />
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                    💡 Untuk penerbitan Kredit Tempo / TOP (NET 7/14/30), gunakan menu{' '}
+                    <Link href="/sales/invoices" style={{ color: 'var(--brand-ocean)', fontWeight: 600 }}>
+                      Faktur Penjualan TOP →
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              {/* Line Items */}
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <div>
+                    <label style={{ fontSize: '13px', fontWeight: 700 }}>
+                      Item Barang Penjualan ({formLines.length} Item)
+                    </label>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                      Pilih produk dengan pencarian nama/SKU, tentukan kuantitas, harga satuan, pajak, dan diskon.
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() =>
+                      setFormLines([
+                        ...formLines,
+                        {
+                          productId: '',
+                          quantity: 1,
+                          unitPrice: 0,
+                          taxRate: defaultSalesTax ? Number(defaultSalesTax.rate) : 11,
+                          discountAmount: 0,
+                        },
+                      ])
+                    }
+                  >
+                    ➕ Tambah Baris Barang
+                  </button>
+                </div>
+
+                <div style={{ border: '1px solid var(--border-subtle)', borderRadius: '8px', overflowX: 'auto', overflowY: 'visible', minHeight: formLines.length > 0 ? '220px' : 'auto' }}>
+                  <table className="data-table" style={{ margin: 0, minWidth: '820px' }}>
+                    <thead>
+                      <tr>
+                        <th style={{ width: '32%', minWidth: '240px' }}>{locale === 'id' ? 'Pilih Produk & SKU' : 'Select Product & SKU'}</th>
+                        <th style={{ textAlign: 'center', width: '15%', minWidth: '110px' }}>{locale === 'id' ? 'Qty' : 'Qty'}</th>
+                        <th style={{ textAlign: 'right', width: '16%', minWidth: '130px' }}>{locale === 'id' ? 'Harga Satuan (Rp)' : 'Unit Price (Rp)'}</th>
+                        <th style={{ textAlign: 'center', width: '14%', minWidth: '120px' }}>{locale === 'id' ? 'Pajak' : 'Tax'}</th>
+                        <th style={{ textAlign: 'right', width: '12%', minWidth: '100px' }}>{locale === 'id' ? 'Diskon (Rp)' : 'Discount (Rp)'}</th>
+                        <th style={{ textAlign: 'right', width: '15%', minWidth: '120px' }}>{locale === 'id' ? 'Subtotal (Rp)' : 'Subtotal (Rp)'}</th>
+                        <th style={{ textAlign: 'center', width: '5%', minWidth: '40px' }}></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {formLines.map((line, idx) => {
+                        const qty = Number(line.quantity) || 0;
+                        const price = Number(line.unitPrice) || 0;
+                        const disc = Number(line.discountAmount) || 0;
+                        const lineSub = Math.max(0, qty * price - disc);
+                        const lineTax = line.taxRate ? (lineSub * Number(line.taxRate)) / 100 : 0;
+                        const lineTotal = lineSub + lineTax;
+
+                        return (
+                          <tr key={idx}>
+                            <td>
+                              <SearchableSelect
+                                options={products.map((p) => {
+                                  const prodPrice = Number((p as any).baseSellingPrice ?? (p as any).sellingPrice ?? (p as any).price ?? (p as any).sellPrice ?? 0);
+                                  const uom = (p as any).baseUom?.code || (p as any).baseUom?.name || (p as any).uom?.code || (p as any).uom?.name || '';
+                                  return {
+                                    value: p.id,
+                                    label: `${p.name}`,
+                                    subLabel: `${p.sku || '-'} • ${fmtCurrency(prodPrice)}${uom ? ` / ${uom}` : ''}`,
+                                  };
+                                })}
+                                value={line.productId}
+                                onChange={(prodId) => handleProductChange(idx, prodId)}
+                                placeholder="-- Cari Nama / SKU Produk --"
+                                searchPlaceholder="Cari nama produk, SKU..."
+                                required
+                              />
+                            </td>
+                            <td>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                <input
+                                  type="number"
+                                  className="form-control form-control-sm"
+                                  min="0"
+                                  step="any"
+                                  placeholder="1"
+                                  value={line.quantity}
+                                  onChange={(e) => {
+                                    const val = e.target.value === '' ? '' : (parseFloat(e.target.value) || 0);
+                                    setFormLines((prev) =>
+                                      prev.map((item, i) => (i === idx ? { ...item, quantity: val } : item))
+                                    );
+                                  }}
+                                  style={{ textAlign: 'center', flex: 1, fontWeight: 700 }}
+                                  required
+                                />
+                                {(() => {
+                                  const p = products.find((prod) => prod.id === line.productId);
+                                  const uom = (p as any)?.baseUom?.code || (p as any)?.baseUom?.name || (p as any)?.uom?.code || (p as any)?.uom?.name || '';
+                                  return uom ? <span style={{ fontSize: '11px', color: 'var(--text-muted)', whiteSpace: 'nowrap', fontWeight: 600 }}>{uom}</span> : null;
+                                })()}
+                              </div>
+                            </td>
+                            <td>
+                              <input
+                                type="number"
+                                className="form-control form-control-sm"
+                                min="0"
+                                step="any"
+                                value={line.unitPrice}
+                                onChange={(e) => {
+                                  const val = e.target.value === '' ? '' : (parseFloat(e.target.value) || 0);
+                                  setFormLines((prev) =>
+                                    prev.map((item, i) => (i === idx ? { ...item, unitPrice: val } : item))
+                                  );
+                                }}
+                                style={{ textAlign: 'right', fontWeight: 600 }}
+                                required
+                              />
+                            </td>
+                            <td>
+                              <select
+                                className="form-control form-control-sm"
+                                value={line.taxRate}
+                                onChange={(e) => {
+                                  const val = Number(e.target.value) || 0;
+                                  setFormLines((prev) =>
+                                    prev.map((item, i) => (i === idx ? { ...item, taxRate: val } : item))
+                                  );
+                                }}
+                                style={{ fontSize: '11px' }}
+                              >
+                                <option value="0">Bebas Pajak (0%)</option>
+                                {salesTaxes.map((t) => (
+                                  <option key={t.id} value={t.rate}>
+                                    {t.name} ({t.rate}%)
+                                  </option>
+                                ))}
+                                {!salesTaxes.some((t) => Number(t.rate) === 11) && (
+                                  <option value="11">PPN 11%</option>
+                                )}
+                                {!salesTaxes.some((t) => Number(t.rate) === 12) && (
+                                  <option value="12">PPN 12%</option>
+                                )}
+                              </select>
+                            </td>
+                            <td>
+                              <input
+                                type="number"
+                                className="form-control form-control-sm"
+                                min="0"
+                                step="any"
+                                value={line.discountAmount}
+                                onChange={(e) => {
+                                  const val = e.target.value === '' ? '' : (parseFloat(e.target.value) || 0);
+                                  setFormLines((prev) =>
+                                    prev.map((item, i) => (i === idx ? { ...item, discountAmount: val } : item))
+                                  );
+                                }}
+                                style={{ textAlign: 'right' }}
+                              />
+                            </td>
+                            <td style={{ textAlign: 'right', fontWeight: 700, fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
+                              {fmtCurrency(lineTotal)}
+                            </td>
+                            <td style={{ textAlign: 'center' }}>
+                              {formLines.length > 1 && (
+                                <button
+                                  type="button"
+                                  className="btn btn-ghost btn-sm"
+                                  onClick={() => setFormLines(formLines.filter((_, i) => i !== idx))}
+                                  style={{ color: 'var(--color-danger)' }}
+                                >
+                                  ✕
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Summary calculation breakdown */}
+                {(() => {
+                  const totals = calculateDirectTotal();
+                  return (
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '8px', marginTop: '10px' }}>
+                      <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '6px', padding: '8px 12px' }}>
+                        <div style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 700 }}>SUBTOTAL KOTOR</div>
+                        <div style={{ fontSize: '13px', fontWeight: 800, fontFamily: 'var(--font-mono)', marginTop: '2px' }}>{fmtCurrency(totals.grossSubtotal)}</div>
+                      </div>
+                      <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '6px', padding: '8px 12px' }}>
+                        <div style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 700 }}>TOTAL DISKON</div>
+                        <div style={{ fontSize: '13px', fontWeight: 800, fontFamily: 'var(--font-mono)', color: 'var(--color-warning)', marginTop: '2px' }}>
+                          {totals.totalDiscount > 0 ? `-${fmtCurrency(totals.totalDiscount)}` : 'Rp 0'}
+                        </div>
+                      </div>
+                      <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '6px', padding: '8px 12px' }}>
+                        <div style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 700 }}>TOTAL PAJAK (PPN)</div>
+                        <div style={{ fontSize: '13px', fontWeight: 800, fontFamily: 'var(--font-mono)', color: 'var(--brand-ocean)', marginTop: '2px' }}>
+                          {totals.totalTax > 0 ? `+${fmtCurrency(totals.totalTax)}` : 'Rp 0'}
+                        </div>
+                      </div>
+                      <div style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '6px', padding: '8px 12px' }}>
+                        <div style={{ fontSize: '10px', color: 'var(--color-success)', fontWeight: 700 }}>GRAND TOTAL PENJUALAN</div>
+                        <div style={{ fontSize: '15px', fontWeight: 800, fontFamily: 'var(--font-mono)', color: 'var(--color-success)', marginTop: '2px' }}>{fmtCurrency(totals.total)}</div>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-color)', paddingTop: '12px' }}>
+                <div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Total Penjualan</div>
+                  <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                    {fmtCurrency(calculateDirectTotal().total)}
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button type="button" className="btn btn-ghost" onClick={() => setCreateModalOpen(false)}>
+                    Batal
+                  </button>
+                  <button type="submit" className="btn btn-success" disabled={submittingDirectOrder}>
+                    {submittingDirectOrder ? 'Memproses Penjualan...' : '💾 Terbitkan Penjualan'}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Return Modal */}
+      {returnModalOpen && selectedOrder && (
+        <div style={{
+          position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 10000,
+          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
+        }}>
+          <div className="card" style={{ maxWidth: '650px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+              <div>
+                <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-warning)' }}>
+                  🔄 Form Retur Penjualan (Sales Return)
+                </h3>
+                <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
+                  Order #{selectedOrder.orderNumber} &bull; Pelanggan: {selectedOrder.customer?.name || 'Umum'}
+                </p>
+              </div>
+              <button className="btn btn-ghost" onClick={() => setReturnModalOpen(false)}>✕</button>
+            </div>
+
+            {selectedOrder.invoices && selectedOrder.invoices.length > 0 && (
+              <div className="alert alert-warning" style={{ fontSize: '12px', marginBottom: '12px' }}>
+                ⚠️ <strong>Pemberitahuan Akuntansi Faktur (AR):</strong> Pesanan ini telah diterbitkan Faktur Penjualan (No. Faktur: {selectedOrder.invoices.map((inv) => inv.invoiceNumber).join(', ')}). Pastikan Anda telah menerbitkan & menyetujui Nota Kredit (Credit Note) di menu Penjualan / Invoice terlebih dahulu sebelum memproses retur.
+              </div>
+            )}
+
+            <form onSubmit={handleReturnOrder} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '8px' }}>
+                  Pilih Barang yang Dikembalikan & Jumlah:
+                </label>
+                <div style={{ border: '1px solid var(--border-color)', borderRadius: '6px', overflow: 'hidden' }}>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>{locale === 'id' ? 'Barang' : 'Item'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Harga Beli' : 'Purchase Price'}</th>
+                        <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Qty Beli' : 'Qty Sold'}</th>
+                        <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Sudah Retur' : 'Returned'}</th>
+                        <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Sisa Qty Diterima' : 'Remaining Qty'}</th>
+                        <th style={{ textAlign: 'center', width: '130px' }}>{locale === 'id' ? 'Qty Retur Saat Ini' : 'Current Return Qty'}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {selectedOrder.lines?.map((line) => {
+                        const lineProdId = line.productId || line.product?.id;
+                        let alreadyReturned = 0;
+                        if (selectedOrder.returns) {
+                          for (const ret of selectedOrder.returns) {
+                            if (ret.lines) {
+                              for (const rl of ret.lines) {
+                                if ((lineProdId && rl.productId === lineProdId) || rl.salesOrderLineId === line.id) {
+                                  alreadyReturned += rl.quantity || 0;
+                                }
+                              }
+                            }
+                          }
+                        }
+                        const remainingQty = Math.max(0, line.quantity - alreadyReturned);
+
+                        return (
+                          <tr key={line.id}>
+                            <td>
+                              <strong>{line.product?.name}</strong>
+                              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{line.product?.sku}</div>
+                            </td>
+                            <td style={{ textAlign: 'right' }}>{fmtCurrency(line.unitPrice)}</td>
+                            <td style={{ textAlign: 'center' }}>{line.quantity}</td>
+                            <td style={{ textAlign: 'center', color: alreadyReturned > 0 ? 'var(--color-danger)' : 'var(--text-muted)' }}>
+                              {alreadyReturned > 0 ? `-${alreadyReturned}` : '0'}
+                            </td>
+                            <td style={{ textAlign: 'center', fontWeight: 700, color: remainingQty > 0 ? 'var(--color-success)' : 'var(--text-muted)' }}>
+                              {remainingQty}
+                            </td>
+                            <td style={{ textAlign: 'center' }}>
+                              {remainingQty > 0 ? (
+                                <input
+                                  type="number"
+                                  className="form-control form-control-sm"
+                                  min={0}
+                                  max={remainingQty}
+                                  value={returnLines[line.id] ?? 0}
+                                  onChange={(e) => {
+                                    const val = Math.min(remainingQty, Math.max(0, Number(e.target.value) || 0));
+                                    setReturnLines((prev) => ({ ...prev, [line.id]: val }));
+                                  }}
+                                  style={{ width: '80px', margin: '0 auto', textAlign: 'center' }}
+                                />
+                              ) : (
+                                <span className="badge badge-neutral" style={{ fontSize: '11px' }}>⚪ Lunas Retur</span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
+                  Metode Pengembalian Dana (Refund) <span style={{ color: 'var(--color-danger)' }}>*</span>
+                </label>
+                <select
+                  className="form-control"
+                  value={refundMethod}
+                  onChange={(e: any) => setRefundMethod(e.target.value)}
+                  required
+                >
+                  <option value="CASH">💵 Tunai Langsung (Kas Laci Kasir)</option>
+                  <option value="TRANSFER">🏦 Transfer Bank</option>
+                  <option value="CREDIT_NOTE">🎫 Nota Kredit (Credit Note)</option>
+                </select>
+                {refundMethod === 'CREDIT_NOTE' && (
+                  <div style={{ fontSize: '12px', color: 'var(--brand-ocean)', marginTop: '4px' }}>
+                    💡 Saldo akan diterbitkan sebagai Nota Kredit resmi dan dapat dipotongkan pada faktur berikutnya.
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
+                  Alasan Retur Barang <span style={{ color: 'var(--color-danger)' }}>*</span>
+                </label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={returnReason}
+                  onChange={(e) => setReturnReason(e.target.value)}
+                  placeholder="Contoh: Barang cacat fisik / rusak saat diterima / salah ukuran..."
+                  required
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
+                  PIN Supervisor (Otorisasi Retur) <span style={{ color: 'var(--color-danger)' }}>*</span>
+                </label>
+                <input
+                  type="password"
+                  className="form-control"
+                  value={returnSupervisorPin}
+                  onChange={(e) => setReturnSupervisorPin(e.target.value)}
+                  placeholder="Masukkan 4-6 digit PIN Supervisor..."
+                  required
+                />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '8px' }}>
+                <button type="button" className="btn btn-ghost" onClick={() => setReturnModalOpen(false)}>
+                  Batal
+                </button>
+                <button type="submit" className="btn btn-warning" disabled={returning}>
+                  {returning ? 'Memproses Retur...' : '🔄 Konfirmasi Retur & Restok'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Receipt Modal */}
+      {receiptModalOpen && (
+        <div style={{
+          position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 9999,
+          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
+        }}>
+          <div className="card" style={{ maxWidth: '420px', width: '100%', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+              <h3 style={{ fontSize: '16px', fontWeight: 700 }}>Pratinjau Struk Kasir</h3>
+              <button className="btn btn-ghost" onClick={() => setReceiptModalOpen(false)}>✕</button>
+            </div>
+
+            {receiptLoading ? (
+              <div style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)' }}>Memformat struk...</div>
+            ) : receiptData && (
+              <div style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '12px',
+                backgroundColor: 'var(--bg-secondary)',
+                padding: '16px',
+                borderRadius: '6px',
+                whiteSpace: 'pre-wrap',
+                lineHeight: 1.4,
+                maxHeight: '60vh',
+                overflowY: 'auto',
+                border: '1px dashed var(--border-color)',
+              }}>
+                <div style={{ textAlign: 'center', fontWeight: 700, fontSize: '14px', marginBottom: '4px' }}>
+                  {receiptData.header?.outletName || 'RjPOS ENTERPRISE'}
+                </div>
+                <div style={{ textAlign: 'center', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '12px' }}>
+                  {receiptData.header?.address || 'Retail & POS Store'}
+                </div>
+                <div style={{ borderBottom: '1px dashed var(--border-color)', margin: '8px 0' }} />
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Order:</span> <span>{receiptData.metadata?.orderNumber}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Kasir:</span> <span>{receiptData.metadata?.cashierName || 'Kasir'}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Waktu:</span> <span>{fmtDate(receiptData.metadata?.date)}</span>
+                </div>
+                <div style={{ borderBottom: '1px dashed var(--border-color)', margin: '8px 0' }} />
+                {receiptData.items?.map((it: any, idx: number) => (
+                  <div key={idx} style={{ marginBottom: '6px' }}>
+                    <div><strong>{it.name}</strong></div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)' }}>
+                      <span>{it.qty} x {fmtCurrency(it.unitPrice)}</span>
+                      <span>{fmtCurrency(it.subtotal)}</span>
+                    </div>
+                  </div>
+                ))}
+                <div style={{ borderBottom: '1px dashed var(--border-color)', margin: '8px 0' }} />
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '13px' }}>
+                  <span>TOTAL:</span>
+                  <span>{fmtCurrency(receiptData.summary?.grandTotal || receiptData.summary?.totalAmount)}</span>
+                </div>
+                <div style={{ textAlign: 'center', marginTop: '16px', fontSize: '11px', color: 'var(--text-muted)' }}>
+                  *** TERIMA KASIH ATAS KUNJUNGAN ANDA ***
+                </div>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px' }}>
+              <button className="btn btn-ghost" onClick={() => setReceiptModalOpen(false)}>Tutup</button>
+              <button className="btn btn-primary" onClick={() => window.print()}>🖨️ Cetak Printer Termal</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Void Modal */}
+      {voidModalOpen && (
+        <div style={{
+          position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 10000,
+          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
+        }}>
+          <div className="card" style={{ maxWidth: '480px', width: '100%', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
+            <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-danger)', marginBottom: '8px' }}>
+              Otorisasi Void Transaksi Kasir
+            </h3>
+            <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px' }}>
+              Membatalkan transaksi akan merestorasi stok barang kembali ke gudang dan membatalkan status pembayaran. Membutuhkan verifikasi PIN Supervisor.
+            </p>
+
+            <form onSubmit={handleVoidOrder} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
+                  Alasan Pembatalan (Void) <span style={{ color: 'var(--color-danger)' }}>*</span>
+                </label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={voidReason}
+                  onChange={(e) => setVoidReason(e.target.value)}
+                  placeholder="Contoh: Kesalahan input kasir / pelanggan batal bayar..."
+                  required
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
+                  PIN Supervisor (Otorisasi) <span style={{ color: 'var(--color-danger)' }}>*</span>
+                </label>
+                <input
+                  type="password"
+                  className="form-control"
+                  value={voidSupervisorPin}
+                  onChange={(e) => setVoidSupervisorPin(e.target.value)}
+                  placeholder="Masukkan 4-6 digit PIN Supervisor..."
+                  required
+                />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '12px' }}>
+                <button type="button" className="btn btn-ghost" onClick={() => setVoidModalOpen(false)}>
+                  Batal
+                </button>
+                <button type="submit" className="btn btn-danger" disabled={voiding}>
+                  {voiding ? 'Membatalkan Transaksi...' : 'Konfirmasi VOID'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Return Detail Modal */}
+      {returnDetailModalOpen && selectedReturn && (
+        <div style={{
+          position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 10000,
+          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
+        }}>
+          <div className="card" style={{ maxWidth: '700px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <div>
+                <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-warning)' }}>
+                  🔄 Detail Retur & Refund Penjualan
+                </h2>
+                <span className="badge badge-warning" style={{ fontFamily: 'var(--font-mono)' }}>
+                  {selectedReturn.returnNumber || `#RET-${selectedReturn.id?.slice(-6)}`}
+                </span>
+              </div>
+              <button className="btn btn-ghost" onClick={() => setReturnDetailModalOpen(false)}>✕</button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {/* Detail Info Grid */}
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+                gap: '12px',
+                padding: '14px',
+                backgroundColor: 'var(--bg-secondary)',
+                borderRadius: '6px'
+              }}>
+                <div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>No. Order Rujukan</div>
+                  <strong style={{ fontFamily: 'var(--font-mono)' }}>{selectedReturn.salesOrder?.orderNumber || '-'}</strong>
+                </div>
+                <div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Waktu Retur</div>
+                  <strong>{fmtDate(selectedReturn.createdAt)}</strong>
+                </div>
+                <div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Pelanggan</div>
+                  <strong>{selectedReturn.salesOrder?.customer?.name || 'Pelanggan Umum'}</strong>
+                </div>
+                <div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Metode Refund</div>
+                  <strong style={{ color: 'var(--brand-ocean)' }}>
+                    {selectedReturn.refundMethod === 'CREDIT_NOTE'
+                      ? '🎫 Nota Kredit (Credit Note)'
+                      : selectedReturn.refundMethod === 'TRANSFER'
+                      ? '🏦 Transfer Bank'
+                      : selectedReturn.refundPaymentMethod?.name || '💵 Tunai (Kas Kasir)'}
+                  </strong>
+                  {selectedReturn.creditNoteNumber && (
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                      CN #: {selectedReturn.creditNoteNumber}
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Dibuat Oleh (Kasir)</div>
+                  <strong>{selectedReturn.cashier?.displayName || 'Kasir'}</strong>
+                </div>
+                <div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Otorisasi Supervisor</div>
+                  <strong>{selectedReturn.authorizedBySupervisor?.displayName || selectedReturn.authorizedBySupervisor?.email || 'Supervisor'}</strong>
+                </div>
+                <div style={{ gridColumn: '1 / -1' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Alasan Retur</div>
+                  <strong style={{ color: 'var(--text-main)' }}>{selectedReturn.reason || 'Tidak ada alasan dicatat'}</strong>
+                </div>
+              </div>
+
+              {/* Returned Items Table */}
+              <div>
+                <h4 style={{ fontSize: '14px', fontWeight: 700, marginBottom: '8px' }}>Rincian Barang yang Dikembalikan</h4>
+                <div style={{ border: '1px solid var(--border-color)', borderRadius: '6px', overflow: 'hidden' }}>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>{locale === 'id' ? 'Produk' : 'Product'}</th>
+                        <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Qty Retur' : 'Return Qty'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Harga Satuan' : 'Unit Price'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Subtotal Refund' : 'Refund Subtotal'}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {selectedReturn.lines && selectedReturn.lines.length > 0 ? (
+                        selectedReturn.lines.map((l: any, idx: number) => (
+                          <tr key={l.id || idx}>
+                            <td>
+                              <strong>{l.product?.name || 'Produk'}</strong>
+                              {l.product?.sku && (
+                                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>SKU: {l.product?.sku}</div>
+                              )}
+                            </td>
+                            <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--color-danger)' }}>
+                              {l.quantity}
+                            </td>
+                            <td style={{ textAlign: 'right' }}>{fmtCurrency(l.unitPrice)}</td>
+                            <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-danger)' }}>
+                              {fmtCurrency(l.subtotal || (l.unitPrice * l.quantity))}
+                            </td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan={4} style={{ textAlign: 'center', padding: '16px', color: 'var(--text-muted)' }}>
+                            Tidak ada detail rincian barang.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Total Refund Summary */}
+              <div style={{
+                display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                backgroundColor: 'var(--bg-secondary)', padding: '12px 16px', borderRadius: '6px',
+                borderLeft: '4px solid var(--color-danger)'
+              }}>
+                <div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Total Nominal Refund</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Jumlah dana yang dikembalikan ke pelanggan</div>
+                </div>
+                <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--color-danger)' }}>
+                  {fmtCurrency(selectedReturn.refundAmount || selectedReturn.totalAmount || (selectedReturn.lines ? selectedReturn.lines.reduce((s: number, l: any) => s + (l.subtotal || (l.unitPrice * l.quantity) || 0), 0) : 0))}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-color)', paddingTop: '12px' }}>
+                <button type="button" className="btn btn-ghost" onClick={() => setReturnDetailModalOpen(false)}>
+                  Tutup
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function SalesOrdersPage() {
+  return (
+    <Suspense fallback={<div style={{ padding: '24px', color: 'var(--text-muted)' }}>Memuat Riwayat Penjualan...</div>}>
+      <SalesOrdersContent />
+    </Suspense>
+  );
+}

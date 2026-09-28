@@ -1,0 +1,93 @@
+import { Body, Controller, Get, Headers, Inject, Post, Req, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { Request } from 'express';
+import { AuthService } from './auth.service';
+import {
+  LoginDto,
+  RefreshDto,
+  RequestTransactionalOtpDto,
+  ResendOtpDto,
+  VerifyLoginOtpDto,
+  VerifyTransactionalOtpDto,
+} from './auth.dto';
+import { JwtAuthGuard, type AuthenticatedRequest } from './jwt-auth.guard';
+
+@ApiTags('Auth')
+@Controller('auth')
+export class AuthController {
+  constructor(@Inject(AuthService) private readonly authService: AuthService) {}
+
+  @Post('login')
+  @ApiOperation({ summary: 'Login user with email and password, returning tokens or 2FA OTP challenge' })
+  @ApiBody({ type: LoginDto })
+  login(
+    @Body() dto: LoginDto,
+    @Req() request: Request,
+    @Headers('x-device-token') headerDeviceToken?: string,
+  ) {
+    const deviceToken = dto.deviceToken || headerDeviceToken;
+    return this.authService.login(dto.email, dto.password, request.ip ?? 'unknown', deviceToken);
+  }
+
+  @Post('login/verify-otp')
+  @ApiOperation({ summary: 'Verify 6-digit 2FA login OTP code to complete authentication' })
+  @ApiBody({ type: VerifyLoginOtpDto })
+  verifyLoginOtp(@Body() dto: VerifyLoginOtpDto, @Req() request: Request) {
+    const userAgent = request.headers['user-agent'] || 'Unknown Browser';
+    return this.authService.verifyLoginOtp(dto, request.ip ?? 'unknown', userAgent);
+  }
+
+  @Post('login/resend-otp')
+  @ApiOperation({ summary: 'Resend 2FA login OTP code to user email' })
+  @ApiBody({ type: ResendOtpDto })
+  resendLoginOtp(@Body() dto: ResendOtpDto) {
+    return this.authService.resendLoginOtp(dto);
+  }
+
+  @Post('otp/request-transactional')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'Request OTP authorization code for sensitive operational actions' })
+  @ApiBody({ type: RequestTransactionalOtpDto })
+  requestTransactionalOtp(
+    @Req() request: AuthenticatedRequest,
+    @Body() dto: RequestTransactionalOtpDto,
+  ) {
+    return this.authService.requestTransactionalOtp(request.user.sub, dto);
+  }
+
+  @Post('otp/verify-transactional')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'Verify OTP authorization code for sensitive operations' })
+  @ApiBody({ type: VerifyTransactionalOtpDto })
+  verifyTransactionalOtp(
+    @Req() request: AuthenticatedRequest,
+    @Body() dto: VerifyTransactionalOtpDto,
+  ) {
+    return this.authService.verifyTransactionalOtp(request.user.sub, dto);
+  }
+
+  @Post('refresh')
+  @ApiOperation({ summary: 'Refresh JWT access token using a valid refresh token' })
+  @ApiBody({ type: RefreshDto })
+  refresh(@Body() dto: RefreshDto) {
+    return this.authService.refresh(dto.refreshToken);
+  }
+
+  @Post('logout')
+  @ApiOperation({ summary: 'Logout user and revoke refresh token' })
+  @ApiBody({ type: RefreshDto })
+  async logout(@Body() dto: RefreshDto): Promise<{ success: true }> {
+    await this.authService.logout(dto.refreshToken);
+    return { success: true };
+  }
+
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'Get profile details of current authenticated user' })
+  getCurrentUser(@Req() request: AuthenticatedRequest) {
+    return { user: request.user };
+  }
+}

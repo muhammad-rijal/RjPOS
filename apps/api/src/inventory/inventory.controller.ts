@@ -1,0 +1,407 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Inject,
+  Param,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { InventoryService } from './inventory.service';
+import { ProcurementService } from './procurement.service';
+import { JwtAuthGuard, type AuthenticatedRequest } from '../auth/jwt-auth.guard';
+import { PermissionsGuard } from '../auth/permissions.guard';
+import { RequirePermissions } from '../auth/require-permissions.decorator';
+import {
+  ClosePurchaseOrderDto,
+  CreateProductLotDto,
+  CreatePurchaseInvoiceDto,
+  CreatePurchaseOrderDto,
+  CreatePurchaseReceiptDto,
+  CreatePurchaseReturnDto,
+  PayPurchaseInvoiceDto,
+  RecordStockMovementDto,
+  ReleaseReservationDto,
+  ReserveStockDto,
+} from './inventory.dto';
+
+@ApiTags('Inventory')
+@ApiBearerAuth('bearer')
+@Controller()
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+export class InventoryController {
+  constructor(
+    @Inject(InventoryService) private readonly inventoryService: InventoryService,
+    @Inject(ProcurementService) private readonly procurementService: ProcurementService,
+  ) {}
+
+  // =========================================================================
+  // STOCK MOVEMENTS & BALANCES
+  // =========================================================================
+
+  @Get('inventory/balances')
+  @RequirePermissions('inventory.view')
+  @ApiOperation({ summary: 'List aggregated stock balances per warehouse and product' })
+  listBalances(@Req() req: AuthenticatedRequest, @Query('warehouseId') warehouseId?: string) {
+    return this.inventoryService.listStockBalances(
+      req.user.organizationId,
+      warehouseId,
+      req.user.effectiveOutletIds,
+    );
+  }
+
+  @Get('inventory/stock-summary-by-product')
+  @RequirePermissions('inventory.view')
+  @ApiOperation({ summary: 'Get stock summary card per product for a date range (beginning, in, out, ending stock)' })
+  getStockSummaryByProduct(
+    @Req() req: AuthenticatedRequest,
+    @Query('warehouseId') warehouseId?: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+    @Query('categoryId') categoryId?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.inventoryService.getStockSummaryByProduct(req.user.organizationId, {
+      warehouseId,
+      allowedOutletIds: req.user.effectiveOutletIds,
+      startDate,
+      endDate,
+      categoryId,
+      search,
+    });
+  }
+
+  @Get('inventory/products/:productId/warehouses-stock')
+  @RequirePermissions('inventory.view')
+  @ApiOperation({ summary: 'Get multi-warehouse stock breakdown for a specific product with lot details' })
+  getProductWarehouseStockBreakdown(
+    @Req() req: AuthenticatedRequest,
+    @Param('productId') productId: string,
+  ) {
+    return this.inventoryService.getProductWarehouseStockBreakdown(
+      req.user.organizationId,
+      productId,
+      req.user.effectiveOutletIds,
+    );
+  }
+
+  @Get('inventory/movements')
+  @RequirePermissions('inventory.view')
+  @ApiOperation({ summary: 'List chronological stock movements ledger' })
+  listMovements(
+    @Req() req: AuthenticatedRequest,
+    @Query('warehouseId') warehouseId?: string,
+    @Query('productId') productId?: string,
+    @Query('movementType') movementType?: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+    @Query('page') page?: number,
+    @Query('limit') limit?: number,
+  ) {
+    return this.inventoryService.listStockMovements(req.user.organizationId, {
+      warehouseId,
+      allowedOutletIds: req.user.effectiveOutletIds,
+      productId,
+      movementType,
+      startDate,
+      endDate,
+      page,
+      limit,
+    });
+  }
+
+
+  @Get('inventory/stock-card')
+  @RequirePermissions('inventory.view')
+  @ApiOperation({ summary: 'Get stock card ledger statement for a product in a warehouse' })
+  getStockCard(
+    @Req() req: AuthenticatedRequest,
+    @Query('productId') productId: string,
+    @Query('warehouseId') warehouseId?: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+  ) {
+    return this.inventoryService.getStockCard(
+      req.user.organizationId,
+      productId,
+      warehouseId,
+      startDate,
+      endDate,
+      req.user.effectiveOutletIds,
+    );
+  }
+
+  @Post('inventory/movements')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Record immutable stock movement entry in ledger' })
+  @ApiBody({ type: RecordStockMovementDto })
+  recordMovement(@Req() req: AuthenticatedRequest, @Body() dto: RecordStockMovementDto) {
+    return this.inventoryService.recordMovement(req.user.organizationId, req.user.sub, dto);
+  }
+
+  @Post('inventory/recalculate')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Recalculate stock balance from immutable ledger' })
+  recalculateBalance(
+    @Req() req: AuthenticatedRequest,
+    @Query('warehouseId') warehouseId: string,
+    @Query('productId') productId: string,
+    @Query('lotId') lotId?: string,
+  ) {
+    return this.inventoryService.recalculateBalance(
+      req.user.organizationId,
+      warehouseId,
+      productId,
+      lotId,
+    );
+  }
+
+  @Post('inventory/recalculate-all')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Recalculate all stock balances from immutable ledger' })
+  recalculateAllBalances(@Req() req: AuthenticatedRequest) {
+    return this.inventoryService.recalculateAllBalances(req.user.organizationId);
+  }
+
+  // =========================================================================
+  // STOCK ALLOCATION & RESERVATIONS
+  // =========================================================================
+
+  @Post('inventory/allocate')
+  @RequirePermissions('inventory.view')
+  @ApiOperation({ summary: 'Evaluate stock allocation policy (FIFO, FEFO, LIFO) for product' })
+  allocateStock(
+    @Req() req: AuthenticatedRequest,
+    @Query('warehouseId') warehouseId: string,
+    @Query('productId') productId: string,
+    @Query('qty') qty: number,
+  ) {
+    return this.inventoryService.allocateStock(
+      req.user.organizationId,
+      warehouseId,
+      productId,
+      Number(qty),
+    );
+  }
+
+  @Post('inventory/reserve')
+  @RequirePermissions('inventory.view')
+  @ApiOperation({ summary: 'Reserve stock for multi-cashier active cart (Stock Available vs Stock On-Hand)' })
+  @ApiBody({ type: ReserveStockDto })
+  reserveStock(@Req() req: AuthenticatedRequest, @Body() dto: ReserveStockDto) {
+    return this.inventoryService.reserveStock(req.user.organizationId, req.user.sub, dto);
+  }
+
+  @Post('inventory/release-reservation')
+  @RequirePermissions('inventory.view')
+  @ApiOperation({ summary: 'Release stock reservation when cart is cleared or checkout completed' })
+  @ApiBody({ type: ReleaseReservationDto })
+  releaseReservation(@Req() req: AuthenticatedRequest, @Body() dto: ReleaseReservationDto) {
+    return this.inventoryService.releaseReservation(req.user.organizationId, dto);
+  }
+
+  // =========================================================================
+  // PRODUCT LOTS
+  // =========================================================================
+
+  @Get('inventory/products/:productId/lots')
+  @RequirePermissions('inventory.view')
+  @ApiOperation({ summary: 'List lots for a product' })
+  listLots(@Req() req: AuthenticatedRequest, @Param('productId') productId: string) {
+    return this.inventoryService.listLots(req.user.organizationId, productId);
+  }
+
+  @Post('inventory/lots')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Create a new product lot' })
+  @ApiBody({ type: CreateProductLotDto })
+  createLot(@Req() req: AuthenticatedRequest, @Body() dto: CreateProductLotDto) {
+    return this.inventoryService.createLot(req.user.organizationId, req.user.sub, dto);
+  }
+
+  // =========================================================================
+  // PROCUREMENT (PURCHASE ORDERS, RECEIPTS, INVOICES)
+  // =========================================================================
+
+  @Get('procurement/purchase-orders')
+  @RequirePermissions('purchase.view')
+  @ApiOperation({ summary: 'List purchase orders' })
+  listPurchaseOrders(@Req() req: AuthenticatedRequest) {
+    return this.procurementService.listPurchaseOrders(req.user.organizationId);
+  }
+
+  @Get('procurement/purchase-orders/:id')
+  @RequirePermissions('purchase.view')
+  @ApiOperation({ summary: 'Get single purchase order with full lines & receipt history' })
+  getPurchaseOrder(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.procurementService.getPurchaseOrder(req.user.organizationId, id);
+  }
+
+  @Post('procurement/purchase-orders')
+  @RequirePermissions('purchase.manage')
+  @ApiOperation({ summary: 'Create a new purchase order' })
+  @ApiBody({ type: CreatePurchaseOrderDto })
+  createPurchaseOrder(@Req() req: AuthenticatedRequest, @Body() dto: CreatePurchaseOrderDto) {
+    return this.procurementService.createPurchaseOrder(req.user.organizationId, req.user.sub, dto);
+  }
+
+  @Post('procurement/purchase-orders/:id/confirm')
+  @RequirePermissions('purchase.manage')
+  @ApiOperation({ summary: 'Confirm purchase order (DRAFT → SUBMITTED)' })
+  confirmPurchaseOrder(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.procurementService.confirmPurchaseOrder(req.user.organizationId, req.user.sub, id);
+  }
+
+  @Post('procurement/purchase-orders/:id/approve')
+  @RequirePermissions('purchase.manage')
+  @ApiOperation({ summary: 'Approve purchase order (SUBMITTED → APPROVED/CONFIRMED)' })
+  approvePurchaseOrder(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.procurementService.approvePurchaseOrder(req.user.organizationId, req.user.sub, id);
+  }
+
+  @Post('procurement/purchase-orders/:id/cancel')
+  @RequirePermissions('purchase.manage')
+  @ApiOperation({ summary: 'Cancel a purchase order' })
+  cancelPurchaseOrder(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.procurementService.cancelPurchaseOrder(req.user.organizationId, req.user.sub, id);
+  }
+
+
+
+  @Post('procurement/purchase-orders/:id/close')
+  @RequirePermissions('purchase.manage')
+  @ApiOperation({ summary: 'Close or force-close purchase order' })
+  @ApiBody({ type: ClosePurchaseOrderDto })
+  closePurchaseOrder(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: ClosePurchaseOrderDto,
+  ) {
+    return this.procurementService.closePurchaseOrder(
+      req.user.organizationId,
+      req.user.sub,
+      id,
+      dto?.notes,
+    );
+  }
+
+  // =========================================================================
+  // PURCHASE RETURNS (RETUR PEMBELIAN)
+  // =========================================================================
+
+  @Get('procurement/returns')
+  @RequirePermissions('purchase.view')
+  @ApiOperation({ summary: 'List purchase returns (supplier returns)' })
+  listPurchaseReturns(@Req() req: AuthenticatedRequest) {
+    return this.procurementService.listPurchaseReturns(
+      req.user.organizationId,
+      req.user.effectiveOutletIds,
+    );
+  }
+
+  @Post('procurement/returns')
+  @RequirePermissions('purchase.manage')
+  @ApiOperation({ summary: 'Create purchase return to supplier (decrements stock)' })
+  @ApiBody({ type: CreatePurchaseReturnDto })
+  createPurchaseReturn(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: CreatePurchaseReturnDto,
+  ) {
+    return this.procurementService.createPurchaseReturn(
+      req.user.organizationId,
+      req.user.sub,
+      dto,
+    );
+  }
+
+  // =========================================================================
+  // PURCHASE RECEIPTS (GRN)
+  // =========================================================================
+
+  @Get('procurement/purchase-receipts')
+  @RequirePermissions('purchase.view')
+  @ApiOperation({ summary: 'List purchase receipts (GRN)' })
+  listPurchaseReceipts(@Req() req: AuthenticatedRequest) {
+    return this.procurementService.listPurchaseReceipts(
+      req.user.organizationId,
+      req.user.effectiveOutletIds,
+    );
+  }
+
+  @Get('procurement/purchase-receipts/:id/returnable')
+  @RequirePermissions('purchase.view')
+  @ApiOperation({ summary: 'Get returnable lines and stock availability for a GRN' })
+  getReceiptReturnableInfo(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.procurementService.getReceiptReturnableInfo(req.user.organizationId, id);
+  }
+
+  @Get('procurement/purchase-orders/:id/billable')
+  @RequirePermissions('purchase.view')
+  @ApiOperation({ summary: 'Get billable lines and invoice policy for a PO' })
+  getPurchaseOrderBillableInfo(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.procurementService.getPurchaseOrderBillableInfo(req.user.organizationId, id);
+  }
+
+  @Post('procurement/purchase-receipts')
+  @RequirePermissions('purchase.manage')
+  @ApiOperation({ summary: 'Receive goods against PO (creates lots & stock movements)' })
+  @ApiBody({ type: CreatePurchaseReceiptDto })
+  createPurchaseReceipt(@Req() req: AuthenticatedRequest, @Body() dto: CreatePurchaseReceiptDto) {
+    return this.procurementService.createPurchaseReceipt(
+      req.user.organizationId,
+      req.user.sub,
+      dto,
+    );
+  }
+
+
+  // =========================================================================
+  // PURCHASE INVOICES & AP PAYMENT (VENDOR BILLS)
+  // =========================================================================
+
+  @Get('procurement/purchase-invoices')
+  @RequirePermissions('purchase.view')
+  @ApiOperation({ summary: 'List purchase invoices (AP)' })
+  listPurchaseInvoices(@Req() req: AuthenticatedRequest) {
+    return this.procurementService.listPurchaseInvoices(req.user.organizationId);
+  }
+
+  @Get('procurement/purchase-invoices/:id')
+  @RequirePermissions('purchase.view')
+  @ApiOperation({ summary: 'Get purchase invoice details with AP payment history' })
+  getPurchaseInvoice(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.procurementService.getPurchaseInvoiceById(req.user.organizationId, id);
+  }
+
+  @Post('procurement/purchase-invoices')
+  @RequirePermissions('purchase.manage')
+  @ApiOperation({ summary: 'Create purchase invoice / vendor bill' })
+  @ApiBody({ type: CreatePurchaseInvoiceDto })
+  createPurchaseInvoice(@Req() req: AuthenticatedRequest, @Body() dto: CreatePurchaseInvoiceDto) {
+    return this.procurementService.createPurchaseInvoice(
+      req.user.organizationId,
+      req.user.sub,
+      dto,
+    );
+  }
+
+  @Post('procurement/purchase-invoices/:id/pay')
+  @RequirePermissions('purchase.manage')
+  @ApiOperation({ summary: 'Pay purchase invoice / vendor bill (AP payment allocation)' })
+  @ApiBody({ type: PayPurchaseInvoiceDto })
+  payPurchaseInvoice(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: PayPurchaseInvoiceDto,
+  ) {
+    return this.procurementService.payPurchaseInvoice(
+      req.user.organizationId,
+      req.user.sub,
+      id,
+      dto,
+    );
+  }
+}

@@ -1,0 +1,1518 @@
+import {
+  BadRequestException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { PrismaService } from '../database/prisma.service';
+import { AuditService } from '../audit/audit.service';
+import { PricingService } from '../catalog/pricing.service';
+import { PromotionsService } from '../promotions/promotions.service';
+import { LoyaltyService } from '../loyalty/loyalty.service';
+import { PosSessionService } from './pos-session.service';
+import { PosCartService } from './pos-cart.service';
+import { ReceiptService } from './receipt.service';
+import { CompanyService } from '../company/company.service';
+import {
+  CheckoutPosCartDto,
+  CreateBackOfficeInvoiceDto,
+  ReprintReceiptDto,
+  ReturnSaleDto,
+  VoidSaleDto,
+} from './pos.dto';
+
+@Injectable()
+export class SalesService {
+  constructor(
+    @Inject(PrismaService) private readonly db: PrismaService,
+    @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(PricingService) private readonly pricingService: PricingService,
+    @Inject(PromotionsService) private readonly promotionsService: PromotionsService,
+    @Inject(LoyaltyService) private readonly loyaltyService: LoyaltyService,
+    @Inject(PosSessionService) private readonly sessionService: PosSessionService,
+    @Inject(ReceiptService) private readonly receiptService: ReceiptService,
+    @Inject(CompanyService) private readonly companyService: CompanyService,
+  ) {}
+
+  // -------------------------------------------------------------------------
+  // ATOMIC CHECKOUT (M3-005, M3-006, M3-007)
+  // -------------------------------------------------------------------------
+
+  async checkout(organizationId: string, cashierUserId: string, dto: CheckoutPosCartDto) {
+    return this.db.$transaction(async (tx) => {
+      // 1. Fetch and lock active cart
+      const cart = await tx.posCart.findFirst({
+        where: { id: dto.cartId, organizationId, status: 'ACTIVE' },
+        include: {
+          lines: {
+            include: {
+              product: {
+                include: {
+                  comboItems: {
+                    include: {
+                      componentProduct: true,
+                    },
+                  },
+                },
+              },
+              uom: true,
+              lot: true,
+            },
+          },
+          outlet: true,
+          warehouse: true,
+          register: true,
+          posSession: true,
+          customer: true,
+        },
+      });
+
+      if (!cart) {
+        throw new BadRequestException('Active cart not found for checkout');
+      }
+
+      if (cart.lines.length === 0) {
+        throw new BadRequestException('Cannot checkout an empty cart');
+      }
+
+      if (cart.posSession.status !== 'OPEN') {
+        throw new BadRequestException('POS Session is not open');
+      }
+
+      // 2. Evaluate Promotions and Loyalty Redemption
+      let rawSubtotal = 0;
+      let manualLineDiscount = 0;
+      let totalTax = 0;
+      let totalItemsCount = 0;
+
+      for (const line of cart.lines) {
+        rawSubtotal += line.subtotal;
+        manualLineDiscount += line.discountAmount;
+        totalTax += line.taxAmount;
+        totalItemsCount += line.quantity;
+      }
+
+      const promoContext = {
+        organizationId,
+        outletId: cart.outletId,
+        salesChannelId: cart.salesChannelId ?? undefined,
+        customerId: cart.customerId ?? undefined,
+        memberLevelId: cart.customer?.memberLevelId ?? undefined,
+        voucherCode: cart.voucherCode ?? undefined,
+        subtotal: rawSubtotal,
+        totalQuantity: totalItemsCount,
+        lines: cart.lines.map((l: any) => ({
+          lineId: l.id,
+          productId: l.productId,
+          categoryId: l.product?.categoryId,
+          quantity: l.quantity,
+          unitPrice: l.unitPrice,
+          subtotal: l.subtotal,
+        })),
+      };
+
+      const promoResult = await this.promotionsService.evaluatePromotions(organizationId, promoContext);
+
+      let loyaltyDiscount = 0;
+      if (cart.loyaltyPointsRedeemed > 0) {
+        const config = await this.loyaltyService.getConfig(organizationId);
+        if (config.isActive) {
+          loyaltyDiscount = cart.loyaltyPointsRedeemed * config.redeemRateValue;
+        }
+      }
+
+      const manualDiscountEntry = PosCartService.cartManualDiscountStore.get(cart.id);
+      const cartManualDiscount = manualDiscountEntry?.discountAmount || 0;
+
+      const totalDiscount = manualLineDiscount + promoResult.totalDiscount + loyaltyDiscount + cartManualDiscount;
+      const netSubtotal = Math.max(0, rawSubtotal - promoResult.totalDiscount - loyaltyDiscount - cartManualDiscount);
+      let grandTotal = netSubtotal + totalTax;
+      let roundingAmount = 0;
+
+      if (dto.roundingPrecision && dto.roundingPrecision > 0) {
+        const roundingResult = this.pricingService.applyRounding({
+          amount: grandTotal,
+          precision: dto.roundingPrecision,
+          mode: dto.roundingMode ?? 'NEAREST',
+        });
+        grandTotal = roundingResult.roundedAmount;
+        roundingAmount = roundingResult.roundingDifference;
+      }
+
+      // 3. Validate Payments (M3-005, M3-007, M4-002 credit sales)
+      const payments = dto.payments ?? [];
+      if (payments.length === 0 && !cart.customer?.allowTop) {
+        throw new BadRequestException('At least one payment method is required for checkout unless customer has TOP credit terms');
+      }
+
+      const totalPaid = payments.reduce((sum, p) => sum + p.amount, 0);
+      const changeAmount = Math.max(0, totalPaid - grandTotal);
+      const isFullyPaid = totalPaid >= grandTotal;
+      const paymentStatus = isFullyPaid ? 'PAID' : totalPaid > 0 ? 'PARTIALLY_PAID' : 'UNPAID';
+      const orderStatus = 'COMPLETED';
+      const invoiceStatus = isFullyPaid ? 'PAID' : totalPaid > 0 ? 'PARTIALLY_PAID' : 'UNPAID';
+
+      // 4. Generate Document Numbers
+      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const orderCount = await tx.salesOrder.count({
+        where: {
+          organizationId,
+          createdAt: {
+            gte: new Date(new Date().setHours(0, 0, 0, 0)),
+          },
+        },
+      });
+
+      const orderNumber = `ORD-${dateStr}-${(orderCount + 1).toString().padStart(4, '0')}`;
+      const invoiceNumber = `INV-${dateStr}-${(orderCount + 1).toString().padStart(4, '0')}`;
+
+      // 5. Create SalesOrder
+      const salesOrder = await tx.salesOrder.create({
+        data: {
+          organizationId,
+          outletId: cart.outletId,
+          warehouseId: cart.warehouseId,
+          registerId: cart.registerId,
+          posSessionId: cart.posSessionId,
+          cashierUserId,
+          customerId: cart.customerId,
+          salesChannelId: cart.salesChannelId,
+          orderNumber,
+          orderDate: new Date(),
+          status: orderStatus,
+          subtotal: rawSubtotal,
+          discountAmount: totalDiscount,
+          taxAmount: totalTax,
+          roundingAmount,
+          totalAmount: grandTotal,
+          paidAmount: totalPaid,
+          changeAmount,
+          voucherCode: cart.voucherCode ?? null,
+          loyaltyPointsRedeemed: cart.loyaltyPointsRedeemed,
+          loyaltyDiscountAmount: loyaltyDiscount,
+          paymentStatus,
+          notes: dto.notes ?? cart.notes,
+          receiptPrintCount: 0,
+        },
+      });
+
+      // 6. Create SalesOrderLines
+      for (const line of cart.lines) {
+        const matchingLineDisc = promoResult.lineDiscounts.find(
+          (ld) => (ld.lineId && ld.lineId === line.id) || ld.productId === line.productId,
+        );
+        const linePromoDisc = matchingLineDisc ? matchingLineDisc.discountAmount : 0;
+        const totalLineDisc = (line.discountAmount || 0) + linePromoDisc;
+        const lineNetSubtotal = Math.max(0, line.subtotal - totalLineDisc);
+
+        await tx.salesOrderLine.create({
+          data: {
+            salesOrderId: salesOrder.id,
+            productId: line.productId,
+            lotId: line.lotId,
+            uomId: line.uomId,
+            quantity: line.quantity,
+            unitPrice: line.unitPrice,
+            unitCost: line.product.basePurchasePrice,
+            discountAmount: totalLineDisc,
+            taxRate: line.taxRate,
+            taxAmount: line.taxAmount,
+            subtotal: lineNetSubtotal,
+            notes: line.notes,
+          },
+        });
+      }
+
+      // 7. Create SalesInvoice & Invoice Lines (M3-006)
+      const salesInvoice = await tx.salesInvoice.create({
+        data: {
+          organizationId,
+          outletId: cart.outletId,
+          warehouseId: cart.warehouseId,
+          salesOrderId: salesOrder.id,
+          customerId: cart.customerId,
+          invoiceNumber,
+          invoiceDate: new Date(),
+          status: invoiceStatus,
+          subtotal: rawSubtotal,
+          discountAmount: totalDiscount,
+          taxAmount: totalTax,
+          roundingAmount,
+          totalAmount: grandTotal,
+          paidAmount: isFullyPaid ? grandTotal : totalPaid,
+          outstandingAmount: isFullyPaid ? 0 : grandTotal - totalPaid,
+          notes: dto.notes ?? null,
+        },
+      });
+
+      // Create Promotion Usages & increment usage count
+      for (const applied of promoResult.appliedPromotions) {
+        await tx.promotionUsage.create({
+          data: {
+            organizationId,
+            promotionId: applied.id,
+            salesOrderId: salesOrder.id,
+            salesInvoiceId: salesInvoice.id,
+            customerId: cart.customerId,
+            discountAmount: applied.discountAmount,
+          },
+        });
+        await tx.promotion.update({
+          where: { id: applied.id },
+          data: { currentUsageCount: { increment: 1 } },
+        });
+      }
+
+      for (const line of cart.lines) {
+        const matchingLineDisc = promoResult.lineDiscounts.find(
+          (ld) => (ld.lineId && ld.lineId === line.id) || ld.productId === line.productId,
+        );
+        const linePromoDisc = matchingLineDisc ? matchingLineDisc.discountAmount : 0;
+        const totalLineDisc = (line.discountAmount || 0) + linePromoDisc;
+        const lineNetSubtotal = Math.max(0, line.subtotal - totalLineDisc);
+
+        await tx.salesInvoiceLine.create({
+          data: {
+            salesInvoiceId: salesInvoice.id,
+            productId: line.productId,
+            lotId: line.lotId,
+            uomId: line.uomId,
+            quantity: line.quantity,
+            unitPrice: line.unitPrice,
+            taxRate: line.taxRate,
+            taxAmount: line.taxAmount,
+            subtotal: lineNetSubtotal,
+          },
+        });
+      }
+
+      // 8. Create SalesPayments
+      let paymentIndex = 1;
+      for (const p of dto.payments) {
+        const paymentNumber = `PAY-${dateStr}-${(orderCount + 1).toString().padStart(4, '0')}-${paymentIndex}`;
+        await tx.salesPayment.create({
+          data: {
+            organizationId,
+            outletId: cart.outletId,
+            salesOrderId: salesOrder.id,
+            salesInvoiceId: salesInvoice.id,
+            paymentMethodId: p.paymentMethodId,
+            posSessionId: cart.posSessionId,
+            cashierUserId,
+            paymentNumber,
+            amount: p.amount,
+            paymentDate: new Date(),
+            referenceNumber: p.referenceNumber ?? null,
+            status: 'COMPLETED',
+          },
+        });
+        paymentIndex += 1;
+      }
+
+      // 9. Convert Stock Reservations into Immutable Append-Only Stock Movements (POS_SALE)
+      for (const line of cart.lines) {
+        if (line.product.type === 'STORABLE') {
+          // Release reservation
+          await tx.stockReservation.updateMany({
+            where: {
+              cartId: cart.id,
+              productId: line.productId,
+              status: 'ACTIVE',
+            },
+            data: { status: 'RELEASED' },
+          });
+
+          // Resolve conversion to Base UOM (Stock ledger & balances are ALWAYS recorded in Base UOM)
+          let lineQtyInBase = line.quantity;
+          if (line.uomId && line.uomId !== line.product.baseUomId) {
+            const conversion = await tx.productUomConversion.findFirst({
+              where: {
+                productId: line.productId,
+                fromUomId: line.uomId,
+              },
+            });
+            if (conversion) {
+              const ratio = Number(conversion.conversionRatio) || 1;
+              lineQtyInBase = line.quantity * ratio;
+            }
+          }
+
+          // Create stock movement OUT (POS_SALE) in Base UOM
+          const unitCost = line.product.basePurchasePrice;
+          await tx.stockMovement.create({
+            data: {
+              organizationId,
+              warehouseId: cart.warehouseId,
+              productId: line.productId,
+              lotId: line.lotId ?? null,
+              movementType: 'OUT',
+              quantity: -Math.abs(lineQtyInBase),
+              unitCost,
+              totalCost: lineQtyInBase * unitCost,
+              referenceType: 'POS_SALE',
+              referenceId: salesOrder.id,
+              notes: `POS checkout ${salesOrder.orderNumber}${line.uomId && line.uomId !== line.product.baseUomId ? ` (${line.quantity} non-base -> ${lineQtyInBase} base)` : ''}`,
+              actorUserId: cashierUserId,
+            },
+          });
+
+          // Update stock balance in Base UOM
+          const balance = await tx.stockBalance.findFirst({
+            where: {
+              organizationId,
+              warehouseId: cart.warehouseId,
+              productId: line.productId,
+              lotId: line.lotId ?? null,
+            },
+          });
+
+          if (balance) {
+            const newQtyOnHand = balance.qtyOnHand - lineQtyInBase;
+            const newQtyReserved = Math.max(0, balance.qtyReserved - lineQtyInBase);
+            const newQtyAvailable = newQtyOnHand - newQtyReserved;
+
+            await tx.stockBalance.update({
+              where: { id: balance.id },
+              data: {
+                qtyOnHand: newQtyOnHand,
+                qtyReserved: newQtyReserved,
+                qtyAvailable: newQtyAvailable,
+              },
+            });
+          }
+        } else if (line.product.type === 'COMBO' && line.product.comboItems && line.product.comboItems.length > 0) {
+          // Deduct stock for each component product in the combo
+          for (const ci of line.product.comboItems) {
+            const compTotalQty = line.quantity * ci.quantity;
+            const compUnitCost = ci.componentProduct.basePurchasePrice;
+
+            await tx.stockMovement.create({
+              data: {
+                organizationId,
+                warehouseId: cart.warehouseId,
+                productId: ci.componentProductId,
+                movementType: 'OUT',
+                quantity: -Math.abs(compTotalQty),
+                unitCost: compUnitCost,
+                totalCost: compTotalQty * compUnitCost,
+                referenceType: 'POS_SALE',
+                referenceId: salesOrder.id,
+                notes: `POS checkout ${salesOrder.orderNumber} (Combo Component: ${line.product.name} -> ${ci.componentProduct.name})`,
+                actorUserId: cashierUserId,
+              },
+            });
+
+            const compBalance = await tx.stockBalance.findFirst({
+              where: {
+                organizationId,
+                warehouseId: cart.warehouseId,
+                productId: ci.componentProductId,
+                lotId: null,
+              },
+            });
+
+            if (compBalance) {
+              const newQtyOnHand = compBalance.qtyOnHand - compTotalQty;
+              const newQtyReserved = Math.max(0, compBalance.qtyReserved - compTotalQty);
+              const newQtyAvailable = newQtyOnHand - newQtyReserved;
+
+              await tx.stockBalance.update({
+                where: { id: compBalance.id },
+                data: {
+                  qtyOnHand: newQtyOnHand,
+                  qtyReserved: newQtyReserved,
+                  qtyAvailable: newQtyAvailable,
+                },
+              });
+            }
+          }
+        }
+      }
+
+      // 10. Update Cart to CHECKED_OUT
+      await tx.posCart.update({
+        where: { id: cart.id },
+        data: { status: 'CHECKED_OUT' },
+      });
+
+      // 10b. Create / Sync Customer Debt (AR) if customer is assigned
+      if (cart.customerId) {
+        const remainingOutstanding = isFullyPaid ? 0 : Math.max(0, grandTotal - totalPaid);
+        const arStatus =
+          remainingOutstanding <= 0.001
+            ? 'PAID'
+            : totalPaid > 0
+            ? 'PARTIALLY_PAID'
+            : 'OPEN';
+
+        await tx.customerDebt.create({
+          data: {
+            organizationId,
+            customerId: cart.customerId,
+            salesInvoiceId: salesInvoice.id,
+            invoiceNumber: salesInvoice.invoiceNumber,
+            totalAmount: grandTotal,
+            paidAmount: Math.min(grandTotal, totalPaid),
+            remainingAmount: remainingOutstanding,
+            status: arStatus,
+          },
+        });
+
+        // 10c. Process Loyalty Points Redemption (M5-007)
+        if (cart.loyaltyPointsRedeemed > 0) {
+          const cust = await tx.customer.findUniqueOrThrow({ where: { id: cart.customerId } });
+          const newRedeemable = Math.max(0, cust.redeemablePoints - cart.loyaltyPointsRedeemed);
+          const newLifetimeRedeemed = cust.lifetimeRedeemedPoints + cart.loyaltyPointsRedeemed;
+
+          await tx.loyaltyPointLedger.create({
+            data: {
+              organizationId,
+              customerId: cart.customerId,
+              salesOrderId: salesOrder.id,
+              type: 'REDEEM',
+              points: -cart.loyaltyPointsRedeemed,
+              pointBalanceAfter: newRedeemable,
+              tierPeriodBalanceAfter: cust.tierPeriodPoints, // Keep qualification points intact
+              referenceDocNumber: orderNumber,
+              notes: `Redeemed ${cart.loyaltyPointsRedeemed} points for Rp ${loyaltyDiscount} discount on ${orderNumber}`,
+            },
+          });
+
+          await tx.customer.update({
+            where: { id: cart.customerId },
+            data: {
+              redeemablePoints: newRedeemable,
+              lifetimeRedeemedPoints: newLifetimeRedeemed,
+              loyaltyPoints: Math.round(newRedeemable),
+            },
+          });
+        }
+
+        // 10d. Award Loyalty Points & Auto-Upgrade Check (M5-007)
+        if (isFullyPaid) {
+          const pointsEarned = await this.loyaltyService.calculatePointsToEarn(
+            organizationId,
+            grandTotal,
+            cart.customerId,
+          );
+
+          if (pointsEarned > 0) {
+            const cust = await tx.customer.findUniqueOrThrow({
+              where: { id: cart.customerId },
+              include: { memberLevel: true },
+            });
+
+            const newRedeemable = cust.redeemablePoints + pointsEarned;
+            const newTierPeriod = cust.tierPeriodPoints + pointsEarned;
+            const newTotalEarned = cust.totalEarnedPoints + pointsEarned;
+
+            await tx.loyaltyPointLedger.create({
+              data: {
+                organizationId,
+                customerId: cart.customerId,
+                salesOrderId: salesOrder.id,
+                type: 'EARN',
+                points: pointsEarned,
+                pointBalanceAfter: newRedeemable,
+                tierPeriodBalanceAfter: newTierPeriod,
+                referenceDocNumber: orderNumber,
+                notes: `Earned ${pointsEarned} points on order ${orderNumber}`,
+              },
+            });
+
+            // Check for immediate Auto-Upgrade if newTierPeriod satisfies higher tier
+            let newMemberLevelId = cust.memberLevelId;
+            const allTiers = await tx.memberLevel.findMany({
+              where: { organizationId },
+              orderBy: { tierOrder: 'asc' },
+            });
+            const eligibleTiers = allTiers.filter(
+              (t) => t.upgradeMinPoints > 0 && newTierPeriod >= t.upgradeMinPoints,
+            );
+            if (eligibleTiers.length > 0) {
+              const highestTier = eligibleTiers[eligibleTiers.length - 1];
+              if (highestTier && (!cust.memberLevel || highestTier.tierOrder > (cust.memberLevel.tierOrder || 0))) {
+                newMemberLevelId = highestTier.id;
+                await tx.loyaltyPointLedger.create({
+                  data: {
+                    organizationId,
+                    customerId: cart.customerId,
+                    salesOrderId: salesOrder.id,
+                    type: 'TIER_UPGRADE',
+                    points: 0,
+                    pointBalanceAfter: newRedeemable,
+                    tierPeriodBalanceAfter: newTierPeriod,
+                    referenceDocNumber: orderNumber,
+                    notes: `Auto-upgraded to tier '${highestTier.name}' (${newTierPeriod} points >= ${highestTier.upgradeMinPoints})`,
+                  },
+                });
+              }
+            }
+
+            await tx.customer.update({
+              where: { id: cart.customerId },
+              data: {
+                redeemablePoints: newRedeemable,
+                tierPeriodPoints: newTierPeriod,
+                totalEarnedPoints: newTotalEarned,
+                loyaltyPoints: Math.round(newRedeemable),
+                memberLevelId: newMemberLevelId,
+              },
+            });
+
+            await tx.salesOrder.update({
+              where: { id: salesOrder.id },
+              data: { loyaltyPointsEarned: pointsEarned },
+            });
+          }
+        }
+      }
+
+      // 11. Audit Log
+      await this.audit.record({
+        organizationId,
+        actorUserId: cashierUserId,
+        action: 'pos.sale.checkout',
+        entityType: 'SalesOrder',
+        entityId: salesOrder.id,
+        metadata: {
+          orderNumber,
+          invoiceNumber,
+          grandTotal,
+          totalPaid,
+          changeAmount,
+          itemCount: cart.lines.length,
+          paymentStatus,
+        },
+      });
+
+      // Clean up cart manual discount
+      PosCartService.cartManualDiscountStore.delete(cart.id);
+
+      return {
+        salesOrderId: salesOrder.id,
+        orderNumber: salesOrder.orderNumber,
+        invoiceNumber: salesInvoice.invoiceNumber,
+        status: salesOrder.status,
+        paymentStatus: salesOrder.paymentStatus,
+        totalAmount: salesOrder.totalAmount,
+        grandTotal: salesOrder.totalAmount,
+        paidAmount: salesOrder.paidAmount,
+        outstandingAmount: salesInvoice.outstandingAmount,
+        changeAmount: salesOrder.changeAmount,
+        cartId: cart.id,
+      };
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // VOID SALE (M3-010)
+  // -------------------------------------------------------------------------
+
+  async voidSale(organizationId: string, cashierUserId: string, dto: VoidSaleDto) {
+    let supervisorAuth: { authorized: boolean; supervisor?: { id: string; displayName: string } } = { authorized: true };
+    const policy = this.companyService.getPosAuthorizationPolicy(organizationId);
+    if (policy.voidRefund?.required) {
+      const allowedRoles = policy.voidRefund.allowedRoleCodes || ['ADMIN', 'MANAGER', 'SUPERVISOR'];
+      // Check if actor user has role
+      const userWithRole = await this.db.user.findFirst({
+        where: {
+          id: cashierUserId,
+          organizationId,
+          status: 'ACTIVE',
+          roles: {
+            some: {
+              role: {
+                code: { in: allowedRoles.map((r: string) => r.toUpperCase()) },
+              },
+            },
+          },
+        },
+      });
+
+      if (!userWithRole) {
+        supervisorAuth = await this.sessionService.verifySupervisor(
+          organizationId,
+          dto.supervisorPin,
+          dto.supervisorUserId,
+          allowedRoles,
+        );
+        if (!supervisorAuth.authorized) {
+          throw new ForbiddenException(
+            `Void Transaksi Memerlukan Otorisasi Supervisor: Role yang berhak [${allowedRoles.join(', ')}].`,
+          );
+        }
+      }
+    }
+
+    return this.db.$transaction(async (tx) => {
+      const order = await tx.salesOrder.findFirst({
+        where: { id: dto.salesOrderId, organizationId },
+        include: {
+          lines: { include: { product: true } },
+          invoices: true,
+          payments: true,
+        },
+      });
+
+      if (!order) {
+        throw new NotFoundException(`Sales order ${dto.salesOrderId} not found`);
+      }
+
+      if (order.status === 'VOIDED') {
+        throw new BadRequestException('Sales order is already voided');
+      }
+
+      // 2. Void Order, Invoices, Payments
+      await tx.salesOrder.update({
+        where: { id: order.id },
+        data: {
+          status: 'VOIDED',
+          paymentStatus: 'UNPAID',
+          voidReason: dto.reason,
+          voidedById: supervisorAuth.supervisor?.id ?? cashierUserId,
+        },
+      });
+
+      await tx.salesInvoice.updateMany({
+        where: { salesOrderId: order.id },
+        data: { status: 'VOIDED' },
+      });
+
+      await tx.salesPayment.updateMany({
+        where: { salesOrderId: order.id },
+        data: { status: 'VOIDED' },
+      });
+
+      // 3. Reverse stock movements (POS_VOID)
+      for (const line of order.lines) {
+        if (line.product.type === 'STORABLE') {
+          await tx.stockMovement.create({
+            data: {
+              organizationId,
+              warehouseId: order.warehouseId,
+              productId: line.productId,
+              lotId: line.lotId ?? null,
+              movementType: 'IN',
+              quantity: line.quantity,
+              unitCost: line.unitCost,
+              totalCost: line.quantity * line.unitCost,
+              referenceType: 'POS_VOID',
+              referenceId: order.id,
+              notes: `Void order ${order.orderNumber}: ${dto.reason}`,
+              actorUserId: cashierUserId,
+            },
+          });
+
+          const balance = await tx.stockBalance.findFirst({
+            where: {
+              organizationId,
+              warehouseId: order.warehouseId,
+              productId: line.productId,
+              lotId: line.lotId ?? null,
+            },
+          });
+
+          if (balance) {
+            const newQtyOnHand = balance.qtyOnHand + line.quantity;
+            const newQtyAvailable = newQtyOnHand - balance.qtyReserved;
+            await tx.stockBalance.update({
+              where: { id: balance.id },
+              data: {
+                qtyOnHand: newQtyOnHand,
+                qtyAvailable: newQtyAvailable,
+              },
+            });
+          }
+        }
+      }
+
+      await this.audit.record({
+        organizationId,
+        actorUserId: cashierUserId,
+        action: 'pos.sale.void',
+        entityType: 'SalesOrder',
+        entityId: order.id,
+        metadata: {
+          orderNumber: order.orderNumber,
+          reason: dto.reason,
+          authorizedBy: supervisorAuth.supervisor?.displayName,
+        },
+      });
+
+      return {
+        message: `Order ${order.orderNumber} successfully voided`,
+        salesOrderId: order.id,
+        orderNumber: order.orderNumber,
+        status: 'VOIDED',
+      };
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // PROCESS RETURN / REFUND (M3-010)
+  // -------------------------------------------------------------------------
+
+  async processReturn(organizationId: string, cashierUserId: string, dto: ReturnSaleDto) {
+    let supervisorAuth: { authorized: boolean; supervisor?: { id: string; displayName: string } } = { authorized: true };
+    const policy = this.companyService.getPosAuthorizationPolicy(organizationId);
+    if (policy.voidRefund?.required) {
+      const allowedRoles = policy.voidRefund.allowedRoleCodes || ['ADMIN', 'MANAGER', 'SUPERVISOR'];
+      // Check if actor user has role
+      const userWithRole = await this.db.user.findFirst({
+        where: {
+          id: cashierUserId,
+          organizationId,
+          status: 'ACTIVE',
+          roles: {
+            some: {
+              role: {
+                code: { in: allowedRoles.map((r: string) => r.toUpperCase()) },
+              },
+            },
+          },
+        },
+      });
+
+      if (!userWithRole) {
+        supervisorAuth = await this.sessionService.verifySupervisor(
+          organizationId,
+          dto.supervisorPin,
+          dto.supervisorUserId,
+          allowedRoles,
+        );
+        if (!supervisorAuth.authorized) {
+          throw new ForbiddenException(
+            `Retur Penjualan Memerlukan Otorisasi Supervisor: Role yang berhak [${allowedRoles.join(', ')}].`,
+          );
+        }
+      }
+    }
+
+    return this.db.$transaction(async (tx) => {
+      const order = await tx.salesOrder.findFirst({
+        where: { id: dto.salesOrderId, organizationId, status: 'COMPLETED' },
+        include: {
+          lines: { include: { product: true } },
+          invoices: true,
+          returns: { include: { lines: true } },
+        },
+      });
+
+      if (!order) {
+        throw new NotFoundException(`Sales order ${dto.salesOrderId} not found or not eligible for return`);
+      }
+
+      // Accounting Guard: If the order is already invoiced, auto-enable Credit Note creation for customer deposit
+      const activeInvoices = order.invoices?.filter((inv) => inv.status !== 'VOIDED' && inv.status !== 'DRAFT') || [];
+      if (activeInvoices.length > 0 && order.customerId) {
+        dto.refundAsCreditNote = true;
+      }
+
+      let totalRefundAmount = 0;
+      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const returnCount = await tx.salesReturn.count({ where: { organizationId } });
+      const returnNumber = `RET-${dateStr}-${(returnCount + 1).toString().padStart(4, '0')}`;
+
+      // Create SalesReturn header
+      const salesReturn = await tx.salesReturn.create({
+        data: {
+          organizationId,
+          outletId: order.outletId,
+          warehouseId: order.warehouseId,
+          salesOrderId: order.id,
+          posSessionId: order.posSessionId,
+          cashierUserId,
+          returnNumber,
+          returnDate: new Date(),
+          reason: dto.reason,
+          refundPaymentMethodId: dto.refundPaymentMethodId ?? null,
+          authorizedBySupervisorId: supervisorAuth.supervisor?.id ?? null,
+          status: 'COMPLETED',
+        },
+      });
+
+      // Create Return Lines & reverse inventory
+      for (const retItem of dto.lines) {
+        const orderLine = order.lines.find((l) => l.id === retItem.salesOrderLineId);
+        if (!orderLine) {
+          throw new BadRequestException(`Order line ${retItem.salesOrderLineId} not found on this order`);
+        }
+
+        const alreadyReturned = (order.returns || []).reduce((sum, ret) => {
+          const lineReturns = ret.lines?.filter((rl) => rl.productId === orderLine.productId) || [];
+          return sum + lineReturns.reduce((s, rl) => s + rl.quantity, 0);
+        }, 0);
+
+        const maxReturnable = Math.max(0, orderLine.quantity - alreadyReturned);
+
+        if (retItem.quantity > maxReturnable) {
+          throw new BadRequestException(
+            `Jumlah retur (${retItem.quantity}) melebihi sisa Qty yang dapat di-retur (${maxReturnable}) untuk produk ${orderLine.product.name}.`,
+          );
+        }
+
+        const lineRefund = orderLine.unitPrice * retItem.quantity;
+        totalRefundAmount += lineRefund;
+
+        await tx.salesReturnLine.create({
+          data: {
+            salesReturnId: salesReturn.id,
+            productId: orderLine.productId,
+            lotId: orderLine.lotId,
+            uomId: orderLine.uomId,
+            quantity: retItem.quantity,
+            unitPrice: orderLine.unitPrice,
+            subtotal: lineRefund,
+          },
+        });
+
+        // Restock inventory via append-only StockMovement in Base UOM
+        if (orderLine.product.type === 'STORABLE') {
+          let returnQtyInBase = retItem.quantity;
+          if (orderLine.uomId && orderLine.uomId !== orderLine.product.baseUomId) {
+            const conversion = await tx.productUomConversion.findFirst({
+              where: {
+                productId: orderLine.productId,
+                fromUomId: orderLine.uomId,
+              },
+            });
+            if (conversion) {
+              const ratio = Number(conversion.conversionRatio) || 1;
+              returnQtyInBase = retItem.quantity * ratio;
+            }
+          }
+
+          await tx.stockMovement.create({
+            data: {
+              organizationId,
+              warehouseId: order.warehouseId,
+              productId: orderLine.productId,
+              lotId: orderLine.lotId ?? null,
+              movementType: 'IN',
+              quantity: returnQtyInBase,
+              unitCost: orderLine.unitCost,
+              totalCost: returnQtyInBase * orderLine.unitCost,
+              referenceType: 'POS_RETURN',
+              referenceId: salesReturn.id,
+              notes: `Customer return ${returnNumber}: ${dto.reason}`,
+              actorUserId: cashierUserId,
+            },
+          });
+
+          const balance = await tx.stockBalance.findFirst({
+            where: {
+              organizationId,
+              warehouseId: order.warehouseId,
+              productId: orderLine.productId,
+              lotId: orderLine.lotId ?? null,
+            },
+          });
+
+          if (balance) {
+            const newQtyOnHand = balance.qtyOnHand + returnQtyInBase;
+            const newQtyAvailable = newQtyOnHand - balance.qtyReserved;
+            await tx.stockBalance.update({
+              where: { id: balance.id },
+              data: {
+                qtyOnHand: newQtyOnHand,
+                qtyAvailable: newQtyAvailable,
+              },
+            });
+          }
+        }
+      }
+
+      // Update total refund amount on header
+      await tx.salesReturn.update({
+        where: { id: salesReturn.id },
+        data: {
+          refundAmount: totalRefundAmount,
+        },
+      });
+
+      // Check if all items on the order have been returned
+      const totalOrderedQty = order.lines.reduce((s, l) => s + l.quantity, 0);
+      const allReturns = await tx.salesReturn.findMany({
+        where: { salesOrderId: order.id },
+        include: { lines: true },
+      });
+      const totalReturnedQty = allReturns.reduce((sum, r) => {
+        return sum + (r.lines?.reduce((s, l) => s + l.quantity, 0) || 0);
+      }, 0);
+
+      if (totalReturnedQty >= totalOrderedQty) {
+        await tx.salesOrder.update({
+          where: { id: order.id },
+          data: { status: 'REFUNDED' },
+        });
+      }
+
+      let creditNoteCreated = null;
+      if (dto.refundAsCreditNote && order.customerId) {
+        const cnCount = await tx.creditNote.count({ where: { organizationId } });
+        const creditNoteNumber = `CN-${dateStr}-${(cnCount + 1).toString().padStart(4, '0')}`;
+        creditNoteCreated = await tx.creditNote.create({
+          data: {
+            organizationId,
+            outletId: order.outletId,
+            customerId: order.customerId,
+            salesInvoiceId: order.invoices?.[0]?.id ?? null,
+            creditNoteNumber,
+            creditDate: new Date(),
+            reason: `Refund Retur Penjualan ${returnNumber}: ${dto.reason}`,
+            subtotal: totalRefundAmount,
+            taxAmount: 0,
+            totalAmount: totalRefundAmount,
+            appliedAmount: 0,
+            remainingAmount: totalRefundAmount,
+            status: 'APPROVED',
+            approvedBySupervisorId: supervisorAuth.supervisor?.id ?? null,
+            notes: `Auto-generated from sales return ${returnNumber}`,
+            lines: {
+              create: dto.lines.map((l) => ({
+                description: `Retur Produk (Order #${order.orderNumber})`,
+                quantity: l.quantity,
+                unitPrice: totalRefundAmount / (l.quantity || 1),
+                subtotal: totalRefundAmount,
+              })),
+            },
+          },
+        });
+      }
+
+      await this.audit.record({
+        organizationId,
+        actorUserId: cashierUserId,
+        action: 'pos.sale.return',
+        entityType: 'SalesReturn',
+        entityId: salesReturn.id,
+        metadata: {
+          returnNumber,
+          orderNumber: order.orderNumber,
+          refundAmount: totalRefundAmount,
+          reason: dto.reason,
+          creditNoteId: creditNoteCreated?.id ?? null,
+          creditNoteNumber: creditNoteCreated?.creditNoteNumber ?? null,
+        },
+      });
+
+      return {
+        salesReturnId: salesReturn.id,
+        returnNumber,
+        orderNumber: order.orderNumber,
+        refundAmount: totalRefundAmount,
+        creditNoteId: creditNoteCreated?.id ?? null,
+        creditNoteNumber: creditNoteCreated?.creditNoteNumber ?? null,
+        status: 'COMPLETED',
+      };
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // REPRINT RECEIPT WITH AUDIT (M3-011, M3-018)
+  // -------------------------------------------------------------------------
+
+  async reprintReceipt(organizationId: string, cashierUserId: string, dto: ReprintReceiptDto) {
+    const receipt = await this.receiptService.generateReceipt(organizationId, dto.salesOrderId, true);
+
+    await this.audit.record({
+      organizationId,
+      actorUserId: cashierUserId,
+      action: 'pos.receipt.reprint',
+      entityType: 'SalesOrder',
+      entityId: dto.salesOrderId,
+      metadata: {
+        orderNumber: receipt.metadata.orderNumber,
+        copyLabel: receipt.metadata.copyLabel,
+        reason: dto.reason,
+      },
+    });
+
+    return receipt;
+  }
+
+  // -------------------------------------------------------------------------
+  // QUERY SALES ORDERS
+  // -------------------------------------------------------------------------
+
+  async getOrderById(organizationId: string, orderId: string) {
+    const order = await this.db.salesOrder.findFirst({
+      where: { id: orderId, organizationId },
+      include: {
+        outlet: true,
+        warehouse: true,
+        register: true,
+        cashier: { select: { id: true, displayName: true, email: true } },
+        customer: true,
+        salesChannel: true,
+        lines: {
+          include: { product: true, uom: true, lot: true },
+        },
+        invoices: {
+          include: {
+            creditNotes: true,
+          },
+        },
+        payments: {
+          include: { paymentMethod: true },
+        },
+        returns: {
+          include: {
+            lines: { include: { product: true } },
+            refundPaymentMethod: true,
+            authorizedBySupervisor: { select: { id: true, displayName: true, email: true } },
+          },
+        },
+      },
+    });
+
+    if (!order) {
+      throw new NotFoundException(`Order ${orderId} not found`);
+    }
+
+    if (order.status === 'COMPLETED' && order.returns && order.returns.length > 0) {
+      const totalOrderedQty = order.lines.reduce((s, l) => s + l.quantity, 0);
+      const totalReturnedQty = order.returns.reduce((sum, r) => sum + (r.lines?.reduce((s, l) => s + l.quantity, 0) || 0), 0);
+      if (totalReturnedQty >= totalOrderedQty && totalOrderedQty > 0) {
+        order.status = 'REFUNDED' as any;
+        this.db.salesOrder.update({ where: { id: order.id }, data: { status: 'REFUNDED' } }).catch(() => {});
+      }
+    }
+
+    return order;
+  }
+
+  async listOrders(organizationId: string, query?: any) {
+    const where: any = { organizationId };
+
+    if (query?.warehouseId) where.warehouseId = query.warehouseId;
+    if (query?.posSessionId) where.posSessionId = query.posSessionId;
+    if (query?.status) where.status = query.status;
+    if (query?.outletId) {
+      where.outletId = query.outletId;
+    } else if (query?.allowedOutletIds && query.allowedOutletIds.length > 0) {
+      where.outletId = { in: query.allowedOutletIds };
+    }
+
+    const orders = await this.db.salesOrder.findMany({
+      where,
+      include: {
+        outlet: { select: { id: true, name: true } },
+        register: { select: { id: true, name: true } },
+        cashier: { select: { id: true, displayName: true } },
+        customer: { select: { id: true, name: true } },
+        payments: { include: { paymentMethod: true } },
+        returns: { include: { lines: true } },
+        lines: { select: { id: true, quantity: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+    });
+
+    for (const order of orders) {
+      if (order.status === 'COMPLETED' && order.returns && order.returns.length > 0) {
+        const totalOrderedQty = order.lines.reduce((s, l) => s + l.quantity, 0);
+        const totalReturnedQty = order.returns.reduce((sum, r) => sum + (r.lines?.reduce((s, l) => s + l.quantity, 0) || 0), 0);
+        if (totalReturnedQty >= totalOrderedQty && totalOrderedQty > 0) {
+          order.status = 'REFUNDED' as any;
+          this.db.salesOrder.update({ where: { id: order.id }, data: { status: 'REFUNDED' } }).catch(() => {});
+        }
+      }
+    }
+
+    return orders;
+  }
+
+  // -------------------------------------------------------------------------
+  // BACK-OFFICE INVOICES & PAYMENTS (M7.3)
+  // -------------------------------------------------------------------------
+
+  async listInvoices(organizationId: string, query?: any) {
+    const where: any = { organizationId };
+
+    if (query?.customerId) where.customerId = query.customerId;
+    if (query?.status && query.status !== 'ALL') where.status = query.status;
+    if (query?.outletId) {
+      where.outletId = query.outletId;
+    } else if (query?.allowedOutletIds && query.allowedOutletIds.length > 0) {
+      where.outletId = { in: query.allowedOutletIds };
+    }
+
+
+    return this.db.salesInvoice.findMany({
+      where,
+      include: {
+        outlet: { select: { id: true, name: true } },
+        customer: { select: { id: true, name: true, phone: true, email: true, creditLimit: true, allowTop: true } },
+        lines: {
+          include: {
+            product: { select: { id: true, name: true, sku: true } },
+            uom: { select: { id: true, name: true } },
+          },
+        },
+        payments: {
+          include: {
+            paymentMethod: { select: { id: true, name: true, type: true } },
+          },
+        },
+        customerDebts: true,
+        creditNotes: true,
+      },
+      orderBy: { invoiceDate: 'desc' },
+      take: 100,
+    });
+  }
+
+  async getInvoiceById(organizationId: string, id: string) {
+    const invoice = await this.db.salesInvoice.findFirst({
+      where: { id, organizationId },
+      include: {
+        outlet: true,
+        warehouse: true,
+        customer: {
+          include: {
+            paymentTerm: true,
+            memberLevel: true,
+          },
+        },
+        salesOrder: {
+          include: {
+            cashier: { select: { id: true, displayName: true, email: true } },
+          },
+        },
+        lines: {
+          include: {
+            product: true,
+            uom: true,
+            lot: true,
+          },
+        },
+        payments: {
+          include: {
+            paymentMethod: true,
+          },
+        },
+        customerDebts: {
+          include: {
+            allocations: true,
+          },
+        },
+        creditNotes: true,
+      },
+    });
+
+    if (!invoice) {
+      throw new NotFoundException(`Sales Invoice ${id} not found`);
+    }
+
+    return invoice;
+  }
+
+  async createBackOfficeInvoice(organizationId: string, actorUserId: string, dto: CreateBackOfficeInvoiceDto) {
+    return this.db.$transaction(async (tx) => {
+      // 0. Validate and resolve warehouse
+      let resolvedWarehouseId = dto.warehouseId;
+      let warehouse = resolvedWarehouseId
+        ? await tx.warehouse.findFirst({
+            where: { id: resolvedWarehouseId, organizationId },
+          })
+        : null;
+
+      if (!warehouse && resolvedWarehouseId) {
+        // Check if warehouse exists by ID
+        warehouse = await tx.warehouse.findFirst({
+          where: { id: resolvedWarehouseId },
+        });
+      }
+
+      if (!warehouse) {
+        // Fallback to outlet warehouse or default organization warehouse
+        warehouse =
+          (await tx.warehouse.findFirst({
+            where: { organizationId, outletId: dto.outletId },
+          })) ||
+          (await tx.warehouse.findFirst({
+            where: { organizationId },
+          })) ||
+          (await tx.warehouse.findFirst());
+      }
+
+      if (warehouse) {
+        resolvedWarehouseId = warehouse.id;
+      }
+
+      // 1. Calculate line totals
+      let subtotal = 0;
+      let totalTax = 0;
+      let totalDiscount = 0;
+
+      for (const line of dto.lines) {
+        const lineSubtotal = line.quantity * line.unitPrice - (line.discountAmount || 0);
+        const lineTax = line.taxRate ? (lineSubtotal * line.taxRate) / 100 : 0;
+        subtotal += lineSubtotal;
+        totalTax += lineTax;
+        totalDiscount += line.discountAmount || 0;
+      }
+
+      const totalAmount = subtotal + totalTax;
+      const paidAmount = dto.paidAmount || 0;
+      const outstandingAmount = Math.max(0, totalAmount - paidAmount);
+
+      const status =
+        outstandingAmount === 0
+          ? 'PAID'
+          : paidAmount > 0
+          ? 'PARTIALLY_PAID'
+          : 'UNPAID';
+
+      // 2. Determine due date from payment terms
+      let dueDate: Date | null = null;
+      if (dto.dueDate) {
+        dueDate = new Date(dto.dueDate);
+      } else if (dto.termsOfPayment) {
+        const now = new Date();
+        if (dto.termsOfPayment === 'NET_7') dueDate = new Date(now.setDate(now.getDate() + 7));
+        else if (dto.termsOfPayment === 'NET_14') dueDate = new Date(now.setDate(now.getDate() + 14));
+        else if (dto.termsOfPayment === 'NET_30') dueDate = new Date(now.setDate(now.getDate() + 30));
+        else if (dto.termsOfPayment === 'NET_60') dueDate = new Date(now.setDate(now.getDate() + 60));
+        else if (dto.termsOfPayment === 'MONTHLY_RECAP') {
+          // End of current month
+          dueDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+        }
+      }
+
+      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const invoiceCount = await tx.salesInvoice.count({ where: { organizationId } });
+      const invoiceNumber = `INV-${dateStr}-${(invoiceCount + 1).toString().padStart(4, '0')}`;
+
+      // 3. Create Sales Invoice Header
+      const salesInvoice = await tx.salesInvoice.create({
+        data: {
+          organizationId,
+          outletId: dto.outletId,
+          warehouseId: resolvedWarehouseId,
+          customerId: dto.customerId || null,
+          invoiceNumber,
+          invoiceDate: new Date(),
+          dueDate,
+          status,
+          subtotal,
+          discountAmount: totalDiscount,
+          taxAmount: totalTax,
+          roundingAmount: 0,
+          totalAmount,
+          paidAmount,
+          outstandingAmount,
+          notes: dto.notes || `Back-office Sales Invoice (${dto.termsOfPayment || 'COD'})`,
+        },
+      });
+
+      // 4. Create Invoice Lines & deduct stock
+      for (const line of dto.lines) {
+        const lineSubtotal = line.quantity * line.unitPrice - (line.discountAmount || 0);
+        const lineTax = line.taxRate ? (lineSubtotal * line.taxRate) / 100 : 0;
+
+        const product = await tx.product.findUnique({ where: { id: line.productId } });
+        const defaultUom = await tx.uom.findFirst({ where: { organizationId } });
+        const lineUomId = line.uomId || product?.baseUomId || defaultUom?.id;
+
+        if (!lineUomId) {
+          throw new BadRequestException(`Satuan (UoM) untuk produk ${product?.name || line.productId} tidak ditemukan.`);
+        }
+
+        await tx.salesInvoiceLine.create({
+          data: {
+            salesInvoiceId: salesInvoice.id,
+            productId: line.productId,
+            lotId: line.lotId || null,
+            uomId: lineUomId,
+            quantity: line.quantity,
+            unitPrice: line.unitPrice,
+            taxRate: line.taxRate || 0,
+            taxAmount: lineTax,
+            subtotal: lineSubtotal + lineTax,
+          },
+        });
+
+        // Stock deduction in Base UOM
+        if (product && product.type === 'STORABLE' && resolvedWarehouseId) {
+          let invoiceQtyInBase = line.quantity;
+          if (lineUomId && product.baseUomId && lineUomId !== product.baseUomId) {
+            const conversion = await tx.productUomConversion.findFirst({
+              where: {
+                productId: line.productId,
+                fromUomId: lineUomId,
+              },
+            });
+            if (conversion) {
+              const ratio = Number(conversion.conversionRatio) || 1;
+              invoiceQtyInBase = line.quantity * ratio;
+            }
+          }
+
+          await tx.stockMovement.create({
+            data: {
+              organizationId,
+              warehouseId: resolvedWarehouseId,
+              productId: line.productId,
+              lotId: line.lotId || null,
+              movementType: 'OUT',
+              quantity: -Math.abs(invoiceQtyInBase),
+              unitCost: 0,
+              totalCost: 0,
+              referenceType: 'SALES_INVOICE',
+              referenceId: salesInvoice.id,
+              notes: `Faktur Penjualan ${invoiceNumber}`,
+              actorUserId,
+            },
+          });
+
+          const balance = await tx.stockBalance.findFirst({
+            where: {
+              organizationId,
+              warehouseId: resolvedWarehouseId,
+              productId: line.productId,
+              lotId: line.lotId || null,
+            },
+          });
+
+          if (balance) {
+            const newQty = Math.max(0, balance.qtyOnHand - invoiceQtyInBase);
+            await tx.stockBalance.update({
+              where: { id: balance.id },
+              data: {
+                qtyOnHand: newQty,
+                qtyAvailable: Math.max(0, newQty - balance.qtyReserved),
+              },
+            });
+          }
+        }
+      }
+
+      // 5. If outstanding > 0 and customer exists, record CustomerDebt (AR)
+      if (outstandingAmount > 0 && dto.customerId) {
+        await tx.customerDebt.create({
+          data: {
+            organizationId,
+            customerId: dto.customerId,
+            salesInvoiceId: salesInvoice.id,
+            invoiceNumber,
+            totalAmount,
+            paidAmount,
+            remainingAmount: outstandingAmount,
+            dueDate,
+            status: status === 'PARTIALLY_PAID' ? 'PARTIALLY_PAID' : 'OPEN',
+            notes: `Tagihan Piutang Faktur ${invoiceNumber}`,
+          },
+        });
+      }
+
+      // 6. If paid immediately with paymentMethodId, record SalesPayment
+      if (paidAmount > 0 && dto.paymentMethodId) {
+        const paymentCount = await tx.salesPayment.count({ where: { organizationId } });
+        const paymentNumber = `PAY-${dateStr}-${(paymentCount + 1).toString().padStart(4, '0')}`;
+
+        await tx.salesPayment.create({
+          data: {
+            organizationId,
+            outletId: dto.outletId,
+            salesInvoiceId: salesInvoice.id,
+            paymentMethodId: dto.paymentMethodId,
+            posSessionId: 'BACKOFFICE',
+            cashierUserId: actorUserId,
+            paymentNumber,
+            amount: paidAmount,
+            status: 'COMPLETED',
+            notes: `Pembayaran Awal Faktur ${invoiceNumber}`,
+          },
+        });
+      }
+
+      await this.audit.record({
+        organizationId,
+        actorUserId,
+        action: 'sales.invoice.create',
+        entityType: 'SalesInvoice',
+        entityId: salesInvoice.id,
+        metadata: {
+          invoiceNumber,
+          totalAmount,
+          outstandingAmount,
+          termsOfPayment: dto.termsOfPayment,
+          customerId: dto.customerId,
+        },
+      });
+
+      return {
+        salesInvoiceId: salesInvoice.id,
+        invoiceNumber,
+        status,
+        totalAmount,
+        outstandingAmount,
+        dueDate,
+      };
+    });
+  }
+
+  async listReturns(organizationId: string, query?: any) {
+    const where: any = { organizationId };
+    if (query?.salesOrderId) where.salesOrderId = query.salesOrderId;
+    if (query?.status) where.status = query.status;
+    if (query?.outletId) {
+      where.outletId = query.outletId;
+    } else if (query?.allowedOutletIds && query.allowedOutletIds.length > 0) {
+      where.outletId = { in: query.allowedOutletIds };
+    }
+
+    return this.db.salesReturn.findMany({
+      where,
+      include: {
+        outlet: { select: { id: true, name: true } },
+        salesOrder: { select: { id: true, orderNumber: true, customer: true } },
+        cashier: { select: { id: true, displayName: true } },
+        authorizedBySupervisor: { select: { id: true, displayName: true, email: true } },
+        refundPaymentMethod: { select: { id: true, name: true, type: true } },
+        lines: {
+          include: {
+            product: { select: { id: true, name: true, sku: true } },
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+    });
+  }
+
+  async listPayments(organizationId: string, query?: any) {
+    const where: any = { organizationId };
+    if (query?.salesOrderId) where.salesOrderId = query.salesOrderId;
+    if (query?.salesInvoiceId) where.salesInvoiceId = query.salesInvoiceId;
+    if (query?.outletId) {
+      where.outletId = query.outletId;
+    } else if (query?.allowedOutletIds && query.allowedOutletIds.length > 0) {
+      where.outletId = { in: query.allowedOutletIds };
+    }
+
+    return this.db.salesPayment.findMany({
+      where,
+      include: {
+        outlet: { select: { id: true, name: true } },
+        paymentMethod: { select: { id: true, name: true, type: true } },
+        cashier: { select: { id: true, displayName: true } },
+        salesOrder: { select: { id: true, orderNumber: true, customer: true } },
+        salesInvoice: { select: { id: true, invoiceNumber: true, customer: true } },
+        arAllocations: {
+          include: {
+            customerDebt: { select: { id: true, invoiceNumber: true, remainingAmount: true } },
+          },
+        },
+      },
+      orderBy: { paymentDate: 'desc' },
+      take: 100,
+    });
+  }
+}
+
+

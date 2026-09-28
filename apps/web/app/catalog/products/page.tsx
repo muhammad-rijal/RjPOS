@@ -1,0 +1,4352 @@
+'use client';
+
+import React, { useEffect, useState, useRef } from 'react';
+import Link from 'next/link';
+import { useI18n } from '@/lib/i18n';
+import { api } from '@/lib/api';
+import { ModalPortal } from '@/components/common/Modal';
+import { Pagination } from '@/components/common/Pagination';
+import { ActionMenu } from '@/components/common/ActionMenu';
+import { useToast } from '@/lib/toast-context';
+
+interface ProductItem {
+  id: string;
+  code: string;
+  sku: string;
+  name: string;
+  barcode?: string;
+  imageUrl?: string;
+  description?: string;
+  type: string;
+  baseSellingPrice: number;
+  basePurchasePrice: number;
+  salesTaxIds?: string[];
+  purchaseTaxIds?: string[];
+  isLotTracked: boolean;
+  blockNegativeStock?: boolean | null;
+  allocationPolicy?: 'FIFO' | 'FEFO' | 'LIFO' | null;
+  isArchived: boolean;
+  category?: { id: string; name: string };
+  brand?: { id: string; name: string };
+  baseUom?: { id: string; name: string; code: string };
+  uomConversions?: Array<{
+    id?: string;
+    fromUomId: string;
+    toUomId?: string;
+    conversionRatio: number;
+    fromUom?: { id: string; name: string; code: string };
+    toUom?: { id: string; name: string; code: string };
+  }>;
+  comboItems?: Array<{
+    id?: string;
+    componentProductId: string;
+    quantity: number;
+    componentProduct?: {
+      id: string;
+      code: string;
+      sku: string;
+      name: string;
+      baseSellingPrice: number;
+      basePurchasePrice: number;
+      baseUom?: { id: string; name: string; code: string };
+    };
+  }>;
+}
+
+interface TaxOption {
+  id: string;
+  code: string;
+  name: string;
+  rate: number;
+  type: string;
+  scope?: 'SALES' | 'PURCHASE' | 'BOTH';
+  isDefault?: boolean;
+}
+
+interface CategoryOption {
+  id: string;
+  name: string;
+  code: string;
+}
+
+interface BrandOption {
+  id: string;
+  name: string;
+}
+
+interface UomOption {
+  id: string;
+  name: string;
+  code: string;
+}
+
+interface OutletOption {
+  id: string;
+  name: string;
+  code: string;
+  isDefault?: boolean;
+}
+
+interface WarehouseOption {
+  id: string;
+  name: string;
+  code: string;
+  isSalesWarehouse?: boolean;
+  outletId?: string;
+  outlet?: { id: string; name: string; code: string };
+}
+
+interface WarehouseOverrideFormItem {
+  warehouseId: string;
+  warehouseName: string;
+  warehouseCode: string;
+  outletId: string;
+  outletName: string;
+  isSalesWarehouse: boolean;
+  sellingPrice: number | '';
+  purchasePrice: number | '';
+  minStock: number | '';
+  maxStock: number | '';
+  rackLocation: string;
+}
+
+interface WarehouseStockBreakdown {
+  warehouseId: string;
+  warehouseCode: string;
+  warehouseName: string;
+  outletName: string;
+  isDefault: boolean;
+  isSalesWarehouse: boolean;
+  qtyOnHand: number;
+  qtyReserved: number;
+  qtyAvailable: number;
+  avgCost: number;
+  totalValuation: number;
+  lots: {
+    lotId: string;
+    lotNumber: string;
+    expiryDate?: string;
+    manufactureDate?: string;
+    qtyOnHand: number;
+    qtyReserved: number;
+    qtyAvailable: number;
+    avgCost: number;
+  }[];
+}
+
+interface ProductWarehouseBreakdownResponse {
+  product: {
+    id: string;
+    sku: string;
+    code: string;
+    name: string;
+    barcode?: string;
+    imageUrl?: string;
+    categoryName: string;
+    uomName: string;
+    isLotTracked: boolean;
+    isExpiryTracked: boolean;
+    baseSellingPrice: number;
+    basePurchasePrice: number;
+  };
+  totals: {
+    qtyOnHand: number;
+    qtyReserved: number;
+    qtyAvailable: number;
+    totalValuation: number;
+  };
+  warehouses: WarehouseStockBreakdown[];
+}
+
+interface OutletPriceFormItem {
+  outletId: string;
+  outletName: string;
+  outletCode: string;
+  sellingPrice: number | '';
+  purchasePrice: number | '';
+  valuationCost: number | '';
+  taxRate: number | '';
+  salesTaxIds?: string[] | null;
+  purchaseTaxIds?: string[] | null;
+  minStock: number | '';
+  maxStock: number | '';
+  isActive: boolean;
+}
+
+export interface ProductUomConversionFormItem {
+  id?: string;
+  fromUomId: string;
+  toUomId?: string;
+  conversionRatio: number | '';
+  fromUomCode?: string;
+  fromUomName?: string;
+}
+
+// Reusable Multi-Select Dropdown for Taxes (Selection Model with multiple values)
+function MultiTaxSelectDropdown({
+  label,
+  icon,
+  scope,
+  taxes,
+  selectedTaxIds,
+  onChange,
+  accentColor = 'var(--brand-ocean)',
+  accentBg = 'rgba(37, 141, 203, 0.12)',
+  placeholder = 'Pilih Pajak (bisa pilih > 1)...',
+  helperText,
+}: {
+  label?: string;
+  icon?: string;
+  scope: 'SALES' | 'PURCHASE' | 'BOTH';
+  taxes: TaxOption[];
+  selectedTaxIds: string[];
+  onChange: (ids: string[]) => void;
+  accentColor?: string;
+  accentBg?: string;
+  placeholder?: string;
+  helperText?: string;
+}) {
+  const { locale } = useI18n();
+  const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const availableTaxes = taxes.filter(
+    (t) => !t.scope || t.scope === scope || t.scope === 'BOTH' || scope === 'BOTH'
+  );
+
+  const filteredTaxes = availableTaxes.filter(
+    (t) =>
+      t.name.toLowerCase().includes(search.toLowerCase()) ||
+      t.code.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const selectedTaxObjects = availableTaxes.filter((t) => selectedTaxIds.includes(t.id));
+  const totalTaxRate = selectedTaxObjects.reduce((sum, t) => sum + (t.rate || 0), 0);
+
+  const toggleTax = (taxId: string) => {
+    if (selectedTaxIds.includes(taxId)) {
+      onChange(selectedTaxIds.filter((id) => id !== taxId));
+    } else {
+      onChange([...selectedTaxIds, taxId]);
+    }
+  };
+
+  const selectAll = () => {
+    onChange(availableTaxes.map((t) => t.id));
+  };
+
+  const clearAll = () => {
+    onChange([]);
+  };
+
+  return (
+    <div style={{ position: 'relative', width: '100%' }} ref={dropdownRef}>
+      {label && (
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+          <label className="form-label" style={{ margin: 0, fontWeight: 700, fontSize: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            {icon && <span>{icon}</span>} {label}
+          </label>
+          <span style={{ fontSize: '11px', color: accentColor, fontWeight: 700 }}>
+            {selectedTaxIds.length > 0 ? `${selectedTaxIds.length} dipilih (Total ${totalTaxRate}%)` : '0 dipilih'}
+          </span>
+        </div>
+      )}
+      {helperText && (
+        <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '0 0 8px 0' }}>
+          {helperText}
+        </p>
+      )}
+
+      {/* Selection Box / Input Trigger */}
+      <div
+        onClick={() => setIsOpen(!isOpen)}
+        style={{
+          minHeight: '40px',
+          padding: '6px 10px',
+          borderRadius: '8px',
+          border: isOpen ? `2px solid ${accentColor}` : '1px solid var(--border-subtle)',
+          backgroundColor: 'var(--bg-surface)',
+          cursor: 'pointer',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '8px',
+          transition: 'all 0.15s ease',
+          boxShadow: isOpen ? `0 0 0 3px ${accentBg}` : 'none',
+        }}
+      >
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', flex: 1, alignItems: 'center' }}>
+          {selectedTaxObjects.length === 0 ? (
+            <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>{placeholder}</span>
+          ) : (
+            selectedTaxObjects.map((tax) => (
+              <span
+                key={tax.id}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  padding: '2px 8px',
+                  borderRadius: '6px',
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  backgroundColor: accentBg,
+                  color: accentColor,
+                  border: `1px solid ${accentColor}40`,
+                }}
+              >
+                <span>{tax.name}</span>
+                <span style={{ fontSize: '10px', opacity: 0.85 }}>({tax.rate}%)</span>
+                <span
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleTax(tax.id);
+                  }}
+                  title={locale === 'id' ? 'Hapus pajak ini' : 'Remove tax'}
+                  style={{
+                    cursor: 'pointer',
+                    fontWeight: 800,
+                    marginLeft: '2px',
+                    padding: '0 2px',
+                    borderRadius: '3px',
+                  }}
+                >
+                  ✕
+                </span>
+              </span>
+            ))
+          )}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-muted)', fontSize: '11px', flexShrink: 0 }}>
+          {selectedTaxIds.length > 0 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                clearAll();
+              }}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'var(--text-muted)',
+                cursor: 'pointer',
+                fontSize: '11px',
+                padding: '2px 4px',
+                fontWeight: 600,
+              }}
+              title={locale === 'id' ? 'Hapus semua pilihan pajak' : 'Clear all taxes'}
+            >
+              Hapus
+            </button>
+          )}
+          <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>{isOpen ? '▲' : '▼'}</span>
+        </div>
+      </div>
+
+      {/* Multi-Select Dropdown Popup */}
+      {isOpen && (
+        <div
+          style={{
+            position: 'absolute',
+            top: 'calc(100% + 4px)',
+            left: 0,
+            right: 0,
+            zIndex: 100,
+            backgroundColor: 'var(--bg-surface)',
+            borderRadius: '10px',
+            border: '1px solid var(--border-subtle)',
+            boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.2), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
+            overflow: 'hidden',
+          }}
+        >
+          {/* Search bar & quick action buttons */}
+          <div
+            style={{
+              padding: '8px 10px',
+              borderBottom: '1px solid var(--border-subtle)',
+              backgroundColor: 'var(--bg-subtle)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '8px',
+            }}
+          >
+            {availableTaxes.length > 3 ? (
+              <input
+                type="text"
+                placeholder="Cari jenis pajak..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onClick={(e) => e.stopPropagation()}
+                className="form-input"
+                style={{ padding: '3px 8px', fontSize: '11px', height: '26px', flex: 1 }}
+              />
+            ) : (
+              <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)' }}>
+                Pilih satu atau beberapa pajak:
+              </span>
+            )}
+            <div style={{ display: 'flex', gap: '6px', marginLeft: 'auto' }}>
+              <button
+                type="button"
+                onClick={selectAll}
+                className="btn btn-ghost btn-xs"
+                style={{ fontSize: '10px', padding: '2px 6px', color: accentColor, fontWeight: 700 }}
+              >
+                Pilih Semua
+              </button>
+              <button
+                type="button"
+                onClick={clearAll}
+                className="btn btn-ghost btn-xs"
+                style={{ fontSize: '10px', padding: '2px 6px', color: 'var(--text-muted)' }}
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+
+          {/* Tax items checklist */}
+          <div style={{ maxHeight: '200px', overflowY: 'auto', padding: '4px' }}>
+            {filteredTaxes.length === 0 ? (
+              <div style={{ padding: '12px', textAlign: 'center', fontSize: '12px', color: 'var(--text-muted)' }}>
+                Tidak ada opsi pajak yang cocok
+              </div>
+            ) : (
+              filteredTaxes.map((tax) => {
+                const isSelected = selectedTaxIds.includes(tax.id);
+                return (
+                  <div
+                    key={tax.id}
+                    onClick={() => toggleTax(tax.id)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '7px 10px',
+                      borderRadius: '6px',
+                      cursor: 'pointer',
+                      backgroundColor: isSelected ? accentBg : 'transparent',
+                      transition: 'background-color 0.1s ease',
+                      marginBottom: '2px',
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!isSelected) e.currentTarget.style.backgroundColor = 'var(--bg-subtle)';
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!isSelected) e.currentTarget.style.backgroundColor = 'transparent';
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => {}} // handled by row onClick
+                        style={{ accentColor, width: '15px', height: '15px', cursor: 'pointer' }}
+                      />
+                      <div>
+                        <div style={{ fontSize: '12px', fontWeight: isSelected ? 700 : 500, color: 'var(--text-main)' }}>
+                          {tax.name}
+                        </div>
+                        <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
+                          Kode: {tax.code} {tax.scope ? `• Cakupan: ${tax.scope}` : ''}
+                        </div>
+                      </div>
+                    </div>
+                    <span
+                      style={{
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        padding: '2px 6px',
+                        borderRadius: '4px',
+                        backgroundColor: isSelected ? accentColor : 'var(--bg-subtle)',
+                        color: isSelected ? '#ffffff' : 'var(--text-main)',
+                      }}
+                    >
+                      {tax.rate}%
+                    </span>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ComboProductSearchPicker({
+  products,
+  editingId,
+  selectedComponentIds,
+  onSelectProduct,
+  currencyLocale,
+  t,
+}: {
+  products: ProductItem[];
+  editingId: string | null;
+  selectedComponentIds: string[];
+  onSelectProduct: (productId: string) => void;
+  currencyLocale: string;
+  t: (key: any) => string;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const availableProducts = products.filter(
+    (prod) =>
+      prod.type !== 'COMBO' &&
+      prod.id !== editingId &&
+      !selectedComponentIds.includes(prod.id)
+  );
+
+  const filteredProducts = availableProducts.filter((prod) => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      prod.name.toLowerCase().includes(q) ||
+      (prod.sku && prod.sku.toLowerCase().includes(q)) ||
+      (prod.barcode && prod.barcode.toLowerCase().includes(q)) ||
+      (prod.category?.name && prod.category.name.toLowerCase().includes(q))
+    );
+  });
+
+  const handleSelect = (prodId: string) => {
+    onSelectProduct(prodId);
+    setSearch('');
+    setIsOpen(false);
+  };
+
+  return (
+    <div style={{ position: 'relative', width: '100%', maxWidth: '380px' }} ref={dropdownRef}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          backgroundColor: 'var(--bg-surface)',
+          border: isOpen ? '2px solid #9333EA' : '1px solid var(--border-subtle)',
+          borderRadius: '8px',
+          padding: '6px 10px',
+          boxShadow: isOpen ? '0 0 0 3px rgba(147, 51, 234, 0.15)' : 'none',
+          transition: 'all 0.15s ease',
+        }}
+      >
+        <span style={{ marginRight: '8px', fontSize: '13px', opacity: 0.7 }}>🔍</span>
+        <input
+          ref={inputRef}
+          type="text"
+          placeholder={t('product.searchComponentPlaceholder')}
+          value={search}
+          onFocus={() => setIsOpen(true)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            if (!isOpen) setIsOpen(true);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setIsOpen(false);
+            if (e.key === 'Enter' && filteredProducts.length > 0 && filteredProducts[0]) {
+              e.preventDefault();
+              handleSelect(filteredProducts[0].id);
+            }
+          }}
+          style={{
+            border: 'none',
+            background: 'transparent',
+            outline: 'none',
+            width: '100%',
+            fontSize: '12px',
+            color: 'var(--text-main)',
+          }}
+        />
+        {search && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearch('');
+              inputRef.current?.focus();
+            }}
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              color: 'var(--text-muted)',
+              padding: '0 4px',
+              fontSize: '12px',
+            }}
+          >
+            ✕
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            setIsOpen(!isOpen);
+            if (!isOpen) inputRef.current?.focus();
+          }}
+          style={{
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            color: 'var(--text-muted)',
+            fontSize: '10px',
+            padding: '2px',
+            marginLeft: '4px',
+          }}
+        >
+          {isOpen ? '▲' : '▼'}
+        </button>
+      </div>
+
+      {isOpen && (
+        <div
+          style={{
+            position: 'absolute',
+            top: 'calc(100% + 4px)',
+            left: 0,
+            right: 0,
+            zIndex: 120,
+            backgroundColor: 'var(--bg-surface)',
+            borderRadius: '10px',
+            border: '1px solid var(--border-subtle)',
+            boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.25), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
+            maxHeight: '260px',
+            overflowY: 'auto',
+            padding: '4px',
+          }}
+        >
+          {availableProducts.length === 0 ? (
+            <div style={{ padding: '12px', textAlign: 'center', fontSize: '12px', color: 'var(--text-muted)' }}>
+              {t('product.noAvailableComponents')}
+            </div>
+          ) : filteredProducts.length === 0 ? (
+            <div style={{ padding: '12px', textAlign: 'center', fontSize: '12px', color: 'var(--text-muted)' }}>
+              {t('product.searchNoResults')}
+            </div>
+          ) : (
+            filteredProducts.map((prod) => (
+              <div
+                key={prod.id}
+                onClick={() => handleSelect(prod.id)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '8px 10px',
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  transition: 'background-color 0.1s ease',
+                  borderBottom: '1px solid var(--border-subtle)',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = 'rgba(147, 51, 234, 0.08)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'transparent';
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                  <div
+                    style={{
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '4px',
+                      backgroundColor: 'var(--bg-subtle)',
+                      display: 'grid',
+                      placeItems: 'center',
+                      fontSize: '14px',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {prod.imageUrl ? (
+                      <img src={prod.imageUrl} alt={prod.name} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '4px' }} />
+                    ) : (
+                      '📦'
+                    )}
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-main)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {prod.name}
+                    </div>
+                    <div style={{ fontSize: '10px', color: 'var(--text-muted)', display: 'flex', gap: '6px' }}>
+                      <span>SKU: {prod.sku}</span>
+                      {prod.barcode && <span>• {prod.barcode}</span>}
+                    </div>
+                  </div>
+                </div>
+                <div style={{ textAlign: 'right', flexShrink: 0, marginLeft: '10px' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                    Rp {prod.baseSellingPrice.toLocaleString(currencyLocale)}
+                  </div>
+                  <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
+                    {prod.baseUom?.code || prod.baseUom?.name || 'pcs'}
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function ProductsPage() {
+  const { t, locale } = useI18n();
+
+  const [products, setProducts] = useState<ProductItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [search, setSearch] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedBrand, setSelectedBrand] = useState('');
+  const [includeArchived, setIncludeArchived] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  // Metadata dropdowns
+  const [categories, setCategories] = useState<CategoryOption[]>([]);
+  const [brands, setBrands] = useState<BrandOption[]>([]);
+  const [uoms, setUoms] = useState<UomOption[]>([]);
+  const [warehouses, setWarehouses] = useState<WarehouseOption[]>([]);
+  const [outlets, setOutlets] = useState<OutletOption[]>([]);
+  const [taxes, setTaxes] = useState<TaxOption[]>([]);
+
+  // Selected Outlet Tab for modal
+  const [selectedOutletTabId, setSelectedOutletTabId] = useState<string>('');
+  const [activeModalTab, setActiveModalTab] = useState<'master' | 'outlets'>('master');
+
+  // Modal State: Valuation Adjustment (per outlet)
+  const [valAdjustModalOpen, setValAdjustModalOpen] = useState(false);
+  const [valAdjustOutletId, setValAdjustOutletId] = useState<string>('');
+  const [valAdjustCost, setValAdjustCost] = useState<number>(0);
+  const [valAdjustReason, setValAdjustReason] = useState<string>('');
+  const [isAdjustingVal, setIsAdjustingVal] = useState(false);
+
+  // Modal State: Stock Distribution Breakdown per Warehouse
+  const [stockModalProductId, setStockModalProductId] = useState<string | null>(null);
+  const [stockBreakdownData, setStockBreakdownData] = useState<ProductWarehouseBreakdownResponse | null>(null);
+  const [stockBreakdownLoading, setStockBreakdownLoading] = useState(false);
+  const [stockModalOnlyWithStock, setStockModalOnlyWithStock] = useState(true);
+
+  const openStockModal = async (productId: string) => {
+    setStockModalProductId(productId);
+    setStockBreakdownLoading(true);
+    setStockModalOnlyWithStock(true);
+    try {
+      const res = await api.get<ProductWarehouseBreakdownResponse>(`/inventory/products/${productId}/warehouses-stock`);
+      setStockBreakdownData(res);
+    } catch (err: any) {
+      console.warn('Could not load warehouse stock breakdown:', err);
+      showNotification('error', err.message || 'Gagal memuat sebaran stok gudang');
+    } finally {
+      setStockBreakdownLoading(false);
+    }
+  };
+
+  // Modal State: Create / Edit Product
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [formData, setFormData] = useState<{
+    code: string;
+    sku: string;
+    name: string;
+    barcode: string;
+    imageUrl: string;
+    description: string;
+    categoryId: string;
+    brandId: string;
+    baseUomId: string;
+    type: 'STORABLE' | 'CONSUMABLE' | 'SERVICE' | 'COMBO';
+    baseSellingPrice: number;
+    basePurchasePrice: number;
+    salesTaxIds: string[];
+    purchaseTaxIds: string[];
+    isLotTracked: boolean;
+    isActive: boolean;
+    negativeStockMode: 'INHERIT' | 'ALLOW' | 'BLOCK';
+    allocationPolicy: string;
+    outletPrices: OutletPriceFormItem[];
+    warehouseOverrides: WarehouseOverrideFormItem[];
+    uomConversions: ProductUomConversionFormItem[];
+    comboItems: Array<{ componentProductId: string; quantity: number }>;
+  }>({
+    code: '',
+    sku: '',
+    name: '',
+    barcode: '',
+    imageUrl: '',
+    description: '',
+    categoryId: '',
+    brandId: '',
+    baseUomId: '',
+    type: 'STORABLE',
+    baseSellingPrice: 0,
+    basePurchasePrice: 0,
+    salesTaxIds: [],
+    purchaseTaxIds: [],
+    isLotTracked: false,
+    isActive: true,
+    negativeStockMode: 'INHERIT',
+    allocationPolicy: '',
+    outletPrices: [],
+    warehouseOverrides: [],
+    uomConversions: [],
+    comboItems: [],
+  });
+  const [formError, setFormError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // Quick Modal States for Category, Brand, UoM
+  const [quickCatOpen, setQuickCatOpen] = useState(false);
+  const [quickCatForm, setQuickCatForm] = useState({ code: '', name: '' });
+  const [quickBrandOpen, setQuickBrandOpen] = useState(false);
+  const [quickBrandForm, setQuickBrandForm] = useState({ code: '', name: '' });
+  const [quickUomOpen, setQuickUomOpen] = useState(false);
+  const [quickUomForm, setQuickUomForm] = useState({ code: '', name: '', symbol: '' });
+
+  // Modal State: Import Products
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importFile, setImportFile] = useState<File | null>(null);
+  const [importErrors, setImportErrors] = useState<string[]>([]);
+  const [isImporting, setIsImporting] = useState(false);
+  const [importSuccessMsg, setImportSuccessMsg] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const { showToast } = useToast();
+
+  const showNotification = (type: 'success' | 'error', message: string) => {
+    showToast(type, message);
+  };
+
+  // Load Metadata
+  useEffect(() => {
+    async function loadMeta() {
+      try {
+        const [catRes, brandRes, uomRes, whRes, outletRes, taxRes] = await Promise.all([
+          api.get<CategoryOption[]>('/catalog/categories'),
+          api.get<BrandOption[]>('/catalog/brands'),
+          api.get<UomOption[]>('/catalog/uoms'),
+          api.get<WarehouseOption[]>('/company/warehouses'),
+          api.get<OutletOption[]>('/company/outlets'),
+          api.get<TaxOption[]>('/company/taxes'),
+        ]);
+        setCategories(catRes || []);
+        setBrands(brandRes || []);
+        setUoms(uomRes || []);
+        setWarehouses(whRes || []);
+        setOutlets(outletRes || []);
+        setTaxes(taxRes || []);
+      } catch (err) {
+        console.warn('Could not load metadata:', err);
+      }
+    }
+    loadMeta();
+  }, []);
+
+  // Load Products
+  const loadProducts = async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: String(limit),
+      });
+      if (search) params.append('search', search);
+      if (selectedCategory) params.append('categoryId', selectedCategory);
+      if (selectedBrand) params.append('brandId', selectedBrand);
+      if (includeArchived) params.append('includeArchived', 'true');
+
+      const res = await api.get<{ items: ProductItem[]; total: number }>(`/catalog/products?${params.toString()}`);
+      setProducts(res.items || []);
+      setTotal(res.total || 0);
+    } catch (err: any) {
+      showNotification('error', err.message || 'Failed to load products');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadProducts();
+  }, [page, limit, search, selectedCategory, selectedBrand, includeArchived]);
+
+  useEffect(() => {
+    const handleOutletChanged = () => {
+      loadProducts();
+    };
+    window.addEventListener('rjpos:outlet-changed', handleOutletChanged);
+    return () => window.removeEventListener('rjpos:outlet-changed', handleOutletChanged);
+  }, []);
+
+  // Quick Master Creation Handlers
+  const handleCreateQuickCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quickCatForm.name.trim() || !quickCatForm.code.trim()) return;
+    try {
+      const res = await api.post<any>('/catalog/categories', {
+        code: quickCatForm.code.trim().toUpperCase(),
+        name: quickCatForm.name.trim(),
+      });
+      const updated = await api.get<CategoryOption[]>('/catalog/categories');
+      setCategories(updated || []);
+      if (res?.id) setFormData((prev) => ({ ...prev, categoryId: res.id }));
+      setQuickCatOpen(false);
+      setQuickCatForm({ code: '', name: '' });
+      showNotification('success', `Kategori "${quickCatForm.name}" berhasil dibuat`);
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal membuat kategori');
+    }
+  };
+
+  const handleCreateQuickBrand = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quickBrandForm.name.trim() || !quickBrandForm.code.trim()) return;
+    try {
+      const res = await api.post<any>('/catalog/brands', {
+        code: quickBrandForm.code.trim().toUpperCase(),
+        name: quickBrandForm.name.trim(),
+      });
+      const updated = await api.get<BrandOption[]>('/catalog/brands');
+      setBrands(updated || []);
+      if (res?.id) setFormData((prev) => ({ ...prev, brandId: res.id }));
+      setQuickBrandOpen(false);
+      setQuickBrandForm({ code: '', name: '' });
+      showNotification('success', `Brand "${quickBrandForm.name}" berhasil dibuat`);
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal membuat brand');
+    }
+  };
+
+  const handleCreateQuickUom = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quickUomForm.name.trim() || !quickUomForm.code.trim()) return;
+    try {
+      const res = await api.post<any>('/catalog/uoms', {
+        code: quickUomForm.code.trim().toUpperCase(),
+        name: quickUomForm.name.trim(),
+        symbol: quickUomForm.symbol.trim() || quickUomForm.code.trim().toLowerCase(),
+      });
+      const updated = await api.get<UomOption[]>('/catalog/uoms');
+      setUoms(updated || []);
+      if (res?.id) setFormData((prev) => ({ ...prev, baseUomId: res.id }));
+      setQuickUomOpen(false);
+      setQuickUomForm({ code: '', name: '', symbol: '' });
+      showNotification('success', `Satuan "${quickUomForm.name}" berhasil dibuat`);
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal membuat satuan');
+    }
+  };
+
+  // Combo Component Helper Handlers
+  const addComponentToCombo = (componentProductId: string) => {
+    if (!componentProductId) return;
+    if (formData.comboItems.some((ci) => ci.componentProductId === componentProductId)) {
+      showNotification('error', 'Produk ini sudah ada di dalam daftar komponen bundling');
+      return;
+    }
+    setFormData((prev) => ({
+      ...prev,
+      comboItems: [...prev.comboItems, { componentProductId, quantity: 1 }],
+    }));
+  };
+
+  const removeComponentFromCombo = (index: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      comboItems: prev.comboItems.filter((_, i) => i !== index),
+    }));
+  };
+
+  const updateComponentQty = (index: number, quantity: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      comboItems: prev.comboItems.map((item, i) =>
+        i === index ? { componentProductId: item.componentProductId, quantity: Math.max(0.001, quantity) } : item,
+      ),
+    }));
+  };
+
+  // Live Proportional Percentage Allocation Breakdown
+  const comboBreakdown = React.useMemo(() => {
+    if (formData.type !== 'COMBO' || !formData.comboItems || formData.comboItems.length === 0) {
+      return { items: [], totalNormalPrice: 0, packagePrice: 0, packageDiscount: 0, packageDiscountPercent: 0, totalEstimatedCost: 0 };
+    }
+
+    const items = formData.comboItems.map((ci) => {
+      const p = products.find((prod) => prod.id === ci.componentProductId);
+      const unitPrice = p?.baseSellingPrice || 0;
+      const unitCost = p?.basePurchasePrice || 0;
+      const normalTotal = unitPrice * ci.quantity;
+      const totalCost = unitCost * ci.quantity;
+      return {
+        productId: ci.componentProductId,
+        product: p,
+        quantity: ci.quantity,
+        unitPrice,
+        unitCost,
+        normalTotal,
+        totalCost,
+      };
+    });
+
+    const totalNormalPrice = items.reduce((sum, it) => sum + it.normalTotal, 0);
+    const totalEstimatedCost = items.reduce((sum, it) => sum + it.totalCost, 0);
+    const packagePrice = Number(formData.baseSellingPrice) || 0;
+    const packageDiscount = Math.max(0, totalNormalPrice - packagePrice);
+    const packageDiscountPercent = totalNormalPrice > 0 ? (packageDiscount / totalNormalPrice) * 100 : 0;
+
+    const itemsWithProportions = items.map((it) => {
+      const weight = totalNormalPrice > 0 ? it.normalTotal / totalNormalPrice : 0;
+      const allocatedPackageValue = packagePrice * weight;
+      return {
+        ...it,
+        weightPercent: weight * 100,
+        allocatedPackageValue,
+      };
+    });
+
+    return {
+      items: itemsWithProportions,
+      totalNormalPrice,
+      totalEstimatedCost,
+      packagePrice,
+      packageDiscount,
+      packageDiscountPercent,
+    };
+  }, [formData.type, formData.comboItems, formData.baseSellingPrice, products]);
+
+  // List of display outlets
+  const displayOutlets: OutletOption[] = outlets.length > 0
+    ? outlets
+    : warehouses.length > 0
+    ? Array.from(
+        new Map(
+          warehouses.map((w) => [
+            w.outlet?.id || (w as any).outletId || 'default-outlet',
+            {
+              id: w.outlet?.id || (w as any).outletId || 'default-outlet',
+              name: w.outlet?.name || w.name || 'Outlet Utama',
+              code: w.outlet?.code || w.code || 'MAIN',
+              isDefault: true,
+            },
+          ]),
+        ).values(),
+      )
+    : [
+        {
+          id: 'default-outlet',
+          name: 'Outlet Utama',
+          code: 'MAIN',
+          isDefault: true,
+        },
+      ];
+
+  // UOM Conversion Helper Handlers
+  const handleAddUomConversion = () => {
+    const remainingUoms = uoms.filter(
+      (u) =>
+        u.id !== formData.baseUomId &&
+        !formData.uomConversions.some((c) => c.fromUomId === u.id),
+    );
+    const defaultFromUom = remainingUoms[0] || uoms.find((u) => u.id !== formData.baseUomId);
+    if (!defaultFromUom) {
+      showNotification('error', 'Semua master satuan sudah ditambahkan sebagai konversi');
+      return;
+    }
+    setFormData((prev) => ({
+      ...prev,
+      uomConversions: [
+        ...prev.uomConversions,
+        {
+          fromUomId: defaultFromUom.id,
+          toUomId: prev.baseUomId,
+          conversionRatio: 1,
+          fromUomCode: defaultFromUom.code,
+          fromUomName: defaultFromUom.name,
+        },
+      ],
+    }));
+  };
+
+  const handleUpdateUomConversion = (index: number, field: 'fromUomId' | 'conversionRatio', value: any) => {
+    setFormData((prev) => {
+      const nextList = [...prev.uomConversions];
+      const current = nextList[index];
+      if (!current) return prev;
+      const target: ProductUomConversionFormItem = {
+        id: current.id,
+        fromUomId: current.fromUomId,
+        toUomId: current.toUomId,
+        conversionRatio: current.conversionRatio,
+        fromUomCode: current.fromUomCode,
+        fromUomName: current.fromUomName,
+      };
+      if (field === 'fromUomId') {
+        const found = uoms.find((u) => u.id === value);
+        target.fromUomId = value || '';
+        target.fromUomCode = found?.code;
+        target.fromUomName = found?.name;
+      } else if (field === 'conversionRatio') {
+        target.conversionRatio = value === '' ? ('' as any) : Math.max(0.0001, Number(value));
+      }
+      nextList[index] = target;
+      return { ...prev, uomConversions: nextList };
+    });
+  };
+
+  const handleRemoveUomConversion = (index: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      uomConversions: prev.uomConversions.filter((_, i) => i !== index),
+    }));
+  };
+
+  // Open Create Modal
+  const openCreateModal = () => {
+    setEditingId(null);
+    setActiveModalTab('master');
+    const initialOverrides: WarehouseOverrideFormItem[] = warehouses.map((w) => ({
+      warehouseId: w.id,
+      warehouseName: w.name,
+      warehouseCode: w.code,
+      outletId: w.outlet?.id || (w as any).outletId || displayOutlets[0]?.id || 'default-outlet',
+      outletName: w.outlet?.name || 'Utama',
+      isSalesWarehouse: w.isSalesWarehouse ?? true,
+      sellingPrice: '',
+      purchasePrice: '',
+      minStock: '',
+      maxStock: '',
+      rackLocation: '',
+    }));
+
+    const firstOutletId = displayOutlets.find((o) => o.isDefault)?.id || displayOutlets[0]?.id || '';
+    setSelectedOutletTabId(firstOutletId);
+
+    const initialOutletPrices: OutletPriceFormItem[] = displayOutlets.map((ot) => ({
+      outletId: ot.id,
+      outletName: ot.name,
+      outletCode: ot.code,
+      sellingPrice: '',
+      purchasePrice: '',
+      valuationCost: '',
+      taxRate: '',
+      salesTaxIds: null,
+      purchaseTaxIds: null,
+      minStock: '',
+      maxStock: '',
+      isActive: true,
+    }));
+
+    setFormData({
+      code: `PRD-${Date.now().toString().slice(-6)}`,
+      sku: '',
+      name: '',
+      barcode: '',
+      imageUrl: '',
+      description: '',
+      categoryId: '',
+      brandId: '',
+      baseUomId: '',
+      type: 'STORABLE',
+      baseSellingPrice: 0,
+      basePurchasePrice: 0,
+      salesTaxIds: [],
+      purchaseTaxIds: [],
+      isLotTracked: false,
+      isActive: true,
+      negativeStockMode: 'INHERIT',
+      allocationPolicy: '',
+      outletPrices: initialOutletPrices,
+      warehouseOverrides: initialOverrides,
+      uomConversions: [],
+      comboItems: [],
+    });
+    setFormError(null);
+    setModalOpen(true);
+  };
+
+  // Open Edit Modal
+  const openEditModal = async (p: ProductItem) => {
+    setEditingId(p.id);
+    setActiveModalTab('master');
+    setFormError(null);
+
+    let mode: 'INHERIT' | 'ALLOW' | 'BLOCK' = 'INHERIT';
+    if (p.blockNegativeStock === false) mode = 'ALLOW';
+    else if (p.blockNegativeStock === true) mode = 'BLOCK';
+
+    const initialOverrides: WarehouseOverrideFormItem[] = warehouses.map((w) => ({
+      warehouseId: w.id,
+      warehouseName: w.name,
+      warehouseCode: w.code,
+      outletId: w.outlet?.id || (w as any).outletId || displayOutlets[0]?.id || 'default-outlet',
+      outletName: w.outlet?.name || 'Utama',
+      isSalesWarehouse: w.isSalesWarehouse ?? true,
+      sellingPrice: '',
+      purchasePrice: '',
+      minStock: '',
+      maxStock: '',
+      rackLocation: '',
+    }));
+
+    const firstOutletId = displayOutlets.find((o) => o.isDefault)?.id || displayOutlets[0]?.id || '';
+    setSelectedOutletTabId(firstOutletId);
+
+    const initialOutletPrices: OutletPriceFormItem[] = displayOutlets.map((ot) => ({
+      outletId: ot.id,
+      outletName: ot.name,
+      outletCode: ot.code,
+      sellingPrice: '',
+      purchasePrice: '',
+      valuationCost: '',
+      taxRate: '',
+      salesTaxIds: null,
+      purchaseTaxIds: null,
+      minStock: '',
+      maxStock: '',
+      isActive: true,
+    }));
+
+    const initialConversions: ProductUomConversionFormItem[] = (p.uomConversions || []).map((c) => ({
+      id: c.id,
+      fromUomId: c.fromUomId,
+      toUomId: c.toUomId || p.baseUom?.id,
+      conversionRatio: c.conversionRatio,
+      fromUomCode: c.fromUom?.code,
+      fromUomName: c.fromUom?.name,
+    }));
+
+    setFormData({
+      code: p.code,
+      sku: p.sku,
+      name: p.name,
+      barcode: p.barcode || '',
+      imageUrl: p.imageUrl || '',
+      description: p.description || '',
+      categoryId: p.category?.id || '',
+      brandId: p.brand?.id || '',
+      baseUomId: p.baseUom?.id || '',
+      type: (p.type as any) || 'STORABLE',
+      baseSellingPrice: p.baseSellingPrice,
+      basePurchasePrice: p.basePurchasePrice,
+      salesTaxIds: Array.isArray(p.salesTaxIds) ? p.salesTaxIds : [],
+      purchaseTaxIds: Array.isArray(p.purchaseTaxIds) ? p.purchaseTaxIds : [],
+      isLotTracked: p.isLotTracked,
+      isActive: !p.isArchived,
+      negativeStockMode: mode,
+      allocationPolicy: p.allocationPolicy || '',
+      outletPrices: initialOutletPrices,
+      warehouseOverrides: initialOverrides,
+      uomConversions: initialConversions,
+      comboItems: (p.comboItems || [])
+        .filter((ci) => Boolean(ci.componentProductId))
+        .map((ci) => ({
+          componentProductId: String(ci.componentProductId),
+          quantity: Number(ci.quantity) || 1,
+        })),
+    });
+    setModalOpen(true);
+
+    // Fetch full product details including outletPrices, warehouseSettings, uomConversions, and comboItems
+    try {
+      const full = await api.get<any>(`/catalog/products/${p.id}`);
+      if (full) {
+        let fullMode: 'INHERIT' | 'ALLOW' | 'BLOCK' = 'INHERIT';
+        if (full.blockNegativeStock === false) fullMode = 'ALLOW';
+        else if (full.blockNegativeStock === true) fullMode = 'BLOCK';
+
+        const existingOutletPrices = full.outletPrices || [];
+        const updatedOutletPrices: OutletPriceFormItem[] = displayOutlets.map((ot) => {
+          const found = existingOutletPrices.find((op: any) => op.outletId === ot.id);
+          return {
+            outletId: ot.id,
+            outletName: ot.name,
+            outletCode: ot.code,
+            sellingPrice: found && found.sellingPrice !== null && found.sellingPrice !== undefined ? found.sellingPrice : '',
+            purchasePrice: found && found.purchasePrice !== null && found.purchasePrice !== undefined ? found.purchasePrice : '',
+            valuationCost: found && found.valuationCost !== null && found.valuationCost !== undefined ? found.valuationCost : '',
+            taxRate: found && found.taxRate !== null && found.taxRate !== undefined ? found.taxRate : '',
+            salesTaxIds: found && found.salesTaxIds ? found.salesTaxIds : null,
+            purchaseTaxIds: found && found.purchaseTaxIds ? found.purchaseTaxIds : null,
+            minStock: found && found.minStock !== null && found.minStock !== undefined ? found.minStock : '',
+            maxStock: found && found.maxStock !== null && found.maxStock !== undefined ? found.maxStock : '',
+            isActive: found && found.isActive !== undefined ? Boolean(found.isActive) : true,
+          };
+        });
+
+        const existingSettings = full.warehouseSettings || [];
+        const updatedOverrides: WarehouseOverrideFormItem[] = warehouses.map((w) => {
+          const found = existingSettings.find((s: any) => s.warehouseId === w.id);
+          return {
+            warehouseId: w.id,
+            warehouseName: w.name,
+            warehouseCode: w.code,
+            outletId: w.outlet?.id || (w as any).outletId || found?.warehouse?.outlet?.id || displayOutlets[0]?.id || 'default-outlet',
+            outletName: w.outlet?.name || found?.warehouse?.outlet?.name || 'Utama',
+            isSalesWarehouse: w.isSalesWarehouse ?? true,
+            sellingPrice: found && found.sellingPrice !== null && found.sellingPrice !== undefined ? found.sellingPrice : '',
+            purchasePrice: found && found.purchasePrice !== null && found.purchasePrice !== undefined ? found.purchasePrice : '',
+            minStock: found && found.minStock !== null && found.minStock !== undefined ? found.minStock : '',
+            maxStock: found && found.maxStock !== null && found.maxStock !== undefined ? found.maxStock : '',
+            rackLocation: found?.rackLocation || '',
+          };
+        });
+
+        const loadedComboItems = (full.comboItems || [])
+          .filter((ci: any) => Boolean(ci.componentProductId))
+          .map((ci: any) => ({
+            componentProductId: String(ci.componentProductId),
+            quantity: Number(ci.quantity) || 1,
+          }));
+
+        const loadedConversions: ProductUomConversionFormItem[] = (full.uomConversions || []).map((c: any) => ({
+          id: c.id,
+          fromUomId: c.fromUomId,
+          toUomId: c.toUomId || full.baseUomId,
+          conversionRatio: c.conversionRatio,
+          fromUomCode: c.fromUom?.code,
+          fromUomName: c.fromUom?.name,
+        }));
+
+        setFormData((prev) => ({
+          ...prev,
+          type: full.type || prev.type,
+          comboItems: loadedComboItems.length > 0 ? loadedComboItems : prev.comboItems,
+          uomConversions: loadedConversions.length > 0 ? loadedConversions : prev.uomConversions,
+          imageUrl: full.imageUrl !== undefined ? (full.imageUrl || '') : prev.imageUrl,
+          barcode: full.barcode !== undefined ? (full.barcode || '') : prev.barcode,
+          description: full.description !== undefined ? (full.description || '') : prev.description,
+          isActive: full.isArchived !== undefined ? !full.isArchived : prev.isActive,
+          negativeStockMode: fullMode,
+          allocationPolicy: full.allocationPolicy !== undefined ? (full.allocationPolicy || '') : prev.allocationPolicy,
+          salesTaxIds: Array.isArray(full.salesTaxIds) ? full.salesTaxIds : prev.salesTaxIds,
+          purchaseTaxIds: Array.isArray(full.purchaseTaxIds) ? full.purchaseTaxIds : prev.purchaseTaxIds,
+          outletPrices: updatedOutletPrices,
+          warehouseOverrides: updatedOverrides,
+        }));
+      }
+    } catch (err) {
+      console.warn('Could not load full product details:', err);
+    }
+  };
+
+  // Open Valuation Adjustment Modal
+  const openValuationAdjustModal = (outletId: string, currentVal: number | '') => {
+    setValAdjustOutletId(outletId);
+    setValAdjustCost(typeof currentVal === 'number' ? currentVal : formData.basePurchasePrice || 0);
+    setValAdjustReason('');
+    setValAdjustModalOpen(true);
+  };
+
+  // Save Valuation Adjustment
+  const handleSaveValuationAdjust = async () => {
+    if (!editingId || !valAdjustOutletId) return;
+    setIsAdjustingVal(true);
+    try {
+      await api.post(`/catalog/products/${editingId}/outlet-prices/${valAdjustOutletId}/adjust-valuation`, {
+        valuationCost: Number(valAdjustCost),
+        reason: valAdjustReason.trim() || undefined,
+      });
+
+      // Update local outlet prices state
+      setFormData((prev) => ({
+        ...prev,
+        outletPrices: prev.outletPrices.map((p) =>
+          p.outletId === valAdjustOutletId ? { ...p, valuationCost: Number(valAdjustCost) } : p,
+        ),
+      }));
+
+      showNotification('success', 'Nilai valuasi produk dan pergerakan stok berhasil diperbarui!');
+      setValAdjustModalOpen(false);
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal menyesuaikan nilai valuasi');
+    } finally {
+      setIsAdjustingVal(false);
+    }
+  };
+
+  // Handle Image File Selection
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 2 * 1024 * 1024) {
+        setFormError('Ukuran gambar maksimal 2MB');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        setFormData((prev) => ({ ...prev, imageUrl: reader.result as string }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Save Product (Create or Edit)
+  const handleSaveProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.name.trim() || !formData.sku.trim() || !formData.baseUomId) {
+      setFormError('Mohon lengkapi Nama Produk, SKU, dan Satuan Dasar (UOM)');
+      return;
+    }
+
+    setIsSaving(true);
+    setFormError(null);
+
+    try {
+      const payload: any = {
+        sku: formData.sku.trim(),
+        name: formData.name.trim(),
+        barcode: formData.barcode?.trim() ? formData.barcode.trim() : null,
+        imageUrl: formData.imageUrl ? formData.imageUrl : null,
+        description: formData.description?.trim() ? formData.description.trim() : null,
+        categoryId: formData.categoryId ? formData.categoryId : null,
+        brandId: formData.brandId ? formData.brandId : null,
+        baseUomId: formData.baseUomId,
+        type: formData.type,
+        comboItems:
+          formData.type === 'COMBO'
+            ? formData.comboItems.filter((ci) => ci.componentProductId && ci.quantity > 0)
+            : undefined,
+        uomConversions: formData.uomConversions
+          .filter((c) => c.fromUomId && c.fromUomId !== formData.baseUomId && Number(c.conversionRatio) > 0)
+          .map((c) => ({
+            fromUomId: c.fromUomId,
+            toUomId: formData.baseUomId,
+            conversionRatio: Number(c.conversionRatio),
+          })),
+        baseSellingPrice: Number(formData.baseSellingPrice) || 0,
+        basePurchasePrice: Number(formData.basePurchasePrice) || 0,
+        salesTaxIds: formData.salesTaxIds,
+        purchaseTaxIds: formData.purchaseTaxIds,
+        isLotTracked: Boolean(formData.isLotTracked),
+        isArchived: !formData.isActive,
+        allocationPolicy: formData.allocationPolicy ? formData.allocationPolicy : null,
+        blockNegativeStock:
+          formData.negativeStockMode === 'INHERIT'
+            ? null
+            : formData.negativeStockMode === 'BLOCK',
+        outletPrices: formData.outletPrices.map((op) => ({
+          outletId: op.outletId,
+          sellingPrice: op.sellingPrice !== '' ? Number(op.sellingPrice) : null,
+          purchasePrice: op.purchasePrice !== '' ? Number(op.purchasePrice) : null,
+          valuationCost: op.valuationCost !== '' ? Number(op.valuationCost) : null,
+          taxRate: op.taxRate !== '' ? Number(op.taxRate) : null,
+          salesTaxIds: op.salesTaxIds ? op.salesTaxIds : null,
+          purchaseTaxIds: op.purchaseTaxIds ? op.purchaseTaxIds : null,
+          minStock: op.minStock !== '' ? Number(op.minStock) : null,
+          maxStock: op.maxStock !== '' ? Number(op.maxStock) : null,
+          isActive: Boolean(op.isActive),
+        })),
+        warehouseOverrides: formData.warehouseOverrides
+          .filter(
+            (w) =>
+              w.sellingPrice !== '' ||
+              w.purchasePrice !== '' ||
+              w.minStock !== '' ||
+              w.maxStock !== '' ||
+              (w.rackLocation && w.rackLocation.trim() !== ''),
+          )
+          .map((w) => ({
+            warehouseId: w.warehouseId,
+            sellingPrice: w.sellingPrice !== '' ? Number(w.sellingPrice) : null,
+            purchasePrice: w.purchasePrice !== '' ? Number(w.purchasePrice) : null,
+            minStock: w.minStock !== '' ? Number(w.minStock) : null,
+            maxStock: w.maxStock !== '' ? Number(w.maxStock) : null,
+            rackLocation: w.rackLocation?.trim() || null,
+          })),
+      };
+
+      if (editingId) {
+        await api.put(`/catalog/products/${editingId}`, payload);
+        showNotification('success', 'Produk berhasil diperbarui');
+      } else {
+        payload.code = formData.code.trim() || `PRD-${Date.now().toString().slice(-6)}`;
+        await api.post('/catalog/products', payload);
+        showNotification('success', 'Produk baru berhasil ditambahkan');
+      }
+      setModalOpen(false);
+      loadProducts();
+    } catch (err: any) {
+      setFormError(err.message || 'Gagal menyimpan produk');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // Archive / Unarchive Product
+  const handleToggleArchive = async (p: ProductItem) => {
+    try {
+      if (p.isArchived) {
+        await api.post(`/catalog/products/${p.id}/unarchive`, {});
+        showNotification('success', `Produk '${p.name}' berhasil diaktifkan kembali`);
+      } else {
+        await api.post(`/catalog/products/${p.id}/archive`, {});
+        showNotification('success', `Produk '${p.name}' berhasil diarsipkan`);
+      }
+      loadProducts();
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal mengubah status arsip produk');
+    }
+  };
+
+  // Export Products to CSV
+  const handleExportCSV = async () => {
+    try {
+      const data = await api.get<any[]>('/catalog/products-export');
+      if (!data || data.length === 0) {
+        showNotification('error', 'Tidak ada data produk untuk diekspor');
+        return;
+      }
+
+      const headers = [
+        'SKU',
+        'Kode',
+        'Nama Produk',
+        'Barcode',
+        'Kategori',
+        'Brand',
+        'Satuan (UOM)',
+        'Harga Jual',
+        'Harga Beli',
+        'Lacak Lot',
+        'URL Foto',
+        'Deskripsi',
+      ];
+
+      const csvRows = [
+        headers.join(','),
+        ...data.map((row) =>
+          [
+            `"${row.sku || ''}"`,
+            `"${row.code || ''}"`,
+            `"${(row.name || '').replace(/"/g, '""')}"`,
+            `"${row.barcode || ''}"`,
+            `"${row.categoryName || ''}"`,
+            `"${row.brandName || ''}"`,
+            `"${row.uomName || 'PCS'}"`,
+            row.baseSellingPrice || 0,
+            row.basePurchasePrice || 0,
+            row.isLotTracked ? 'TRUE' : 'FALSE',
+            `"${row.imageUrl || ''}"`,
+            `"${(row.description || '').replace(/"/g, '""')}"`,
+          ].join(','),
+        ),
+      ];
+
+      const csvString = '\uFEFF' + csvRows.join('\r\n');
+      const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `RjPOS_Katalog_Produk_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showNotification('success', t('master.exportSuccess'));
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal mengekspor data produk');
+    }
+  };
+
+  // Download Sample Import Template
+  const handleDownloadTemplate = () => {
+    const headers = [
+      'SKU',
+      'Kode',
+      'Nama Produk',
+      'Barcode',
+      'Kategori',
+      'Brand',
+      'Satuan (UOM)',
+      'Harga Jual',
+      'Harga Beli',
+      'Lacak Lot',
+      'URL Foto',
+      'Deskripsi',
+    ];
+
+    const sampleRows = [
+      'SKU-INDOMIE-01,PRD-IND-01,Indomie Goreng 85g,899888123001,Makanan,Indofood,PCS,3500,2800,FALSE,,Mie instan goreng spesial',
+      'SKU-TEH-BOTOL,PRD-TEH-01,Teh Botol Sosro 450ml,899888123002,Minuman,Sosro,BTL,6000,4500,TRUE,,Minuman teh melati',
+      'SKU-KOPI-KAPAL,PRD-KOP-01,Kopi Kapal Api Spesial Mix,899888123003,Minuman,Kapal Api,SACHET,2000,1500,FALSE,,Kopi bubuk instan sachet',
+    ];
+
+    const csvContent = '\uFEFF' + [headers.join(','), ...sampleRows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', 'Template_Import_Produk_RjPOS.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // Parse and Submit Import CSV
+  const handleImportSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!importFile) {
+      setImportErrors(['Silakan pilih file CSV terlebih dahulu.']);
+      return;
+    }
+
+    setIsImporting(true);
+    setImportErrors([]);
+    setImportSuccessMsg(null);
+
+    try {
+      const text = await importFile.text();
+      const lines = text.split(/\r?\n/).filter((l) => l.trim() !== '');
+
+      if (lines.length <= 1) {
+        setImportErrors(['File CSV kosong atau hanya berisi baris judul.']);
+        setIsImporting(false);
+        return;
+      }
+
+      // Parse CSV lines into objects
+      const items: any[] = [];
+      const localErrors: string[] = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        const rowNum = i + 1;
+        const line = lines[i];
+        if (!line) continue;
+        const cols = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || line.split(',');
+        const cleanCols = cols.map((c) => c.replace(/^"|"$/g, '').trim());
+
+        const sku = cleanCols[0];
+        const code = cleanCols[1] || sku;
+        const name = cleanCols[2];
+        const barcode = cleanCols[3];
+        const categoryName = cleanCols[4];
+        const brandName = cleanCols[5];
+        const uomName = cleanCols[6];
+        const baseSellingPrice = parseFloat(cleanCols[7] || '0');
+        const basePurchasePrice = parseFloat(cleanCols[8] || '0');
+        const isLotTracked = String(cleanCols[9]).toUpperCase() === 'TRUE';
+        const imageUrl = cleanCols[10];
+        const description = cleanCols[11];
+
+        // Strict validation: every mandatory field must exist
+        if (!sku) localErrors.push(`Baris ${rowNum}: Kolom 'SKU' kosong`);
+        if (!name) localErrors.push(`Baris ${rowNum}: Kolom 'Nama Produk' kosong`);
+        if (!uomName) localErrors.push(`Baris ${rowNum}: Kolom 'Satuan (UOM)' kosong`);
+        if (isNaN(baseSellingPrice) || baseSellingPrice < 0) {
+          localErrors.push(`Baris ${rowNum}: Kolom 'Harga Jual' tidak valid (harus angka >= 0)`);
+        }
+
+        items.push({
+          sku,
+          code,
+          name,
+          barcode,
+          categoryName,
+          brandName,
+          uomName,
+          baseSellingPrice,
+          basePurchasePrice,
+          isLotTracked,
+          imageUrl,
+          description,
+        });
+      }
+
+      if (localErrors.length > 0) {
+        setImportErrors(localErrors);
+        setIsImporting(false);
+        return;
+      }
+
+      // Submit to backend
+      const res = await api.post<{ success: boolean; message: string; count: number }>('/catalog/products-import', {
+        items,
+      });
+
+      setImportSuccessMsg(res.message || `Berhasil meng-import ${res.count} produk.`);
+      showNotification('success', res.message || 'Import produk berhasil!');
+      loadProducts();
+      setTimeout(() => {
+        setImportModalOpen(false);
+        setImportFile(null);
+        setImportSuccessMsg(null);
+      }, 1500);
+    } catch (err: any) {
+      if (err.errors && Array.isArray(err.errors)) {
+        setImportErrors(err.errors);
+      } else {
+        setImportErrors([err.message || 'Gagal meng-import produk. Periksa kembali format file Anda.']);
+      }
+    } finally {
+      setIsImporting(false);
+    }
+  };
+
+  const currencyLocale = locale === 'id' ? 'id-ID' : 'en-US';
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+      {/* Page Header */}
+      <div className="page-header-container">
+        <div>
+          <h1 style={{ fontSize: '24px', marginBottom: '4px' }}>{t('product.title')}</h1>
+          <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{t('product.subtitle')}</p>
+        </div>
+
+        <div className="page-header-actions">
+          {/* Export CSV Button */}
+          <button
+            type="button"
+            onClick={handleExportCSV}
+            className="btn btn-secondary"
+            title="Download Katalog CSV"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>{t('master.export')}</span>
+          </button>
+
+          {/* Import CSV Button */}
+          <button
+            type="button"
+            onClick={() => {
+              setImportModalOpen(true);
+              setImportErrors([]);
+              setImportFile(null);
+            }}
+            className="btn btn-secondary"
+            title={locale === 'id' ? 'Import Produk Massal' : 'Bulk Product Import'}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>{t('master.import')}</span>
+          </button>
+
+          {/* Add Product Button */}
+          <button type="button" onClick={openCreateModal} className="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span>{t('product.create')}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Filter Bar */}
+      <div className="card" style={{ padding: '16px 20px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', alignItems: 'center' }}>
+          {/* Search Input */}
+          <div style={{ position: 'relative' }}>
+            <input
+              type="text"
+              className="form-input"
+              placeholder={`${t('common.search')} (SKU, Barcode, Nama)...`}
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+            />
+          </div>
+
+          {/* Category Filter */}
+          <select
+            className="form-select"
+            value={selectedCategory}
+            onChange={(e) => {
+              setSelectedCategory(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">{t('product.filterCategory')}</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name} ({c.code})
+              </option>
+            ))}
+          </select>
+
+          {/* Brand Filter */}
+          <select
+            className="form-select"
+            value={selectedBrand}
+            onChange={(e) => {
+              setSelectedBrand(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">{t('product.filterBrand')}</option>
+            {brands.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
+            ))}
+          </select>
+
+          {/* Archived Toggle */}
+          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', color: 'var(--text-muted)' }}>
+            <input
+              type="checkbox"
+              checked={includeArchived}
+              onChange={(e) => setIncludeArchived(e.target.checked)}
+            />
+            <span>{locale === 'id' ? 'Termasuk Produk Arsip' : 'Include Archived Products'}</span>
+          </label>
+        </div>
+      </div>
+
+      {/* Product Data Table */}
+      <div className="table-container">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th style={{ width: '60px' }}>{locale === 'id' ? 'Foto' : 'Photo'}</th>
+              <th>{locale === 'id' ? 'SKU & Barcode' : 'SKU & Barcode'}</th>
+              <th>{t('product.name')}</th>
+              <th>{t('product.category')} / Brand</th>
+              <th>{t('product.uom')}</th>
+              <th>{t('product.sellingPrice')}</th>
+              <th>{locale === 'id' ? 'Status' : 'Status'}</th>
+              <th style={{ textAlign: 'right' }}>{t('common.actions')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr>
+                <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
+                  {t('common.loading')}
+                </td>
+              </tr>
+            ) : products.length === 0 ? (
+              <tr>
+                <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
+                  Tidak ada produk ditemukan.
+                </td>
+              </tr>
+            ) : (
+              products.map((p) => (
+                <tr key={p.id}>
+                  {/* Image Thumbnail */}
+                  <td>
+                    {p.imageUrl ? (
+                      <img
+                        src={p.imageUrl}
+                        alt={p.name}
+                        style={{ width: '42px', height: '42px', borderRadius: 'var(--radius-sm)', objectFit: 'cover', display: 'block' }}
+                      />
+                    ) : (
+                      <div
+                        style={{
+                          width: '42px',
+                          height: '42px',
+                          borderRadius: 'var(--radius-sm)',
+                          background: 'var(--bg-subtle)',
+                          display: 'grid',
+                          placeItems: 'center',
+                          color: 'var(--text-subtle)',
+                          fontSize: '18px',
+                        }}
+                      >
+                        📦
+                      </div>
+                    )}
+                  </td>
+
+                  {/* SKU & Barcode */}
+                  <td>
+                    <strong style={{ display: 'block', color: 'var(--brand-ocean)' }}>{p.sku}</strong>
+                    {p.barcode && <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{p.barcode}</span>}
+                  </td>
+
+                  {/* Name & Type */}
+                  <td>
+                    <div style={{ fontWeight: 600, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                      <span>{p.name}</span>
+                      {p.type === 'COMBO' && (
+                        <span className="badge" style={{ backgroundColor: 'rgba(147, 51, 234, 0.15)', color: '#9333EA', fontSize: '10px', padding: '2px 6px', fontWeight: 700 }}>
+                          🎁 {t('product.badgeCombo')}
+                        </span>
+                      )}
+                      {p.type === 'SERVICE' && (
+                        <span className="badge" style={{ backgroundColor: 'rgba(234, 179, 8, 0.15)', color: '#CA8A04', fontSize: '10px', padding: '2px 6px', fontWeight: 700 }}>
+                          ⚡ {t('product.badgeService')}
+                        </span>
+                      )}
+                      {p.type === 'CONSUMABLE' && (
+                        <span className="badge badge-neutral" style={{ fontSize: '10px', padding: '2px 6px' }}>
+                          ☕ {t('product.badgeConsumable')}
+                        </span>
+                      )}
+                    </div>
+                    {p.description && (
+                      <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>
+                        {p.description.slice(0, 40)}...
+                      </span>
+                    )}
+                  </td>
+
+                  {/* Category & Brand */}
+                  <td>
+                    <div>{p.category?.name || '-'}</div>
+                    <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{p.brand?.name || '-'}</span>
+                  </td>
+
+                  {/* UOM */}
+                  <td>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <span className="badge badge-primary" style={{ fontWeight: 700, alignSelf: 'flex-start' }}>
+                        {p.baseUom?.name || p.baseUom?.code || 'PCS'}
+                      </span>
+                      {p.uomConversions && p.uomConversions.length > 0 && (
+                        <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                          {p.uomConversions.map((c, i) => (
+                            <span
+                              key={i}
+                              className="badge badge-subtle"
+                              style={{ fontSize: '10px', padding: '1px 6px', background: 'rgba(16, 185, 129, 0.1)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.25)' }}
+                              title={`1 ${c.fromUom?.code || 'Satuan'} = ${c.conversionRatio} ${p.baseUom?.code || 'PCS'}`}
+                            >
+                              1 {c.fromUom?.code || 'DUS'} = {c.conversionRatio} {p.baseUom?.code || 'PCS'}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </td>
+
+                  {/* Selling Price */}
+                  <td>
+                    <strong style={{ color: 'var(--text-main)' }}>
+                      Rp {p.baseSellingPrice.toLocaleString(currencyLocale)}
+                    </strong>
+                  </td>
+
+                  {/* Badges / Status */}
+                  <td>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
+                      {p.isLotTracked && <span className="badge badge-primary">Lot Tracked</span>}
+                      {p.isArchived ? (
+                        <span className="badge badge-danger">Archived</span>
+                      ) : (
+                        <span className="badge badge-success">Active</span>
+                      )}
+                    </div>
+                  </td>
+
+                  {/* Action Buttons */}
+                  <td style={{ textAlign: 'right' }}>
+                    <ActionMenu
+                      size="sm"
+                      align="right"
+                      actions={[
+                        {
+                          label: 'Lihat Stok Gudang',
+                          onClick: () => openStockModal(p.id),
+                          icon: (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                              <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                              <line x1="12" y1="22.08" x2="12" y2="12" />
+                            </svg>
+                          ),
+                        },
+                        {
+                          label: t('common.edit'),
+                          onClick: () => openEditModal(p),
+                          icon: (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                            </svg>
+                          ),
+                        },
+                        {
+                          label: p.isArchived ? t('product.unarchive') : t('product.archive'),
+                          onClick: () => handleToggleArchive(p),
+                          variant: p.isArchived ? 'default' : 'danger',
+                          icon: p.isArchived ? (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                              <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+                            </svg>
+                          ) : (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <polyline points="21 8 21 21 3 21 3 8" />
+                              <rect x="1" y="3" width="22" height="5" />
+                              <line x1="10" y1="12" x2="14" y2="12" />
+                            </svg>
+                          ),
+                        },
+                      ]}
+                    />
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+
+        {/* Standardized Pagination */}
+        <Pagination
+          currentPage={page}
+          totalItems={total}
+          pageSize={limit}
+          onPageChange={setPage}
+          onPageSizeChange={(sz) => {
+            setLimit(sz);
+            setPage(1);
+          }}
+          itemLabel="produk"
+        />
+      </div>
+
+      {/* Modal: Create / Edit Product */}
+      <ModalPortal isOpen={modalOpen} onClose={() => setModalOpen(false)} zIndex={1050}>
+        <form
+          onSubmit={handleSaveProduct}
+          style={{
+            width: '100%',
+            maxWidth: '1020px',
+            maxHeight: 'calc(100vh - 40px)',
+            height: 'min(860px, calc(100vh - 40px))',
+            display: 'flex',
+            flexDirection: 'column',
+            backgroundColor: 'var(--bg-surface)',
+            borderRadius: '16px',
+            border: '1px solid var(--border-strong)',
+            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.45)',
+            overflow: 'hidden',
+            margin: 'auto',
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Modal Header */}
+          <div
+            style={{
+              flexShrink: 0,
+              padding: '16px 24px',
+              borderBottom: '1px solid var(--border-subtle)',
+              backgroundColor: 'var(--bg-subtle)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '10px',
+                  backgroundColor: 'rgba(37, 141, 203, 0.12)',
+                  display: 'grid',
+                  placeItems: 'center',
+                  fontSize: '20px',
+                  color: 'var(--brand-ocean)',
+                }}
+              >
+                📦
+              </div>
+              <div>
+                <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+                  {editingId ? `Edit Master Produk: ${formData.name || formData.sku}` : 'Tambah Master Produk Baru'}
+                </h2>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
+                  {editingId ? 'Atur data katalog master, harga acuan dasar, dan penyesuaian khusus per outlet.' : 'Lengkapi data produk baru untuk katalog penjualan POS dan inventori.'}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              className="btn btn-ghost btn-sm"
+              style={{ borderRadius: '50%', width: '32px', height: '32px', padding: 0, display: 'grid', placeItems: 'center' }}
+            >
+              ✕
+            </button>
+          </div>
+
+          {/* Segmented Modal Tabs */}
+          <div
+            style={{
+              flexShrink: 0,
+              padding: '10px 24px',
+              borderBottom: '1px solid var(--border-subtle)',
+              backgroundColor: 'var(--bg-surface)',
+              display: 'flex',
+              gap: '10px',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setActiveModalTab('master')}
+              style={{
+                padding: '8px 18px',
+                borderRadius: '8px',
+                border: activeModalTab === 'master' ? '1px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
+                backgroundColor: activeModalTab === 'master' ? 'rgba(37, 141, 203, 0.1)' : 'transparent',
+                color: activeModalTab === 'master' ? 'var(--brand-ocean)' : 'var(--text-muted)',
+                fontWeight: activeModalTab === 'master' ? 700 : 500,
+                fontSize: '13px',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              <span>🏷️</span>
+              <span>1. Informasi Utama & Master</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveModalTab('outlets')}
+              style={{
+                padding: '8px 18px',
+                borderRadius: '8px',
+                border: activeModalTab === 'outlets' ? '1px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
+                backgroundColor: activeModalTab === 'outlets' ? 'rgba(37, 141, 203, 0.1)' : 'transparent',
+                color: activeModalTab === 'outlets' ? 'var(--brand-ocean)' : 'var(--text-muted)',
+                fontWeight: activeModalTab === 'outlets' ? 700 : 500,
+                fontSize: '13px',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              <span>🏢</span>
+              <span>2. Pengaturan per Outlet ({displayOutlets.length} Cabang)</span>
+            </button>
+          </div>
+
+          {/* Modal Scrollable Body */}
+          <div
+            id="product-modal-scroll-body"
+            style={{
+              padding: '20px 24px 36px 24px',
+              overflowY: 'auto',
+              overflowX: 'hidden',
+              flex: '1 1 0px',
+              minHeight: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '20px',
+              overscrollBehavior: 'contain',
+            }}
+          >
+                {/* Form Error Banner */}
+                {formError && (
+                  <div
+                    style={{
+                      padding: '12px 16px',
+                      borderRadius: 'var(--radius-md)',
+                      backgroundColor: 'var(--color-danger-bg)',
+                      border: '1px solid var(--color-danger)',
+                      color: 'var(--color-danger)',
+                      fontSize: '13px',
+                      fontWeight: 600,
+                    }}
+                  >
+                    ⚠️ {formError}
+                  </div>
+                )}
+
+                {/* TAB 1: INFORMASI UTAMA & MASTER */}
+                {activeModalTab === 'master' && (
+                  <>
+                    {/* Section 1: Identitas & Gambar */}
+                    <div
+                      style={{
+                        padding: '20px',
+                        borderRadius: '12px',
+                        border: '1px solid var(--border-subtle)',
+                        backgroundColor: 'var(--bg-surface)',
+                      }}
+                    >
+                      <h3 style={{ fontSize: '14px', fontWeight: 700, margin: '0 0 16px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span>📦</span> {locale === 'id' ? 'Identitas SKU & Katalog Produk' : 'SKU & Catalog Identity'}
+                      </h3>
+
+                      {/* Photo Upload & Preview Row */}
+                      <div style={{ display: 'flex', gap: '18px', alignItems: 'flex-start', marginBottom: '20px', flexWrap: 'wrap' }}>
+                        {formData.imageUrl ? (
+                          <div style={{ position: 'relative', width: '84px', height: '84px', flexShrink: 0 }}>
+                            <img
+                              src={formData.imageUrl}
+                              alt="Preview"
+                              style={{
+                                width: '100%',
+                                height: '100%',
+                                borderRadius: '10px',
+                                objectFit: 'cover',
+                                border: '1px solid var(--border-strong)',
+                              }}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setFormData((prev) => ({ ...prev, imageUrl: '' }))}
+                              style={{
+                                position: 'absolute',
+                                top: '-6px',
+                                right: '-6px',
+                                background: 'var(--color-danger)',
+                                color: '#fff',
+                                border: 'none',
+                                borderRadius: '50%',
+                                width: '22px',
+                                height: '22px',
+                                fontSize: '11px',
+                                cursor: 'pointer',
+                                display: 'grid',
+                                placeItems: 'center',
+                                boxShadow: '0 2px 4px rgba(0,0,0,0.25)',
+                              }}
+                              title={locale === 'id' ? 'Hapus Foto' : 'Remove Image'}
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        ) : (
+                          <div
+                            style={{
+                              width: '84px',
+                              height: '84px',
+                              borderRadius: '10px',
+                              border: '2px dashed var(--border-strong)',
+                              display: 'grid',
+                              placeItems: 'center',
+                              color: 'var(--text-subtle)',
+                              fontSize: '28px',
+                              flexShrink: 0,
+                              background: 'var(--bg-subtle)',
+                            }}
+                          >
+                            📷
+                          </div>
+                        )}
+
+                        <div style={{ flex: '1 1 260px' }}>
+                          <label className="form-label" style={{ fontSize: '12px', marginBottom: '6px' }}>
+                            {t('master.imageUpload')} (Maksimal 2MB)
+                          </label>
+                          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={handleImageFileChange}
+                              style={{ fontSize: '12px', flex: '1 1 180px' }}
+                            />
+                            <input
+                              type="text"
+                              className="form-input"
+                              placeholder="Atau URL gambar web..."
+                              value={formData.imageUrl}
+                              onChange={(e) => setFormData((prev) => ({ ...prev, imageUrl: e.target.value }))}
+                              style={{ fontSize: '12px', flex: '1 1 200px' }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* SKU & Barcode */}
+                      <div className="grid-2" style={{ marginBottom: '14px' }}>
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <label className="form-label">{t('product.sku')} <span style={{ color: '#EF4444' }}>*</span></label>
+                          <input
+                            type="text"
+                            className="form-input"
+                            placeholder="Contoh: SKU-INDOMIE-01"
+                            value={formData.sku}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, sku: e.target.value }))}
+                            required
+                            style={{ fontFamily: 'monospace', fontWeight: 700 }}
+                          />
+                        </div>
+
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <label className="form-label">{t('product.barcode')}</label>
+                          <input
+                            type="text"
+                            className="form-input"
+                            placeholder="Scan atau ketik barcode UPC..."
+                            value={formData.barcode}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, barcode: e.target.value }))}
+                            style={{ fontFamily: 'monospace' }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Product Name */}
+                      <div className="form-group" style={{ marginBottom: '14px' }}>
+                        <label className="form-label">{t('product.name')} <span style={{ color: '#EF4444' }}>*</span></label>
+                        <input
+                          type="text"
+                          className="form-input"
+                          placeholder="Contoh: Indomie Goreng Spesial 85g"
+                          value={formData.name}
+                          onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                          required
+                          style={{ fontWeight: 600 }}
+                        />
+                      </div>
+
+                      {/* Product Type Selector */}
+                      <div style={{ marginBottom: '16px', padding: '14px 16px', borderRadius: '10px', background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)' }}>
+                        <label className="form-label" style={{ marginBottom: '8px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span>🏷️</span> {t('product.type')} <span style={{ color: '#EF4444' }}>*</span>
+                        </label>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '10px' }}>
+                          {[
+                            { value: 'STORABLE', label: t('product.typeStorable'), icon: '📦', desc: t('product.typeStorableDesc') },
+                            { value: 'CONSUMABLE', label: t('product.typeConsumable'), icon: '☕', desc: t('product.typeConsumableDesc') },
+                            { value: 'SERVICE', label: t('product.typeService'), icon: '⚡', desc: t('product.typeServiceDesc') },
+                            { value: 'COMBO', label: t('product.typeCombo'), icon: '🎁', desc: t('product.typeComboDesc') },
+                          ].map((tOption) => {
+                            const isSelected = formData.type === tOption.value;
+                            return (
+                              <button
+                                key={tOption.value}
+                                type="button"
+                                onClick={() => setFormData((prev) => ({ ...prev, type: tOption.value as any }))}
+                                style={{
+                                  padding: '10px 12px',
+                                  borderRadius: '8px',
+                                  border: isSelected ? '2px solid var(--brand-ocean)' : '1px solid var(--border-strong)',
+                                  backgroundColor: isSelected ? 'rgba(37, 141, 203, 0.1)' : 'var(--bg-surface)',
+                                  color: isSelected ? 'var(--brand-ocean)' : 'var(--text-main)',
+                                  textAlign: 'left',
+                                  cursor: 'pointer',
+                                  transition: 'all 0.15s ease',
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  gap: '3px',
+                                }}
+                              >
+                                <div style={{ fontWeight: 700, fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                  <span>{tOption.icon}</span>
+                                  <span>{tOption.label}</span>
+                                </div>
+                                <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{tOption.desc}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Category, Brand, UOM */}
+                      <div className="grid-3">
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                            <label className="form-label" style={{ margin: 0 }}>{t('product.category')}</label>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setQuickCatForm({ code: `CAT_${Date.now().toString().slice(-4)}`, name: '' });
+                                setQuickCatOpen(true);
+                              }}
+                              style={{ background: 'none', border: 'none', color: 'var(--brand-ocean)', fontSize: '11px', fontWeight: 600, cursor: 'pointer', padding: 0 }}
+                            >
+                              {t('product.quickAdd')}
+                            </button>
+                          </div>
+                          <select
+                            className="form-select"
+                            value={formData.categoryId}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, categoryId: e.target.value }))}
+                          >
+                            <option value="">-- {t('product.filterCategory')} --</option>
+                            {categories.map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.name} ({c.code})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                            <label className="form-label" style={{ margin: 0 }}>{t('product.brand')}</label>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setQuickBrandForm({ code: `BRD_${Date.now().toString().slice(-4)}`, name: '' });
+                                setQuickBrandOpen(true);
+                              }}
+                              style={{ background: 'none', border: 'none', color: 'var(--brand-ocean)', fontSize: '11px', fontWeight: 600, cursor: 'pointer', padding: 0 }}
+                            >
+                              {t('product.quickAdd')}
+                            </button>
+                          </div>
+                          <select
+                            className="form-select"
+                            value={formData.brandId}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, brandId: e.target.value }))}
+                          >
+                            <option value="">-- {t('product.filterBrand')} --</option>
+                            {brands.map((b) => (
+                              <option key={b.id} value={b.id}>
+                                {b.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                            <label className="form-label" style={{ margin: 0 }}>{t('product.uom')} <span style={{ color: '#EF4444' }}>*</span></label>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setQuickUomForm({ code: '', name: '', symbol: '' });
+                                setQuickUomOpen(true);
+                              }}
+                              style={{ background: 'none', border: 'none', color: 'var(--brand-ocean)', fontSize: '11px', fontWeight: 600, cursor: 'pointer', padding: 0 }}
+                            >
+                              {t('product.quickAdd')}
+                            </button>
+                          </div>
+                          <select
+                            className="form-select"
+                            value={formData.baseUomId}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, baseUomId: e.target.value }))}
+                            required
+                          >
+                            <option value="">-- {t('product.uom')} --</option>
+                            {uoms.map((u) => (
+                              <option key={u.id} value={u.id}>
+                                {u.name} ({u.code})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Section: Konversi Satuan Produk (UOM Conversions) */}
+                    <div
+                      style={{
+                        padding: '20px',
+                        borderRadius: '12px',
+                        border: '1px solid rgba(16, 185, 129, 0.3)',
+                        backgroundColor: 'rgba(16, 185, 129, 0.03)',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
+                        <div>
+                          <h3 style={{ fontSize: '14px', fontWeight: 700, margin: 0, color: 'var(--color-success)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <span>⚖️</span> {locale === 'id' ? 'Konversi Satuan Produk (UoM Conversions)' : 'Product UoM Conversions'}
+                          </h3>
+                          <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '3px 0 0' }}>
+                            {locale === 'id'
+                              ? 'Atur satuan alternatif bertingkat (contoh: 1 DUS = 24 PCS, 1 PAK = 12 PCS). Satuan ini akan otomatis tersedia di seluruh input transaksi.'
+                              : 'Set tiered unit conversions (e.g. 1 DUS = 24 PCS). These units will be selectable in all transactions.'}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleAddUomConversion}
+                          disabled={!formData.baseUomId}
+                          className="btn btn-sm"
+                          style={{
+                            background: 'rgba(16, 185, 129, 0.15)',
+                            color: '#059669',
+                            border: '1px solid rgba(16, 185, 129, 0.35)',
+                            fontWeight: 700,
+                            padding: '6px 14px',
+                            cursor: formData.baseUomId ? 'pointer' : 'not-allowed',
+                            opacity: formData.baseUomId ? 1 : 0.5,
+                          }}
+                        >
+                          + {locale === 'id' ? 'Tambah Konversi Satuan' : 'Add UoM Conversion'}
+                        </button>
+                      </div>
+
+                      {!formData.baseUomId ? (
+                        <div style={{ padding: '16px', textAlign: 'center', background: 'var(--bg-surface)', borderRadius: '8px', border: '1px dashed var(--border-subtle)', color: 'var(--text-muted)', fontSize: '12px' }}>
+                          💡 {locale === 'id' ? 'Pilih Satuan Dasar (Base UoM) terlebih dahulu untuk mengaktifkan pengaturan konversi satuan.' : 'Select Base UoM first to enable conversion configuration.'}
+                        </div>
+                      ) : formData.uomConversions.length === 0 ? (
+                        <div style={{ padding: '16px', textAlign: 'center', background: 'var(--bg-surface)', borderRadius: '8px', border: '1px dashed var(--border-subtle)', color: 'var(--text-muted)', fontSize: '12px' }}>
+                          📦 {locale === 'id' ? 'Belum ada konversi satuan. Produk ini menggunakan satuan dasar' : 'No conversion yet. Product uses base unit'}{' '}
+                          <strong>{uoms.find((u) => u.id === formData.baseUomId)?.code || 'PCS'}</strong>.{' '}
+                          {locale === 'id' ? 'Klik tombol di atas jika produk ini juga diperjualbelikan dalam Dus, Pak, Karton, dll.' : 'Click button above if sold in Boxes, Packs, etc.'}
+                        </div>
+                      ) : (
+                        <div style={{ overflowX: 'auto', backgroundColor: 'var(--bg-surface)', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
+                          <table className="data-table" style={{ margin: 0, fontSize: '12px' }}>
+                            <thead>
+                              <tr style={{ backgroundColor: 'rgba(16, 185, 129, 0.08)' }}>
+                                <th style={{ width: '35%' }}>{locale === 'id' ? 'Satuan Konversi / Kemasan' : 'Conversion Unit'}</th>
+                                <th style={{ width: '25%', textAlign: 'center' }}>{locale === 'id' ? 'Jumlah Satuan Dasar' : 'Ratio to Base'}</th>
+                                <th style={{ width: '30%' }}>{locale === 'id' ? 'Satuan Dasar (Base)' : 'Base Unit'}</th>
+                                <th style={{ width: '10%', textAlign: 'center' }}>{locale === 'id' ? 'Aksi' : 'Action'}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {formData.uomConversions.map((conv, idx) => {
+                                const selectedBaseUom = uoms.find((u) => u.id === formData.baseUomId);
+                                const availableFromUoms = uoms.filter((u) => u.id !== formData.baseUomId);
+                                const currentRatio = typeof conv.conversionRatio === 'number' ? conv.conversionRatio : 1;
+                                const currentFromUom = uoms.find((u) => u.id === conv.fromUomId);
+
+                                return (
+                                  <tr key={idx}>
+                                    <td>
+                                      <select
+                                        className="form-select"
+                                        value={conv.fromUomId}
+                                        onChange={(e) => handleUpdateUomConversion(idx, 'fromUomId', e.target.value)}
+                                        style={{ height: '36px', fontSize: '12px', fontWeight: 600 }}
+                                      >
+                                        {availableFromUoms.map((u) => (
+                                          <option key={u.id} value={u.id}>
+                                            📦 1 {u.name} ({u.code})
+                                          </option>
+                                        ))}
+                                      </select>
+                                    </td>
+                                    <td>
+                                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                                        <span style={{ fontWeight: 700, color: 'var(--text-muted)' }}>=</span>
+                                        <input
+                                          type="number"
+                                          min="0.0001"
+                                          step="any"
+                                          className="form-input"
+                                          value={conv.conversionRatio}
+                                          onChange={(e) => handleUpdateUomConversion(idx, 'conversionRatio', e.target.value)}
+                                          style={{ width: '100px', height: '36px', textAlign: 'center', fontSize: '13px', fontWeight: 700, fontFamily: 'var(--font-mono)' }}
+                                          placeholder="1"
+                                          required
+                                        />
+                                      </div>
+                                    </td>
+                                    <td>
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                        <span className="badge badge-primary" style={{ padding: '4px 10px', fontSize: '12px' }}>
+                                          {selectedBaseUom?.name || 'Pieces'} ({selectedBaseUom?.code || 'PCS'})
+                                        </span>
+                                        <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                                          (1 {currentFromUom?.code || 'DUS'} = {currentRatio} {selectedBaseUom?.code || 'PCS'})
+                                        </span>
+                                      </div>
+                                    </td>
+                                    <td style={{ textAlign: 'center' }}>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleRemoveUomConversion(idx)}
+                                        className="btn btn-ghost btn-sm"
+                                        style={{ color: 'var(--color-danger)', fontSize: '14px', padding: '4px 8px' }}
+                                        title="Hapus Konversi"
+                                      >
+                                        🗑️
+                                      </button>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Section: Komponen Paket Bundling (Khusus Tipe COMBO) */}
+                    {formData.type === 'COMBO' && (
+                      <div
+                        style={{
+                          padding: '20px',
+                          borderRadius: '12px',
+                          border: '2px solid rgba(147, 51, 234, 0.4)',
+                          backgroundColor: 'rgba(147, 51, 234, 0.04)',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '12px' }}>
+                          <div>
+                            <h3 style={{ fontSize: '14px', fontWeight: 700, margin: 0, color: '#9333EA', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              <span>🎁</span> {t('product.comboComponents')}
+                            </h3>
+                            <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '3px 0 0' }}>
+                              {t('product.comboComponentsDesc')}
+                            </p>
+                          </div>
+
+                          {/* Searchable Component Product Autocomplete Dropdown */}
+                          <ComboProductSearchPicker
+                            products={products}
+                            editingId={editingId}
+                            selectedComponentIds={formData.comboItems.map((ci) => ci.componentProductId)}
+                            onSelectProduct={addComponentToCombo}
+                            currencyLocale={currencyLocale}
+                            t={t}
+                          />
+                        </div>
+
+                        {formData.comboItems.length === 0 ? (
+                          <div
+                            style={{
+                              padding: '24px',
+                              textAlign: 'center',
+                              backgroundColor: 'var(--bg-surface)',
+                              borderRadius: '10px',
+                              border: '1px dashed rgba(147, 51, 234, 0.3)',
+                              color: 'var(--text-muted)',
+                              fontSize: '13px',
+                            }}
+                          >
+                            🎁 {t('product.noComponents')}
+                            <div style={{ fontSize: '12px', marginTop: '6px', color: 'var(--text-subtle)' }}>
+                              {t('product.noComponentsHint')}
+                            </div>
+                          </div>
+                        ) : (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            {/* Component Items Table */}
+                            <div style={{ overflowX: 'auto', backgroundColor: 'var(--bg-surface)', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
+                              <table className="data-table" style={{ margin: 0 }}>
+                                <thead>
+                                  <tr style={{ backgroundColor: 'rgba(147, 51, 234, 0.08)' }}>
+                                    <th>{t('product.componentName')}</th>
+                                    <th style={{ width: '130px' }}>{t('product.qty')}</th>
+                                    <th style={{ width: '130px' }}>{t('product.normalPrice')}</th>
+                                    <th style={{ width: '140px' }}>{t('product.subtotalNormal')}</th>
+                                    <th style={{ width: '60px', textAlign: 'center' }}>{t('product.deleteComponent')}</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {formData.comboItems.map((ci, idx) => {
+                                    const p = products.find((prod) => prod.id === ci.componentProductId);
+                                    const normalPrice = p?.baseSellingPrice || 0;
+                                    const normalSubtotal = normalPrice * ci.quantity;
+
+                                    return (
+                                      <tr key={ci.componentProductId}>
+                                        <td>
+                                          <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>{p?.name || ci.componentProductId}</div>
+                                          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                                            SKU: {p?.sku || '-'} | {t('product.uom')}: {p?.baseUom?.name || 'PCS'}
+                                          </div>
+                                        </td>
+                                        <td>
+                                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                            <input
+                                              type="number"
+                                              min="0.001"
+                                              step="any"
+                                              className="form-input"
+                                              style={{ width: '80px', padding: '4px 8px', fontSize: '13px', fontWeight: 700 }}
+                                              value={ci.quantity}
+                                              onChange={(e) => updateComponentQty(idx, parseFloat(e.target.value) || 0)}
+                                            />
+                                            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{p?.baseUom?.code || 'pcs'}</span>
+                                          </div>
+                                        </td>
+                                        <td>
+                                          <span style={{ fontSize: '13px' }}>Rp {normalPrice.toLocaleString(currencyLocale)}</span>
+                                        </td>
+                                        <td>
+                                          <strong style={{ fontSize: '13px', color: 'var(--text-main)' }}>
+                                            Rp {normalSubtotal.toLocaleString(currencyLocale)}
+                                          </strong>
+                                        </td>
+                                        <td style={{ textAlign: 'center' }}>
+                                          <button
+                                            type="button"
+                                            onClick={() => removeComponentFromCombo(idx)}
+                                            style={{
+                                              background: 'none',
+                                              border: 'none',
+                                              color: 'var(--color-danger)',
+                                              fontSize: '16px',
+                                              cursor: 'pointer',
+                                              padding: '4px',
+                                            }}
+                                            title={t('product.deleteComponent')}
+                                          >
+                                            ✕
+                                          </button>
+                                        </td>
+                                      </tr>
+                                    );
+                                  })}
+                                </tbody>
+                              </table>
+                            </div>
+
+                            {/* Live Proportional Value Allocation Card */}
+                            <div
+                              style={{
+                                padding: '16px 20px',
+                                borderRadius: '10px',
+                                backgroundColor: 'var(--bg-surface)',
+                                border: '1px solid rgba(147, 51, 234, 0.3)',
+                              }}
+                            >
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
+                                <h4 style={{ fontSize: '13px', fontWeight: 700, margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                  <span>📊</span> {t('product.proportionalAllocation')}
+                                </h4>
+                                <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                                  {t('product.proportionalAllocationDesc')}
+                                </span>
+                              </div>
+
+                              <div className="grid-3" style={{ gap: '12px', marginBottom: '14px' }}>
+                                <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'var(--bg-subtle)' }}>
+                                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>{t('product.totalNormalPrice')}:</span>
+                                  <strong style={{ fontSize: '15px', color: 'var(--text-main)' }}>
+                                    Rp {comboBreakdown.totalNormalPrice.toLocaleString(currencyLocale)}
+                                  </strong>
+                                </div>
+
+                                <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'rgba(37, 141, 203, 0.08)', border: '1px solid rgba(37, 141, 203, 0.2)' }}>
+                                  <span style={{ fontSize: '11px', color: 'var(--brand-ocean)', display: 'block' }}>{t('product.packagePrice')}:</span>
+                                  <strong style={{ fontSize: '15px', color: 'var(--brand-ocean)' }}>
+                                    Rp {comboBreakdown.packagePrice.toLocaleString(currencyLocale)}
+                                  </strong>
+                                </div>
+
+                                <div style={{ padding: '10px 14px', borderRadius: '8px', background: comboBreakdown.packageDiscount > 0 ? 'rgba(16, 185, 129, 0.08)' : 'var(--bg-subtle)' }}>
+                                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>{t('product.packageDiscount')}:</span>
+                                  <strong style={{ fontSize: '15px', color: comboBreakdown.packageDiscount > 0 ? 'var(--color-success)' : 'var(--text-main)' }}>
+                                    Rp {comboBreakdown.packageDiscount.toLocaleString(currencyLocale)} ({comboBreakdown.packageDiscountPercent.toFixed(1)}%)
+                                  </strong>
+                                </div>
+                              </div>
+
+                              {/* Proportional Breakdown Table */}
+                              <div style={{ overflowX: 'auto' }}>
+                                <table className="data-table" style={{ fontSize: '12px' }}>
+                                  <thead>
+                                    <tr style={{ backgroundColor: 'var(--bg-subtle)' }}>
+                                      <th>{t('product.componentName')}</th>
+                                      <th style={{ width: '90px' }}>{t('product.qty')}</th>
+                                      <th style={{ width: '130px' }}>{t('product.subtotalNormal')}</th>
+                                      <th style={{ width: '110px' }}>{t('product.contributionWeight')}</th>
+                                      <th style={{ width: '140px' }}>{t('product.allocatedPackageValue')}</th>
+                                      <th style={{ width: '130px' }}>{t('product.estimatedCost')}</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {comboBreakdown.items.map((it) => (
+                                      <tr key={it.productId}>
+                                        <td><strong>{it.product?.name || it.productId}</strong></td>
+                                        <td>{it.quantity} {it.product?.baseUom?.code || 'pcs'}</td>
+                                        <td>Rp {it.normalTotal.toLocaleString(currencyLocale)}</td>
+                                        <td>
+                                          <span className="badge badge-neutral">{it.weightPercent.toFixed(1)}%</span>
+                                        </td>
+                                        <td>
+                                          <strong style={{ color: 'var(--brand-ocean)' }}>
+                                            Rp {Math.round(it.allocatedPackageValue).toLocaleString(currencyLocale)}
+                                          </strong>
+                                        </td>
+                                        <td>Rp {it.totalCost.toLocaleString(currencyLocale)}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Section 2: Harga & Pajak Master */}
+                    <div
+                      style={{
+                        padding: '20px',
+                        borderRadius: '12px',
+                        border: '1px solid rgba(37, 141, 203, 0.25)',
+                        backgroundColor: 'rgba(37, 141, 203, 0.04)',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
+                        <h3 style={{ fontSize: '14px', fontWeight: 700, margin: 0, color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span>💰</span> {locale === 'id' ? 'Harga & Pajak Master Perusahaan' : 'Company Master Pricing & Taxes'}
+                        </h3>
+                        <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                          Acuan default untuk seluruh cabang outlet & modul transaksi
+                        </span>
+                      </div>
+
+                      <div className="grid-2" style={{ marginBottom: '16px' }}>
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <label className="form-label">{t('product.sellingPrice')} Master (Rp) <span style={{ color: '#EF4444' }}>*</span></label>
+                          <input
+                            type="number"
+                            min="0"
+                            step="any"
+                            className="form-input"
+                            value={formData.baseSellingPrice}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, baseSellingPrice: parseFloat(e.target.value) || 0 }))}
+                            required
+                            style={{ fontWeight: 700, fontSize: '15px' }}
+                          />
+                          <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
+                            Harga jual acuan di kasir POS seluruh outlet.
+                          </span>
+                        </div>
+
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <label className="form-label">{t('product.purchasePrice')} Master / Estimasi HPP (Rp)</label>
+                          <input
+                            type="number"
+                            min="0"
+                            step="any"
+                            className="form-input"
+                            value={formData.basePurchasePrice}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, basePurchasePrice: parseFloat(e.target.value) || 0 }))}
+                            style={{ fontSize: '15px' }}
+                          />
+                          <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
+                            Estimasi harga beli/pokok pengadaan (PO).
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Pajak Penjualan & Pajak Pembelian Master */}
+                      <div className="grid-2" style={{ gap: '16px' }}>
+                        {/* Master Sales Taxes */}
+                        <div style={{ backgroundColor: 'var(--bg-surface)', padding: '14px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
+                          <MultiTaxSelectDropdown
+                            label="Pajak Penjualan Master (Sales)"
+                            icon="🛒"
+                            scope="SALES"
+                            taxes={taxes}
+                            selectedTaxIds={formData.salesTaxIds}
+                            onChange={(ids) => setFormData((prev) => ({ ...prev, salesTaxIds: ids }))}
+                            accentColor="var(--brand-ocean)"
+                            accentBg="rgba(37, 141, 203, 0.12)"
+                            placeholder="Pilih Pajak Penjualan (bisa pilih > 1)..."
+                            helperText="Pajak yang dikenakan saat produk ini dijual di POS/Penjualan (bisa pilih lebih dari 1)."
+                          />
+                        </div>
+
+                        {/* Master Purchase Taxes */}
+                        <div style={{ backgroundColor: 'var(--bg-surface)', padding: '14px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
+                          <MultiTaxSelectDropdown
+                            label="Pajak Pembelian Master (Purchase)"
+                            icon="📦"
+                            scope="PURCHASE"
+                            taxes={taxes}
+                            selectedTaxIds={formData.purchaseTaxIds}
+                            onChange={(ids) => setFormData((prev) => ({ ...prev, purchaseTaxIds: ids }))}
+                            accentColor="#A16207"
+                            accentBg="rgba(234, 179, 8, 0.12)"
+                            placeholder="Pilih Pajak Pembelian (bisa pilih > 1)..."
+                            helperText="Default pajak saat produk dipesan di PO / Pembelian (bisa pilih lebih dari 1)."
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Section 3: Kebijakan & Pengaturan Tambahan */}
+                    <div
+                      style={{
+                        padding: '20px',
+                        borderRadius: '12px',
+                        border: '1px solid var(--border-subtle)',
+                        backgroundColor: 'var(--bg-surface)',
+                      }}
+                    >
+                      <h3 style={{ fontSize: '14px', fontWeight: 700, margin: '0 0 16px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span>⚙️</span> {locale === 'id' ? 'Kebijakan Stok & Deskripsi' : 'Stock Policy & Description'}
+                      </h3>
+
+                      <div className="grid-3" style={{ marginBottom: '16px', gap: '12px' }}>
+                        {/* Kebijakan Stok Minus */}
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <label className="form-label" style={{ fontWeight: 600 }}>
+                            Kebijakan Stok Minus
+                          </label>
+                          <select
+                            className="form-select"
+                            value={formData.negativeStockMode}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, negativeStockMode: e.target.value as any }))}
+                          >
+                            <option value="INHERIT">🌐 Ikuti Pengaturan Umum</option>
+                            <option value="ALLOW">{locale === 'id' ? '✅ Izinkan Stok Minus' : '✅ Allow Negative Stock'}</option>
+                            <option value="BLOCK">{locale === 'id' ? '⛔ Blokir Jika Stok Kurang' : '⛔ Block on Insufficient Stock'}</option>
+                          </select>
+                        </div>
+
+                        {/* Kebijakan Alokasi Stok (FIFO / FEFO / LIFO) */}
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <label className="form-label" style={{ fontWeight: 600 }}>
+                            {t('product.allocationPolicy')}
+                          </label>
+                          <select
+                            className="form-select"
+                            value={formData.allocationPolicy}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, allocationPolicy: e.target.value }))}
+                          >
+                            <option value="">{t('allocation.inheritCategory')}</option>
+                            <option value="FIFO">{t('allocation.fifoShort')}</option>
+                            <option value="FEFO">{t('allocation.fefoShort')}</option>
+                            <option value="LIFO">{t('allocation.lifoShort')}</option>
+                          </select>
+                        </div>
+
+                        {/* Status Aktif Perusahaan */}
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <label className="form-label" style={{ fontWeight: 600 }}>
+                            Status Master Produk
+                          </label>
+                          <select
+                            className="form-select"
+                            value={formData.isActive ? 'ACTIVE' : 'INACTIVE'}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, isActive: e.target.value === 'ACTIVE' }))}
+                          >
+                            <option value="ACTIVE">{locale === 'id' ? '🟢 Aktif (Tersedia)' : '🟢 Active (Available)'}</option>
+                            <option value="INACTIVE">{locale === 'id' ? '🔴 Non-Aktif / Arsip' : '🔴 Inactive / Archived'}</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      {/* Lot Tracking Checkbox */}
+                      <div
+                        style={{
+                          padding: '12px 14px',
+                          borderRadius: '8px',
+                          backgroundColor: 'var(--bg-subtle)',
+                          border: '1px solid var(--border-subtle)',
+                          marginBottom: '16px',
+                        }}
+                      >
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
+                          <input
+                            type="checkbox"
+                            checked={formData.isLotTracked}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, isLotTracked: e.target.checked }))}
+                            style={{ width: '16px', height: '16px', accentColor: 'var(--brand-ocean)', cursor: 'pointer' }}
+                          />
+                          <div>
+                            <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)' }}>
+                              {t('product.lotTracked')}
+                            </span>
+                            <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginTop: '1px' }}>
+                              {t('product.isLotTrackedDesc')}
+                            </span>
+                          </div>
+                        </label>
+                      </div>
+
+                      {/* Description */}
+                      <div className="form-group" style={{ margin: 0 }}>
+                        <label className="form-label">{t('product.description')}</label>
+                        <textarea
+                          className="form-textarea"
+                          rows={2}
+                          placeholder="Catatan / keterangan spesifikasi produk..."
+                          value={formData.description}
+                          onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {/* TAB 2: PENGATURAN PER OUTLET */}
+                {activeModalTab === 'outlets' && (
+                  <>
+                    {/* Info Notice Box */}
+                    <div
+                      style={{
+                        padding: '12px 16px',
+                        borderRadius: '10px',
+                        backgroundColor: 'rgba(37, 141, 203, 0.08)',
+                        border: '1px solid rgba(37, 141, 203, 0.2)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '12px',
+                        fontSize: '12px',
+                        color: 'var(--text-main)',
+                      }}
+                    >
+                      <span style={{ fontSize: '20px' }}>💡</span>
+                      <div>
+                        <strong>Petunjuk Pengaturan Outlet:</strong> Kosongkan kolom jika outlet mengikuti pengaturan master default (Harga Jual: <strong>Rp {formData.baseSellingPrice.toLocaleString(currencyLocale)}</strong>, Harga Beli: <strong>Rp {formData.basePurchasePrice.toLocaleString(currencyLocale)}</strong>, Pajak: <strong>{formData.salesTaxIds.length} Sales / {formData.purchaseTaxIds.length} Purchase</strong>). Atur nilai khusus jika cabang memiliki kebijakan tersendiri.
+                      </div>
+                    </div>
+
+                    {/* Sticky Outlet Selector Bar */}
+                    {displayOutlets.length > 0 && (
+                      <div
+                        style={{
+                          position: 'sticky',
+                          top: '-20px',
+                          zIndex: 10,
+                          backgroundColor: 'var(--bg-surface)',
+                          paddingTop: '6px',
+                          paddingBottom: '12px',
+                          borderBottom: '1px solid var(--border-subtle)',
+                          boxShadow: '0 4px 12px -4px rgba(0, 0, 0, 0.1)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '10px',
+                        }}
+                      >
+                        {/* Top Row: Quick Dropdown Switcher + Prev/Next buttons */}
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: '1 1 300px' }}>
+                            <label style={{ fontSize: '12px', fontWeight: 800, color: 'var(--text-main)', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              <span>🏢</span> Pilih Cabang ({displayOutlets.length} Outlet):
+                            </label>
+                            <select
+                              value={selectedOutletTabId}
+                              onChange={(e) => setSelectedOutletTabId(e.target.value)}
+                              className="form-select"
+                              style={{ fontSize: '13px', fontWeight: 700, borderColor: 'var(--brand-ocean)' }}
+                            >
+                              {displayOutlets.map((ot, idx) => {
+                                const opItem = formData.outletPrices.find((p) => p.outletId === ot.id);
+                                const hasCustom =
+                                  opItem &&
+                                  (opItem.sellingPrice !== '' ||
+                                    opItem.purchasePrice !== '' ||
+                                    opItem.valuationCost !== '' ||
+                                    opItem.taxRate !== '' ||
+                                    opItem.salesTaxIds !== null ||
+                                    opItem.purchaseTaxIds !== null ||
+                                    opItem.minStock !== '' ||
+                                    opItem.maxStock !== '' ||
+                                    opItem.isActive === false);
+                                const statusText = opItem?.isActive === false ? ' [Nonaktif]' : hasCustom ? ' [Khusus/Override]' : ' [Default Master]';
+                                return (
+                                  <option key={ot.id} value={ot.id}>
+                                    {idx + 1}. {ot.name} ({ot.code}){statusText}
+                                  </option>
+                                );
+                              })}
+                            </select>
+                          </div>
+
+                          {/* Quick Prev / Next Navigation */}
+                          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-xs"
+                              disabled={displayOutlets.findIndex((o) => o.id === selectedOutletTabId) <= 0}
+                              onClick={() => {
+                                const currIdx = displayOutlets.findIndex((o) => o.id === selectedOutletTabId);
+                                const prevOutlet = displayOutlets[currIdx - 1];
+                                if (currIdx > 0 && prevOutlet) {
+                                  setSelectedOutletTabId(prevOutlet.id);
+                                }
+                              }}
+                              title="Pindah ke outlet sebelumnya"
+                            >
+                              ← Outlet Sebelumnya
+                            </button>
+                            <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', padding: '0 4px' }}>
+                              {displayOutlets.findIndex((o) => o.id === selectedOutletTabId) + 1} / {displayOutlets.length}
+                            </span>
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-xs"
+                              disabled={displayOutlets.findIndex((o) => o.id === selectedOutletTabId) >= displayOutlets.length - 1}
+                              onClick={() => {
+                                const currIdx = displayOutlets.findIndex((o) => o.id === selectedOutletTabId);
+                                const nextOutlet = displayOutlets[currIdx + 1];
+                                if (currIdx < displayOutlets.length - 1 && nextOutlet) {
+                                  setSelectedOutletTabId(nextOutlet.id);
+                                }
+                              }}
+                              title="Pindah ke outlet berikutnya"
+                            >
+                              Outlet Berikutnya →
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Horizontal Pill Bar */}
+                        <div
+                          style={{
+                            display: 'flex',
+                            gap: '8px',
+                            overflowX: 'auto',
+                            paddingBottom: '4px',
+                            scrollbarWidth: 'thin',
+                          }}
+                        >
+                          {displayOutlets.map((ot) => {
+                            const isSelected = selectedOutletTabId === ot.id;
+                            const opItem = formData.outletPrices.find((p) => p.outletId === ot.id);
+                            const hasCustomOverride =
+                              opItem &&
+                              (opItem.sellingPrice !== '' ||
+                                opItem.purchasePrice !== '' ||
+                                opItem.valuationCost !== '' ||
+                                opItem.taxRate !== '' ||
+                                opItem.salesTaxIds !== null ||
+                                opItem.purchaseTaxIds !== null ||
+                                opItem.minStock !== '' ||
+                                opItem.maxStock !== '' ||
+                                opItem.isActive === false);
+
+                            return (
+                              <button
+                                key={ot.id}
+                                type="button"
+                                onClick={() => setSelectedOutletTabId(ot.id)}
+                                style={{
+                                  padding: '6px 12px',
+                                  borderRadius: '8px',
+                                  border: isSelected ? '2px solid var(--brand-ocean)' : '1px solid var(--border-strong)',
+                                  backgroundColor: isSelected ? 'rgba(37, 141, 203, 0.14)' : 'var(--bg-subtle)',
+                                  color: isSelected ? 'var(--brand-ocean)' : 'var(--text-main)',
+                                  fontWeight: isSelected ? 800 : 500,
+                                  fontSize: '12px',
+                                  cursor: 'pointer',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '6px',
+                                  whiteSpace: 'nowrap',
+                                  flexShrink: 0,
+                                  transition: 'all 0.15s ease',
+                                }}
+                              >
+                                <span>🏬 {ot.name}</span>
+                                {opItem?.isActive === false ? (
+                                  <span style={{ fontSize: '10px', padding: '1px 5px', borderRadius: '6px', backgroundColor: '#FEE2E2', color: '#991B1B', fontWeight: 700 }}>
+                                    Off
+                                  </span>
+                                ) : hasCustomOverride ? (
+                                  <span style={{ fontSize: '10px', padding: '1px 5px', borderRadius: '6px', backgroundColor: '#FEF3C7', color: '#92400E', fontWeight: 700 }}>
+                                    ✨ Khusus
+                                  </span>
+                                ) : (
+                                  <span style={{ fontSize: '10px', padding: '1px 5px', borderRadius: '6px', backgroundColor: 'var(--bg-surface)', color: 'var(--text-muted)' }}>
+                                    Default
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Active Selected Outlet Panel */}
+                    {(() => {
+                      const currentOutlet = displayOutlets.find((o) => o.id === selectedOutletTabId) || displayOutlets[0];
+                      const currentOutletId = currentOutlet?.id || selectedOutletTabId;
+                      const currentPriceIndex = formData.outletPrices.findIndex((p) => p.outletId === currentOutletId);
+                      const op = formData.outletPrices[currentPriceIndex] || {
+                        outletId: currentOutletId,
+                        outletName: currentOutlet?.name || 'Outlet',
+                        outletCode: currentOutlet?.code || '',
+                        sellingPrice: '',
+                        purchasePrice: '',
+                        valuationCost: '',
+                        taxRate: '',
+                        salesTaxIds: null,
+                        purchaseTaxIds: null,
+                        minStock: '',
+                        maxStock: '',
+                        isActive: true,
+                      };
+
+                      const updateCurrentOutletField = (field: keyof OutletPriceFormItem, value: any) => {
+                        setFormData((prev) => {
+                          const exists = prev.outletPrices.some((p) => p.outletId === currentOutletId);
+                          if (exists) {
+                            return {
+                              ...prev,
+                              outletPrices: prev.outletPrices.map((p) =>
+                                p.outletId === currentOutletId ? { ...p, [field]: value } : p,
+                              ),
+                            };
+                          }
+                          return {
+                            ...prev,
+                            outletPrices: [
+                              ...prev.outletPrices,
+                              {
+                                outletId: currentOutletId,
+                                outletName: currentOutlet?.name || '',
+                                outletCode: currentOutlet?.code || '',
+                                sellingPrice: '',
+                                purchasePrice: '',
+                                valuationCost: '',
+                                taxRate: '',
+                                salesTaxIds: null,
+                                purchaseTaxIds: null,
+                                minStock: '',
+                                maxStock: '',
+                                isActive: true,
+                                [field]: value,
+                              },
+                            ],
+                          };
+                        });
+                      };
+
+                      return (
+                        <div
+                          style={{
+                            borderRadius: '12px',
+                            border: '1px solid var(--border-subtle)',
+                            backgroundColor: 'var(--bg-surface)',
+                          }}
+                        >
+                          {/* Outlet Top Bar */}
+                          <div
+                            style={{
+                              padding: '14px 18px',
+                              backgroundColor: 'var(--bg-subtle)',
+                              borderBottom: '1px solid var(--border-subtle)',
+                              borderTopLeftRadius: '11px',
+                              borderTopRightRadius: '11px',
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              flexWrap: 'wrap',
+                              gap: '12px',
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                              <div>
+                                <strong style={{ fontSize: '14px', color: 'var(--text-main)', display: 'block' }}>
+                                  🏬 {currentOutlet?.name} ({currentOutlet?.code})
+                                </strong>
+                                <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                                  Acuan Master: Jual <strong>Rp {formData.baseSellingPrice.toLocaleString(currencyLocale)}</strong> | Beli <strong>Rp {formData.basePurchasePrice.toLocaleString(currencyLocale)}</strong>
+                                </span>
+                              </div>
+
+                              {/* Active per Outlet Toggle */}
+                              <label
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '6px',
+                                  padding: '4px 12px',
+                                  borderRadius: '20px',
+                                  backgroundColor: op.isActive ? 'rgba(34, 197, 94, 0.12)' : 'rgba(239, 68, 68, 0.12)',
+                                  border: op.isActive ? '1px solid rgba(34, 197, 94, 0.3)' : '1px solid rgba(239, 68, 68, 0.3)',
+                                  cursor: 'pointer',
+                                  fontSize: '12px',
+                                  fontWeight: 700,
+                                  color: op.isActive ? '#166534' : '#991B1B',
+                                }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={op.isActive}
+                                  onChange={(e) => updateCurrentOutletField('isActive', e.target.checked)}
+                                  style={{ cursor: 'pointer' }}
+                                />
+                                {op.isActive ? '🟢 Aktif di Outlet Ini' : '🔴 Non-Aktif di Outlet Ini'}
+                              </label>
+                            </div>
+
+                            {/* Top Quick Actions */}
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-xs"
+                                style={{ fontSize: '11px', padding: '5px 10px', gap: '4px' }}
+                                onClick={() => {
+                                  updateCurrentOutletField('sellingPrice', formData.baseSellingPrice);
+                                  updateCurrentOutletField('purchasePrice', formData.basePurchasePrice);
+                                }}
+                                title="Salin angka harga jual & beli master ke isian outlet ini"
+                              >
+                                📋 Salin Harga Master
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-ghost btn-xs"
+                                style={{ fontSize: '11px', padding: '5px 10px', gap: '4px' }}
+                                onClick={() => {
+                                  updateCurrentOutletField('sellingPrice', '');
+                                  updateCurrentOutletField('purchasePrice', '');
+                                  updateCurrentOutletField('valuationCost', '');
+                                  updateCurrentOutletField('taxRate', '');
+                                  updateCurrentOutletField('salesTaxIds', null);
+                                  updateCurrentOutletField('purchaseTaxIds', null);
+                                  updateCurrentOutletField('minStock', '');
+                                  updateCurrentOutletField('maxStock', '');
+                                }}
+                                title="Kosongkan nilai agar otomatis mengikuti harga & pajak master"
+                              >
+                                🔄 Reset ke Default Master
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Fields Sections Grid */}
+                          <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            {/* Sub-Card 1: Kebijakan Harga & Valuasi */}
+                            <div
+                              style={{
+                                padding: '16px',
+                                borderRadius: '10px',
+                                backgroundColor: 'var(--bg-subtle)',
+                                border: '1px solid var(--border-subtle)',
+                              }}
+                            >
+                              <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-ocean)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <span>💰</span> {locale === 'id' ? 'Kebijakan Harga Jual & Valuasi Outlet' : 'Outlet Pricing & Valuation Policy'}
+                              </div>
+
+                              <div className="grid-2" style={{ marginBottom: '14px' }}>
+                                {/* Harga Jual Outlet */}
+                                <div className="form-group" style={{ margin: 0 }}>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                    <label className="form-label" style={{ fontSize: '12px', margin: 0, fontWeight: 700, color: 'var(--text-main)' }}>
+                                      Harga Jual Outlet (Rp)
+                                    </label>
+                                    <button
+                                      type="button"
+                                      className="btn btn-ghost btn-xs"
+                                      style={{ fontSize: '11px', padding: '2px 8px', color: 'var(--brand-ocean)', fontWeight: 600 }}
+                                      onClick={() => updateCurrentOutletField('sellingPrice', formData.baseSellingPrice)}
+                                      title="Salin harga jual master ke field ini"
+                                    >
+                                      📋 Salin dari Master
+                                    </button>
+                                  </div>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    step="any"
+                                    className="form-input"
+                                    placeholder={`Default Master: Rp ${formData.baseSellingPrice.toLocaleString(currencyLocale)}`}
+                                    value={op.sellingPrice}
+                                    onChange={(e) => updateCurrentOutletField('sellingPrice', e.target.value === '' ? '' : parseFloat(e.target.value))}
+                                    style={{ fontWeight: op.sellingPrice !== '' ? 700 : 400 }}
+                                  />
+                                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
+                                    {op.sellingPrice === '' ? 'Otomatis mengikuti harga jual master' : 'Harga jual khusus transaksi di outlet ini (POS)'}
+                                  </span>
+                                </div>
+
+                                {/* Harga Beli Outlet */}
+                                <div className="form-group" style={{ margin: 0 }}>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                    <label className="form-label" style={{ fontSize: '12px', margin: 0, fontWeight: 700, color: 'var(--text-main)' }}>
+                                      Harga Beli / Biaya PO Outlet (Rp)
+                                    </label>
+                                    <button
+                                      type="button"
+                                      className="btn btn-ghost btn-xs"
+                                      style={{ fontSize: '11px', padding: '2px 8px', color: 'var(--brand-ocean)', fontWeight: 600 }}
+                                      onClick={() => updateCurrentOutletField('purchasePrice', formData.basePurchasePrice)}
+                                      title="Salin harga beli master ke field ini"
+                                    >
+                                      📋 Salin dari Master
+                                    </button>
+                                  </div>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    step="any"
+                                    className="form-input"
+                                    placeholder={`Default Master: Rp ${formData.basePurchasePrice.toLocaleString(currencyLocale)}`}
+                                    value={op.purchasePrice}
+                                    onChange={(e) => updateCurrentOutletField('purchasePrice', e.target.value === '' ? '' : parseFloat(e.target.value))}
+                                    style={{ fontWeight: op.purchasePrice !== '' ? 700 : 400 }}
+                                  />
+                                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
+                                    {op.purchasePrice === '' ? 'Otomatis mengikuti harga beli master' : 'Harga beli khusus pesanan pengadaan (PO) outlet ini'}
+                                  </span>
+                                </div>
+                              </div>
+
+                              {/* Nilai Valuasi HPP */}
+                              <div className="form-group" style={{ margin: 0 }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                  <label className="form-label" style={{ fontSize: '12px', margin: 0, fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                                    💎 Nilai Valuasi HPP Outlet (Rp)
+                                  </label>
+                                  {editingId && (
+                                    <button
+                                      type="button"
+                                      className="btn btn-primary-outline btn-xs"
+                                      style={{ fontSize: '11px', padding: '2px 8px', fontWeight: 600 }}
+                                      onClick={() => openValuationAdjustModal(currentOutletId, op.valuationCost)}
+                                      title="Lakukan penyesuaian nilai valuasi dengan pencatatan mutasi stok"
+                                    >
+                                      ⚡ Sesuaikan Valuasi
+                                    </button>
+                                  )}
+                                </div>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  step="any"
+                                  className="form-input"
+                                  placeholder="Rp 0 (Belum ada valuasi/mutasi aktual)"
+                                  value={op.valuationCost}
+                                  onChange={(e) => updateCurrentOutletField('valuationCost', e.target.value === '' ? '' : parseFloat(e.target.value))}
+                                />
+                                <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
+                                  Nilai HPP unit persediaan aktual dari transaksi/penerimaan barang (tidak ada nilai default).
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Sub-Card 2: Kontrol Persediaan & Pajak Outlet */}
+                            <div
+                              style={{
+                                padding: '16px',
+                                borderRadius: '10px',
+                                backgroundColor: 'var(--bg-subtle)',
+                                border: '1px solid var(--border-subtle)',
+                              }}
+                            >
+                              <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <span>📦</span> Kontrol Persediaan & Pajak Outlet
+                              </div>
+
+                              <div className="grid-2" style={{ marginBottom: '16px' }}>
+                                {/* Min Stock */}
+                                <div className="form-group" style={{ margin: 0 }}>
+                                  <label className="form-label" style={{ fontSize: '12px', marginBottom: '4px', fontWeight: 700, color: 'var(--text-main)' }}>
+                                    Min Stok / Batas Reorder Outlet
+                                  </label>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    className="form-input"
+                                    placeholder="0 (Tanpa batas)"
+                                    value={op.minStock}
+                                    onChange={(e) => updateCurrentOutletField('minStock', e.target.value === '' ? '' : parseFloat(e.target.value))}
+                                  />
+                                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
+                                    Peringatan saat saldo stok cabang berada di bawah batas ini.
+                                  </span>
+                                </div>
+
+                                {/* Max Stock */}
+                                <div className="form-group" style={{ margin: 0 }}>
+                                  <label className="form-label" style={{ fontSize: '12px', marginBottom: '4px', fontWeight: 700, color: 'var(--text-main)' }}>
+                                    Max Kapasitas Stok Outlet
+                                  </label>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    className="form-input"
+                                    placeholder="0 (Tidak terbatas)"
+                                    value={op.maxStock}
+                                    onChange={(e) => updateCurrentOutletField('maxStock', e.target.value === '' ? '' : parseFloat(e.target.value))}
+                                  />
+                                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
+                                    Batas maksimal kapasitas penyimpanan persediaan di cabang ini.
+                                  </span>
+                                </div>
+                              </div>
+
+                              {/* Pajak Khusus Outlet (Sales & Purchase) */}
+                              <div className="grid-2" style={{ gap: '14px' }}>
+                                {/* Outlet Sales Taxes */}
+                                <div style={{ backgroundColor: 'var(--bg-surface)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                                    <label style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                      <span>🛒</span> Pajak Penjualan Outlet
+                                    </label>
+                                    {op.salesTaxIds === null ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => updateCurrentOutletField('salesTaxIds', [...formData.salesTaxIds])}
+                                        className="btn btn-primary-outline btn-xs"
+                                        style={{ fontSize: '11px', padding: '2px 8px', fontWeight: 600 }}
+                                      >
+                                        ⚙️ Kustomisasi
+                                      </button>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={() => updateCurrentOutletField('salesTaxIds', null)}
+                                        className="btn btn-ghost btn-xs"
+                                        style={{ fontSize: '11px', color: 'var(--text-muted)' }}
+                                      >
+                                        🔄 Ikuti Master
+                                      </button>
+                                    )}
+                                  </div>
+                                  {op.salesTaxIds === null ? (
+                                    <div style={{ fontSize: '11px', color: 'var(--brand-ocean)', backgroundColor: 'var(--bg-subtle)', padding: '8px 10px', borderRadius: '6px' }}>
+                                      🌐 <strong>Mengikuti Master:</strong>{' '}
+                                      {formData.salesTaxIds.length > 0
+                                        ? taxes
+                                            .filter((t) => formData.salesTaxIds.includes(t.id))
+                                            .map((t) => `${t.name} (${t.rate}%)`)
+                                            .join(', ')
+                                        : 'Tanpa Pajak'}
+                                    </div>
+                                  ) : (
+                                    <MultiTaxSelectDropdown
+                                      scope="SALES"
+                                      taxes={taxes}
+                                      selectedTaxIds={op.salesTaxIds || []}
+                                      onChange={(ids) => updateCurrentOutletField('salesTaxIds', ids)}
+                                      accentColor="var(--brand-ocean)"
+                                      accentBg="rgba(37, 141, 203, 0.12)"
+                                      placeholder="Pilih Pajak Penjualan Outlet..."
+                                      helperText="Pajak khusus penjualan di outlet ini (bisa > 1)."
+                                    />
+                                  )}
+                                </div>
+
+                                {/* Outlet Purchase Taxes */}
+                                <div style={{ backgroundColor: 'var(--bg-surface)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                                    <label style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                      <span>📦</span> Pajak Pembelian Outlet
+                                    </label>
+                                    {op.purchaseTaxIds === null ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => updateCurrentOutletField('purchaseTaxIds', [...formData.purchaseTaxIds])}
+                                        className="btn btn-primary-outline btn-xs"
+                                        style={{ fontSize: '11px', padding: '2px 8px', fontWeight: 600, color: '#854D0E', borderColor: '#EAB308' }}
+                                      >
+                                        ⚙️ Kustomisasi
+                                      </button>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={() => updateCurrentOutletField('purchaseTaxIds', null)}
+                                        className="btn btn-ghost btn-xs"
+                                        style={{ fontSize: '11px', color: 'var(--text-muted)' }}
+                                      >
+                                        🔄 Ikuti Master
+                                      </button>
+                                    )}
+                                  </div>
+                                  {op.purchaseTaxIds === null ? (
+                                    <div style={{ fontSize: '11px', color: '#854D0E', backgroundColor: 'var(--bg-subtle)', padding: '8px 10px', borderRadius: '6px' }}>
+                                      🌐 <strong>Mengikuti Master:</strong>{' '}
+                                      {formData.purchaseTaxIds.length > 0
+                                        ? taxes
+                                            .filter((t) => formData.purchaseTaxIds.includes(t.id))
+                                            .map((t) => `${t.name} (${t.rate}%)`)
+                                            .join(', ')
+                                        : 'Tanpa Pajak'}
+                                    </div>
+                                  ) : (
+                                    <MultiTaxSelectDropdown
+                                      scope="PURCHASE"
+                                      taxes={taxes}
+                                      selectedTaxIds={op.purchaseTaxIds || []}
+                                      onChange={(ids) => updateCurrentOutletField('purchaseTaxIds', ids)}
+                                      accentColor="#A16207"
+                                      accentBg="rgba(234, 179, 8, 0.12)"
+                                      placeholder="Pilih Pajak Pembelian Outlet..."
+                                      helperText="Pajak khusus pengadaan di outlet ini (bisa > 1)."
+                                    />
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </>
+                )}
+              </div>
+
+              {/* Modal Sticky Footer */}
+              <div
+                style={{
+                  flexShrink: 0,
+                  padding: '14px 24px',
+                  borderTop: '1px solid var(--border-subtle)',
+                  backgroundColor: 'var(--bg-subtle)',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '12px',
+                }}
+              >
+                <div>
+                  {activeModalTab === 'master' ? (
+                    <button
+                      type="button"
+                      onClick={() => setActiveModalTab('outlets')}
+                      className="btn btn-secondary btn-sm"
+                      style={{ fontSize: '13px' }}
+                    >
+                      Lanjut ke Pengaturan Outlet →
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setActiveModalTab('master')}
+                      className="btn btn-secondary btn-sm"
+                      style={{ fontSize: '13px' }}
+                    >
+                      ← Kembali ke Informasi Master
+                    </button>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setModalOpen(false)}
+                    className="btn btn-secondary"
+                    disabled={isSaving}
+                  >
+                    {t('common.cancel')}
+                  </button>
+                  <button type="submit" className="btn btn-primary" disabled={isSaving}>
+                    {isSaving ? t('common.loading') : (editingId ? 'Simpan Perubahan' : 'Buat Produk')}
+                  </button>
+                </div>
+              </div>
+        </form>
+      </ModalPortal>
+
+      {/* Modal: Adjust Valuation Cost */}
+      <ModalPortal isOpen={valAdjustModalOpen} onClose={() => setValAdjustModalOpen(false)} zIndex={1100}>
+        <div className="modal-card" style={{ maxWidth: '520px', margin: 'auto' }}>
+          <div className="card-header">
+            <div>
+              <h2 style={{ fontSize: '18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span>⚡</span> Penyesuaian Nilai Valuasi (HPP)
+              </h2>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                Perubahan nilai valuasi akan memperbarui laporan valuasi persediaan dan mencatat mutasi penyesuaian stok.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setValAdjustModalOpen(false)}
+              className="btn btn-ghost btn-sm"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div style={{ padding: '16px 0' }}>
+            <div className="form-group" style={{ marginBottom: '14px' }}>
+              <label className="form-label" style={{ fontWeight: 600 }}>
+                Nilai Valuasi Baru per Unit (Rp) *
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="any"
+                className="form-input"
+                value={valAdjustCost}
+                onChange={(e) => setValAdjustCost(parseFloat(e.target.value) || 0)}
+                required
+              />
+            </div>
+
+            <div className="form-group" style={{ marginBottom: '14px' }}>
+              <label className="form-label" style={{ fontWeight: 600 }}>
+                Alasan Penyesuaian / Catatan
+              </label>
+              <textarea
+                className="form-textarea"
+                rows={3}
+                placeholder="Contoh: Penyesuaian harga pasar / evaluasi biaya stok akhir periode..."
+                value={valAdjustReason}
+                onChange={(e) => setValAdjustReason(e.target.value)}
+              />
+            </div>
+
+            <div
+              style={{
+                padding: '12px 14px',
+                borderRadius: 'var(--radius-md)',
+                backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                border: '1px solid rgba(37, 99, 235, 0.2)',
+                fontSize: '12px',
+                color: 'var(--color-primary)',
+                lineHeight: 1.5,
+              }}
+            >
+              💡 <strong>Catatan Sistem:</strong> Sistem akan mencatat riwayat pergerakan stok (Stock Movement) dengan tipe <em>ADJUSTMENT_IN</em> dan referensi <em>VALUATION_ADJUSTMENT</em> agar laporan valuasi dan histori audit terlacak akurat.
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '16px' }}>
+            <button
+              type="button"
+              onClick={() => setValAdjustModalOpen(false)}
+              className="btn btn-secondary"
+              disabled={isAdjustingVal}
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveValuationAdjust}
+              className="btn btn-primary"
+              disabled={isAdjustingVal || valAdjustCost <= 0}
+            >
+              {isAdjustingVal ? 'Menyimpan...' : 'Terapkan Penyesuaian'}
+            </button>
+          </div>
+        </div>
+      </ModalPortal>
+
+      {/* Modal: Strict Import Products */}
+      <ModalPortal isOpen={importModalOpen} onClose={() => setImportModalOpen(false)} zIndex={1100}>
+        <div className="modal-card" style={{ margin: 'auto' }}>
+          <div className="card-header">
+            <div>
+              <h2 style={{ fontSize: '20px' }}>{t('master.importTitle')}</h2>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{t('master.importDesc')}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setImportModalOpen(false)}
+              className="btn btn-ghost btn-sm"
+            >
+              ✕
+            </button>
+          </div>
+
+          {/* Strict Validation Rule Notice */}
+          <div
+            style={{
+              padding: '14px 16px',
+              borderRadius: 'var(--radius-md)',
+              backgroundColor: 'var(--color-warning-bg)',
+              border: '1px solid var(--color-warning)',
+              color: '#92400E',
+              fontSize: '13px',
+              lineHeight: 1.5,
+              marginBottom: '18px',
+            }}
+          >
+            <strong>⚠️ {t('master.importStrictWarning')}</strong>
+          </div>
+
+          {/* Template Download Button */}
+          <div
+            style={{
+              padding: '16px',
+              borderRadius: 'var(--radius-md)',
+              background: 'var(--bg-subtle)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginBottom: '20px',
+            }}
+          >
+            <div>
+              <strong style={{ display: 'block', fontSize: '13px' }}>Template CSV Siap Pakai</strong>
+              <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                Unduh format kolom resmi RjPOS sebelum mengisi data.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleDownloadTemplate}
+              className="btn btn-secondary btn-sm"
+            >
+              📥 {t('master.downloadTemplate')}
+            </button>
+          </div>
+
+          {/* Validation Error Box */}
+          {importErrors.length > 0 && (
+            <div
+              style={{
+                padding: '14px 16px',
+                borderRadius: 'var(--radius-md)',
+                backgroundColor: 'var(--color-danger-bg)',
+                border: '1px solid var(--color-danger)',
+                color: 'var(--color-danger)',
+                fontSize: '13px',
+                marginBottom: '20px',
+                maxHeight: '180px',
+                overflowY: 'auto',
+              }}
+            >
+              <strong>{t('master.validationErrors')}</strong>
+              <ul style={{ paddingLeft: '20px', marginTop: '6px' }}>
+                {importErrors.map((err, idx) => (
+                  <li key={idx} style={{ marginBottom: '2px' }}>
+                    {err}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Success Message */}
+          {importSuccessMsg && (
+            <div
+              style={{
+                padding: '12px 16px',
+                borderRadius: 'var(--radius-md)',
+                backgroundColor: 'var(--color-success-bg)',
+                border: '1px solid var(--color-success)',
+                color: 'var(--color-success)',
+                fontSize: '13px',
+                fontWeight: 600,
+                marginBottom: '20px',
+              }}
+            >
+              ✓ {importSuccessMsg}
+            </div>
+          )}
+
+          {/* Upload Form */}
+          <form onSubmit={handleImportSubmit}>
+            <div className="form-group">
+              <label className="form-label">{t('master.selectFile')}</label>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".csv"
+                onChange={(e) => setImportFile(e.target.files?.[0] || null)}
+                className="form-input"
+                required
+              />
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '24px' }}>
+              <button
+                type="button"
+                onClick={() => setImportModalOpen(false)}
+                className="btn btn-secondary"
+                disabled={isImporting}
+              >
+                {t('common.cancel')}
+              </button>
+              <button type="submit" className="btn btn-primary" disabled={isImporting || !importFile}>
+                {isImporting ? 'Memvalidasi & Mengimpor...' : 'Mulai Import Produk →'}
+              </button>
+            </div>
+          </form>
+        </div>
+      </ModalPortal>
+
+      {/* Modal: Sebaran Stok Produk di Seluruh Gudang */}
+      <ModalPortal
+        isOpen={!!stockModalProductId}
+        onClose={() => {
+          setStockModalProductId(null);
+          setStockBreakdownData(null);
+        }}
+        zIndex={1080}
+      >
+        <div
+          style={{
+            width: '100%',
+            maxWidth: '920px',
+            maxHeight: 'calc(100vh - 48px)',
+            display: 'flex',
+            flexDirection: 'column',
+            backgroundColor: 'var(--bg-surface)',
+            borderRadius: '16px',
+            border: '1px solid var(--border-strong)',
+            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.45)',
+            overflow: 'hidden',
+            margin: 'auto',
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Header */}
+          <div
+            style={{
+              flexShrink: 0,
+              padding: '16px 24px',
+              borderBottom: '1px solid var(--border-subtle)',
+              backgroundColor: 'var(--bg-subtle)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '10px',
+                  backgroundColor: 'rgba(37, 141, 203, 0.12)',
+                  display: 'grid',
+                  placeItems: 'center',
+                  fontSize: '20px',
+                  color: 'var(--brand-ocean)',
+                }}
+              >
+                📦
+              </div>
+              <div>
+                <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+                  Sebaran Stok per Gudang
+                </h2>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
+                  {stockBreakdownData ? (
+                    <>
+                      <strong>{stockBreakdownData.product.name}</strong> • SKU: <code style={{ fontFamily: 'var(--font-mono)' }}>{stockBreakdownData.product.sku}</code> • Satuan: {stockBreakdownData.product.uomName}
+                    </>
+                  ) : (
+                    'Memuat data saldo stok...'
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setStockModalProductId(null);
+                setStockBreakdownData(null);
+              }}
+              className="btn btn-ghost btn-sm"
+              style={{ borderRadius: '50%', width: '32px', height: '32px', padding: 0, display: 'grid', placeItems: 'center' }}
+            >
+              ✕
+            </button>
+          </div>
+
+          {/* Body */}
+          <div
+            style={{
+              padding: '20px 24px',
+              overflowY: 'auto',
+              flex: '1 1 auto',
+              minHeight: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '16px',
+            }}
+          >
+            {stockBreakdownLoading ? (
+              <div style={{ padding: '48px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px' }}>
+                ⏳ Memuat sebaran stok gudang & outlet...
+              </div>
+            ) : stockBreakdownData ? (
+              <>
+                {/* KPI Summary Banner */}
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+                    gap: '12px',
+                    background: 'var(--bg-canvas)',
+                    padding: '16px',
+                    borderRadius: '12px',
+                    border: '1px solid var(--border-subtle)',
+                  }}
+                >
+                  <div>
+                    <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', display: 'block', textTransform: 'uppercase' }}>
+                      Total Stok Fisik (On-Hand)
+                    </span>
+                    <strong style={{ fontSize: '20px', color: stockBreakdownData.totals.qtyOnHand > 0 ? 'var(--text-main)' : 'var(--color-danger)' }}>
+                      {stockBreakdownData.totals.qtyOnHand.toLocaleString(currencyLocale)} {stockBreakdownData.product.uomName}
+                    </strong>
+                  </div>
+
+                  <div>
+                    <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', display: 'block', textTransform: 'uppercase' }}>
+                      Total Terpesan (Reserved)
+                    </span>
+                    <strong style={{ fontSize: '20px', color: 'var(--color-warning)' }}>
+                      {stockBreakdownData.totals.qtyReserved.toLocaleString(currencyLocale)} {stockBreakdownData.product.uomName}
+                    </strong>
+                  </div>
+
+                  <div>
+                    <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', display: 'block', textTransform: 'uppercase' }}>
+                      Total Siap Jual (Available)
+                    </span>
+                    <strong style={{ fontSize: '20px', color: stockBreakdownData.totals.qtyAvailable > 0 ? 'var(--color-success)' : 'var(--color-danger)' }}>
+                      {stockBreakdownData.totals.qtyAvailable.toLocaleString(currencyLocale)} {stockBreakdownData.product.uomName}
+                    </strong>
+                  </div>
+
+                  <div>
+                    <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', display: 'block', textTransform: 'uppercase' }}>
+                      Total Nilai Valuasi HPP
+                    </span>
+                    <strong style={{ fontSize: '20px', color: 'var(--brand-ocean)' }}>
+                      Rp {Math.round(stockBreakdownData.totals.totalValuation).toLocaleString(currencyLocale)}
+                    </strong>
+                  </div>
+                </div>
+
+                {/* Filter & Warehouse Table */}
+                {(() => {
+                  const warehousesWithStock = stockBreakdownData.warehouses.filter((wh) => wh.qtyOnHand > 0 || wh.qtyReserved > 0);
+                  const displayedWarehouses = stockModalOnlyWithStock ? warehousesWithStock : stockBreakdownData.warehouses;
+
+                  return (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                        <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span>🏛️</span> Rincian per Gudang ({displayedWarehouses.length} {stockModalOnlyWithStock ? 'Gudang Ada Stok' : 'Semua Gudang'})
+                        </div>
+
+                        <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: 'var(--text-main)', cursor: 'pointer' }}>
+                          <input
+                            type="checkbox"
+                            checked={stockModalOnlyWithStock}
+                            onChange={(e) => setStockModalOnlyWithStock(e.target.checked)}
+                            style={{ accentColor: 'var(--brand-ocean)', cursor: 'pointer' }}
+                          />
+                          <span>Hanya gudang yang ada stok ({warehousesWithStock.length}/{stockBreakdownData.warehouses.length})</span>
+                        </label>
+                      </div>
+
+                      <div className="table-responsive" style={{ border: '1px solid var(--border-subtle)', borderRadius: '10px', overflow: 'hidden' }}>
+                        <table className="data-table" style={{ fontSize: '13px' }}>
+                          <thead>
+                            <tr>
+                              <th>{locale === 'id' ? 'Gudang & Outlet' : 'Warehouse & Outlet'}</th>
+                              <th>{locale === 'id' ? 'Tipe Gudang' : 'Warehouse Type'}</th>
+                              <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Stok Fisik' : 'On-Hand Stock'}</th>
+                              <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Siap Jual' : 'Available'}</th>
+                              <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'HPP Satuan' : 'Unit COGS'}</th>
+                              <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Total Valuasi' : 'Total Valuation'}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {displayedWarehouses.length === 0 ? (
+                              <tr>
+                                <td colSpan={6} style={{ textAlign: 'center', padding: '32px 16px', color: 'var(--text-muted)' }}>
+                                  <div style={{ fontSize: '24px', marginBottom: '6px' }}>📦</div>
+                                  <strong style={{ fontSize: '14px', color: 'var(--text-main)', display: 'block' }}>
+                                    Belum ada saldo stok fisik di gudang manapun
+                                  </strong>
+                                  <p style={{ fontSize: '12px', margin: '4px 0 12px', color: 'var(--text-muted)' }}>
+                                    Semua {stockBreakdownData.warehouses.length} gudang saat ini memiliki saldo 0 {stockBreakdownData.product.uomName}.
+                                  </p>
+                                  {stockModalOnlyWithStock && stockBreakdownData.warehouses.length > 0 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setStockModalOnlyWithStock(false)}
+                                      className="btn btn-secondary btn-xs"
+                                    >
+                                      Tampilkan Seluruh {stockBreakdownData.warehouses.length} Gudang (Saldo 0)
+                                    </button>
+                                  )}
+                                </td>
+                              </tr>
+                            ) : (
+                              displayedWarehouses.map((wh) => (
+                                <React.Fragment key={wh.warehouseId}>
+                                  <tr style={{ background: wh.qtyOnHand > 0 ? 'rgba(37, 141, 203, 0.03)' : undefined }}>
+                                    <td>
+                                      <strong style={{ color: 'var(--text-main)', display: 'block' }}>{wh.warehouseName}</strong>
+                                      <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                                        Kode: {wh.warehouseCode} • Outlet: <strong>{wh.outletName}</strong>
+                                      </span>
+                                    </td>
+                                    <td>
+                                      <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                                        {wh.isSalesWarehouse && <span className="badge badge-success" style={{ fontSize: '10px' }}>Sales</span>}
+                                        {wh.isDefault && <span className="badge badge-primary" style={{ fontSize: '10px' }}>Default</span>}
+                                      </div>
+                                    </td>
+                                    <td style={{ textAlign: 'right', fontWeight: 700, fontSize: '14px', color: wh.qtyOnHand > 0 ? 'var(--text-main)' : 'var(--text-muted)' }}>
+                                      {wh.qtyOnHand.toLocaleString(currencyLocale)} {stockBreakdownData.product.uomName}
+                                    </td>
+                                    <td style={{ textAlign: 'right', fontWeight: 700, fontSize: '14px', color: wh.qtyAvailable > 0 ? 'var(--color-success)' : 'var(--text-muted)' }}>
+                                      {wh.qtyAvailable.toLocaleString(currencyLocale)} {stockBreakdownData.product.uomName}
+                                    </td>
+                                    <td style={{ textAlign: 'right', color: 'var(--text-main)' }}>
+                                      Rp {Math.round(wh.avgCost).toLocaleString(currencyLocale)}
+                                    </td>
+                                    <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                                      Rp {Math.round(wh.totalValuation).toLocaleString(currencyLocale)}
+                                    </td>
+                                  </tr>
+
+                                  {/* Lot Breakdown */}
+                                  {wh.lots && wh.lots.length > 0 && (
+                                    <tr>
+                                      <td colSpan={6} style={{ padding: '8px 16px', background: 'var(--bg-subtle)' }}>
+                                        <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '4px' }}>
+                                          🏷️ Rincian Lot di {wh.warehouseName}:
+                                        </div>
+                                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                                          {wh.lots.map((lot) => (
+                                            <div
+                                              key={lot.lotId || lot.lotNumber}
+                                              style={{
+                                                padding: '4px 10px',
+                                                borderRadius: '6px',
+                                                background: 'var(--bg-surface)',
+                                                border: '1px solid var(--border-subtle)',
+                                                fontSize: '11px',
+                                              }}
+                                            >
+                                              <strong>Lot: {lot.lotNumber}</strong>
+                                              {lot.expiryDate && (
+                                                <span style={{ color: 'var(--text-muted)', marginLeft: '6px' }}>
+                                                  (Exp: {new Date(lot.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')})
+                                                </span>
+                                              )}
+                                              <span style={{ marginLeft: '8px', fontWeight: 700, color: 'var(--color-success)' }}>
+                                                {lot.qtyOnHand} {stockBreakdownData.product.uomName}
+                                              </span>
+                                            </div>
+                                          ))}
+                                        </div>
+                                      </td>
+                                    </tr>
+                                  )}
+                                </React.Fragment>
+                              ))
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </>
+            ) : null}
+          </div>
+
+          {/* Footer */}
+          <div
+            style={{
+              flexShrink: 0,
+              padding: '14px 24px',
+              borderTop: '1px solid var(--border-subtle)',
+              backgroundColor: 'var(--bg-subtle)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '12px',
+            }}
+          >
+            <div>
+              {stockBreakdownData && (
+                <Link
+                  href={`/inventory/stock-card?productId=${stockBreakdownData.product.id}`}
+                  className="btn btn-secondary btn-sm"
+                  style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                >
+                  📜 Lihat Riwayat Kartu Stok →
+                </Link>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  setStockModalProductId(null);
+                  setStockBreakdownData(null);
+                }}
+                className="btn btn-secondary"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      </ModalPortal>
+      {/* Quick Modal: Create Category */}
+      <ModalPortal isOpen={quickCatOpen} onClose={() => setQuickCatOpen(false)}>
+        <form
+          onSubmit={handleCreateQuickCategory}
+          style={{
+            width: '100%',
+            maxWidth: '440px',
+            backgroundColor: 'var(--bg-surface)',
+            borderRadius: '16px',
+            border: '1px solid var(--border-strong)',
+            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.45)',
+            overflow: 'hidden',
+            margin: 'auto',
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>+ Tambah Kategori Cepat</h3>
+            <button type="button" onClick={() => setQuickCatOpen(false)} className="btn btn-ghost btn-sm" style={{ borderRadius: '50%', width: '28px', height: '28px', padding: 0 }}>✕</button>
+          </div>
+          <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div className="form-group" style={{ margin: 0 }}>
+              <label className="form-label">Kode Kategori <span style={{ color: '#EF4444' }}>*</span></label>
+              <input
+                type="text"
+                className="form-input"
+                value={quickCatForm.code}
+                onChange={(e) => setQuickCatForm((prev) => ({ ...prev, code: e.target.value.toUpperCase() }))}
+                required
+                style={{ fontFamily: 'monospace', fontWeight: 700 }}
+              />
+            </div>
+            <div className="form-group" style={{ margin: 0 }}>
+              <label className="form-label">Nama Kategori <span style={{ color: '#EF4444' }}>*</span></label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="Contoh: Minuman Botol"
+                value={quickCatForm.name}
+                onChange={(e) => setQuickCatForm((prev) => ({ ...prev, name: e.target.value }))}
+                required
+              />
+            </div>
+          </div>
+          <div style={{ padding: '12px 20px', borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-subtle)', display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+            <button type="button" onClick={() => setQuickCatOpen(false)} className="btn btn-secondary btn-sm">Batal</button>
+            <button type="submit" className="btn btn-primary btn-sm">Simpan & Pilih</button>
+          </div>
+        </form>
+      </ModalPortal>
+
+      {/* Quick Modal: Create Brand */}
+      <ModalPortal isOpen={quickBrandOpen} onClose={() => setQuickBrandOpen(false)}>
+        <form
+          onSubmit={handleCreateQuickBrand}
+          style={{
+            width: '100%',
+            maxWidth: '440px',
+            backgroundColor: 'var(--bg-surface)',
+            borderRadius: '16px',
+            border: '1px solid var(--border-strong)',
+            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.45)',
+            overflow: 'hidden',
+            margin: 'auto',
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>+ Tambah Brand Cepat</h3>
+            <button type="button" onClick={() => setQuickBrandOpen(false)} className="btn btn-ghost btn-sm" style={{ borderRadius: '50%', width: '28px', height: '28px', padding: 0 }}>✕</button>
+          </div>
+          <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div className="form-group" style={{ margin: 0 }}>
+              <label className="form-label">Kode Brand <span style={{ color: '#EF4444' }}>*</span></label>
+              <input
+                type="text"
+                className="form-input"
+                value={quickBrandForm.code}
+                onChange={(e) => setQuickBrandForm((prev) => ({ ...prev, code: e.target.value.toUpperCase() }))}
+                required
+                style={{ fontFamily: 'monospace', fontWeight: 700 }}
+              />
+            </div>
+            <div className="form-group" style={{ margin: 0 }}>
+              <label className="form-label">Nama Brand / Merek <span style={{ color: '#EF4444' }}>*</span></label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="Contoh: Coca Cola"
+                value={quickBrandForm.name}
+                onChange={(e) => setQuickBrandForm((prev) => ({ ...prev, name: e.target.value }))}
+                required
+              />
+            </div>
+          </div>
+          <div style={{ padding: '12px 20px', borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-subtle)', display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+            <button type="button" onClick={() => setQuickBrandOpen(false)} className="btn btn-secondary btn-sm">Batal</button>
+            <button type="submit" className="btn btn-primary btn-sm">Simpan & Pilih</button>
+          </div>
+        </form>
+      </ModalPortal>
+
+      {/* Quick Modal: Create UOM */}
+      <ModalPortal isOpen={quickUomOpen} onClose={() => setQuickUomOpen(false)}>
+        <form
+          onSubmit={handleCreateQuickUom}
+          style={{
+            width: '100%',
+            maxWidth: '440px',
+            backgroundColor: 'var(--bg-surface)',
+            borderRadius: '16px',
+            border: '1px solid var(--border-strong)',
+            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.45)',
+            overflow: 'hidden',
+            margin: 'auto',
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>+ Tambah Satuan (UoM) Cepat</h3>
+            <button type="button" onClick={() => setQuickUomOpen(false)} className="btn btn-ghost btn-sm" style={{ borderRadius: '50%', width: '28px', height: '28px', padding: 0 }}>✕</button>
+          </div>
+          <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div className="form-group" style={{ margin: 0 }}>
+              <label className="form-label">Kode Satuan (Huruf Besar) <span style={{ color: '#EF4444' }}>*</span></label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="Contoh: DUS, PACK, LUSIN"
+                value={quickUomForm.code}
+                onChange={(e) => setQuickUomForm((prev) => ({ ...prev, code: e.target.value.toUpperCase() }))}
+                required
+                style={{ fontFamily: 'monospace', fontWeight: 700 }}
+              />
+            </div>
+            <div className="form-group" style={{ margin: 0 }}>
+              <label className="form-label">Nama Satuan <span style={{ color: '#EF4444' }}>*</span></label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="Contoh: Dus/Karton"
+                value={quickUomForm.name}
+                onChange={(e) => setQuickUomForm((prev) => ({ ...prev, name: e.target.value }))}
+                required
+              />
+            </div>
+            <div className="form-group" style={{ margin: 0 }}>
+              <label className="form-label">Simbol Tampilan</label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="Contoh: dus"
+                value={quickUomForm.symbol}
+                onChange={(e) => setQuickUomForm((prev) => ({ ...prev, symbol: e.target.value }))}
+              />
+            </div>
+          </div>
+          <div style={{ padding: '12px 20px', borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-subtle)', display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+            <button type="button" onClick={() => setQuickUomOpen(false)} className="btn btn-secondary btn-sm">Batal</button>
+            <button type="submit" className="btn btn-primary btn-sm">Simpan & Pilih</button>
+          </div>
+        </form>
+      </ModalPortal>
+    </div>
+  );
+}

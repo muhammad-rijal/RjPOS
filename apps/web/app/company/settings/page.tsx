@@ -1,0 +1,2107 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { useI18n } from '@/lib/i18n';
+import { api } from '@/lib/api';
+import { ModalPortal } from '@/components/common/Modal';
+import { useToast } from '@/lib/toast-context';
+
+interface TaxItem {
+  id: string;
+  code: string;
+  name: string;
+  rate: number;
+  type: string;
+  scope?: 'SALES' | 'PURCHASE' | 'BOTH';
+  isDefault: boolean;
+}
+
+interface PaymentMethodItem {
+  id: string;
+  code: string;
+  name: string;
+  type: string;
+  isActive: boolean;
+}
+
+interface PaymentTermItem {
+  id: string;
+  code: string;
+  name: string;
+  dueDays?: number;
+  days?: number;
+  discountPercent?: number;
+  discountDays?: number;
+  isDefault?: boolean;
+}
+
+interface OrderTypeItem {
+  id: string;
+  code: string;
+  name: string;
+  markupPercent?: number;
+  markupPercentage?: number;
+  markupAmount: number;
+}
+
+const DEFAULT_ROLES = [
+  { code: 'OWNER', name: 'Owner / Direktur' },
+  { code: 'SUPER_ADMIN', name: 'Super Admin' },
+  { code: 'ADMIN', name: 'Administrator' },
+  { code: 'MANAGER', name: 'Manager Operasional' },
+  { code: 'STORE_MANAGER', name: 'Store Manager' },
+  { code: 'SUPERVISOR', name: 'Supervisor Toko / Gudang' },
+  { code: 'CASHIER', name: 'Kasir' },
+  { code: 'WAREHOUSE_STAFF', name: 'Staff Gudang' },
+];
+
+const DEFAULT_APPROVAL_SETTINGS = {
+  useCustom: true,
+  poApproval: {
+    required: true,
+    mode: 'ROLE',
+    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'PURCHASING'],
+    thresholdAmount: 5000000,
+  },
+  stockAdjustment: {
+    required: true,
+    mode: 'PIN_ROLE',
+    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
+  },
+  topTransaction: {
+    required: true,
+    mode: 'PIN_ROLE',
+    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'STORE_MANAGER', 'FINANCE'],
+  },
+  posAuth: {
+    voidRefund: {
+      required: true,
+      allowedRoleCodes: ['OWNER', 'ADMIN', 'SUPER_ADMIN', 'MANAGER', 'SUPERVISOR'],
+    },
+    openSession: {
+      required: false,
+      allowedRoleCodes: ['OWNER', 'ADMIN', 'SUPER_ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
+    },
+    closeSession: {
+      required: false,
+      allowedRoleCodes: ['OWNER', 'ADMIN', 'SUPER_ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
+    },
+    discrepancyOnly: {
+      required: true,
+      allowedRoleCodes: ['OWNER', 'ADMIN', 'SUPER_ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
+    },
+  },
+};
+
+function sanitizeApprovalSettings(raw: any, fallback = DEFAULT_APPROVAL_SETTINGS) {
+  if (!raw) return fallback;
+  return {
+    useCustom: raw.useCustom !== undefined ? !!raw.useCustom : (raw.outletId && raw.outletId !== 'ALL' ? false : true),
+    poApproval: {
+      required: raw.poApproval?.required ?? raw.poApproval?.enabled ?? fallback.poApproval.required,
+      mode: raw.poApproval?.mode ?? fallback.poApproval.mode,
+      allowedRoleCodes: Array.isArray(raw.poApproval?.allowedRoleCodes) ? raw.poApproval.allowedRoleCodes : fallback.poApproval.allowedRoleCodes,
+      thresholdAmount: Number(raw.poApproval?.thresholdAmount ?? raw.poApproval?.minAmount ?? fallback.poApproval.thresholdAmount),
+    },
+    stockAdjustment: {
+      required: raw.stockAdjustment?.required ?? raw.stockAdjustment?.requirePin ?? fallback.stockAdjustment.required,
+      mode: raw.stockAdjustment?.mode ?? fallback.stockAdjustment.mode,
+      allowedRoleCodes: Array.isArray(raw.stockAdjustment?.allowedRoleCodes) ? raw.stockAdjustment.allowedRoleCodes : fallback.stockAdjustment.allowedRoleCodes,
+    },
+    topTransaction: {
+      required: raw.topTransaction?.required ?? raw.topTransaction?.requirePin ?? fallback.topTransaction.required,
+      mode: raw.topTransaction?.mode ?? fallback.topTransaction.mode,
+      allowedRoleCodes: Array.isArray(raw.topTransaction?.allowedRoleCodes) ? raw.topTransaction.allowedRoleCodes : fallback.topTransaction.allowedRoleCodes,
+    },
+    posAuth: {
+      voidRefund: {
+        required: raw.posAuth?.voidRefund?.required ?? raw.posAuth?.requirePinForVoidRefund ?? fallback.posAuth.voidRefund.required,
+        allowedRoleCodes: Array.isArray(raw.posAuth?.voidRefund?.allowedRoleCodes) ? raw.posAuth.voidRefund.allowedRoleCodes : fallback.posAuth.voidRefund.allowedRoleCodes,
+      },
+      openSession: {
+        required: raw.posAuth?.openSession?.required ?? raw.posAuth?.requirePinForOpenShift ?? fallback.posAuth.openSession.required,
+        allowedRoleCodes: Array.isArray(raw.posAuth?.openSession?.allowedRoleCodes) ? raw.posAuth.openSession.allowedRoleCodes : fallback.posAuth.openSession.allowedRoleCodes,
+      },
+      closeSession: {
+        required: raw.posAuth?.closeSession?.required ?? raw.posAuth?.requirePinForCloseShift ?? fallback.posAuth.closeSession.required,
+        allowedRoleCodes: Array.isArray(raw.posAuth?.closeSession?.allowedRoleCodes) ? raw.posAuth.closeSession.allowedRoleCodes : fallback.posAuth.closeSession.allowedRoleCodes,
+      },
+      discrepancyOnly: {
+        required: raw.posAuth?.discrepancyOnly?.required ?? raw.posAuth?.requirePinForCashDiscrepancy ?? fallback.posAuth.discrepancyOnly.required,
+        allowedRoleCodes: Array.isArray(raw.posAuth?.discrepancyOnly?.allowedRoleCodes) ? raw.posAuth.discrepancyOnly.allowedRoleCodes : fallback.posAuth.discrepancyOnly.allowedRoleCodes,
+      },
+    },
+  };
+}
+
+export default function SettingsPage() {
+  const { t, locale } = useI18n();
+
+  const [activeTab, setActiveTab] = useState<'taxes' | 'payments' | 'terms' | 'channels' | 'approvals' | 'security'>('taxes');
+  const [loading, setLoading] = useState(true);
+
+  // SMTP & 2FA Security State
+  const [smtpForm, setSmtpForm] = useState({
+    host: '',
+    port: 587,
+    secure: false,
+    username: '',
+    password: '',
+    fromEmail: '',
+    fromName: 'RjPOS Security',
+    twoFactorMode: 'DISABLED',
+    topOtpEnabled: false,
+    otpExpiryMinutes: 10,
+    trustedDeviceDays: 30,
+  });
+  const [testRecipientEmail, setTestRecipientEmail] = useState('');
+  const [isTestingSmtp, setIsTestingSmtp] = useState(false);
+  const [isSavingSmtp, setIsSavingSmtp] = useState(false);
+
+  // Available Roles for Multiple Selection
+  const [availableRoles, setAvailableRoles] = useState<Array<{ code: string; name: string }>>(DEFAULT_ROLES);
+  const [outlets, setOutlets] = useState<Array<{ id: string; name: string; code: string }>>([]);
+  const [selectedOutletId, setSelectedOutletId] = useState<string>('ALL');
+  const [isSavingApprovals, setIsSavingApprovals] = useState<boolean>(false);
+
+  // Unified Approval & Authorization settings state (Per Outlet / Global)
+  const [approvalSettings, setApprovalSettings] = useState(DEFAULT_APPROVAL_SETTINGS);
+
+  // Data states
+  const [taxes, setTaxes] = useState<TaxItem[]>([]);
+  const [paymentMethods, setPaymentMethods] = useState<PaymentMethodItem[]>([]);
+  const [paymentTerms, setPaymentTerms] = useState<PaymentTermItem[]>([]);
+  const [orderTypes, setOrderTypes] = useState<OrderTypeItem[]>([]);
+
+  // Editing Item IDs
+  const [editingTaxId, setEditingTaxId] = useState<string | null>(null);
+  const [editingPmId, setEditingPmId] = useState<string | null>(null);
+  const [editingTermId, setEditingTermId] = useState<string | null>(null);
+  const [editingChannelId, setEditingChannelId] = useState<string | null>(null);
+
+  // Modal states
+  const [taxModalOpen, setTaxModalOpen] = useState(false);
+  const [taxForm, setTaxForm] = useState<{
+    code: string;
+    name: string;
+    rate: number;
+    type: 'EXCLUSIVE' | 'INCLUSIVE';
+    scope: 'SALES' | 'PURCHASE' | 'BOTH';
+    isDefault: boolean;
+  }>({
+    code: '',
+    name: '',
+    rate: 11,
+    type: 'EXCLUSIVE',
+    scope: 'BOTH',
+    isDefault: false,
+  });
+
+  const [pmModalOpen, setPmModalOpen] = useState(false);
+  const [pmForm, setPmForm] = useState({ code: '', name: '', type: 'CASH', isActive: true });
+
+  const [termModalOpen, setTermModalOpen] = useState(false);
+  const [termForm, setTermForm] = useState({ code: '', name: '', days: 30, isDefault: false });
+
+  const [channelModalOpen, setChannelModalOpen] = useState(false);
+  const [channelForm, setChannelForm] = useState({ code: '', name: '', markupPercentage: 0, markupAmount: 0 });
+
+  const { toast } = useToast();
+
+  const showNotification = (type: 'success' | 'error', message: string) => {
+    if (type === 'success') toast.success(message);
+    else toast.error(message);
+  };
+
+  useEffect(() => {
+    const handleOutletChanged = () => {
+      loadAllSettings();
+    };
+    window.addEventListener('rjpos:outlet-changed', handleOutletChanged);
+    return () => window.removeEventListener('rjpos:outlet-changed', handleOutletChanged);
+  }, []);
+
+  // Load All Settings Data
+  const loadAllSettings = async () => {
+    setLoading(true);
+    try {
+      const [taxRes, pmRes, termRes, otRes, rolesRes, appRes, smtpRes, outRes] = await Promise.all([
+        api.get<TaxItem[]>('/company/taxes'),
+        api.get<PaymentMethodItem[]>('/company/payment-methods'),
+        api.get<PaymentTermItem[]>('/company/payment-terms'),
+        api.get<OrderTypeItem[]>('/company/order-types'),
+        api.get<any[]>('/company/roles').catch(() => []),
+        api.get<any>('/company/approval-settings?outletId=ALL').catch(() => null),
+        api.get<any>('/company/smtp-config').catch(() => null),
+        api.get<any[]>('/company/outlets').catch(() => []),
+      ]);
+      setTaxes(taxRes || []);
+      setPaymentMethods(pmRes || []);
+      setPaymentTerms(termRes || []);
+      setOrderTypes(otRes || []);
+      setOutlets(outRes || []);
+
+      if (smtpRes) {
+        setSmtpForm({
+          host: smtpRes.host || '',
+          port: smtpRes.port || 587,
+          secure: !!smtpRes.secure,
+          username: smtpRes.username || '',
+          password: smtpRes.password || '',
+          fromEmail: smtpRes.fromEmail || '',
+          fromName: smtpRes.fromName || 'RjPOS Security',
+          twoFactorMode: smtpRes.twoFactorMode || 'DISABLED',
+          topOtpEnabled: !!smtpRes.topOtpEnabled,
+          otpExpiryMinutes: smtpRes.otpExpiryMinutes || 10,
+          trustedDeviceDays: smtpRes.trustedDeviceDays || 30,
+        });
+      }
+
+      if (rolesRes && rolesRes.length > 0) {
+        const fetched = rolesRes.map((r: any) => ({ code: r.code, name: r.name || r.code }));
+        const codeSet = new Set(fetched.map((r: any) => r.code));
+        const merged = [...fetched, ...DEFAULT_ROLES.filter((r) => !codeSet.has(r.code))];
+        setAvailableRoles(merged);
+      }
+
+      if (appRes) {
+        setApprovalSettings((prev) => sanitizeApprovalSettings(appRes, prev));
+      }
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal memuat data pengaturan');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadApprovalSettingsForOutlet = async (outletId: string) => {
+    setSelectedOutletId(outletId);
+    try {
+      const res: any = await api.get(`/company/approval-settings?outletId=${outletId}`);
+      if (res) {
+        setApprovalSettings((prev) => sanitizeApprovalSettings(res, prev));
+      }
+    } catch {
+      // fallback
+    }
+  };
+
+  const handleSaveApprovalSettings = async () => {
+    setIsSavingApprovals(true);
+    try {
+      await api.put('/company/approval-settings', {
+        outletId: selectedOutletId,
+        ...sanitizeApprovalSettings(approvalSettings),
+      });
+      const outletName = selectedOutletId === 'ALL' ? 'Semua Outlet (Default)' : outlets.find((o) => o.id === selectedOutletId)?.name || 'Outlet';
+      showNotification('success', `Pengaturan otorisasi & tier approval untuk "${outletName}" berhasil disimpan!`);
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal menyimpan pengaturan otorisasi');
+    } finally {
+      setIsSavingApprovals(false);
+    }
+  };
+
+  const handleSaveSmtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSavingSmtp(true);
+    try {
+      await api.put('/company/smtp-config', smtpForm);
+      showNotification('success', 'Konfigurasi SMTP & Kebijakan 2FA berhasil disimpan!');
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal menyimpan konfigurasi SMTP');
+    } finally {
+      setIsSavingSmtp(false);
+    }
+  };
+
+  const handleTestSmtp = async () => {
+    if (!testRecipientEmail || !testRecipientEmail.includes('@')) {
+      showNotification('error', 'Masukkan alamat email penerima uji coba yang valid');
+      return;
+    }
+
+    setIsTestingSmtp(true);
+    try {
+      const res = await api.post<any>('/company/smtp-config/test', { testRecipientEmail });
+      showNotification('success', res?.message || 'Email uji coba berhasil dikirim!');
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal mengirim email uji coba. Periksa host, port, dan kredensial.');
+    } finally {
+      setIsTestingSmtp(false);
+    }
+  };
+
+  useEffect(() => {
+    loadAllSettings();
+  }, []);
+
+  // Tax Handlers (Add, Edit, Delete)
+  const handleEditTax = (tx: TaxItem) => {
+    setEditingTaxId(tx.id);
+    setTaxForm({
+      code: tx.code,
+      name: tx.name,
+      rate: tx.rate,
+      type: (tx.type as 'EXCLUSIVE' | 'INCLUSIVE') || 'EXCLUSIVE',
+      scope: tx.scope || 'BOTH',
+      isDefault: tx.isDefault || false,
+    });
+    setTaxModalOpen(true);
+  };
+
+  const handleSaveTax = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      if (editingTaxId) {
+        await api.put(`/company/taxes/${editingTaxId}`, {
+          name: taxForm.name,
+          rate: Number(taxForm.rate),
+          type: taxForm.type,
+          scope: taxForm.scope,
+          isDefault: taxForm.isDefault,
+        });
+        showNotification('success', 'Pajak berhasil diperbarui');
+      } else {
+        await api.post('/company/taxes', {
+          code: taxForm.code,
+          name: taxForm.name,
+          rate: Number(taxForm.rate),
+          type: taxForm.type,
+          scope: taxForm.scope,
+          isDefault: taxForm.isDefault,
+        });
+        showNotification('success', 'Pajak berhasil ditambahkan');
+      }
+      setTaxModalOpen(false);
+      setEditingTaxId(null);
+      loadAllSettings();
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal menyimpan pajak');
+    }
+  };
+
+  const handleDeleteTax = async (tx: TaxItem) => {
+    if (!window.confirm(`Apakah Anda yakin ingin menghapus pajak "${tx.name}" (${tx.code})?`)) return;
+    try {
+      await api.delete(`/company/taxes/${tx.id}`);
+      showNotification('success', `Pajak "${tx.name}" berhasil dihapus`);
+      loadAllSettings();
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal menghapus pajak');
+    }
+  };
+
+  // Payment Method Handlers (Add, Edit, Delete)
+  const handleEditPaymentMethod = (pm: PaymentMethodItem) => {
+    setEditingPmId(pm.id);
+    setPmForm({
+      code: pm.code,
+      name: pm.name,
+      type: pm.type || 'CASH',
+      isActive: pm.isActive !== undefined ? pm.isActive : true,
+    });
+    setPmModalOpen(true);
+  };
+
+  const handleSavePaymentMethod = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      if (editingPmId) {
+        await api.put(`/company/payment-methods/${editingPmId}`, {
+          name: pmForm.name,
+          type: pmForm.type,
+          isActive: pmForm.isActive,
+        });
+        showNotification('success', 'Metode pembayaran berhasil diperbarui');
+      } else {
+        await api.post('/company/payment-methods', {
+          code: pmForm.code,
+          name: pmForm.name,
+          type: pmForm.type,
+          isActive: pmForm.isActive,
+        });
+        showNotification('success', 'Metode pembayaran berhasil ditambahkan');
+      }
+      setPmModalOpen(false);
+      setEditingPmId(null);
+      loadAllSettings();
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal menyimpan metode pembayaran');
+    }
+  };
+
+  const handleDeletePaymentMethod = async (pm: PaymentMethodItem) => {
+    if (!window.confirm(`Apakah Anda yakin ingin menghapus metode pembayaran "${pm.name}" (${pm.code})?`)) return;
+    try {
+      await api.delete(`/company/payment-methods/${pm.id}`);
+      showNotification('success', `Metode pembayaran "${pm.name}" berhasil dihapus`);
+      loadAllSettings();
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal menghapus metode pembayaran');
+    }
+  };
+
+  // Payment Term Handlers (Add, Edit, Delete)
+  const handleEditPaymentTerm = (pt: PaymentTermItem) => {
+    setEditingTermId(pt.id);
+    setTermForm({
+      code: pt.code,
+      name: pt.name,
+      days: pt.dueDays !== undefined ? pt.dueDays : (pt.days || 0),
+      isDefault: pt.isDefault || false,
+    });
+    setTermModalOpen(true);
+  };
+
+  const handleSavePaymentTerm = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      if (editingTermId) {
+        await api.put(`/company/payment-terms/${editingTermId}`, {
+          name: termForm.name,
+          dueDays: Number(termForm.days),
+          days: Number(termForm.days),
+        });
+        showNotification('success', 'Syarat pembayaran berhasil diperbarui');
+      } else {
+        await api.post('/company/payment-terms', {
+          code: termForm.code,
+          name: termForm.name,
+          dueDays: Number(termForm.days),
+          days: Number(termForm.days),
+          isDefault: termForm.isDefault,
+        });
+        showNotification('success', 'Syarat pembayaran berhasil ditambahkan');
+      }
+      setTermModalOpen(false);
+      setEditingTermId(null);
+      loadAllSettings();
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal menyimpan syarat pembayaran');
+    }
+  };
+
+  const handleDeletePaymentTerm = async (pt: PaymentTermItem) => {
+    if (!window.confirm(`Apakah Anda yakin ingin menghapus syarat pembayaran "${pt.name}" (${pt.code})?`)) return;
+    try {
+      await api.delete(`/company/payment-terms/${pt.id}`);
+      showNotification('success', `Syarat pembayaran "${pt.name}" berhasil dihapus`);
+      loadAllSettings();
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal menghapus syarat pembayaran');
+    }
+  };
+
+  // Sales Channel Handlers (Add, Edit, Delete)
+  const handleEditChannel = (ot: OrderTypeItem) => {
+    setEditingChannelId(ot.id);
+    setChannelForm({
+      code: ot.code,
+      name: ot.name,
+      markupPercentage: ot.markupPercent !== undefined ? ot.markupPercent : (ot.markupPercentage || 0),
+      markupAmount: ot.markupAmount || 0,
+    });
+    setChannelModalOpen(true);
+  };
+
+  const handleSaveChannel = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      if (editingChannelId) {
+        await api.put(`/company/order-types/${editingChannelId}`, {
+          name: channelForm.name,
+          markupPercent: Number(channelForm.markupPercentage),
+          markupAmount: Number(channelForm.markupAmount),
+          markupPercentage: Number(channelForm.markupPercentage),
+        });
+        showNotification('success', 'Channel penjualan berhasil diperbarui');
+      } else {
+        await api.post('/company/order-types', {
+          code: channelForm.code,
+          name: channelForm.name,
+          markupPercent: Number(channelForm.markupPercentage),
+          markupAmount: Number(channelForm.markupAmount),
+          markupPercentage: Number(channelForm.markupPercentage),
+        });
+        showNotification('success', 'Channel penjualan berhasil ditambahkan');
+      }
+      setChannelModalOpen(false);
+      setEditingChannelId(null);
+      loadAllSettings();
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal menyimpan channel penjualan');
+    }
+  };
+
+  const handleDeleteChannel = async (ot: OrderTypeItem) => {
+    if (!window.confirm(`Apakah Anda yakin ingin menghapus channel penjualan "${ot.name}" (${ot.code})?`)) return;
+    try {
+      await api.delete(`/company/order-types/${ot.id}`);
+      showNotification('success', `Channel penjualan "${ot.name}" berhasil dihapus`);
+      loadAllSettings();
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal menghapus channel penjualan');
+    }
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', paddingBottom: '80px', width: '100%', minHeight: '100%' }}>
+      {/* Page Header */}
+      <div className="page-header-container">
+        <div>
+          <h1 style={{ fontSize: '24px', marginBottom: '4px' }}>{t('settings.title')}</h1>
+          <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{t('settings.subtitle')}</p>
+        </div>
+      </div>
+
+      {/* Settings Tab Navigation (Responsive Horizontal Scroll) */}
+      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '8px', overflowX: 'auto', WebkitOverflowScrolling: 'touch', whiteSpace: 'nowrap' }}>
+        <button
+          type="button"
+          onClick={() => setActiveTab('taxes')}
+          className={`btn ${activeTab === 'taxes' ? 'btn-primary' : 'btn-ghost'}`}
+        >
+          🏷️ {t('settings.tabTaxes')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('payments')}
+          className={`btn ${activeTab === 'payments' ? 'btn-primary' : 'btn-ghost'}`}
+        >
+          💳 {t('settings.tabPaymentMethods')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('terms')}
+          className={`btn ${activeTab === 'terms' ? 'btn-primary' : 'btn-ghost'}`}
+        >
+          ⏳ {t('settings.tabPaymentTerms')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('channels')}
+          className={`btn ${activeTab === 'channels' ? 'btn-primary' : 'btn-ghost'}`}
+        >
+          📈 {t('settings.tabSalesChannels')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('approvals')}
+          className={`btn ${activeTab === 'approvals' ? 'btn-primary' : 'btn-ghost'}`}
+        >
+          {locale === 'id' ? '🛡️ Otorisasi & Tier Approval' : '🛡️ Approvals & Authorization'}
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('security')}
+          className={`btn ${activeTab === 'security' ? 'btn-primary' : 'btn-ghost'}`}
+        >
+          {locale === 'id' ? '🔒 Keamanan & Email SMTP' : '🔒 Security & SMTP Email'}
+        </button>
+      </div>
+
+      {loading && (
+        <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)' }}>
+          {t('common.loading')}
+        </div>
+      )}
+
+      {/* TAB 1: TAXES */}
+      {!loading && activeTab === 'taxes' && (
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <h2 style={{ fontSize: '18px' }}>{locale === 'id' ? 'Pajak Pertambahan Nilai (PPN / PB1)' : 'Value Added Tax (VAT / Sales Tax)'}</h2>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                {locale === 'id' 
+                  ? 'Atur tarif pajak dan mode kalkulasi Inclusive (Sudah Termasuk Pajak) vs Exclusive (Pajak Ditambahkan di Luar Harga).'
+                  : 'Configure tax rates and calculation modes: Inclusive (Tax Included in Price) vs Exclusive (Tax Added on Top).'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setEditingTaxId(null);
+                setTaxForm({ code: `TAX-${Date.now().toString().slice(-4)}`, name: '', rate: 11, type: 'EXCLUSIVE', scope: 'BOTH', isDefault: false });
+                setTaxModalOpen(true);
+              }}
+              className="btn btn-primary btn-sm"
+            >
+              + Tambah Pajak
+            </button>
+          </div>
+
+          <div className="table-container">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>{locale === 'id' ? 'Kode' : 'Code'}</th>
+                  <th>{locale === 'id' ? 'Nama Pajak' : 'Tax Name'}</th>
+                  <th>{locale === 'id' ? 'Kategori Pajak' : 'Tax Category'}</th>
+                  <th>{locale === 'id' ? 'Tarif (%)' : 'Rate (%)'}</th>
+                  <th>{locale === 'id' ? 'Tipe Perhitungan' : 'Calculation Type'}</th>
+                  <th>{locale === 'id' ? 'Status Default' : 'Default Status'}</th>
+                  <th style={{ width: '140px', textAlign: 'center' }}>{locale === 'id' ? 'Aksi' : 'Actions'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {taxes.map((tx) => (
+                  <tr key={tx.id}>
+                    <td><strong>{tx.code}</strong></td>
+                    <td>{tx.name}</td>
+                    <td>
+                      {tx.scope === 'SALES' && (
+                        <span className="badge" style={{ backgroundColor: '#E0F2FE', color: '#0369A1', fontWeight: 700 }}>
+                          🛒 Penjualan (Sales)
+                        </span>
+                      )}
+                      {tx.scope === 'PURCHASE' && (
+                        <span className="badge" style={{ backgroundColor: '#FEF3C7', color: '#92400E', fontWeight: 700 }}>
+                          📦 Pembelian (Purchase)
+                        </span>
+                      )}
+                      {(!tx.scope || tx.scope === 'BOTH') && (
+                        <span className="badge" style={{ backgroundColor: '#DCFCE7', color: '#166534', fontWeight: 700 }}>
+                          🔄 Keduanya (Sales & Purchase)
+                        </span>
+                      )}
+                    </td>
+                    <td><span className="badge badge-primary">{tx.rate}%</span></td>
+                    <td>
+                      <span className="badge badge-neutral">
+                        {tx.type === 'INCLUSIVE' ? 'Inclusive (Termasuk Harga)' : 'Exclusive (Di Luar Harga)'}
+                      </span>
+                    </td>
+                    <td>
+                      {tx.isDefault ? (
+                        <span className="badge badge-success">{locale === 'id' ? '⭐ Default Sistem' : '⭐ System Default'}</span>
+                      ) : (
+                        <span style={{ fontSize: '12px', color: 'var(--text-subtle)' }}>-</span>
+                      )}
+                    </td>
+                    <td style={{ textAlign: 'center' }}>
+                      <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          style={{ padding: '4px 8px', fontSize: '12px' }}
+                          onClick={() => handleEditTax(tx)}
+                          title={locale === 'id' ? 'Edit Pajak' : 'Edit Tax'}
+                        >
+                          ✏️ Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          style={{ padding: '4px 8px', fontSize: '12px', color: 'var(--color-danger)' }}
+                          onClick={() => handleDeleteTax(tx)}
+                          title={locale === 'id' ? 'Hapus Pajak' : 'Delete Tax'}
+                        >
+                          🗑️ Hapus
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: PAYMENT METHODS */}
+      {activeTab === 'payments' && (
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <h2 style={{ fontSize: '18px' }}>Metode Pembayaran Kasir (Tender Types)</h2>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                Aktifkan tender pembayaran multi-metode (Cash, EDC Card, QRIS Dinamis/Statis, Transfer Bank).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setEditingPmId(null);
+                setPmForm({ code: `PM-${Date.now().toString().slice(-4)}`, name: '', type: 'CASH', isActive: true });
+                setPmModalOpen(true);
+              }}
+              className="btn btn-primary btn-sm"
+            >
+              + Tambah Metode
+            </button>
+          </div>
+
+          <div className="table-container">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>{locale === 'id' ? 'Kode' : 'Code'}</th>
+                  <th>{locale === 'id' ? 'Nama Metode Pembayaran' : 'Payment Method Name'}</th>
+                  <th>{locale === 'id' ? 'Kategori Tender' : 'Tender Category'}</th>
+                  <th>{locale === 'id' ? 'Status' : 'Status'}</th>
+                  <th style={{ width: '140px', textAlign: 'center' }}>{locale === 'id' ? 'Aksi' : 'Actions'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paymentMethods.map((pm) => (
+                  <tr key={pm.id}>
+                    <td><strong>{pm.code}</strong></td>
+                    <td>{pm.name}</td>
+                    <td><span className="badge badge-neutral">{pm.type}</span></td>
+                    <td>
+                      {pm.isActive ? (
+                        <span className="badge badge-success">{t('common.active')}</span>
+                      ) : (
+                        <span className="badge badge-danger">{t('common.inactive')}</span>
+                      )}
+                    </td>
+                    <td style={{ textAlign: 'center' }}>
+                      <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          style={{ padding: '4px 8px', fontSize: '12px' }}
+                          onClick={() => handleEditPaymentMethod(pm)}
+                          title={locale === 'id' ? 'Edit Metode' : 'Edit Method'}
+                        >
+                          ✏️ Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          style={{ padding: '4px 8px', fontSize: '12px', color: 'var(--color-danger)' }}
+                          onClick={() => handleDeletePaymentMethod(pm)}
+                          title={locale === 'id' ? 'Hapus Metode' : 'Delete Method'}
+                        >
+                          🗑️ Hapus
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: PAYMENT TERMS */}
+      {activeTab === 'terms' && (
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <h2 style={{ fontSize: '18px' }}>Syarat Pembayaran & Jatuh Tempo (Payment Terms)</h2>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                Konfigurasi durasi termin kredit (Cash, NET 7 Hari, NET 30 Hari) untuk pelanggan kredit dan supplier.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setEditingTermId(null);
+                setTermForm({ code: `NET-${Date.now().toString().slice(-3)}`, name: '', days: 30, isDefault: false });
+                setTermModalOpen(true);
+              }}
+              className="btn btn-primary btn-sm"
+            >
+              + Tambah Syarat Bayar
+            </button>
+          </div>
+
+          <div className="table-container">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>{locale === 'id' ? 'Kode' : 'Code'}</th>
+                  <th>{locale === 'id' ? 'Nama Termin' : 'Term Name'}</th>
+                  <th>{locale === 'id' ? 'Durasi Hari' : 'Duration (Days)'}</th>
+                  <th>{locale === 'id' ? 'Status Default' : 'Default Status'}</th>
+                  <th style={{ width: '140px', textAlign: 'center' }}>{locale === 'id' ? 'Aksi' : 'Actions'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paymentTerms.map((pt) => {
+                  const daysVal = pt.dueDays !== undefined ? pt.dueDays : (pt.days || 0);
+                  return (
+                    <tr key={pt.id}>
+                      <td><strong>{pt.code}</strong></td>
+                      <td>{pt.name}</td>
+                      <td><span className="badge badge-primary">{daysVal} {locale === 'id' ? 'Hari' : 'Days'}</span></td>
+                      <td>
+                        {pt.isDefault ? (
+                          <span className="badge badge-success">⭐ Default</span>
+                        ) : (
+                          <span style={{ fontSize: '12px', color: 'var(--text-subtle)' }}>-</span>
+                        )}
+                      </td>
+                      <td style={{ textAlign: 'center' }}>
+                        <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            style={{ padding: '4px 8px', fontSize: '12px' }}
+                            onClick={() => handleEditPaymentTerm(pt)}
+                            title="Edit Syarat Bayar"
+                          >
+                            ✏️ Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            style={{ padding: '4px 8px', fontSize: '12px', color: 'var(--color-danger)' }}
+                            onClick={() => handleDeletePaymentTerm(pt)}
+                            title={locale === 'id' ? 'Hapus Syarat Bayar' : 'Delete Payment Term'}
+                          >
+                            🗑️ Hapus
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: SALES CHANNELS / ORDER TYPES */}
+      {activeTab === 'channels' && (
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <h2 style={{ fontSize: '18px' }}>Channel Penjualan & Markup Harga</h2>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                Konfigurasi markup harga otomatis berdasarkan channel penjualan (Dine In, Take Away, ShopeeFood, GrabFood).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setEditingChannelId(null);
+                setChannelForm({ code: `CH-${Date.now().toString().slice(-4)}`, name: '', markupPercentage: 0, markupAmount: 0 });
+                setChannelModalOpen(true);
+              }}
+              className="btn btn-primary btn-sm"
+            >
+              + Tambah Channel
+            </button>
+          </div>
+
+          <div className="table-container">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>{locale === 'id' ? 'Kode' : 'Code'}</th>
+                  <th>{locale === 'id' ? 'Nama Channel Penjualan' : 'Sales Channel Name'}</th>
+                  <th>{locale === 'id' ? 'Markup Persentase (%)' : 'Markup Percentage (%)'}</th>
+                  <th>{locale === 'id' ? 'Markup Nominal (Rp)' : 'Markup Amount (Rp)'}</th>
+                  <th style={{ width: '140px', textAlign: 'center' }}>{locale === 'id' ? 'Aksi' : 'Actions'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {orderTypes.map((ot) => {
+                  const markupPct = ot.markupPercent !== undefined ? ot.markupPercent : (ot.markupPercentage || 0);
+                  const markupAmt = ot.markupAmount || 0;
+                  return (
+                    <tr key={ot.id}>
+                      <td><strong>{ot.code}</strong></td>
+                      <td>{ot.name}</td>
+                      <td>
+                        {markupPct > 0 ? (
+                          <span className="badge badge-warning">+{markupPct}%</span>
+                        ) : markupPct < 0 ? (
+                          <span className="badge badge-success">{markupPct}%</span>
+                        ) : (
+                          <span style={{ color: 'var(--text-muted)' }}>0%</span>
+                        )}
+                      </td>
+                      <td>
+                        {markupAmt > 0 ? (
+                          <span className="badge badge-warning">+Rp {markupAmt.toLocaleString()}</span>
+                        ) : markupAmt < 0 ? (
+                          <span className="badge badge-success">-Rp {Math.abs(markupAmt).toLocaleString()}</span>
+                        ) : (
+                          <span style={{ color: 'var(--text-muted)' }}>Rp 0</span>
+                        )}
+                      </td>
+                      <td style={{ textAlign: 'center' }}>
+                        <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            style={{ padding: '4px 8px', fontSize: '12px' }}
+                            onClick={() => handleEditChannel(ot)}
+                            title="Edit Channel"
+                          >
+                            ✏️ Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            style={{ padding: '4px 8px', fontSize: '12px', color: 'var(--color-danger)' }}
+                            onClick={() => handleDeleteChannel(ot)}
+                            title={locale === 'id' ? 'Hapus Channel' : 'Delete Channel'}
+                          >
+                            🗑️ Hapus
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 5: APPROVALS & AUTHORIZATION TIERS */}
+      {!loading && activeTab === 'approvals' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          {/* Top Control Card: Outlet Selector & Global Save */}
+          <div className="card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+              <div>
+                <h2 style={{ fontSize: '18px', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span>🛡️</span> {locale === 'id' ? 'Konfigurasi Otorisasi & Tier Approval Per Outlet' : 'Authorization & Multi-Tier Approvals by Outlet'}
+                </h2>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
+                  Tentukan role/jabatan yang berhak menyetujui Purchase Order (PO), penyesuaian stok, transaksi piutang (TOP), serta otorisasi terminal kasir.
+                </p>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                    🏢 Target Outlet:
+                  </label>
+                  <select
+                    className="form-select"
+                    style={{ minWidth: '220px', fontWeight: 600 }}
+                    value={selectedOutletId}
+                    onChange={(e) => loadApprovalSettingsForOutlet(e.target.value)}
+                  >
+                    <option value="ALL">🌐 {locale === 'id' ? 'Semua Outlet (Default Organisasi)' : 'All Outlets (Organization Default)'}</option>
+                    {outlets.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        📍 {o.name} ({o.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={handleSaveApprovalSettings}
+                  disabled={isSavingApprovals}
+                >
+                  {isSavingApprovals ? 'Menyimpan...' : '💾 Simpan Pengaturan Otorisasi'}
+                </button>
+              </div>
+            </div>
+
+            <div style={{ marginTop: '14px', padding: '10px 14px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '12px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span>ℹ️</span>
+              <span>
+                Saat ini mengonfigurasi:{' '}
+                <strong style={{ color: 'var(--color-primary)' }}>
+                  {selectedOutletId === 'ALL'
+                    ? 'Default Global Organisasi (Berlaku untuk semua outlet yang tidak memiliki setting khusus)'
+                    : `Outlet Spesifik: ${outlets.find((o) => o.id === selectedOutletId)?.name || selectedOutletId}`}
+                </strong>
+              </span>
+            </div>
+          </div>
+
+          {/* Helper Function for Role Multi Select */}
+          {(() => {
+            const cur = sanitizeApprovalSettings(approvalSettings);
+            const isLocked = selectedOutletId !== 'ALL' && !cur.useCustom;
+
+            const renderRoleSelector = (
+              selectedRoles: string[],
+              onChange: (roles: string[]) => void,
+              title = 'Pilih Role yang Berhak Memberi Otorisasi:',
+              disabled = false
+            ) => {
+              const toggleRole = (code: string) => {
+                if (disabled) return;
+                if (selectedRoles.includes(code)) {
+                  onChange(selectedRoles.filter((c) => c !== code));
+                } else {
+                  onChange([...selectedRoles, code]);
+                }
+              };
+
+              return (
+                <div style={{ marginTop: '10px', opacity: disabled ? 0.65 : 1 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                    <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)' }}>{title}</span>
+                    {!disabled && (
+                      <div style={{ display: 'flex', gap: '6px', fontSize: '11px' }}>
+                        <button
+                          type="button"
+                          onClick={() => onChange(availableRoles.map((r) => r.code))}
+                          style={{ background: 'none', border: 'none', color: 'var(--color-primary)', cursor: 'pointer', padding: 0 }}
+                        >
+                          Pilih Semua
+                        </button>
+                        <span style={{ color: 'var(--border-subtle)' }}>|</span>
+                        <button
+                          type="button"
+                          onClick={() => onChange([])}
+                          style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 0 }}
+                        >
+                          Hapus Semua
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                    {availableRoles.map((r) => {
+                      const isSelected = selectedRoles.includes(r.code);
+                      return (
+                        <button
+                          key={r.code}
+                          type="button"
+                          disabled={disabled}
+                          onClick={() => toggleRole(r.code)}
+                          style={{
+                            padding: '4px 10px',
+                            borderRadius: '16px',
+                            fontSize: '11px',
+                            fontWeight: isSelected ? 600 : 400,
+                            border: isSelected ? '1px solid var(--color-primary)' : '1px solid var(--border-subtle)',
+                            background: isSelected ? 'rgba(14, 165, 233, 0.15)' : 'var(--bg-canvas)',
+                            color: isSelected ? 'var(--color-primary)' : 'var(--text-muted)',
+                            cursor: disabled ? 'not-allowed' : 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            transition: 'all 0.15s ease',
+                          }}
+                        >
+                          <span>{isSelected ? '✓' : '+'}</span>
+                          <span>{r.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            };
+
+            return (
+              <div>
+                {/* Outlet Mode Selector Banner (Hanya muncul jika memilih outlet spesifik) */}
+                {selectedOutletId !== 'ALL' && (
+                  <div
+                    style={{
+                      marginBottom: '20px',
+                      padding: '16px 20px',
+                      background: cur.useCustom ? 'rgba(14, 165, 233, 0.08)' : 'var(--bg-subtle)',
+                      borderRadius: 'var(--radius-md)',
+                      border: cur.useCustom ? '1.5px solid rgba(14, 165, 233, 0.4)' : '1px solid var(--border-subtle)',
+                      boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <span style={{ fontSize: '18px' }}>{cur.useCustom ? '⚙️' : '🌐'}</span>
+                          <h4 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>
+                            Mode Pengaturan: {outlets.find((o) => o.id === selectedOutletId)?.name || 'Outlet'}
+                          </h4>
+                          <span
+                            className="badge"
+                            style={{
+                              fontSize: '11px',
+                              padding: '2px 8px',
+                              borderRadius: '12px',
+                              background: cur.useCustom ? 'rgba(14, 165, 233, 0.2)' : 'rgba(100, 116, 139, 0.2)',
+                              color: cur.useCustom ? 'var(--color-primary)' : 'var(--text-muted)',
+                            }}
+                          >
+                            {cur.useCustom ? 'Pengaturan Khusus Outlet' : 'Mewarisi Default Perusahaan'}
+                          </span>
+                        </div>
+                        <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
+                          Pilih apakah outlet ini menggunakan konfigurasi standar perusahaan atau memiliki hak otorisasi tersendiri.
+                        </p>
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setApprovalSettings((prev) => {
+                              const s = sanitizeApprovalSettings(prev);
+                              return { ...s, useCustom: false };
+                            })
+                          }
+                          className={`btn ${!cur.useCustom ? 'btn-primary' : 'btn-outline'}`}
+                          style={{ fontSize: '12px', padding: '8px 16px', display: 'flex', alignItems: 'center', gap: '6px' }}
+                        >
+                          <span>🌐</span> Ikuti Default Perusahaan
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setApprovalSettings((prev) => {
+                              const s = sanitizeApprovalSettings(prev);
+                              return { ...s, useCustom: true };
+                            })
+                          }
+                          className={`btn ${cur.useCustom ? 'btn-primary' : 'btn-outline'}`}
+                          style={{ fontSize: '12px', padding: '8px 16px', display: 'flex', alignItems: 'center', gap: '6px' }}
+                        >
+                          <span>⚡</span> Gunakan Settingan Outlet Khusus
+                        </button>
+                      </div>
+                    </div>
+
+                    {!cur.useCustom && (
+                      <div
+                        style={{
+                          marginTop: '14px',
+                          padding: '10px 14px',
+                          background: 'var(--bg-canvas)',
+                          borderRadius: '6px',
+                          fontSize: '12px',
+                          color: 'var(--text-muted)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          border: '1px dashed var(--border-subtle)',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <span>🔒</span>
+                          <span>
+                            Nilai di bawah ini adalah <strong>preview dari pengaturan default perusahaan</strong>. Form terkunci untuk menghindari perubahan tidak sengaja.
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setApprovalSettings((prev) => {
+                              const s = sanitizeApprovalSettings(prev);
+                              return { ...s, useCustom: true };
+                            })
+                          }
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: 'var(--color-primary)',
+                            cursor: 'pointer',
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            textDecoration: 'underline',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          Buka Kunci / Edit Khusus Outlet Ini →
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '20px' }}>
+                  {/* Module 1: PO Approval Tier */}
+                  <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', opacity: isLocked ? 0.75 : 1 }}>
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
+                        <div>
+                          <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <span>📦</span> Approval Purchase Order (PO)
+                          </h3>
+                          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
+                            Otorisasi persetujuan pembelian berdasarkan jabatan/role terpilih saja.
+                          </p>
+                        </div>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
+                          <input
+                            type="checkbox"
+                            disabled={isLocked}
+                            checked={cur.poApproval.required}
+                            onChange={(e) =>
+                              setApprovalSettings((prev) => {
+                                const s = sanitizeApprovalSettings(prev);
+                                return { ...s, poApproval: { ...s.poApproval, required: e.target.checked } };
+                              })
+                            }
+                            style={{ width: '16px', height: '16px' }}
+                          />
+                          <span style={{ fontSize: '12px', fontWeight: 600 }}>
+                            {cur.poApproval.required ? 'Aktif' : 'Nonaktif'}
+                          </span>
+                        </label>
+                      </div>
+
+                      <div style={{ marginTop: '12px' }}>
+                        <div className="form-group">
+                          <label className="form-label" style={{ fontWeight: 600 }}>
+                            Batas Nominal Wajib Approval (Threshold Rp)
+                          </label>
+                          <input
+                            type="number"
+                            disabled={isLocked}
+                            className="form-input"
+                            placeholder="0 = Seluruh nominal wajib approval"
+                            value={cur.poApproval.thresholdAmount}
+                            onChange={(e) =>
+                              setApprovalSettings((prev) => {
+                                const s = sanitizeApprovalSettings(prev);
+                                return { ...s, poApproval: { ...s.poApproval, thresholdAmount: parseFloat(e.target.value) || 0 } };
+                              })
+                            }
+                          />
+                          <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                            PO dengan total di atas nominal ini wajib disetujui oleh role terpilih sebelum penerimaan barang (GRN).
+                          </p>
+                        </div>
+
+                        {renderRoleSelector(
+                          cur.poApproval.allowedRoleCodes,
+                          (roles) =>
+                            setApprovalSettings((prev) => {
+                              const s = sanitizeApprovalSettings(prev);
+                              return { ...s, poApproval: { ...s.poApproval, allowedRoleCodes: roles } };
+                            }),
+                          'Jabatan / Role yang Berhak Menyetujui PO:',
+                          isLocked
+                        )}
+                      </div>
+                    </div>
+
+                    <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                      💡 Staf purchasing dapat membuat draft PO, namun hanya role di atas yang dapat menekan tombol <strong>Approve</strong>.
+                    </div>
+                  </div>
+
+                  {/* Module 2: Stock Adjustment PIN */}
+                  <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', opacity: isLocked ? 0.75 : 1 }}>
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
+                        <div>
+                          <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <span>📊</span> Penyesuaian Stok (Stock Adjustment)
+                          </h3>
+                          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
+                            Otorisasi PIN Supervisor dari role terpilih saja saat koreksi barang rusak/hilang/opname.
+                          </p>
+                        </div>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
+                          <input
+                            type="checkbox"
+                            disabled={isLocked}
+                            checked={cur.stockAdjustment.required}
+                            onChange={(e) =>
+                              setApprovalSettings((prev) => {
+                                const s = sanitizeApprovalSettings(prev);
+                                return { ...s, stockAdjustment: { ...s.stockAdjustment, required: e.target.checked } };
+                              })
+                            }
+                            style={{ width: '16px', height: '16px' }}
+                          />
+                          <span style={{ fontSize: '12px', fontWeight: 600 }}>
+                            {cur.stockAdjustment.required ? 'Aktif' : 'Nonaktif'}
+                          </span>
+                        </label>
+                      </div>
+
+                      <div style={{ marginTop: '12px' }}>
+                        <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
+                          Setiap mutasi stok manual dan koreksi stok opname wajib memasukkan PIN otorisasi dari salah satu role berikut:
+                        </p>
+
+                        {renderRoleSelector(
+                          cur.stockAdjustment.allowedRoleCodes,
+                          (roles) =>
+                            setApprovalSettings((prev) => {
+                              const s = sanitizeApprovalSettings(prev);
+                              return { ...s, stockAdjustment: { ...s.stockAdjustment, allowedRoleCodes: roles } };
+                            }),
+                          'Jabatan / Role yang Berhak Memberi PIN Koreksi Stok:',
+                          isLocked
+                        )}
+                      </div>
+                    </div>
+
+                    <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                      🔒 Mencegah kecurangan atau manipulasi quantity stok fisik tanpa otorisasi penanggung jawab gudang/toko.
+                    </div>
+                  </div>
+
+                  {/* Module 3: TOP Transaction PIN */}
+                  <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', opacity: isLocked ? 0.75 : 1 }}>
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
+                        <div>
+                          <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <span>💳</span> Transaksi TOP (Piutang / Tempo)
+                          </h3>
+                          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
+                            Otorisasi PIN Supervisor dari role terpilih saja saat transaksi penjualan bertempo / kredit.
+                          </p>
+                        </div>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
+                          <input
+                            type="checkbox"
+                            disabled={isLocked}
+                            checked={cur.topTransaction.required}
+                            onChange={(e) =>
+                              setApprovalSettings((prev) => {
+                                const s = sanitizeApprovalSettings(prev);
+                                return { ...s, topTransaction: { ...s.topTransaction, required: e.target.checked } };
+                              })
+                            }
+                            style={{ width: '16px', height: '16px' }}
+                          />
+                          <span style={{ fontSize: '12px', fontWeight: 600 }}>
+                            {cur.topTransaction.required ? 'Aktif' : 'Nonaktif'}
+                          </span>
+                        </label>
+                      </div>
+
+                      <div style={{ marginTop: '12px' }}>
+                        <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
+                          Penerbitan faktur tempo atau checkout kredit pelanggan wajib diverifikasi menggunakan PIN dari salah satu role berikut:
+                        </p>
+
+                        {renderRoleSelector(
+                          cur.topTransaction.allowedRoleCodes,
+                          (roles) =>
+                            setApprovalSettings((prev) => {
+                              const s = sanitizeApprovalSettings(prev);
+                              return { ...s, topTransaction: { ...s.topTransaction, allowedRoleCodes: roles } };
+                            }),
+                          'Jabatan / Role yang Berhak Memberi PIN Otorisasi TOP:',
+                          isLocked
+                        )}
+                      </div>
+                    </div>
+
+                    <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                      🛡️ Mengontrol risiko piutang dagang tak tertagih dengan validasi otorisasi dari pejabat berwenang.
+                    </div>
+                  </div>
+
+                  {/* Module 4: POS Terminal Authorization Policies */}
+                  <div className="card" style={{ gridColumn: '1 / -1', opacity: isLocked ? 0.75 : 1 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
+                      <div>
+                        <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span>🔒</span> Otorisasi Terminal Kasir (POS Authorization Policy)
+                        </h3>
+                        <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
+                          Konfigurasi kontrol peran (Role-Based Access) & PIN supervisor untuk 4 skenario operasional kasir.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px', marginTop: '12px' }}>
+                      {/* Policy Card 1: Void & Refund */}
+                      <div style={{ padding: '14px', background: 'var(--bg-surface)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: isLocked ? 'not-allowed' : 'pointer', fontSize: '13px', fontWeight: 700 }}>
+                          <input
+                            type="checkbox"
+                            disabled={isLocked}
+                            checked={cur.posAuth.voidRefund.required}
+                            onChange={(e) =>
+                              setApprovalSettings((prev) => {
+                                const s = sanitizeApprovalSettings(prev);
+                                return {
+                                  ...s,
+                                  posAuth: {
+                                    ...s.posAuth,
+                                    voidRefund: { ...s.posAuth.voidRefund, required: e.target.checked },
+                                  },
+                                };
+                              })
+                            }
+                          />
+                          <span>1. {locale === 'id' ? 'Void Transaksi & Retur Kasir' : 'Transaction Void & Cashier Return'}</span>
+                        </label>
+                        <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', marginLeft: '22px' }}>
+                          Memerlukan PIN / Otorisasi Supervisor jika kasir membatalkan transaksi atau meretur barang.
+                        </p>
+                        {cur.posAuth.voidRefund.required && (
+                          <div style={{ marginLeft: '22px' }}>
+                            {renderRoleSelector(
+                              cur.posAuth.voidRefund.allowedRoleCodes,
+                              (roles) =>
+                                setApprovalSettings((prev) => {
+                                  const s = sanitizeApprovalSettings(prev);
+                                  return {
+                                    ...s,
+                                    posAuth: {
+                                      ...s.posAuth,
+                                      voidRefund: { ...s.posAuth.voidRefund, allowedRoleCodes: roles },
+                                    },
+                                  };
+                                }),
+                              'Role yang berhak otorisasi Void & Retur:',
+                              isLocked
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Policy Card 2: Open Shift / Session */}
+                      <div style={{ padding: '14px', background: 'var(--bg-surface)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: isLocked ? 'not-allowed' : 'pointer', fontSize: '13px', fontWeight: 700 }}>
+                          <input
+                            type="checkbox"
+                            disabled={isLocked}
+                            checked={cur.posAuth.openSession.required}
+                            onChange={(e) =>
+                              setApprovalSettings((prev) => {
+                                const s = sanitizeApprovalSettings(prev);
+                                return {
+                                  ...s,
+                                  posAuth: {
+                                    ...s.posAuth,
+                                    openSession: { ...s.posAuth.openSession, required: e.target.checked },
+                                  },
+                                };
+                              })
+                            }
+                          />
+                          <span>2. {locale === 'id' ? 'Buka Sesi Kasir (Open Shift)' : 'Open Cashier Shift (Open Shift)'}</span>
+                        </label>
+                        <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', marginLeft: '22px' }}>
+                          Wajib otorisasi supervisor sebelum kasir dapat membuka modal awal & memulai shift baru.
+                        </p>
+                        {cur.posAuth.openSession.required && (
+                          <div style={{ marginLeft: '22px' }}>
+                            {renderRoleSelector(
+                              cur.posAuth.openSession.allowedRoleCodes,
+                              (roles) =>
+                                setApprovalSettings((prev) => {
+                                  const s = sanitizeApprovalSettings(prev);
+                                  return {
+                                    ...s,
+                                    posAuth: {
+                                      ...s.posAuth,
+                                      openSession: { ...s.posAuth.openSession, allowedRoleCodes: roles },
+                                    },
+                                  };
+                                }),
+                              'Role yang berhak otorisasi Buka Shift:',
+                              isLocked
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Policy Card 3: Close Shift / Session */}
+                      <div style={{ padding: '14px', background: 'var(--bg-surface)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: isLocked ? 'not-allowed' : 'pointer', fontSize: '13px', fontWeight: 700 }}>
+                          <input
+                            type="checkbox"
+                            disabled={isLocked}
+                            checked={cur.posAuth.closeSession.required}
+                            onChange={(e) =>
+                              setApprovalSettings((prev) => {
+                                const s = sanitizeApprovalSettings(prev);
+                                return {
+                                  ...s,
+                                  posAuth: {
+                                    ...s.posAuth,
+                                    closeSession: { ...s.posAuth.closeSession, required: e.target.checked },
+                                  },
+                                };
+                              })
+                            }
+                          />
+                          <span>3. {locale === 'id' ? 'Tutup Sesi Kasir (Close Shift / X-Report)' : 'Close Cashier Shift (Close Shift / X-Report)'}</span>
+                        </label>
+                        <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', marginLeft: '22px' }}>
+                          Wajib otorisasi supervisor pada setiap proses penutupan shift kasir.
+                        </p>
+                        {cur.posAuth.closeSession.required && (
+                          <div style={{ marginLeft: '22px' }}>
+                            {renderRoleSelector(
+                              cur.posAuth.closeSession.allowedRoleCodes,
+                              (roles) =>
+                                setApprovalSettings((prev) => {
+                                  const s = sanitizeApprovalSettings(prev);
+                                  return {
+                                    ...s,
+                                    posAuth: {
+                                      ...s.posAuth,
+                                      closeSession: { ...s.posAuth.closeSession, allowedRoleCodes: roles },
+                                    },
+                                  };
+                                }),
+                              'Role yang berhak otorisasi Tutup Shift:',
+                              isLocked
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Policy Card 4: Discrepancy Only Shift Close Guard */}
+                      <div style={{ padding: '14px', background: 'var(--bg-surface)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: isLocked ? 'not-allowed' : 'pointer', fontSize: '13px', fontWeight: 700 }}>
+                          <input
+                            type="checkbox"
+                            disabled={isLocked}
+                            checked={cur.posAuth.discrepancyOnly.required}
+                            onChange={(e) =>
+                              setApprovalSettings((prev) => {
+                                const s = sanitizeApprovalSettings(prev);
+                                return {
+                                  ...s,
+                                  posAuth: {
+                                    ...s.posAuth,
+                                    discrepancyOnly: { ...s.posAuth.discrepancyOnly, required: e.target.checked },
+                                  },
+                                };
+                              })
+                            }
+                          />
+                          <span>4. {locale === 'id' ? 'Selisih Kas Saat Tutup Sesi (Z-Report)' : 'Cash Discrepancy at Session Close (Z-Report)'}</span>
+                        </label>
+                        <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', marginLeft: '22px' }}>
+                          Wajib otorisasi supervisor bila terdapat selisih antara kas fisik di laci dengan sistem.
+                        </p>
+                        {cur.posAuth.discrepancyOnly.required && (
+                          <div style={{ marginLeft: '22px' }}>
+                            {renderRoleSelector(
+                              cur.posAuth.discrepancyOnly.allowedRoleCodes,
+                              (roles) =>
+                                setApprovalSettings((prev) => {
+                                  const s = sanitizeApprovalSettings(prev);
+                                  return {
+                                    ...s,
+                                    posAuth: {
+                                      ...s.posAuth,
+                                      discrepancyOnly: { ...s.posAuth.discrepancyOnly, allowedRoleCodes: roles },
+                                    },
+                                  };
+                                }),
+                              'Role yang berhak otorisasi Selisih Kas:',
+                              isLocked
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+      )}
+
+      {/* TAB 6: SECURITY & EMAIL SMTP CONFIGURATION */}
+      {!loading && activeTab === 'security' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          {/* Card 1: 2FA Authentication Policy */}
+          <div className="card">
+            <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+              <div>
+                <h2 style={{ fontSize: '18px', margin: 0 }}>🔒 {locale === 'id' ? 'Kebijakan Autentikasi 2-Faktor (2FA / OTP Email)' : 'Two-Factor Authentication Policy (2FA / Email OTP)'}</h2>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                  {locale === 'id'
+                    ? 'Amankan akses akun login dengan verifikasi kode OTP 6-digit yang dikirimkan langsung ke email resmi pengguna.'
+                    : 'Secure account logins with a 6-digit OTP verification code sent directly to the user registered email.'}
+                </p>
+              </div>
+              <span className={`badge ${smtpForm.twoFactorMode === 'DISABLED' ? 'badge-neutral' : 'badge-success'}`}>
+                Status: {smtpForm.twoFactorMode === 'DISABLED' ? '2FA Nonaktif' : '2FA Aktif'}
+              </span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginTop: '16px' }}>
+              <div className="form-group">
+                <label className="form-label" style={{ fontWeight: 700 }}>
+                  {locale === 'id' ? 'Kebijakan Pemberlakuan 2FA *' : '2FA Enforcement Policy *'}
+                </label>
+                <select
+                  className="form-select"
+                  value={smtpForm.twoFactorMode}
+                  onChange={(e) => setSmtpForm((p) => ({ ...p, twoFactorMode: e.target.value }))}
+                >
+                  <option value="DISABLED">{locale === 'id' ? '🔴 DISABLED (Nonaktif - Login langsung dengan Password)' : '🔴 DISABLED (Disabled - Standard Password Login)'}</option>
+                  <option value="OPTIONAL">{locale === 'id' ? '🟡 OPTIONAL (Opsional - Berdasarkan toggle per-user di Data Pengguna)' : '🟡 OPTIONAL (Optional - Configurable per user)'}</option>
+                  <option value="ENFORCED_ADMIN">{locale === 'id' ? '🛡️ ENFORCED_ADMIN (Wajib untuk Super Admin, Admin, Owner & Manager)' : '🛡️ ENFORCED_ADMIN (Required for Admin, Owner & Manager roles)'}</option>
+                  <option value="ENFORCED_ALL">{locale === 'id' ? '🔒 ENFORCED_ALL (Wajib untuk Seluruh Pengguna Organisasi)' : '🔒 ENFORCED_ALL (Enforced for All Organization Users)'}</option>
+                </select>
+                <p style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '6px', lineHeight: 1.4 }}>
+                  {smtpForm.twoFactorMode === 'DISABLED' && 'Pengguna masuk hanya dengan email dan password tanpa perlu verifikasi email.'}
+                  {smtpForm.twoFactorMode === 'OPTIONAL' && 'Admin dapat mengaktifkan 2FA per individu di menu Pengguna & Hak Akses.'}
+                  {smtpForm.twoFactorMode === 'ENFORCED_ADMIN' && 'Akun administratif wajib verifikasi OTP, sedangkan kasir/staff operasional login cepat.'}
+                  {smtpForm.twoFactorMode === 'ENFORCED_ALL' && 'Semua staf dan kasir wajib memasukkan kode OTP email pada setiap login baru.'}
+                </p>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label" style={{ fontWeight: 700 }}>
+                  Masa Berlaku Kode OTP (Menit)
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="60"
+                  className="form-input"
+                  value={smtpForm.otpExpiryMinutes}
+                  onChange={(e) => setSmtpForm((p) => ({ ...p, otpExpiryMinutes: parseInt(e.target.value) || 10 }))}
+                />
+                <p style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                  Waktu kedaluwarsa kode 6-digit sebelum pengguna harus meminta kirim ulang (disarankan 5–15 menit).
+                </p>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label" style={{ fontWeight: 700 }}>
+                  Masa Berlaku &quot;Ingat Perangkat Ini&quot; (Hari)
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="90"
+                  className="form-input"
+                  value={smtpForm.trustedDeviceDays}
+                  onChange={(e) => setSmtpForm((p) => ({ ...p, trustedDeviceDays: parseInt(e.target.value) || 30 }))}
+                />
+                <p style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                  Perangkat yang dicentang &quot;Ingat Perangkat Ini&quot; akan melewati verifikasi OTP selama masa ini (disarankan 30 hari).
+                </p>
+              </div>
+            </div>
+
+            {/* TOP OTP Authorization Toggle */}
+            <div style={{ marginTop: '20px', padding: '16px', background: 'var(--bg-subtle)', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px' }}>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '16px' }}>💳</span>
+                    <strong style={{ fontSize: '14px' }}>{locale === 'id' ? 'Otorisasi OTP Transaksi TOP (Piutang / Tempo)' : 'TOP / Credit Transaction OTP Authorization'}</strong>
+                    <span className={`badge ${smtpForm.topOtpEnabled ? 'badge-success' : 'badge-neutral'}`} style={{ fontSize: '11px' }}>
+                      {smtpForm.topOtpEnabled ? 'OTP Diaktifkan' : 'OTP Dinonaktifkan (Default)'}
+                    </span>
+                  </div>
+                  <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
+                    Jika diaktifkan, pembuatan faktur penjualan TOP / piutang wajib memverifikasi kode OTP yang dikirim ke email pelanggan. Jika dinonaktifkan (default), faktur TOP dapat langsung diproses tanpa meminta OTP.
+                  </p>
+                </div>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', flexShrink: 0 }}>
+                  <input
+                    type="checkbox"
+                    checked={smtpForm.topOtpEnabled}
+                    onChange={(e) => setSmtpForm((p) => ({ ...p, topOtpEnabled: e.target.checked }))}
+                    style={{ width: '18px', height: '18px', cursor: 'pointer' }}
+                  />
+                  <span style={{ fontSize: '13px', fontWeight: 600 }}>
+                    {smtpForm.topOtpEnabled ? 'Aktif' : 'Nonaktif'}
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          {/* Card 2: Email SMTP Server Configuration */}
+          <div className="card">
+            <div className="card-header">
+              <div>
+                <h2 style={{ fontSize: '18px', margin: 0 }}>📧 {locale === 'id' ? 'Konfigurasi Server Email SMTP' : 'Email SMTP Server Configuration'}</h2>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                  Pengaturan koneksi SMTP server untuk pengiriman email OTP 2FA, otorisasi transaksi, dan notifikasi sistem.
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleSaveSmtp} style={{ marginTop: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+                <div className="form-group">
+                  <label className="form-label">SMTP Host / Server Address *</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder="smtp.gmail.com / mail.domainanda.com"
+                    value={smtpForm.host}
+                    onChange={(e) => setSmtpForm((p) => ({ ...p, host: e.target.value }))}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">SMTP Port *</label>
+                  <input
+                    type="number"
+                    className="form-input"
+                    placeholder="587 / 465 / 25"
+                    value={smtpForm.port}
+                    onChange={(e) => setSmtpForm((p) => ({ ...p, port: parseInt(e.target.value) || 587 }))}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Username / Login SMTP</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder="nama@domain.com"
+                    value={smtpForm.username}
+                    onChange={(e) => setSmtpForm((p) => ({ ...p, username: e.target.value }))}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Password / App Password</label>
+                  <input
+                    type="password"
+                    className="form-input"
+                    placeholder="••••••••••••••••"
+                    value={smtpForm.password}
+                    onChange={(e) => setSmtpForm((p) => ({ ...p, password: e.target.value }))}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Email Pengirim (Sender From Email) *</label>
+                  <input
+                    type="email"
+                    className="form-input"
+                    placeholder="noreply@rjpos.com"
+                    value={smtpForm.fromEmail}
+                    onChange={(e) => setSmtpForm((p) => ({ ...p, fromEmail: e.target.value }))}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Nama Pengirim (Sender Display Name)</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder="RjPOS Security System"
+                    value={smtpForm.fromName}
+                    onChange={(e) => setSmtpForm((p) => ({ ...p, fromName: e.target.value }))}
+                  />
+                </div>
+              </div>
+
+              <div style={{ marginTop: '12px', marginBottom: '20px' }}>
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px' }}>
+                  <input
+                    type="checkbox"
+                    checked={smtpForm.secure}
+                    onChange={(e) => setSmtpForm((p) => ({ ...p, secure: e.target.checked }))}
+                  />
+                  <span>{locale === 'id' ? 'Gunakan Enkripsi Aman SSL/TLS (Wajib untuk Port 465, uncheck untuk Port 587 STARTTLS)' : 'Use SSL/TLS Secure Encryption (Required for Port 465, uncheck for Port 587 STARTTLS)'}</span>
+                </label>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', paddingTop: '16px', borderTop: '1px solid var(--border-subtle)' }}>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={isSavingSmtp}
+                >
+                  {isSavingSmtp ? 'Menyimpan...' : '💾 Simpan Konfigurasi Keamanan & SMTP'}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* Card 3: Test Email Delivery */}
+          <div className="card" style={{ background: 'var(--bg-subtle)' }}>
+            <div className="card-header">
+              <div>
+                <h3 style={{ fontSize: '16px', margin: 0 }}>🧪 Uji Coba Pengiriman Email (Live SMTP Test)</h3>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                  Kirimkan pesan uji coba untuk memverifikasi apakah server SMTP Anda dapat mengirimkan email dengan sukses.
+                </p>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap', marginTop: '14px' }}>
+              <input
+                type="email"
+                className="form-input"
+                placeholder="Masukkan email penerima uji coba (cth: admin@perusahaan.com)"
+                style={{ maxWidth: '380px', flex: 1 }}
+                value={testRecipientEmail}
+                onChange={(e) => setTestRecipientEmail(e.target.value)}
+              />
+              <button
+                type="button"
+                onClick={handleTestSmtp}
+                disabled={isTestingSmtp}
+                className="btn btn-secondary"
+              >
+                {isTestingSmtp ? 'Mengirim Email...' : '🚀 Kirim Email Uji Coba'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Add/Edit Tax */}
+      <ModalPortal isOpen={taxModalOpen} onClose={() => { setTaxModalOpen(false); setEditingTaxId(null); }}>
+        <div className="modal-card" style={{ maxWidth: '440px', margin: 'auto' }}>
+          <div className="card-header">
+            <h2 style={{ fontSize: '18px' }}>{editingTaxId ? (locale === 'id' ? 'Edit Pengaturan Pajak' : 'Edit Tax Setting') : (locale === 'id' ? 'Tambah Pengaturan Pajak' : 'Add Tax Setting')}</h2>
+            <button type="button" onClick={() => { setTaxModalOpen(false); setEditingTaxId(null); }} className="btn btn-ghost btn-sm">✕</button>
+          </div>
+          <form onSubmit={handleSaveTax}>
+            <div className="form-group">
+              <label className="form-label">{locale === 'id' ? 'Kode Pajak *' : 'Tax Code *'}</label>
+              <input
+                type="text"
+                className="form-input"
+                value={taxForm.code}
+                onChange={(e) => setTaxForm((p) => ({ ...p, code: e.target.value }))}
+                disabled={!!editingTaxId}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label">{locale === 'id' ? 'Nama Pajak *' : 'Tax Name *'}</label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="PPN 11% / PB1 Resto / PPh 22"
+                value={taxForm.name}
+                onChange={(e) => setTaxForm((p) => ({ ...p, name: e.target.value }))}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label">{locale === 'id' ? 'Kategori / Cakupan Pajak *' : 'Tax Scope / Category *'}</label>
+              <select
+                className="form-select"
+                value={taxForm.scope}
+                onChange={(e) => setTaxForm((p) => ({ ...p, scope: e.target.value as any }))}
+              >
+                <option value="BOTH">{locale === 'id' ? '🔄 Keduanya (Pajak Penjualan & Pembelian - e.g. PPN 11%)' : '🔄 Both (Sales & Purchase Tax - e.g. VAT 11%)'}</option>
+                <option value="SALES">{locale === 'id' ? '🛒 Pajak Penjualan Saja (Sales Tax - e.g. PB1 Resto 10%)' : '🛒 Sales Tax Only (e.g. Restaurant PB1 10%)'}</option>
+                <option value="PURCHASE">{locale === 'id' ? '📦 Pajak Pembelian Saja (Purchase Tax - e.g. PPh 22 1.5%)' : '📦 Purchase Tax Only (e.g. Income Tax Art 22 1.5%)'}</option>
+              </select>
+            </div>
+            <div className="grid-2">
+              <div className="form-group">
+                <label className="form-label">{locale === 'id' ? 'Tarif (%) *' : 'Rate (%) *'}</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  className="form-input"
+                  value={taxForm.rate}
+                  onChange={(e) => setTaxForm((p) => ({ ...p, rate: parseFloat(e.target.value) || 0 }))}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">{locale === 'id' ? 'Tipe Pajak' : 'Tax Type'}</label>
+                <select
+                  className="form-select"
+                  value={taxForm.type}
+                  onChange={(e) => setTaxForm((p) => ({ ...p, type: e.target.value as 'EXCLUSIVE' | 'INCLUSIVE' }))}
+                >
+                  <option value="EXCLUSIVE">EXCLUSIVE (Ditambah)</option>
+                  <option value="INCLUSIVE">INCLUSIVE (Termasuk)</option>
+                </select>
+              </div>
+            </div>
+            <div className="form-group">
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={taxForm.isDefault}
+                  onChange={(e) => setTaxForm((p) => ({ ...p, isDefault: e.target.checked }))}
+                />
+                <span style={{ fontSize: '13px' }}>{locale === 'id' ? 'Jadikan Pajak Default Transaksi' : 'Set as Default Transaction Tax'}</span>
+              </label>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px', flexWrap: 'wrap' }}>
+              <button type="button" onClick={() => { setTaxModalOpen(false); setEditingTaxId(null); }} className="btn btn-secondary">Batal</button>
+              <button type="submit" className="btn btn-primary">{editingTaxId ? 'Perbarui Pajak' : 'Simpan Pajak'}</button>
+            </div>
+          </form>
+        </div>
+      </ModalPortal>
+
+      {/* Modal: Add/Edit Payment Method */}
+      <ModalPortal isOpen={pmModalOpen} onClose={() => { setPmModalOpen(false); setEditingPmId(null); }}>
+        <div className="modal-card" style={{ maxWidth: '440px', margin: 'auto' }}>
+          <div className="card-header">
+            <h2 style={{ fontSize: '18px' }}>{editingPmId ? (locale === 'id' ? 'Edit Metode Pembayaran' : 'Edit Payment Method') : (locale === 'id' ? 'Tambah Metode Pembayaran' : 'Add Payment Method')}</h2>
+            <button type="button" onClick={() => { setPmModalOpen(false); setEditingPmId(null); }} className="btn btn-ghost btn-sm">✕</button>
+          </div>
+          <form onSubmit={handleSavePaymentMethod}>
+            <div className="form-group">
+              <label className="form-label">{locale === 'id' ? 'Kode Metode *' : 'Method Code *'}</label>
+              <input
+                type="text"
+                className="form-input"
+                value={pmForm.code}
+                onChange={(e) => setPmForm((p) => ({ ...p, code: e.target.value }))}
+                disabled={!!editingPmId}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label">{locale === 'id' ? 'Nama Metode *' : 'Method Name *'}</label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="QRIS Dinamis / BCA Debit"
+                value={pmForm.name}
+                onChange={(e) => setPmForm((p) => ({ ...p, name: e.target.value }))}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label">{locale === 'id' ? 'Tipe Tender' : 'Tender Type'}</label>
+              <select
+                className="form-select"
+                value={pmForm.type}
+                onChange={(e) => setPmForm((p) => ({ ...p, type: e.target.value }))}
+              >
+                <option value="CASH">Tunai (Cash)</option>
+                <option value="CARD">Kartu Debit / Kredit (EDC)</option>
+                <option value="EWALLET">QRIS / E-Wallet</option>
+                <option value="TRANSFER">Bank Transfer</option>
+                <option value="OTHER">Lainnya</option>
+              </select>
+            </div>
+            <div className="form-group">
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={pmForm.isActive}
+                  onChange={(e) => setPmForm((p) => ({ ...p, isActive: e.target.checked }))}
+                />
+                <span style={{ fontSize: '13px' }}>{locale === 'id' ? 'Status Aktif (Dapat digunakan di Kasir POS)' : 'Active (Available at POS Cashier)'}</span>
+              </label>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px', flexWrap: 'wrap' }}>
+              <button type="button" onClick={() => { setPmModalOpen(false); setEditingPmId(null); }} className="btn btn-secondary">Batal</button>
+              <button type="submit" className="btn btn-primary">{editingPmId ? 'Perbarui Metode' : 'Simpan'}</button>
+            </div>
+          </form>
+        </div>
+      </ModalPortal>
+
+      {/* Modal: Add/Edit Payment Term */}
+      <ModalPortal isOpen={termModalOpen} onClose={() => { setTermModalOpen(false); setEditingTermId(null); }}>
+        <div className="modal-card" style={{ maxWidth: '440px', margin: 'auto' }}>
+          <div className="card-header">
+            <h2 style={{ fontSize: '18px' }}>{editingTermId ? (locale === 'id' ? 'Edit Syarat Pembayaran' : 'Edit Payment Term') : (locale === 'id' ? 'Tambah Syarat Pembayaran' : 'Add Payment Term')}</h2>
+            <button type="button" onClick={() => { setTermModalOpen(false); setEditingTermId(null); }} className="btn btn-ghost btn-sm">✕</button>
+          </div>
+          <form onSubmit={handleSavePaymentTerm}>
+            <div className="form-group">
+              <label className="form-label">Kode *</label>
+              <input
+                type="text"
+                className="form-input"
+                value={termForm.code}
+                onChange={(e) => setTermForm((p) => ({ ...p, code: e.target.value }))}
+                disabled={!!editingTermId}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label">{locale === 'id' ? 'Nama Termin *' : 'Term Name *'}</label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="NET 14 Hari"
+                value={termForm.name}
+                onChange={(e) => setTermForm((p) => ({ ...p, name: e.target.value }))}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label">{locale === 'id' ? 'Jumlah Hari Jatuh Tempo *' : 'Due Days Duration *'}</label>
+              <input
+                type="number"
+                min="0"
+                className="form-input"
+                value={termForm.days}
+                onChange={(e) => setTermForm((p) => ({ ...p, days: parseInt(e.target.value) || 0 }))}
+                required
+              />
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px', flexWrap: 'wrap' }}>
+              <button type="button" onClick={() => { setTermModalOpen(false); setEditingTermId(null); }} className="btn btn-secondary">Batal</button>
+              <button type="submit" className="btn btn-primary">{editingTermId ? 'Perbarui Syarat' : 'Simpan'}</button>
+            </div>
+          </form>
+        </div>
+      </ModalPortal>
+
+      {/* Modal: Add/Edit Sales Channel */}
+      <ModalPortal isOpen={channelModalOpen} onClose={() => { setChannelModalOpen(false); setEditingChannelId(null); }}>
+        <div className="modal-card" style={{ maxWidth: '440px', margin: 'auto' }}>
+          <div className="card-header">
+            <h2 style={{ fontSize: '18px' }}>{editingChannelId ? (locale === 'id' ? 'Edit Channel Penjualan' : 'Edit Sales Channel') : (locale === 'id' ? 'Tambah Channel Penjualan' : 'Add Sales Channel')}</h2>
+            <button type="button" onClick={() => { setChannelModalOpen(false); setEditingChannelId(null); }} className="btn btn-ghost btn-sm">✕</button>
+          </div>
+          <form onSubmit={handleSaveChannel}>
+            <div className="form-group">
+              <label className="form-label">{locale === 'id' ? 'Kode Channel *' : 'Channel Code *'}</label>
+              <input
+                type="text"
+                className="form-input"
+                value={channelForm.code}
+                onChange={(e) => setChannelForm((p) => ({ ...p, code: e.target.value }))}
+                disabled={!!editingChannelId}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label">{locale === 'id' ? 'Nama Channel *' : 'Channel Name *'}</label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="ShopeeFood / GrabFood / Dine In"
+                value={channelForm.name}
+                onChange={(e) => setChannelForm((p) => ({ ...p, name: e.target.value }))}
+                required
+              />
+            </div>
+            <div className="grid-2">
+              <div className="form-group">
+                <label className="form-label">Markup (%)</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  className="form-input"
+                  value={channelForm.markupPercentage}
+                  onChange={(e) => setChannelForm((p) => ({ ...p, markupPercentage: parseFloat(e.target.value) || 0 }))}
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Markup (Rp)</label>
+                <input
+                  type="number"
+                  min="0"
+                  className="form-input"
+                  value={channelForm.markupAmount}
+                  onChange={(e) => setChannelForm((p) => ({ ...p, markupAmount: parseFloat(e.target.value) || 0 }))}
+                />
+              </div>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px', flexWrap: 'wrap' }}>
+              <button type="button" onClick={() => { setChannelModalOpen(false); setEditingChannelId(null); }} className="btn btn-secondary">Batal</button>
+              <button type="submit" className="btn btn-primary">{editingChannelId ? 'Perbarui Channel' : 'Simpan'}</button>
+            </div>
+          </form>
+        </div>
+      </ModalPortal>
+    </div>
+  );
+}

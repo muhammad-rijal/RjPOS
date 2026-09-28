@@ -1,0 +1,1335 @@
+import {
+  BadRequestException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { PrismaService } from '../database/prisma.service';
+import { AuditService } from '../audit/audit.service';
+import { CompanyService } from '../company/company.service';
+import {
+  CreateProductLotDto,
+  RecordStockMovementDto,
+  ReleaseReservationDto,
+  ReserveStockDto,
+} from './inventory.dto';
+
+@Injectable()
+export class InventoryService {
+  constructor(
+    @Inject(PrismaService) private readonly db: PrismaService,
+    @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(CompanyService) private readonly companyService: CompanyService,
+  ) {}
+
+  // -------------------------------------------------------------------------
+  // PRODUCT LOTS
+  // -------------------------------------------------------------------------
+
+  async createLot(organizationId: string, actorUserId: string, dto: CreateProductLotDto) {
+    const product = await this.db.product.findFirst({
+      where: { id: dto.productId, organizationId },
+    });
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
+    const existing = await this.db.productLot.findFirst({
+      where: {
+        organizationId,
+        productId: dto.productId,
+        lotNumber: dto.lotNumber,
+      },
+    });
+    if (existing) {
+      return existing;
+    }
+
+    const lot = await this.db.productLot.create({
+      data: {
+        organizationId,
+        productId: dto.productId,
+        lotNumber: dto.lotNumber,
+        manufactureDate: dto.manufactureDate ? new Date(dto.manufactureDate) : null,
+        expiryDate: dto.expiryDate ? new Date(dto.expiryDate) : null,
+        supplierId: dto.supplierId ?? null,
+      },
+    });
+
+    await this.audit.record({
+      organizationId,
+      actorUserId,
+      action: 'product_lot.create',
+      entityType: 'ProductLot',
+      entityId: lot.id,
+      metadata: { ...dto },
+    });
+
+    return lot;
+  }
+
+  async listLots(organizationId: string, productId: string) {
+    return this.db.productLot.findMany({
+      where: { organizationId, productId },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // STOCK MOVEMENT LEDGER (IMMUTABLE APPEND-ONLY)
+  // -------------------------------------------------------------------------
+
+  async recordMovement(organizationId: string, actorUserId: string, dto: RecordStockMovementDto) {
+    const product = await this.db.product.findFirst({
+      where: { id: dto.productId, organizationId },
+      include: { category: true },
+    });
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
+    // STORABLE only: Skip stock movement for CONSUMABLE and SERVICE items
+    if (product.type !== 'STORABLE') {
+      return {
+        skipped: true,
+        reason: `Product type ${product.type} is not storable`,
+      };
+    }
+
+    // Lot tracking invariant validation
+    if (product.isLotTracked && !dto.lotId) {
+      throw new BadRequestException(`Product ${product.name} requires a lot ID for stock tracking`);
+    }
+
+    // Expiry tracking invariant validation
+    if (product.isExpiryTracked && dto.lotId) {
+      const lot = await this.db.productLot.findFirst({
+        where: { id: dto.lotId, organizationId },
+      });
+      if (lot?.expiryDate && new Date(lot.expiryDate) < new Date()) {
+        throw new BadRequestException(`Lot ${lot.lotNumber} has expired on ${lot.expiryDate.toISOString()}`);
+      }
+    }
+
+    // Resolve negative stock policy: Product-level setting takes priority if not null, otherwise fallback to Organization/General setting
+    const org = await this.db.organization.findUnique({
+      where: { id: organizationId },
+    });
+    const blockNegativeStock =
+      product.blockNegativeStock !== null && product.blockNegativeStock !== undefined
+        ? product.blockNegativeStock
+        : (org?.blockNegativeStock ?? true);
+
+    // Get current balance
+    const currentBalance = await this.db.stockBalance.findFirst({
+      where: {
+        organizationId,
+        warehouseId: dto.warehouseId,
+        productId: dto.productId,
+        lotId: dto.lotId ?? null,
+      },
+    });
+
+    // Resolve UoM Conversion to Base UoM (Stock ledger and balances are ALWAYS recorded in Base UOM)
+    let qtyInBase = dto.quantity;
+    let unitCostInBase = dto.unitCost ?? product.basePurchasePrice;
+
+    if (dto.uomId && dto.uomId !== product.baseUomId) {
+      const conversion = await this.db.productUomConversion.findFirst({
+        where: {
+          productId: dto.productId,
+          fromUomId: dto.uomId,
+        },
+      });
+      if (conversion) {
+        const ratio = Number(conversion.conversionRatio) || 1;
+        qtyInBase = dto.quantity * ratio;
+        unitCostInBase = unitCostInBase / ratio;
+      }
+    }
+
+    const isOutType = ['OUT', 'TRANSFER_OUT', 'ADJUSTMENT_OUT', 'POS_SALE', 'PURCHASE_RETURN'].includes(dto.movementType);
+    const signedQuantity = isOutType ? -Math.abs(qtyInBase) : qtyInBase;
+
+    const currentQtyOnHand = currentBalance?.qtyOnHand ?? 0;
+    const currentQtyReserved = currentBalance?.qtyReserved ?? 0;
+    const newQtyOnHand = currentQtyOnHand + signedQuantity;
+
+    // Negative stock policy check
+    if (blockNegativeStock && newQtyOnHand < 0) {
+      throw new BadRequestException(
+        `Insufficient stock for product ${product.name} (Current: ${currentQtyOnHand}, Requested: ${dto.quantity}${dto.uomId && dto.uomId !== product.baseUomId ? ` [Base: ${qtyInBase}]` : ''}, Resulting: ${newQtyOnHand})`,
+      );
+    }
+
+    // Stock adjustment supervisor PIN and role check
+    if (dto.movementType?.includes('ADJUSTMENT')) {
+      const warehouse = await this.db.warehouse.findUnique({ where: { id: dto.warehouseId } });
+      const policy = this.companyService.getApprovalSettingsPolicy(organizationId, warehouse?.outletId || undefined);
+      const adjConfig = policy?.stockAdjustment;
+
+      if (adjConfig?.required) {
+        const allowedRoles: string[] = (adjConfig.allowedRoleCodes && adjConfig.allowedRoleCodes.length > 0)
+          ? adjConfig.allowedRoleCodes.map((r: string) => r.toUpperCase())
+          : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
+
+        const authResult = await this.companyService.verifyRolePin(
+          organizationId,
+          dto.supervisorPin,
+          allowedRoles,
+          dto.supervisorUserId,
+        );
+
+        if (!authResult.authorized) {
+          throw new ForbiddenException(
+            `Penyesuaian stok memerlukan PIN Supervisor dari jabatan/role terpilih: ${allowedRoles.join(', ')}`,
+          );
+        }
+      }
+    }
+
+    const unitCost = unitCostInBase;
+    const totalCost = Math.abs(signedQuantity) * unitCost;
+
+    const supervisorNote = dto.supervisorUserId ? ` [Disetujui Supervisor: ${dto.supervisorUserId}]` : '';
+    const fullNotes = dto.notes ? `${dto.notes}${supervisorNote}` : (supervisorNote ? supervisorNote.trim() : null);
+
+    // Append to immutable ledger
+    const movement = await this.db.stockMovement.create({
+      data: {
+        organizationId,
+        warehouseId: dto.warehouseId,
+        productId: dto.productId,
+        lotId: dto.lotId ?? null,
+        movementType: dto.movementType,
+        quantity: signedQuantity,
+        unitCost,
+        totalCost,
+        referenceType: dto.referenceType ?? 'MANUAL',
+        referenceId: dto.referenceId ?? null,
+        notes: fullNotes,
+        actorUserId,
+      },
+    });
+
+    // Update aggregated StockBalance (Moving Average Cost calculation)
+    let newAvgCost = currentBalance?.avgCost ?? unitCost;
+    if (signedQuantity > 0) {
+      const currentValuation = currentQtyOnHand * (currentBalance?.avgCost ?? 0);
+      const addedValuation = signedQuantity * unitCost;
+      newAvgCost = newQtyOnHand > 0 ? (currentValuation + addedValuation) / newQtyOnHand : unitCost;
+    }
+
+    const newQtyAvailable = newQtyOnHand - currentQtyReserved;
+
+    if (currentBalance) {
+      await this.db.stockBalance.update({
+        where: { id: currentBalance.id },
+        data: {
+          qtyOnHand: newQtyOnHand,
+          qtyAvailable: newQtyAvailable,
+          avgCost: newAvgCost,
+        },
+      });
+    } else {
+      await this.db.stockBalance.create({
+        data: {
+          organizationId,
+          warehouseId: dto.warehouseId,
+          productId: dto.productId,
+          lotId: dto.lotId ?? null,
+          qtyOnHand: newQtyOnHand,
+          qtyReserved: currentQtyReserved,
+          qtyAvailable: newQtyAvailable,
+          avgCost: newAvgCost,
+        },
+      });
+    }
+
+    await this.audit.record({
+      organizationId,
+      actorUserId,
+      action: 'stock_movement.record',
+      entityType: 'StockMovement',
+      entityId: movement.id,
+      metadata: {
+        ...dto,
+        authorizedByUserId: dto.supervisorUserId || actorUserId,
+      },
+    });
+
+    return movement;
+  }
+
+  // -------------------------------------------------------------------------
+  // RECALCULATE STOCK BALANCE FROM LEDGER
+  // -------------------------------------------------------------------------
+
+  async recalculateBalance(
+    organizationId: string,
+    warehouseId: string,
+    productId: string,
+    lotId?: string,
+  ) {
+    const movements = await this.db.stockMovement.findMany({
+      where: {
+        organizationId,
+        warehouseId,
+        productId,
+        lotId: lotId ?? null,
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    let qtyOnHand = 0;
+    let avgCost = 0;
+
+    for (const m of movements) {
+      const isOut = m.quantity < 0 || ['OUT', 'TRANSFER_OUT', 'ADJUSTMENT_OUT', 'POS_SALE', 'PURCHASE_RETURN'].includes(m.movementType);
+      const absQty = Math.abs(m.quantity);
+      const delta = isOut ? -absQty : absQty;
+      const unitCost = m.unitCost || 0;
+
+      if (delta > 0) {
+        const currentValuation = qtyOnHand > 0 ? qtyOnHand * avgCost : 0;
+        const addedValuation = delta * unitCost;
+        qtyOnHand += delta;
+        avgCost = qtyOnHand > 0 ? (currentValuation + addedValuation) / qtyOnHand : unitCost;
+      } else {
+        qtyOnHand += delta;
+        if (qtyOnHand <= 0 && avgCost === 0) {
+          avgCost = unitCost;
+        }
+      }
+    }
+
+    // Get active reservations
+    const reservations = await this.db.stockReservation.findMany({
+      where: {
+        organizationId,
+        warehouseId,
+        productId,
+        lotId: lotId ?? null,
+        status: 'ACTIVE',
+        expiresAt: { gt: new Date() },
+      },
+    });
+
+    const qtyReserved = reservations.reduce((sum: number, r: { qtyReserved: number }) => sum + r.qtyReserved, 0);
+    const qtyAvailable = qtyOnHand - qtyReserved;
+
+    const existingBalance = await this.db.stockBalance.findFirst({
+      where: {
+        organizationId,
+        warehouseId,
+        productId,
+        lotId: lotId ?? null,
+      },
+    });
+
+    if (existingBalance) {
+      return this.db.stockBalance.update({
+        where: { id: existingBalance.id },
+        data: {
+          qtyOnHand,
+          qtyReserved,
+          qtyAvailable,
+          avgCost,
+        },
+      });
+    } else {
+      return this.db.stockBalance.create({
+        data: {
+          organizationId,
+          warehouseId,
+          productId,
+          lotId: lotId ?? null,
+          qtyOnHand,
+          qtyReserved,
+          qtyAvailable,
+          avgCost,
+        },
+      });
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // STOCK ALLOCATION POLICY ENGINE (FIFO / FEFO / LIFO)
+  // -------------------------------------------------------------------------
+
+  async allocateStock(
+    organizationId: string,
+    warehouseId: string,
+    productId: string,
+    qtyNeeded: number,
+  ) {
+    const product = await this.db.product.findFirst({
+      where: { id: productId, organizationId },
+      include: { category: true },
+    });
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
+    if (product.type !== 'STORABLE') {
+      return [{ lotId: null, qtyAllocated: qtyNeeded, avgCost: product.basePurchasePrice }];
+    }
+
+    // Determine allocation policy:
+    // 1. If expiry tracked, force FEFO
+    // 2. Product Setting (Override Level 3)
+    // 3. Category Setting (Override Level 2)
+    // 4. Outlet Setting (Override Level 1 via warehouse)
+    // 5. Organization Setting (Default Level 0, default FIFO)
+    let policy = 'FIFO';
+    if (product.isExpiryTracked) {
+      policy = 'FEFO';
+    } else if (product.allocationPolicy) {
+      policy = product.allocationPolicy;
+    } else if (product.category?.allocationPolicy) {
+      policy = product.category.allocationPolicy;
+    } else {
+      const warehouse = await this.db.warehouse.findUnique({
+        where: { id: warehouseId },
+        include: { outlet: true },
+      });
+      if (warehouse?.outlet?.allocationPolicy) {
+        policy = warehouse.outlet.allocationPolicy;
+      } else {
+        const org = await this.db.organization.findUnique({ where: { id: organizationId } });
+        policy = org?.allocationPolicy ?? 'FIFO';
+      }
+    }
+
+    // Fetch available stock balances per lot
+    const balances = await this.db.stockBalance.findMany({
+      where: {
+        organizationId,
+        warehouseId,
+        productId,
+        qtyAvailable: { gt: 0 },
+      },
+      include: { lot: true },
+    });
+
+    // Sort balances according to policy
+    if (policy === 'FEFO') {
+      balances.sort((a: any, b: any) => {
+        const dateA = a.lot?.expiryDate ? new Date(a.lot.expiryDate).getTime() : Number.MAX_SAFE_INTEGER;
+        const dateB = b.lot?.expiryDate ? new Date(b.lot.expiryDate).getTime() : Number.MAX_SAFE_INTEGER;
+        return dateA - dateB;
+      });
+    } else if (policy === 'FIFO') {
+      balances.sort((a: any, b: any) => {
+        const dateA = a.lot?.createdAt ? new Date(a.lot.createdAt).getTime() : 0;
+        const dateB = b.lot?.createdAt ? new Date(b.lot.createdAt).getTime() : 0;
+        return dateA - dateB;
+      });
+    } else if (policy === 'LIFO') {
+      balances.sort((a: any, b: any) => {
+        const dateA = a.lot?.createdAt ? new Date(a.lot.createdAt).getTime() : 0;
+        const dateB = b.lot?.createdAt ? new Date(b.lot.createdAt).getTime() : 0;
+        return dateB - dateA;
+      });
+    }
+
+    let remaining = qtyNeeded;
+    const allocations: Array<{ lotId: string | null; qtyAllocated: number; avgCost: number }> = [];
+
+    for (const b of balances) {
+      if (remaining <= 0) break;
+      const take = Math.min(remaining, b.qtyAvailable);
+      allocations.push({
+        lotId: b.lotId,
+        qtyAllocated: take,
+        avgCost: b.avgCost,
+      });
+      remaining -= take;
+    }
+
+    if (remaining > 0) {
+      const org = await this.db.organization.findUnique({ where: { id: organizationId } });
+      if (org?.blockNegativeStock ?? true) {
+        throw new BadRequestException(
+          `Cannot allocate ${qtyNeeded} units for product ${product.name}. Available: ${qtyNeeded - remaining}`,
+        );
+      }
+      // If negative stock allowed, allocate remaining from default
+      allocations.push({
+        lotId: null,
+        qtyAllocated: remaining,
+        avgCost: product.basePurchasePrice,
+      });
+    }
+
+    return allocations;
+  }
+
+  // -------------------------------------------------------------------------
+  // MULTI-CASHIER STOCK RESERVATION (ON-HAND VS AVAILABLE)
+  // -------------------------------------------------------------------------
+
+  async reserveStock(organizationId: string, cashierUserId: string, dto: ReserveStockDto): Promise<any> {
+    const product = await this.db.product.findFirst({
+      where: { id: dto.productId, organizationId },
+      include: {
+        comboItems: {
+          include: {
+            componentProduct: true,
+          },
+        },
+      },
+    });
+    if (!product || (product.type !== 'STORABLE' && product.type !== 'COMBO')) {
+      return { reserved: false, reason: 'Product not storable or combo' };
+    }
+
+    const org = await this.db.organization.findUnique({ where: { id: organizationId } });
+    const blockNegativeStock = org?.blockNegativeStock ?? true;
+    const ttlMinutes = dto.ttlMinutes ?? 15;
+    const expiresAt = new Date(Date.now() + ttlMinutes * 60 * 1000);
+
+    // If COMBO, reserve component products
+    if (product.type === 'COMBO' && product.comboItems && product.comboItems.length > 0) {
+      const reservations = [];
+      for (const ci of product.comboItems) {
+        const requiredQty = dto.qtyReserved * ci.quantity;
+        const res = await this.reserveStock(organizationId, cashierUserId, {
+          warehouseId: dto.warehouseId,
+          productId: ci.componentProductId,
+          cartId: dto.cartId,
+          qtyReserved: requiredQty,
+          ttlMinutes,
+        });
+        reservations.push(res);
+      }
+      return { reserved: true, type: 'COMBO', componentReservations: reservations };
+    }
+
+    // For STORABLE product:
+    // If a specific lotId is specified:
+    if (dto.lotId) {
+      const balance = await this.db.stockBalance.findFirst({
+        where: {
+          organizationId,
+          warehouseId: dto.warehouseId,
+          productId: dto.productId,
+          lotId: dto.lotId,
+        },
+      });
+
+      const currentQtyAvailable = balance?.qtyAvailable ?? 0;
+      if (blockNegativeStock && currentQtyAvailable < dto.qtyReserved) {
+        throw new BadRequestException(
+          `Insufficient available stock for reservation (Available: ${currentQtyAvailable}, Requested: ${dto.qtyReserved})`,
+        );
+      }
+
+      const reservation = await this.db.stockReservation.create({
+        data: {
+          organizationId,
+          warehouseId: dto.warehouseId,
+          productId: dto.productId,
+          lotId: dto.lotId,
+          cartId: dto.cartId,
+          cashierUserId,
+          qtyReserved: dto.qtyReserved,
+          expiresAt,
+          status: 'ACTIVE',
+        },
+      });
+
+      if (balance) {
+        const newQtyReserved = balance.qtyReserved + dto.qtyReserved;
+        const newQtyAvailable = balance.qtyOnHand - newQtyReserved;
+        await this.db.stockBalance.update({
+          where: { id: balance.id },
+          data: {
+            qtyReserved: newQtyReserved,
+            qtyAvailable: newQtyAvailable,
+          },
+        });
+      }
+
+      return reservation;
+    }
+
+    // If NO specific lotId is specified: sum all balances for (warehouseId, productId)
+    const balances = await this.db.stockBalance.findMany({
+      where: {
+        organizationId,
+        warehouseId: dto.warehouseId,
+        productId: dto.productId,
+      },
+      orderBy: [{ qtyAvailable: 'desc' }],
+    });
+
+    const totalAvailable = balances.reduce((sum, b) => sum + b.qtyAvailable, 0);
+
+    if (blockNegativeStock && totalAvailable < dto.qtyReserved) {
+      throw new BadRequestException(
+        `Insufficient available stock for reservation (Available: ${totalAvailable}, Requested: ${dto.qtyReserved})`,
+      );
+    }
+
+    // If no balance row exists at all yet
+    if (balances.length === 0) {
+      await this.db.stockBalance.create({
+        data: {
+          organizationId,
+          warehouseId: dto.warehouseId,
+          productId: dto.productId,
+          lotId: null,
+          qtyOnHand: 0,
+          qtyReserved: dto.qtyReserved,
+          qtyAvailable: -dto.qtyReserved,
+          avgCost: product.basePurchasePrice || 0,
+        },
+      });
+
+      return this.db.stockReservation.create({
+        data: {
+          organizationId,
+          warehouseId: dto.warehouseId,
+          productId: dto.productId,
+          lotId: null,
+          cartId: dto.cartId,
+          cashierUserId,
+          qtyReserved: dto.qtyReserved,
+          expiresAt,
+          status: 'ACTIVE',
+        },
+      });
+    }
+
+    // Allocate reservation across balances
+    let remainingToReserve = dto.qtyReserved;
+    const createdReservations = [];
+
+    for (const b of balances) {
+      if (remainingToReserve <= 0) break;
+      const allocQty = Math.min(remainingToReserve, Math.max(0, b.qtyAvailable));
+      if (allocQty > 0) {
+        const res = await this.db.stockReservation.create({
+          data: {
+            organizationId,
+            warehouseId: dto.warehouseId,
+            productId: dto.productId,
+            lotId: b.lotId,
+            cartId: dto.cartId,
+            cashierUserId,
+            qtyReserved: allocQty,
+            expiresAt,
+            status: 'ACTIVE',
+          },
+        });
+        createdReservations.push(res);
+
+        const newQtyReserved = b.qtyReserved + allocQty;
+        const newQtyAvailable = b.qtyOnHand - newQtyReserved;
+        await this.db.stockBalance.update({
+          where: { id: b.id },
+          data: {
+            qtyReserved: newQtyReserved,
+            qtyAvailable: newQtyAvailable,
+          },
+        });
+
+        remainingToReserve -= allocQty;
+      }
+    }
+
+    // If negative stock is allowed and remainingToReserve > 0, assign remainder to first balance
+    if (remainingToReserve > 0 && balances.length > 0) {
+      const primaryBalance = balances[0]!;
+      const res = await this.db.stockReservation.create({
+        data: {
+          organizationId,
+          warehouseId: dto.warehouseId,
+          productId: dto.productId,
+          lotId: primaryBalance.lotId,
+          cartId: dto.cartId,
+          cashierUserId,
+          qtyReserved: remainingToReserve,
+          expiresAt,
+          status: 'ACTIVE',
+        },
+      });
+      createdReservations.push(res);
+
+      const newQtyReserved = primaryBalance.qtyReserved + remainingToReserve;
+      const newQtyAvailable = primaryBalance.qtyOnHand - newQtyReserved;
+      await this.db.stockBalance.update({
+        where: { id: primaryBalance.id },
+        data: {
+          qtyReserved: newQtyReserved,
+          qtyAvailable: newQtyAvailable,
+        },
+      });
+    }
+
+    return createdReservations.length === 1 ? createdReservations[0] : createdReservations;
+  }
+
+  async releaseReservation(organizationId: string, dto: ReleaseReservationDto) {
+    let productIdsToRelease: string[] | undefined = undefined;
+    if (dto.productId) {
+      const prod = await this.db.product.findUnique({
+        where: { id: dto.productId },
+        include: { comboItems: true },
+      });
+      if (prod?.type === 'COMBO' && prod.comboItems && prod.comboItems.length > 0) {
+        productIdsToRelease = [dto.productId, ...prod.comboItems.map((ci) => ci.componentProductId)];
+      } else {
+        productIdsToRelease = [dto.productId];
+      }
+    }
+
+    const activeReservations = await this.db.stockReservation.findMany({
+      where: {
+        organizationId,
+        cartId: dto.cartId,
+        status: 'ACTIVE',
+        ...(productIdsToRelease ? { productId: { in: productIdsToRelease } } : {}),
+      },
+    });
+
+    for (const r of activeReservations) {
+      await this.db.stockReservation.update({
+        where: { id: r.id },
+        data: { status: 'RELEASED' },
+      });
+
+      const balance = await this.db.stockBalance.findFirst({
+        where: {
+          organizationId,
+          warehouseId: r.warehouseId,
+          productId: r.productId,
+          lotId: r.lotId,
+        },
+      });
+
+      if (balance) {
+        const newQtyReserved = Math.max(0, balance.qtyReserved - r.qtyReserved);
+        const newQtyAvailable = balance.qtyOnHand - newQtyReserved;
+        await this.db.stockBalance.update({
+          where: { id: balance.id },
+          data: {
+            qtyReserved: newQtyReserved,
+            qtyAvailable: newQtyAvailable,
+          },
+        });
+      }
+    }
+
+    return { releasedCount: activeReservations.length };
+  }
+
+  // -------------------------------------------------------------------------
+  // INVENTORY REPORTING & BALANCES
+  // -------------------------------------------------------------------------
+
+  async listStockBalances(organizationId: string, warehouseId?: string, allowedOutletIds?: string[]) {
+    const where: any = { organizationId };
+    if (warehouseId) {
+      where.warehouseId = warehouseId;
+    } else if (allowedOutletIds && allowedOutletIds.length > 0) {
+      where.warehouse = { outletId: { in: allowedOutletIds } };
+    }
+
+    return this.db.stockBalance.findMany({
+      where,
+      include: {
+        product: {
+          include: {
+            category: true,
+            baseUom: true,
+          },
+        },
+        warehouse: { include: { outlet: true } },
+        lot: true,
+      },
+      orderBy: { updatedAt: 'desc' },
+    });
+  }
+
+  async listStockMovements(
+    organizationId: string,
+    filters: {
+      warehouseId?: string;
+      allowedOutletIds?: string[];
+      productId?: string;
+      movementType?: string;
+      startDate?: string;
+      endDate?: string;
+      page?: number;
+      limit?: number;
+    },
+  ) {
+    const page = Number(filters.page) || 1;
+    const limit = Number(filters.limit) || 50;
+    const skip = (page - 1) * limit;
+
+    const where: any = {
+      organizationId,
+      ...(filters.warehouseId
+        ? { warehouseId: filters.warehouseId }
+        : filters.allowedOutletIds && filters.allowedOutletIds.length > 0
+        ? { warehouse: { outletId: { in: filters.allowedOutletIds } } }
+        : {}),
+      ...(filters.productId ? { productId: filters.productId } : {}),
+      ...(filters.movementType ? { movementType: filters.movementType } : {}),
+    };
+
+
+    if (filters.startDate || filters.endDate) {
+      where.createdAt = {};
+      if (filters.startDate) where.createdAt.gte = new Date(filters.startDate);
+      if (filters.endDate) {
+        const end = new Date(filters.endDate);
+        end.setHours(23, 59, 59, 999);
+        where.createdAt.lte = end;
+      }
+    }
+
+    const [items, total] = await Promise.all([
+      this.db.stockMovement.findMany({
+        where,
+        include: {
+          product: { select: { id: true, name: true, sku: true, code: true, baseUom: true } },
+          warehouse: { select: { id: true, name: true, code: true } },
+          lot: { select: { id: true, lotNumber: true, expiryDate: true } },
+          actor: { select: { id: true, displayName: true, email: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit,
+      }),
+      this.db.stockMovement.count({ where }),
+    ]);
+
+    return {
+      items: items.map((m: any) => ({
+        id: m.id,
+        createdAt: m.createdAt,
+        movementType: m.movementType,
+        quantity: m.quantity,
+        unitCost: m.unitCost,
+        totalCost: m.totalCost,
+        referenceType: m.referenceType,
+        referenceId: m.referenceId,
+        notes: m.notes,
+        product: m.product,
+        warehouse: m.warehouse,
+        lot: m.lot,
+        actor: m.actor?.displayName ?? m.actor?.email ?? 'System',
+      })),
+      total,
+      page,
+      limit,
+    };
+  }
+
+  async getStockSummaryByProduct(
+    organizationId: string,
+    filters: {
+      warehouseId?: string;
+      allowedOutletIds?: string[];
+      startDate?: string;
+      endDate?: string;
+      categoryId?: string;
+      search?: string;
+    },
+  ) {
+    const stockBalancesWhere: any = {};
+    if (filters.warehouseId) {
+      stockBalancesWhere.warehouseId = filters.warehouseId;
+    } else if (filters.allowedOutletIds && filters.allowedOutletIds.length > 0) {
+      stockBalancesWhere.warehouse = { outletId: { in: filters.allowedOutletIds } };
+    }
+
+    const products = await this.db.product.findMany({
+      where: {
+        organizationId,
+        isArchived: false,
+        type: 'STORABLE',
+        ...(filters.categoryId ? { categoryId: filters.categoryId } : {}),
+        ...(filters.search
+          ? {
+              OR: [
+                { name: { contains: filters.search } },
+                { sku: { contains: filters.search } },
+                { barcode: { contains: filters.search } },
+              ],
+            }
+          : {}),
+      },
+      include: {
+        category: true,
+        baseUom: true,
+        stockBalances: {
+          where: stockBalancesWhere,
+          include: {
+            lot: true,
+            warehouse: { include: { outlet: true } },
+          },
+        },
+      },
+      orderBy: { name: 'asc' },
+    });
+
+    const startDate = filters.startDate ? new Date(filters.startDate) : null;
+    const endDate = filters.endDate ? new Date(filters.endDate) : null;
+    if (endDate) endDate.setHours(23, 59, 59, 999);
+
+    const summary = await Promise.all(
+      products.map(async (p: any) => {
+        const movementWhere: any = {
+          organizationId,
+          productId: p.id,
+          ...(filters.warehouseId
+            ? { warehouseId: filters.warehouseId }
+            : filters.allowedOutletIds && filters.allowedOutletIds.length > 0
+            ? { warehouse: { outletId: { in: filters.allowedOutletIds } } }
+            : {}),
+        };
+
+        // All movements for this product in the warehouse(s)
+        const allMovements = await this.db.stockMovement.findMany({
+          where: movementWhere,
+          orderBy: { createdAt: 'asc' },
+        });
+
+        let beginningStock = 0;
+        let totalIn = 0;
+        let totalOut = 0;
+        let totalAdjustment = 0;
+
+        for (const m of allMovements) {
+          const mDate = new Date(m.createdAt);
+          const isOut = m.quantity < 0 || ['OUT', 'TRANSFER_OUT', 'ADJUSTMENT_OUT', 'POS_SALE', 'PURCHASE_RETURN'].includes(m.movementType);
+          const absQty = Math.abs(m.quantity);
+          const signedQty = isOut ? -absQty : absQty;
+
+          if (startDate && mDate < startDate) {
+            beginningStock += signedQty;
+          } else if ((!startDate || mDate >= startDate) && (!endDate || mDate <= endDate)) {
+            if (isOut) {
+              totalOut += absQty;
+            } else {
+              totalIn += absQty;
+            }
+            if (
+              m.movementType === 'ADJUSTMENT_IN' ||
+              m.movementType === 'ADJUSTMENT_OUT' ||
+              m.movementType === 'OPNAME_ADJUSTMENT'
+            ) {
+              totalAdjustment += signedQty;
+            }
+          }
+        }
+
+        const endingStock = beginningStock + totalIn - totalOut;
+
+        // Current real-time balances from immutable ledger (Single Source of Truth)
+        const ledgerTotalOnHand = allMovements.reduce(
+          (sum: number, m: any) =>
+            sum +
+            (m.quantity < 0 || ['OUT', 'TRANSFER_OUT', 'ADJUSTMENT_OUT', 'POS_SALE', 'PURCHASE_RETURN'].includes(m.movementType)
+              ? -Math.abs(m.quantity)
+              : Math.abs(m.quantity)),
+          0,
+        );
+        const totalOnHand = allMovements.length > 0 ? ledgerTotalOnHand : p.stockBalances.reduce((s: number, b: any) => s + b.qtyOnHand, 0);
+        const totalReserved = p.stockBalances.reduce((s: number, b: any) => s + b.qtyReserved, 0);
+        const totalAvailable = Math.max(0, totalOnHand - totalReserved);
+        const positiveOnHandBalances = p.stockBalances.filter((b: any) => b.qtyOnHand > 0);
+        const totalPositiveOnHand = positiveOnHandBalances.reduce((s: number, b: any) => s + b.qtyOnHand, 0);
+        const avgCost = totalPositiveOnHand > 0
+          ? positiveOnHandBalances.reduce((s: number, b: any) => s + b.avgCost * b.qtyOnHand, 0) / totalPositiveOnHand
+          : p.basePurchasePrice || 0;
+
+        return {
+          productId: p.id,
+          sku: p.sku,
+          barcode: p.barcode,
+          name: p.name,
+          categoryName: p.category?.name ?? '-',
+          uomName: p.baseUom?.name ?? p.baseUom?.code ?? 'Pcs',
+          isLotTracked: p.isLotTracked,
+          beginningStock,
+          totalIn,
+          totalOut,
+          totalAdjustment,
+          endingStock: startDate || endDate ? endingStock : totalOnHand,
+          currentOnHand: totalOnHand,
+          currentReserved: totalReserved,
+          currentAvailable: totalAvailable,
+          avgCost,
+          totalValuation: (startDate || endDate ? endingStock : totalOnHand) * avgCost,
+          lots: p.stockBalances
+            .filter((b: any) => b.lotId && b.lot)
+            .map((b: any) => ({
+              lotId: b.lot.id,
+              lotNumber: b.lot.lotNumber,
+              expiryDate: b.lot.expiryDate,
+              qtyOnHand: b.qtyOnHand,
+              qtyReserved: b.qtyReserved,
+              qtyAvailable: b.qtyAvailable,
+              avgCost: b.avgCost,
+              warehouseId: b.warehouseId,
+              warehouseName: b.warehouse?.name || '-',
+              outletName: b.warehouse?.outlet?.name || '-',
+            })),
+        };
+      }),
+    );
+
+    return summary;
+  }
+
+  async getProductWarehouseStockBreakdown(organizationId: string, productId: string, allowedOutletIds?: string[]) {
+    const product = await this.db.product.findFirst({
+      where: { id: productId, organizationId },
+      include: {
+        category: true,
+        baseUom: true,
+        lots: true,
+      },
+    });
+    if (!product) {
+      throw new NotFoundException(`Product with ID ${productId} not found`);
+    }
+
+    const warehouseWhere: any = { organizationId, status: 'ACTIVE' };
+    if (allowedOutletIds && allowedOutletIds.length > 0) {
+      warehouseWhere.outletId = { in: allowedOutletIds };
+    }
+
+    const warehouses = await this.db.warehouse.findMany({
+      where: warehouseWhere,
+      include: { outlet: true },
+      orderBy: { name: 'asc' },
+    });
+
+
+    const balances = await this.db.stockBalance.findMany({
+      where: { organizationId, productId },
+      include: { lot: true, warehouse: true },
+    });
+
+    const productMovements = await this.db.stockMovement.findMany({
+      where: { organizationId, productId },
+    });
+
+    const warehouseBreakdown = warehouses.map((wh: any) => {
+      const whBalances = balances.filter((b: any) => b.warehouseId === wh.id);
+      const whMovements = productMovements.filter((m: any) => m.warehouseId === wh.id);
+      const whLedgerOnHand = whMovements.reduce(
+        (sum: number, m: any) =>
+          sum +
+          (m.quantity < 0 || ['OUT', 'TRANSFER_OUT', 'ADJUSTMENT_OUT', 'POS_SALE', 'PURCHASE_RETURN'].includes(m.movementType)
+            ? -Math.abs(m.quantity)
+            : Math.abs(m.quantity)),
+        0,
+      );
+      const onHand = whMovements.length > 0 ? whLedgerOnHand : whBalances.reduce((sum: number, b: any) => sum + b.qtyOnHand, 0);
+      const reserved = whBalances.reduce((sum: number, b: any) => sum + b.qtyReserved, 0);
+      const available = Math.max(0, onHand - reserved);
+      const avgCost = whBalances.length > 0 && onHand > 0
+        ? whBalances.reduce((sum: number, b: any) => sum + b.avgCost * b.qtyOnHand, 0) / onHand
+        : product.basePurchasePrice;
+
+      const lots = whBalances
+        .filter((b: any) => b.lotId && b.lot)
+        .map((b: any) => ({
+          lotId: b.lot.id,
+          lotNumber: b.lot.lotNumber,
+          expiryDate: b.lot.expiryDate,
+          manufactureDate: b.lot.manufactureDate,
+          qtyOnHand: b.qtyOnHand,
+          qtyReserved: b.qtyReserved,
+          qtyAvailable: b.qtyAvailable,
+          avgCost: b.avgCost,
+        }));
+
+      return {
+        warehouseId: wh.id,
+        warehouseCode: wh.code,
+        warehouseName: wh.name,
+        outletName: wh.outlet?.name ?? '-',
+        isDefault: wh.isDefault,
+        isSalesWarehouse: wh.isSalesWarehouse,
+        qtyOnHand: onHand,
+        qtyReserved: reserved,
+        qtyAvailable: available,
+        avgCost,
+        totalValuation: onHand * avgCost,
+        lots,
+      };
+    });
+
+    // Sort: warehouses with stock first, then alphabetically by warehouse name
+    warehouseBreakdown.sort((a: any, b: any) => {
+      if (b.qtyOnHand !== a.qtyOnHand) return b.qtyOnHand - a.qtyOnHand;
+      return a.warehouseName.localeCompare(b.warehouseName);
+    });
+
+    const totalOnHand = warehouseBreakdown.reduce((sum: number, w: any) => sum + w.qtyOnHand, 0);
+    const totalReserved = warehouseBreakdown.reduce((sum: number, w: any) => sum + w.qtyReserved, 0);
+    const totalAvailable = warehouseBreakdown.reduce((sum: number, w: any) => sum + w.qtyAvailable, 0);
+
+    return {
+      product: {
+        id: product.id,
+        sku: product.sku,
+        code: product.code,
+        name: product.name,
+        barcode: product.barcode,
+        imageUrl: product.imageUrl,
+        categoryName: product.category?.name ?? '-',
+        uomName: product.baseUom?.name ?? product.baseUom?.code ?? 'Pcs',
+        isLotTracked: product.isLotTracked,
+        isExpiryTracked: product.isExpiryTracked,
+        baseSellingPrice: product.baseSellingPrice,
+        basePurchasePrice: product.basePurchasePrice,
+      },
+      totals: {
+        qtyOnHand: totalOnHand,
+        qtyReserved: totalReserved,
+        qtyAvailable: totalAvailable,
+        totalValuation: warehouseBreakdown.reduce((sum: number, w: any) => sum + w.totalValuation, 0),
+      },
+      warehouses: warehouseBreakdown,
+    };
+  }
+
+  async getStockCard(
+    organizationId: string,
+    productId: string,
+    warehouseId?: string,
+    startDate?: string,
+    endDate?: string,
+    allowedOutletIds?: string[],
+  ) {
+    const product = await this.db.product.findFirst({
+      where: { id: productId, organizationId },
+      include: { baseUom: true, category: true },
+    });
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
+    const where: any = {
+      organizationId,
+      productId,
+    };
+
+    if (warehouseId) {
+      where.warehouseId = warehouseId;
+    } else if (allowedOutletIds && allowedOutletIds.length > 0) {
+      where.warehouse = { outletId: { in: allowedOutletIds } };
+    }
+
+    const allMovements = await this.db.stockMovement.findMany({
+      where,
+      include: { lot: true, actor: true, warehouse: true },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    const start = startDate ? new Date(startDate) : null;
+    const end = endDate ? new Date(endDate) : null;
+    if (end) end.setHours(23, 59, 59, 999);
+
+    let beginningStock = 0;
+    let totalIn = 0;
+    let totalOut = 0;
+    let runningBalance = 0;
+
+    const filteredEntries: any[] = [];
+
+    for (const m of allMovements) {
+      const mDate = new Date(m.createdAt);
+      const isOut = m.quantity < 0 || ['OUT', 'TRANSFER_OUT', 'ADJUSTMENT_OUT', 'POS_SALE', 'PURCHASE_RETURN'].includes(m.movementType);
+      const absQty = Math.abs(m.quantity);
+      const signedQty = isOut ? -absQty : absQty;
+
+      if (start && mDate < start) {
+        beginningStock += signedQty;
+        runningBalance += signedQty;
+      } else if ((!start || mDate >= start) && (!end || mDate <= end)) {
+        if (filteredEntries.length === 0 && start) {
+          runningBalance = beginningStock;
+        }
+        runningBalance += signedQty;
+        if (isOut) {
+          totalOut += absQty;
+        } else {
+          totalIn += absQty;
+        }
+
+        filteredEntries.push({
+          id: m.id,
+          date: m.createdAt,
+          movementType: m.movementType,
+          quantity: signedQty,
+          unitCost: m.unitCost,
+          totalCost: m.totalCost,
+          runningBalance,
+          referenceType: m.referenceType,
+          referenceId: m.referenceId,
+          notes: m.notes,
+          actor: m.actor?.displayName ?? m.actor?.email ?? 'System',
+          lotNumber: m.lot?.lotNumber ?? null,
+          warehouseName: m.warehouse?.name || '-',
+        });
+      }
+    }
+
+    const endingStock = start || end ? (beginningStock + totalIn - totalOut) : runningBalance;
+
+    const balances = await this.db.stockBalance.findMany({
+      where,
+      include: {
+        warehouse: { select: { id: true, name: true, code: true } },
+        lot: true,
+      },
+    });
+
+    return {
+      product: {
+        id: product.id,
+        name: product.name,
+        sku: product.sku,
+        uomName: product.baseUom?.name || product.baseUom?.code || 'Pcs',
+        categoryName: product.category?.name || '-',
+      },
+      beginningStock,
+      totalIn,
+      totalOut,
+      endingStock,
+      movements: filteredEntries,
+      balances,
+    };
+  }
+
+  async recalculateAllBalances(organizationId: string) {
+    const movements = await this.db.stockMovement.findMany({
+      where: { organizationId },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    const balanceMap = new Map<string, {
+      warehouseId: string;
+      productId: string;
+      lotId: string | null;
+      qtyOnHand: number;
+      avgCost: number;
+    }>();
+
+    for (const m of movements) {
+      const key = `${m.warehouseId}_${m.productId}_${m.lotId || 'null'}`;
+      let item = balanceMap.get(key);
+      if (!item) {
+        item = {
+          warehouseId: m.warehouseId,
+          productId: m.productId,
+          lotId: m.lotId,
+          qtyOnHand: 0,
+          avgCost: m.unitCost || 0,
+        };
+        balanceMap.set(key, item);
+      }
+
+      const isOut = m.quantity < 0 || ['OUT', 'TRANSFER_OUT', 'ADJUSTMENT_OUT', 'POS_SALE', 'PURCHASE_RETURN'].includes(m.movementType);
+      const absQty = Math.abs(m.quantity);
+      const delta = isOut ? -absQty : absQty;
+      const unitCost = m.unitCost || 0;
+
+      if (delta > 0) {
+        const currentValuation = item.qtyOnHand > 0 ? item.qtyOnHand * item.avgCost : 0;
+        const addedValuation = delta * unitCost;
+        item.qtyOnHand += delta;
+        item.avgCost = item.qtyOnHand > 0 ? (currentValuation + addedValuation) / item.qtyOnHand : unitCost;
+      } else {
+        item.qtyOnHand += delta;
+        if (item.qtyOnHand <= 0 && item.avgCost === 0) {
+          item.avgCost = unitCost;
+        }
+      }
+    }
+
+    const reservations = await this.db.stockReservation.findMany({
+      where: {
+        organizationId,
+        status: 'ACTIVE',
+        expiresAt: { gt: new Date() },
+      },
+    });
+
+    const resMap = new Map<string, number>();
+    for (const r of reservations) {
+      const key = `${r.warehouseId}_${r.productId}_${r.lotId || 'null'}`;
+      resMap.set(key, (resMap.get(key) || 0) + r.qtyReserved);
+    }
+
+    const existingBalances = await this.db.stockBalance.findMany({
+      where: { organizationId },
+    });
+
+    const processedKeys = new Set<string>();
+
+    for (const [key, bData] of balanceMap.entries()) {
+      processedKeys.add(key);
+      const reserved = resMap.get(key) || 0;
+      const available = bData.qtyOnHand - reserved;
+
+      const existing = existingBalances.find(
+        (eb) => eb.warehouseId === bData.warehouseId && eb.productId === bData.productId && (eb.lotId || 'null') === (bData.lotId || 'null'),
+      );
+
+      if (existing) {
+        await this.db.stockBalance.update({
+          where: { id: existing.id },
+          data: {
+            qtyOnHand: bData.qtyOnHand,
+            qtyReserved: reserved,
+            qtyAvailable: available,
+            avgCost: bData.avgCost,
+          },
+        });
+      } else {
+        await this.db.stockBalance.create({
+          data: {
+            organizationId,
+            warehouseId: bData.warehouseId,
+            productId: bData.productId,
+            lotId: bData.lotId,
+            qtyOnHand: bData.qtyOnHand,
+            qtyReserved: reserved,
+            qtyAvailable: available,
+            avgCost: bData.avgCost,
+          },
+        });
+      }
+    }
+
+    for (const eb of existingBalances) {
+      const key = `${eb.warehouseId}_${eb.productId}_${eb.lotId || 'null'}`;
+      if (!processedKeys.has(key)) {
+        await this.db.stockBalance.update({
+          where: { id: eb.id },
+          data: {
+            qtyOnHand: 0,
+            qtyReserved: 0,
+            qtyAvailable: 0,
+          },
+        });
+      }
+    }
+
+    return { success: true, reconciledCount: balanceMap.size };
+  }
+}
+

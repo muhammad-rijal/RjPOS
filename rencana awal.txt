@@ -1,0 +1,274 @@
+# RjPOS - Rencana Pembangunan Aplikasi
+
+## 1. Ringkasan
+
+RjPOS adalah aplikasi retail/POS multi-outlet untuk mencatat penjualan, pembelian, persediaan, pembayaran, piutang, dan pelaporan. Sistem harus menjaga audit trail setiap perubahan, mendukung lot/expired, dan memisahkan transaksi operasional sebagai dokumen yang dapat ditelusuri.
+
+Prinsip utama:
+
+- Transaksi posted tidak dihapus; koreksi dilakukan melalui void, return, reversal, atau adjustment dengan alasan dan approval.
+- Harga, promo, pajak, rounding, dan alokasi lot disimpan sebagai snapshot pada dokumen.
+- POS hanya dapat digunakan jika kasir memiliki session aktif.
+- Semua batas akses diterapkan pada menu, aksi, dan entity/data (RBEC), bukan hanya tampilan menu.
+
+## 2. Stack yang Direkomendasikan
+
+### Frontend
+
+- Next.js 15+ dengan TypeScript dan App Router.
+- React untuk POS, dashboard, customer display, dan form master.
+- Tailwind CSS dengan shadcn/ui untuk komponen yang konsisten dan mudah ditata.
+- TanStack Query untuk server state dan TanStack Table untuk tabel operasional.
+- Zod + React Hook Form untuk validasi form.
+- Zustand hanya untuk state lokal POS yang membutuhkan respons cepat.
+- Recharts atau Apache ECharts untuk dashboard dan laporan interaktif.
+- Dual Language / Internationalization (i18n): Mendukung Bahasa Inggris (default) dan Bahasa Indonesia, dapat dikonfigurasi pada profil setiap user dan ditoggle langsung pada antarmuka pengguna. Seluruh modul UI wajib mendukung 2 bahasa.
+- Light Mode & Dark Mode Theme Switcher: Tersedia toggle tema terang/gelap dengan token CSS variables modern dan persistensi preferensi user.
+- UI dipersiapkan bersih untuk kebutuhan Production (tanpa tombol demo/kredensial uji pada halaman login).
+
+### Backend
+
+- NestJS dengan TypeScript, modular architecture, REST API, dan WebSocket.
+- Prisma ORM dengan migration tersimpan di repository.
+- BullMQ untuk job asynchronous seperti ekspor laporan dan import data.
+- Redis untuk queue, cache terbatas, dan komunikasi customer display.
+- OpenAPI/Swagger sebagai kontrak API.
+
+### Data dan infrastruktur
+
+- MySQL 8.4 LTS sebagai kandidat database transaksi utama. Keputusan final dilakukan setelah benchmark concurrent sale, stock posting, partial payment, session close, aging report, dan export report; seluruh tabel transaksi wajib menggunakan InnoDB.
+- Object storage S3-compatible untuk logo, attachment, dan hasil ekspor.
+- Docker Compose untuk development; container app, database, Redis, dan worker.
+- GitHub Actions untuk lint, typecheck, test, migration check, dan build.
+- Production awal dapat menggunakan managed MySQL, Redis managed, dan container hosting. Kubernetes belum diperlukan untuk fase pertama.
+
+### Keamanan dan observability
+
+- Session cookie HttpOnly dengan access token berumur pendek dan refresh token yang dapat dicabut.
+- Argon2id untuk password, rate limit login, dan optional 2FA untuk admin.
+- Audit log append-only: actor, waktu, IP/device, aksi, entity, before/after.
+- Sentry untuk error aplikasi dan OpenTelemetry untuk trace/metric backend.
+- Backup database otomatis, retensi backup, dan uji restore berkala.
+
+Alasan pilihan: TypeScript menyatukan tipe frontend/backend, MySQL cocok untuk transaksi relasional RjPOS dan umum tersedia di infrastruktur hosting, NestJS memudahkan modularisasi domain, dan Next.js memberi fleksibilitas UI POS tanpa mengorbankan maintainability. Domain layer tetap diabstraksikan dari vendor database agar PostgreSQL masih dapat dipilih bila benchmark atau kebutuhan laporan mengharuskannya.
+
+## 3. Arsitektur Domain
+
+Backend dibuat sebagai modular monolith terlebih dahulu. Setiap modul memiliki controller, application service, domain rule, repository, dan test sendiri. Jangan memecah menjadi microservices sebelum ada kebutuhan deployment dan skala yang terukur.
+
+Modul yang disiapkan:
+
+1. Identity, user, role, RBAC, RBEC, dan audit.
+2. Organization, outlet, warehouse, register, dan konfigurasi bisnis.
+3. Product, category, brand, UOM, barcode, price, tax, dan order type.
+4. Customer, member level, supplier, payment method, dan payment term.
+5. Inventory ledger, lot/expiry, stock balance, valuation, opname, adjustment, transfer, dan stock policy.
+6. Purchase order, receipt, purchase invoice, purchase return, dan AP.
+7. POS session, cart, sales, invoice, payment, refund, dan customer display.
+8. Promotion engine terpisah dari POS.
+9. AR/debt management, payment allocation, statement, dan aging.
+10. Reporting, dashboard, export, dan scheduled report.
+11. Notification dan integration boundary untuk printer, barcode scanner, marketplace, atau accounting pada fase berikutnya.
+
+## 4. Model Transaksi Penting
+
+### Inventory
+
+- Gunakan immutable stock movement ledger sebagai sumber kebenaran.
+- Simpan stock balance teragregasi untuk pembacaan cepat, tetapi dapat dihitung ulang dari ledger.
+- Product dapat mengaktifkan/nonaktifkan lot tracking dan expiry tracking.
+- Movement menyimpan product, outlet/warehouse, lot, expiry, qty, UOM, unit cost, source document, dan actor.
+- Dukung FIFO, FEFO, dan LIFO sebagai allocation policy yang dapat dipilih.
+- Valuasi menggunakan moving average cost; simpan histori cost per lokasi.
+- Adjustment In default mengambil cost dari Product Master, tetapi cost aktual tetap disimpan sebagai snapshot dengan alasan dan permission.
+
+### Purchase dan stock
+
+- Purchase order -> receipt -> purchase invoice -> payment.
+- Partial receipt dan partial invoice harus didukung.
+- Receipt menghasilkan lot/expiry dan dapat mencatat supplier price serta historical cost.
+- Purchase return mengacu pada receipt/lot asal jika memungkinkan.
+- Transfer menggunakan status Draft, Waiting Approval, In Transit, Partially Received, Received, dan Cancelled.
+- Stock berkurang saat dispatch/posting dan bertambah di tujuan saat receive; transit stock terlihat di laporan.
+- Stock opname membuat snapshot expected vs actual dan menghasilkan adjustment yang terhubung ke dokumen opname.
+
+### POS session dan penjualan
+
+- Status session: Open, Active, Suspended/Resumed (opsional), Close, Reconciliation, Closed.
+- Opening cash balance mengaktifkan session; close mengunci session setelah rekonsiliasi.
+- Multi-Kasir dalam 1 Warehouse:
+  - Pembedaan **Stock On-Hand** (stok fisik aktual di gudang) dan **Stock Available** (stok yang dapat dijual = Stock On-Hand minus reservasi aktif keranjang kasir lain).
+  - Setiap keranjang aktif kasir melakukan temporary stock reservation untuk mencegah *overselling* saat beberapa kasir bertransaksi bersamaan.
+  - Pencatatan penjualan diisolasi dan dipertanggungjawabkan secara terpisah per kasir dan per session kasir.
+  - Aturan Close Session Multi-Kasir: Jika terdapat $\ge 2$ kasir aktif di satu toko/outlet, salah satu kasir dapat langsung melakukan close session. Namun jika tersisa hanya 1 kasir aktif, kasir tersebut tidak dapat melakukan close session tanpa otorisasi/override khusus dari Manager/Supervisor.
+  - Dashboard Kontrol Manajemen & Histori Session: Manajemen dapat memantau session aktif realtime dan melihat riwayat session kasir lengkap (total penjualan, rincian barang terjual, jumlah & total transaksi batal/void, breakdown payment method, dan selisih kas).
+- Aturan Cetak Struk (Receipt):
+  - Struk menggunakan Bahasa Inggris (misal: TAX INVOICE, SUBTOTAL, TAX, TOTAL, CASH, CHANGE, PROFORMA, COPY).
+  - Struk Proforma: Dapat dicetak sebelum pembayaran final dengan tanda/watermark jelas **"PROFORMA / COPY"**.
+  - Struk Final & Copy Counter: Penanda cetak ulang otomatis; jika struk dicetak lebih dari 1 kali, cetakan berikutnya wajib mencantumkan **"COPY 1"**, **"COPY 2"**, dan seterusnya.
+  - Struk Rekap Session: Otomatis dicetak saat close session dan dapat dicetak ulang (*reprint*) kapan saja melalui histori session kasir.
+- Close session menampilkan expected vs actual per payment method. Selisih dibuat sebagai Payment Difference dengan reason dan approval sesuai policy.
+- POS membuat sales document, invoice, dan payment.
+- Transaksi lunas membuat invoice dan payment bersamaan.
+- Partial payment tetap memakai satu invoice; setiap pembayaran berikutnya menjadi payment document baru yang dialokasikan ke invoice.
+- Dukung void, refund, return, cash change, multi-payment, barcode, hold cart, dan override harga/diskon berdasarkan permission.
+
+### Customer display
+
+- Dibuka pada tab/window terpisah dan terhubung ke session melalui WebSocket.
+- Menampilkan item, qty, harga, diskon, pajak, dan total saat cart berubah.
+- Dapat open/close tanpa menutup POS session dan memiliki mode fullscreen/kiosk.
+
+## 5. Pricing, Order Type, Tax, dan Rounding
+
+- Outlet memiliki base price default.
+- Order type adalah master: Outlet, Shopee, Tokopedia, Lazada, dan channel lain.
+- Konfigurasi order type mendukung markup persentase, fixed amount, atau tanpa markup; hasil harga disimpan pada line transaksi.
+- Tax mendukung inclusive/exclusive, tax code, tax rounding, dan aturan apakah tax dihitung sebelum atau sesudah discount.
+- Payment method memiliki konfigurasi rounding: enabled, precision, nearest/up/down, dan scope invoice/grand total/payment.
+- Formula total, tax, rounding, payment, dan change harus memiliki test tabel untuk mencegah selisih kas.
+
+## 6. Promotion Engine
+
+Promotion tidak dihitung langsung di komponen POS. Buat service/domain engine yang menerima cart snapshot, customer/member, outlet, order type, waktu, dan configuration lalu mengembalikan Promotion Result per line dan header.
+
+Rule yang harus didukung:
+
+- Scope Sales Channel (Master Alignment): Pengaturan/konfigurasi promo dapat dibatasi hanya berlaku untuk Toko (In-Store), Shopee, Tokopedia, Lazada, TikTok Shop, atau sales channel tertentu sesuai master data `SalesChannel`.
+- Scope semua member, member level tertentu (multiple), atau customer tertentu.
+- Scope semua product, product tertentu, category tertentu, dengan exclusion.
+- Effective date/time, hari, outlet, order type, minimum qty, dan minimum subtotal.
+- Discount persentase, fixed amount, dan Buy X Get Y dengan free/discounted Y.
+- Stackable, non-stackable, priority, stack group, best benefit, dan Ignore Other Promo pada product/category tertentu.
+- Maximum discount/cap, batas penggunaan, dan batas penggunaan per customer.
+- Hasil promo menyimpan rule yang terpakai dan alasan rule lain ditolak.
+
+Kombinasi minimum yang wajib diuji: member + product, member + category, global + excluded product, ignore-other-promo, dua promo stackable, percentage + fixed, Buy X Get Y, overlap beberapa Buy X Get Y, promo + tax, promo + rounding, promo + partial payment, promo + return, beberapa order type, serta batas waktu awal/akhir promo dengan timezone outlet.
+
+## 7. AR, AP, TOP, dan Aging
+
+- Customer dapat ditandai sebagai TOP eligible dengan payment term, credit limit, outstanding limit, due date rule, dan payment method TOP.
+- Payment TOP hanya dapat dipilih jika customer memenuhi rule tersebut.
+- Debt Management menampung seluruh invoice outstanding.
+- Satu payment dapat dialokasikan ke satu atau beberapa invoice; satu invoice dapat menerima banyak payment.
+- Mendukung consolidated billing dari beberapa sales jika diaktifkan.
+- Credit note/refund mengurangi outstanding.
+- Aging bucket configurable: Current, 1-30, 31-60, 61-90, >90 hari.
+- Sediakan customer statement, supplier statement, collection report, AR aging, dan AP aging.
+
+## 8. Master Data dan RBEC
+
+Master minimum: company, outlet, warehouse, register, product, category, brand, UOM, barcode, price list, tax, order type, payment method, payment term, customer, member level, supplier, promotion, reason code, currency, dan setting.
+
+RBAC mengatur permission menu dan aksi: View, Create, Edit, Delete, Post, Approve, Cancel, Export. RBEC menambahkan:
+
+- Entity scope: user/role hanya dapat melihat outlet atau warehouse tertentu.
+- Data scope: pembatasan customer, supplier, atau organisasi.
+- Field scope: cost, margin, profit, dan payment detail dapat disembunyikan.
+- Sensitive action: discount override, negative stock, void, refund, reopen session, adjustment, dan approval threshold.
+
+## 9. Reporting dan Dashboard
+
+Sediakan filter tanggal, outlet, warehouse, product/category, customer/member, order type, cashier, supplier, dan payment method. Laporan minimum:
+
+- Sales harian, per outlet, cashier, product, category, customer, dan order type.
+- Revenue, discount, tax, COGS, gross profit, gross margin, dan P&L jika scope accounting disetujui.
+- Payment settlement, cash variance, payment difference, dan session summary.
+- Stock on hand, stock card, lot/expiry, stock aging, slow moving, dan transit.
+- Inventory quantity/value dengan moving average per outlet/product.
+- Purchase, supplier price trend, AP aging, customer statement, AR aging, collection, promotion usage, dan discount amount.
+- Export Excel/CSV/PDF melalui worker agar tidak memblokir request POS.
+
+## 10. Fitur Tambahan yang Perlu Dipetakan
+
+- UOM dan konversi UOM; barcode aliases dan duplicate barcode validation.
+- Receipt, label, dan document template.
+- Negative stock policy per outlet/product.
+- Low stock, near expiry, overdue invoice, dan session-close notification.
+- Import/export master dengan validasi dan error report per baris.
+- Document numbering per outlet/tahun dengan concurrency protection.
+- Timezone, currency, locale, fiscal period, dan rounding policy.
+- Approval threshold untuk discount, adjustment, transfer, return, dan credit.
+- Soft archive untuk master; tidak menghapus data yang sudah dipakai transaksi.
+- Idempotency key untuk posting dan payment agar double click tidak menggandakan dokumen.
+- Offline POS hanya dipertimbangkan sebagai fase lanjutan setelah online flow stabil.
+
+## 11. Roadmap Implementasi
+
+### Fase 0 - Discovery dan keputusan bisnis (1-2 minggu)
+
+- Finalisasi glossary dan status semua dokumen.
+- Tetapkan aturan tax, rounding, costing, negative stock, approval, dan refund.
+- Buat user journey kasir, supervisor, admin, warehouse, finance, dan owner.
+- Susun ERD awal, permission matrix, prototype POS, dan acceptance criteria.
+
+### Fase 1 - Foundation dan master (2-3 minggu)
+
+- Repository, CI, Docker, environment, migration, logging, error handling.
+- Authentication, user, role, RBAC/RBEC, audit log.
+- Company, outlet, warehouse, register, product, category, UOM, barcode, customer, supplier, payment, tax, order type, dan numbering.
+
+### Fase 2 - Inventory dan procurement (3-5 minggu)
+
+- Stock ledger, lot/expiry, FIFO/FEFO/LIFO allocation, moving average.
+- Purchase order, receipt parsial, purchase invoice, return, adjustment, opname, dan transfer antar outlet.
+- Stock card, lot report, valuation, dan approval.
+
+### Fase 3 - POS core (3-4 minggu)
+
+- Open/close session, cart, barcode/search, pricing, tax, rounding, payment, invoice, partial payment, void, refund, receipt, dan customer display.
+- Uji kasir dengan data staging dan skenario rekonsiliasi.
+
+### Fase 4 - Customer, AR/AP, dan laporan inti (3-4 minggu)
+
+- Member level, TOP, payment term, debt management, allocation payment, statement, AR/AP aging, dan dashboard operasional.
+
+### Fase 5 - Promotion engine dan reporting lanjutan (3-5 minggu)
+
+- Rule engine promo, simulator promo, seluruh kombinasi test, laporan promo, gross profit, P&L, dan export async.
+
+### Fase 6 - Hardening dan rollout (2-3 minggu)
+
+- Performance/load test, security review, backup/restore drill, UAT, training, pilot satu outlet, migration data, lalu rollout bertahap.
+
+Estimasi MVP operasional: sekitar 14-22 minggu untuk tim kecil berpengalaman. Durasi disesuaikan setelah discovery dan jumlah integrasi ditetapkan.
+
+## 12. Agent/Peran yang Dibutuhkan
+
+Agent dapat berupa anggota tim manusia atau AI coding agent dengan review manusia. Satu orang boleh memegang beberapa peran, tetapi artefak dan approval setiap peran tetap harus jelas.
+
+1. **Product/Business Analyst**: user story, acceptance criteria, glossary, dan prioritas MVP.
+2. **Solution Architect**: module boundary, API, event, tenancy, security boundary, dan ADR.
+3. **Domain Inventory Agent**: ledger, lot, expiry, allocation, transfer, costing, opname, dan invariants stock.
+4. **POS/Commerce Agent**: session, cart, pricing, tax, rounding, payment, refund, dan customer display.
+5. **Promotion Rules Agent**: konfigurasi promo, evaluator, conflict resolution, simulator, dan test kombinasi.
+6. **Finance Agent**: invoice, AR/AP, TOP, allocation, aging, reconciliation, dan laporan profit.
+7. **Backend Agent**: NestJS module, Prisma schema, API, validation, transaction boundary, queue, dan WebSocket.
+8. **Frontend UX Agent**: POS touch-friendly, dashboard, master form, tabel, accessibility, responsive layout, dan customer display.
+9. **QA/Test Agent**: unit, integration, contract, E2E, regression, test data, dan acceptance checklist.
+10. **Security/RBEC Agent**: threat model, permission matrix, data scope, audit, rate limit, secret handling, dan security testing.
+11. **DevOps/Release Agent**: Docker, CI/CD, migration, backup, monitoring, staging, release checklist, dan rollback plan.
+12. **Data Migration Agent**: template import, cleansing, mapping legacy data, rekonsiliasi opening stock/balance, dan verification.
+
+Urutan kerja agent: Business Analyst -> Architect -> Domain Agents -> Backend dan Frontend -> QA/Security -> DevOps/Release. Setiap agent wajib menghasilkan test atau acceptance evidence, bukan hanya source code. Human approval wajib untuk aturan keuangan, promo, costing, permission, migrasi, dan release produksi.
+
+## 13. Definition of Done
+
+Fitur dianggap selesai jika:
+
+- acceptance criteria dan permission matrix sudah disetujui;
+- migration, API validation, unit/integration test, dan audit trail tersedia;
+- transaksi penting idempotent dan histori tidak dapat diubah langsung;
+- UI memiliki loading, empty, error, permission denied, dan mobile/tablet state;
+- laporan dapat direkonsiliasi dengan data transaksi sumber;
+- test E2E happy path dan kasus gagal lulus di staging;
+- dokumentasi konfigurasi dan langkah rollback tersedia.
+
+## 14. Risiko dan Keputusan yang Harus Dikunci
+
+- Detail P&L membutuhkan chart of accounts dan scope accounting yang eksplisit; tanpa itu mulai dari gross profit dan cash report.
+- Offline POS meningkatkan kompleksitas conflict resolution dan sebaiknya tidak masuk MVP.
+- Promo, tax, rounding, dan return harus disepakati finance sebelum coding.
+- Moving average dan allocation FIFO/FEFO/LIFO perlu contoh transaksi yang disetujui sebagai golden test.
+- Multi-outlet membutuhkan keputusan satu database/company atau multi-tenant; rekomendasi MVP: satu company dengan outlet dan warehouse scope.
+- Integrasi marketplace, printer, scanner, dan payment gateway dibuat sebagai adapter agar core domain tidak terikat vendor.

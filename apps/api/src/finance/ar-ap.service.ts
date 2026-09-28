@@ -1,0 +1,378 @@
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { PrismaService } from '../database/prisma.service';
+import { AuditService } from '../audit/audit.service';
+import type { AllocatePaymentDto, ArQueryDto } from './finance.dto';
+
+const ArStatus = {
+  OPEN: 'OPEN',
+  PARTIALLY_PAID: 'PARTIALLY_PAID',
+  PAID: 'PAID',
+  OVERDUE: 'OVERDUE',
+  WRITTEN_OFF: 'WRITTEN_OFF',
+} as const;
+type ArStatus = typeof ArStatus[keyof typeof ArStatus];
+
+const ApStatus = {
+  OPEN: 'OPEN',
+  PARTIALLY_PAID: 'PARTIALLY_PAID',
+  PAID: 'PAID',
+  OVERDUE: 'OVERDUE',
+} as const;
+type ApStatus = typeof ApStatus[keyof typeof ApStatus];
+
+const AllocationType = {
+  INVOICE_PAYMENT: 'INVOICE_PAYMENT',
+  CREDIT_NOTE_APPLICATION: 'CREDIT_NOTE_APPLICATION',
+  DEPOSIT_DEDUCTION: 'DEPOSIT_DEDUCTION',
+} as const;
+type AllocationType = typeof AllocationType[keyof typeof AllocationType];
+
+const SalesInvoiceStatus = {
+  DRAFT: 'DRAFT',
+  UNPAID: 'UNPAID',
+  PARTIALLY_PAID: 'PARTIALLY_PAID',
+  PAID: 'PAID',
+  VOIDED: 'VOIDED',
+} as const;
+type SalesInvoiceStatus = typeof SalesInvoiceStatus[keyof typeof SalesInvoiceStatus];
+
+@Injectable()
+export class ArApService {
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Inject(AuditService) private readonly audit: AuditService,
+  ) {}
+
+  // =========================================================================
+  // ACCOUNTS RECEIVABLE (AR)
+  // =========================================================================
+
+  /**
+   * Post new AR record when a Sales Invoice is created with outstanding balance
+   */
+  async recordSalesInvoiceAr(
+    organizationId: string,
+    salesInvoiceId: string,
+    tx?: any,
+  ) {
+    const db = tx ?? this.prisma;
+    const invoice = await db.salesInvoice.findFirst({
+      where: { id: salesInvoiceId, organizationId },
+      include: { customer: { include: { paymentTerm: true } } },
+    });
+
+    if (!invoice) throw new NotFoundException(`Sales Invoice ${salesInvoiceId} not found`);
+    if (!invoice.customerId) return null; // Walk-in cash sale without customer AR
+
+    // Calculate due date based on customer's payment term or invoice due date
+    let dueDate = invoice.dueDate;
+    if (!dueDate && invoice.customer?.paymentTerm) {
+      const dueDays = invoice.customer.paymentTerm.dueDays;
+      dueDate = new Date(invoice.invoiceDate);
+      dueDate.setDate(dueDate.getDate() + dueDays);
+    }
+
+    const remainingAmount = invoice.outstandingAmount;
+    const status: ArStatus =
+      remainingAmount <= 0
+        ? ArStatus.PAID
+        : invoice.paidAmount > 0
+        ? ArStatus.PARTIALLY_PAID
+        : ArStatus.OPEN;
+
+    return db.customerDebt.upsert({
+      where: {
+        organizationId_salesInvoiceId: {
+          organizationId,
+          salesInvoiceId,
+        },
+      },
+      create: {
+        organizationId,
+        customerId: invoice.customerId,
+        salesInvoiceId,
+        invoiceNumber: invoice.invoiceNumber,
+        totalAmount: invoice.totalAmount,
+        paidAmount: invoice.paidAmount,
+        remainingAmount,
+        dueDate,
+        status,
+        notes: invoice.notes,
+      },
+      update: {
+        totalAmount: invoice.totalAmount,
+        paidAmount: invoice.paidAmount,
+        remainingAmount,
+        dueDate,
+        status,
+      },
+    });
+  }
+
+  /**
+   * Post new AP record when a Purchase Invoice is posted
+   */
+  async recordPurchaseInvoiceAp(
+    organizationId: string,
+    purchaseInvoiceId: string,
+    tx?: any,
+  ) {
+    const db = tx ?? this.prisma;
+    const invoice = await db.purchaseInvoice.findFirst({
+      where: { id: purchaseInvoiceId, organizationId },
+      include: { supplier: { include: { paymentTerm: true } } },
+    });
+
+    if (!invoice) throw new NotFoundException(`Purchase Invoice ${purchaseInvoiceId} not found`);
+
+    let dueDate = invoice.dueDate;
+    if (!dueDate && invoice.supplier?.paymentTerm) {
+      const dueDays = invoice.supplier.paymentTerm.dueDays;
+      dueDate = new Date(invoice.invoiceDate);
+      dueDate.setDate(dueDate.getDate() + dueDays);
+    }
+
+    const remainingAmount = invoice.outstandingAmount;
+    const status: ApStatus =
+      remainingAmount <= 0
+        ? ApStatus.PAID
+        : remainingAmount < invoice.totalAmount
+        ? ApStatus.PARTIALLY_PAID
+        : ApStatus.OPEN;
+
+    return db.supplierDebt.upsert({
+      where: {
+        organizationId_purchaseInvoiceId: {
+          organizationId,
+          purchaseInvoiceId,
+        },
+      },
+      create: {
+        organizationId,
+        supplierId: invoice.supplierId,
+        purchaseInvoiceId,
+        invoiceNumber: invoice.invoiceNumber,
+        totalAmount: invoice.totalAmount,
+        paidAmount: invoice.totalAmount - remainingAmount,
+        remainingAmount,
+        dueDate,
+        status,
+      },
+      update: {
+        totalAmount: invoice.totalAmount,
+        paidAmount: invoice.totalAmount - remainingAmount,
+        remainingAmount,
+        dueDate,
+        status,
+      },
+    });
+  }
+
+  /**
+   * Query customer AR debts with filters & pagination
+   */
+  async listCustomerDebts(organizationId: string, query: ArQueryDto) {
+    const page = query.page ?? 1;
+    const limit = Math.min(query.limit ?? 20, 100);
+    const skip = (page - 1) * limit;
+
+    const where: any = { organizationId };
+    if (query.customerId) where.customerId = query.customerId;
+    if (query.status) where.status = query.status;
+    if (query.overdueOnly) {
+      where.dueDate = { lt: new Date() };
+      where.status = { in: [ArStatus.OPEN, ArStatus.PARTIALLY_PAID] };
+    }
+
+    const [total, data] = await Promise.all([
+      this.prisma.customerDebt.count({ where }),
+      this.prisma.customerDebt.findMany({
+        where,
+        include: {
+          customer: { select: { id: true, code: true, name: true, phone: true } },
+          salesInvoice: {
+            select: {
+              id: true,
+              invoiceNumber: true,
+              invoiceDate: true,
+              outlet: { select: { name: true } },
+            },
+          },
+          allocations: true,
+        },
+        orderBy: [{ dueDate: 'asc' }, { createdAt: 'desc' }],
+        skip,
+        take: limit,
+      }),
+    ]);
+
+    return { data, total, page, limit };
+  }
+
+  /**
+   * Multi-Invoice Payment Allocation Engine (BR-015)
+   * Allocates a single payment across one or multiple customer invoices.
+   */
+  async allocateCustomerPayment(
+    organizationId: string,
+    actorUserId: string,
+    dto: AllocatePaymentDto,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const customer = await tx.customer.findFirst({
+        where: { id: dto.customerId, organizationId },
+      });
+      if (!customer) throw new NotFoundException(`Customer ${dto.customerId} not found`);
+
+      const paymentMethod = await tx.paymentMethod.findFirst({
+        where: { id: dto.paymentMethodId, organizationId },
+      });
+      if (!paymentMethod) throw new NotFoundException(`Payment Method ${dto.paymentMethodId} not found`);
+
+      // Determine target open debts
+      let openDebts = await tx.customerDebt.findMany({
+        where: {
+          organizationId,
+          customerId: dto.customerId,
+          status: { in: [ArStatus.OPEN, ArStatus.PARTIALLY_PAID, ArStatus.OVERDUE] },
+        },
+        include: { salesInvoice: true },
+        orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }],
+      });
+
+      if (openDebts.length === 0) {
+        throw new BadRequestException(`Customer ${customer.name} has no outstanding open invoices to pay`);
+      }
+
+      let remainingPayment = dto.totalAmount;
+      const plannedAllocations: { debt: typeof openDebts[0]; amount: number }[] = [];
+
+      if (dto.allocations && dto.allocations.length > 0) {
+        // Explicit allocation requested by user
+        let totalExplicit = 0;
+        for (const item of dto.allocations) {
+          const debt = openDebts.find(
+            (d) => d.id === item.invoiceId || d.salesInvoiceId === item.invoiceId,
+          );
+          if (!debt) {
+            throw new NotFoundException(`Open debt invoice ${item.invoiceId} not found for this customer`);
+          }
+          if (item.amount > debt.remainingAmount + 0.001) {
+            throw new BadRequestException(
+              `Allocation amount Rp ${item.amount.toLocaleString()} exceeds invoice ${debt.invoiceNumber} remaining balance of Rp ${debt.remainingAmount.toLocaleString()}`,
+            );
+          }
+          totalExplicit += item.amount;
+          plannedAllocations.push({ debt, amount: item.amount });
+        }
+        if (Math.abs(totalExplicit - dto.totalAmount) > 0.01) {
+          throw new BadRequestException(
+            `Sum of explicit allocations (Rp ${totalExplicit.toLocaleString()}) does not match total payment (Rp ${dto.totalAmount.toLocaleString()})`,
+          );
+        }
+      } else {
+        // Auto-FIFO allocation across oldest due debts
+        for (const debt of openDebts) {
+          if (remainingPayment <= 0.001) break;
+          const allocAmount = Math.min(debt.remainingAmount, remainingPayment);
+          plannedAllocations.push({ debt, amount: allocAmount });
+          remainingPayment -= allocAmount;
+        }
+
+        if (remainingPayment > 0.01) {
+          throw new BadRequestException(
+            `Payment amount Rp ${dto.totalAmount.toLocaleString()} exceeds total outstanding balance of Rp ${(dto.totalAmount - remainingPayment).toLocaleString()}`,
+          );
+        }
+      }
+
+      // Generate sequence payment number
+      const paymentNumber = `PAY-${Date.now().toString().slice(-6)}`;
+
+      // Execute allocations
+      const allocationRecords: any[] = [];
+      for (const plan of plannedAllocations) {
+        const debt = plan.debt;
+        const allocAmount = plan.amount;
+
+        const newPaidAmount = debt.paidAmount + allocAmount;
+        const newRemainingAmount = Math.max(0, debt.totalAmount - newPaidAmount);
+        const newStatus: ArStatus =
+          newRemainingAmount <= 0.001 ? ArStatus.PAID : ArStatus.PARTIALLY_PAID;
+
+        // Update CustomerDebt
+        await tx.customerDebt.update({
+          where: { id: debt.id },
+          data: {
+            paidAmount: newPaidAmount,
+            remainingAmount: newRemainingAmount,
+            status: newStatus,
+          },
+        });
+
+        // Update SalesInvoice
+        const invoiceStatus: SalesInvoiceStatus =
+          newRemainingAmount <= 0.001 ? SalesInvoiceStatus.PAID : SalesInvoiceStatus.PARTIALLY_PAID;
+
+        await tx.salesInvoice.update({
+          where: { id: debt.salesInvoiceId },
+          data: {
+            paidAmount: newPaidAmount,
+            outstandingAmount: newRemainingAmount,
+            status: invoiceStatus,
+          },
+        });
+
+        // Create ArPaymentAllocation record
+        const alloc = await tx.arPaymentAllocation.create({
+          data: {
+            organizationId,
+            customerDebtId: debt.id,
+            salesInvoiceId: debt.salesInvoiceId,
+            allocationType: AllocationType.INVOICE_PAYMENT,
+            amount: allocAmount,
+            notes: dto.notes ?? `Payment ${paymentNumber}`,
+          },
+        });
+        allocationRecords.push(alloc);
+      }
+
+      // Audit log
+      await this.audit.record({
+        organizationId,
+        actorUserId,
+        action: 'AR_PAYMENT_ALLOCATED',
+        entityType: 'Customer',
+        entityId: customer.id,
+        metadata: {
+          paymentNumber,
+          totalAmount: dto.totalAmount,
+          allocatedInvoicesCount: plannedAllocations.length,
+          allocations: plannedAllocations.map((p) => ({
+            invoiceNumber: p.debt.invoiceNumber,
+            amount: p.amount,
+          })),
+        },
+      });
+
+      return {
+        success: true,
+        paymentNumber,
+        customer: { id: customer.id, name: customer.name },
+        totalPaid: dto.totalAmount,
+        allocationsCount: plannedAllocations.length,
+        allocations: plannedAllocations.map((p) => ({
+          debtId: p.debt.id,
+          invoiceNumber: p.debt.invoiceNumber,
+          allocatedAmount: p.amount,
+          newRemainingBalance: Math.max(0, p.debt.remainingAmount - p.amount),
+        })),
+      };
+    });
+  }
+}

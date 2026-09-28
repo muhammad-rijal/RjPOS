@@ -1,0 +1,621 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n';
+import { api } from '@/lib/api';
+import { ModalPortal } from '@/components/common/Modal';
+import { SearchableSelect } from '@/components/common/SearchableSelect';
+import { Pagination } from '@/components/common/Pagination';
+
+interface StockCardSummaryItem {
+  productId: string;
+  sku: string;
+  barcode?: string;
+  name: string;
+  categoryName: string;
+  uomName: string;
+  isLotTracked: boolean;
+  beginningStock: number;
+  totalIn: number;
+  totalOut: number;
+  totalAdjustment: number;
+  endingStock: number;
+  currentOnHand: number;
+  currentReserved: number;
+  currentAvailable: number;
+  avgCost: number;
+  totalValuation: number;
+}
+
+interface StockCardLedgerEntry {
+  id: string;
+  date: string;
+  movementType: string;
+  quantity: number;
+  unitCost: number;
+  totalCost: number;
+  runningBalance: number;
+  referenceType: string;
+  referenceId?: string;
+  notes?: string;
+  actor?: string;
+  lotNumber?: string;
+}
+
+export default function StockCardPage() {
+  const { t, locale } = useI18n();
+  const { activeOutlet } = useAuth();
+
+  const [warehouses, setWarehouses] = useState<{ id: string; name: string; code: string; outletId?: string }[]>([]);
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
+
+  // Filters: Date Range, Outlet, Warehouse, Category, Search
+  const [startDate, setStartDate] = useState<string>(() => {
+    const d = new Date();
+    d.setDate(1); // First day of current month
+    return d.toISOString().slice(0, 10);
+  });
+  const [endDate, setEndDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  const [selectedOutletId, setSelectedOutletId] = useState<string>('');
+  const [selectedWarehouseId, setSelectedWarehouseId] = useState<string>('');
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>('');
+  const [search, setSearch] = useState<string>('');
+
+  const [summaryList, setSummaryList] = useState<StockCardSummaryItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  // Single Product Ledger Drilldown Modal
+  const [drilldownProduct, setDrilldownProduct] = useState<StockCardSummaryItem | null>(null);
+  const [ledgerEntries, setLedgerEntries] = useState<StockCardLedgerEntry[]>([]);
+  const [ledgerSummary, setLedgerSummary] = useState<{ beginningStock: number; totalIn: number; totalOut: number; endingStock: number }>({
+    beginningStock: 0,
+    totalIn: 0,
+    totalOut: 0,
+    endingStock: 0,
+  });
+  const [ledgerLoading, setLedgerLoading] = useState(false);
+
+  // Load Metadata
+  const loadMeta = async () => {
+    try {
+      const [whRes, catRes] = await Promise.all([
+        api.get<any[]>('/company/warehouses'),
+        api.get<any[]>('/catalog/categories'),
+      ]);
+      setWarehouses(whRes || []);
+      setCategories(catRes || []);
+    } catch (err) {
+      console.warn('Could not load stock card meta:', err);
+    }
+  };
+
+  useEffect(() => {
+    loadMeta();
+  }, []);
+
+  useEffect(() => {
+    if (activeOutlet?.id) {
+      setSelectedOutletId(activeOutlet.id);
+    }
+  }, [activeOutlet]);
+
+  useEffect(() => {
+    const handleOutletChanged = async (e: any) => {
+      if (e.detail?.activeOutlet?.id) {
+        setSelectedOutletId(e.detail.activeOutlet.id);
+      }
+      setSelectedWarehouseId('');
+      await loadMeta();
+      loadStockCardSummary();
+    };
+    window.addEventListener('rjpos:outlet-changed', handleOutletChanged);
+    return () => window.removeEventListener('rjpos:outlet-changed', handleOutletChanged);
+  }, []);
+
+  const [recalculating, setRecalculating] = useState(false);
+
+  // Load Stock Card Summary for all products in date range
+  const loadStockCardSummary = async () => {
+    try {
+      setLoading(true);
+      const params = new URLSearchParams();
+      if (startDate) params.append('startDate', startDate);
+      if (endDate) params.append('endDate', endDate);
+      if (selectedWarehouseId) params.append('warehouseId', selectedWarehouseId);
+      if (selectedCategoryId) params.append('categoryId', selectedCategoryId);
+      if (search) params.append('search', search);
+
+      const res = await api.get<StockCardSummaryItem[]>(`/inventory/stock-summary-by-product?${params.toString()}`);
+      setSummaryList(res || []);
+    } catch (err) {
+      console.warn('Could not load stock card summary:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRecalculateAll = async () => {
+    setRecalculating(true);
+    try {
+      await api.post('/inventory/recalculate-all', {});
+      await loadStockCardSummary();
+    } catch (err) {
+      console.warn('Could not recalculate stock balances:', err);
+    } finally {
+      setRecalculating(false);
+    }
+  };
+
+  useEffect(() => {
+    loadStockCardSummary();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startDate, endDate, selectedWarehouseId, selectedCategoryId]);
+
+  const handleFilterSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setCurrentPage(1);
+    loadStockCardSummary();
+  };
+
+  // Open Product Ledger Drilldown
+  const openProductLedger = async (product: StockCardSummaryItem) => {
+    setDrilldownProduct(product);
+    setLedgerLoading(true);
+    try {
+      const params = new URLSearchParams({
+        productId: product.productId,
+      });
+      if (selectedWarehouseId) params.append('warehouseId', selectedWarehouseId);
+      if (startDate) params.append('startDate', startDate);
+      if (endDate) params.append('endDate', endDate);
+
+      const res = await api.get<{
+        beginningStock?: number;
+        totalIn?: number;
+        totalOut?: number;
+        endingStock?: number;
+        movements: StockCardLedgerEntry[];
+      }>(`/inventory/stock-card?${params.toString()}`);
+
+      setLedgerEntries(res.movements || []);
+      setLedgerSummary({
+        beginningStock: res.beginningStock ?? product.beginningStock,
+        totalIn: res.totalIn ?? product.totalIn,
+        totalOut: res.totalOut ?? product.totalOut,
+        endingStock: res.endingStock ?? product.endingStock,
+      });
+    } catch (err) {
+      console.warn('Could not load product ledger:', err);
+      setLedgerEntries([]);
+      setLedgerSummary({
+        beginningStock: product.beginningStock,
+        totalIn: product.totalIn,
+        totalOut: product.totalOut,
+        endingStock: product.endingStock,
+      });
+    } finally {
+      setLedgerLoading(false);
+    }
+  };
+
+  const currencyLocale = locale === 'id' ? 'id-ID' : 'en-US';
+
+  // Summary Totals
+  const totalBeginning = summaryList.reduce((sum, item) => sum + item.beginningStock, 0);
+  const totalIn = summaryList.reduce((sum, item) => sum + item.totalIn, 0);
+  const totalOut = summaryList.reduce((sum, item) => sum + item.totalOut, 0);
+  const totalEnding = summaryList.reduce((sum, item) => sum + item.endingStock, 0);
+  const totalValuation = summaryList.reduce((sum, item) => sum + item.totalValuation, 0);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+      {/* Page Header */}
+      <div className="page-header-container">
+        <div>
+          <h1 style={{ fontSize: '24px', marginBottom: '4px' }}>
+            {locale === 'id' ? 'Kartu Stok Inventori (Stock Card)' : 'Inventory Stock Card Statement'}
+          </h1>
+          <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
+            {locale === 'id'
+              ? 'Laporan pergerakan seluruh produk per rentang tanggal: mencatat Stok Awal, Total Masuk, Total Keluar, Penyesuaian, dan Stok Akhir.'
+              : 'Period stock statement across all products: Beginning Stock, Total IN, Total OUT, Adjustments, and Ending Stock.'}
+          </p>
+        </div>
+
+        <div className="page-header-actions" style={{ display: 'flex', gap: '8px' }}>
+          <button
+            type="button"
+            onClick={handleRecalculateAll}
+            disabled={recalculating}
+            className="btn btn-primary"
+            title="Sinkronisasi & Rekalkulasi Saldo Stok dari Buku Besar Ledger Mutasi (Single Source of Truth)"
+          >
+            <span>{recalculating ? '🔄 Menyinkronkan...' : '⚡ Sinkronisasi Saldo'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={loadStockCardSummary}
+            className="btn btn-secondary"
+            title="Refresh Laporan"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M23 4v6h-6M1 20v-6h6" />
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      {/* KPI Cards Summary */}
+      <div className="kpi-grid">
+        <div className="kpi-card">
+          <div className="kpi-label">
+            <span>{locale === 'id' ? 'TOTAL STOK AWAL' : 'TOTAL BEGINNING STOCK'}</span>
+            <span>🏁</span>
+          </div>
+          <div className="kpi-value">{totalBeginning.toLocaleString(currencyLocale)}</div>
+          <div className="kpi-subtext">Per tgl {new Date(startDate).toLocaleDateString(currencyLocale)}</div>
+        </div>
+
+        <div className="kpi-card">
+          <div className="kpi-label">
+            <span>{locale === 'id' ? 'TOTAL MASUK (+IN)' : 'TOTAL INFLOW (+IN)'}</span>
+            <span>📥</span>
+          </div>
+          <div className="kpi-value text-primary">+{totalIn.toLocaleString(currencyLocale)}</div>
+          <div className="kpi-subtext">Penerimaan PO & Transfer Masuk</div>
+        </div>
+
+        <div className="kpi-card">
+          <div className="kpi-label">
+            <span>{locale === 'id' ? 'TOTAL KELUAR (-OUT)' : 'TOTAL OUTFLOW (-OUT)'}</span>
+            <span>📤</span>
+          </div>
+          <div className="kpi-value text-warning">-{totalOut.toLocaleString(currencyLocale)}</div>
+          <div className="kpi-subtext">Penjualan POS & Transfer Keluar</div>
+        </div>
+
+        <div className="kpi-card">
+          <div className="kpi-label">
+            <span>{locale === 'id' ? 'TOTAL STOK AKHIR' : 'TOTAL ENDING STOCK'}</span>
+            <span>🏁</span>
+          </div>
+          <div className="kpi-value" style={{ color: 'var(--brand-ocean)' }}>
+            {totalEnding.toLocaleString(currencyLocale)}
+          </div>
+          <div className="kpi-subtext">
+            Valuasi: <strong>Rp {Math.round(totalValuation).toLocaleString(currencyLocale)}</strong>
+          </div>
+        </div>
+      </div>
+
+      {/* Date Range & Filter Bar */}
+      <div className="card" style={{ padding: '16px 20px' }}>
+        <form onSubmit={handleFilterSubmit} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', alignItems: 'flex-end' }}>
+          <div>
+            <label className="form-label" style={{ fontSize: '11px', marginBottom: '4px' }}>{locale === 'id' ? 'Dari Tanggal' : 'From Date'}</label>
+            <input
+              type="date"
+              className="form-input"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+            />
+          </div>
+
+          <div>
+            <label className="form-label" style={{ fontSize: '11px', marginBottom: '4px' }}>{locale === 'id' ? 'Sampai Tanggal' : 'To Date'}</label>
+            <input
+              type="date"
+              className="form-input"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+            />
+          </div>
+
+          <div style={{ minWidth: '180px' }}>
+            <label className="form-label" style={{ fontSize: '11px', marginBottom: '4px' }}>{locale === 'id' ? 'Gudang' : 'Warehouse'}</label>
+            <SearchableSelect
+              options={[
+                { value: '', label: '-- Semua Gudang --' },
+                ...warehouses
+                  .filter((w) => !selectedOutletId || !w.outletId || w.outletId === selectedOutletId)
+                  .map((w: any) => ({
+                    value: w.id,
+                    label: `📦 ${w.name}`,
+                    subLabel: w.code,
+                  })),
+              ]}
+              value={selectedWarehouseId}
+              onChange={(whId) => setSelectedWarehouseId(whId)}
+              placeholder={locale === 'id' ? '-- Semua Gudang --' : '-- All Warehouses --'}
+              searchPlaceholder="Cari gudang..."
+            />
+          </div>
+
+          <div>
+            <label className="form-label" style={{ fontSize: '11px', marginBottom: '4px' }}>Kategori</label>
+            <select
+              className="form-select"
+              value={selectedCategoryId}
+              onChange={(e) => setSelectedCategoryId(e.target.value)}
+            >
+              <option value="">{locale === 'id' ? '-- Semua Kategori --' : '-- All Categories --'}</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="form-label" style={{ fontSize: '11px', marginBottom: '4px' }}>Pencarian</label>
+            <div style={{ display: 'flex', gap: '6px' }}>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="SKU / Nama..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+              <button type="submit" className="btn btn-secondary">
+                Filter
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      {/* Stock Card Table */}
+      <div className="card" style={{ padding: '0', overflow: 'hidden' }}>
+        <div className="table-container" style={{ border: 'none', borderRadius: '0' }}>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th style={{ minWidth: '180px' }}>{locale === 'id' ? 'Produk & SKU' : 'Product & SKU'}</th>
+                <th>{locale === 'id' ? 'Kategori' : 'Category'}</th>
+                <th>{locale === 'id' ? 'Satuan' : 'UoM'}</th>
+                <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Stok Awal' : 'Beginning Stock'} ({new Date(startDate).toLocaleDateString(currencyLocale)})</th>
+                <th style={{ textAlign: 'right', color: 'var(--color-success)' }}>{locale === 'id' ? '+ Masuk' : '+ Inflow'}</th>
+                <th style={{ textAlign: 'right', color: 'var(--color-danger)' }}>{locale === 'id' ? '- Keluar' : '- Outflow'}</th>
+                <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Penyesuaian' : 'Adjustment'}</th>
+                <th style={{ textAlign: 'right', fontWeight: 800 }}>{locale === 'id' ? 'Stok Akhir' : 'Ending Stock'} ({new Date(endDate).toLocaleDateString(currencyLocale)})</th>
+                <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'HPP (Avg Cost)' : 'COGS (Avg Cost)'}</th>
+                <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Total Valuasi' : 'Total Valuation'}</th>
+                <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Buku Besar' : 'Ledger'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={11} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
+                    {t('common.loading')}
+                  </td>
+                </tr>
+              ) : summaryList.length === 0 ? (
+                <tr>
+                  <td colSpan={11} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
+                    Tidak ada pergerakan stok pada periode tanggal ini.
+                  </td>
+                </tr>
+              ) : (
+                summaryList
+                  .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+                  .map((item) => (
+                  <tr key={item.productId}>
+                    <td>
+                      <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>{item.name}</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                        {item.sku}
+                      </div>
+                    </td>
+                    <td>
+                      <span style={{ fontSize: '13px' }}>{item.categoryName}</span>
+                    </td>
+                    <td>
+                      <span className="badge badge-neutral">{item.uomName}</span>
+                    </td>
+                    <td style={{ textAlign: 'right', fontWeight: 600 }}>
+                      {item.beginningStock.toLocaleString(currencyLocale)}
+                    </td>
+                    <td style={{ textAlign: 'right', color: item.totalIn > 0 ? 'var(--color-success)' : 'var(--text-muted)', fontWeight: item.totalIn > 0 ? 700 : 400 }}>
+                      {item.totalIn > 0 ? `+${item.totalIn.toLocaleString(currencyLocale)}` : '0'}
+                    </td>
+                    <td style={{ textAlign: 'right', color: item.totalOut > 0 ? 'var(--color-danger)' : 'var(--text-muted)', fontWeight: item.totalOut > 0 ? 700 : 400 }}>
+                      {item.totalOut > 0 ? `-${item.totalOut.toLocaleString(currencyLocale)}` : '0'}
+                    </td>
+                    <td style={{ textAlign: 'right' }}>
+                      {item.totalAdjustment !== 0 ? item.totalAdjustment.toLocaleString(currencyLocale) : '-'}
+                    </td>
+                    <td style={{ textAlign: 'right' }}>
+                      <strong style={{ fontSize: '14px', color: item.endingStock > 0 ? 'var(--text-main)' : 'var(--color-danger)' }}>
+                        {item.endingStock.toLocaleString(currencyLocale)}
+                      </strong>
+                    </td>
+                    <td style={{ textAlign: 'right', fontSize: '13px' }}>
+                      Rp {Math.round(item.avgCost).toLocaleString(currencyLocale)}
+                    </td>
+                    <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                      Rp {Math.round(item.totalValuation).toLocaleString(currencyLocale)}
+                    </td>
+                    <td style={{ textAlign: 'center' }}>
+                      <button
+                        type="button"
+                        onClick={() => openProductLedger(item)}
+                        className="btn btn-secondary btn-xs"
+                        title="Lihat histori kronologis buku besar kartu stok produk ini"
+                      >
+                        📖 Ledger
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Standardized Pagination */}
+        <Pagination
+          currentPage={currentPage}
+          totalItems={summaryList.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+          itemLabel="produk"
+        />
+      </div>
+
+      {/* Modal: Single Product Ledger Drilldown */}
+      <ModalPortal isOpen={!!drilldownProduct} onClose={() => setDrilldownProduct(null)}>
+        {drilldownProduct && (
+          <div className="modal-card modal-card-lg" style={{ maxWidth: '900px', width: '100%' }}>
+            <div className="card-header">
+              <div>
+                <h2 style={{ fontSize: '18px' }}>
+                  Buku Besar Kartu Stok: {drilldownProduct.name}
+                </h2>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                  SKU: <code style={{ fontFamily: 'var(--font-mono)' }}>{drilldownProduct.sku}</code> • Satuan: {drilldownProduct.uomName}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDrilldownProduct(null)}
+                className="btn btn-ghost btn-sm"
+              >
+                ✕
+              </button>
+            </div>
+
+            {ledgerLoading ? (
+              <div style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                {t('common.loading')}
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                {/* Ledger Quick Summary Strip */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', background: 'var(--bg-subtle)', padding: '12px', borderRadius: 'var(--radius-md)' }}>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Stok Awal ({new Date(startDate).toLocaleDateString(currencyLocale)})</div>
+                    <div style={{ fontSize: '16px', fontWeight: 700 }}>{ledgerSummary.beginningStock.toLocaleString(currencyLocale)} {drilldownProduct.uomName}</div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--color-success)' }}>Total Masuk (+IN)</div>
+                    <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--color-success)' }}>+{ledgerSummary.totalIn.toLocaleString(currencyLocale)}</div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--color-danger)' }}>Total Keluar (-OUT)</div>
+                    <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--color-danger)' }}>-{ledgerSummary.totalOut.toLocaleString(currencyLocale)}</div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--brand-ocean)' }}>Stok Akhir ({new Date(endDate).toLocaleDateString(currencyLocale)})</div>
+                    <div style={{ fontSize: '16px', fontWeight: 800, color: 'var(--brand-ocean)' }}>{ledgerSummary.endingStock.toLocaleString(currencyLocale)} {drilldownProduct.uomName}</div>
+                  </div>
+                </div>
+
+                <div className="table-responsive" style={{ maxHeight: '420px', overflowY: 'auto' }}>
+                  <table className="data-table" style={{ fontSize: '12px' }}>
+                    <thead>
+                      <tr>
+                        <th>{locale === 'id' ? 'Waktu & Tanggal' : 'Date & Time'}</th>
+                        <th>{locale === 'id' ? 'Tipe Mutasi' : 'Movement Type'}</th>
+                        <th>{locale === 'id' ? 'No. Referensi / Dokumen' : 'Ref / Document No.'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Perubahan Qty' : 'Qty Change'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Saldo Berjalan' : 'Running Balance'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'HPP Unit' : 'Unit Cost'}</th>
+                        <th>{locale === 'id' ? 'Lot / Batch' : 'Lot / Batch'}</th>
+                        <th>{locale === 'id' ? 'Pengguna / Pelaku' : 'User / Actor'}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {/* Beginning Stock Baseline Row */}
+                      {startDate && (
+                        <tr style={{ background: 'var(--bg-subtle)', fontWeight: 600 }}>
+                          <td>
+                            <span style={{ color: 'var(--text-muted)' }}>Sebelum {new Date(startDate).toLocaleDateString(currencyLocale)}</span>
+                          </td>
+                          <td>
+                            <span className="badge badge-neutral">SALDO_AWAL</span>
+                          </td>
+                          <td>
+                            <span style={{ color: 'var(--text-muted)' }}>Saldo stok awal periode</span>
+                          </td>
+                          <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>-</td>
+                          <td style={{ textAlign: 'right', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                            {ledgerSummary.beginningStock}
+                          </td>
+                          <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>-</td>
+                          <td>-</td>
+                          <td><span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>System</span></td>
+                        </tr>
+                      )}
+
+                      {ledgerEntries.length === 0 ? (
+                        <tr>
+                          <td colSpan={8} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
+                            Tidak ada mutasi baru pada rentang tanggal ini.
+                          </td>
+                        </tr>
+                      ) : (
+                        ledgerEntries.map((e) => (
+                          <tr key={e.id}>
+                            <td>{new Date(e.date).toLocaleString(currencyLocale)}</td>
+                            <td>
+                              <span className={`badge ${e.quantity > 0 ? 'badge-success' : 'badge-danger'}`}>
+                                {e.movementType}
+                              </span>
+                            </td>
+                            <td>
+                              <strong>{e.referenceType}</strong>
+                              {e.referenceId && (
+                                <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                                  #{e.referenceId}
+                                </span>
+                              )}
+                            </td>
+                            <td style={{ textAlign: 'right', fontWeight: 700, color: e.quantity > 0 ? 'var(--color-success)' : 'var(--color-danger)' }}>
+                              {e.quantity > 0 ? `+${e.quantity}` : e.quantity}
+                            </td>
+                            <td style={{ textAlign: 'right', fontWeight: 700 }}>
+                              {e.runningBalance}
+                            </td>
+                            <td style={{ textAlign: 'right' }}>
+                              Rp {Math.round(e.unitCost).toLocaleString(currencyLocale)}
+                            </td>
+                            <td>
+                              {e.lotNumber ? <span className="badge badge-neutral">{e.lotNumber}</span> : '-'}
+                            </td>
+                            <td>
+                              <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{e.actor || 'System'}</span>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '8px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setDrilldownProduct(null)}
+                    className="btn btn-secondary"
+                  >
+                    Tutup
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </ModalPortal>
+    </div>
+  );
+}
