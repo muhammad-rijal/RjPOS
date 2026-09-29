@@ -1407,8 +1407,8 @@ function SalesOrdersContent() {
       {/* Return Modal */}
       <ModalPortal isOpen={returnModalOpen && !!selectedOrder} onClose={() => setReturnModalOpen(false)}>
         {selectedOrder && (
-          <div className="card" style={{ maxWidth: '650px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+          <div className="card" style={{ maxWidth: '820px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
                 <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-warning)' }}>
                   🔄 Form Retur Penjualan (Sales Return)
@@ -1421,83 +1421,207 @@ function SalesOrdersContent() {
             </div>
 
             {selectedOrder.invoices && selectedOrder.invoices.length > 0 && (
-              <div className="alert alert-warning" style={{ fontSize: '12px', marginBottom: '12px' }}>
-                ⚠️ <strong>Pemberitahuan Akuntansi Faktur (AR):</strong> Pesanan ini telah diterbitkan Faktur Penjualan (No. Faktur: {selectedOrder.invoices.map((inv) => inv.invoiceNumber).join(', ')}). Pastikan Anda telah menerbitkan & menyetujui Nota Kredit (Credit Note) di menu Penjualan / Invoice terlebih dahulu sebelum memproses retur.
+              <div style={{ fontSize: '12.5px', marginBottom: '16px', display: 'flex', gap: '10px', alignItems: 'flex-start', background: 'rgba(56, 189, 248, 0.08)', border: '1px solid rgba(56, 189, 248, 0.25)', borderRadius: '8px', padding: '12px' }}>
+                <span style={{ fontSize: '16px', lineHeight: 1 }}>ℹ️</span>
+                <div style={{ color: 'var(--text-main, #334155)' }}>
+                  <strong>Integrasi Faktur & Nota Kredit Otomatis:</strong> Pesanan ini terhubung dengan Faktur Penjualan (No. Faktur: <strong>{selectedOrder.invoices.map((inv) => inv.invoiceNumber).join(', ')}</strong>). Sistem akan <em>secara otomatis menerbitkan Nota Kredit (Credit Note)</em> dan menyesuaikan saldo piutang/kas serta mengembalikan stok barang ke gudang saat Anda mengonfirmasi retur ini.
+                </div>
               </div>
             )}
 
             <form onSubmit={handleReturnOrder} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '8px' }}>
-                  Pilih Barang yang Dikembalikan & Jumlah:
-                </label>
-                <div style={{ border: '1px solid var(--border-color)', borderRadius: '6px', overflow: 'hidden' }}>
-                  <table className="data-table">
-                    <thead>
-                      <tr>
-                        <th>{locale === 'id' ? 'Barang' : 'Item'}</th>
-                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Harga Beli' : 'Purchase Price'}</th>
-                        <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Qty Beli' : 'Qty Sold'}</th>
-                        <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Sudah Retur' : 'Returned'}</th>
-                        <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Sisa Qty Diterima' : 'Remaining Qty'}</th>
-                        <th style={{ textAlign: 'center', width: '130px' }}>{locale === 'id' ? 'Qty Retur Saat Ini' : 'Current Return Qty'}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {selectedOrder.lines?.map((line) => {
-                        const lineProdId = line.productId || line.product?.id;
-                        let alreadyReturned = 0;
-                        if (selectedOrder.returns) {
-                          for (const ret of selectedOrder.returns) {
-                            if (ret.lines) {
-                              for (const rl of ret.lines) {
-                                if ((lineProdId && rl.productId === lineProdId) || rl.salesOrderLineId === line.id) {
-                                  alreadyReturned += rl.quantity || 0;
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
+                  <label style={{ fontSize: '13px', fontWeight: 600 }}>
+                    Pilih Barang yang Dikembalikan & Jumlah:
+                  </label>
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline"
+                      style={{ fontSize: '11px', padding: '4px 10px' }}
+                      onClick={() => {
+                        const newLines: Record<string, number> = {};
+                        for (const line of selectedOrder.lines || []) {
+                          const lineProdId = line.productId || line.product?.id;
+                          let alreadyReturned = 0;
+                          if (selectedOrder.returns) {
+                            for (const ret of selectedOrder.returns) {
+                              if (ret.lines) {
+                                for (const rl of ret.lines) {
+                                  if ((lineProdId && rl.productId === lineProdId) || rl.salesOrderLineId === line.id) {
+                                    alreadyReturned += rl.quantity || 0;
+                                  }
                                 }
                               }
                             }
                           }
+                          const rem = Math.max(0, line.quantity - alreadyReturned);
+                          if (rem > 0) newLines[line.id] = rem;
                         }
-                        const remainingQty = Math.max(0, line.quantity - alreadyReturned);
-
-                        return (
-                          <tr key={line.id}>
-                            <td>
-                              <strong>{line.product?.name}</strong>
-                              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{line.product?.sku}</div>
-                            </td>
-                            <td style={{ textAlign: 'right' }}>{fmtCurrency(line.unitPrice)}</td>
-                            <td style={{ textAlign: 'center' }}>{line.quantity}</td>
-                            <td style={{ textAlign: 'center', color: alreadyReturned > 0 ? 'var(--color-danger)' : 'var(--text-muted)' }}>
-                              {alreadyReturned > 0 ? `-${alreadyReturned}` : '0'}
-                            </td>
-                            <td style={{ textAlign: 'center', fontWeight: 700, color: remainingQty > 0 ? 'var(--color-success)' : 'var(--text-muted)' }}>
-                              {remainingQty}
-                            </td>
-                            <td style={{ textAlign: 'center' }}>
-                              {remainingQty > 0 ? (
-                                <input
-                                  type="number"
-                                  className="form-control form-control-sm"
-                                  min={0}
-                                  max={remainingQty}
-                                  value={returnLines[line.id] ?? 0}
-                                  onChange={(e) => {
-                                    const val = Math.min(remainingQty, Math.max(0, Number(e.target.value) || 0));
-                                    setReturnLines((prev) => ({ ...prev, [line.id]: val }));
-                                  }}
-                                  style={{ width: '80px', margin: '0 auto', textAlign: 'center' }}
-                                />
-                              ) : (
-                                <span className="badge badge-neutral" style={{ fontSize: '11px' }}>⚪ Lunas Retur</span>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                        setReturnLines(newLines);
+                      }}
+                    >
+                      ⚡ Retur Semua (Full Refund)
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-ghost"
+                      style={{ fontSize: '11px', padding: '4px 10px' }}
+                      onClick={() => setReturnLines({})}
+                    >
+                      ↺ Reset
+                    </button>
+                  </div>
                 </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {selectedOrder.lines?.map((line) => {
+                    const lineProdId = line.productId || line.product?.id;
+                    let alreadyReturned = 0;
+                    if (selectedOrder.returns) {
+                      for (const ret of selectedOrder.returns) {
+                        if (ret.lines) {
+                          for (const rl of ret.lines) {
+                            if ((lineProdId && rl.productId === lineProdId) || rl.salesOrderLineId === line.id) {
+                              alreadyReturned += rl.quantity || 0;
+                            }
+                          }
+                        }
+                      }
+                    }
+                    const remainingQty = Math.max(0, line.quantity - alreadyReturned);
+                    const currentQty = returnLines[line.id] ?? 0;
+                    const itemRefundAmount = currentQty * line.unitPrice;
+
+                    return (
+                      <div
+                        key={line.id}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          flexWrap: 'wrap',
+                          gap: '12px',
+                          padding: '12px 14px',
+                          background: currentQty > 0 ? 'rgba(234, 179, 8, 0.06)' : 'var(--bg-card-subtle, #f8fafc)',
+                          border: currentQty > 0 ? '1px solid rgba(234, 179, 8, 0.4)' : '1px solid var(--border-color)',
+                          borderRadius: '8px',
+                          transition: 'all 0.15s ease',
+                        }}
+                      >
+                        <div style={{ flex: '1 1 220px', minWidth: '200px' }}>
+                          <div style={{ fontWeight: 600, fontSize: '13.5px', color: 'var(--text-main)' }}>
+                            {line.product?.name}
+                          </div>
+                          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                            SKU: {line.product?.sku} &bull; Harga: <strong>{fmtCurrency(line.unitPrice)}</strong>
+                          </div>
+                          <div style={{ display: 'flex', gap: '6px', marginTop: '6px', flexWrap: 'wrap' }}>
+                            <span className="badge badge-neutral" style={{ fontSize: '11px', padding: '2px 6px' }}>
+                              Beli: {line.quantity}
+                            </span>
+                            {alreadyReturned > 0 && (
+                              <span className="badge badge-warning" style={{ fontSize: '11px', padding: '2px 6px' }}>
+                                Sudah Retur: -{alreadyReturned}
+                              </span>
+                            )}
+                            <span
+                              className={`badge ${remainingQty > 0 ? 'badge-success' : 'badge-neutral'}`}
+                              style={{ fontSize: '11px', padding: '2px 6px' }}
+                            >
+                              Sisa Diterima: {remainingQty}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                          {remainingQty > 0 ? (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-outline"
+                                style={{ width: '32px', height: '32px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}
+                                onClick={() => {
+                                  const next = Math.max(0, currentQty - 1);
+                                  setReturnLines((prev) => ({ ...prev, [line.id]: next }));
+                                }}
+                              >
+                                -
+                              </button>
+                              <input
+                                type="number"
+                                className="form-control form-control-sm"
+                                min={0}
+                                max={remainingQty}
+                                value={currentQty}
+                                onChange={(e) => {
+                                  const val = Math.min(remainingQty, Math.max(0, Number(e.target.value) || 0));
+                                  setReturnLines((prev) => ({ ...prev, [line.id]: val }));
+                                }}
+                                style={{ width: '64px', textAlign: 'center', fontWeight: 600, fontSize: '14px', height: '32px' }}
+                              />
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-outline"
+                                style={{ width: '32px', height: '32px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}
+                                onClick={() => {
+                                  const next = Math.min(remainingQty, currentQty + 1);
+                                  setReturnLines((prev) => ({ ...prev, [line.id]: next }));
+                                }}
+                              >
+                                +
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-ghost"
+                                style={{ fontSize: '11px', padding: '4px 8px', color: 'var(--brand-ocean)' }}
+                                onClick={() => setReturnLines((prev) => ({ ...prev, [line.id]: remainingQty }))}
+                              >
+                                Max
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="badge badge-neutral" style={{ fontSize: '11px', padding: '4px 8px' }}>
+                              ⚪ Lunas Retur
+                            </span>
+                          )}
+
+                          {currentQty > 0 && (
+                            <div style={{ textAlign: 'right', minWidth: '100px' }}>
+                              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Subtotal Retur:</div>
+                              <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-warning)' }}>
+                                {fmtCurrency(itemRefundAmount)}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Live Total Refund Summary */}
+                {(() => {
+                  let totalQty = 0;
+                  let totalVal = 0;
+                  for (const line of selectedOrder.lines || []) {
+                    const q = returnLines[line.id] || 0;
+                    totalQty += q;
+                    totalVal += q * line.unitPrice;
+                  }
+                  if (totalQty === 0) return null;
+                  return (
+                    <div style={{ marginTop: '12px', padding: '10px 14px', background: 'rgba(234, 179, 8, 0.12)', border: '1px solid rgba(234, 179, 8, 0.3)', borderRadius: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                      <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-main)' }}>
+                        Total Pengembalian: <strong>{totalQty} item</strong>
+                      </div>
+                      <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--color-warning)' }}>
+                        {fmtCurrency(totalVal)}
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
               <div>
