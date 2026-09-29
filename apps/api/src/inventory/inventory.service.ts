@@ -376,30 +376,32 @@ export class InventoryService {
       return [{ lotId: null, qtyAllocated: qtyNeeded, avgCost: product.basePurchasePrice }];
     }
 
-    // Determine allocation policy:
-    // 1. If expiry tracked, force FEFO
-    // 2. Product Setting (Override Level 3)
-    // 3. Category Setting (Override Level 2)
-    // 4. Outlet Setting (Override Level 1 via warehouse)
-    // 5. Organization Setting (Default Level 0, default FIFO)
-    let policy = 'FIFO';
-    if (product.isExpiryTracked) {
-      policy = 'FEFO';
-    } else if (product.allocationPolicy) {
+    // -------------------------------------------------------------------------
+    // Determine allocation policy using correct specificity hierarchy:
+    //   Level 1 — Product      (most specific, overrides everything — optional)
+    //   Level 2 — Category     (overrides outlet — optional)
+    //   Level 3 — Outlet       (always set, guaranteed fallback)
+    //
+    // NOTE: isExpiryTracked does NOT force FEFO — the configured policy wins.
+    //       Administrators should set FEFO explicitly on expiry-tracked products/categories.
+    // -------------------------------------------------------------------------
+
+    // Load warehouse → outlet in a single round-trip (outlet.allocationPolicy is always set)
+    const warehouse = await this.db.warehouse.findUnique({
+      where: { id: warehouseId },
+      include: { outlet: true },
+    });
+
+    let policy: string;
+    if (product.allocationPolicy) {
+      // Level 1: Product-specific override (most specific)
       policy = product.allocationPolicy;
     } else if (product.category?.allocationPolicy) {
+      // Level 2: Category-wide override
       policy = product.category.allocationPolicy;
     } else {
-      const warehouse = await this.db.warehouse.findUnique({
-        where: { id: warehouseId },
-        include: { outlet: true },
-      });
-      if (warehouse?.outlet?.allocationPolicy) {
-        policy = warehouse.outlet.allocationPolicy;
-      } else {
-        const org = await this.db.organization.findUnique({ where: { id: organizationId } });
-        policy = org?.allocationPolicy ?? 'FIFO';
-      }
+      // Level 3: Outlet default — always set, guaranteed fallback
+      policy = warehouse?.outlet?.allocationPolicy ?? 'FIFO';
     }
 
     // Fetch available stock balances per lot
@@ -726,6 +728,85 @@ export class InventoryService {
     return { releasedCount: activeReservations.length };
   }
 
+  async listReservations(organizationId: string, filters?: { warehouseId?: string; productId?: string }) {
+    const where: any = { organizationId, status: 'ACTIVE' };
+    if (filters?.warehouseId) where.warehouseId = filters.warehouseId;
+    if (filters?.productId) where.productId = filters.productId;
+
+    const reservations = await this.db.stockReservation.findMany({
+      where,
+      include: {
+        product: { include: { baseUom: true, category: true } },
+        warehouse: { include: { outlet: true } },
+        lot: true,
+        cashier: { select: { id: true, displayName: true, email: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return Promise.all(
+      reservations.map(async (r) => {
+        let cartInfo: any = null;
+        if (r.cartId) {
+          const cart = await this.db.posCart.findUnique({
+            where: { id: r.cartId },
+            include: { posSession: { select: { sessionNumber: true, status: true } }, register: true },
+          });
+          if (cart) {
+            cartInfo = {
+              cartId: cart.id,
+              cartStatus: cart.status,
+              sessionNumber: cart.posSession?.sessionNumber,
+              registerName: cart.register?.name,
+            };
+          }
+        }
+        return {
+          ...r,
+          cartInfo,
+        };
+      }),
+    );
+  }
+
+  async releaseReservationById(organizationId: string, reservationId: string) {
+    const reservation = await this.db.stockReservation.findFirst({
+      where: { id: reservationId, organizationId, status: 'ACTIVE' },
+    });
+
+    if (!reservation) {
+      throw new NotFoundException('Active reservation not found');
+    }
+
+    await this.db.stockReservation.update({
+      where: { id: reservation.id },
+      data: { status: 'RELEASED' },
+    });
+
+    const balance = await this.db.stockBalance.findFirst({
+      where: {
+        organizationId,
+        warehouseId: reservation.warehouseId,
+        productId: reservation.productId,
+        lotId: reservation.lotId,
+      },
+    });
+
+    if (balance) {
+      const newQtyReserved = Math.max(0, balance.qtyReserved - reservation.qtyReserved);
+      await this.db.stockBalance.update({
+        where: { id: balance.id },
+        data: {
+          qtyReserved: newQtyReserved,
+          qtyAvailable: balance.qtyOnHand - newQtyReserved,
+        },
+      });
+    }
+
+    return { success: true, releasedId: reservation.id };
+  }
+
+
   // -------------------------------------------------------------------------
   // INVENTORY REPORTING & BALANCES
   // -------------------------------------------------------------------------
@@ -1041,6 +1122,17 @@ export class InventoryService {
         ? whBalances.reduce((sum: number, b: any) => sum + b.avgCost * b.qtyOnHand, 0) / onHand
         : product.basePurchasePrice;
 
+      // ---------------------------------------------------------------
+      // Resolve effective allocation policy for lot ordering:
+      //   Product (most specific) > Category > Outlet
+      // ---------------------------------------------------------------
+      let allocationPolicy: string = wh.outlet?.allocationPolicy ?? 'FIFO';
+      if (product.allocationPolicy) {
+        allocationPolicy = product.allocationPolicy;
+      } else if (product.category?.allocationPolicy) {
+        allocationPolicy = product.category.allocationPolicy;
+      }
+
       const lots = whBalances
         .filter((b: any) => b.lotId && b.lot)
         .map((b: any) => ({
@@ -1048,11 +1140,33 @@ export class InventoryService {
           lotNumber: b.lot.lotNumber,
           expiryDate: b.lot.expiryDate,
           manufactureDate: b.lot.manufactureDate,
+          createdAt: b.lot.createdAt,
           qtyOnHand: b.qtyOnHand,
           qtyReserved: b.qtyReserved,
           qtyAvailable: b.qtyAvailable,
           avgCost: b.avgCost,
         }));
+
+      // Sort lots according to effective allocation policy
+      if (allocationPolicy === 'FEFO') {
+        lots.sort((a: any, b: any) => {
+          const da = a.expiryDate ? new Date(a.expiryDate).getTime() : Number.MAX_SAFE_INTEGER;
+          const db = b.expiryDate ? new Date(b.expiryDate).getTime() : Number.MAX_SAFE_INTEGER;
+          return da - db; // earliest expiry first
+        });
+      } else if (allocationPolicy === 'FIFO') {
+        lots.sort((a: any, b: any) => {
+          const da = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+          const db = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+          return da - db; // oldest lot first
+        });
+      } else if (allocationPolicy === 'LIFO') {
+        lots.sort((a: any, b: any) => {
+          const da = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+          const db = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+          return db - da; // newest lot first
+        });
+      }
 
       return {
         warehouseId: wh.id,
@@ -1066,6 +1180,7 @@ export class InventoryService {
         qtyAvailable: available,
         avgCost,
         totalValuation: onHand * avgCost,
+        allocationPolicy,
         lots,
       };
     });
@@ -1259,6 +1374,50 @@ export class InventoryService {
         }
       }
     }
+
+
+    // Auto-reconcile unallocated deductions (lotId: null) into earliest expiring lots (FEFO)
+    const productIdsWithLots = new Set<string>();
+    for (const item of balanceMap.values()) {
+      if (item.lotId) productIdsWithLots.add(item.productId);
+    }
+
+    if (productIdsWithLots.size > 0) {
+      const lotsData = await this.db.productLot.findMany({
+        where: { productId: { in: Array.from(productIdsWithLots) } },
+        orderBy: [{ expiryDate: 'asc' }, { createdAt: 'asc' }],
+      });
+      const lotOrderMap = new Map<string, number>();
+      lotsData.forEach((l, idx) => lotOrderMap.set(l.id, idx));
+
+      // Group balances by warehouse and product
+      const whProdMap = new Map<string, typeof balanceMap extends Map<string, infer V> ? V[] : never>();
+      for (const [_, item] of balanceMap.entries()) {
+        const wpKey = `${item.warehouseId}_${item.productId}`;
+        if (!whProdMap.has(wpKey)) whProdMap.set(wpKey, []);
+        whProdMap.get(wpKey)!.push(item);
+      }
+
+      for (const [_, items] of whProdMap.entries()) {
+        const nullItem = items.find((i) => !i.lotId);
+        const lotItems = items.filter((i) => !!i.lotId);
+
+        if (nullItem && nullItem.qtyOnHand < 0 && lotItems.length > 0) {
+          // Sort lot items by FEFO
+          lotItems.sort((a, b) => (lotOrderMap.get(a.lotId!) ?? 9999) - (lotOrderMap.get(b.lotId!) ?? 9999));
+          let deficit = Math.abs(nullItem.qtyOnHand);
+
+          for (const li of lotItems) {
+            if (deficit <= 0) break;
+            const deduct = Math.min(li.qtyOnHand, deficit);
+            li.qtyOnHand -= deduct;
+            deficit -= deduct;
+          }
+          nullItem.qtyOnHand = deficit > 0 ? -deficit : 0;
+        }
+      }
+    }
+
 
     const reservations = await this.db.stockReservation.findMany({
       where: {

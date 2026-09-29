@@ -14,6 +14,7 @@ import { PosSessionService } from './pos-session.service';
 import { PosCartService } from './pos-cart.service';
 import { ReceiptService } from './receipt.service';
 import { CompanyService } from '../company/company.service';
+import { InventoryService } from '../inventory/inventory.service';
 import {
   CheckoutPosCartDto,
   CreateBackOfficeInvoiceDto,
@@ -33,7 +34,9 @@ export class SalesService {
     @Inject(PosSessionService) private readonly sessionService: PosSessionService,
     @Inject(ReceiptService) private readonly receiptService: ReceiptService,
     @Inject(CompanyService) private readonly companyService: CompanyService,
+    @Inject(InventoryService) private readonly inventoryService: InventoryService,
   ) {}
+
 
   // -------------------------------------------------------------------------
   // ATOMIC CHECKOUT (M3-005, M3-006, M3-007)
@@ -313,16 +316,6 @@ export class SalesService {
       // 9. Convert Stock Reservations into Immutable Append-Only Stock Movements (POS_SALE)
       for (const line of cart.lines) {
         if (line.product.type === 'STORABLE') {
-          // Release reservation
-          await tx.stockReservation.updateMany({
-            where: {
-              cartId: cart.id,
-              productId: line.productId,
-              status: 'ACTIVE',
-            },
-            data: { status: 'RELEASED' },
-          });
-
           // Resolve conversion to Base UOM (Stock ledger & balances are ALWAYS recorded in Base UOM)
           let lineQtyInBase = line.quantity;
           if (line.uomId && line.uomId !== line.product.baseUomId) {
@@ -338,54 +331,236 @@ export class SalesService {
             }
           }
 
-          // Create stock movement OUT (POS_SALE) in Base UOM
-          const unitCost = line.product.basePurchasePrice;
-          await tx.stockMovement.create({
-            data: {
-              organizationId,
-              warehouseId: cart.warehouseId,
-              productId: line.productId,
-              lotId: line.lotId ?? null,
-              movementType: 'OUT',
-              quantity: -Math.abs(lineQtyInBase),
-              unitCost,
-              totalCost: lineQtyInBase * unitCost,
-              referenceType: 'POS_SALE',
-              referenceId: salesOrder.id,
-              notes: `POS checkout ${salesOrder.orderNumber}${line.uomId && line.uomId !== line.product.baseUomId ? ` (${line.quantity} non-base -> ${lineQtyInBase} base)` : ''}`,
-              actorUserId: cashierUserId,
-            },
-          });
-
-          // Update stock balance in Base UOM
-          const balance = await tx.stockBalance.findFirst({
+          // 1. Release & Fulfill all active reservations for this cart line
+          const activeReservations = await tx.stockReservation.findMany({
             where: {
-              organizationId,
-              warehouseId: cart.warehouseId,
+              cartId: cart.id,
               productId: line.productId,
-              lotId: line.lotId ?? null,
+              status: 'ACTIVE',
             },
           });
 
-          if (balance) {
-            const newQtyOnHand = balance.qtyOnHand - lineQtyInBase;
-            const newQtyReserved = Math.max(0, balance.qtyReserved - lineQtyInBase);
-            const newQtyAvailable = newQtyOnHand - newQtyReserved;
+          for (const r of activeReservations) {
+            await tx.stockReservation.update({
+              where: { id: r.id },
+              data: { status: 'RELEASED' },
+            });
 
-            await tx.stockBalance.update({
-              where: { id: balance.id },
-              data: {
-                qtyOnHand: newQtyOnHand,
-                qtyReserved: newQtyReserved,
-                qtyAvailable: newQtyAvailable,
+
+            const resBalance = await tx.stockBalance.findFirst({
+              where: {
+                organizationId,
+                warehouseId: r.warehouseId,
+                productId: r.productId,
+                lotId: r.lotId,
               },
             });
+
+            if (resBalance) {
+              const newQtyReserved = Math.max(0, resBalance.qtyReserved - r.qtyReserved);
+              await tx.stockBalance.update({
+                where: { id: resBalance.id },
+                data: {
+                  qtyReserved: newQtyReserved,
+                  qtyAvailable: resBalance.qtyOnHand - newQtyReserved,
+                },
+              });
+            }
+          }
+
+          // 2. Deduct physical on-hand stock (from matching lot or existing balances)
+          let remainingToDeduct = lineQtyInBase;
+
+          if (line.lotId) {
+            const balance = await tx.stockBalance.findFirst({
+              where: {
+                organizationId,
+                warehouseId: cart.warehouseId,
+                productId: line.productId,
+                lotId: line.lotId,
+              },
+            });
+
+            if (balance) {
+              const newQtyOnHand = balance.qtyOnHand - lineQtyInBase;
+              const newQtyAvailable = newQtyOnHand - balance.qtyReserved;
+              await tx.stockBalance.update({
+                where: { id: balance.id },
+                data: {
+                  qtyOnHand: newQtyOnHand,
+                  qtyAvailable: newQtyAvailable,
+                },
+              });
+            }
+
+            await tx.stockMovement.create({
+              data: {
+                organizationId,
+                warehouseId: cart.warehouseId,
+                productId: line.productId,
+                lotId: line.lotId,
+                movementType: 'OUT',
+                quantity: -Math.abs(lineQtyInBase),
+                unitCost: line.product.basePurchasePrice,
+                totalCost: lineQtyInBase * line.product.basePurchasePrice,
+                referenceType: 'POS_SALE',
+                referenceId: salesOrder.id,
+                notes: `POS checkout ${salesOrder.orderNumber}${line.uomId && line.uomId !== line.product.baseUomId ? ` (${line.quantity} non-base -> ${lineQtyInBase} base)` : ''}`,
+                actorUserId: cashierUserId,
+              },
+            });
+          } else {
+            const balances = await tx.stockBalance.findMany({
+              where: {
+                organizationId,
+                warehouseId: cart.warehouseId,
+                productId: line.productId,
+              },
+              orderBy: [{ qtyOnHand: 'desc' }],
+            });
+
+            if (balances.length === 0) {
+              await tx.stockBalance.create({
+                data: {
+                  organizationId,
+                  warehouseId: cart.warehouseId,
+                  productId: line.productId,
+                  lotId: null,
+                  qtyOnHand: -lineQtyInBase,
+                  qtyReserved: 0,
+                  qtyAvailable: -lineQtyInBase,
+                  avgCost: line.product.basePurchasePrice || 0,
+                },
+              });
+
+              await tx.stockMovement.create({
+                data: {
+                  organizationId,
+                  warehouseId: cart.warehouseId,
+                  productId: line.productId,
+                  lotId: null,
+                  movementType: 'OUT',
+                  quantity: -Math.abs(lineQtyInBase),
+                  unitCost: line.product.basePurchasePrice,
+                  totalCost: lineQtyInBase * line.product.basePurchasePrice,
+                  referenceType: 'POS_SALE',
+                  referenceId: salesOrder.id,
+                  notes: `POS checkout ${salesOrder.orderNumber}`,
+                  actorUserId: cashierUserId,
+                },
+              });
+            } else {
+              for (const b of balances) {
+                if (remainingToDeduct <= 0) break;
+                const deductFromThis = Math.min(remainingToDeduct, Math.max(0, b.qtyOnHand));
+                const actualDeduct = deductFromThis > 0 ? deductFromThis : remainingToDeduct;
+
+                const newQtyOnHand = b.qtyOnHand - actualDeduct;
+                const newQtyAvailable = newQtyOnHand - b.qtyReserved;
+
+                await tx.stockBalance.update({
+                  where: { id: b.id },
+                  data: {
+                    qtyOnHand: newQtyOnHand,
+                    qtyAvailable: newQtyAvailable,
+                  },
+                });
+
+                await tx.stockMovement.create({
+                  data: {
+                    organizationId,
+                    warehouseId: cart.warehouseId,
+                    productId: line.productId,
+                    lotId: b.lotId,
+                    movementType: 'OUT',
+                    quantity: -Math.abs(actualDeduct),
+                    unitCost: line.product.basePurchasePrice,
+                    totalCost: actualDeduct * line.product.basePurchasePrice,
+                    referenceType: 'POS_SALE',
+                    referenceId: salesOrder.id,
+                    notes: `POS checkout ${salesOrder.orderNumber}`,
+                    actorUserId: cashierUserId,
+                  },
+                });
+
+                remainingToDeduct -= actualDeduct;
+              }
+
+              if (remainingToDeduct > 0 && balances.length > 0) {
+                const primary = balances[0]!;
+                const newQtyOnHand = primary.qtyOnHand - remainingToDeduct;
+                const newQtyAvailable = newQtyOnHand - primary.qtyReserved;
+                await tx.stockBalance.update({
+                  where: { id: primary.id },
+                  data: {
+                    qtyOnHand: newQtyOnHand,
+                    qtyAvailable: newQtyAvailable,
+                  },
+                });
+                remainingToDeduct = 0;
+              }
+            }
           }
         } else if (line.product.type === 'COMBO' && line.product.comboItems && line.product.comboItems.length > 0) {
-          // Deduct stock for each component product in the combo
           for (const ci of line.product.comboItems) {
             const compTotalQty = line.quantity * ci.quantity;
             const compUnitCost = ci.componentProduct.basePurchasePrice;
+
+            const compRes = await tx.stockReservation.findMany({
+              where: {
+                cartId: cart.id,
+                productId: ci.componentProductId,
+                status: 'ACTIVE',
+              },
+            });
+
+            for (const r of compRes) {
+              await tx.stockReservation.update({
+                where: { id: r.id },
+                data: { status: 'RELEASED' },
+              });
+
+              const resBalance = await tx.stockBalance.findFirst({
+                where: {
+                  organizationId,
+                  warehouseId: r.warehouseId,
+                  productId: r.productId,
+                  lotId: r.lotId,
+                },
+              });
+              if (resBalance) {
+                const newReserved = Math.max(0, resBalance.qtyReserved - r.qtyReserved);
+                await tx.stockBalance.update({
+                  where: { id: resBalance.id },
+                  data: {
+                    qtyReserved: newReserved,
+                    qtyAvailable: resBalance.qtyOnHand - newReserved,
+                  },
+                });
+              }
+            }
+
+            const compBalances = await tx.stockBalance.findMany({
+              where: {
+                organizationId,
+                warehouseId: cart.warehouseId,
+                productId: ci.componentProductId,
+              },
+              orderBy: [{ qtyOnHand: 'desc' }],
+            });
+
+            if (compBalances.length > 0) {
+              const primary = compBalances[0]!;
+              const newQtyOnHand = primary.qtyOnHand - compTotalQty;
+              const newQtyAvailable = newQtyOnHand - primary.qtyReserved;
+              await tx.stockBalance.update({
+                where: { id: primary.id },
+                data: {
+                  qtyOnHand: newQtyOnHand,
+                  qtyAvailable: newQtyAvailable,
+                },
+              });
+            }
 
             await tx.stockMovement.create({
               data: {
@@ -402,33 +577,10 @@ export class SalesService {
                 actorUserId: cashierUserId,
               },
             });
-
-            const compBalance = await tx.stockBalance.findFirst({
-              where: {
-                organizationId,
-                warehouseId: cart.warehouseId,
-                productId: ci.componentProductId,
-                lotId: null,
-              },
-            });
-
-            if (compBalance) {
-              const newQtyOnHand = compBalance.qtyOnHand - compTotalQty;
-              const newQtyReserved = Math.max(0, compBalance.qtyReserved - compTotalQty);
-              const newQtyAvailable = newQtyOnHand - newQtyReserved;
-
-              await tx.stockBalance.update({
-                where: { id: compBalance.id },
-                data: {
-                  qtyOnHand: newQtyOnHand,
-                  qtyReserved: newQtyReserved,
-                  qtyAvailable: newQtyAvailable,
-                },
-              });
-            }
           }
         }
       }
+
 
       // 10. Update Cart to CHECKED_OUT
       await tx.posCart.update({
@@ -1364,42 +1516,147 @@ export class SalesService {
             }
           }
 
-          await tx.stockMovement.create({
-            data: {
-              organizationId,
-              warehouseId: resolvedWarehouseId,
-              productId: line.productId,
-              lotId: line.lotId || null,
-              movementType: 'OUT',
-              quantity: -Math.abs(invoiceQtyInBase),
-              unitCost: 0,
-              totalCost: 0,
-              referenceType: 'SALES_INVOICE',
-              referenceId: salesInvoice.id,
-              notes: `Faktur Penjualan ${invoiceNumber}`,
-              actorUserId,
-            },
-          });
-
-          const balance = await tx.stockBalance.findFirst({
+          // Check if product is lot-tracked or has lots in this warehouse
+          const lotBalances = await tx.stockBalance.findMany({
             where: {
               organizationId,
               warehouseId: resolvedWarehouseId,
               productId: line.productId,
-              lotId: line.lotId || null,
+              lotId: { not: null },
+              qtyOnHand: { gt: 0 },
             },
+            include: { lot: true },
           });
 
-          if (balance) {
-            const newQty = Math.max(0, balance.qtyOnHand - invoiceQtyInBase);
-            await tx.stockBalance.update({
-              where: { id: balance.id },
+          const isLotManaged = product.isLotTracked || lotBalances.length > 0;
+
+          if (line.lotId) {
+            // Explicit lot provided
+            await tx.stockMovement.create({
               data: {
-                qtyOnHand: newQty,
-                qtyAvailable: Math.max(0, newQty - balance.qtyReserved),
+                organizationId,
+                warehouseId: resolvedWarehouseId,
+                productId: line.productId,
+                lotId: line.lotId,
+                movementType: 'OUT',
+                quantity: -Math.abs(invoiceQtyInBase),
+                unitCost: 0,
+                totalCost: 0,
+                referenceType: 'SALES_INVOICE',
+                referenceId: salesInvoice.id,
+                notes: `Faktur Penjualan ${invoiceNumber}`,
+                actorUserId,
               },
             });
+
+            const balance = await tx.stockBalance.findFirst({
+              where: {
+                organizationId,
+                warehouseId: resolvedWarehouseId,
+                productId: line.productId,
+                lotId: line.lotId,
+              },
+            });
+
+            if (balance) {
+              const newQty = Math.max(0, balance.qtyOnHand - invoiceQtyInBase);
+              await tx.stockBalance.update({
+                where: { id: balance.id },
+                data: {
+                  qtyOnHand: newQty,
+                  qtyAvailable: Math.max(0, newQty - balance.qtyReserved),
+                },
+              });
+            }
+          } else if (isLotManaged) {
+            // Auto FEFO / FIFO allocation across lots
+            const allocations = await this.inventoryService.allocateStock(
+              organizationId,
+              resolvedWarehouseId,
+              product.id,
+              invoiceQtyInBase,
+            );
+
+            for (const alloc of allocations) {
+              await tx.stockMovement.create({
+                data: {
+                  organizationId,
+                  warehouseId: resolvedWarehouseId,
+                  productId: line.productId,
+                  lotId: alloc.lotId,
+                  movementType: 'OUT',
+                  quantity: -Math.abs(alloc.qtyAllocated),
+                  unitCost: alloc.avgCost || 0,
+                  totalCost: (alloc.avgCost || 0) * alloc.qtyAllocated,
+                  referenceType: 'SALES_INVOICE',
+                  referenceId: salesInvoice.id,
+                  notes: `Faktur Penjualan ${invoiceNumber} (Alokasi Lot FEFO)`,
+                  actorUserId,
+                },
+              });
+
+              if (alloc.lotId) {
+                const balance = await tx.stockBalance.findFirst({
+                  where: {
+                    organizationId,
+                    warehouseId: resolvedWarehouseId,
+                    productId: line.productId,
+                    lotId: alloc.lotId,
+                  },
+                });
+
+                if (balance) {
+                  const newQty = Math.max(0, balance.qtyOnHand - alloc.qtyAllocated);
+                  await tx.stockBalance.update({
+                    where: { id: balance.id },
+                    data: {
+                      qtyOnHand: newQty,
+                      qtyAvailable: Math.max(0, newQty - balance.qtyReserved),
+                    },
+                  });
+                }
+              }
+            }
+          } else {
+            // Standard non-lot deduction
+            await tx.stockMovement.create({
+              data: {
+                organizationId,
+                warehouseId: resolvedWarehouseId,
+                productId: line.productId,
+                lotId: null,
+                movementType: 'OUT',
+                quantity: -Math.abs(invoiceQtyInBase),
+                unitCost: 0,
+                totalCost: 0,
+                referenceType: 'SALES_INVOICE',
+                referenceId: salesInvoice.id,
+                notes: `Faktur Penjualan ${invoiceNumber}`,
+                actorUserId,
+              },
+            });
+
+            const balance = await tx.stockBalance.findFirst({
+              where: {
+                organizationId,
+                warehouseId: resolvedWarehouseId,
+                productId: line.productId,
+                lotId: null,
+              },
+            });
+
+            if (balance) {
+              const newQty = Math.max(0, balance.qtyOnHand - invoiceQtyInBase);
+              await tx.stockBalance.update({
+                where: { id: balance.id },
+                data: {
+                  qtyOnHand: newQty,
+                  qtyAvailable: Math.max(0, newQty - balance.qtyReserved),
+                },
+              });
+            }
           }
+
         }
       }
 

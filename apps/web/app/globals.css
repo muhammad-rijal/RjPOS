@@ -1788,12 +1788,21 @@ body.kiosk-mode-active .pos-container {
 .pos-cart-line-item {
   background-color: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: fit-content;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
+
+.pos-cart-line-item:hover {
+  border-color: var(--brand-ocean);
+}
+
 
 .cart-line-main {
   display: flex;

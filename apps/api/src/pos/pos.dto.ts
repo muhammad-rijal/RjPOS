@@ -215,6 +215,11 @@ export class UpdateCartLineDto {
   @Min(0.0001)
   quantity?: number;
 
+  @ApiPropertyOptional({ type: String, example: 'cuid_lot_01', description: 'Updated Lot ID' })
+  @IsString()
+  @IsOptional()
+  lotId?: string;
+
   @ApiPropertyOptional({ type: String, example: 'cuid_uom_box', description: 'Updated UOM ID' })
   @IsString()
   @IsOptional()
@@ -231,6 +236,7 @@ export class UpdateCartLineDto {
   @IsOptional()
   notes?: string;
 }
+
 
 export class HoldCartDto {
   @ApiPropertyOptional({ type: String, example: 'Customer fetching wallet / waiting', description: 'Hold reason/notes' })

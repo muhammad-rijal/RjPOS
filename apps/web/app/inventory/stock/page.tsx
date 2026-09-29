@@ -7,6 +7,8 @@ import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { Pagination } from '@/components/common/Pagination';
+import { useToast } from '@/lib/toast-context';
+
 
 interface ProductLotDetail {
   lotId?: string;
@@ -123,6 +125,7 @@ interface WarehouseItem {
 export default function StockOverviewPage() {
   const { t, locale } = useI18n();
   const { selectedOutletIds } = useAuth();
+  const { showToast } = useToast();
 
   const [warehouses, setWarehouses] = useState<WarehouseItem[]>([]);
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
@@ -139,6 +142,43 @@ export default function StockOverviewPage() {
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+
+  // Active Stock Reservation Inspector Modal
+  const [reservationModalOpen, setReservationModalOpen] = useState(false);
+  const [selectedResProduct, setSelectedResProduct] = useState<{ id?: string; name?: string; sku?: string } | null>(null);
+  const [reservationsList, setReservationsList] = useState<any[]>([]);
+  const [loadingReservations, setLoadingReservations] = useState(false);
+  const [releasingResId, setReleasingResId] = useState<string | null>(null);
+
+  const openReservationModal = async (productId?: string, productName?: string, productSku?: string) => {
+    setSelectedResProduct(productId ? { id: productId, name: productName, sku: productSku } : null);
+    setReservationModalOpen(true);
+    setLoadingReservations(true);
+    try {
+      const url = productId ? `/inventory/reservations?productId=${productId}` : '/inventory/reservations';
+      const res = await api.get<any[]>(url);
+      setReservationsList(res || []);
+    } catch (err: any) {
+      showToast('error', err.message || 'Gagal memuat rincian reservasi stok');
+    } finally {
+      setLoadingReservations(false);
+    }
+  };
+
+  const handleForceReleaseReservation = async (reservationId: string) => {
+    setReleasingResId(reservationId);
+    try {
+      await api.post(`/inventory/reservations/${reservationId}/release`, {});
+      showToast('success', 'Reservasi stok berhasil dilepas!');
+      setReservationsList((prev) => prev.filter((r) => r.id !== reservationId));
+      await loadStockData();
+    } catch (err: any) {
+      showToast('error', err.message || 'Gagal melepas reservasi stok');
+    } finally {
+      setReleasingResId(null);
+    }
+  };
+
 
   // Multi-Warehouse Breakdown Modal (Catatan 12)
   const [selectedProductIdForBreakdown, setSelectedProductIdForBreakdown] = useState<string | null>(null);
@@ -358,6 +398,14 @@ export default function StockOverviewPage() {
         <div className="page-header-actions" style={{ display: 'flex', gap: '8px' }}>
           <button
             type="button"
+            onClick={() => openReservationModal()}
+            className="btn btn-warning"
+            title="Lihat seluruh stok yang sedang ditahan/direservasi oleh keranjang aktif kasir"
+          >
+            <span>🔒 Cek Stok Reserved</span>
+          </button>
+          <button
+            type="button"
             onClick={handleRecalculateAll}
             disabled={recalculating}
             className="btn btn-primary"
@@ -378,6 +426,7 @@ export default function StockOverviewPage() {
             <span>Refresh</span>
           </button>
         </div>
+
       </div>
 
       {/* KPI Cards */}
@@ -621,10 +670,21 @@ export default function StockOverviewPage() {
                             </strong>
                           </td>
                           <td style={{ textAlign: 'right' }}>
-                            <span style={{ color: item.currentReserved > 0 ? 'var(--color-warning)' : 'var(--text-muted)', fontWeight: item.currentReserved > 0 ? 600 : 400 }}>
-                              {item.currentReserved.toLocaleString(currencyLocale)}
-                            </span>
+                            {item.currentReserved > 0 ? (
+                              <button
+                                type="button"
+                                onClick={() => openReservationModal(item.productId, item.name, item.sku)}
+                                className="badge badge-warning"
+                                style={{ cursor: 'pointer', border: 'none', padding: '3px 7px', fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '3px', fontWeight: 700 }}
+                                title="Klik untuk melihat rincian kasir/cart yang menahan stok ini"
+                              >
+                                🔒 {item.currentReserved.toLocaleString(currencyLocale)} (Detail)
+                              </button>
+                            ) : (
+                              <span style={{ color: 'var(--text-muted)' }}>0</span>
+                            )}
                           </td>
+
                           <td style={{ textAlign: 'right' }}>
                             <strong style={{ fontSize: '14px', color: item.currentAvailable > 0 ? 'var(--color-success)' : 'var(--color-danger)' }}>
                               {item.currentAvailable.toLocaleString(currencyLocale)}
@@ -1033,6 +1093,135 @@ export default function StockOverviewPage() {
           ) : null}
         </div>
       </ModalPortal>
+      {/* Active Stock Reservations Inspector Modal */}
+      <ModalPortal isOpen={reservationModalOpen} onClose={() => setReservationModalOpen(false)}>
+        <div className="modal-card" style={{ maxWidth: '900px', width: '95vw', maxHeight: '85vh', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '14px', marginBottom: '14px' }}>
+            <div>
+              <h2 style={{ fontSize: '18px', fontWeight: 800, margin: '0 0 4px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span>🔒 Rincian Alokasi Stok Reserved (Hold Kasir)</span>
+              </h2>
+              <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>
+                {selectedResProduct
+                  ? `Daftar keranjang kasir yang sedang menahan stok produk "${selectedResProduct.name}" (${selectedResProduct.sku})`
+                  : 'Daftar seluruh alokasi keranjang kasir (multi-cashier) yang sedang menahan stok produk secara real-time.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setReservationModalOpen(false)}
+              className="btn btn-ghost btn-sm"
+              style={{ fontSize: '16px', padding: '4px 8px' }}
+            >
+              ✕
+            </button>
+          </div>
+
+          <div style={{ flex: 1, overflowY: 'auto', marginBottom: '14px' }}>
+            {loadingReservations ? (
+              <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+                Memuat rincian alokasi reservasi...
+              </div>
+            ) : reservationsList.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+                <div style={{ fontSize: '32px', marginBottom: '8px' }}>✨</div>
+                <div style={{ fontWeight: 700, fontSize: '15px', color: 'var(--text-main)', marginBottom: '4px' }}>
+                  Tidak Ada Stok yang Sedang Di-Reserve
+                </div>
+                <div style={{ fontSize: '13px' }}>
+                  Semua stok fisik berstatus On-Hand 100% tersedia (Available) dan siap untuk dijual atau ditransfer.
+                </div>
+              </div>
+            ) : (
+              <table className="data-table" style={{ fontSize: '12px' }}>
+                <thead>
+                  <tr>
+                    <th style={{ width: '35px' }}>No</th>
+                    <th>Produk & SKU</th>
+                    <th>Gudang & Outlet</th>
+                    <th>Kasir & Register</th>
+                    <th>Lot / Batch</th>
+                    <th style={{ textAlign: 'right' }}>Qty Reserved</th>
+                    <th>Waktu / Expired</th>
+                    <th style={{ textAlign: 'center' }}>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {reservationsList.map((res: any, idx: number) => {
+                    const isExp = res.expiresAt && new Date(res.expiresAt).getTime() < Date.now();
+                    return (
+                      <tr key={res.id}>
+                        <td style={{ textAlign: 'center', color: 'var(--text-muted)' }}>{idx + 1}</td>
+                        <td>
+                          <div style={{ fontWeight: 700, color: 'var(--text-main)' }}>{res.product?.name}</div>
+                          <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                            {res.product?.sku}
+                          </div>
+                        </td>
+                        <td>
+                          <div>{res.warehouse?.name}</div>
+                          <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>🏬 {res.warehouse?.outlet?.name || '-'}</span>
+                        </td>
+                        <td>
+                          <div style={{ fontWeight: 600 }}>{res.cashier?.displayName || res.cashier?.email || 'Kasir'}</div>
+                          <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
+                            {res.cartInfo?.sessionNumber ? `Sesi #${res.cartInfo.sessionNumber}` : ''} {res.cartInfo?.registerName ? `• ${res.cartInfo.registerName}` : ''}
+                          </div>
+                        </td>
+                        <td>
+                          {res.lot?.lotNumber ? (
+                            <span className="badge badge-neutral" style={{ fontFamily: 'var(--font-mono)' }}>
+                              {res.lot.lotNumber}
+                            </span>
+                          ) : (
+                            <span style={{ color: 'var(--text-muted)' }}>Non-Lot / General</span>
+                          )}
+                        </td>
+                        <td style={{ textAlign: 'right' }}>
+                          <strong style={{ color: 'var(--color-warning)', fontSize: '13px' }}>
+                            {res.qtyReserved} {res.product?.baseUom?.code || 'Pcs'}
+                          </strong>
+                        </td>
+                        <td>
+                          <div style={{ fontSize: '11px' }}>Dibuat: {new Date(res.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</div>
+                          <div style={{ fontSize: '10px', color: isExp ? 'var(--color-danger)' : 'var(--text-muted)' }}>
+                            {isExp ? '⚠️ Sudah Expired' : `Exp: ${new Date(res.expiresAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`}
+                          </div>
+                        </td>
+                        <td style={{ textAlign: 'center' }}>
+                          <button
+                            type="button"
+                            onClick={() => handleForceReleaseReservation(res.id)}
+                            disabled={releasingResId === res.id}
+                            className="btn btn-danger btn-xs"
+                            title="Lepas reservasi ini agar stok kembali berstatus Available"
+                          >
+                            {releasingResId === res.id ? 'Melepas...' : '⚡ Lepas'}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-subtle)', paddingTop: '12px' }}>
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+              Total {reservationsList.length} reservasi aktif ditemukan
+            </span>
+            <button
+              type="button"
+              onClick={() => setReservationModalOpen(false)}
+              className="btn btn-secondary btn-sm"
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
+      </ModalPortal>
     </div>
   );
 }
+

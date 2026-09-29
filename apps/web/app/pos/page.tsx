@@ -71,6 +71,8 @@ interface Category {
 interface CartLine {
   id: string;
   productId: string;
+  lotId?: string | null;
+  lot?: { id: string; lotNumber: string; expiryDate?: string } | null;
   product?: PosProduct;
   productName?: string;
   sku?: string;
@@ -126,11 +128,13 @@ interface AppliedPromo {
 interface PosCart {
   id: string;
   posSessionId: string;
+  warehouseId?: string;
   customerId?: string;
   customer?: Customer;
   salesChannelId?: string;
   salesChannel?: SalesChannel;
   voucherCode?: string;
+
   voucherDiscount?: number;
   redeemedPoints?: number;
   pointsDiscount?: number;
@@ -167,7 +171,7 @@ interface ReceiptData {
   customer?: string;
   register: string;
   outletName: string;
-  items: { name: string; qty: number; uom?: string; price: number; total: number }[];
+  items: { name: string; qty: number; uom?: string; price: number; total: number; lotNumber?: string; expiryDate?: string }[];
   subtotal: number;
   discount: number;
   tax: number;
@@ -177,6 +181,7 @@ interface ReceiptData {
   isReprint?: boolean;
   reprintCount?: number;
 }
+
 
 export default function PosPage() {
   const { user, activeOutlet, activeWarehouse, setActiveOutlet } = useAuth();
@@ -220,10 +225,19 @@ export default function PosPage() {
   // Line Item Edit Modal State
   const [editingLine, setEditingLine] = useState<CartLine | null>(null);
   const [editLineQty, setEditLineQty] = useState<number>(1);
+  const [editLineLotId, setEditLineLotId] = useState<string>('');
+  const [editLineLotAllocations, setEditLineLotAllocations] = useState<Record<string, number>>({});
+  const [initialCartLotAllocations, setInitialCartLotAllocations] = useState<Record<string, number>>({});
+  const [availableLots, setAvailableLots] = useState<any[]>([]);
+  const [activeLotPolicy, setActiveLotPolicy] = useState<string>('FIFO');
+  const [loadingLots, setLoadingLots] = useState<boolean>(false);
   const [editLineUomId, setEditLineUomId] = useState<string>('');
   const [editLineDiscountType, setEditLineDiscountType] = useState<'NOMINAL' | 'PERCENTAGE'>('NOMINAL');
   const [editLineDiscount, setEditLineDiscount] = useState<string>('0');
   const [editLineNotes, setEditLineNotes] = useState<string>('');
+
+
+
 
   // Customer & Channel State
   const [customerModalOpen, setCustomerModalOpen] = useState(false);
@@ -896,13 +910,43 @@ export default function PosPage() {
   };
 
   // Open Edit Line Item Modal
-  const handleOpenEditLine = (line: CartLine) => {
+  const handleOpenEditLine = async (line: CartLine) => {
     setEditingLine(line);
     setEditLineQty(line.quantity);
     setEditLineUomId(line.uomId || line.product?.baseUomId || '');
+    setEditLineLotId(line.lotId || line.lot?.id || '');
     setEditLineDiscountType('NOMINAL');
     setEditLineDiscount(String(line.discountAmount || line.manualDiscount || 0));
     setEditLineNotes(line.notes || '');
+    setAvailableLots([]);
+    setActiveLotPolicy('FIFO');
+    setLoadingLots(true);
+
+    const pId = line.productId || line.product?.id;
+    const sameProductLines = cart?.lines?.filter((l: any) => (l.productId || l.product?.id) === pId) || [line];
+    const initialAlloc: Record<string, number> = {};
+    for (const l of sameProductLines) {
+      const key = l.lotId || l.lot?.id || 'AUTO_ALLOC';
+      initialAlloc[key] = (initialAlloc[key] || 0) + (l.quantity || 1);
+    }
+    setEditLineLotAllocations(initialAlloc);
+    setInitialCartLotAllocations(initialAlloc);
+
+
+    try {
+      if (pId) {
+        const stockRes = await api.get<any>(`/inventory/products/${pId}/warehouses-stock`);
+        const currentWhId = cart?.warehouseId || activeSession?.warehouseId;
+        const targetWh = stockRes?.warehouses?.find((w: any) => w.id === currentWhId) || stockRes?.warehouses?.[0];
+        const lots = targetWh?.lots || [];
+        setAvailableLots(lots);
+        setActiveLotPolicy(targetWh?.allocationPolicy ?? 'FIFO');
+      }
+    } catch (err) {
+      console.warn('Could not load lots for product:', err);
+    } finally {
+      setLoadingLots(false);
+    }
   };
 
   // Save Edit Line Item
@@ -915,9 +959,74 @@ export default function PosPage() {
       ? (grossSubtotal * discVal) / 100
       : discVal;
 
+    const lotEntries = Object.entries(editLineLotAllocations).filter(([_, qty]) => qty > 0);
+
+    // If multi-lot breakdown allocations are present
+    if (availableLots.length > 0 && lotEntries.length > 0) {
+      try {
+        const pId = editingLine.productId || editingLine.product?.id;
+        const sameProductLines = cart.lines.filter((l: any) => (l.productId || l.product?.id) === pId);
+
+        // 1. Update primary editing line with first lot entry
+        const [firstLotKey, firstQty] = lotEntries[0]!;
+        const firstLotId = firstLotKey === 'AUTO_ALLOC' ? undefined : firstLotKey;
+        await api.put<PosCart>(`/pos/carts/${cart.id}/items/${editingLine.id}`, {
+          quantity: firstQty,
+          lotId: firstLotId,
+          uomId: editLineUomId || undefined,
+          discountAmount: Math.min((editingLine.unitPrice || 0) * firstQty, Math.max(0, computedDiscount)),
+          notes: editLineNotes.trim(),
+        });
+
+        // 2. Synchronize remaining lot entries
+        for (let i = 1; i < lotEntries.length; i++) {
+          const [lotKey, qty] = lotEntries[i]!;
+          const lotId = lotKey === 'AUTO_ALLOC' ? undefined : lotKey;
+          const existingSibling = sameProductLines.find((l: any) => l.id !== editingLine.id && l.lotId === lotId);
+          if (existingSibling) {
+            await api.put<PosCart>(`/pos/carts/${cart.id}/items/${existingSibling.id}`, {
+              quantity: qty,
+              lotId,
+              uomId: editLineUomId || undefined,
+              notes: editLineNotes.trim(),
+            });
+          } else {
+            await api.post<PosCart>(`/pos/carts/${cart.id}/items`, {
+              productId: pId,
+              quantity: qty,
+              lotId,
+              uomId: editLineUomId || undefined,
+              notes: editLineNotes.trim(),
+            });
+          }
+        }
+
+        // 3. Delete any sibling lines whose lot quantity was set to 0
+        const activeLotKeys = new Set(lotEntries.map(([k]) => k));
+        for (const sibling of sameProductLines) {
+          if (sibling.id !== editingLine.id && sibling.lotId && !activeLotKeys.has(sibling.lotId)) {
+            await api.delete(`/pos/carts/${cart.id}/items/${sibling.id}`);
+          }
+        }
+
+        if (activeSession) {
+          const refreshed = await api.get<PosCart>(`/pos/carts/active?posSessionId=${activeSession.id}`);
+          setCart(refreshed);
+          syncToCustomerDisplay(refreshed, 'SCANNING');
+        }
+        setEditingLine(null);
+        showNotification('success', 'Alokasi multi-lot fisik barang berhasil disimpan!');
+        return;
+      } catch (err: any) {
+        showNotification('error', err.message || 'Gagal menyimpan alokasi multi-lot');
+        return;
+      }
+    }
+
     try {
       const res = await api.put<PosCart>(`/pos/carts/${cart.id}/items/${editingLine.id}`, {
         quantity: editLineQty,
+        lotId: editLineLotId || undefined,
         uomId: editLineUomId || undefined,
         discountAmount: Math.min(grossSubtotal, Math.max(0, computedDiscount)),
         notes: editLineNotes.trim(),
@@ -930,6 +1039,8 @@ export default function PosPage() {
       showNotification('error', err.message || 'Gagal memperbarui rincian item');
     }
   };
+
+
 
   // Remove Cart Line
   const handleRemoveLine = async (lineId: string) => {
@@ -1190,13 +1301,37 @@ export default function PosPage() {
         customer: cart.customer?.name || 'Walk-in Customer',
         register: activeSession?.register?.name || 'POS Main',
         outletName: activeOutlet?.name || 'RjPOS Store',
-        items: cart.lines.map((l) => ({
-          name: l.product?.name || l.productName || 'Produk',
-          qty: l.quantity,
-          uom: l.product?.baseUom?.code || l.uom?.code || '',
-          price: l.unitPrice,
-          total: l.subtotal,
-        })),
+        items: cart.lines.flatMap((l: any) => {
+          const productName = l.product?.name || l.productName || 'Produk';
+          const uom = l.product?.baseUom?.code || l.uom?.code || '';
+          // If the line has multiple lot allocations (multi-lot FEFO), expand each into a sub-row
+          if (l.lotAllocations && l.lotAllocations.length > 1) {
+            return l.lotAllocations.map((alloc: any) => ({
+              name: productName,
+              qty: alloc.quantity,
+              uom,
+              price: l.unitPrice,
+              total: alloc.quantity * l.unitPrice,
+              lotNumber: alloc.lot?.lotNumber || alloc.lotNumber || undefined,
+              expiryDate: alloc.lot?.expiryDate
+                ? new Date(alloc.lot.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')
+                : undefined,
+            }));
+          }
+          // Single-lot or non-lot line
+          return [{
+            name: productName,
+            qty: l.quantity,
+            uom,
+            price: l.unitPrice,
+            total: l.subtotal,
+            lotNumber: l.lot?.lotNumber || undefined,
+            expiryDate: l.lot?.expiryDate
+              ? new Date(l.lot.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')
+              : undefined,
+          }];
+        }),
+
         subtotal: cart.subtotal,
         discount: cart.discountTotal,
         tax: cart.taxTotal,
@@ -1223,7 +1358,9 @@ export default function PosPage() {
 
       showNotification('success', 'Transaksi pembayaran berhasil diselesaikan!');
       loadCart(activeSession.id);
+      loadProducts(true);
     } catch (err: any) {
+
       showNotification('error', err.message || 'Gagal memproses transaksi checkout');
     } finally {
       setProcessingCheckout(false);
@@ -1705,8 +1842,9 @@ export default function PosPage() {
                 const netSub = line.netSubtotal ?? Math.max(0, line.subtotal - totalLineDisc);
 
                 return (
-                  <div key={line.id} className="pos-cart-line-item" style={{ overflow: 'hidden' }}>
+                  <div key={line.id} className="pos-cart-line-item">
                     <div className="cart-line-main" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', width: '100%' }}>
+
                       <div
                         className="cart-line-name cursor-pointer"
                         onClick={() => handleOpenEditLine(line)}
@@ -1721,6 +1859,37 @@ export default function PosPage() {
                             {formatCurrency(line.unitPrice)} x {line.quantity} {line.product?.baseUom?.code || line.uom?.code || line.uomName || ''}
                             {line.notes && <span className="text-info ml-2"> 📝 {line.notes}</span>}
                           </div>
+                          {line.lot?.lotNumber ? (
+                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
+                              <span
+                                className="badge badge-primary"
+                                style={{ fontSize: '10px', padding: '2px 6px', fontFamily: 'var(--font-mono)', cursor: 'pointer' }}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleOpenEditLine(line);
+                                }}
+                                title="Klik untuk sesuaikan lot / tanggal expired"
+                              >
+                                🏷️ Lot: {line.lot.lotNumber} {line.lot.expiryDate ? `(Exp: ${new Date(line.lot.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')})` : ''} ⚙️
+                              </span>
+                            </div>
+                          ) : (
+                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
+                              <span
+                                className="badge badge-neutral"
+                                style={{ fontSize: '10px', padding: '2px 6px', cursor: 'pointer', opacity: 0.85 }}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleOpenEditLine(line);
+                                }}
+                                title="Klik untuk pilih lot atau ubah item"
+                              >
+                                🏷️ Alokasi Lot / Edit ⚙️
+                              </span>
+                            </div>
+                          )}
+
+
                           {hasDisc && (
                             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
                               {promoDisc > 0 && (
@@ -2553,10 +2722,181 @@ export default function PosPage() {
                   </div>
                 </div>
 
+                {/* Lot & Expiry Selection Panel */}
+                {(loadingLots || availableLots.length > 0 || editingLine.lotId || editingLine.lot) && (
+                  <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '10px', padding: '14px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                      <div>
+                        <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span>🏷️ Alokasi Lot & Tanggal Expired</span>
+                          <span className="badge badge-primary" style={{ fontSize: '10px' }}>Multi-Lot Support</span>
+                        </label>
+                        <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
+                          Sesuaikan kuantitas per lot sesuai fisik barang yang diserahkan pelanggan
+                        </p>
+                      </div>
+                      {availableLots.length > 1 && (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          style={{ fontSize: '11px', padding: '3px 8px', fontWeight: 700 }}
+                          onClick={() => {
+                            let rem = editLineQty;
+                            const newAlloc: Record<string, number> = {};
+                            for (const lot of availableLots) {
+                              if (rem <= 0) break;
+                              const avail = lot.qtyAvailable ?? lot.qtyOnHand ?? rem;
+                              const take = Math.min(rem, avail);
+                              if (take > 0) {
+                                newAlloc[lot.lotId] = take;
+                                rem -= take;
+                              }
+                            }
+                            setEditLineLotAllocations(newAlloc);
+                          }}
+                          title={`Distribusikan otomatis kuantitas saat ini ke lot sesuai kebijakan ${activeLotPolicy} yang aktif`}
+                        >
+                          ⚡ Auto-Alokasi {activeLotPolicy}
+                        </button>
+                      )}
+                    </div>
+
+                    {loadingLots ? (
+                      <div style={{ padding: '12px', textAlign: 'center', fontSize: '12px', color: 'var(--text-muted)' }}>
+                        Memuat data lot stok gudang...
+                      </div>
+                    ) : availableLots.length > 0 ? (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        {availableLots.map((lot: any) => {
+                          const lotQty = editLineLotAllocations[lot.lotId] || 0;
+                          const expDate = lot.expiryDate ? new Date(lot.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US') : '-';
+                          const isNearExp = lot.expiryDate && (new Date(lot.expiryDate).getTime() - Date.now() < 90 * 86400000);
+                          // Raw available from server (already net of reservations including this cart's existing reservation)
+                          const serverAvail = lot.qtyAvailable ?? lot.qtyOnHand ?? 0;
+                          // Effective "Sisa Toko" = server available
+                          //   + what was originally allocated to this lot in the cart (already counted as reserved)
+                          //   - what we're now allocating to this lot
+                          const initialAlloc = initialCartLotAllocations[lot.lotId] || 0;
+                          const effectiveAvail = Math.max(0, serverAvail + initialAlloc - lotQty);
+                          const isOverAllocated = lotQty > serverAvail + initialAlloc;
+
+                          return (
+                            <div
+                              key={lot.lotId}
+                              style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                padding: '10px 12px',
+                                borderRadius: '8px',
+                                border: `1.5px solid ${isOverAllocated ? 'var(--color-danger)' : lotQty > 0 ? 'var(--brand-ocean)' : 'var(--border-subtle)'}`,
+                                background: isOverAllocated ? 'rgba(239, 68, 68, 0.06)' : lotQty > 0 ? 'rgba(56, 189, 248, 0.08)' : 'var(--bg-surface)',
+                                transition: 'all 0.15s ease',
+                              }}
+                            >
+                              <div style={{ minWidth: 0, flex: 1, paddingRight: '8px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                  <strong style={{ fontSize: '13px', fontFamily: 'var(--font-mono)', color: 'var(--text-main)' }}>
+                                    {lot.lotNumber}
+                                  </strong>
+                                  {isNearExp && <span className="badge badge-warning" style={{ fontSize: '9px', padding: '1px 5px' }}>Dekat Exp</span>}
+                                  {isOverAllocated && <span className="badge badge-danger" style={{ fontSize: '9px', padding: '1px 5px' }}>⚠️ Melebihi stok!</span>}
+                                </div>
+                                <div style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '2px' }}>
+                                  <span>Exp: <strong style={{ color: 'var(--text-main)' }}>{expDate}</strong></span>
+                                  <span>•</span>
+                                  <span>
+                                    Sisa Toko:{' '}
+                                    <strong style={{ color: isOverAllocated ? 'var(--color-danger)' : effectiveAvail <= 5 ? 'var(--color-warning)' : 'var(--color-success)' }}>
+                                      {effectiveAvail} {baseUomCode}
+                                    </strong>
+                                    {initialAlloc > 0 && (
+                                      <span style={{ color: 'var(--text-muted)', fontStyle: 'italic', marginLeft: '4px' }}>
+                                        (stok asal: {serverAvail + initialAlloc})
+                                      </span>
+                                    )}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-sm"
+                                  style={{ width: '32px', height: '32px', padding: 0, fontWeight: 800, fontSize: '15px' }}
+                                  onClick={() => {
+                                    const nextVal = Math.max(0, lotQty - 1);
+                                    const updated = { ...editLineLotAllocations, [lot.lotId]: nextVal };
+                                    setEditLineLotAllocations(updated);
+                                    const sum = (Object.values(updated) as number[]).reduce((a, b) => a + b, 0);
+                                    setEditLineQty(sum);
+                                  }}
+                                >
+                                  -
+                                </button>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  max={serverAvail + initialAlloc}
+                                  value={lotQty}
+                                  onChange={(e) => {
+                                    const nextVal = Math.min(
+                                      serverAvail + initialAlloc,
+                                      Math.max(0, parseInt(e.target.value) || 0),
+                                    );
+                                    const updated = { ...editLineLotAllocations, [lot.lotId]: nextVal };
+                                    setEditLineLotAllocations(updated);
+                                    const sum = (Object.values(updated) as number[]).reduce((a, b) => a + b, 0);
+                                    setEditLineQty(sum);
+                                  }}
+                                  className="form-control form-control-sm"
+                                  style={{ width: '52px', height: '32px', textAlign: 'center', fontWeight: 800, fontFamily: 'var(--font-mono)' }}
+                                />
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-sm"
+                                  style={{ width: '32px', height: '32px', padding: 0, fontWeight: 800, fontSize: '15px' }}
+                                  disabled={lotQty >= serverAvail + initialAlloc}
+                                  onClick={() => {
+                                    const maxAlloc = serverAvail + initialAlloc;
+                                    const nextVal = Math.min(maxAlloc, lotQty + 1);
+                                    const updated = { ...editLineLotAllocations, [lot.lotId]: nextVal };
+                                    setEditLineLotAllocations(updated);
+                                    const sum = (Object.values(updated) as number[]).reduce((a, b) => a + b, 0);
+                                    setEditLineQty(sum);
+                                  }}
+                                >
+                                  +
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+
+                        {/* Summary of allocations */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-canvas)', padding: '8px 12px', borderRadius: '6px', fontSize: '12px' }}>
+                          <span style={{ color: 'var(--text-muted)' }}>Total Kuantitas Dialokasikan:</span>
+                          <strong style={{ color: 'var(--brand-ocean)', fontSize: '14px', fontFamily: 'var(--font-mono)' }}>
+                            {(Object.values(editLineLotAllocations) as number[]).reduce((a, b) => a + b, 0)} {baseUomCode}
+                          </strong>
+                        </div>
+                      </div>
+
+
+                    ) : (
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                        Produk ini tidak memiliki batch lot khusus di gudang toko ini.
+                      </div>
+                    )}
+                  </div>
+                )}
+
+
                 {/* Quantity Stepper (Base UOM only) */}
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', marginBottom: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span>Kuantitas ({baseUomLabel}) *</span>
+
                     <span className="badge badge-info" style={{ fontSize: '11px', padding: '2px 6px' }}>Satuan Utama: {baseUomCode}</span>
                   </label>
                   <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -2808,14 +3148,21 @@ export default function PosPage() {
 
                 <div>
                   {receiptData.items.map((item, idx) => (
-                    <div key={idx} style={{ marginBottom: '4px' }}>
+                    <div key={idx} style={{ marginBottom: '6px' }}>
                       <div style={{ fontWeight: 'bold' }}>{item.name}</div>
+                      {item.lotNumber && (
+                        <div style={{ fontSize: '0.85em', color: '#555', fontStyle: 'italic' }}>
+                          Lot: {item.lotNumber}{item.expiryDate ? ` · Exp: ${item.expiryDate}` : ''}
+                        </div>
+                      )}
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                         <span>{item.qty} {item.uom ? `${item.uom} ` : ''}x {formatCurrency(item.price)}</span>
                         <strong>{formatCurrency(item.total)}</strong>
                       </div>
                     </div>
                   ))}
+
+
                 </div>
                 <p style={{ margin: '4px 0' }}>--------------------------------</p>
 

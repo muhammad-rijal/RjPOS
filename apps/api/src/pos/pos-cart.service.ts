@@ -194,76 +194,240 @@ export class PosCartService {
       }
     }
 
-    // 2. Multi-Cashier Stock Reservation (BR-008) in Base UOM
-    if (product.type === 'STORABLE' || product.type === 'COMBO') {
-      await this.inventoryService.reserveStock(organizationId, cashierUserId, {
+    // Check if product is lot-tracked or has positive lot balances in this warehouse
+    const lotBalances = await this.db.stockBalance.findMany({
+      where: {
+        organizationId,
         warehouseId: cart.warehouseId,
         productId: product.id,
-        lotId: dto.lotId ?? undefined,
-        cartId: cart.id,
-        qtyReserved: qtyInBase,
-      });
-    }
-
-    // 3. Price & Tax Calculation
-    const pricing = await this.pricingService.calculateLineItem(organizationId, {
-      productId: product.id,
-      warehouseId: cart.warehouseId,
-      salesChannelId: cart.salesChannelId ?? undefined,
-      uomId,
-      quantity,
-    });
-
-    const discountAmount = dto.discountAmount ?? 0;
-    const unitPrice = pricing.unitPriceWithMarkup;
-    const lineSubtotal = Math.max(0, unitPrice * quantity - discountAmount);
-    const taxAmount = pricing.taxRate > 0 ? lineSubtotal * (pricing.taxRate / 100) : 0;
-
-    // 4. Check if line with same product + lot + uom already exists in cart
-    const existingLine = await this.db.posCartLine.findFirst({
-      where: {
-        cartId: cart.id,
-        productId: product.id,
-        lotId: dto.lotId ?? null,
-        uomId,
+        lotId: { not: null },
+        qtyAvailable: { gt: 0 },
       },
+      include: { lot: true },
     });
 
-    if (existingLine) {
-      const updatedQty = existingLine.quantity + quantity;
-      const updatedDiscount = existingLine.discountAmount + discountAmount;
-      const updatedSubtotal = Math.max(0, unitPrice * updatedQty - updatedDiscount);
-      const updatedTax = pricing.taxRate > 0 ? updatedSubtotal * (pricing.taxRate / 100) : 0;
+    const isLotManaged = (product.isLotTracked || lotBalances.length > 0) && (product.type === 'STORABLE' || product.type === 'COMBO');
 
-      await this.db.posCartLine.update({
-        where: { id: existingLine.id },
-        data: {
-          quantity: updatedQty,
-          unitPrice,
-          discountAmount: updatedDiscount,
-          taxRate: pricing.taxRate,
-          taxAmount: updatedTax,
-          subtotal: updatedSubtotal,
-          notes: dto.notes ?? existingLine.notes,
-        },
+    if (dto.lotId) {
+      // 1. Specific lot requested by cashier
+      if (product.type === 'STORABLE' || product.type === 'COMBO') {
+        await this.inventoryService.reserveStock(organizationId, cashierUserId, {
+          warehouseId: cart.warehouseId,
+          productId: product.id,
+          lotId: dto.lotId,
+          cartId: cart.id,
+          qtyReserved: qtyInBase,
+        });
+      }
+
+      const pricing = await this.pricingService.calculateLineItem(organizationId, {
+        productId: product.id,
+        warehouseId: cart.warehouseId,
+        salesChannelId: cart.salesChannelId ?? undefined,
+        uomId,
+        quantity,
       });
-    } else {
-      await this.db.posCartLine.create({
-        data: {
+
+      const discountAmount = dto.discountAmount ?? 0;
+      const unitPrice = pricing.unitPriceWithMarkup;
+      const lineSubtotal = Math.max(0, unitPrice * quantity - discountAmount);
+      const taxAmount = pricing.taxRate > 0 ? lineSubtotal * (pricing.taxRate / 100) : 0;
+
+      const existingLine = await this.db.posCartLine.findFirst({
+        where: {
           cartId: cart.id,
           productId: product.id,
-          lotId: dto.lotId ?? null,
+          lotId: dto.lotId,
           uomId,
-          quantity,
-          unitPrice,
-          discountAmount,
-          taxRate: pricing.taxRate,
-          taxAmount,
-          subtotal: lineSubtotal,
-          notes: dto.notes ?? null,
         },
       });
+
+      if (existingLine) {
+        const updatedQty = existingLine.quantity + quantity;
+        const updatedDiscount = existingLine.discountAmount + discountAmount;
+        const updatedSubtotal = Math.max(0, unitPrice * updatedQty - updatedDiscount);
+        const updatedTax = pricing.taxRate > 0 ? updatedSubtotal * (pricing.taxRate / 100) : 0;
+
+        await this.db.posCartLine.update({
+          where: { id: existingLine.id },
+          data: {
+            quantity: updatedQty,
+            unitPrice,
+            discountAmount: updatedDiscount,
+            taxRate: pricing.taxRate,
+            taxAmount: updatedTax,
+            subtotal: updatedSubtotal,
+            notes: dto.notes ?? existingLine.notes,
+          },
+        });
+      } else {
+        await this.db.posCartLine.create({
+          data: {
+            cartId: cart.id,
+            productId: product.id,
+            lotId: dto.lotId,
+            uomId,
+            quantity,
+            unitPrice,
+            discountAmount,
+            taxRate: pricing.taxRate,
+            taxAmount,
+            subtotal: lineSubtotal,
+            notes: dto.notes ?? null,
+          },
+        });
+      }
+    } else if (isLotManaged) {
+      // 2. Automated Multi-Lot Allocation (FEFO / FIFO)
+      const allocations = await this.inventoryService.allocateStock(
+        organizationId,
+        cart.warehouseId,
+        product.id,
+        qtyInBase,
+      );
+
+      const conversionRatio = uomId && uomId !== product.baseUomId ? (qtyInBase / quantity) : 1;
+
+      for (const alloc of allocations) {
+        const lineQty = Math.max(0.0001, alloc.qtyAllocated / conversionRatio);
+
+        // Multi-Cashier Stock Reservation per lot
+        await this.inventoryService.reserveStock(organizationId, cashierUserId, {
+          warehouseId: cart.warehouseId,
+          productId: product.id,
+          lotId: alloc.lotId ?? undefined,
+          cartId: cart.id,
+          qtyReserved: alloc.qtyAllocated,
+        });
+
+        const pricing = await this.pricingService.calculateLineItem(organizationId, {
+          productId: product.id,
+          warehouseId: cart.warehouseId,
+          salesChannelId: cart.salesChannelId ?? undefined,
+          uomId,
+          quantity: lineQty,
+        });
+
+        const discountAmount = dto.discountAmount ? (dto.discountAmount * (alloc.qtyAllocated / qtyInBase)) : 0;
+        const unitPrice = pricing.unitPriceWithMarkup;
+        const lineSubtotal = Math.max(0, unitPrice * lineQty - discountAmount);
+        const taxAmount = pricing.taxRate > 0 ? lineSubtotal * (pricing.taxRate / 100) : 0;
+
+        const existingLine = await this.db.posCartLine.findFirst({
+          where: {
+            cartId: cart.id,
+            productId: product.id,
+            lotId: alloc.lotId ?? null,
+            uomId,
+          },
+        });
+
+        if (existingLine) {
+          const updatedQty = existingLine.quantity + lineQty;
+          const updatedDiscount = existingLine.discountAmount + discountAmount;
+          const updatedSubtotal = Math.max(0, unitPrice * updatedQty - updatedDiscount);
+          const updatedTax = pricing.taxRate > 0 ? updatedSubtotal * (pricing.taxRate / 100) : 0;
+
+          await this.db.posCartLine.update({
+            where: { id: existingLine.id },
+            data: {
+              quantity: updatedQty,
+              unitPrice,
+              discountAmount: updatedDiscount,
+              taxRate: pricing.taxRate,
+              taxAmount: updatedTax,
+              subtotal: updatedSubtotal,
+              notes: dto.notes ?? existingLine.notes,
+            },
+          });
+        } else {
+          await this.db.posCartLine.create({
+            data: {
+              cartId: cart.id,
+              productId: product.id,
+              lotId: alloc.lotId ?? null,
+              uomId,
+              quantity: lineQty,
+              unitPrice,
+              discountAmount,
+              taxRate: pricing.taxRate,
+              taxAmount,
+              subtotal: lineSubtotal,
+              notes: dto.notes ?? null,
+            },
+          });
+        }
+      }
+    } else {
+      // 3. Standard Non-Lot Product
+      if (product.type === 'STORABLE' || product.type === 'COMBO') {
+        await this.inventoryService.reserveStock(organizationId, cashierUserId, {
+          warehouseId: cart.warehouseId,
+          productId: product.id,
+          cartId: cart.id,
+          qtyReserved: qtyInBase,
+        });
+      }
+
+      const pricing = await this.pricingService.calculateLineItem(organizationId, {
+        productId: product.id,
+        warehouseId: cart.warehouseId,
+        salesChannelId: cart.salesChannelId ?? undefined,
+        uomId,
+        quantity,
+      });
+
+      const discountAmount = dto.discountAmount ?? 0;
+      const unitPrice = pricing.unitPriceWithMarkup;
+      const lineSubtotal = Math.max(0, unitPrice * quantity - discountAmount);
+      const taxAmount = pricing.taxRate > 0 ? lineSubtotal * (pricing.taxRate / 100) : 0;
+
+      const existingLine = await this.db.posCartLine.findFirst({
+        where: {
+          cartId: cart.id,
+          productId: product.id,
+          lotId: null,
+          uomId,
+        },
+      });
+
+      if (existingLine) {
+        const updatedQty = existingLine.quantity + quantity;
+        const updatedDiscount = existingLine.discountAmount + discountAmount;
+        const updatedSubtotal = Math.max(0, unitPrice * updatedQty - updatedDiscount);
+        const updatedTax = pricing.taxRate > 0 ? updatedSubtotal * (pricing.taxRate / 100) : 0;
+
+        await this.db.posCartLine.update({
+          where: { id: existingLine.id },
+          data: {
+            quantity: updatedQty,
+            unitPrice,
+            discountAmount: updatedDiscount,
+            taxRate: pricing.taxRate,
+            taxAmount: updatedTax,
+            subtotal: updatedSubtotal,
+            notes: dto.notes ?? existingLine.notes,
+          },
+        });
+      } else {
+        await this.db.posCartLine.create({
+          data: {
+            cartId: cart.id,
+            productId: product.id,
+            lotId: null,
+            uomId,
+            quantity,
+            unitPrice,
+            discountAmount,
+            taxRate: pricing.taxRate,
+            taxAmount,
+            subtotal: lineSubtotal,
+            notes: dto.notes ?? null,
+          },
+        });
+      }
     }
+
 
     return this.getCartById(organizationId, cartId);
   }
@@ -315,8 +479,13 @@ export class PosCartService {
       if (conv) newQtyBase = newQty * (Number(conv.conversionRatio) || 1);
     }
 
-    // Adjust reservation if quantity or uom changed (always in Base UOM)
-    if ((line.product.type === 'STORABLE' || line.product.type === 'COMBO') && (newQtyBase !== oldQtyBase || newUomId !== line.uomId)) {
+    const newLotId = dto.lotId !== undefined ? (dto.lotId || null) : line.lotId;
+
+    // Adjust reservation if quantity, uom, or lotId changed (always in Base UOM)
+    if (
+      (line.product.type === 'STORABLE' || line.product.type === 'COMBO') &&
+      (newQtyBase !== oldQtyBase || newUomId !== line.uomId || newLotId !== line.lotId)
+    ) {
       await this.inventoryService.releaseReservation(organizationId, {
         cartId: cart.id,
         productId: line.productId,
@@ -324,7 +493,7 @@ export class PosCartService {
       await this.inventoryService.reserveStock(organizationId, cashierUserId, {
         warehouseId: cart.warehouseId,
         productId: line.productId,
-        lotId: line.lotId ?? undefined,
+        lotId: newLotId ?? undefined,
         cartId: cart.id,
         qtyReserved: newQtyBase,
       });
@@ -347,6 +516,7 @@ export class PosCartService {
       where: { id: lineId },
       data: {
         quantity: newQty,
+        lotId: newLotId,
         uomId: newUomId,
         unitPrice,
         discountAmount: newDiscount,
@@ -356,6 +526,7 @@ export class PosCartService {
         notes: dto.notes !== undefined ? dto.notes : line.notes,
       },
     });
+
 
     return this.getCartById(organizationId, cartId);
   }

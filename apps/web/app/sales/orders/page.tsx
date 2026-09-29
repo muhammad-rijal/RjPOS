@@ -22,11 +22,13 @@ interface TaxOption {
 
 interface DirectOrderLine {
   productId: string;
+  lotId?: string;
   quantity: number | '';
   unitPrice: number | '';
   taxRate: number;
   discountAmount: number | '';
 }
+
 
 interface SalesOrderLineItem {
   id: string;
@@ -109,6 +111,8 @@ function SalesOrdersContent() {
   const [warehouses, setWarehouses] = useState<any[]>([]);
   const [customers, setCustomers] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
+  const [productLotsMap, setProductLotsMap] = useState<Record<string, any[]>>({});
+  const [productPolicyMap, setProductPolicyMap] = useState<Record<string, string>>({});
   const [formOutletId, setFormOutletId] = useState('');
   const [formWarehouseId, setFormWarehouseId] = useState('');
   const [formCustomerId, setFormCustomerId] = useState('');
@@ -119,6 +123,7 @@ function SalesOrdersContent() {
   ]);
   const [taxes, setTaxes] = useState<TaxOption[]>([]);
   const [submittingDirectOrder, setSubmittingDirectOrder] = useState(false);
+
 
   const showNotification = (type: 'success' | 'error', message: string) => {
     if (type === 'success') toast.success(message);
@@ -231,12 +236,28 @@ function SalesOrdersContent() {
     }
   };
 
+  const loadLotsForProduct = async (productId: string, warehouseId?: string) => {
+    if (!productId) return;
+    try {
+      const targetWhId = warehouseId || formWarehouseId;
+      const res = await api.get<any>(`/inventory/products/${productId}/warehouses-stock`);
+      const wh = res?.warehouses?.find((w: any) => w.id === targetWhId) || res?.warehouses?.[0];
+      const lots = wh?.lots || [];
+      setProductLotsMap((prev) => ({ ...prev, [productId]: lots }));
+      setProductPolicyMap((prev) => ({ ...prev, [productId]: wh?.allocationPolicy ?? 'FIFO' }));
+    } catch {
+      setProductLotsMap((prev) => ({ ...prev, [productId]: [] }));
+    }
+  };
+
   const handleProductChange = (index: number, productId: string) => {
     const prod = products.find((p) => p.id === productId);
     const price = Number((prod as any)?.baseSellingPrice ?? (prod as any)?.sellingPrice ?? (prod as any)?.price ?? (prod as any)?.sellPrice ?? 0);
+    loadLotsForProduct(productId);
     const updated = [...formLines];
     if (updated[index]) {
       updated[index].productId = productId;
+      updated[index].lotId = '';
       updated[index].unitPrice = price;
       if (!updated[index].taxRate && defaultSalesTax) {
         updated[index].taxRate = Number(defaultSalesTax.rate);
@@ -277,6 +298,7 @@ function SalesOrdersContent() {
         const prod = products.find((p) => p.id === l.productId);
         return {
           productId: l.productId,
+          lotId: l.lotId || undefined,
           uomId: (prod as any)?.baseUomId || (prod as any)?.uomId || (prod as any)?.baseUom?.id || undefined,
           quantity: Number(l.quantity),
           unitPrice: Number(l.unitPrice) || 0,
@@ -307,6 +329,7 @@ function SalesOrdersContent() {
       setCreateModalOpen(false);
       setFormLines([{ productId: '', quantity: 1, unitPrice: 0, taxRate: defaultSalesTax ? Number(defaultSalesTax.rate) : 11, discountAmount: 0 }]);
       await loadOrders();
+
     } catch (err: any) {
       showNotification('error', err.message || 'Gagal membuat penjualan direct');
     } finally {
@@ -1065,7 +1088,14 @@ function SalesOrdersContent() {
                   <select
                     className="form-control"
                     value={formWarehouseId}
-                    onChange={(e) => setFormWarehouseId(e.target.value)}
+                    onChange={(e) => {
+                      const newWhId = e.target.value;
+                      setFormWarehouseId(newWhId);
+                      formLines.forEach((l) => {
+                        if (l.productId) loadLotsForProduct(l.productId, newWhId);
+                      });
+                    }}
+
                     required
                   >
                     {(() => {
@@ -1192,7 +1222,31 @@ function SalesOrdersContent() {
                                 searchPlaceholder="Cari nama produk, SKU..."
                                 required
                               />
+                              {line.productId && (productLotsMap[line.productId]?.length ?? 0) > 0 && (
+                                <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', whiteSpace: 'nowrap', fontWeight: 600 }}>🏷️ Lot:</span>
+                                  <select
+                                    className="form-control form-control-sm"
+                                    value={line.lotId || ''}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setFormLines((prev) =>
+                                        prev.map((item, i) => (i === idx ? { ...item, lotId: val } : item))
+                                      );
+                                    }}
+                                    style={{ fontSize: '11px', padding: '2px 6px', height: '28px', flex: 1 }}
+                                  >
+                                    <option value="">⚡ Auto {productPolicyMap[line.productId] ?? 'FIFO'} (Otomatis)</option>
+                                    {productLotsMap[line.productId]?.map((lot: any) => (
+                                      <option key={lot.lotId} value={lot.lotId}>
+                                        Lot: {lot.lotNumber} • Exp: {lot.expiryDate ? new Date(lot.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US') : '-'} • Sisa: {lot.qtyAvailable ?? lot.qtyOnHand ?? 0}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+                              )}
                             </td>
+
                             <td>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                                 <input

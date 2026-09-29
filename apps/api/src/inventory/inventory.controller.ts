@@ -197,6 +197,27 @@ export class InventoryController {
     return this.inventoryService.reserveStock(req.user.organizationId, req.user.sub, dto);
   }
 
+  @Get('inventory/reservations')
+  @RequirePermissions('inventory.view')
+  @ApiOperation({ summary: 'List active stock reservations with cart and cashier details' })
+  listReservations(
+    @Req() req: AuthenticatedRequest,
+    @Query('warehouseId') warehouseId?: string,
+    @Query('productId') productId?: string,
+  ) {
+    return this.inventoryService.listReservations(req.user.organizationId, {
+      warehouseId,
+      productId,
+    });
+  }
+
+  @Post('inventory/reservations/:id/release')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Force release an active stock reservation by ID' })
+  releaseReservationById(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.inventoryService.releaseReservationById(req.user.organizationId, id);
+  }
+
   @Post('inventory/release-reservation')
   @RequirePermissions('inventory.view')
   @ApiOperation({ summary: 'Release stock reservation when cart is cleared or checkout completed' })
@@ -204,6 +225,7 @@ export class InventoryController {
   releaseReservation(@Req() req: AuthenticatedRequest, @Body() dto: ReleaseReservationDto) {
     return this.inventoryService.releaseReservation(req.user.organizationId, dto);
   }
+
 
   // =========================================================================
   // PRODUCT LOTS

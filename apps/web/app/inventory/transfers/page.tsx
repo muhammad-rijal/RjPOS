@@ -13,12 +13,16 @@ import { useToast } from '@/lib/toast-context';
 interface TransferLine {
   id: string;
   productId: string;
+  lotId?: string;
+  lotNumber?: string;
+  expiryDate?: string;
   sku: string;
   productName: string;
   qtySent: number | '';
   qtyReceived?: number | '';
   unitCost: number | '';
 }
+
 
 interface StockTransfer {
   id: string;
@@ -60,6 +64,8 @@ export default function StockTransfersPage() {
   // Create Form State
   const [outlets, setOutlets] = useState<any[]>([]);
   const [catalogProducts, setCatalogProducts] = useState<any[]>([]);
+  const [productLotsMap, setProductLotsMap] = useState<Record<string, any[]>>({});
+  const [productPolicyMap, setProductPolicyMap] = useState<Record<string, string>>({});
   const [originStockMap, setOriginStockMap] = useState<Record<string, number>>({});
   const [fromOutletId, setFromOutletId] = useState('');
   const [fromWhId, setFromWhId] = useState('');
@@ -68,6 +74,7 @@ export default function StockTransfersPage() {
   const [transferNotes, setTransferNotes] = useState('');
   const [transferLines, setTransferLines] = useState<TransferLine[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
 
   // Receive Form State
   const [receiveLines, setReceiveLines] = useState<TransferLine[]>([]);
@@ -270,8 +277,23 @@ export default function StockTransfersPage() {
     setTransferLines((prev) => [...prev, newLine]);
   };
 
+  const loadLotsForProduct = async (prodId: string, customWhId?: string) => {
+    if (!prodId) return;
+    try {
+      const res = await api.get<any>(`/inventory/products/${prodId}/warehouses-stock`);
+      const whId = customWhId || fromWhId || activeWarehouse?.id;
+      const targetWh = res?.warehouses?.find((w: any) => w.id === whId) || res?.warehouses?.[0];
+      const lots = targetWh?.lots || [];
+      setProductLotsMap((prev) => ({ ...prev, [prodId]: lots }));
+      setProductPolicyMap((prev) => ({ ...prev, [prodId]: targetWh?.allocationPolicy ?? 'FIFO' }));
+    } catch {
+      setProductLotsMap((prev) => ({ ...prev, [prodId]: [] }));
+    }
+  };
+
   const handleProductChange = (lineIndex: number, prodId: string) => {
     const p = catalogProducts.find((item) => item.id === prodId);
+    loadLotsForProduct(prodId);
     setTransferLines((prev) => {
       const next = [...prev];
       const target = next[lineIndex];
@@ -279,6 +301,9 @@ export default function StockTransfersPage() {
         next[lineIndex] = {
           ...target,
           productId: p?.id || '',
+          lotId: '',
+          lotNumber: undefined,
+          expiryDate: undefined,
           sku: p?.sku || '',
           productName: p?.name || '',
           unitCost: Number(p?.basePurchasePrice || p?.basePrice || 0),
@@ -287,6 +312,7 @@ export default function StockTransfersPage() {
       return next;
     });
   };
+
 
   const handleRemoveTransferLine = (lineIndex: number) => {
     setTransferLines((prev) => prev.filter((_, idx) => idx !== lineIndex));
@@ -325,6 +351,7 @@ export default function StockTransfersPage() {
           await api.post('/inventory/movements', {
             warehouseId: fromWhId,
             productId: line.productId,
+            lotId: line.lotId || undefined,
             movementType: 'TRANSFER_OUT',
             quantity: Number(line.qtySent || 0),
             unitCost: Number(line.unitCost || 0),
@@ -380,6 +407,7 @@ export default function StockTransfersPage() {
         await api.post('/inventory/movements', {
           warehouseId: transfer.fromWarehouseId,
           productId: line.productId,
+          lotId: line.lotId || undefined,
           movementType: 'TRANSFER_OUT',
           quantity: line.qtySent,
           unitCost: line.unitCost,
@@ -423,6 +451,7 @@ export default function StockTransfersPage() {
         await api.post('/inventory/movements', {
           warehouseId: selectedTransfer.toWarehouseId,
           productId: line.productId,
+          lotId: line.lotId || undefined,
           movementType: 'TRANSFER_IN',
           quantity: qtyToReceive,
           unitCost: line.unitCost,
@@ -431,6 +460,7 @@ export default function StockTransfersPage() {
           notes: `Received from ${selectedTransfer.fromWarehouseName}`,
         }).catch(() => {});
       }
+
 
       setTransfers((prev) =>
         prev.map((t) =>
@@ -753,8 +783,12 @@ export default function StockTransfersPage() {
                     setFromWhId(newWhId);
                     if (newWhId) {
                       await fetchOriginStock(newWhId);
+                      transferLines.forEach((l) => {
+                        if (l.productId) loadLotsForProduct(l.productId, newWhId);
+                      });
                     }
                   }}
+
                   placeholder={locale === 'id' ? '-- Pilih Gudang Asal --' : '-- Select Origin Warehouse --'}
                   searchPlaceholder="Cari gudang..."
                   required
@@ -903,7 +937,37 @@ export default function StockTransfersPage() {
                                 ℹ️ Pilih produk untuk melihat stok gudang asal
                               </span>
                             )}
+                            {line.productId && (productLotsMap[line.productId]?.length ?? 0) > 0 && (
+                              <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <span style={{ fontSize: '11px', color: 'var(--text-muted)', whiteSpace: 'nowrap', fontWeight: 600 }}>🏷️ Lot:</span>
+                                <select
+                                  className="form-control form-control-sm"
+                                  value={line.lotId || ''}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    const selLot = productLotsMap[line.productId]?.find((lot: any) => lot.lotId === val);
+                                    setTransferLines((prev) =>
+                                      prev.map((item, i) => (i === idx ? {
+                                        ...item,
+                                        lotId: val,
+                                        lotNumber: selLot?.lotNumber,
+                                        expiryDate: selLot?.expiryDate,
+                                      } : item))
+                                    );
+                                  }}
+                                  style={{ fontSize: '11px', padding: '2px 6px', height: '28px', flex: 1 }}
+                                >
+                                  <option value="">⚡ Auto {productPolicyMap[line.productId] ?? 'FIFO'} (Otomatis)</option>
+                                  {productLotsMap[line.productId]?.map((lot: any) => (
+                                    <option key={lot.lotId} value={lot.lotId}>
+                                      Lot: {lot.lotNumber} • Exp: {lot.expiryDate ? new Date(lot.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US') : '-'} • Sisa: {lot.qtyAvailable ?? lot.qtyOnHand ?? 0}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            )}
                           </td>
+
                           <td>
                             <input
                               type="number"
@@ -1201,7 +1265,17 @@ export default function StockTransfersPage() {
                 <tbody>
                   {selectedTransfer.lines.map((line) => (
                     <tr key={line.id}>
-                      <td style={{ fontWeight: 600 }}>{line.productName}</td>
+                      <td style={{ fontWeight: 600 }}>
+                        {line.productName}
+                        {line.lotNumber && (
+                          <div style={{ marginTop: '3px' }}>
+                            <span className="badge badge-primary" style={{ fontSize: '10px', padding: '1px 6px' }}>
+                              🏷️ Lot: {line.lotNumber} {line.expiryDate ? `(Exp: ${new Date(line.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')})` : ''}
+                            </span>
+                          </div>
+                        )}
+                      </td>
+
                       <td><code>{line.sku}</code></td>
                       <td>{line.qtySent}</td>
                       <td>{line.qtyReceived ?? '-'}</td>

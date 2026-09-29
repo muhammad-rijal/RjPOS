@@ -13,6 +13,9 @@ import { useToast } from '@/lib/toast-context';
 interface OpnameLine {
   id: string;
   productId: string;
+  lotId?: string;
+  lotNumber?: string;
+  expiryDate?: string;
   sku: string;
   productName: string;
   expectedQty: number;
@@ -20,6 +23,7 @@ interface OpnameLine {
   unitCost: number;
   notes?: string;
 }
+
 
 interface StockOpnameSession {
   id: string;
@@ -233,44 +237,54 @@ export default function StockOpnamePage() {
 
   const loadStockForOpname = async (whId: string) => {
     try {
-      const stockRes = await api.get<any>(`/inventory/stock?warehouseId=${whId}`).catch(() => []);
-      const rawBalances = stockRes?.data || stockRes?.items || (Array.isArray(stockRes) ? stockRes : []);
-      const productsRes = await api.get<any>('/catalog/products?limit=100').catch(() => []);
-      const products = productsRes?.items || productsRes?.data || (Array.isArray(productsRes) ? productsRes : []);
+      const summaryRes = await api.get<any[]>(`/inventory/stock-summary-by-product?warehouseId=${whId}`).catch(() => []);
+      const productsSummary = summaryRes || [];
 
-      if (Array.isArray(rawBalances) && rawBalances.length > 0) {
-        const lines: OpnameLine[] = rawBalances.map((b: any, idx: number) => {
-          const expected = Number(b.qtyOnHand ?? b.onHandQty ?? b.currentOnHand ?? 0);
-          return {
-            id: `line-${idx}`,
-            productId: b.productId || b.id,
-            sku: b.sku || b.product?.sku || `SKU-${idx + 1}`,
-            productName: b.name || b.product?.name || `Produk Kosmetik ${idx + 1}`,
-            expectedQty: expected,
-            actualQty: expected, // Physical Count default = System Qty
-            unitCost: Number(b.avgCost ?? b.averageCost ?? b.basePurchasePrice ?? 50000),
-          };
-        });
+      if (Array.isArray(productsSummary) && productsSummary.length > 0) {
+        const lines: OpnameLine[] = [];
+        let lineCounter = 0;
+
+        for (const p of productsSummary) {
+          if (p.lots && p.lots.length > 0) {
+            // Product is lot-tracked -> Add separate opname line per Lot
+            for (const l of p.lots) {
+              lineCounter++;
+              lines.push({
+                id: `line-${p.productId}-${l.lotId || lineCounter}`,
+                productId: p.productId,
+                lotId: l.lotId,
+                lotNumber: l.lotNumber,
+                expiryDate: l.expiryDate,
+                sku: p.sku,
+                productName: p.name,
+                expectedQty: Number(l.qtyOnHand || 0),
+                actualQty: Number(l.qtyOnHand || 0),
+                unitCost: Number(l.avgCost || p.avgCost || 0),
+              });
+            }
+          } else {
+            // Non-lot general product
+            lineCounter++;
+            lines.push({
+              id: `line-${p.productId}-${lineCounter}`,
+              productId: p.productId,
+              sku: p.sku,
+              productName: p.name,
+              expectedQty: Number(p.currentOnHand || 0),
+              actualQty: Number(p.currentOnHand || 0),
+              unitCost: Number(p.avgCost || 0),
+            });
+          }
+        }
         setOpnameLines(lines);
-      } else if (Array.isArray(products) && products.length > 0) {
-        const lines: OpnameLine[] = products.map((p: any, idx: number) => {
-          const expected = p.sku?.includes('CERAMIDE') ? 35 : p.sku?.includes('NIACIN') ? 25 : 20;
-          return {
-            id: `line-${idx}`,
-            productId: p.id,
-            sku: p.sku,
-            productName: p.name,
-            expectedQty: expected,
-            actualQty: expected, // Physical Count default = System Qty
-            unitCost: Number(p.basePurchasePrice || p.basePrice || 50000),
-          };
-        });
-        setOpnameLines(lines);
+      } else {
+        setOpnameLines([]);
       }
     } catch {
       setOpnameLines([]);
     }
   };
+
 
   const handleStartNewOpname = async () => {
     if (activeOutlet && activeOutlet.id === 'ALL') {
@@ -336,21 +350,23 @@ export default function StockOpnamePage() {
         totalVarianceQty += variance;
         totalVarianceValue += variance * line.unitCost;
 
-        // If reconciled and there's a discrepancy, record immutable movement
+        // If reconciled and there's a discrepancy, record immutable movement per lot
         if (asReconciled && variance !== 0) {
           await api.post('/inventory/movements', {
             warehouseId: targetWarehouseId,
             productId: line.productId,
-            movementType: 'OPNAME_ADJUSTMENT',
+            lotId: line.lotId || undefined,
+            movementType: variance > 0 ? 'ADJUSTMENT_IN' : 'ADJUSTMENT_OUT',
             quantity: Math.abs(variance),
             unitCost: line.unitCost,
             referenceType: 'STOCK_OPNAME',
             referenceId: `OPN-${Date.now().toString().slice(-6)}`,
-            notes: `Stock opname adjustment: ${variance > 0 ? '+' : ''}${variance} units. (Otorisasi: ${supervisorName}) ${opnameNotes}`,
+            notes: `Stock opname adjustment ${line.lotNumber ? `(Lot: ${line.lotNumber})` : ''}: ${variance > 0 ? '+' : ''}${variance} units. (Otorisasi: ${supervisorName}) ${opnameNotes}`,
             supervisorUserId: supervisorUserId || undefined,
             supervisorPin: supervisorPin || undefined,
           }).catch(() => {});
         }
+
       }
 
       const newSession: StockOpnameSession = {
@@ -763,7 +779,17 @@ export default function StockOpnamePage() {
                       const valImpact = variance * line.unitCost;
                       return (
                         <tr key={line.id}>
-                          <td style={{ fontWeight: 600 }}>{line.productName}</td>
+                          <td style={{ fontWeight: 600 }}>
+                            <div>{line.productName}</div>
+                            {line.lotNumber && (
+                              <div style={{ marginTop: '2px' }}>
+                                <span className="badge badge-primary" style={{ fontSize: '10.5px', padding: '1px 6px', fontFamily: 'var(--font-mono)' }}>
+                                  🏷️ Lot: {line.lotNumber} {line.expiryDate ? `(Exp: ${new Date(line.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')})` : ''}
+                                </span>
+                              </div>
+                            )}
+                          </td>
+
                           <td><code>{line.sku}</code></td>
                           <td style={{ fontWeight: 600, color: 'var(--text-muted)' }}>{line.expectedQty}</td>
                           <td>
