@@ -3,7 +3,10 @@
   "private": true,
   "version": "0.1.0",
   "description": "RjPOS retail and point-of-sale platform",
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev:web": "npm --workspace apps/web run dev --",
     "dev:api": "npm --workspace apps/api run dev",
@@ -16,5 +19,8 @@
   "engines": {
     "node": ">=22.0.0",
     "npm": ">=10.0.0"
+  },
+  "devDependencies": {
+    "puppeteer": "^25.12.0"
   }
 }
