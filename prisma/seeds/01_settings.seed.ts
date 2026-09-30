@@ -1,3 +1,4 @@
+import * as argon2 from 'argon2';
 import { PrismaClient } from '../../apps/api/src/generated/prisma-rbac/client';
 
 export async function seedSettings(prisma: PrismaClient, organizationId: string) {
@@ -317,7 +318,51 @@ export async function seedSettings(prisma: PrismaClient, organizationId: string)
     },
   });
 
-  console.log('✅ Settings & Configurations successfully seeded.');
+  // 10. INITIAL SUPERADMIN ACCOUNT (FRESH PRODUCTION READY)
+  const defaultPassword = process.env.SEED_ADMIN_PASSWORD || 'Password123!';
+  const defaultPasswordHash = await argon2.hash(defaultPassword);
+  const defaultPin = process.env.SEED_SUPERVISOR_PIN || '123456';
+  const defaultPinHash = await argon2.hash(defaultPin);
+
+  const adminUsers = [
+    { email: 'admin@rjpos.com', displayName: 'Super Administrator' },
+    { email: 'admin@rjpos.local', displayName: 'Super Administrator' },
+  ];
+
+  const adminRole = await prisma.role.findFirst({
+    where: { organizationId, code: 'ADMIN' },
+  });
+
+  for (const u of adminUsers) {
+    const adminUser = await prisma.user.upsert({
+      where: { email: u.email },
+      update: {
+        organizationId,
+        displayName: u.displayName,
+        passwordHash: defaultPasswordHash,
+        pinHash: defaultPinHash,
+        status: 'ACTIVE',
+      },
+      create: {
+        organizationId,
+        email: u.email,
+        displayName: u.displayName,
+        passwordHash: defaultPasswordHash,
+        pinHash: defaultPinHash,
+        status: 'ACTIVE',
+      },
+    });
+
+    if (adminRole) {
+      await prisma.userRole.upsert({
+        where: { userId_roleId: { userId: adminUser.id, roleId: adminRole.id } },
+        update: {},
+        create: { userId: adminUser.id, roleId: adminRole.id },
+      });
+    }
+  }
+
+  console.log('✅ Settings, Roles & Initial Superadmin Account successfully seeded.');
   return {
     permissionMap,
     roleMap,

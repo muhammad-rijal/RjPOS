@@ -9,8 +9,9 @@ RjPOS adalah platform retail/POS multi-outlet. Rencana kerja dan status pembangu
 - `packages/contracts`: kontrak API dan tipe yang dibagikan.
 - `docs`: ADR, temuan, keputusan, dan catatan keamanan.
 
-## Dokumen Kendali
+## Dokumen Kendali & Panduan
 
+- [Panduan Docker & Produksi](DOCKER_GUIDE.md) *(Multi-container, Backup DB, & Nginx SSL)*
 - [Execution plan](plan.md)
 - [Work log](docs/work-log.md)
 - [Findings](docs/findings.md)
@@ -87,6 +88,20 @@ Jangan menjalankan command web lebih dari satu kali. Jangan menghentikan proses 
 3. Jalankan web dengan command pada Terminal 2.
 4. Pastikan port `3000` dan `3001` belum dipakai aplikasi lain.
 
-MySQL Laragon belum diperlukan untuk membuka scaffold awal karena endpoint yang tersedia baru health check. MySQL menjadi wajib ketika Prisma schema, migration, authentication, master data, dan modul transaksi mulai diaktifkan.
+## Menjalankan dengan Docker (Produksi / Staging)
 
-Docker tidak wajib untuk development. Docker Compose hanya menjadi opsi untuk CI, staging, onboarding tim, atau environment alternatif.
+Seluruh ekosistem RjPOS dapat dijalankan secara instan dengan 5 container terisolasi:
+
+```bash
+# 1. Salin file environment
+cp .env.docker.example .env
+
+# 2. Bangun dan jalankan seluruh container
+docker compose up -d --build
+
+# 3. Terapkan skema tabel database
+docker compose exec rjpos-api npx prisma db push --schema=/app/prisma/schema.prisma
+```
+
+Untuk rincian lengkap arsitektur multi-container, backup otomatis, dan prosedur restore bencana, baca **[DOCKER_GUIDE.md](DOCKER_GUIDE.md)**.
+

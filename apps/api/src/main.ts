@@ -87,9 +87,17 @@ async function bootstrap(): Promise<void> {
   );
 
   // 2. Strict CORS Allowlist
+  const configuredOrigins = process.env.WEB_ORIGIN
+    ? process.env.WEB_ORIGIN.split(',').map((s) => s.trim())
+    : [];
   const allowedOrigins = [
-    process.env.WEB_ORIGIN ?? 'http://localhost:3000',
+    ...configuredOrigins,
+    'http://localhost:3000',
     'http://127.0.0.1:3000',
+    'http://localhost',
+    'http://127.0.0.1',
+    'http://localhost:80',
+    'http://127.0.0.1:80',
     'http://localhost:3006',
     'http://127.0.0.1:3006',
   ];
@@ -99,10 +107,15 @@ async function bootstrap(): Promise<void> {
       // Allow requests with no origin (like mobile apps, curl, postman, or server-to-server)
       if (!origin) return callback(null, true);
 
-      if (allowedOrigins.includes(origin) || process.env.NODE_ENV === 'development') {
+      if (
+        allowedOrigins.includes(origin) ||
+        origin.startsWith('http://localhost') ||
+        origin.startsWith('http://127.0.0.1') ||
+        process.env.NODE_ENV === 'development'
+      ) {
         callback(null, true);
       } else {
-        callback(new Error('CORS origin not allowed'));
+        callback(new Error(`CORS origin ${origin} not allowed`));
       }
     },
     credentials: true,
