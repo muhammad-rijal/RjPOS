@@ -339,7 +339,7 @@ model User {
   preferredLanguage String            @default("en") @db.VarChar(10)
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
-  organization   Organization       @relation(fields: [organizationId], references: [id])
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   sessions       UserSession[]
   roles          UserRole[]
   outletAccess   UserOutletAccess[]
@@ -385,7 +385,7 @@ model SmtpConfig {
   trustedDeviceDays Int           @default(30)
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
-  organization      Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization      Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
   @@map("smtp_configs")
 }
@@ -399,7 +399,7 @@ model UserOtp {
   expiresAt   DateTime
   usedAt      DateTime?
   createdAt   DateTime   @default(now())
-  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User       @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@index([userId, purpose])
   @@map("user_otps")
@@ -414,7 +414,7 @@ model TrustedDevice {
   userAgent   String?  @db.Text
   expiresAt   DateTime
   createdAt   DateTime @default(now())
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@index([userId])
   @@map("trusted_devices")
@@ -427,7 +427,7 @@ model UserSession {
   expiresAt DateTime
   revokedAt DateTime?
   createdAt DateTime  @default(now())
-  user      User      @relation(fields: [userId], references: [id])
+  user      User      @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@index([userId, revokedAt])
   @@map("user_sessions")
@@ -455,7 +455,7 @@ model Outlet {
   allocationPolicy  AllocationPolicy?
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
-  organization      Organization       @relation(fields: [organizationId], references: [id])
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   userAccess        UserOutletAccess[]
   warehouses        Warehouse[]
   registers         Register[]
@@ -496,8 +496,8 @@ model Warehouse {
   status          WarehouseStatus    @default(ACTIVE)
   createdAt       DateTime           @default(now())
   updatedAt       DateTime           @updatedAt
-  organization    Organization       @relation(fields: [organizationId], references: [id])
-  outlet          Outlet?            @relation(fields: [outletId], references: [id])
+  organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet          Outlet?            @relation(fields: [outletId], references: [id], onDelete: Restrict)
   productSettings ProductWarehouse[]
   stockMovements  StockMovement[]
   stockBalances   StockBalance[]
@@ -526,7 +526,7 @@ model Register {
   status    RegisterStatus @default(ACTIVE)
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
-  outlet    Outlet         @relation(fields: [outletId], references: [id])
+  outlet    Outlet         @relation(fields: [outletId], references: [id], onDelete: Restrict)
   posSessions PosSession[]
   posCarts    PosCart[]
   salesOrders SalesOrder[]
@@ -548,8 +548,8 @@ model DocumentSequence {
   lastResetAt    DateTime           @default(now())
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
-  organization   Organization       @relation(fields: [organizationId], references: [id])
-  outlet         Outlet?            @relation(fields: [outletId], references: [id])
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet         Outlet?            @relation(fields: [outletId], references: [id], onDelete: Restrict)
 
   @@unique([organizationId, outletId, docType])
   @@map("document_sequences")
@@ -564,8 +564,8 @@ model Category {
   allocationPolicy AllocationPolicy?
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
-  organization   Organization     @relation(fields: [organizationId], references: [id])
-  parent         Category?        @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  parent         Category?        @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
   children       Category[]       @relation("CategoryHierarchy")
   products       Product[]
 
@@ -580,7 +580,7 @@ model Brand {
   name           String       @db.VarChar(150)
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
-  organization   Organization @relation(fields: [organizationId], references: [id])
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   products       Product[]
 
   @@unique([organizationId, code])
@@ -595,7 +595,7 @@ model Uom {
   symbol             String?                @db.VarChar(20)
   createdAt          DateTime               @default(now())
   updatedAt          DateTime               @updatedAt
-  organization       Organization           @relation(fields: [organizationId], references: [id])
+  organization       Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   baseProducts       Product[]              @relation("ProductBaseUom")
   fromUomConversions ProductUomConversion[] @relation("FromUom")
   toUomConversions   ProductUomConversion[] @relation("ToUom")
@@ -637,10 +637,10 @@ model Product {
   archivedAt        DateTime?
   createdAt         DateTime               @default(now())
   updatedAt         DateTime               @updatedAt
-  organization      Organization           @relation(fields: [organizationId], references: [id])
-  category          Category?              @relation(fields: [categoryId], references: [id])
-  brand             Brand?                 @relation(fields: [brandId], references: [id])
-  baseUom           Uom                    @relation("ProductBaseUom", fields: [baseUomId], references: [id])
+  organization      Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  category          Category?              @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  brand             Brand?                 @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  baseUom           Uom                    @relation("ProductBaseUom", fields: [baseUomId], references: [id], onDelete: Restrict)
   warehouseSettings ProductWarehouse[]
   outletPrices      ProductOutletPrice[]
   uomConversions    ProductUomConversion[]
@@ -682,8 +682,8 @@ model ProductWarehouse {
   rackLocation  String?   @db.VarChar(100)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
-  product       Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
-  warehouse     Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  product       Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
+  warehouse     Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
 
   @@unique([productId, warehouseId])
   @@map("product_warehouses")
@@ -704,8 +704,8 @@ model ProductOutletPrice {
   isActive      Boolean  @default(true)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
-  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  outlet        Outlet   @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  outlet        Outlet   @relation(fields: [outletId], references: [id], onDelete: Restrict)
 
   @@unique([productId, outletId])
   @@map("product_outlet_prices")
@@ -719,9 +719,9 @@ model ProductUomConversion {
   conversionRatio Float
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
-  product         Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  fromUom         Uom      @relation("FromUom", fields: [fromUomId], references: [id])
-  toUom           Uom      @relation("ToUom", fields: [toUomId], references: [id])
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  fromUom         Uom      @relation("FromUom", fields: [fromUomId], references: [id], onDelete: Restrict)
+  toUom           Uom      @relation("ToUom", fields: [toUomId], references: [id], onDelete: Restrict)
 
   @@unique([productId, fromUomId, toUomId])
   @@map("product_uom_conversions")
@@ -734,8 +734,8 @@ model ProductComboItem {
   quantity           Float    @default(1)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
-  comboProduct       Product  @relation("ComboParent", fields: [comboProductId], references: [id], onDelete: Cascade)
-  componentProduct   Product  @relation("ComboComponent", fields: [componentProductId], references: [id])
+  comboProduct       Product  @relation("ComboParent", fields: [comboProductId], references: [id], onDelete: Restrict)
+  componentProduct   Product  @relation("ComboComponent", fields: [componentProductId], references: [id], onDelete: Restrict)
 
   @@unique([comboProductId, componentProductId])
   @@map("product_combo_items")
@@ -748,7 +748,7 @@ model Role {
   name           String           @db.VarChar(100)
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
-  organization   Organization     @relation(fields: [organizationId], references: [id])
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   users          UserRole[]
   permissions    RolePermission[]
 
@@ -763,7 +763,7 @@ model Permission {
   resource       String           @db.VarChar(100)
   action         String           @db.VarChar(50)
   createdAt      DateTime         @default(now())
-  organization   Organization     @relation(fields: [organizationId], references: [id])
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   roles          RolePermission[]
 
   @@unique([organizationId, code])
@@ -774,8 +774,8 @@ model UserRole {
   userId     String
   roleId     String
   assignedAt DateTime @default(now())
-  user       User     @relation(fields: [userId], references: [id])
-  role       Role     @relation(fields: [roleId], references: [id])
+  user       User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  role       Role     @relation(fields: [roleId], references: [id], onDelete: Restrict)
 
   @@id([userId, roleId])
   @@map("user_roles")
@@ -784,8 +784,8 @@ model UserRole {
 model RolePermission {
   roleId       String
   permissionId String
-  role         Role       @relation(fields: [roleId], references: [id])
-  permission   Permission @relation(fields: [permissionId], references: [id])
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
 
   @@id([roleId, permissionId])
   @@map("role_permissions")
@@ -794,8 +794,8 @@ model RolePermission {
 model UserOutletAccess {
   userId   String
   outletId String
-  user     User   @relation(fields: [userId], references: [id])
-  outlet   Outlet @relation(fields: [outletId], references: [id])
+  user     User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  outlet   Outlet @relation(fields: [outletId], references: [id], onDelete: Restrict)
 
   @@id([userId, outletId])
   @@map("user_outlet_access")
@@ -810,8 +810,8 @@ model AuditLog {
   entityId       String?      @db.VarChar(191)
   metadata       Json?
   createdAt      DateTime     @default(now())
-  organization   Organization @relation(fields: [organizationId], references: [id])
-  actor          User?        @relation(fields: [actorUserId], references: [id])
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  actor          User?        @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
 
   @@index([organizationId, createdAt])
   @@index([actorUserId, createdAt])
@@ -834,7 +834,7 @@ model MemberLevel {
   rewardDescription String?      @db.Text
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
-  organization      Organization @relation(fields: [organizationId], references: [id])
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   customers         Customer[]
 
   @@unique([organizationId, code])
@@ -865,9 +865,9 @@ model Customer {
   archivedAt             DateTime?
   createdAt              DateTime             @default(now())
   updatedAt              DateTime             @updatedAt
-  organization           Organization         @relation(fields: [organizationId], references: [id])
-  memberLevel            MemberLevel?         @relation(fields: [memberLevelId], references: [id])
-  paymentTerm            PaymentTerm?         @relation(fields: [paymentTermId], references: [id])
+  organization           Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  memberLevel            MemberLevel?         @relation(fields: [memberLevelId], references: [id], onDelete: Restrict)
+  paymentTerm            PaymentTerm?         @relation(fields: [paymentTermId], references: [id], onDelete: Restrict)
   posCarts               PosCart[]
   salesOrders            SalesOrder[]
   salesInvoices          SalesInvoice[]
@@ -892,7 +892,7 @@ model PaymentTerm {
   discountDays    Int          @default(0)
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
-  organization    Organization @relation(fields: [organizationId], references: [id])
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   suppliers       Supplier[]
   customers       Customer[]
 
@@ -915,8 +915,8 @@ model Supplier {
   archivedAt     DateTime?
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
-  organization   Organization   @relation(fields: [organizationId], references: [id])
-  paymentTerm    PaymentTerm?   @relation(fields: [paymentTermId], references: [id])
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  paymentTerm    PaymentTerm?   @relation(fields: [paymentTermId], references: [id], onDelete: Restrict)
   productLots    ProductLot[]
   purchaseOrders PurchaseOrder[]
   purchaseReceipts PurchaseReceipt[]
@@ -938,10 +938,11 @@ model PaymentMethod {
   sortOrder      Int               @default(0)
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
-  organization   Organization      @relation(fields: [organizationId], references: [id])
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   posSessionSummaries PosSessionPaymentSummary[]
   salesPayments  SalesPayment[]
   refundPayments SalesReturn[]
+  apPaymentAllocations ApPaymentAllocation[]
 
   @@unique([organizationId, code])
   @@map("payment_methods")
@@ -959,7 +960,7 @@ model Tax {
   isActive       Boolean      @default(true)
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
-  organization   Organization @relation(fields: [organizationId], references: [id])
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   salesChannels  SalesChannel[]
 
   @@unique([organizationId, code])
@@ -979,8 +980,8 @@ model SalesChannel {
   sortOrder       Int               @default(0)
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
-  organization    Organization      @relation(fields: [organizationId], references: [id])
-  tax             Tax?              @relation(fields: [taxId], references: [id])
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  tax             Tax?              @relation(fields: [taxId], references: [id], onDelete: Restrict)
   posCarts        PosCart[]
   salesOrders     SalesOrder[]
   promotionScopes PromotionChannelScope[]
@@ -999,9 +1000,9 @@ model ProductLot {
   supplierId      String?
   createdAt       DateTime               @default(now())
   updatedAt       DateTime               @updatedAt
-  organization    Organization           @relation(fields: [organizationId], references: [id])
-  product         Product                @relation(fields: [productId], references: [id])
-  supplier        Supplier?              @relation(fields: [supplierId], references: [id])
+  organization    Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  product         Product                @relation(fields: [productId], references: [id], onDelete: Restrict)
+  supplier        Supplier?              @relation(fields: [supplierId], references: [id], onDelete: Restrict)
   stockMovements  StockMovement[]
   stockBalances   StockBalance[]
   reservations    StockReservation[]
@@ -1033,11 +1034,11 @@ model StockMovement {
   notes          String?           @db.Text
   actorUserId    String
   createdAt      DateTime          @default(now())
-  organization   Organization      @relation(fields: [organizationId], references: [id])
-  warehouse      Warehouse         @relation(fields: [warehouseId], references: [id])
-  product        Product           @relation(fields: [productId], references: [id])
-  lot            ProductLot?       @relation(fields: [lotId], references: [id])
-  actor          User              @relation(fields: [actorUserId], references: [id])
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  warehouse      Warehouse         @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  product        Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
+  lot            ProductLot?       @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  actor          User              @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
 
   @@index([organizationId, warehouseId, productId])
   @@index([referenceType, referenceId])
@@ -1055,10 +1056,10 @@ model StockBalance {
   qtyAvailable   Float        @default(0)
   avgCost        Float        @default(0)
   updatedAt      DateTime     @updatedAt
-  organization   Organization @relation(fields: [organizationId], references: [id])
-  warehouse      Warehouse    @relation(fields: [warehouseId], references: [id])
-  product        Product      @relation(fields: [productId], references: [id])
-  lot            ProductLot?  @relation(fields: [lotId], references: [id])
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  warehouse      Warehouse    @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  product        Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
+  lot            ProductLot?  @relation(fields: [lotId], references: [id], onDelete: Restrict)
 
   @@unique([organizationId, warehouseId, productId, lotId])
   @@map("stock_balances")
@@ -1077,11 +1078,11 @@ model StockReservation {
   status         ReservationStatus @default(ACTIVE)
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
-  organization   Organization      @relation(fields: [organizationId], references: [id])
-  warehouse      Warehouse         @relation(fields: [warehouseId], references: [id])
-  product        Product           @relation(fields: [productId], references: [id])
-  lot            ProductLot?       @relation(fields: [lotId], references: [id])
-  cashier        User              @relation(fields: [cashierUserId], references: [id])
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  warehouse      Warehouse         @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  product        Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
+  lot            ProductLot?       @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  cashier        User              @relation(fields: [cashierUserId], references: [id], onDelete: Restrict)
 
   @@index([organizationId, warehouseId, productId])
   @@index([cartId, status])
@@ -1104,12 +1105,12 @@ model PurchaseOrder {
   approvedById         String?
   createdAt            DateTime            @default(now())
   updatedAt            DateTime            @updatedAt
-  organization         Organization        @relation(fields: [organizationId], references: [id])
-  outlet               Outlet?             @relation(fields: [outletId], references: [id])
-  warehouse            Warehouse?          @relation(fields: [warehouseId], references: [id])
-  supplier             Supplier            @relation(fields: [supplierId], references: [id])
-  createdBy            User                @relation("POCreatedBy", fields: [createdById], references: [id])
-  approvedBy           User?               @relation("POApprovedBy", fields: [approvedById], references: [id])
+  organization         Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet               Outlet?             @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  warehouse            Warehouse?          @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  supplier             Supplier            @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  createdBy            User                @relation("POCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  approvedBy           User?               @relation("POApprovedBy", fields: [approvedById], references: [id], onDelete: Restrict)
   lines                PurchaseOrderLine[]
   receipts             PurchaseReceipt[]
 
@@ -1129,9 +1130,9 @@ model PurchaseOrderLine {
   taxRate         Float             @default(0)
   taxIds          Json?
   subtotal        Float             @default(0)
-  purchaseOrder   PurchaseOrder     @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
-  product         Product           @relation(fields: [productId], references: [id])
-  uom             Uom               @relation(fields: [uomId], references: [id])
+  purchaseOrder   PurchaseOrder     @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  product         Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
+  uom             Uom               @relation(fields: [uomId], references: [id], onDelete: Restrict)
   receiptLines    PurchaseReceiptLine[]
 
   @@map("purchase_order_lines")
@@ -1150,11 +1151,11 @@ model PurchaseReceipt {
   receivedById    String
   createdAt       DateTime              @default(now())
   updatedAt       DateTime              @updatedAt
-  organization    Organization          @relation(fields: [organizationId], references: [id])
-  purchaseOrder   PurchaseOrder?        @relation(fields: [purchaseOrderId], references: [id])
-  supplier        Supplier              @relation(fields: [supplierId], references: [id])
-  warehouse       Warehouse             @relation(fields: [warehouseId], references: [id])
-  receivedBy      User                  @relation(fields: [receivedById], references: [id])
+  organization    Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  purchaseOrder   PurchaseOrder?        @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  supplier        Supplier              @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  warehouse       Warehouse             @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  receivedBy      User                  @relation(fields: [receivedById], references: [id], onDelete: Restrict)
   lines           PurchaseReceiptLine[]
   invoices        PurchaseInvoice[]
 
@@ -1172,11 +1173,11 @@ model PurchaseReceiptLine {
   qtyReceived       Float
   unitCost          Float             @default(0)
   subtotal          Float             @default(0)
-  purchaseReceipt   PurchaseReceipt   @relation(fields: [purchaseReceiptId], references: [id], onDelete: Cascade)
-  poLine            PurchaseOrderLine? @relation(fields: [poLineId], references: [id])
-  product           Product           @relation(fields: [productId], references: [id])
-  lot               ProductLot?       @relation(fields: [lotId], references: [id])
-  uom               Uom               @relation(fields: [uomId], references: [id])
+  purchaseReceipt   PurchaseReceipt   @relation(fields: [purchaseReceiptId], references: [id], onDelete: Restrict)
+  poLine            PurchaseOrderLine? @relation(fields: [poLineId], references: [id], onDelete: Restrict)
+  product           Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
+  lot               ProductLot?       @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  uom               Uom               @relation(fields: [uomId], references: [id], onDelete: Restrict)
 
   @@map("purchase_receipt_lines")
 }
@@ -1197,10 +1198,10 @@ model PurchaseInvoice {
   outstandingAmount Float                 @default(0)
   createdAt         DateTime              @default(now())
   updatedAt         DateTime              @updatedAt
-  organization      Organization          @relation(fields: [organizationId], references: [id])
-  outlet            Outlet?               @relation(fields: [outletId], references: [id])
-  supplier          Supplier              @relation(fields: [supplierId], references: [id])
-  purchaseReceipt   PurchaseReceipt?      @relation(fields: [purchaseReceiptId], references: [id])
+  organization      Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet            Outlet?               @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  supplier          Supplier              @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  purchaseReceipt   PurchaseReceipt?      @relation(fields: [purchaseReceiptId], references: [id], onDelete: Restrict)
   lines             PurchaseInvoiceLine[]
   supplierDebts     SupplierDebt[]
   apAllocations     ApPaymentAllocation[]
@@ -1218,9 +1219,9 @@ model PurchaseInvoiceLine {
   qty               Float
   unitPrice         Float           @default(0)
   subtotal          Float           @default(0)
-  purchaseInvoice   PurchaseInvoice @relation(fields: [purchaseInvoiceId], references: [id], onDelete: Cascade)
-  product           Product         @relation(fields: [productId], references: [id])
-  uom               Uom             @relation(fields: [uomId], references: [id])
+  purchaseInvoice   PurchaseInvoice @relation(fields: [purchaseInvoiceId], references: [id], onDelete: Restrict)
+  product           Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  uom               Uom             @relation(fields: [uomId], references: [id], onDelete: Restrict)
 
   @@map("purchase_invoice_lines")
 }
@@ -1236,10 +1237,10 @@ model StockAdjustment {
   approvedById   String?
   createdAt      DateTime              @default(now())
   updatedAt      DateTime              @updatedAt
-  organization   Organization          @relation(fields: [organizationId], references: [id])
-  warehouse      Warehouse             @relation(fields: [warehouseId], references: [id])
-  createdBy      User                  @relation("AdjCreatedBy", fields: [createdById], references: [id])
-  approvedBy     User?                 @relation("AdjApprovedBy", fields: [approvedById], references: [id])
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  warehouse      Warehouse             @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  createdBy      User                  @relation("AdjCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  approvedBy     User?                 @relation("AdjApprovedBy", fields: [approvedById], references: [id], onDelete: Restrict)
   lines          StockAdjustmentLine[]
 
   @@unique([organizationId, adjNumber])
@@ -1255,9 +1256,9 @@ model StockAdjustmentLine {
   qtyAdjustment Float
   qtyAfter      Float
   unitCost      Float           @default(0)
-  adjustment    StockAdjustment @relation(fields: [adjustmentId], references: [id], onDelete: Cascade)
-  product       Product         @relation(fields: [productId], references: [id])
-  lot           ProductLot?     @relation(fields: [lotId], references: [id])
+  adjustment    StockAdjustment @relation(fields: [adjustmentId], references: [id], onDelete: Restrict)
+  product       Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  lot           ProductLot?     @relation(fields: [lotId], references: [id], onDelete: Restrict)
 
   @@map("stock_adjustment_lines")
 }
@@ -1273,9 +1274,9 @@ model StockOpname {
   createdById    String
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
-  organization   Organization      @relation(fields: [organizationId], references: [id])
-  warehouse      Warehouse         @relation(fields: [warehouseId], references: [id])
-  createdBy      User              @relation(fields: [createdById], references: [id])
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  warehouse      Warehouse         @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  createdBy      User              @relation(fields: [createdById], references: [id], onDelete: Restrict)
   lines          StockOpnameLine[]
 
   @@unique([organizationId, opnameNumber])
@@ -1291,9 +1292,9 @@ model StockOpnameLine {
   actualQty    Float
   varianceQty  Float
   unitCost     Float       @default(0)
-  stockOpname  StockOpname @relation(fields: [opnameId], references: [id], onDelete: Cascade)
-  product      Product     @relation(fields: [productId], references: [id])
-  lot          ProductLot? @relation(fields: [lotId], references: [id])
+  stockOpname  StockOpname @relation(fields: [opnameId], references: [id], onDelete: Restrict)
+  product      Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
+  lot          ProductLot? @relation(fields: [lotId], references: [id], onDelete: Restrict)
 
   @@map("stock_opname_lines")
 }
@@ -1311,10 +1312,10 @@ model StockTransfer {
   createdById     String
   createdAt       DateTime            @default(now())
   updatedAt       DateTime            @updatedAt
-  organization    Organization        @relation(fields: [organizationId], references: [id])
-  fromWarehouse   Warehouse           @relation("TransferFromWarehouse", fields: [fromWarehouseId], references: [id])
-  toWarehouse     Warehouse           @relation("TransferToWarehouse", fields: [toWarehouseId], references: [id])
-  createdBy       User                @relation(fields: [createdById], references: [id])
+  organization    Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  fromWarehouse   Warehouse           @relation("TransferFromWarehouse", fields: [fromWarehouseId], references: [id], onDelete: Restrict)
+  toWarehouse     Warehouse           @relation("TransferToWarehouse", fields: [toWarehouseId], references: [id], onDelete: Restrict)
+  createdBy       User                @relation(fields: [createdById], references: [id], onDelete: Restrict)
   lines           StockTransferLine[]
 
   @@unique([organizationId, transferNumber])
@@ -1329,9 +1330,9 @@ model StockTransferLine {
   qtySent       Float
   qtyReceived   Float         @default(0)
   unitCost      Float         @default(0)
-  stockTransfer StockTransfer @relation(fields: [transferId], references: [id], onDelete: Cascade)
-  product       Product       @relation(fields: [productId], references: [id])
-  lot           ProductLot?   @relation(fields: [lotId], references: [id])
+  stockTransfer StockTransfer @relation(fields: [transferId], references: [id], onDelete: Restrict)
+  product       Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  lot           ProductLot?   @relation(fields: [lotId], references: [id], onDelete: Restrict)
 
   @@map("stock_transfer_lines")
 }
@@ -1356,13 +1357,13 @@ model PosSession {
   reconciledById         String?
   createdAt              DateTime                   @default(now())
   updatedAt              DateTime                   @updatedAt
-  organization           Organization               @relation(fields: [organizationId], references: [id])
-  outlet                 Outlet                     @relation(fields: [outletId], references: [id])
-  warehouse              Warehouse                  @relation(fields: [warehouseId], references: [id])
-  register               Register                   @relation(fields: [registerId], references: [id])
-  cashier                User                       @relation("CashierSessions", fields: [cashierUserId], references: [id])
-  supervisorApprovedBy   User?                      @relation("SupervisorApprovedSessions", fields: [supervisorApprovedById], references: [id])
-  reconciledBy           User?                      @relation("ReconciledSessions", fields: [reconciledById], references: [id])
+  organization           Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet                 Outlet                     @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  warehouse              Warehouse                  @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  register               Register                   @relation(fields: [registerId], references: [id], onDelete: Restrict)
+  cashier                User                       @relation("CashierSessions", fields: [cashierUserId], references: [id], onDelete: Restrict)
+  supervisorApprovedBy   User?                      @relation("SupervisorApprovedSessions", fields: [supervisorApprovedById], references: [id], onDelete: Restrict)
+  reconciledBy           User?                      @relation("ReconciledSessions", fields: [reconciledById], references: [id], onDelete: Restrict)
   paymentSummaries       PosSessionPaymentSummary[]
   carts                  PosCart[]
   salesOrders            SalesOrder[]
@@ -1384,8 +1385,8 @@ model PosSessionPaymentSummary {
   notes            String?        @db.Text
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
-  posSession       PosSession     @relation(fields: [posSessionId], references: [id], onDelete: Cascade)
-  paymentMethod    PaymentMethod  @relation(fields: [paymentMethodId], references: [id])
+  posSession       PosSession     @relation(fields: [posSessionId], references: [id], onDelete: Restrict)
+  paymentMethod    PaymentMethod  @relation(fields: [paymentMethodId], references: [id], onDelete: Restrict)
 
   @@unique([posSessionId, paymentMethodId])
   @@map("pos_session_payment_summaries")
@@ -1409,14 +1410,14 @@ model PosCart {
   notes                 String?       @db.Text
   createdAt             DateTime      @default(now())
   updatedAt             DateTime      @updatedAt
-  organization   Organization  @relation(fields: [organizationId], references: [id])
-  outlet         Outlet        @relation(fields: [outletId], references: [id])
-  warehouse      Warehouse     @relation(fields: [warehouseId], references: [id])
-  register       Register      @relation(fields: [registerId], references: [id])
-  cashier        User          @relation(fields: [cashierUserId], references: [id])
-  posSession     PosSession    @relation(fields: [posSessionId], references: [id])
-  customer       Customer?     @relation(fields: [customerId], references: [id])
-  salesChannel   SalesChannel? @relation(fields: [salesChannelId], references: [id])
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet         Outlet        @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  warehouse      Warehouse     @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  register       Register      @relation(fields: [registerId], references: [id], onDelete: Restrict)
+  cashier        User          @relation(fields: [cashierUserId], references: [id], onDelete: Restrict)
+  posSession     PosSession    @relation(fields: [posSessionId], references: [id], onDelete: Restrict)
+  customer       Customer?     @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  salesChannel   SalesChannel? @relation(fields: [salesChannelId], references: [id], onDelete: Restrict)
   lines          PosCartLine[]
 
   @@unique([organizationId, cartNumber])
@@ -1438,10 +1439,10 @@ model PosCartLine {
   notes          String?     @db.Text
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
-  cart           PosCart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
-  product        Product     @relation(fields: [productId], references: [id])
-  lot            ProductLot? @relation(fields: [lotId], references: [id])
-  uom            Uom         @relation(fields: [uomId], references: [id])
+  cart           PosCart     @relation(fields: [cartId], references: [id], onDelete: Restrict)
+  product        Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
+  lot            ProductLot? @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  uom            Uom         @relation(fields: [uomId], references: [id], onDelete: Restrict)
 
   @@map("pos_cart_lines")
 }
@@ -1477,14 +1478,14 @@ model SalesOrder {
   voidedById            String?
   createdAt             DateTime          @default(now())
   updatedAt             DateTime          @updatedAt
-  organization          Organization      @relation(fields: [organizationId], references: [id])
-  outlet                Outlet            @relation(fields: [outletId], references: [id])
-  warehouse             Warehouse         @relation(fields: [warehouseId], references: [id])
-  register              Register          @relation(fields: [registerId], references: [id])
-  posSession            PosSession        @relation(fields: [posSessionId], references: [id])
-  cashier               User              @relation(fields: [cashierUserId], references: [id])
-  customer              Customer?         @relation(fields: [customerId], references: [id])
-  salesChannel          SalesChannel?     @relation(fields: [salesChannelId], references: [id])
+  organization          Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet                Outlet            @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  warehouse             Warehouse         @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  register              Register          @relation(fields: [registerId], references: [id], onDelete: Restrict)
+  posSession            PosSession        @relation(fields: [posSessionId], references: [id], onDelete: Restrict)
+  cashier               User              @relation(fields: [cashierUserId], references: [id], onDelete: Restrict)
+  customer              Customer?         @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  salesChannel          SalesChannel?     @relation(fields: [salesChannelId], references: [id], onDelete: Restrict)
   lines                 SalesOrderLine[]
   invoices              SalesInvoice[]
   payments              SalesPayment[]
@@ -1510,10 +1511,10 @@ model SalesOrderLine {
   taxAmount      Float       @default(0)
   subtotal       Float       @default(0)
   notes          String?     @db.Text
-  salesOrder     SalesOrder  @relation(fields: [salesOrderId], references: [id], onDelete: Cascade)
-  product        Product     @relation(fields: [productId], references: [id])
-  lot            ProductLot? @relation(fields: [lotId], references: [id])
-  uom            Uom         @relation(fields: [uomId], references: [id])
+  salesOrder     SalesOrder  @relation(fields: [salesOrderId], references: [id], onDelete: Restrict)
+  product        Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
+  lot            ProductLot? @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  uom            Uom         @relation(fields: [uomId], references: [id], onDelete: Restrict)
 
   @@map("sales_order_lines")
 }
@@ -1539,11 +1540,11 @@ model SalesInvoice {
   notes             String?            @db.Text
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
-  organization      Organization       @relation(fields: [organizationId], references: [id])
-  outlet            Outlet             @relation(fields: [outletId], references: [id])
-  warehouse         Warehouse          @relation(fields: [warehouseId], references: [id])
-  salesOrder        SalesOrder?        @relation(fields: [salesOrderId], references: [id])
-  customer          Customer?          @relation(fields: [customerId], references: [id])
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet            Outlet             @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  warehouse         Warehouse          @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  salesOrder        SalesOrder?        @relation(fields: [salesOrderId], references: [id], onDelete: Restrict)
+  customer          Customer?          @relation(fields: [customerId], references: [id], onDelete: Restrict)
   lines                    SalesInvoiceLine[]
   payments                 SalesPayment[]
   customerDebts            CustomerDebt[]
@@ -1567,10 +1568,10 @@ model SalesInvoiceLine {
   taxRate        Float        @default(0)
   taxAmount      Float        @default(0)
   subtotal       Float        @default(0)
-  salesInvoice   SalesInvoice @relation(fields: [salesInvoiceId], references: [id], onDelete: Cascade)
-  product        Product      @relation(fields: [productId], references: [id])
-  lot            ProductLot?  @relation(fields: [lotId], references: [id])
-  uom            Uom          @relation(fields: [uomId], references: [id])
+  salesInvoice   SalesInvoice @relation(fields: [salesInvoiceId], references: [id], onDelete: Restrict)
+  product        Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
+  lot            ProductLot?  @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  uom            Uom          @relation(fields: [uomId], references: [id], onDelete: Restrict)
 
   @@map("sales_invoice_lines")
 }
@@ -1592,13 +1593,13 @@ model SalesPayment {
   notes           String?            @db.Text
   createdAt       DateTime           @default(now())
   updatedAt       DateTime           @updatedAt
-  organization    Organization       @relation(fields: [organizationId], references: [id])
-  outlet          Outlet             @relation(fields: [outletId], references: [id])
-  salesInvoice    SalesInvoice?      @relation(fields: [salesInvoiceId], references: [id])
-  salesOrder      SalesOrder?        @relation(fields: [salesOrderId], references: [id])
-  paymentMethod   PaymentMethod      @relation(fields: [paymentMethodId], references: [id])
-  posSession      PosSession         @relation(fields: [posSessionId], references: [id])
-  cashier         User               @relation(fields: [cashierUserId], references: [id])
+  organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet          Outlet             @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  salesInvoice    SalesInvoice?      @relation(fields: [salesInvoiceId], references: [id], onDelete: Restrict)
+  salesOrder      SalesOrder?        @relation(fields: [salesOrderId], references: [id], onDelete: Restrict)
+  paymentMethod   PaymentMethod      @relation(fields: [paymentMethodId], references: [id], onDelete: Restrict)
+  posSession      PosSession         @relation(fields: [posSessionId], references: [id], onDelete: Restrict)
+  cashier         User               @relation(fields: [cashierUserId], references: [id], onDelete: Restrict)
   arAllocations   ArPaymentAllocation[]
 
   @@unique([organizationId, paymentNumber])
@@ -1623,14 +1624,14 @@ model SalesReturn {
   notes                   String?           @db.Text
   createdAt               DateTime          @default(now())
   updatedAt               DateTime          @updatedAt
-  organization            Organization      @relation(fields: [organizationId], references: [id])
-  outlet                  Outlet            @relation(fields: [outletId], references: [id])
-  warehouse               Warehouse         @relation(fields: [warehouseId], references: [id])
-  salesOrder              SalesOrder        @relation(fields: [salesOrderId], references: [id])
-  posSession              PosSession        @relation(fields: [posSessionId], references: [id])
-  cashier                 User              @relation(fields: [cashierUserId], references: [id])
-  refundPaymentMethod     PaymentMethod?    @relation(fields: [refundPaymentMethodId], references: [id])
-  authorizedBySupervisor  User?             @relation("SupervisorApprovedReturns", fields: [authorizedBySupervisorId], references: [id])
+  organization            Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet                  Outlet            @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  warehouse               Warehouse         @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  salesOrder              SalesOrder        @relation(fields: [salesOrderId], references: [id], onDelete: Restrict)
+  posSession              PosSession        @relation(fields: [posSessionId], references: [id], onDelete: Restrict)
+  cashier                 User              @relation(fields: [cashierUserId], references: [id], onDelete: Restrict)
+  refundPaymentMethod     PaymentMethod?    @relation(fields: [refundPaymentMethodId], references: [id], onDelete: Restrict)
+  authorizedBySupervisor  User?             @relation("SupervisorApprovedReturns", fields: [authorizedBySupervisorId], references: [id], onDelete: Restrict)
   lines                   SalesReturnLine[]
 
   @@unique([organizationId, returnNumber])
@@ -1646,10 +1647,10 @@ model SalesReturnLine {
   quantity      Float
   unitPrice     Float       @default(0)
   subtotal      Float       @default(0)
-  salesReturn   SalesReturn @relation(fields: [salesReturnId], references: [id], onDelete: Cascade)
-  product       Product     @relation(fields: [productId], references: [id])
-  lot           ProductLot? @relation(fields: [lotId], references: [id])
-  uom           Uom         @relation(fields: [uomId], references: [id])
+  salesReturn   SalesReturn @relation(fields: [salesReturnId], references: [id], onDelete: Restrict)
+  product       Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
+  lot           ProductLot? @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  uom           Uom         @relation(fields: [uomId], references: [id], onDelete: Restrict)
 
   @@map("sales_return_lines")
 }
@@ -1668,9 +1669,9 @@ model CustomerDebt {
   notes          String?               @db.Text
   createdAt      DateTime              @default(now())
   updatedAt      DateTime              @updatedAt
-  organization   Organization          @relation(fields: [organizationId], references: [id])
-  customer       Customer              @relation(fields: [customerId], references: [id])
-  salesInvoice   SalesInvoice          @relation(fields: [salesInvoiceId], references: [id], onDelete: Cascade)
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  customer       Customer              @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  salesInvoice   SalesInvoice          @relation(fields: [salesInvoiceId], references: [id], onDelete: Restrict)
   allocations    ArPaymentAllocation[]
 
   @@unique([organizationId, salesInvoiceId])
@@ -1693,9 +1694,9 @@ model SupplierDebt {
   notes             String?               @db.Text
   createdAt         DateTime              @default(now())
   updatedAt         DateTime              @updatedAt
-  organization      Organization          @relation(fields: [organizationId], references: [id])
-  supplier          Supplier              @relation(fields: [supplierId], references: [id])
-  purchaseInvoice   PurchaseInvoice       @relation(fields: [purchaseInvoiceId], references: [id], onDelete: Cascade)
+  organization      Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  supplier          Supplier              @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  purchaseInvoice   PurchaseInvoice       @relation(fields: [purchaseInvoiceId], references: [id], onDelete: Restrict)
   allocations       ApPaymentAllocation[]
 
   @@unique([organizationId, purchaseInvoiceId])
@@ -1715,11 +1716,11 @@ model ArPaymentAllocation {
   amount         Float
   allocatedAt    DateTime       @default(now())
   notes          String?        @db.Text
-  organization   Organization   @relation(fields: [organizationId], references: [id])
-  customerDebt   CustomerDebt   @relation(fields: [customerDebtId], references: [id], onDelete: Cascade)
-  salesInvoice   SalesInvoice   @relation(fields: [salesInvoiceId], references: [id], onDelete: Cascade)
-  salesPayment   SalesPayment?  @relation(fields: [salesPaymentId], references: [id])
-  creditNote     CreditNote?    @relation(fields: [creditNoteId], references: [id])
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  customerDebt   CustomerDebt   @relation(fields: [customerDebtId], references: [id], onDelete: Restrict)
+  salesInvoice   SalesInvoice   @relation(fields: [salesInvoiceId], references: [id], onDelete: Restrict)
+  salesPayment   SalesPayment?  @relation(fields: [salesPaymentId], references: [id], onDelete: Restrict)
+  creditNote     CreditNote?    @relation(fields: [creditNoteId], references: [id], onDelete: Restrict)
 
   @@index([organizationId, customerDebtId])
   @@index([organizationId, salesInvoiceId])
@@ -1731,16 +1732,20 @@ model ApPaymentAllocation {
   organizationId    String
   supplierDebtId    String
   purchaseInvoiceId String
+  paymentMethodId   String?
+  referenceNumber   String?         @db.VarChar(100)
   allocationType    AllocationType  @default(INVOICE_PAYMENT)
   amount            Float
   allocatedAt       DateTime        @default(now())
   notes             String?         @db.Text
-  organization      Organization    @relation(fields: [organizationId], references: [id])
-  supplierDebt      SupplierDebt    @relation(fields: [supplierDebtId], references: [id], onDelete: Cascade)
-  purchaseInvoice   PurchaseInvoice @relation(fields: [purchaseInvoiceId], references: [id], onDelete: Cascade)
+  organization      Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  supplierDebt      SupplierDebt    @relation(fields: [supplierDebtId], references: [id], onDelete: Restrict)
+  purchaseInvoice   PurchaseInvoice @relation(fields: [purchaseInvoiceId], references: [id], onDelete: Restrict)
+  paymentMethod     PaymentMethod?  @relation(fields: [paymentMethodId], references: [id], onDelete: Restrict)
 
   @@index([organizationId, supplierDebtId])
   @@index([organizationId, purchaseInvoiceId])
+  @@index([organizationId, paymentMethodId])
   @@map("ap_payment_allocations")
 }
 
@@ -1763,11 +1768,11 @@ model CreditNote {
   notes                   String?               @db.Text
   createdAt               DateTime              @default(now())
   updatedAt               DateTime              @updatedAt
-  organization            Organization          @relation(fields: [organizationId], references: [id])
-  outlet                  Outlet                @relation(fields: [outletId], references: [id])
-  customer                Customer              @relation(fields: [customerId], references: [id])
-  salesInvoice            SalesInvoice?         @relation(fields: [salesInvoiceId], references: [id])
-  approvedBySupervisor    User?                 @relation("SupervisorApprovedCreditNotes", fields: [approvedBySupervisorId], references: [id])
+  organization            Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet                  Outlet                @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  customer                Customer              @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  salesInvoice            SalesInvoice?         @relation(fields: [salesInvoiceId], references: [id], onDelete: Restrict)
+  approvedBySupervisor    User?                 @relation("SupervisorApprovedCreditNotes", fields: [approvedBySupervisorId], references: [id], onDelete: Restrict)
   lines                   CreditNoteLine[]
   allocations             ArPaymentAllocation[]
 
@@ -1786,7 +1791,7 @@ model CreditNoteLine {
   taxRate      Float      @default(0)
   taxAmount    Float      @default(0)
   subtotal     Float      @default(0)
-  creditNote   CreditNote @relation(fields: [creditNoteId], references: [id], onDelete: Cascade)
+  creditNote   CreditNote @relation(fields: [creditNoteId], references: [id], onDelete: Restrict)
 
   @@map("credit_note_lines")
 }
@@ -1807,9 +1812,9 @@ model ConsolidatedBilling {
   notes          String?                   @db.Text
   createdAt      DateTime                  @default(now())
   updatedAt      DateTime                  @updatedAt
-  organization   Organization              @relation(fields: [organizationId], references: [id])
-  outlet         Outlet                    @relation(fields: [outletId], references: [id])
-  customer       Customer                  @relation(fields: [customerId], references: [id])
+  organization   Organization              @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet         Outlet                    @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  customer       Customer                  @relation(fields: [customerId], references: [id], onDelete: Restrict)
   lines          ConsolidatedBillingLine[]
 
   @@unique([organizationId, billingNumber])
@@ -1822,8 +1827,8 @@ model ConsolidatedBillingLine {
   consolidatedBillingId String
   salesInvoiceId        String
   amount                Float               @default(0)
-  consolidatedBilling   ConsolidatedBilling @relation(fields: [consolidatedBillingId], references: [id], onDelete: Cascade)
-  salesInvoice          SalesInvoice        @relation(fields: [salesInvoiceId], references: [id])
+  consolidatedBilling   ConsolidatedBilling @relation(fields: [consolidatedBillingId], references: [id], onDelete: Restrict)
+  salesInvoice          SalesInvoice        @relation(fields: [salesInvoiceId], references: [id], onDelete: Restrict)
 
   @@unique([consolidatedBillingId, salesInvoiceId])
   @@map("consolidated_billing_lines")
@@ -1911,7 +1916,7 @@ model Promotion {
   excludedCategoryIds     Json?
   createdAt               DateTime                @default(now())
   updatedAt               DateTime                @updatedAt
-  organization            Organization            @relation(fields: [organizationId], references: [id])
+  organization            Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   channelScopes           PromotionChannelScope[]
   outletScopes            PromotionOutletScope[]
   tiers                   PromotionTier[]
@@ -1927,8 +1932,8 @@ model PromotionChannelScope {
   id             String       @id @default(cuid())
   promotionId    String
   salesChannelId String
-  promotion      Promotion    @relation(fields: [promotionId], references: [id], onDelete: Cascade)
-  salesChannel   SalesChannel @relation(fields: [salesChannelId], references: [id])
+  promotion      Promotion    @relation(fields: [promotionId], references: [id], onDelete: Restrict)
+  salesChannel   SalesChannel @relation(fields: [salesChannelId], references: [id], onDelete: Restrict)
 
   @@unique([promotionId, salesChannelId])
   @@map("promotion_channel_scopes")
@@ -1938,8 +1943,8 @@ model PromotionOutletScope {
   id          String    @id @default(cuid())
   promotionId String
   outletId    String
-  promotion   Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
-  outlet      Outlet    @relation(fields: [outletId], references: [id])
+  promotion   Promotion @relation(fields: [promotionId], references: [id], onDelete: Restrict)
+  outlet      Outlet    @relation(fields: [outletId], references: [id], onDelete: Restrict)
 
   @@unique([promotionId, outletId])
   @@map("promotion_outlet_scopes")
@@ -1952,7 +1957,7 @@ model PromotionTier {
   minThreshold  Float             @default(0)
   discountValue Float             @default(0)
   tierType      PromotionTierType @default(AMOUNT)
-  promotion     Promotion         @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  promotion     Promotion         @relation(fields: [promotionId], references: [id], onDelete: Restrict)
 
   @@index([promotionId])
   @@map("promotion_tiers")
@@ -1967,11 +1972,11 @@ model PromotionUsage {
   customerId     String?
   discountAmount Float         @default(0)
   usedAt         DateTime      @default(now())
-  organization   Organization  @relation(fields: [organizationId], references: [id])
-  promotion      Promotion     @relation(fields: [promotionId], references: [id])
-  salesOrder     SalesOrder?   @relation(fields: [salesOrderId], references: [id])
-  salesInvoice   SalesInvoice? @relation(fields: [salesInvoiceId], references: [id])
-  customer       Customer?     @relation(fields: [customerId], references: [id])
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  promotion      Promotion     @relation(fields: [promotionId], references: [id], onDelete: Restrict)
+  salesOrder     SalesOrder?   @relation(fields: [salesOrderId], references: [id], onDelete: Restrict)
+  salesInvoice   SalesInvoice? @relation(fields: [salesInvoiceId], references: [id], onDelete: Restrict)
+  customer       Customer?     @relation(fields: [customerId], references: [id], onDelete: Restrict)
 
   @@index([organizationId, promotionId])
   @@index([organizationId, customerId])
@@ -2009,7 +2014,7 @@ model LoyaltyProgramConfig {
   periodEndDay         Int               @default(31)
   createdAt            DateTime          @default(now())
   updatedAt            DateTime          @updatedAt
-  organization         Organization      @relation(fields: [organizationId], references: [id])
+  organization         Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
   @@map("loyalty_program_configs")
 }
@@ -2026,9 +2031,9 @@ model LoyaltyPointLedger {
   referenceDocNumber     String?                @db.VarChar(100)
   notes                  String?                @db.Text
   createdAt              DateTime               @default(now())
-  organization           Organization           @relation(fields: [organizationId], references: [id])
-  customer               Customer               @relation(fields: [customerId], references: [id])
-  salesOrder             SalesOrder?            @relation(fields: [salesOrderId], references: [id])
+  organization           Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  customer               Customer               @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  salesOrder             SalesOrder?            @relation(fields: [salesOrderId], references: [id], onDelete: Restrict)
 
   @@index([organizationId, customerId])
   @@index([organizationId, type])

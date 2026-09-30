@@ -205,6 +205,16 @@ export default function StockCardPage() {
 
   const currencyLocale = locale === 'id' ? 'id-ID' : 'en-US';
 
+  const formatDocumentRef = (refId?: string, notes?: string) => {
+    if (!refId) return '';
+    if (refId.startsWith('cm') && refId.length >= 24) {
+      const match = notes?.match(/(ORD-[\w-]+|SO-[\w-]+|GRN-[\w-]+|PO-[\w-]+|TRF-[\w-]+|ADJ-[\w-]+|INV-[\w-]+|VAL-[\w-]+)/i);
+      if (match) return `#${match[1]}`;
+      return `#${refId.slice(0, 8)}...`;
+    }
+    return refId.startsWith('#') ? refId : `#${refId}`;
+  };
+
   // Summary Totals
   const totalBeginning = summaryList.reduce((sum, item) => sum + item.beginningStock, 0);
   const totalIn = summaryList.reduce((sum, item) => sum + item.totalIn, 0);
@@ -235,19 +245,19 @@ export default function StockCardPage() {
             className="btn btn-primary"
             title="Sinkronisasi & Rekalkulasi Saldo Stok dari Buku Besar Ledger Mutasi (Single Source of Truth)"
           >
-            <span>{recalculating ? '🔄 Menyinkronkan...' : '⚡ Sinkronisasi Saldo'}</span>
+            <span>{recalculating ? (locale === 'id' ? '🔄 Menyinkronkan...' : '🔄 Syncing...') : (locale === 'id' ? '⚡ Sinkronisasi Saldo' : '⚡ Sync Balances')}</span>
           </button>
           <button
             type="button"
             onClick={loadStockCardSummary}
             className="btn btn-secondary"
-            title="Refresh Laporan"
+            title={locale === 'id' ? 'Refresh Laporan' : 'Refresh Statement'}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M23 4v6h-6M1 20v-6h6" />
               <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
             </svg>
-            <span>Refresh</span>
+            <span>{locale === 'id' ? 'Segarkan' : 'Refresh'}</span>
           </button>
         </div>
       </div>
@@ -260,7 +270,7 @@ export default function StockCardPage() {
             <span>🏁</span>
           </div>
           <div className="kpi-value">{totalBeginning.toLocaleString(currencyLocale)}</div>
-          <div className="kpi-subtext">Per tgl {new Date(startDate).toLocaleDateString(currencyLocale)}</div>
+          <div className="kpi-subtext">{locale === 'id' ? `Per tgl ${new Date(startDate).toLocaleDateString(currencyLocale)}` : `As of ${new Date(startDate).toLocaleDateString(currencyLocale)}`}</div>
         </div>
 
         <div className="kpi-card">
@@ -269,7 +279,7 @@ export default function StockCardPage() {
             <span>📥</span>
           </div>
           <div className="kpi-value text-primary">+{totalIn.toLocaleString(currencyLocale)}</div>
-          <div className="kpi-subtext">Penerimaan PO & Transfer Masuk</div>
+          <div className="kpi-subtext">{locale === 'id' ? 'Penerimaan PO & Transfer Masuk' : 'PO Receipts & Transfers In'}</div>
         </div>
 
         <div className="kpi-card">
@@ -278,7 +288,7 @@ export default function StockCardPage() {
             <span>📤</span>
           </div>
           <div className="kpi-value text-warning">-{totalOut.toLocaleString(currencyLocale)}</div>
-          <div className="kpi-subtext">Penjualan POS & Transfer Keluar</div>
+          <div className="kpi-subtext">{locale === 'id' ? 'Penjualan POS & Transfer Keluar' : 'POS Sales & Transfers Out'}</div>
         </div>
 
         <div className="kpi-card">
@@ -290,7 +300,7 @@ export default function StockCardPage() {
             {totalEnding.toLocaleString(currencyLocale)}
           </div>
           <div className="kpi-subtext">
-            Valuasi: <strong>Rp {Math.round(totalValuation).toLocaleString(currencyLocale)}</strong>
+            {locale === 'id' ? 'Valuasi: ' : 'Valuation: '}<strong>Rp {Math.round(totalValuation).toLocaleString(currencyLocale)}</strong>
           </div>
         </div>
       </div>
@@ -322,7 +332,7 @@ export default function StockCardPage() {
             <label className="form-label" style={{ fontSize: '11px', marginBottom: '4px' }}>{locale === 'id' ? 'Gudang' : 'Warehouse'}</label>
             <SearchableSelect
               options={[
-                { value: '', label: '-- Semua Gudang --' },
+                { value: '', label: locale === 'id' ? '-- Semua Gudang --' : '-- All Warehouses --' },
                 ...warehouses
                   .filter((w) => !selectedOutletId || !w.outletId || w.outletId === selectedOutletId)
                   .map((w: any) => ({
@@ -334,12 +344,12 @@ export default function StockCardPage() {
               value={selectedWarehouseId}
               onChange={(whId) => setSelectedWarehouseId(whId)}
               placeholder={locale === 'id' ? '-- Semua Gudang --' : '-- All Warehouses --'}
-              searchPlaceholder="Cari gudang..."
+              searchPlaceholder={locale === 'id' ? 'Cari gudang...' : 'Search warehouse...'}
             />
           </div>
 
           <div>
-            <label className="form-label" style={{ fontSize: '11px', marginBottom: '4px' }}>Kategori</label>
+            <label className="form-label" style={{ fontSize: '11px', marginBottom: '4px' }}>{locale === 'id' ? 'Kategori' : 'Category'}</label>
             <select
               className="form-select"
               value={selectedCategoryId}
@@ -355,17 +365,17 @@ export default function StockCardPage() {
           </div>
 
           <div>
-            <label className="form-label" style={{ fontSize: '11px', marginBottom: '4px' }}>Pencarian</label>
+            <label className="form-label" style={{ fontSize: '11px', marginBottom: '4px' }}>{locale === 'id' ? 'Pencarian' : 'Search'}</label>
             <div style={{ display: 'flex', gap: '6px' }}>
               <input
                 type="text"
                 className="form-input"
-                placeholder="SKU / Nama..."
+                placeholder={locale === 'id' ? 'SKU / Nama...' : 'SKU / Name...'}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
               <button type="submit" className="btn btn-secondary">
-                Filter
+                {locale === 'id' ? 'Filter' : 'Filter'}
               </button>
             </div>
           </div>
@@ -401,7 +411,7 @@ export default function StockCardPage() {
               ) : summaryList.length === 0 ? (
                 <tr>
                   <td colSpan={11} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    Tidak ada pergerakan stok pada periode tanggal ini.
+                    {locale === 'id' ? 'Tidak ada pergerakan stok pada periode tanggal ini.' : 'No stock movements recorded in this date range.'}
                   </td>
                 </tr>
               ) : (
@@ -449,9 +459,9 @@ export default function StockCardPage() {
                         type="button"
                         onClick={() => openProductLedger(item)}
                         className="btn btn-secondary btn-xs"
-                        title="Lihat histori kronologis buku besar kartu stok produk ini"
+                        title={locale === 'id' ? 'Lihat histori kronologis buku besar kartu stok produk ini' : 'View chronological ledger history for this product'}
                       >
-                        📖 Ledger
+                        📖 {locale === 'id' ? 'Ledger' : 'Ledger'}
                       </button>
                     </td>
                   </tr>
@@ -468,7 +478,7 @@ export default function StockCardPage() {
           pageSize={pageSize}
           onPageChange={setCurrentPage}
           onPageSizeChange={setPageSize}
-          itemLabel="produk"
+          itemLabel={locale === 'id' ? 'produk' : 'products'}
         />
       </div>
 
@@ -479,10 +489,10 @@ export default function StockCardPage() {
             <div className="card-header">
               <div>
                 <h2 style={{ fontSize: '18px' }}>
-                  Buku Besar Kartu Stok: {drilldownProduct.name}
+                  {locale === 'id' ? 'Buku Besar Kartu Stok:' : 'Stock Card Ledger:'} {drilldownProduct.name}
                 </h2>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                  SKU: <code style={{ fontFamily: 'var(--font-mono)' }}>{drilldownProduct.sku}</code> • Satuan: {drilldownProduct.uomName}
+                  SKU: <code style={{ fontFamily: 'var(--font-mono)' }}>{drilldownProduct.sku}</code> • {locale === 'id' ? 'Satuan:' : 'UoM:'} {drilldownProduct.uomName}
                 </p>
               </div>
               <button
@@ -503,19 +513,27 @@ export default function StockCardPage() {
                 {/* Ledger Quick Summary Strip */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', background: 'var(--bg-subtle)', padding: '12px', borderRadius: 'var(--radius-md)' }}>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Stok Awal ({new Date(startDate).toLocaleDateString(currencyLocale)})</div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                      {locale === 'id' ? 'Stok Awal' : 'Beginning Stock'} ({new Date(startDate).toLocaleDateString(currencyLocale)})
+                    </div>
                     <div style={{ fontSize: '16px', fontWeight: 700 }}>{ledgerSummary.beginningStock.toLocaleString(currencyLocale)} {drilldownProduct.uomName}</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--color-success)' }}>Total Masuk (+IN)</div>
+                    <div style={{ fontSize: '11px', color: 'var(--color-success)' }}>
+                      {locale === 'id' ? 'Total Masuk (+IN)' : 'Total Inflow (+IN)'}
+                    </div>
                     <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--color-success)' }}>+{ledgerSummary.totalIn.toLocaleString(currencyLocale)}</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--color-danger)' }}>Total Keluar (-OUT)</div>
+                    <div style={{ fontSize: '11px', color: 'var(--color-danger)' }}>
+                      {locale === 'id' ? 'Total Keluar (-OUT)' : 'Total Outflow (-OUT)'}
+                    </div>
                     <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--color-danger)' }}>-{ledgerSummary.totalOut.toLocaleString(currencyLocale)}</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--brand-ocean)' }}>Stok Akhir ({new Date(endDate).toLocaleDateString(currencyLocale)})</div>
+                    <div style={{ fontSize: '11px', color: 'var(--brand-ocean)' }}>
+                      {locale === 'id' ? 'Stok Akhir' : 'Ending Stock'} ({new Date(endDate).toLocaleDateString(currencyLocale)})
+                    </div>
                     <div style={{ fontSize: '16px', fontWeight: 800, color: 'var(--brand-ocean)' }}>{ledgerSummary.endingStock.toLocaleString(currencyLocale)} {drilldownProduct.uomName}</div>
                   </div>
                 </div>
@@ -539,13 +557,17 @@ export default function StockCardPage() {
                       {startDate && (
                         <tr style={{ background: 'var(--bg-subtle)', fontWeight: 600 }}>
                           <td>
-                            <span style={{ color: 'var(--text-muted)' }}>Sebelum {new Date(startDate).toLocaleDateString(currencyLocale)}</span>
+                            <span style={{ color: 'var(--text-muted)' }}>
+                              {locale === 'id' ? `Sebelum ${new Date(startDate).toLocaleDateString(currencyLocale)}` : `Before ${new Date(startDate).toLocaleDateString(currencyLocale)}`}
+                            </span>
                           </td>
                           <td>
                             <span className="badge badge-neutral">SALDO_AWAL</span>
                           </td>
                           <td>
-                            <span style={{ color: 'var(--text-muted)' }}>Saldo stok awal periode</span>
+                            <span style={{ color: 'var(--text-muted)' }}>
+                              {locale === 'id' ? 'Saldo stok awal periode' : 'Beginning period balance'}
+                            </span>
                           </td>
                           <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>-</td>
                           <td style={{ textAlign: 'right', fontWeight: 800, color: 'var(--brand-ocean)' }}>
@@ -560,7 +582,7 @@ export default function StockCardPage() {
                       {ledgerEntries.length === 0 ? (
                         <tr>
                           <td colSpan={8} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
-                            Tidak ada mutasi baru pada rentang tanggal ini.
+                            {locale === 'id' ? 'Tidak ada mutasi baru pada rentang tanggal ini.' : 'No stock movements recorded in this date range.'}
                           </td>
                         </tr>
                       ) : (
@@ -576,7 +598,7 @@ export default function StockCardPage() {
                               <strong>{e.referenceType}</strong>
                               {e.referenceId && (
                                 <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                                  #{e.referenceId}
+                                  {formatDocumentRef(e.referenceId, e.notes)}
                                 </span>
                               )}
                             </td>
@@ -608,7 +630,7 @@ export default function StockCardPage() {
                     onClick={() => setDrilldownProduct(null)}
                     className="btn btn-secondary"
                   >
-                    Tutup
+                    {locale === 'id' ? 'Tutup' : 'Close'}
                   </button>
                 </div>
               </div>

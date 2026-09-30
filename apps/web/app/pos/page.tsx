@@ -504,6 +504,19 @@ export default function PosPage() {
     }
   }, [activeOutlet?.id, openOutletId, outletsData]);
 
+  // Helper to resolve warehouse name from session or context
+  const getSessionWarehouseName = (session: PosSession | null) => {
+    if (!session) return '';
+    if (session.warehouse?.name) return session.warehouse.name;
+    if (session.warehouseId && outletsData.length > 0) {
+      for (const out of outletsData) {
+        const found = out.warehouses?.find((w: any) => w.id === session.warehouseId);
+        if (found) return found.name;
+      }
+    }
+    return activeWarehouse?.name || (locale === 'id' ? 'Gudang Kasir' : 'Sales Warehouse');
+  };
+
   // Load / Create Active Cart for current session
   const loadCart = async (sessionId: string) => {
     try {
@@ -1455,44 +1468,66 @@ export default function PosPage() {
 
           <div className="session-status-badge" style={{ minWidth: 0, overflow: 'hidden' }}>
             {activeSession ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, flexWrap: 'wrap' }}>
-                <span className="badge badge-success" style={{ flexShrink: 0, fontSize: '11px', padding: '2px 8px' }}>
-                  #{activeSession.sessionNumber}
-                </span>
-                <span
-                  style={{
-                    fontSize: '11.5px',
-                    fontWeight: 600,
-                    color: 'var(--text-main)',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                    maxWidth: '180px',
-                    display: 'inline-block',
-                  }}
-                  title={`Outlet: ${activeSession.outlet?.name || activeOutlet?.name}`}
-                >
-                  🏪 {activeSession.outlet?.name || activeOutlet?.name}
-                </span>
-                <span
-                  style={{
-                    fontSize: '11px',
-                    color: 'var(--text-muted)',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                    maxWidth: '140px',
-                    display: 'inline-block',
-                  }}
-                  title={activeSession.register?.name || 'Register POS'}
-                >
-                  🖥️ {activeSession.register?.name || 'Register POS'}
-                </span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, justifyContent: 'center' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
+                  <span className="badge badge-success" style={{ flexShrink: 0, fontSize: '10.5px', padding: '1px 6px', lineHeight: '1.2' }}>
+                    #{activeSession.sessionNumber}
+                  </span>
+                  <span
+                    style={{
+                      fontSize: '11.5px',
+                      fontWeight: 600,
+                      color: 'var(--text-main)',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                      maxWidth: '180px',
+                    }}
+                    title={`Outlet: ${activeSession.outlet?.name || activeOutlet?.name || '-'}`}
+                  >
+                    🏪 {activeSession.outlet?.name || activeOutlet?.name}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, fontSize: '11px', color: 'var(--text-muted)' }}>
+                  <span
+                    style={{
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                      maxWidth: '160px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '3px',
+                      color: 'var(--brand-ocean, #0284c7)',
+                      fontWeight: 500,
+                    }}
+                    title={`Gudang: ${getSessionWarehouseName(activeSession)}`}
+                  >
+                    <span>📦</span>
+                    <span>{getSessionWarehouseName(activeSession)}</span>
+                  </span>
+                  <span style={{ color: 'var(--border-color, #cbd5e1)', fontSize: '9px' }}>•</span>
+                  <span
+                    style={{
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                      maxWidth: '140px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '3px',
+                    }}
+                    title={`Register: ${activeSession.register?.name || 'Register POS'}`}
+                  >
+                    <span>🖥️</span>
+                    <span>{activeSession.register?.name || 'Register POS'}</span>
+                  </span>
+                </div>
               </div>
             ) : otherOutletActiveSession ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span className="badge badge-warning" style={{ fontSize: '11px', padding: '3px 8px', fontWeight: 600 }}>
-                  ⚠️ Shift Aktif di {otherOutletActiveSession.outlet?.name || 'Outlet Lain'}
+                  ⚠️ Shift Aktif di {otherOutletActiveSession.outlet?.name || 'Outlet Lain'} ({getSessionWarehouseName(otherOutletActiveSession)})
                 </span>
                 <button
                   type="button"

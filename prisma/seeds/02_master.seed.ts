@@ -765,6 +765,118 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
         });
       }
     }
+
+    // A. Product Warehouse Setup (Min / Max Stock & Bin/Rack Location)
+    for (const wh of [whGIToko, whCentral, whPIM, whTP]) {
+      await prisma.productWarehouse.upsert({
+        where: { productId_warehouseId: { productId: product.id, warehouseId: wh.id } },
+        update: {
+          minStock: 10,
+          maxStock: 500,
+          rackLocation: `RACK-${wh.code.replace('WH_', '')}-01`,
+        },
+        create: {
+          productId: product.id,
+          warehouseId: wh.id,
+          minStock: 10,
+          maxStock: 500,
+          rackLocation: `RACK-${wh.code.replace('WH_', '')}-01`,
+        },
+      });
+    }
+
+    // B. Product UOM Conversions (PCS -> BOX 12, PACK 6, DUS 48)
+    const uomBox = uomMap.get('BOX');
+    const uomPack = uomMap.get('PACK');
+    const uomDus = uomMap.get('DUS');
+    if (uomBox && uomId !== uomBox) {
+      await prisma.productUomConversion.upsert({
+        where: { productId_fromUomId_toUomId: { productId: product.id, fromUomId: uomBox, toUomId: uomId } },
+        update: { conversionRatio: 12 },
+        create: { productId: product.id, fromUomId: uomBox, toUomId: uomId, conversionRatio: 12 },
+      });
+    }
+    if (uomPack && uomId !== uomPack) {
+      await prisma.productUomConversion.upsert({
+        where: { productId_fromUomId_toUomId: { productId: product.id, fromUomId: uomPack, toUomId: uomId } },
+        update: { conversionRatio: 6 },
+        create: { productId: product.id, fromUomId: uomPack, toUomId: uomId, conversionRatio: 6 },
+      });
+    }
+    if (uomDus && uomId !== uomDus) {
+      await prisma.productUomConversion.upsert({
+        where: { productId_fromUomId_toUomId: { productId: product.id, fromUomId: uomDus, toUomId: uomId } },
+        update: { conversionRatio: 48 },
+        create: { productId: product.id, fromUomId: uomDus, toUomId: uomId, conversionRatio: 48 },
+      });
+    }
+  }
+
+  // C. COMBO & BUNDLE PRODUCTS
+  const uomSet = uomMap.get('SET') || uomMap.get('PCS')!;
+  const catSkincareIdVal = catMap.get('SKINCARE') || null;
+  const brandSomethincVal = brandMap.get('SOMETHINC') || null;
+
+  const comboGlow = await prisma.product.upsert({
+    where: { organizationId_sku: { organizationId, sku: 'COMBO-GLOW-01' } },
+    update: {
+      code: 'PRD-CMB-001',
+      name: 'Bundle Glowing Complete (Serum + Ceramide + Sunscreen)',
+      description: 'Paket bundling skincare lengkap: Somethinc Niacinamide Serum, Skintific Ceramide Moisture Gel, dan Biore UV Sunscreen.',
+      type: 'COMBO',
+      categoryId: catSkincareIdVal,
+      brandId: brandSomethincVal,
+      baseUomId: uomSet,
+      baseSellingPrice: 349000,
+      basePurchasePrice: 215000,
+      isLotTracked: false,
+      isArchived: false,
+    },
+    create: {
+      organizationId,
+      sku: 'COMBO-GLOW-01',
+      code: 'PRD-CMB-001',
+      name: 'Bundle Glowing Complete (Serum + Ceramide + Sunscreen)',
+      description: 'Paket bundling skincare lengkap: Somethinc Niacinamide Serum, Skintific Ceramide Moisture Gel, dan Biore UV Sunscreen.',
+      type: 'COMBO',
+      categoryId: catSkincareIdVal,
+      brandId: brandSomethincVal,
+      baseUomId: uomSet,
+      baseSellingPrice: 349000,
+      basePurchasePrice: 215000,
+      isLotTracked: false,
+      isArchived: false,
+    },
+  });
+
+  for (const ot of activeOutlets) {
+    await prisma.productOutletPrice.upsert({
+      where: { productId_outletId: { productId: comboGlow.id, outletId: ot.id } },
+      update: { purchasePrice: 215000, sellingPrice: 349000, valuationCost: 215000, isActive: true },
+      create: { productId: comboGlow.id, outletId: ot.id, purchasePrice: 215000, sellingPrice: 349000, valuationCost: 215000, isActive: true },
+    });
+  }
+
+  const pSerum = await prisma.product.findFirst({ where: { organizationId, sku: 'SMT-NIACIN-20ML' } });
+  const pCeramide = await prisma.product.findFirst({ where: { organizationId, sku: 'SKT-CERAMIDE-30G' } });
+  const pSunscreen = await prisma.product.findFirst({ where: { organizationId, sku: 'BIO-SUN-50G' } });
+
+  if (pSerum && pCeramide && pSunscreen) {
+    await prisma.productComboItem.upsert({
+      where: { comboProductId_componentProductId: { comboProductId: comboGlow.id, componentProductId: pSerum.id } },
+      update: { quantity: 1 },
+      create: { comboProductId: comboGlow.id, componentProductId: pSerum.id, quantity: 1 },
+    });
+    await prisma.productComboItem.upsert({
+      where: { comboProductId_componentProductId: { comboProductId: comboGlow.id, componentProductId: pCeramide.id } },
+      update: { quantity: 1 },
+      create: { comboProductId: comboGlow.id, componentProductId: pCeramide.id, quantity: 1 },
+    });
+    await prisma.productComboItem.upsert({
+      where: { comboProductId_componentProductId: { comboProductId: comboGlow.id, componentProductId: pSunscreen.id } },
+      update: { quantity: 1 },
+      create: { comboProductId: comboGlow.id, componentProductId: pSunscreen.id, quantity: 1 },
+    });
   }
 
   // 12. PROMOTIONS & VOUCHERS
@@ -1000,6 +1112,15 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       data: {
         promotionId: posPromo.id,
         salesChannelId: storeChannel.id,
+      },
+    });
+  }
+
+  for (const ot of activeOutlets) {
+    await prisma.promotionOutletScope.create({
+      data: {
+        promotionId: posPromo.id,
+        outletId: ot.id,
       },
     });
   }

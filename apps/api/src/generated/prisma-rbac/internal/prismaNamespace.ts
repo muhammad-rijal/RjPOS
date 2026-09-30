@@ -6417,6 +6417,8 @@ export const ApPaymentAllocationScalarFieldEnum = {
   organizationId: 'organizationId',
   supplierDebtId: 'supplierDebtId',
   purchaseInvoiceId: 'purchaseInvoiceId',
+  paymentMethodId: 'paymentMethodId',
+  referenceNumber: 'referenceNumber',
   allocationType: 'allocationType',
   amount: 'amount',
   allocatedAt: 'allocatedAt',
@@ -7423,6 +7425,8 @@ export const ApPaymentAllocationOrderByRelevanceFieldEnum = {
   organizationId: 'organizationId',
   supplierDebtId: 'supplierDebtId',
   purchaseInvoiceId: 'purchaseInvoiceId',
+  paymentMethodId: 'paymentMethodId',
+  referenceNumber: 'referenceNumber',
   notes: 'notes'
 } as const
 

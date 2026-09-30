@@ -1541,7 +1541,12 @@ export class ProcurementService {
         },
         lines: { include: { product: true, uom: true } },
         supplierDebts: true,
-        apAllocations: true,
+        apAllocations: {
+          include: {
+            paymentMethod: true,
+          },
+          orderBy: { allocatedAt: 'asc' },
+        },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -1564,7 +1569,12 @@ export class ProcurementService {
             allocations: true,
           },
         },
-        apAllocations: true,
+        apAllocations: {
+          include: {
+            paymentMethod: true,
+          },
+          orderBy: { allocatedAt: 'asc' },
+        },
       },
     });
 
@@ -1632,9 +1642,12 @@ export class ProcurementService {
         organizationId,
         supplierDebtId: supplierDebt.id,
         purchaseInvoiceId: invoice.id,
+        paymentMethodId: dto.paymentMethodId || null,
+        referenceNumber: dto.referenceNumber || null,
         allocationType: 'INVOICE_PAYMENT',
         amount: payAmount,
-        notes: dto.notes ? `${dto.notes} [Ref: ${dto.referenceNumber || 'N/A'}]` : dto.referenceNumber || null,
+        allocatedAt: dto.paymentDate ? new Date(dto.paymentDate) : new Date(),
+        notes: dto.notes || null,
       },
     });
 
@@ -1650,7 +1663,12 @@ export class ProcurementService {
       include: {
         supplier: true,
         lines: { include: { product: true } },
-        apAllocations: true,
+        apAllocations: {
+          include: {
+            paymentMethod: true,
+          },
+          orderBy: { allocatedAt: 'asc' },
+        },
       },
     });
 

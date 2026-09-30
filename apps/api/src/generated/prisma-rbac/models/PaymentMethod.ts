@@ -251,6 +251,7 @@ export type PaymentMethodWhereInput = {
   posSessionSummaries?: Prisma.PosSessionPaymentSummaryListRelationFilter
   salesPayments?: Prisma.SalesPaymentListRelationFilter
   refundPayments?: Prisma.SalesReturnListRelationFilter
+  apPaymentAllocations?: Prisma.ApPaymentAllocationListRelationFilter
 }
 
 export type PaymentMethodOrderByWithRelationInput = {
@@ -267,6 +268,7 @@ export type PaymentMethodOrderByWithRelationInput = {
   posSessionSummaries?: Prisma.PosSessionPaymentSummaryOrderByRelationAggregateInput
   salesPayments?: Prisma.SalesPaymentOrderByRelationAggregateInput
   refundPayments?: Prisma.SalesReturnOrderByRelationAggregateInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationOrderByRelationAggregateInput
   _relevance?: Prisma.PaymentMethodOrderByRelevanceInput
 }
 
@@ -288,6 +290,7 @@ export type PaymentMethodWhereUniqueInput = Prisma.AtLeast<{
   posSessionSummaries?: Prisma.PosSessionPaymentSummaryListRelationFilter
   salesPayments?: Prisma.SalesPaymentListRelationFilter
   refundPayments?: Prisma.SalesReturnListRelationFilter
+  apPaymentAllocations?: Prisma.ApPaymentAllocationListRelationFilter
 }, "id" | "organizationId_code">
 
 export type PaymentMethodOrderByWithAggregationInput = {
@@ -335,6 +338,7 @@ export type PaymentMethodCreateInput = {
   posSessionSummaries?: Prisma.PosSessionPaymentSummaryCreateNestedManyWithoutPaymentMethodInput
   salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutPaymentMethodInput
   refundPayments?: Prisma.SalesReturnCreateNestedManyWithoutRefundPaymentMethodInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationCreateNestedManyWithoutPaymentMethodInput
 }
 
 export type PaymentMethodUncheckedCreateInput = {
@@ -350,6 +354,7 @@ export type PaymentMethodUncheckedCreateInput = {
   posSessionSummaries?: Prisma.PosSessionPaymentSummaryUncheckedCreateNestedManyWithoutPaymentMethodInput
   salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutPaymentMethodInput
   refundPayments?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutRefundPaymentMethodInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationUncheckedCreateNestedManyWithoutPaymentMethodInput
 }
 
 export type PaymentMethodUpdateInput = {
@@ -365,6 +370,7 @@ export type PaymentMethodUpdateInput = {
   posSessionSummaries?: Prisma.PosSessionPaymentSummaryUpdateManyWithoutPaymentMethodNestedInput
   salesPayments?: Prisma.SalesPaymentUpdateManyWithoutPaymentMethodNestedInput
   refundPayments?: Prisma.SalesReturnUpdateManyWithoutRefundPaymentMethodNestedInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationUpdateManyWithoutPaymentMethodNestedInput
 }
 
 export type PaymentMethodUncheckedUpdateInput = {
@@ -380,6 +386,7 @@ export type PaymentMethodUncheckedUpdateInput = {
   posSessionSummaries?: Prisma.PosSessionPaymentSummaryUncheckedUpdateManyWithoutPaymentMethodNestedInput
   salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutPaymentMethodNestedInput
   refundPayments?: Prisma.SalesReturnUncheckedUpdateManyWithoutRefundPaymentMethodNestedInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationUncheckedUpdateManyWithoutPaymentMethodNestedInput
 }
 
 export type PaymentMethodCreateManyInput = {
@@ -582,6 +589,22 @@ export type PaymentMethodUpdateOneWithoutRefundPaymentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PaymentMethodUpdateToOneWithWhereWithoutRefundPaymentsInput, Prisma.PaymentMethodUpdateWithoutRefundPaymentsInput>, Prisma.PaymentMethodUncheckedUpdateWithoutRefundPaymentsInput>
 }
 
+export type PaymentMethodCreateNestedOneWithoutApPaymentAllocationsInput = {
+  create?: Prisma.XOR<Prisma.PaymentMethodCreateWithoutApPaymentAllocationsInput, Prisma.PaymentMethodUncheckedCreateWithoutApPaymentAllocationsInput>
+  connectOrCreate?: Prisma.PaymentMethodCreateOrConnectWithoutApPaymentAllocationsInput
+  connect?: Prisma.PaymentMethodWhereUniqueInput
+}
+
+export type PaymentMethodUpdateOneWithoutApPaymentAllocationsNestedInput = {
+  create?: Prisma.XOR<Prisma.PaymentMethodCreateWithoutApPaymentAllocationsInput, Prisma.PaymentMethodUncheckedCreateWithoutApPaymentAllocationsInput>
+  connectOrCreate?: Prisma.PaymentMethodCreateOrConnectWithoutApPaymentAllocationsInput
+  upsert?: Prisma.PaymentMethodUpsertWithoutApPaymentAllocationsInput
+  disconnect?: Prisma.PaymentMethodWhereInput | boolean
+  delete?: Prisma.PaymentMethodWhereInput | boolean
+  connect?: Prisma.PaymentMethodWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PaymentMethodUpdateToOneWithWhereWithoutApPaymentAllocationsInput, Prisma.PaymentMethodUpdateWithoutApPaymentAllocationsInput>, Prisma.PaymentMethodUncheckedUpdateWithoutApPaymentAllocationsInput>
+}
+
 export type PaymentMethodCreateWithoutOrganizationInput = {
   id?: string
   code: string
@@ -594,6 +617,7 @@ export type PaymentMethodCreateWithoutOrganizationInput = {
   posSessionSummaries?: Prisma.PosSessionPaymentSummaryCreateNestedManyWithoutPaymentMethodInput
   salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutPaymentMethodInput
   refundPayments?: Prisma.SalesReturnCreateNestedManyWithoutRefundPaymentMethodInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationCreateNestedManyWithoutPaymentMethodInput
 }
 
 export type PaymentMethodUncheckedCreateWithoutOrganizationInput = {
@@ -608,6 +632,7 @@ export type PaymentMethodUncheckedCreateWithoutOrganizationInput = {
   posSessionSummaries?: Prisma.PosSessionPaymentSummaryUncheckedCreateNestedManyWithoutPaymentMethodInput
   salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutPaymentMethodInput
   refundPayments?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutRefundPaymentMethodInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationUncheckedCreateNestedManyWithoutPaymentMethodInput
 }
 
 export type PaymentMethodCreateOrConnectWithoutOrganizationInput = {
@@ -663,6 +688,7 @@ export type PaymentMethodCreateWithoutPosSessionSummariesInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutPaymentMethodsInput
   salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutPaymentMethodInput
   refundPayments?: Prisma.SalesReturnCreateNestedManyWithoutRefundPaymentMethodInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationCreateNestedManyWithoutPaymentMethodInput
 }
 
 export type PaymentMethodUncheckedCreateWithoutPosSessionSummariesInput = {
@@ -677,6 +703,7 @@ export type PaymentMethodUncheckedCreateWithoutPosSessionSummariesInput = {
   updatedAt?: Date | string
   salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutPaymentMethodInput
   refundPayments?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutRefundPaymentMethodInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationUncheckedCreateNestedManyWithoutPaymentMethodInput
 }
 
 export type PaymentMethodCreateOrConnectWithoutPosSessionSummariesInput = {
@@ -707,6 +734,7 @@ export type PaymentMethodUpdateWithoutPosSessionSummariesInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPaymentMethodsNestedInput
   salesPayments?: Prisma.SalesPaymentUpdateManyWithoutPaymentMethodNestedInput
   refundPayments?: Prisma.SalesReturnUpdateManyWithoutRefundPaymentMethodNestedInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationUpdateManyWithoutPaymentMethodNestedInput
 }
 
 export type PaymentMethodUncheckedUpdateWithoutPosSessionSummariesInput = {
@@ -721,6 +749,7 @@ export type PaymentMethodUncheckedUpdateWithoutPosSessionSummariesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutPaymentMethodNestedInput
   refundPayments?: Prisma.SalesReturnUncheckedUpdateManyWithoutRefundPaymentMethodNestedInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationUncheckedUpdateManyWithoutPaymentMethodNestedInput
 }
 
 export type PaymentMethodCreateWithoutSalesPaymentsInput = {
@@ -735,6 +764,7 @@ export type PaymentMethodCreateWithoutSalesPaymentsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutPaymentMethodsInput
   posSessionSummaries?: Prisma.PosSessionPaymentSummaryCreateNestedManyWithoutPaymentMethodInput
   refundPayments?: Prisma.SalesReturnCreateNestedManyWithoutRefundPaymentMethodInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationCreateNestedManyWithoutPaymentMethodInput
 }
 
 export type PaymentMethodUncheckedCreateWithoutSalesPaymentsInput = {
@@ -749,6 +779,7 @@ export type PaymentMethodUncheckedCreateWithoutSalesPaymentsInput = {
   updatedAt?: Date | string
   posSessionSummaries?: Prisma.PosSessionPaymentSummaryUncheckedCreateNestedManyWithoutPaymentMethodInput
   refundPayments?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutRefundPaymentMethodInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationUncheckedCreateNestedManyWithoutPaymentMethodInput
 }
 
 export type PaymentMethodCreateOrConnectWithoutSalesPaymentsInput = {
@@ -779,6 +810,7 @@ export type PaymentMethodUpdateWithoutSalesPaymentsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPaymentMethodsNestedInput
   posSessionSummaries?: Prisma.PosSessionPaymentSummaryUpdateManyWithoutPaymentMethodNestedInput
   refundPayments?: Prisma.SalesReturnUpdateManyWithoutRefundPaymentMethodNestedInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationUpdateManyWithoutPaymentMethodNestedInput
 }
 
 export type PaymentMethodUncheckedUpdateWithoutSalesPaymentsInput = {
@@ -793,6 +825,7 @@ export type PaymentMethodUncheckedUpdateWithoutSalesPaymentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   posSessionSummaries?: Prisma.PosSessionPaymentSummaryUncheckedUpdateManyWithoutPaymentMethodNestedInput
   refundPayments?: Prisma.SalesReturnUncheckedUpdateManyWithoutRefundPaymentMethodNestedInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationUncheckedUpdateManyWithoutPaymentMethodNestedInput
 }
 
 export type PaymentMethodCreateWithoutRefundPaymentsInput = {
@@ -807,6 +840,7 @@ export type PaymentMethodCreateWithoutRefundPaymentsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutPaymentMethodsInput
   posSessionSummaries?: Prisma.PosSessionPaymentSummaryCreateNestedManyWithoutPaymentMethodInput
   salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutPaymentMethodInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationCreateNestedManyWithoutPaymentMethodInput
 }
 
 export type PaymentMethodUncheckedCreateWithoutRefundPaymentsInput = {
@@ -821,6 +855,7 @@ export type PaymentMethodUncheckedCreateWithoutRefundPaymentsInput = {
   updatedAt?: Date | string
   posSessionSummaries?: Prisma.PosSessionPaymentSummaryUncheckedCreateNestedManyWithoutPaymentMethodInput
   salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutPaymentMethodInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationUncheckedCreateNestedManyWithoutPaymentMethodInput
 }
 
 export type PaymentMethodCreateOrConnectWithoutRefundPaymentsInput = {
@@ -851,6 +886,7 @@ export type PaymentMethodUpdateWithoutRefundPaymentsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPaymentMethodsNestedInput
   posSessionSummaries?: Prisma.PosSessionPaymentSummaryUpdateManyWithoutPaymentMethodNestedInput
   salesPayments?: Prisma.SalesPaymentUpdateManyWithoutPaymentMethodNestedInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationUpdateManyWithoutPaymentMethodNestedInput
 }
 
 export type PaymentMethodUncheckedUpdateWithoutRefundPaymentsInput = {
@@ -865,6 +901,83 @@ export type PaymentMethodUncheckedUpdateWithoutRefundPaymentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   posSessionSummaries?: Prisma.PosSessionPaymentSummaryUncheckedUpdateManyWithoutPaymentMethodNestedInput
   salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutPaymentMethodNestedInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationUncheckedUpdateManyWithoutPaymentMethodNestedInput
+}
+
+export type PaymentMethodCreateWithoutApPaymentAllocationsInput = {
+  id?: string
+  code: string
+  name: string
+  type?: $Enums.PaymentMethodType
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutPaymentMethodsInput
+  posSessionSummaries?: Prisma.PosSessionPaymentSummaryCreateNestedManyWithoutPaymentMethodInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutPaymentMethodInput
+  refundPayments?: Prisma.SalesReturnCreateNestedManyWithoutRefundPaymentMethodInput
+}
+
+export type PaymentMethodUncheckedCreateWithoutApPaymentAllocationsInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  type?: $Enums.PaymentMethodType
+  isActive?: boolean
+  sortOrder?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  posSessionSummaries?: Prisma.PosSessionPaymentSummaryUncheckedCreateNestedManyWithoutPaymentMethodInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutPaymentMethodInput
+  refundPayments?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutRefundPaymentMethodInput
+}
+
+export type PaymentMethodCreateOrConnectWithoutApPaymentAllocationsInput = {
+  where: Prisma.PaymentMethodWhereUniqueInput
+  create: Prisma.XOR<Prisma.PaymentMethodCreateWithoutApPaymentAllocationsInput, Prisma.PaymentMethodUncheckedCreateWithoutApPaymentAllocationsInput>
+}
+
+export type PaymentMethodUpsertWithoutApPaymentAllocationsInput = {
+  update: Prisma.XOR<Prisma.PaymentMethodUpdateWithoutApPaymentAllocationsInput, Prisma.PaymentMethodUncheckedUpdateWithoutApPaymentAllocationsInput>
+  create: Prisma.XOR<Prisma.PaymentMethodCreateWithoutApPaymentAllocationsInput, Prisma.PaymentMethodUncheckedCreateWithoutApPaymentAllocationsInput>
+  where?: Prisma.PaymentMethodWhereInput
+}
+
+export type PaymentMethodUpdateToOneWithWhereWithoutApPaymentAllocationsInput = {
+  where?: Prisma.PaymentMethodWhereInput
+  data: Prisma.XOR<Prisma.PaymentMethodUpdateWithoutApPaymentAllocationsInput, Prisma.PaymentMethodUncheckedUpdateWithoutApPaymentAllocationsInput>
+}
+
+export type PaymentMethodUpdateWithoutApPaymentAllocationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumPaymentMethodTypeFieldUpdateOperationsInput | $Enums.PaymentMethodType
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutPaymentMethodsNestedInput
+  posSessionSummaries?: Prisma.PosSessionPaymentSummaryUpdateManyWithoutPaymentMethodNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutPaymentMethodNestedInput
+  refundPayments?: Prisma.SalesReturnUpdateManyWithoutRefundPaymentMethodNestedInput
+}
+
+export type PaymentMethodUncheckedUpdateWithoutApPaymentAllocationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumPaymentMethodTypeFieldUpdateOperationsInput | $Enums.PaymentMethodType
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  posSessionSummaries?: Prisma.PosSessionPaymentSummaryUncheckedUpdateManyWithoutPaymentMethodNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutPaymentMethodNestedInput
+  refundPayments?: Prisma.SalesReturnUncheckedUpdateManyWithoutRefundPaymentMethodNestedInput
 }
 
 export type PaymentMethodCreateManyOrganizationInput = {
@@ -890,6 +1003,7 @@ export type PaymentMethodUpdateWithoutOrganizationInput = {
   posSessionSummaries?: Prisma.PosSessionPaymentSummaryUpdateManyWithoutPaymentMethodNestedInput
   salesPayments?: Prisma.SalesPaymentUpdateManyWithoutPaymentMethodNestedInput
   refundPayments?: Prisma.SalesReturnUpdateManyWithoutRefundPaymentMethodNestedInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationUpdateManyWithoutPaymentMethodNestedInput
 }
 
 export type PaymentMethodUncheckedUpdateWithoutOrganizationInput = {
@@ -904,6 +1018,7 @@ export type PaymentMethodUncheckedUpdateWithoutOrganizationInput = {
   posSessionSummaries?: Prisma.PosSessionPaymentSummaryUncheckedUpdateManyWithoutPaymentMethodNestedInput
   salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutPaymentMethodNestedInput
   refundPayments?: Prisma.SalesReturnUncheckedUpdateManyWithoutRefundPaymentMethodNestedInput
+  apPaymentAllocations?: Prisma.ApPaymentAllocationUncheckedUpdateManyWithoutPaymentMethodNestedInput
 }
 
 export type PaymentMethodUncheckedUpdateManyWithoutOrganizationInput = {
@@ -926,12 +1041,14 @@ export type PaymentMethodCountOutputType = {
   posSessionSummaries: number
   salesPayments: number
   refundPayments: number
+  apPaymentAllocations: number
 }
 
 export type PaymentMethodCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   posSessionSummaries?: boolean | PaymentMethodCountOutputTypeCountPosSessionSummariesArgs
   salesPayments?: boolean | PaymentMethodCountOutputTypeCountSalesPaymentsArgs
   refundPayments?: boolean | PaymentMethodCountOutputTypeCountRefundPaymentsArgs
+  apPaymentAllocations?: boolean | PaymentMethodCountOutputTypeCountApPaymentAllocationsArgs
 }
 
 /**
@@ -965,6 +1082,13 @@ export type PaymentMethodCountOutputTypeCountRefundPaymentsArgs<ExtArgs extends 
   where?: Prisma.SalesReturnWhereInput
 }
 
+/**
+ * PaymentMethodCountOutputType without action
+ */
+export type PaymentMethodCountOutputTypeCountApPaymentAllocationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ApPaymentAllocationWhereInput
+}
+
 
 export type PaymentMethodSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -980,6 +1104,7 @@ export type PaymentMethodSelect<ExtArgs extends runtime.Types.Extensions.Interna
   posSessionSummaries?: boolean | Prisma.PaymentMethod$posSessionSummariesArgs<ExtArgs>
   salesPayments?: boolean | Prisma.PaymentMethod$salesPaymentsArgs<ExtArgs>
   refundPayments?: boolean | Prisma.PaymentMethod$refundPaymentsArgs<ExtArgs>
+  apPaymentAllocations?: boolean | Prisma.PaymentMethod$apPaymentAllocationsArgs<ExtArgs>
   _count?: boolean | Prisma.PaymentMethodCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["paymentMethod"]>
 
@@ -1003,6 +1128,7 @@ export type PaymentMethodInclude<ExtArgs extends runtime.Types.Extensions.Intern
   posSessionSummaries?: boolean | Prisma.PaymentMethod$posSessionSummariesArgs<ExtArgs>
   salesPayments?: boolean | Prisma.PaymentMethod$salesPaymentsArgs<ExtArgs>
   refundPayments?: boolean | Prisma.PaymentMethod$refundPaymentsArgs<ExtArgs>
+  apPaymentAllocations?: boolean | Prisma.PaymentMethod$apPaymentAllocationsArgs<ExtArgs>
   _count?: boolean | Prisma.PaymentMethodCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1013,6 +1139,7 @@ export type $PaymentMethodPayload<ExtArgs extends runtime.Types.Extensions.Inter
     posSessionSummaries: Prisma.$PosSessionPaymentSummaryPayload<ExtArgs>[]
     salesPayments: Prisma.$SalesPaymentPayload<ExtArgs>[]
     refundPayments: Prisma.$SalesReturnPayload<ExtArgs>[]
+    apPaymentAllocations: Prisma.$ApPaymentAllocationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1368,6 +1495,7 @@ export interface Prisma__PaymentMethodClient<T, Null = never, ExtArgs extends ru
   posSessionSummaries<T extends Prisma.PaymentMethod$posSessionSummariesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaymentMethod$posSessionSummariesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PosSessionPaymentSummaryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   salesPayments<T extends Prisma.PaymentMethod$salesPaymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaymentMethod$salesPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   refundPayments<T extends Prisma.PaymentMethod$refundPaymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaymentMethod$refundPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesReturnPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  apPaymentAllocations<T extends Prisma.PaymentMethod$apPaymentAllocationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaymentMethod$apPaymentAllocationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApPaymentAllocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1818,6 +1946,30 @@ export type PaymentMethod$refundPaymentsArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.SalesReturnScalarFieldEnum | Prisma.SalesReturnScalarFieldEnum[]
+}
+
+/**
+ * PaymentMethod.apPaymentAllocations
+ */
+export type PaymentMethod$apPaymentAllocationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ApPaymentAllocation
+   */
+  select?: Prisma.ApPaymentAllocationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ApPaymentAllocation
+   */
+  omit?: Prisma.ApPaymentAllocationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ApPaymentAllocationInclude<ExtArgs> | null
+  where?: Prisma.ApPaymentAllocationWhereInput
+  orderBy?: Prisma.ApPaymentAllocationOrderByWithRelationInput | Prisma.ApPaymentAllocationOrderByWithRelationInput[]
+  cursor?: Prisma.ApPaymentAllocationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ApPaymentAllocationScalarFieldEnum | Prisma.ApPaymentAllocationScalarFieldEnum[]
 }
 
 /**

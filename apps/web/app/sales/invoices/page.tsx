@@ -67,12 +67,18 @@ interface SalesInvoiceItem {
     taxAmount: number;
     subtotal: number;
   }[];
+  salesOrder?: {
+    cashier?: { id?: string; displayName?: string };
+  };
   payments?: {
     id: string;
     paymentNumber: string;
+    referenceNumber?: string;
     amount: number;
     paymentDate: string;
-    paymentMethod?: { name: string; type: string };
+    paymentMethod?: { id?: string; name: string; type: string };
+    cashier?: { id?: string; displayName?: string };
+    notes?: string;
   }[];
   customerDebts?: {
     id: string;
@@ -725,33 +731,61 @@ function SalesInvoicesContent() {
 
                 {/* Payments */}
                 <div>
-                  <h4 style={{ fontSize: '14px', marginBottom: '8px' }}>Riwayat Pembayaran Faktur</h4>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                    <h4 style={{ fontSize: '14px', fontWeight: 700, margin: 0 }}>
+                      {locale === 'id' ? 'Riwayat Pembayaran Faktur' : 'Invoice Payment History'}
+                    </h4>
+                    {selectedInvoice.paidAmount > 0 && (
+                      <span className="badge badge-success" style={{ fontWeight: 700 }}>
+                        {locale === 'id' ? `Total Terbayar: ${fmtCurrency(selectedInvoice.paidAmount)}` : `Paid: ${fmtCurrency(selectedInvoice.paidAmount)}`}
+                      </span>
+                    )}
+                  </div>
                   {selectedInvoice.payments && selectedInvoice.payments.length > 0 ? (
-                    <table className="data-table">
-                      <thead>
-                        <tr>
-                          <th>{locale === 'id' ? 'No. Pembayaran' : 'Payment No.'}</th>
-                          <th>{locale === 'id' ? 'Tanggal' : 'Date'}</th>
-                          <th>{locale === 'id' ? 'Metode Bayar' : 'Payment Method'}</th>
-                          <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Nominal' : 'Amount'}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {selectedInvoice.payments.map((p) => (
-                          <tr key={p.id}>
-                            <td style={{ fontFamily: 'var(--font-mono)' }}>{p.paymentNumber}</td>
-                            <td>{fmtDate(p.paymentDate)}</td>
-                            <td><strong>{p.paymentMethod?.name || 'Cash'}</strong></td>
-                            <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-success)' }}>
-                              {fmtCurrency(p.amount)}
-                            </td>
+                    <div className="table-responsive" style={{ border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)' }}>
+                      <table className="table" style={{ margin: 0, fontSize: '13px' }}>
+                        <thead>
+                          <tr>
+                            <th>{locale === 'id' ? 'No. Pembayaran / Ref' : 'Payment # / Ref'}</th>
+                            <th>{locale === 'id' ? 'Tanggal Bayar' : 'Payment Date'}</th>
+                            <th>{locale === 'id' ? 'Metode Pembayaran' : 'Payment Method'}</th>
+                            <th>{locale === 'id' ? 'Kasir / Penerima' : 'Cashier / Receiver'}</th>
+                            <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Nominal Dibayar' : 'Payment Amount'}</th>
+                            <th>{locale === 'id' ? 'Catatan' : 'Notes'}</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody>
+                          {selectedInvoice.payments.map((p) => (
+                            <tr key={p.id}>
+                              <td>
+                                <strong style={{ fontFamily: 'var(--font-mono)' }}>{p.paymentNumber}</strong>
+                                {p.referenceNumber && (
+                                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Ref: {p.referenceNumber}</div>
+                                )}
+                              </td>
+                              <td>{fmtDate(p.paymentDate)}</td>
+                              <td>
+                                <span className="badge badge-info" style={{ fontWeight: 600 }}>
+                                  {p.paymentMethod?.name || 'Cash'}
+                                </span>
+                              </td>
+                              <td style={{ fontSize: '12px' }}>
+                                {p.cashier?.displayName || selectedInvoice.salesOrder?.cashier?.displayName || '-'}
+                              </td>
+                              <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-success)' }}>
+                                {fmtCurrency(p.amount)}
+                              </td>
+                              <td style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                                {p.notes || '-'}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   ) : (
-                    <div style={{ fontSize: '12px', color: 'var(--text-muted)', padding: '8px' }}>
-                      Belum ada riwayat pembayaran untuk faktur ini.
+                    <div style={{ padding: '16px', textAlign: 'center', background: 'var(--bg-secondary)', borderRadius: '6px', fontSize: '13px', color: 'var(--text-muted)' }}>
+                      {locale === 'id' ? 'Belum ada riwayat pembayaran untuk faktur ini.' : 'No payment records found for this invoice.'}
                     </div>
                   )}
                 </div>

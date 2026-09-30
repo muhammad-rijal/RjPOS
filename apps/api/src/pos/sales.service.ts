@@ -404,7 +404,7 @@ export class SalesService {
                 unitCost: line.product.basePurchasePrice,
                 totalCost: lineQtyInBase * line.product.basePurchasePrice,
                 referenceType: 'POS_SALE',
-                referenceId: salesOrder.id,
+                referenceId: salesOrder.orderNumber,
                 notes: `POS checkout ${salesOrder.orderNumber}${line.uomId && line.uomId !== line.product.baseUomId ? ` (${line.quantity} non-base -> ${lineQtyInBase} base)` : ''}`,
                 actorUserId: cashierUserId,
               },
@@ -444,7 +444,7 @@ export class SalesService {
                   unitCost: line.product.basePurchasePrice,
                   totalCost: lineQtyInBase * line.product.basePurchasePrice,
                   referenceType: 'POS_SALE',
-                  referenceId: salesOrder.id,
+                  referenceId: salesOrder.orderNumber,
                   notes: `POS checkout ${salesOrder.orderNumber}`,
                   actorUserId: cashierUserId,
                 },
@@ -477,7 +477,7 @@ export class SalesService {
                     unitCost: line.product.basePurchasePrice,
                     totalCost: actualDeduct * line.product.basePurchasePrice,
                     referenceType: 'POS_SALE',
-                    referenceId: salesOrder.id,
+                    referenceId: salesOrder.orderNumber,
                     notes: `POS checkout ${salesOrder.orderNumber}`,
                     actorUserId: cashierUserId,
                   },
@@ -572,7 +572,7 @@ export class SalesService {
                 unitCost: compUnitCost,
                 totalCost: compTotalQty * compUnitCost,
                 referenceType: 'POS_SALE',
-                referenceId: salesOrder.id,
+                referenceId: salesOrder.orderNumber,
                 notes: `POS checkout ${salesOrder.orderNumber} (Combo Component: ${line.product.name} -> ${ci.componentProduct.name})`,
                 actorUserId: cashierUserId,
               },
@@ -857,7 +857,7 @@ export class SalesService {
               unitCost: line.unitCost,
               totalCost: line.quantity * line.unitCost,
               referenceType: 'POS_VOID',
-              referenceId: order.id,
+              referenceId: order.orderNumber,
               notes: `Void order ${order.orderNumber}: ${dto.reason}`,
               actorUserId: cashierUserId,
             },
@@ -1059,7 +1059,7 @@ export class SalesService {
               unitCost: orderLine.unitCost,
               totalCost: returnQtyInBase * orderLine.unitCost,
               referenceType: 'POS_RETURN',
-              referenceId: salesReturn.id,
+              referenceId: returnNumber,
               notes: `Customer return ${returnNumber}: ${dto.reason}`,
               actorUserId: cashierUserId,
             },
@@ -1305,7 +1305,7 @@ export class SalesService {
     }
 
 
-    return this.db.salesInvoice.findMany({
+    const invoices = await this.db.salesInvoice.findMany({
       where,
       include: {
         outlet: { select: { id: true, name: true } },
@@ -1319,13 +1319,46 @@ export class SalesService {
         payments: {
           include: {
             paymentMethod: { select: { id: true, name: true, type: true } },
+            cashier: { select: { id: true, displayName: true } },
           },
+          orderBy: { paymentDate: 'asc' },
+        },
+        arAllocations: {
+          include: {
+            salesPayment: {
+              include: {
+                paymentMethod: { select: { id: true, name: true, type: true } },
+                cashier: { select: { id: true, displayName: true } },
+              },
+            },
+          },
+          orderBy: { allocatedAt: 'asc' },
         },
         customerDebts: true,
         creditNotes: true,
       },
       orderBy: { invoiceDate: 'desc' },
       take: 100,
+    });
+
+    return invoices.map((inv) => {
+      const paymentsList = [...(inv.payments || [])];
+      const existingPaymentIds = new Set(paymentsList.map((p) => p.id));
+      if (inv.arAllocations) {
+        for (const alloc of inv.arAllocations) {
+          if (alloc.salesPayment && !existingPaymentIds.has(alloc.salesPayment.id)) {
+            existingPaymentIds.add(alloc.salesPayment.id);
+            paymentsList.push({
+              ...alloc.salesPayment,
+              amount: alloc.amount || alloc.salesPayment.amount,
+            });
+          }
+        }
+      }
+      return {
+        ...inv,
+        payments: paymentsList,
+      };
     });
   }
 
@@ -1356,7 +1389,20 @@ export class SalesService {
         payments: {
           include: {
             paymentMethod: true,
+            cashier: { select: { id: true, displayName: true, email: true } },
           },
+          orderBy: { paymentDate: 'asc' },
+        },
+        arAllocations: {
+          include: {
+            salesPayment: {
+              include: {
+                paymentMethod: true,
+                cashier: { select: { id: true, displayName: true, email: true } },
+              },
+            },
+          },
+          orderBy: { allocatedAt: 'asc' },
         },
         customerDebts: {
           include: {
@@ -1371,7 +1417,25 @@ export class SalesService {
       throw new NotFoundException(`Sales Invoice ${id} not found`);
     }
 
-    return invoice;
+    const paymentsList = [...(invoice.payments || [])];
+    const existingPaymentIds = new Set(paymentsList.map((p) => p.id));
+
+    if (invoice.arAllocations) {
+      for (const alloc of invoice.arAllocations) {
+        if (alloc.salesPayment && !existingPaymentIds.has(alloc.salesPayment.id)) {
+          existingPaymentIds.add(alloc.salesPayment.id);
+          paymentsList.push({
+            ...alloc.salesPayment,
+            amount: alloc.amount || alloc.salesPayment.amount,
+          });
+        }
+      }
+    }
+
+    return {
+      ...invoice,
+      payments: paymentsList,
+    };
   }
 
   async createBackOfficeInvoice(organizationId: string, actorUserId: string, dto: CreateBackOfficeInvoiceDto) {
@@ -1543,7 +1607,7 @@ export class SalesService {
                 unitCost: 0,
                 totalCost: 0,
                 referenceType: 'SALES_INVOICE',
-                referenceId: salesInvoice.id,
+                referenceId: invoiceNumber,
                 notes: `Faktur Penjualan ${invoiceNumber}`,
                 actorUserId,
               },
@@ -1589,7 +1653,7 @@ export class SalesService {
                   unitCost: alloc.avgCost || 0,
                   totalCost: (alloc.avgCost || 0) * alloc.qtyAllocated,
                   referenceType: 'SALES_INVOICE',
-                  referenceId: salesInvoice.id,
+                  referenceId: invoiceNumber,
                   notes: `Faktur Penjualan ${invoiceNumber} (Alokasi Lot FEFO)`,
                   actorUserId,
                 },
@@ -1630,7 +1694,7 @@ export class SalesService {
                 unitCost: 0,
                 totalCost: 0,
                 referenceType: 'SALES_INVOICE',
-                referenceId: salesInvoice.id,
+                referenceId: invoiceNumber,
                 notes: `Faktur Penjualan ${invoiceNumber}`,
                 actorUserId,
               },

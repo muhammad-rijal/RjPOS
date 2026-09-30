@@ -1,51 +1,11 @@
 import { PrismaClient } from '../../apps/api/src/generated/prisma-rbac/client';
+import { wipeTransactionsOnly } from './00_wipe.seed';
 
 export async function seedTransactions(prisma: PrismaClient, organizationId: string) {
   console.log('💳 [3/3] Seeding 2-Month Multi-Shift Transactions (>100 tx/day, Max 2 shifts/day, 15+ POs, TOP/AR/AP, Opnames)...');
 
-  // 1. THOROUGH CLEANUP OF ALL TRANSACTION RECORDS
-  console.log('🧹 Wiping old transaction records for clean fresh state...');
-  try {
-    await prisma.auditLog.deleteMany({ where: { organizationId } });
-    await prisma.loyaltyPointLedger.deleteMany({ where: { organizationId } });
-    await prisma.promotionUsage.deleteMany({ where: { organizationId } });
-    await prisma.posCartLine.deleteMany({});
-    await prisma.posCart.deleteMany({ where: { organizationId } });
-    await prisma.stockReservation.deleteMany({ where: { organizationId } });
-    await prisma.arPaymentAllocation.deleteMany({ where: { organizationId } });
-    await prisma.apPaymentAllocation.deleteMany({ where: { organizationId } });
-    await prisma.consolidatedBillingLine.deleteMany({});
-    await prisma.consolidatedBilling.deleteMany({ where: { organizationId } });
-    await prisma.creditNoteLine.deleteMany({});
-    await prisma.creditNote.deleteMany({ where: { organizationId } });
-    await prisma.salesReturnLine.deleteMany({});
-    await prisma.salesReturn.deleteMany({ where: { organizationId } });
-    await prisma.salesPayment.deleteMany({ where: { organizationId } });
-    await prisma.salesInvoiceLine.deleteMany({});
-    await prisma.salesInvoice.deleteMany({ where: { organizationId } });
-    await prisma.customerDebt.deleteMany({ where: { organizationId } });
-    await prisma.salesOrderLine.deleteMany({});
-    await prisma.salesOrder.deleteMany({ where: { organizationId } });
-    await prisma.posSessionPaymentSummary.deleteMany({});
-    await prisma.posSession.deleteMany({ where: { organizationId } });
-    await prisma.stockAdjustmentLine.deleteMany({});
-    await prisma.stockAdjustment.deleteMany({ where: { organizationId } });
-    await prisma.stockOpnameLine.deleteMany({});
-    await prisma.stockOpname.deleteMany({ where: { organizationId } });
-    await prisma.stockTransferLine.deleteMany({});
-    await prisma.stockTransfer.deleteMany({ where: { organizationId } });
-    await prisma.purchaseInvoiceLine.deleteMany({});
-    await prisma.purchaseInvoice.deleteMany({ where: { organizationId } });
-    await prisma.supplierDebt.deleteMany({ where: { organizationId } });
-    await prisma.purchaseReceiptLine.deleteMany({});
-    await prisma.purchaseReceipt.deleteMany({ where: { organizationId } });
-    await prisma.purchaseOrderLine.deleteMany({});
-    await prisma.purchaseOrder.deleteMany({ where: { organizationId } });
-    await prisma.stockMovement.deleteMany({ where: { organizationId } });
-    await prisma.stockBalance.deleteMany({ where: { organizationId } });
-  } catch (err) {
-    console.warn('Cleanup note:', err);
-  }
+  // 1. THOROUGH CLEANUP OF TRANSACTION RECORDS ONLY (Leaves Master Data intact)
+  await wipeTransactionsOnly(prisma, organizationId);
 
   // 2. FETCH MASTER REFERENCES
   const adminUser = (await prisma.user.findFirst({ where: { organizationId, email: { contains: 'admin' } } })) || (await prisma.user.findFirst({ where: { organizationId } }))!;
@@ -213,7 +173,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
               unitCost: line.unitPrice,
               totalCost: line.qtyReceived * line.unitPrice,
               referenceType: 'PURCHASE_RECEIPT',
-              referenceId: createdGRN.id,
+              referenceId: grnNum,
               notes: `Penerimaan Pembelian GRN ${grnNum}`,
               actorUserId: adminUser.id,
               createdAt: receivedDate,
@@ -278,9 +238,12 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
               organizationId,
               supplierDebtId: createdDebt.id,
               purchaseInvoiceId: createdBill.id,
+              paymentMethodId: pmTransfer.id,
+              referenceNumber: `TRX-AP-${billNum}`,
               allocationType: 'INVOICE_PAYMENT',
               amount: paidAmt,
               allocatedAt: new Date(receivedDate.getTime() + 86400000 * 10),
+              notes: `Pelunasan faktur vendor ${supp.name} via Transfer Bank`,
             },
           });
         }
@@ -350,7 +313,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           unitCost: l.unitCost,
           totalCost: l.varianceQty * l.unitCost,
           referenceType: 'STOCK_ADJUSTMENT',
-          referenceId: createdAdj.id,
+          referenceId: createdAdj.adjNumber,
           notes: `Penyesuaian Opname Fisik (+${l.varianceQty} pcs)`,
           actorUserId: adminUser.id,
           createdAt: opnameDate,
@@ -412,7 +375,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           unitCost: tl.unitCost,
           totalCost: -(tl.qtySent * tl.unitCost),
           referenceType: 'STOCK_TRANSFER',
-          referenceId: createdTransfer.id,
+          referenceId: transferNum,
           notes: `Transfer keluar ke ${tCfg.toWh.name}`,
           actorUserId: adminUser.id,
           createdAt: transferDate,
@@ -430,7 +393,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           unitCost: tl.unitCost,
           totalCost: tl.qtyReceived * tl.unitCost,
           referenceType: 'STOCK_TRANSFER',
-          referenceId: createdTransfer.id,
+          referenceId: transferNum,
           notes: `Transfer masuk dari Gudang Hub`,
           actorUserId: adminUser.id,
           createdAt: new Date(transferDate.getTime() + 86400000 * 1),
@@ -610,7 +573,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           unitCost: l.unitCost,
           totalCost: -(l.quantity * l.unitCost),
           referenceType: 'SALES_ORDER',
-          referenceId: createdSO.id,
+          referenceId: soNum,
           notes: `Penjualan B2B Grosir ${soNum}`,
           actorUserId: adminUser.id,
           createdAt: orderDate,
@@ -641,6 +604,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
   for (let daysAgo = 59; daysAgo >= 0; daysAgo--) {
     const isToday = daysAgo === 0;
     const currentDate = new Date(Date.now() - 86400000 * daysAgo);
+    const now = new Date();
 
     // ==========================================
     // SHIFT 1 (Pagi - Siang: 08:00 - 15:00)
@@ -653,21 +617,37 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     const s1TxCount = 52 + (daysAgo % 8); // 52 - 59 transactions
     const s1Number = `SES-GI-${currentDate.toISOString().slice(0, 10).replace(/-/g, '')}-S1`;
 
-    const session1 = await prisma.posSession.create({
-      data: {
-        organizationId,
-        outletId: outletGI.id,
-        warehouseId: whGI.id,
-        registerId: regGI1.id,
-        cashierUserId: cashierShift1.id,
-        sessionNumber: s1Number,
-        status: 'CLOSED',
-        openingCashFloat: 500000,
-        openedAt: s1OpenedAt,
-        closedAt: s1ClosedAt,
-        closingNotes: `Shift 1 Pagi kasir ${cashierShift1.displayName} selesai & direkonsiliasi.`,
-      },
-    });
+    const isS1Past = now >= s1ClosedAt;
+    const isS1Ongoing = isToday && now >= s1OpenedAt && now < s1ClosedAt;
+    const s1ShouldRun = !isToday || isS1Past || isS1Ongoing;
+
+    let session1: any = null;
+    let s1EffectiveEnd = s1ClosedAt;
+    let s1ActualCount = s1TxCount;
+
+    if (s1ShouldRun) {
+      if (isS1Ongoing) {
+        s1EffectiveEnd = new Date(now.getTime() - 60000);
+        const ratio = Math.max(0.1, (s1EffectiveEnd.getTime() - s1OpenedAt.getTime()) / (s1ClosedAt.getTime() - s1OpenedAt.getTime()));
+        s1ActualCount = Math.max(3, Math.round(s1TxCount * ratio));
+      }
+
+      session1 = await prisma.posSession.create({
+        data: {
+          organizationId,
+          outletId: outletGI.id,
+          warehouseId: whGI.id,
+          registerId: regGI1.id,
+          cashierUserId: cashierShift1.id,
+          sessionNumber: s1Number,
+          status: isS1Ongoing ? 'OPEN' : 'CLOSED',
+          openingCashFloat: 500000,
+          openedAt: s1OpenedAt,
+          closedAt: isS1Ongoing ? null : s1ClosedAt,
+          closingNotes: isS1Ongoing ? null : `Shift 1 Pagi kasir ${cashierShift1.displayName} selesai & direkonsiliasi.`,
+        },
+      });
+    }
 
     // ==========================================
     // SHIFT 2 (Sore - Malam: 15:00 - 22:00)
@@ -680,26 +660,45 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     const s2TxCount = 54 + (daysAgo % 10); // 54 - 63 transactions (Daily total > 106 - 122 tx/day!)
     const s2Number = `SES-GI-${currentDate.toISOString().slice(0, 10).replace(/-/g, '')}-S2`;
 
-    const session2 = await prisma.posSession.create({
-      data: {
-        organizationId,
-        outletId: outletGI.id,
-        warehouseId: whGI.id,
-        registerId: regGI1.id,
-        cashierUserId: cashierShift2.id,
-        sessionNumber: s2Number,
-        status: isToday ? 'OPEN' : 'CLOSED',
-        openingCashFloat: 500000,
-        openedAt: s2OpenedAt,
-        closedAt: isToday ? null : s2ClosedAt,
-        closingNotes: isToday ? null : `Shift 2 Malam kasir ${cashierShift2.displayName} selesai & direkonsiliasi.`,
-      },
-    });
+    const isS2Past = now >= s2ClosedAt;
+    const isS2Ongoing = isToday && now >= s2OpenedAt && now < s2ClosedAt;
+    const s2ShouldRun = !isToday || isS2Past || isS2Ongoing;
 
-    const shifts = [
-      { session: session1, cashier: cashierShift1, count: s1TxCount, openTime: s1OpenedAt, closeTime: s1ClosedAt, isClosed: true },
-      { session: session2, cashier: cashierShift2, count: s2TxCount, openTime: s2OpenedAt, closeTime: s2ClosedAt, isClosed: !isToday },
-    ];
+    let session2: any = null;
+    let s2EffectiveEnd = s2ClosedAt;
+    let s2ActualCount = s2TxCount;
+
+    if (s2ShouldRun) {
+      if (isS2Ongoing) {
+        s2EffectiveEnd = new Date(now.getTime() - 60000);
+        const ratio = Math.max(0.1, (s2EffectiveEnd.getTime() - s2OpenedAt.getTime()) / (s2ClosedAt.getTime() - s2OpenedAt.getTime()));
+        s2ActualCount = Math.max(3, Math.round(s2TxCount * ratio));
+      }
+
+      session2 = await prisma.posSession.create({
+        data: {
+          organizationId,
+          outletId: outletGI.id,
+          warehouseId: whGI.id,
+          registerId: regGI1.id,
+          cashierUserId: cashierShift2.id,
+          sessionNumber: s2Number,
+          status: isS2Ongoing ? 'OPEN' : 'CLOSED',
+          openingCashFloat: 500000,
+          openedAt: s2OpenedAt,
+          closedAt: isS2Ongoing ? null : s2ClosedAt,
+          closingNotes: isS2Ongoing ? null : `Shift 2 Malam kasir ${cashierShift2.displayName} selesai & direkonsiliasi.`,
+        },
+      });
+    }
+
+    const shifts: any[] = [];
+    if (session1) {
+      shifts.push({ session: session1, cashier: cashierShift1, count: s1ActualCount, openTime: s1OpenedAt, closeTime: s1EffectiveEnd, isClosed: !isS1Ongoing });
+    }
+    if (session2) {
+      shifts.push({ session: session2, cashier: cashierShift2, count: s2ActualCount, openTime: s2OpenedAt, closeTime: s2EffectiveEnd, isClosed: !isS2Ongoing });
+    }
 
     for (const sh of shifts) {
       let shiftCashSales = 0;
@@ -711,8 +710,9 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         const invNum = `INV-GI-${String(globalOrderSeq).padStart(6, '0')}`;
         const payNum = `PAY-GI-${String(globalOrderSeq).padStart(6, '0')}`;
 
-        const durMs = sh.closeTime.getTime() - sh.openTime.getTime();
+        const durMs = Math.max(60000, sh.closeTime.getTime() - sh.openTime.getTime());
         const txTime = new Date(sh.openTime.getTime() + Math.round((txIdx / (sh.count + 1)) * durMs));
+        if (txTime > now) continue;
 
         const isWalkin = txIdx % 3 === 0;
         const cust = isWalkin ? custWalkin : memberCustomers[txIdx % memberCustomers.length] || custWalkin;
@@ -810,7 +810,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           },
         });
 
-        await prisma.salesInvoice.create({
+        const createdInv = await prisma.salesInvoice.create({
           data: {
             organizationId,
             outletId: outletGI.id,
@@ -848,6 +848,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
             organizationId,
             outletId: outletGI.id,
             salesOrderId: createdSO.id,
+            salesInvoiceId: createdInv.id,
             paymentMethodId: randPm.id,
             posSessionId: sh.session.id,
             cashierUserId: sh.cashier.id,
@@ -899,7 +900,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
               unitCost: line.unitCost,
               totalCost: -(line.quantity * line.unitCost),
               referenceType: 'SALES_ORDER',
-              referenceId: createdSO.id,
+              referenceId: orderNum,
               notes: `Penjualan Kasir POS (${orderNum})`,
               actorUserId: sh.cashier.id,
               createdAt: txTime,
@@ -943,6 +944,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     for (let daysAgo = 29; daysAgo >= 0; daysAgo--) {
       const isToday = daysAgo === 0;
       const currentDate = new Date(Date.now() - 86400000 * daysAgo);
+      const now = new Date();
 
       // Shift 1 (09:00 - 15:00)
       const s1Open = new Date(currentDate);
@@ -951,21 +953,37 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
       s1Close.setHours(15, 0, 0, 0);
       const s1Tx = branch.s1Base + (daysAgo % 5);
 
-      const ses1 = await prisma.posSession.create({
-        data: {
-          organizationId,
-          outletId: branch.ot.id,
-          warehouseId: branch.wh.id,
-          registerId: branch.reg.id,
-          cashierUserId: branch.cashier1.id,
-          sessionNumber: `SES-${branch.prefix}-${currentDate.toISOString().slice(0, 10).replace(/-/g, '')}-S1`,
-          status: 'CLOSED',
-          openingCashFloat: 300000,
-          openedAt: s1Open,
-          closedAt: s1Close,
-          closingNotes: `Shift 1 ${branch.ot.name} selesai & direkonsiliasi.`,
-        },
-      });
+      const isS1Past = now >= s1Close;
+      const isS1Ongoing = isToday && now >= s1Open && now < s1Close;
+      const s1ShouldRun = !isToday || isS1Past || isS1Ongoing;
+
+      let ses1: any = null;
+      let s1EffectiveEnd = s1Close;
+      let s1ActualCount = s1Tx;
+
+      if (s1ShouldRun) {
+        if (isS1Ongoing) {
+          s1EffectiveEnd = new Date(now.getTime() - 60000);
+          const ratio = Math.max(0.1, (s1EffectiveEnd.getTime() - s1Open.getTime()) / (s1Close.getTime() - s1Open.getTime()));
+          s1ActualCount = Math.max(2, Math.round(s1Tx * ratio));
+        }
+
+        ses1 = await prisma.posSession.create({
+          data: {
+            organizationId,
+            outletId: branch.ot.id,
+            warehouseId: branch.wh.id,
+            registerId: branch.reg.id,
+            cashierUserId: branch.cashier1.id,
+            sessionNumber: `SES-${branch.prefix}-${currentDate.toISOString().slice(0, 10).replace(/-/g, '')}-S1`,
+            status: isS1Ongoing ? 'OPEN' : 'CLOSED',
+            openingCashFloat: 300000,
+            openedAt: s1Open,
+            closedAt: isS1Ongoing ? null : s1Close,
+            closingNotes: isS1Ongoing ? null : `Shift 1 ${branch.ot.name} selesai & direkonsiliasi.`,
+          },
+        });
+      }
 
       // Shift 2 (15:00 - 21:30)
       const s2Open = new Date(currentDate);
@@ -974,26 +992,45 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
       s2Close.setHours(21, 30, 0, 0);
       const s2Tx = branch.s2Base + (daysAgo % 6);
 
-      const ses2 = await prisma.posSession.create({
-        data: {
-          organizationId,
-          outletId: branch.ot.id,
-          warehouseId: branch.wh.id,
-          registerId: branch.reg.id,
-          cashierUserId: branch.cashier2.id,
-          sessionNumber: `SES-${branch.prefix}-${currentDate.toISOString().slice(0, 10).replace(/-/g, '')}-S2`,
-          status: isToday ? 'OPEN' : 'CLOSED',
-          openingCashFloat: 300000,
-          openedAt: s2Open,
-          closedAt: isToday ? null : s2Close,
-          closingNotes: isToday ? null : `Shift 2 ${branch.ot.name} selesai & direkonsiliasi.`,
-        },
-      });
+      const isS2Past = now >= s2Close;
+      const isS2Ongoing = isToday && now >= s2Open && now < s2Close;
+      const s2ShouldRun = !isToday || isS2Past || isS2Ongoing;
 
-      const branchShifts = [
-        { session: ses1, cashier: branch.cashier1, count: s1Tx, openTime: s1Open, closeTime: s1Close, isClosed: true },
-        { session: ses2, cashier: branch.cashier2, count: s2Tx, openTime: s2Open, closeTime: s2Close, isClosed: !isToday },
-      ];
+      let ses2: any = null;
+      let s2EffectiveEnd = s2Close;
+      let s2ActualCount = s2Tx;
+
+      if (s2ShouldRun) {
+        if (isS2Ongoing) {
+          s2EffectiveEnd = new Date(now.getTime() - 60000);
+          const ratio = Math.max(0.1, (s2EffectiveEnd.getTime() - s2Open.getTime()) / (s2Close.getTime() - s2Open.getTime()));
+          s2ActualCount = Math.max(2, Math.round(s2Tx * ratio));
+        }
+
+        ses2 = await prisma.posSession.create({
+          data: {
+            organizationId,
+            outletId: branch.ot.id,
+            warehouseId: branch.wh.id,
+            registerId: branch.reg.id,
+            cashierUserId: branch.cashier2.id,
+            sessionNumber: `SES-${branch.prefix}-${currentDate.toISOString().slice(0, 10).replace(/-/g, '')}-S2`,
+            status: isS2Ongoing ? 'OPEN' : 'CLOSED',
+            openingCashFloat: 300000,
+            openedAt: s2Open,
+            closedAt: isS2Ongoing ? null : s2Close,
+            closingNotes: isS2Ongoing ? null : `Shift 2 ${branch.ot.name} selesai & direkonsiliasi.`,
+          },
+        });
+      }
+
+      const branchShifts: any[] = [];
+      if (ses1) {
+        branchShifts.push({ session: ses1, cashier: branch.cashier1, count: s1ActualCount, openTime: s1Open, closeTime: s1EffectiveEnd, isClosed: !isS1Ongoing });
+      }
+      if (ses2) {
+        branchShifts.push({ session: ses2, cashier: branch.cashier2, count: s2ActualCount, openTime: s2Open, closeTime: s2EffectiveEnd, isClosed: !isS2Ongoing });
+      }
 
       for (const sh of branchShifts) {
         let shiftCashSales = 0;
@@ -1005,8 +1042,9 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           const invNum = `INV-${branch.prefix}-${String(globalOrderSeq).padStart(6, '0')}`;
           const payNum = `PAY-${branch.prefix}-${String(globalOrderSeq).padStart(6, '0')}`;
 
-          const durMs = sh.closeTime.getTime() - sh.openTime.getTime();
+          const durMs = Math.max(60000, sh.closeTime.getTime() - sh.openTime.getTime());
           const txTime = new Date(sh.openTime.getTime() + Math.round((txIdx / (sh.count + 1)) * durMs));
+          if (txTime > now) continue;
 
           const isWalkin = txIdx % 3 === 0;
           const cust = isWalkin ? custWalkin : memberCustomers[txIdx % memberCustomers.length] || custWalkin;
@@ -1073,7 +1111,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
             },
           });
 
-          await prisma.salesInvoice.create({
+          const createdInv = await prisma.salesInvoice.create({
             data: {
               organizationId,
               outletId: branch.ot.id,
@@ -1111,6 +1149,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
               organizationId,
               outletId: branch.ot.id,
               salesOrderId: createdSO.id,
+              salesInvoiceId: createdInv.id,
               paymentMethodId: randPm.id,
               posSessionId: sh.session.id,
               cashierUserId: sh.cashier.id,
@@ -1149,7 +1188,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
                 unitCost: line.unitCost,
                 totalCost: -(line.quantity * line.unitCost),
                 referenceType: 'SALES_ORDER',
-                referenceId: createdSO.id,
+                referenceId: orderNum,
                 notes: `Penjualan Kasir ${branch.ot.name}`,
                 actorUserId: sh.cashier.id,
                 createdAt: txTime,
@@ -1281,7 +1320,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     });
 
     // Create Sales Invoice (Paid)
-    await prisma.salesInvoice.create({
+    const createdInv = await prisma.salesInvoice.create({
       data: {
         organizationId,
         outletId: fr.ot.id,
@@ -1313,6 +1352,22 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
       },
     });
 
+    await prisma.salesPayment.create({
+      data: {
+        organizationId,
+        outletId: fr.ot.id,
+        salesOrderId: refundSO.id,
+        salesInvoiceId: createdInv.id,
+        paymentMethodId: fr.pm.id,
+        posSessionId: b2bSession.id,
+        cashierUserId: fr.cashier.id,
+        paymentNumber: `PAY-RET-ORIG-${String(fIdx + 1).padStart(4, '0')}`,
+        amount: totalAmount,
+        paymentDate: txDate,
+        notes: `Pembayaran awal transaksi kasir (${fr.pm.name})`,
+      },
+    });
+
     // Initial Stock Movement OUT
     for (const line of orderLines) {
       await prisma.stockMovement.create({
@@ -1326,7 +1381,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           unitCost: line.unitCost,
           totalCost: -(line.quantity * line.unitCost),
           referenceType: 'SALES_ORDER',
-          referenceId: refundSO.id,
+          referenceId: orderNum,
           notes: `Penjualan Kasir POS (${orderNum})`,
           actorUserId: fr.cashier.id,
           createdAt: txDate,
@@ -1533,7 +1588,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     });
 
     // Create Sales Invoice (PAID)
-    await prisma.salesInvoice.create({
+    const createdInv = await prisma.salesInvoice.create({
       data: {
         organizationId,
         outletId: pr.ot.id,
@@ -1565,6 +1620,22 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
       },
     });
 
+    await prisma.salesPayment.create({
+      data: {
+        organizationId,
+        outletId: pr.ot.id,
+        salesOrderId: partialSO.id,
+        salesInvoiceId: createdInv.id,
+        paymentMethodId: pr.pm.id,
+        posSessionId: b2bSession.id,
+        cashierUserId: pr.cashier.id,
+        paymentNumber: `PAY-PARTIAL-ORIG-${String(pIdx + 1).padStart(4, '0')}`,
+        amount: totalAmount,
+        paymentDate: txDate,
+        notes: `Pembayaran kasir awal partial return (${pr.pm.name})`,
+      },
+    });
+
     // Stock Movement OUT
     for (const line of orderLines) {
       await prisma.stockMovement.create({
@@ -1578,7 +1649,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           unitCost: line.unitCost,
           totalCost: -(line.quantity * line.unitCost),
           referenceType: 'SALES_ORDER',
-          referenceId: partialSO.id,
+          referenceId: orderNum,
           notes: `Penjualan Kasir POS (${orderNum})`,
           actorUserId: pr.cashier.id,
           createdAt: txDate,
@@ -1833,7 +1904,202 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     }
   }
 
-  const [poCount, grnCount, billCount, sessionCount, soCount, invCount, moveCount, balCount] = await Promise.all([
+  // 10. SEED DEMO POS CARTS & STOCK RESERVATIONS (Held and active carts)
+  console.log('🛒 Seeding Active & Held POS Carts & Stock Reservations...');
+  const latestSession = (await prisma.posSession.findFirst({
+    where: { organizationId, outletId: outletGI.id },
+    orderBy: { createdAt: 'desc' },
+  })) || b2bSession;
+
+  const demoCart = await prisma.posCart.create({
+    data: {
+      organizationId,
+      outletId: outletGI.id,
+      warehouseId: whGI.id,
+      registerId: regGI1.id,
+      cashierUserId: cashierShift1.id,
+      posSessionId: latestSession.id,
+      customerId: custWalkin.id,
+      salesChannelId: chStore.id,
+      cartNumber: 'CART-GI-HOLD-001',
+      status: 'HOLD',
+      notes: 'Customer hold cart for additional item pickup',
+      lines: {
+        create: [
+          {
+            productId: products[0].id,
+            lotId: products[0].lots?.[0]?.id || null,
+            uomId: uomPcs.id,
+            quantity: 1,
+            unitPrice: products[0].baseSellingPrice || 139000,
+            taxRate: 11,
+            taxAmount: (products[0].baseSellingPrice || 139000) * 0.11,
+            subtotal: (products[0].baseSellingPrice || 139000) * 1.11,
+          },
+          {
+            productId: products[1].id,
+            lotId: products[1].lots?.[0]?.id || null,
+            uomId: uomPcs.id,
+            quantity: 1,
+            unitPrice: products[1].baseSellingPrice || 119000,
+            taxRate: 11,
+            taxAmount: (products[1].baseSellingPrice || 119000) * 0.11,
+            subtotal: (products[1].baseSellingPrice || 119000) * 1.11,
+          },
+        ],
+      },
+    },
+  });
+
+  await prisma.stockReservation.create({
+    data: {
+      organizationId,
+      warehouseId: whGI.id,
+      productId: products[0].id,
+      lotId: products[0].lots?.[0]?.id || null,
+      cartId: demoCart.id,
+      cashierUserId: cashierShift1.id,
+      qtyReserved: 1,
+      expiresAt: new Date(Date.now() + 3600000),
+      status: 'ACTIVE',
+    },
+  });
+
+  // 11. SEED SALES RETURNS & CREDIT NOTES (With supervisor approval)
+  console.log('🔄 Seeding Sales Returns & Customer Credit Notes...');
+  const sampleOrderForReturn = await prisma.salesOrder.findFirst({
+    where: { organizationId, outletId: outletGI.id },
+    include: { lines: true },
+  });
+
+  if (sampleOrderForReturn && sampleOrderForReturn.lines.length > 0) {
+    const retLine = sampleOrderForReturn.lines[0];
+    const returnTx = await prisma.salesReturn.create({
+      data: {
+        organizationId,
+        outletId: outletGI.id,
+        warehouseId: whGI.id,
+        salesOrderId: sampleOrderForReturn.id,
+        posSessionId: sampleOrderForReturn.posSessionId,
+        cashierUserId: sampleOrderForReturn.cashierUserId,
+        returnNumber: 'RET-202609-0001',
+        returnDate: new Date(),
+        reason: 'Barang tidak cocok shade warna (Kemasan masih utuh segel pabrik)',
+        refundAmount: retLine.subtotal,
+        status: 'COMPLETED',
+        refundPaymentMethodId: pmCash.id,
+        authorizedBySupervisorId: supervisorUser.id,
+        lines: {
+          create: [
+            {
+              productId: retLine.productId,
+              lotId: retLine.lotId,
+              uomId: retLine.uomId,
+              quantity: 1,
+              unitPrice: retLine.unitPrice,
+              subtotal: retLine.subtotal,
+            },
+          ],
+        },
+      },
+    });
+
+    const b2bCust = b2bCustomers[0] || customers[0];
+    const sampleB2bInvoice = await prisma.salesInvoice.findFirst({
+      where: { organizationId, customerId: b2bCust.id },
+    });
+
+    const creditNote = await prisma.creditNote.create({
+      data: {
+        organizationId,
+        outletId: outletGI.id,
+        customerId: b2bCust.id,
+        salesInvoiceId: sampleB2bInvoice?.id || null,
+        creditNoteNumber: 'CN-202609-0001',
+        creditDate: new Date(),
+        reason: 'Kompensasi return barang B2B batch cacat kemasan distributor',
+        subtotal: 500000,
+        taxAmount: 0,
+        totalAmount: 500000,
+        appliedAmount: 500000,
+        remainingAmount: 0,
+        status: 'APPLIED',
+        approvedBySupervisorId: supervisorUser.id,
+        notes: 'Nota Kredit kompensasi return B2B batch cosmetics',
+        lines: {
+          create: [
+            {
+              productId: retLine.productId,
+              description: 'Kompensasi return barang B2B',
+              quantity: 1,
+              unitPrice: 500000,
+              taxRate: 0,
+              taxAmount: 0,
+              subtotal: 500000,
+            },
+          ],
+        },
+      },
+    });
+
+    // 12. SEED CONSOLIDATED BILLING FOR B2B CLIENT
+    console.log('📑 Seeding Corporate Consolidated Billing Statements...');
+    const b2bInvoices = await prisma.salesInvoice.findMany({
+      where: { organizationId, customerId: b2bCust.id },
+      take: 2,
+    });
+
+    if (b2bInvoices.length > 0) {
+      const totalConsolidated = b2bInvoices.reduce((acc, inv) => acc + inv.totalAmount, 0);
+      await prisma.consolidatedBilling.create({
+        data: {
+          organizationId,
+          outletId: outletGI.id,
+          customerId: b2bCust.id,
+          billingNumber: 'CB-202609-0001',
+          billingDate: new Date(),
+          dueDate: new Date(Date.now() + 30 * 86400000),
+          subtotal: totalConsolidated / 1.11,
+          taxAmount: totalConsolidated - (totalConsolidated / 1.11),
+          totalAmount: totalConsolidated,
+          paidAmount: 0,
+          status: 'ISSUED',
+          notes: 'Tagihan konsolidasi bulanan pesanan grosir B2B',
+          lines: {
+            create: b2bInvoices.map((inv) => ({
+              salesInvoiceId: inv.id,
+              amount: inv.totalAmount,
+            })),
+          },
+        },
+      });
+    }
+  }
+
+  // 13. SEED AUDIT LOGS
+  console.log('🛡️  Seeding System Audit Logs...');
+  const auditEntries = [
+    { action: 'USER_LOGIN', entityType: 'User', entityId: adminUser.id, metadata: { ip: '127.0.0.1', device: 'POS Terminal 01', userAgent: 'Chrome/128' } },
+    { action: 'POS_SESSION_OPEN', entityType: 'PosSession', entityId: latestSession.id, metadata: { openingCash: 500000, cashier: cashierShift1.displayName } },
+    { action: 'STOCK_OPNAME_APPROVED', entityType: 'StockOpname', entityId: null, metadata: { varianceValue: 0, approvedBy: supervisorUser.displayName } },
+    { action: 'RETURN_AUTHORIZED', entityType: 'SalesReturn', entityId: null, metadata: { reason: 'Supervisor override refund authorized' } },
+    { action: 'PROMOTION_CREATED', entityType: 'Promotion', entityId: null, metadata: { promoCode: 'PROMO-HEBOH10', discount: '10%' } },
+  ];
+
+  for (const entry of auditEntries) {
+    await prisma.auditLog.create({
+      data: {
+        organizationId,
+        actorUserId: adminUser.id,
+        action: entry.action,
+        entityType: entry.entityType,
+        entityId: entry.entityId,
+        metadata: entry.metadata,
+      },
+    });
+  }
+
+  const [poCount, grnCount, billCount, sessionCount, soCount, invCount, moveCount, balCount, cartCount, retCount, cnCount, cbCount, auditCount] = await Promise.all([
     prisma.purchaseOrder.count({ where: { organizationId } }),
     prisma.purchaseReceipt.count({ where: { organizationId } }),
     prisma.purchaseInvoice.count({ where: { organizationId } }),
@@ -1842,11 +2108,18 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     prisma.salesInvoice.count({ where: { organizationId } }),
     prisma.stockMovement.count({ where: { organizationId } }),
     prisma.stockBalance.count({ where: { organizationId } }),
+    prisma.posCart.count({ where: { organizationId } }),
+    prisma.salesReturn.count({ where: { organizationId } }),
+    prisma.creditNote.count({ where: { organizationId } }),
+    prisma.consolidatedBilling.count({ where: { organizationId } }),
+    prisma.auditLog.count({ where: { organizationId } }),
   ]);
 
-  console.log(`✅ Transaction Seeding Complete!`);
+  console.log(`\n🎉 Transaction Seeding Complete!`);
   console.log(`   - 🖥️  POS Sessions: ${sessionCount} (2 Shifts/day across 60 days)`);
   console.log(`   - 🛍️  Sales Orders: ${soCount} (>100 tx/day for 2 months) | Invoices: ${invCount}`);
   console.log(`   - 📑 Purchase Orders: ${poCount} | GRNs: ${grnCount} | Vendor Bills: ${billCount}`);
   console.log(`   - 📦 Stock Movements: ${moveCount} | Stock Balances: ${balCount}`);
+  console.log(`   - 🛒 POS Carts: ${cartCount} | 🔄 Returns: ${retCount} | 💳 Credit Notes: ${cnCount} | 📑 Consolidated: ${cbCount}`);
+  console.log(`   - 🛡️  Audit Logs: ${auditCount}`);
 }

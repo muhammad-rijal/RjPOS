@@ -1476,7 +1476,7 @@ export class CatalogService {
           unitCost: Number(dto.valuationCost),
           totalCost: totalValuation,
           referenceType: 'VALUATION_ADJUSTMENT',
-          referenceId: updatedPrice.id,
+          referenceId: `VAL-${outlet.code || 'OUTLET'}-${Date.now().toString().slice(-6)}`,
           notes: dto.reason || `Penyesuaian nilai valuasi produk menjadi ${dto.valuationCost} untuk outlet ${outlet.name}`,
           actorUserId,
         },

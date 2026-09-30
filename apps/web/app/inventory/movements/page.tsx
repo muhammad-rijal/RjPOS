@@ -270,6 +270,16 @@ export default function StockMovementsPage() {
 
   const currencyLocale = locale === 'id' ? 'id-ID' : 'en-US';
 
+  const formatDocumentRef = (refId?: string, notes?: string) => {
+    if (!refId) return '';
+    if (refId.startsWith('cm') && refId.length >= 24) {
+      const match = notes?.match(/(ORD-[\w-]+|SO-[\w-]+|GRN-[\w-]+|PO-[\w-]+|TRF-[\w-]+|ADJ-[\w-]+|INV-[\w-]+|VAL-[\w-]+)/i);
+      if (match) return `#${match[1]}`;
+      return `#${refId.slice(0, 8)}...`;
+    }
+    return refId.startsWith('#') ? refId : `#${refId}`;
+  };
+
   const getBadgeClass = (type: string) => {
     if (type.includes('IN') || type === 'PO_RECEIPT') return 'badge-success';
     if (type.includes('OUT') || type === 'POS_SALE') return 'badge-danger';
@@ -472,7 +482,7 @@ export default function StockMovementsPage() {
                       <span style={{ fontWeight: 600 }}>{m.referenceType}</span>
                       {m.referenceId && (
                         <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                          #{m.referenceId}
+                          {formatDocumentRef(m.referenceId, m.notes)}
                         </span>
                       )}
                       {m.notes && (

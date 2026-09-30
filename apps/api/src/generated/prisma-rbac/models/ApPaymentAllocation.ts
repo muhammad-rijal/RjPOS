@@ -38,6 +38,8 @@ export type ApPaymentAllocationMinAggregateOutputType = {
   organizationId: string | null
   supplierDebtId: string | null
   purchaseInvoiceId: string | null
+  paymentMethodId: string | null
+  referenceNumber: string | null
   allocationType: $Enums.AllocationType | null
   amount: number | null
   allocatedAt: Date | null
@@ -49,6 +51,8 @@ export type ApPaymentAllocationMaxAggregateOutputType = {
   organizationId: string | null
   supplierDebtId: string | null
   purchaseInvoiceId: string | null
+  paymentMethodId: string | null
+  referenceNumber: string | null
   allocationType: $Enums.AllocationType | null
   amount: number | null
   allocatedAt: Date | null
@@ -60,6 +64,8 @@ export type ApPaymentAllocationCountAggregateOutputType = {
   organizationId: number
   supplierDebtId: number
   purchaseInvoiceId: number
+  paymentMethodId: number
+  referenceNumber: number
   allocationType: number
   amount: number
   allocatedAt: number
@@ -81,6 +87,8 @@ export type ApPaymentAllocationMinAggregateInputType = {
   organizationId?: true
   supplierDebtId?: true
   purchaseInvoiceId?: true
+  paymentMethodId?: true
+  referenceNumber?: true
   allocationType?: true
   amount?: true
   allocatedAt?: true
@@ -92,6 +100,8 @@ export type ApPaymentAllocationMaxAggregateInputType = {
   organizationId?: true
   supplierDebtId?: true
   purchaseInvoiceId?: true
+  paymentMethodId?: true
+  referenceNumber?: true
   allocationType?: true
   amount?: true
   allocatedAt?: true
@@ -103,6 +113,8 @@ export type ApPaymentAllocationCountAggregateInputType = {
   organizationId?: true
   supplierDebtId?: true
   purchaseInvoiceId?: true
+  paymentMethodId?: true
+  referenceNumber?: true
   allocationType?: true
   amount?: true
   allocatedAt?: true
@@ -201,6 +213,8 @@ export type ApPaymentAllocationGroupByOutputType = {
   organizationId: string
   supplierDebtId: string
   purchaseInvoiceId: string
+  paymentMethodId: string | null
+  referenceNumber: string | null
   allocationType: $Enums.AllocationType
   amount: number
   allocatedAt: Date
@@ -235,6 +249,8 @@ export type ApPaymentAllocationWhereInput = {
   organizationId?: Prisma.StringFilter<"ApPaymentAllocation"> | string
   supplierDebtId?: Prisma.StringFilter<"ApPaymentAllocation"> | string
   purchaseInvoiceId?: Prisma.StringFilter<"ApPaymentAllocation"> | string
+  paymentMethodId?: Prisma.StringNullableFilter<"ApPaymentAllocation"> | string | null
+  referenceNumber?: Prisma.StringNullableFilter<"ApPaymentAllocation"> | string | null
   allocationType?: Prisma.EnumAllocationTypeFilter<"ApPaymentAllocation"> | $Enums.AllocationType
   amount?: Prisma.FloatFilter<"ApPaymentAllocation"> | number
   allocatedAt?: Prisma.DateTimeFilter<"ApPaymentAllocation"> | Date | string
@@ -242,6 +258,7 @@ export type ApPaymentAllocationWhereInput = {
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   supplierDebt?: Prisma.XOR<Prisma.SupplierDebtScalarRelationFilter, Prisma.SupplierDebtWhereInput>
   purchaseInvoice?: Prisma.XOR<Prisma.PurchaseInvoiceScalarRelationFilter, Prisma.PurchaseInvoiceWhereInput>
+  paymentMethod?: Prisma.XOR<Prisma.PaymentMethodNullableScalarRelationFilter, Prisma.PaymentMethodWhereInput> | null
 }
 
 export type ApPaymentAllocationOrderByWithRelationInput = {
@@ -249,6 +266,8 @@ export type ApPaymentAllocationOrderByWithRelationInput = {
   organizationId?: Prisma.SortOrder
   supplierDebtId?: Prisma.SortOrder
   purchaseInvoiceId?: Prisma.SortOrder
+  paymentMethodId?: Prisma.SortOrderInput | Prisma.SortOrder
+  referenceNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   allocationType?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   allocatedAt?: Prisma.SortOrder
@@ -256,6 +275,7 @@ export type ApPaymentAllocationOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   supplierDebt?: Prisma.SupplierDebtOrderByWithRelationInput
   purchaseInvoice?: Prisma.PurchaseInvoiceOrderByWithRelationInput
+  paymentMethod?: Prisma.PaymentMethodOrderByWithRelationInput
   _relevance?: Prisma.ApPaymentAllocationOrderByRelevanceInput
 }
 
@@ -267,6 +287,8 @@ export type ApPaymentAllocationWhereUniqueInput = Prisma.AtLeast<{
   organizationId?: Prisma.StringFilter<"ApPaymentAllocation"> | string
   supplierDebtId?: Prisma.StringFilter<"ApPaymentAllocation"> | string
   purchaseInvoiceId?: Prisma.StringFilter<"ApPaymentAllocation"> | string
+  paymentMethodId?: Prisma.StringNullableFilter<"ApPaymentAllocation"> | string | null
+  referenceNumber?: Prisma.StringNullableFilter<"ApPaymentAllocation"> | string | null
   allocationType?: Prisma.EnumAllocationTypeFilter<"ApPaymentAllocation"> | $Enums.AllocationType
   amount?: Prisma.FloatFilter<"ApPaymentAllocation"> | number
   allocatedAt?: Prisma.DateTimeFilter<"ApPaymentAllocation"> | Date | string
@@ -274,6 +296,7 @@ export type ApPaymentAllocationWhereUniqueInput = Prisma.AtLeast<{
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   supplierDebt?: Prisma.XOR<Prisma.SupplierDebtScalarRelationFilter, Prisma.SupplierDebtWhereInput>
   purchaseInvoice?: Prisma.XOR<Prisma.PurchaseInvoiceScalarRelationFilter, Prisma.PurchaseInvoiceWhereInput>
+  paymentMethod?: Prisma.XOR<Prisma.PaymentMethodNullableScalarRelationFilter, Prisma.PaymentMethodWhereInput> | null
 }, "id">
 
 export type ApPaymentAllocationOrderByWithAggregationInput = {
@@ -281,6 +304,8 @@ export type ApPaymentAllocationOrderByWithAggregationInput = {
   organizationId?: Prisma.SortOrder
   supplierDebtId?: Prisma.SortOrder
   purchaseInvoiceId?: Prisma.SortOrder
+  paymentMethodId?: Prisma.SortOrderInput | Prisma.SortOrder
+  referenceNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   allocationType?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   allocatedAt?: Prisma.SortOrder
@@ -300,6 +325,8 @@ export type ApPaymentAllocationScalarWhereWithAggregatesInput = {
   organizationId?: Prisma.StringWithAggregatesFilter<"ApPaymentAllocation"> | string
   supplierDebtId?: Prisma.StringWithAggregatesFilter<"ApPaymentAllocation"> | string
   purchaseInvoiceId?: Prisma.StringWithAggregatesFilter<"ApPaymentAllocation"> | string
+  paymentMethodId?: Prisma.StringNullableWithAggregatesFilter<"ApPaymentAllocation"> | string | null
+  referenceNumber?: Prisma.StringNullableWithAggregatesFilter<"ApPaymentAllocation"> | string | null
   allocationType?: Prisma.EnumAllocationTypeWithAggregatesFilter<"ApPaymentAllocation"> | $Enums.AllocationType
   amount?: Prisma.FloatWithAggregatesFilter<"ApPaymentAllocation"> | number
   allocatedAt?: Prisma.DateTimeWithAggregatesFilter<"ApPaymentAllocation"> | Date | string
@@ -308,6 +335,7 @@ export type ApPaymentAllocationScalarWhereWithAggregatesInput = {
 
 export type ApPaymentAllocationCreateInput = {
   id?: string
+  referenceNumber?: string | null
   allocationType?: $Enums.AllocationType
   amount: number
   allocatedAt?: Date | string
@@ -315,6 +343,7 @@ export type ApPaymentAllocationCreateInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutApAllocationsInput
   supplierDebt: Prisma.SupplierDebtCreateNestedOneWithoutAllocationsInput
   purchaseInvoice: Prisma.PurchaseInvoiceCreateNestedOneWithoutApAllocationsInput
+  paymentMethod?: Prisma.PaymentMethodCreateNestedOneWithoutApPaymentAllocationsInput
 }
 
 export type ApPaymentAllocationUncheckedCreateInput = {
@@ -322,6 +351,8 @@ export type ApPaymentAllocationUncheckedCreateInput = {
   organizationId: string
   supplierDebtId: string
   purchaseInvoiceId: string
+  paymentMethodId?: string | null
+  referenceNumber?: string | null
   allocationType?: $Enums.AllocationType
   amount: number
   allocatedAt?: Date | string
@@ -330,6 +361,7 @@ export type ApPaymentAllocationUncheckedCreateInput = {
 
 export type ApPaymentAllocationUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allocationType?: Prisma.EnumAllocationTypeFieldUpdateOperationsInput | $Enums.AllocationType
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   allocatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -337,6 +369,7 @@ export type ApPaymentAllocationUpdateInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutApAllocationsNestedInput
   supplierDebt?: Prisma.SupplierDebtUpdateOneRequiredWithoutAllocationsNestedInput
   purchaseInvoice?: Prisma.PurchaseInvoiceUpdateOneRequiredWithoutApAllocationsNestedInput
+  paymentMethod?: Prisma.PaymentMethodUpdateOneWithoutApPaymentAllocationsNestedInput
 }
 
 export type ApPaymentAllocationUncheckedUpdateInput = {
@@ -344,6 +377,8 @@ export type ApPaymentAllocationUncheckedUpdateInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   supplierDebtId?: Prisma.StringFieldUpdateOperationsInput | string
   purchaseInvoiceId?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentMethodId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allocationType?: Prisma.EnumAllocationTypeFieldUpdateOperationsInput | $Enums.AllocationType
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   allocatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -355,6 +390,8 @@ export type ApPaymentAllocationCreateManyInput = {
   organizationId: string
   supplierDebtId: string
   purchaseInvoiceId: string
+  paymentMethodId?: string | null
+  referenceNumber?: string | null
   allocationType?: $Enums.AllocationType
   amount: number
   allocatedAt?: Date | string
@@ -363,6 +400,7 @@ export type ApPaymentAllocationCreateManyInput = {
 
 export type ApPaymentAllocationUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allocationType?: Prisma.EnumAllocationTypeFieldUpdateOperationsInput | $Enums.AllocationType
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   allocatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -374,6 +412,8 @@ export type ApPaymentAllocationUncheckedUpdateManyInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   supplierDebtId?: Prisma.StringFieldUpdateOperationsInput | string
   purchaseInvoiceId?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentMethodId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allocationType?: Prisma.EnumAllocationTypeFieldUpdateOperationsInput | $Enums.AllocationType
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   allocatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -401,6 +441,8 @@ export type ApPaymentAllocationCountOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   supplierDebtId?: Prisma.SortOrder
   purchaseInvoiceId?: Prisma.SortOrder
+  paymentMethodId?: Prisma.SortOrder
+  referenceNumber?: Prisma.SortOrder
   allocationType?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   allocatedAt?: Prisma.SortOrder
@@ -416,6 +458,8 @@ export type ApPaymentAllocationMaxOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   supplierDebtId?: Prisma.SortOrder
   purchaseInvoiceId?: Prisma.SortOrder
+  paymentMethodId?: Prisma.SortOrder
+  referenceNumber?: Prisma.SortOrder
   allocationType?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   allocatedAt?: Prisma.SortOrder
@@ -427,6 +471,8 @@ export type ApPaymentAllocationMinOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   supplierDebtId?: Prisma.SortOrder
   purchaseInvoiceId?: Prisma.SortOrder
+  paymentMethodId?: Prisma.SortOrder
+  referenceNumber?: Prisma.SortOrder
   allocationType?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   allocatedAt?: Prisma.SortOrder
@@ -476,6 +522,48 @@ export type ApPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
   connect?: Prisma.ApPaymentAllocationWhereUniqueInput | Prisma.ApPaymentAllocationWhereUniqueInput[]
   update?: Prisma.ApPaymentAllocationUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.ApPaymentAllocationUpdateWithWhereUniqueWithoutOrganizationInput[]
   updateMany?: Prisma.ApPaymentAllocationUpdateManyWithWhereWithoutOrganizationInput | Prisma.ApPaymentAllocationUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.ApPaymentAllocationScalarWhereInput | Prisma.ApPaymentAllocationScalarWhereInput[]
+}
+
+export type ApPaymentAllocationCreateNestedManyWithoutPaymentMethodInput = {
+  create?: Prisma.XOR<Prisma.ApPaymentAllocationCreateWithoutPaymentMethodInput, Prisma.ApPaymentAllocationUncheckedCreateWithoutPaymentMethodInput> | Prisma.ApPaymentAllocationCreateWithoutPaymentMethodInput[] | Prisma.ApPaymentAllocationUncheckedCreateWithoutPaymentMethodInput[]
+  connectOrCreate?: Prisma.ApPaymentAllocationCreateOrConnectWithoutPaymentMethodInput | Prisma.ApPaymentAllocationCreateOrConnectWithoutPaymentMethodInput[]
+  createMany?: Prisma.ApPaymentAllocationCreateManyPaymentMethodInputEnvelope
+  connect?: Prisma.ApPaymentAllocationWhereUniqueInput | Prisma.ApPaymentAllocationWhereUniqueInput[]
+}
+
+export type ApPaymentAllocationUncheckedCreateNestedManyWithoutPaymentMethodInput = {
+  create?: Prisma.XOR<Prisma.ApPaymentAllocationCreateWithoutPaymentMethodInput, Prisma.ApPaymentAllocationUncheckedCreateWithoutPaymentMethodInput> | Prisma.ApPaymentAllocationCreateWithoutPaymentMethodInput[] | Prisma.ApPaymentAllocationUncheckedCreateWithoutPaymentMethodInput[]
+  connectOrCreate?: Prisma.ApPaymentAllocationCreateOrConnectWithoutPaymentMethodInput | Prisma.ApPaymentAllocationCreateOrConnectWithoutPaymentMethodInput[]
+  createMany?: Prisma.ApPaymentAllocationCreateManyPaymentMethodInputEnvelope
+  connect?: Prisma.ApPaymentAllocationWhereUniqueInput | Prisma.ApPaymentAllocationWhereUniqueInput[]
+}
+
+export type ApPaymentAllocationUpdateManyWithoutPaymentMethodNestedInput = {
+  create?: Prisma.XOR<Prisma.ApPaymentAllocationCreateWithoutPaymentMethodInput, Prisma.ApPaymentAllocationUncheckedCreateWithoutPaymentMethodInput> | Prisma.ApPaymentAllocationCreateWithoutPaymentMethodInput[] | Prisma.ApPaymentAllocationUncheckedCreateWithoutPaymentMethodInput[]
+  connectOrCreate?: Prisma.ApPaymentAllocationCreateOrConnectWithoutPaymentMethodInput | Prisma.ApPaymentAllocationCreateOrConnectWithoutPaymentMethodInput[]
+  upsert?: Prisma.ApPaymentAllocationUpsertWithWhereUniqueWithoutPaymentMethodInput | Prisma.ApPaymentAllocationUpsertWithWhereUniqueWithoutPaymentMethodInput[]
+  createMany?: Prisma.ApPaymentAllocationCreateManyPaymentMethodInputEnvelope
+  set?: Prisma.ApPaymentAllocationWhereUniqueInput | Prisma.ApPaymentAllocationWhereUniqueInput[]
+  disconnect?: Prisma.ApPaymentAllocationWhereUniqueInput | Prisma.ApPaymentAllocationWhereUniqueInput[]
+  delete?: Prisma.ApPaymentAllocationWhereUniqueInput | Prisma.ApPaymentAllocationWhereUniqueInput[]
+  connect?: Prisma.ApPaymentAllocationWhereUniqueInput | Prisma.ApPaymentAllocationWhereUniqueInput[]
+  update?: Prisma.ApPaymentAllocationUpdateWithWhereUniqueWithoutPaymentMethodInput | Prisma.ApPaymentAllocationUpdateWithWhereUniqueWithoutPaymentMethodInput[]
+  updateMany?: Prisma.ApPaymentAllocationUpdateManyWithWhereWithoutPaymentMethodInput | Prisma.ApPaymentAllocationUpdateManyWithWhereWithoutPaymentMethodInput[]
+  deleteMany?: Prisma.ApPaymentAllocationScalarWhereInput | Prisma.ApPaymentAllocationScalarWhereInput[]
+}
+
+export type ApPaymentAllocationUncheckedUpdateManyWithoutPaymentMethodNestedInput = {
+  create?: Prisma.XOR<Prisma.ApPaymentAllocationCreateWithoutPaymentMethodInput, Prisma.ApPaymentAllocationUncheckedCreateWithoutPaymentMethodInput> | Prisma.ApPaymentAllocationCreateWithoutPaymentMethodInput[] | Prisma.ApPaymentAllocationUncheckedCreateWithoutPaymentMethodInput[]
+  connectOrCreate?: Prisma.ApPaymentAllocationCreateOrConnectWithoutPaymentMethodInput | Prisma.ApPaymentAllocationCreateOrConnectWithoutPaymentMethodInput[]
+  upsert?: Prisma.ApPaymentAllocationUpsertWithWhereUniqueWithoutPaymentMethodInput | Prisma.ApPaymentAllocationUpsertWithWhereUniqueWithoutPaymentMethodInput[]
+  createMany?: Prisma.ApPaymentAllocationCreateManyPaymentMethodInputEnvelope
+  set?: Prisma.ApPaymentAllocationWhereUniqueInput | Prisma.ApPaymentAllocationWhereUniqueInput[]
+  disconnect?: Prisma.ApPaymentAllocationWhereUniqueInput | Prisma.ApPaymentAllocationWhereUniqueInput[]
+  delete?: Prisma.ApPaymentAllocationWhereUniqueInput | Prisma.ApPaymentAllocationWhereUniqueInput[]
+  connect?: Prisma.ApPaymentAllocationWhereUniqueInput | Prisma.ApPaymentAllocationWhereUniqueInput[]
+  update?: Prisma.ApPaymentAllocationUpdateWithWhereUniqueWithoutPaymentMethodInput | Prisma.ApPaymentAllocationUpdateWithWhereUniqueWithoutPaymentMethodInput[]
+  updateMany?: Prisma.ApPaymentAllocationUpdateManyWithWhereWithoutPaymentMethodInput | Prisma.ApPaymentAllocationUpdateManyWithWhereWithoutPaymentMethodInput[]
   deleteMany?: Prisma.ApPaymentAllocationScalarWhereInput | Prisma.ApPaymentAllocationScalarWhereInput[]
 }
 
@@ -565,18 +653,22 @@ export type ApPaymentAllocationUncheckedUpdateManyWithoutSupplierDebtNestedInput
 
 export type ApPaymentAllocationCreateWithoutOrganizationInput = {
   id?: string
+  referenceNumber?: string | null
   allocationType?: $Enums.AllocationType
   amount: number
   allocatedAt?: Date | string
   notes?: string | null
   supplierDebt: Prisma.SupplierDebtCreateNestedOneWithoutAllocationsInput
   purchaseInvoice: Prisma.PurchaseInvoiceCreateNestedOneWithoutApAllocationsInput
+  paymentMethod?: Prisma.PaymentMethodCreateNestedOneWithoutApPaymentAllocationsInput
 }
 
 export type ApPaymentAllocationUncheckedCreateWithoutOrganizationInput = {
   id?: string
   supplierDebtId: string
   purchaseInvoiceId: string
+  paymentMethodId?: string | null
+  referenceNumber?: string | null
   allocationType?: $Enums.AllocationType
   amount: number
   allocatedAt?: Date | string
@@ -617,26 +709,82 @@ export type ApPaymentAllocationScalarWhereInput = {
   organizationId?: Prisma.StringFilter<"ApPaymentAllocation"> | string
   supplierDebtId?: Prisma.StringFilter<"ApPaymentAllocation"> | string
   purchaseInvoiceId?: Prisma.StringFilter<"ApPaymentAllocation"> | string
+  paymentMethodId?: Prisma.StringNullableFilter<"ApPaymentAllocation"> | string | null
+  referenceNumber?: Prisma.StringNullableFilter<"ApPaymentAllocation"> | string | null
   allocationType?: Prisma.EnumAllocationTypeFilter<"ApPaymentAllocation"> | $Enums.AllocationType
   amount?: Prisma.FloatFilter<"ApPaymentAllocation"> | number
   allocatedAt?: Prisma.DateTimeFilter<"ApPaymentAllocation"> | Date | string
   notes?: Prisma.StringNullableFilter<"ApPaymentAllocation"> | string | null
 }
 
-export type ApPaymentAllocationCreateWithoutPurchaseInvoiceInput = {
+export type ApPaymentAllocationCreateWithoutPaymentMethodInput = {
   id?: string
+  referenceNumber?: string | null
   allocationType?: $Enums.AllocationType
   amount: number
   allocatedAt?: Date | string
   notes?: string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutApAllocationsInput
   supplierDebt: Prisma.SupplierDebtCreateNestedOneWithoutAllocationsInput
+  purchaseInvoice: Prisma.PurchaseInvoiceCreateNestedOneWithoutApAllocationsInput
+}
+
+export type ApPaymentAllocationUncheckedCreateWithoutPaymentMethodInput = {
+  id?: string
+  organizationId: string
+  supplierDebtId: string
+  purchaseInvoiceId: string
+  referenceNumber?: string | null
+  allocationType?: $Enums.AllocationType
+  amount: number
+  allocatedAt?: Date | string
+  notes?: string | null
+}
+
+export type ApPaymentAllocationCreateOrConnectWithoutPaymentMethodInput = {
+  where: Prisma.ApPaymentAllocationWhereUniqueInput
+  create: Prisma.XOR<Prisma.ApPaymentAllocationCreateWithoutPaymentMethodInput, Prisma.ApPaymentAllocationUncheckedCreateWithoutPaymentMethodInput>
+}
+
+export type ApPaymentAllocationCreateManyPaymentMethodInputEnvelope = {
+  data: Prisma.ApPaymentAllocationCreateManyPaymentMethodInput | Prisma.ApPaymentAllocationCreateManyPaymentMethodInput[]
+  skipDuplicates?: boolean
+}
+
+export type ApPaymentAllocationUpsertWithWhereUniqueWithoutPaymentMethodInput = {
+  where: Prisma.ApPaymentAllocationWhereUniqueInput
+  update: Prisma.XOR<Prisma.ApPaymentAllocationUpdateWithoutPaymentMethodInput, Prisma.ApPaymentAllocationUncheckedUpdateWithoutPaymentMethodInput>
+  create: Prisma.XOR<Prisma.ApPaymentAllocationCreateWithoutPaymentMethodInput, Prisma.ApPaymentAllocationUncheckedCreateWithoutPaymentMethodInput>
+}
+
+export type ApPaymentAllocationUpdateWithWhereUniqueWithoutPaymentMethodInput = {
+  where: Prisma.ApPaymentAllocationWhereUniqueInput
+  data: Prisma.XOR<Prisma.ApPaymentAllocationUpdateWithoutPaymentMethodInput, Prisma.ApPaymentAllocationUncheckedUpdateWithoutPaymentMethodInput>
+}
+
+export type ApPaymentAllocationUpdateManyWithWhereWithoutPaymentMethodInput = {
+  where: Prisma.ApPaymentAllocationScalarWhereInput
+  data: Prisma.XOR<Prisma.ApPaymentAllocationUpdateManyMutationInput, Prisma.ApPaymentAllocationUncheckedUpdateManyWithoutPaymentMethodInput>
+}
+
+export type ApPaymentAllocationCreateWithoutPurchaseInvoiceInput = {
+  id?: string
+  referenceNumber?: string | null
+  allocationType?: $Enums.AllocationType
+  amount: number
+  allocatedAt?: Date | string
+  notes?: string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutApAllocationsInput
+  supplierDebt: Prisma.SupplierDebtCreateNestedOneWithoutAllocationsInput
+  paymentMethod?: Prisma.PaymentMethodCreateNestedOneWithoutApPaymentAllocationsInput
 }
 
 export type ApPaymentAllocationUncheckedCreateWithoutPurchaseInvoiceInput = {
   id?: string
   organizationId: string
   supplierDebtId: string
+  paymentMethodId?: string | null
+  referenceNumber?: string | null
   allocationType?: $Enums.AllocationType
   amount: number
   allocatedAt?: Date | string
@@ -671,18 +819,22 @@ export type ApPaymentAllocationUpdateManyWithWhereWithoutPurchaseInvoiceInput = 
 
 export type ApPaymentAllocationCreateWithoutSupplierDebtInput = {
   id?: string
+  referenceNumber?: string | null
   allocationType?: $Enums.AllocationType
   amount: number
   allocatedAt?: Date | string
   notes?: string | null
   organization: Prisma.OrganizationCreateNestedOneWithoutApAllocationsInput
   purchaseInvoice: Prisma.PurchaseInvoiceCreateNestedOneWithoutApAllocationsInput
+  paymentMethod?: Prisma.PaymentMethodCreateNestedOneWithoutApPaymentAllocationsInput
 }
 
 export type ApPaymentAllocationUncheckedCreateWithoutSupplierDebtInput = {
   id?: string
   organizationId: string
   purchaseInvoiceId: string
+  paymentMethodId?: string | null
+  referenceNumber?: string | null
   allocationType?: $Enums.AllocationType
   amount: number
   allocatedAt?: Date | string
@@ -719,6 +871,8 @@ export type ApPaymentAllocationCreateManyOrganizationInput = {
   id?: string
   supplierDebtId: string
   purchaseInvoiceId: string
+  paymentMethodId?: string | null
+  referenceNumber?: string | null
   allocationType?: $Enums.AllocationType
   amount: number
   allocatedAt?: Date | string
@@ -727,18 +881,22 @@ export type ApPaymentAllocationCreateManyOrganizationInput = {
 
 export type ApPaymentAllocationUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allocationType?: Prisma.EnumAllocationTypeFieldUpdateOperationsInput | $Enums.AllocationType
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   allocatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supplierDebt?: Prisma.SupplierDebtUpdateOneRequiredWithoutAllocationsNestedInput
   purchaseInvoice?: Prisma.PurchaseInvoiceUpdateOneRequiredWithoutApAllocationsNestedInput
+  paymentMethod?: Prisma.PaymentMethodUpdateOneWithoutApPaymentAllocationsNestedInput
 }
 
 export type ApPaymentAllocationUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   supplierDebtId?: Prisma.StringFieldUpdateOperationsInput | string
   purchaseInvoiceId?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentMethodId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allocationType?: Prisma.EnumAllocationTypeFieldUpdateOperationsInput | $Enums.AllocationType
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   allocatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -749,6 +907,56 @@ export type ApPaymentAllocationUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   supplierDebtId?: Prisma.StringFieldUpdateOperationsInput | string
   purchaseInvoiceId?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentMethodId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allocationType?: Prisma.EnumAllocationTypeFieldUpdateOperationsInput | $Enums.AllocationType
+  amount?: Prisma.FloatFieldUpdateOperationsInput | number
+  allocatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type ApPaymentAllocationCreateManyPaymentMethodInput = {
+  id?: string
+  organizationId: string
+  supplierDebtId: string
+  purchaseInvoiceId: string
+  referenceNumber?: string | null
+  allocationType?: $Enums.AllocationType
+  amount: number
+  allocatedAt?: Date | string
+  notes?: string | null
+}
+
+export type ApPaymentAllocationUpdateWithoutPaymentMethodInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allocationType?: Prisma.EnumAllocationTypeFieldUpdateOperationsInput | $Enums.AllocationType
+  amount?: Prisma.FloatFieldUpdateOperationsInput | number
+  allocatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutApAllocationsNestedInput
+  supplierDebt?: Prisma.SupplierDebtUpdateOneRequiredWithoutAllocationsNestedInput
+  purchaseInvoice?: Prisma.PurchaseInvoiceUpdateOneRequiredWithoutApAllocationsNestedInput
+}
+
+export type ApPaymentAllocationUncheckedUpdateWithoutPaymentMethodInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  supplierDebtId?: Prisma.StringFieldUpdateOperationsInput | string
+  purchaseInvoiceId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allocationType?: Prisma.EnumAllocationTypeFieldUpdateOperationsInput | $Enums.AllocationType
+  amount?: Prisma.FloatFieldUpdateOperationsInput | number
+  allocatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type ApPaymentAllocationUncheckedUpdateManyWithoutPaymentMethodInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  supplierDebtId?: Prisma.StringFieldUpdateOperationsInput | string
+  purchaseInvoiceId?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allocationType?: Prisma.EnumAllocationTypeFieldUpdateOperationsInput | $Enums.AllocationType
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   allocatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -759,6 +967,8 @@ export type ApPaymentAllocationCreateManyPurchaseInvoiceInput = {
   id?: string
   organizationId: string
   supplierDebtId: string
+  paymentMethodId?: string | null
+  referenceNumber?: string | null
   allocationType?: $Enums.AllocationType
   amount: number
   allocatedAt?: Date | string
@@ -767,18 +977,22 @@ export type ApPaymentAllocationCreateManyPurchaseInvoiceInput = {
 
 export type ApPaymentAllocationUpdateWithoutPurchaseInvoiceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allocationType?: Prisma.EnumAllocationTypeFieldUpdateOperationsInput | $Enums.AllocationType
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   allocatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutApAllocationsNestedInput
   supplierDebt?: Prisma.SupplierDebtUpdateOneRequiredWithoutAllocationsNestedInput
+  paymentMethod?: Prisma.PaymentMethodUpdateOneWithoutApPaymentAllocationsNestedInput
 }
 
 export type ApPaymentAllocationUncheckedUpdateWithoutPurchaseInvoiceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   supplierDebtId?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentMethodId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allocationType?: Prisma.EnumAllocationTypeFieldUpdateOperationsInput | $Enums.AllocationType
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   allocatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -789,6 +1003,8 @@ export type ApPaymentAllocationUncheckedUpdateManyWithoutPurchaseInvoiceInput = 
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   supplierDebtId?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentMethodId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allocationType?: Prisma.EnumAllocationTypeFieldUpdateOperationsInput | $Enums.AllocationType
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   allocatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -799,6 +1015,8 @@ export type ApPaymentAllocationCreateManySupplierDebtInput = {
   id?: string
   organizationId: string
   purchaseInvoiceId: string
+  paymentMethodId?: string | null
+  referenceNumber?: string | null
   allocationType?: $Enums.AllocationType
   amount: number
   allocatedAt?: Date | string
@@ -807,18 +1025,22 @@ export type ApPaymentAllocationCreateManySupplierDebtInput = {
 
 export type ApPaymentAllocationUpdateWithoutSupplierDebtInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allocationType?: Prisma.EnumAllocationTypeFieldUpdateOperationsInput | $Enums.AllocationType
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   allocatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutApAllocationsNestedInput
   purchaseInvoice?: Prisma.PurchaseInvoiceUpdateOneRequiredWithoutApAllocationsNestedInput
+  paymentMethod?: Prisma.PaymentMethodUpdateOneWithoutApPaymentAllocationsNestedInput
 }
 
 export type ApPaymentAllocationUncheckedUpdateWithoutSupplierDebtInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   purchaseInvoiceId?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentMethodId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allocationType?: Prisma.EnumAllocationTypeFieldUpdateOperationsInput | $Enums.AllocationType
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   allocatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -829,6 +1051,8 @@ export type ApPaymentAllocationUncheckedUpdateManyWithoutSupplierDebtInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   purchaseInvoiceId?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentMethodId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referenceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   allocationType?: Prisma.EnumAllocationTypeFieldUpdateOperationsInput | $Enums.AllocationType
   amount?: Prisma.FloatFieldUpdateOperationsInput | number
   allocatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -842,6 +1066,8 @@ export type ApPaymentAllocationSelect<ExtArgs extends runtime.Types.Extensions.I
   organizationId?: boolean
   supplierDebtId?: boolean
   purchaseInvoiceId?: boolean
+  paymentMethodId?: boolean
+  referenceNumber?: boolean
   allocationType?: boolean
   amount?: boolean
   allocatedAt?: boolean
@@ -849,6 +1075,7 @@ export type ApPaymentAllocationSelect<ExtArgs extends runtime.Types.Extensions.I
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   supplierDebt?: boolean | Prisma.SupplierDebtDefaultArgs<ExtArgs>
   purchaseInvoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
+  paymentMethod?: boolean | Prisma.ApPaymentAllocation$paymentMethodArgs<ExtArgs>
 }, ExtArgs["result"]["apPaymentAllocation"]>
 
 
@@ -858,17 +1085,20 @@ export type ApPaymentAllocationSelectScalar = {
   organizationId?: boolean
   supplierDebtId?: boolean
   purchaseInvoiceId?: boolean
+  paymentMethodId?: boolean
+  referenceNumber?: boolean
   allocationType?: boolean
   amount?: boolean
   allocatedAt?: boolean
   notes?: boolean
 }
 
-export type ApPaymentAllocationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "supplierDebtId" | "purchaseInvoiceId" | "allocationType" | "amount" | "allocatedAt" | "notes", ExtArgs["result"]["apPaymentAllocation"]>
+export type ApPaymentAllocationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "supplierDebtId" | "purchaseInvoiceId" | "paymentMethodId" | "referenceNumber" | "allocationType" | "amount" | "allocatedAt" | "notes", ExtArgs["result"]["apPaymentAllocation"]>
 export type ApPaymentAllocationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   supplierDebt?: boolean | Prisma.SupplierDebtDefaultArgs<ExtArgs>
   purchaseInvoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
+  paymentMethod?: boolean | Prisma.ApPaymentAllocation$paymentMethodArgs<ExtArgs>
 }
 
 export type $ApPaymentAllocationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -877,12 +1107,15 @@ export type $ApPaymentAllocationPayload<ExtArgs extends runtime.Types.Extensions
     organization: Prisma.$OrganizationPayload<ExtArgs>
     supplierDebt: Prisma.$SupplierDebtPayload<ExtArgs>
     purchaseInvoice: Prisma.$PurchaseInvoicePayload<ExtArgs>
+    paymentMethod: Prisma.$PaymentMethodPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     organizationId: string
     supplierDebtId: string
     purchaseInvoiceId: string
+    paymentMethodId: string | null
+    referenceNumber: string | null
     allocationType: $Enums.AllocationType
     amount: number
     allocatedAt: Date
@@ -1230,6 +1463,7 @@ export interface Prisma__ApPaymentAllocationClient<T, Null = never, ExtArgs exte
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   supplierDebt<T extends Prisma.SupplierDebtDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SupplierDebtDefaultArgs<ExtArgs>>): Prisma.Prisma__SupplierDebtClient<runtime.Types.Result.GetResult<Prisma.$SupplierDebtPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   purchaseInvoice<T extends Prisma.PurchaseInvoiceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>>): Prisma.Prisma__PurchaseInvoiceClient<runtime.Types.Result.GetResult<Prisma.$PurchaseInvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  paymentMethod<T extends Prisma.ApPaymentAllocation$paymentMethodArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ApPaymentAllocation$paymentMethodArgs<ExtArgs>>): Prisma.Prisma__PaymentMethodClient<runtime.Types.Result.GetResult<Prisma.$PaymentMethodPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1263,6 +1497,8 @@ export interface ApPaymentAllocationFieldRefs {
   readonly organizationId: Prisma.FieldRef<"ApPaymentAllocation", 'String'>
   readonly supplierDebtId: Prisma.FieldRef<"ApPaymentAllocation", 'String'>
   readonly purchaseInvoiceId: Prisma.FieldRef<"ApPaymentAllocation", 'String'>
+  readonly paymentMethodId: Prisma.FieldRef<"ApPaymentAllocation", 'String'>
+  readonly referenceNumber: Prisma.FieldRef<"ApPaymentAllocation", 'String'>
   readonly allocationType: Prisma.FieldRef<"ApPaymentAllocation", 'AllocationType'>
   readonly amount: Prisma.FieldRef<"ApPaymentAllocation", 'Float'>
   readonly allocatedAt: Prisma.FieldRef<"ApPaymentAllocation", 'DateTime'>
@@ -1607,6 +1843,25 @@ export type ApPaymentAllocationDeleteManyArgs<ExtArgs extends runtime.Types.Exte
    * Limit how many ApPaymentAllocations to delete.
    */
   limit?: number
+}
+
+/**
+ * ApPaymentAllocation.paymentMethod
+ */
+export type ApPaymentAllocation$paymentMethodArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PaymentMethod
+   */
+  select?: Prisma.PaymentMethodSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PaymentMethod
+   */
+  omit?: Prisma.PaymentMethodOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentMethodInclude<ExtArgs> | null
+  where?: Prisma.PaymentMethodWhereInput
 }
 
 /**

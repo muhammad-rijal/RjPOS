@@ -90,6 +90,9 @@ interface SupplierDebtItem {
 interface ApAllocationItem {
   id: string;
   amount: number;
+  paymentMethodId?: string;
+  paymentMethod?: { id: string; name: string; type: string };
+  referenceNumber?: string;
   allocatedAt: string;
   notes?: string;
 }
@@ -1147,15 +1150,25 @@ function VendorBillsContent() {
                     <table className="table" style={{ margin: 0, fontSize: '13px' }}>
                       <thead>
                         <tr>
-                          <th>{locale === 'id' ? 'Tanggal Bayar' : 'Date'}</th>
-                          <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Nominal Dibayar' : 'Amount'}</th>
-                          <th>{locale === 'id' ? 'Catatan / Referensi' : 'Notes / Reference'}</th>
+                          <th>{locale === 'id' ? 'Tanggal Bayar' : 'Payment Date'}</th>
+                          <th>{locale === 'id' ? 'Metode Pembayaran' : 'Payment Method'}</th>
+                          <th>{locale === 'id' ? 'No. Referensi' : 'Reference #'}</th>
+                          <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Nominal Dibayar' : 'Payment Amount'}</th>
+                          <th>{locale === 'id' ? 'Catatan' : 'Notes'}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {detailInvoice.apAllocations.map((alloc) => (
                           <tr key={alloc.id}>
                             <td>{fmtDate(alloc.allocatedAt)}</td>
+                            <td>
+                              <span className="badge badge-info" style={{ fontWeight: 600 }}>
+                                {alloc.paymentMethod?.name || (alloc.paymentMethodId ? 'Metode Lain' : '-')}
+                              </span>
+                            </td>
+                            <td style={{ fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
+                              {alloc.referenceNumber || '-'}
+                            </td>
                             <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--success)' }}>
                               {fmtCurrency(alloc.amount)}
                             </td>
