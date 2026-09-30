@@ -24,6 +24,10 @@ export const translations = {
     'login.verifying': 'Verifying credentials...',
     'login.emptyFields': 'Please enter both email and password.',
     'login.failed': 'Login failed. Please check your email and password.',
+    'login.invalidCredentials': 'Invalid email or password. Please check your credentials and try again.',
+    'login.tooManyAttempts': 'Too many failed login attempts. Please wait a few minutes before trying again.',
+    'login.accountDeactivated': 'Your account has been deactivated. Please contact system administrator.',
+    'login.networkError': 'Unable to connect to the backend API server. Please check your network connection.',
 
     // Navigation / Sidebar
     'nav.mainOverview': 'DASHBOARD & OVERVIEW',
@@ -724,6 +728,10 @@ export const translations = {
     'login.verifying': 'Memverifikasi akun...',
     'login.emptyFields': 'Harap masukkan email dan kata sandi.',
     'login.failed': 'Login gagal. Periksa kembali email dan kata sandi.',
+    'login.invalidCredentials': 'Email atau kata sandi yang Anda masukkan salah. Silakan periksa kembali.',
+    'login.tooManyAttempts': 'Terlalu banyak percobaan login gagal. Silakan tunggu beberapa menit.',
+    'login.accountDeactivated': 'Akun Anda telah dinonaktifkan. Silakan hubungi Administrator sistem.',
+    'login.networkError': 'Gagal terhubung ke server backend API. Pastikan container API sedang berjalan.',
 
     // Navigation / Sidebar
     'nav.mainOverview': 'RINGKASAN & ANALITIKA',

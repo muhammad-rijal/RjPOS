@@ -58,10 +58,42 @@ export default function LoginPage() {
     }
   }, [isOtpStep]);
 
+  const getLocalizedErrorMessage = (rawError: any): string => {
+    const msg = (typeof rawError === 'string' ? rawError : rawError?.message || '').toLowerCase();
+    if (
+      msg.includes('invalid email or password') ||
+      msg.includes('invalid credentials') ||
+      msg.includes('unauthorized') ||
+      msg.includes('401') ||
+      msg.includes('password') ||
+      msg.includes('email')
+    ) {
+      return t('login.invalidCredentials') || (locale === 'id'
+        ? 'Email atau kata sandi yang Anda masukkan salah. Silakan periksa kembali.'
+        : 'Invalid email or password. Please check your credentials and try again.');
+    }
+    if (msg.includes('too many') || msg.includes('rate limit') || msg.includes('429')) {
+      return t('login.tooManyAttempts') || (locale === 'id'
+        ? 'Terlalu banyak percobaan login gagal. Silakan tunggu beberapa menit.'
+        : 'Too many failed login attempts. Please wait a few minutes before trying again.');
+    }
+    if (msg.includes('deactivated') || msg.includes('inactive') || msg.includes('blocked')) {
+      return t('login.accountDeactivated') || (locale === 'id'
+        ? 'Akun Anda telah dinonaktifkan. Silakan hubungi Administrator sistem.'
+        : 'Your account has been deactivated. Please contact system administrator.');
+    }
+    if (msg.includes('network') || msg.includes('fetch') || msg.includes('failed to fetch') || msg.includes('connection error')) {
+      return t('login.networkError') || (locale === 'id'
+        ? 'Gagal terhubung ke server backend API. Pastikan container API sedang berjalan.'
+        : 'Unable to connect to the backend API server. Please check your network connection.');
+    }
+    return rawError?.message || t('login.failed') || (locale === 'id' ? 'Login gagal. Periksa kembali email dan kata sandi.' : 'Login failed. Please check your email and password.');
+  };
+
   const handleLogin = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!email || !password) {
-      setError(t('login.emptyFields') || 'Silakan isi email dan password.');
+    if (!email.trim() || !password) {
+      setError(t('login.emptyFields') || (locale === 'id' ? 'Harap masukkan email dan kata sandi.' : 'Please enter both email and password.'));
       return;
     }
 
@@ -70,7 +102,7 @@ export default function LoginPage() {
     setIsSubmitting(true);
 
     try {
-      const result = await login(email, password);
+      const result = await login(email.trim(), password);
       if (result.requireOtp) {
         setIsOtpStep(true);
         setTempToken(result.tempToken);
@@ -80,7 +112,7 @@ export default function LoginPage() {
         setOtpDigits(['', '', '', '', '', '']);
       }
     } catch (err: any) {
-      setError(err.message || t('login.failed') || 'Login gagal, periksa email dan password.');
+      setError(getLocalizedErrorMessage(err));
     } finally {
       setIsSubmitting(false);
     }
@@ -381,26 +413,41 @@ export default function LoginPage() {
               {/* Error Banner */}
               {error && (
                 <div
+                  role="alert"
                   style={{
                     padding: '12px 16px',
                     borderRadius: 'var(--radius-md)',
-                    backgroundColor: 'var(--color-danger-bg, #FEF2F2)',
-                    border: '1px solid var(--color-danger, #EF4444)',
-                    color: 'var(--color-danger, #EF4444)',
+                    backgroundColor: 'rgba(239, 68, 68, 0.12)',
+                    border: '1px solid rgba(239, 68, 68, 0.4)',
+                    color: '#EF4444',
                     fontSize: '13px',
                     fontWeight: 600,
                     marginBottom: '20px',
                     display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
+                    alignItems: 'flex-start',
+                    gap: '10px',
+                    boxShadow: '0 2px 8px rgba(239, 68, 68, 0.15)',
+                    animation: 'shake 0.3s ease-in-out',
                   }}
                 >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <circle cx="12" cy="12" r="10" />
-                    <line x1="12" y1="8" x2="12" y2="12" />
-                    <line x1="12" y1="16" x2="12.01" y2="16" />
-                  </svg>
-                  <span>{error}</span>
+                  <span style={{ fontSize: '16px', flexShrink: 0, marginTop: '1px' }}>⚠️</span>
+                  <div style={{ flex: 1, lineHeight: 1.4 }}>{error}</div>
+                  <button
+                    type="button"
+                    onClick={() => setError(null)}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: '#EF4444',
+                      cursor: 'pointer',
+                      fontSize: '14px',
+                      padding: '0 4px',
+                      opacity: 0.8,
+                    }}
+                    title={locale === 'id' ? 'Tutup pesan' : 'Dismiss'}
+                  >
+                    ✕
+                  </button>
                 </div>
               )}
 
@@ -415,7 +462,10 @@ export default function LoginPage() {
                     className="form-input"
                     placeholder="name@company.com"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (error) setError(null);
+                    }}
                     autoComplete="email"
                     required
                   />
@@ -431,7 +481,10 @@ export default function LoginPage() {
                     className="form-input"
                     placeholder="••••••••"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (error) setError(null);
+                    }}
                     autoComplete="current-password"
                     required
                   />
