@@ -1,13 +1,18 @@
 # Dependencies
 node_modules
+**/node_modules
 .pnpm-store
 .npm
 
 # Next.js & Build Output
 .next
+**/.next
 dist
+**/dist
 out
+**/out
 build
+**/build
 *.tsbuildinfo
 
 # Environment & Local Configurations

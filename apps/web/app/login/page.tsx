@@ -59,35 +59,67 @@ export default function LoginPage() {
   }, [isOtpStep]);
 
   const getLocalizedErrorMessage = (rawError: any): string => {
-    const msg = (typeof rawError === 'string' ? rawError : rawError?.message || '').toLowerCase();
+    console.error('[RjPOS Login Error]', rawError);
+    const msg = (
+      typeof rawError === 'string'
+        ? rawError
+        : rawError?.message || rawError?.error || ''
+    ).toLowerCase();
+
     if (
       msg.includes('invalid email or password') ||
       msg.includes('invalid credentials') ||
       msg.includes('unauthorized') ||
       msg.includes('401') ||
       msg.includes('password') ||
-      msg.includes('email')
+      msg.includes('email') ||
+      msg.includes('not found') ||
+      msg.includes('user')
     ) {
-      return t('login.invalidCredentials') || (locale === 'id'
-        ? 'Email atau kata sandi yang Anda masukkan salah. Silakan periksa kembali.'
-        : 'Invalid email or password. Please check your credentials and try again.');
+      return (
+        t('login.invalidCredentials') ||
+        (locale === 'id'
+          ? 'Email atau kata sandi yang Anda masukkan salah. Silakan periksa kembali.'
+          : 'Invalid email or password. Please check your credentials and try again.')
+      );
     }
     if (msg.includes('too many') || msg.includes('rate limit') || msg.includes('429')) {
-      return t('login.tooManyAttempts') || (locale === 'id'
-        ? 'Terlalu banyak percobaan login gagal. Silakan tunggu beberapa menit.'
-        : 'Too many failed login attempts. Please wait a few minutes before trying again.');
+      return (
+        t('login.tooManyAttempts') ||
+        (locale === 'id'
+          ? 'Terlalu banyak percobaan login gagal. Silakan tunggu beberapa menit.'
+          : 'Too many failed login attempts. Please wait a few minutes before trying again.')
+      );
     }
     if (msg.includes('deactivated') || msg.includes('inactive') || msg.includes('blocked')) {
-      return t('login.accountDeactivated') || (locale === 'id'
-        ? 'Akun Anda telah dinonaktifkan. Silakan hubungi Administrator sistem.'
-        : 'Your account has been deactivated. Please contact system administrator.');
+      return (
+        t('login.accountDeactivated') ||
+        (locale === 'id'
+          ? 'Akun Anda telah dinonaktifkan. Silakan hubungi Administrator sistem.'
+          : 'Your account has been deactivated. Please contact system administrator.')
+      );
     }
-    if (msg.includes('network') || msg.includes('fetch') || msg.includes('failed to fetch') || msg.includes('connection error')) {
-      return t('login.networkError') || (locale === 'id'
-        ? 'Gagal terhubung ke server backend API. Pastikan container API sedang berjalan.'
-        : 'Unable to connect to the backend API server. Please check your network connection.');
+    if (
+      msg.includes('network') ||
+      msg.includes('fetch') ||
+      msg.includes('failed to fetch') ||
+      msg.includes('connection error') ||
+      msg.includes('refused')
+    ) {
+      return (
+        t('login.networkError') ||
+        (locale === 'id'
+          ? 'Gagal terhubung ke server backend API. Pastikan server API sedang berjalan.'
+          : 'Unable to connect to the backend API server. Please check your network connection.')
+      );
     }
-    return rawError?.message || t('login.failed') || (locale === 'id' ? 'Login gagal. Periksa kembali email dan kata sandi.' : 'Login failed. Please check your email and password.');
+    return (
+      rawError?.message ||
+      t('login.invalidCredentials') ||
+      (locale === 'id'
+        ? 'Email atau kata sandi yang Anda masukkan salah. Silakan periksa kembali.'
+        : 'Invalid email or password. Please check your credentials and try again.')
+    );
   };
 
   const handleLogin = async (e?: React.FormEvent) => {

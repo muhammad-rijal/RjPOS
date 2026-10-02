@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
@@ -42,6 +42,14 @@ interface CustomerDisplayState {
 }
 
 export default function CustomerDisplayPage() {
+  return (
+    <Suspense fallback={<div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#0F172A', color: '#94A3B8' }}>Loading Customer Display...</div>}>
+      <CustomerDisplayContent />
+    </Suspense>
+  );
+}
+
+function CustomerDisplayContent() {
   const { locale, setLocale } = useI18n();
   const searchParams = useSearchParams();
   const registerId = searchParams?.get('registerId');

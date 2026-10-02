@@ -25,6 +25,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     }
   }, [isLoading, token, isPublicPage, router]);
 
+  // Public views & Customer Display (100% clean standalone viewport)
+  if (isPublicPage) {
+    return <>{children}</>;
+  }
+
   if (isLoading) {
     return (
       <div
@@ -49,8 +54,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Public views & Customer Display (100% clean standalone viewport)
-  if (isPublicPage || !token) {
+  if (!token) {
     return <>{children}</>;
   }
 

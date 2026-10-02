@@ -572,7 +572,8 @@ export class AuthService {
     };
   }
 
-  private hashToken(token: string): string {
+  private hashToken(token?: string): string {
+    if (!token) return '';
     return createHash('sha256').update(token).digest('hex');
   }
 }

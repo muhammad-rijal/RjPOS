@@ -225,14 +225,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const login = async (email: string, password: string): Promise<LoginOtpResult | { requireOtp: false }> => {
-    setIsLoading(true);
     try {
       const deviceToken = safeLocalStorage.getItem('rjpos_device_token') || undefined;
       const response = await api.post<any>('/auth/login', { email, password, deviceToken });
 
       // If 2FA OTP challenge is triggered
       if (response && response.requireOtp === true) {
-        setIsLoading(false);
         return {
           requireOtp: true,
           tempToken: response.tempToken,
@@ -273,7 +271,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       router.push('/');
       return { requireOtp: false };
     } catch (error) {
-      setIsLoading(false);
       throw error;
     }
   };
@@ -284,7 +281,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     rememberDevice?: boolean;
     deviceName?: string;
   }) => {
-    setIsLoading(true);
     try {
       const response = await api.post<any>('/auth/login/verify-otp', params);
       const { accessToken, user: rawUser, deviceToken } = response;
@@ -315,7 +311,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await fetchUserResources();
       router.push('/');
     } catch (error) {
-      setIsLoading(false);
       throw error;
     }
   };
