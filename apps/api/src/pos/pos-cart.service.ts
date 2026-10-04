@@ -1337,6 +1337,10 @@ export class PosCartService {
     const storeInfo = {
       storeName: register.outlet.name,
       logoUrl: register.outlet.logoUrl,
+      address: register.outlet.address,
+      phone: register.outlet.phone,
+      email: register.outlet.email,
+      socialMedia: register.outlet.socialMedia,
       promoMediaUrl: register.outlet.promoMediaUrl,
       promoMediaType: register.outlet.promoMediaType ?? 'IMAGE',
       promoBannerText: register.outlet.promoBannerText,
