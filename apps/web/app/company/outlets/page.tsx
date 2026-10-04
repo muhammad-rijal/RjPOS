@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { useToast } from '@/lib/toast-context';
+import { SocialMediaIcon } from '@/components/common/SocialMediaIcons';
 
 export type OutletStatusType = 'ACTIVE' | 'RENOVATION' | 'TEMPORARILY_CLOSED' | 'COMING_SOON' | 'INACTIVE';
 
@@ -834,31 +835,26 @@ export default function OutletsPage() {
                       if (smList.length === 0) return null;
                       return (
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '6px' }}>
-                          {smList.map((sm, smIdx) => {
-                            const icon =
-                              sm.platform === 'INSTAGRAM' ? '📸' :
-                              sm.platform === 'TIKTOK' ? '🎵' :
-                              sm.platform === 'WHATSAPP' ? '💬' :
-                              sm.platform === 'FACEBOOK' ? '👥' :
-                              sm.platform === 'WEBSITE' ? '🌐' :
-                              sm.platform === 'YOUTUBE' ? '🎥' :
-                              sm.platform === 'TWITTER' ? '🐦' : '🔗';
-                            return (
-                              <span
-                                key={smIdx}
-                                className="badge"
-                                style={{
-                                  fontSize: '10px',
-                                  padding: '1px 6px',
-                                  background: 'rgba(56, 189, 248, 0.12)',
-                                  color: 'var(--brand-ocean)',
-                                  border: '1px solid rgba(56, 189, 248, 0.25)',
-                                }}
-                              >
-                                {icon} {sm.value}
-                              </span>
-                            );
-                          })}
+                          {smList.map((sm, smIdx) => (
+                            <span
+                              key={smIdx}
+                              className="badge"
+                              style={{
+                                fontSize: '11px',
+                                padding: '2px 8px',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '5px',
+                                background: 'rgba(56, 189, 248, 0.1)',
+                                color: 'var(--text-main)',
+                                border: '1px solid rgba(56, 189, 248, 0.25)',
+                                borderRadius: 'var(--radius-full)',
+                              }}
+                            >
+                              <SocialMediaIcon platform={sm.platform} size={13} />
+                              <span>{sm.value}</span>
+                            </span>
+                          ))}
                         </div>
                       );
                     })()}

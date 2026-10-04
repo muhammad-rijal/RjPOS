@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
 import { safeLocalStorage } from '@/lib/safe-storage';
+import { SocialMediaIcon } from '@/components/common/SocialMediaIcons';
 
 interface ComboSubItem {
   id: string;
@@ -76,6 +77,96 @@ interface CustomerDisplayState {
   amountPaid?: number;
   changeDue?: number;
   qrisPayload?: string;
+}
+
+function RunningPromoMarquee({
+  promoText,
+  outletName,
+  locale,
+  compact = false,
+}: {
+  promoText?: string;
+  outletName?: string;
+  locale: string;
+  compact?: boolean;
+}) {
+  const slogans = React.useMemo(() => {
+    const list: Array<{ icon: string; text: string }> = [];
+
+    if (promoText && promoText.trim()) {
+      list.push({ icon: '🔥', text: promoText.trim() });
+    }
+
+    if (locale === 'id') {
+      list.push({
+        icon: '✨',
+        text: `Selamat Datang di ${outletName || 'Toko Kami'}! Nikmati Pelayanan Cepat & Belanja Menyenangkan.`,
+      });
+      list.push({
+        icon: '💳',
+        text: 'Menerima Berbagai Tender Pembayaran: QRIS Dinamis, Kartu Debit/Kredit EDC, Transfer & Tunai.',
+      });
+      list.push({
+        icon: '🎁',
+        text: 'Kumpulkan Reward Poin Tiap Belanja & Dapatkan Penawaran Diskon Spesial Eksklusif Member!',
+      });
+      list.push({
+        icon: '🛍️',
+        text: 'Periksa Kembali Barang Belanjaan & Struk Pembayaran Anda Sebelum Meninggalkan Kasir.',
+      });
+    } else {
+      list.push({
+        icon: '✨',
+        text: `Welcome to ${outletName || 'Our Store'}! Enjoy Fast, Secure & Pleasant Checkout Experience.`,
+      });
+      list.push({
+        icon: '💳',
+        text: 'Payment Methods Accepted: Dynamic QRIS, EDC Debit/Credit Cards, Bank Transfer & Cash.',
+      });
+      list.push({
+        icon: '🎁',
+        text: 'Collect Reward Points with Every Purchase & Unlock Exclusive Member Privileges!',
+      });
+      list.push({
+        icon: '🛍️',
+        text: 'Please check your items and receipt before leaving the cashier counter.',
+      });
+    }
+
+    return list;
+  }, [promoText, outletName, locale]);
+
+  return (
+    <div
+      className="running-marquee-wrapper"
+      style={{
+        padding: compact ? '4px 8px' : '6px 14px',
+        margin: compact ? '0' : '10px 0',
+      }}
+    >
+      <div className="running-marquee-badge">
+        <span>📢</span>
+        <span>{locale === 'id' ? 'INFO & PROMO' : 'PROMO & NEWS'}</span>
+      </div>
+
+      <div className="running-marquee-viewport">
+        <div className="running-marquee-track">
+          {slogans.map((s, idx) => (
+            <div key={`s1-${idx}`} className="marquee-item">
+              <span className="marquee-icon">{s.icon}</span>
+              <span>{s.text}</span>
+            </div>
+          ))}
+          {slogans.map((s, idx) => (
+            <div key={`s2-${idx}`} className="marquee-item">
+              <span className="marquee-icon">{s.icon}</span>
+              <span>{s.text}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export default function CustomerDisplayPage() {
@@ -331,33 +422,28 @@ function CustomerDisplayContent() {
 
             {/* Social Media Badges */}
             {socialLinks.length > 0 && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '4px' }}>
-                {socialLinks.map((sm, smIdx) => {
-                  const icon =
-                    sm.platform === 'INSTAGRAM' ? '📸' :
-                    sm.platform === 'TIKTOK' ? '🎵' :
-                    sm.platform === 'WHATSAPP' ? '💬' :
-                    sm.platform === 'FACEBOOK' ? '👥' :
-                    sm.platform === 'WEBSITE' ? '🌐' :
-                    sm.platform === 'YOUTUBE' ? '🎥' :
-                    sm.platform === 'TWITTER' ? '🐦' : '🔗';
-                  return (
-                    <span
-                      key={smIdx}
-                      className="badge"
-                      style={{
-                        fontSize: '10px',
-                        padding: '1px 6px',
-                        background: 'rgba(56, 189, 248, 0.15)',
-                        color: 'var(--brand-ocean)',
-                        border: '1px solid rgba(56, 189, 248, 0.3)',
-                        fontWeight: 700,
-                      }}
-                    >
-                      {icon} {sm.value}
-                    </span>
-                  );
-                })}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '6px' }}>
+                {socialLinks.map((sm, smIdx) => (
+                  <span
+                    key={smIdx}
+                    className="badge"
+                    style={{
+                      fontSize: '11px',
+                      padding: '3px 8px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      background: 'rgba(255, 255, 255, 0.08)',
+                      color: 'var(--text-main)',
+                      border: '1px solid var(--border-subtle)',
+                      fontWeight: 600,
+                      borderRadius: 'var(--radius-full)',
+                    }}
+                  >
+                    <SocialMediaIcon platform={sm.platform} size={14} />
+                    <span>{sm.value}</span>
+                  </span>
+                ))}
               </div>
             )}
           </div>
@@ -443,12 +529,12 @@ function CustomerDisplayContent() {
       </header>
 
       {/* Main Screen Content */}
-      <main className="customer-display-body" style={{ display: 'flex', flexDirection: 'column', gap: '16px', overflowY: 'auto' }}>
+      <main className="customer-display-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px', overflowY: 'auto', padding: '18px 24px' }}>
         {displayState.status === 'IDLE' && displayState.items.length === 0 ? (
-          <div className="customer-idle-hero" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, padding: '20px', textAlign: 'center' }}>
+          <div className="customer-idle-hero" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, padding: '16px', textAlign: 'center' }}>
             {/* Full Hero Promotional Showcase */}
             {displayState.promoMediaUrl ? (
-              <div style={{ maxWidth: '820px', width: '100%', marginBottom: '20px', borderRadius: 'var(--radius-lg)', overflow: 'hidden', boxShadow: '0 12px 36px rgba(0,0,0,0.45)', border: '1px solid rgba(56, 189, 248, 0.25)', background: '#0B1724' }}>
+              <div style={{ maxWidth: '840px', width: '100%', marginBottom: '16px', borderRadius: 'var(--radius-lg)', overflow: 'hidden', boxShadow: '0 16px 40px rgba(0,0,0,0.5)', border: '1px solid rgba(56, 189, 248, 0.3)', background: '#0B1724' }}>
                 {displayState.promoMediaType === 'VIDEO' ? (
                   <video
                     src={displayState.promoMediaUrl}
@@ -456,210 +542,239 @@ function CustomerDisplayContent() {
                     loop
                     muted
                     playsInline
-                    style={{ width: '100%', maxHeight: '420px', objectFit: 'cover', display: 'block' }}
+                    style={{ width: '100%', maxHeight: '400px', objectFit: 'cover', display: 'block' }}
                   />
                 ) : (
                   <img
                     src={displayState.promoMediaUrl}
                     alt="Promosi Toko"
-                    style={{ width: '100%', maxHeight: '420px', objectFit: 'contain', display: 'block', margin: 'auto' }}
+                    style={{ width: '100%', maxHeight: '400px', objectFit: 'contain', display: 'block', margin: 'auto' }}
                   />
                 )}
               </div>
             ) : (
-              <div className="idle-card" style={{ marginBottom: '20px' }}>
+              <div className="idle-card" style={{ marginBottom: '16px' }}>
                 <div className="idle-icon" style={{ fontSize: '56px', marginBottom: '12px' }}>✨🛍️</div>
                 <h2 style={{ fontSize: '26px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
                   {locale === 'id' ? `Selamat Datang di ${displayState.outletName || 'Toko Kami'}` : `Welcome to ${displayState.outletName || 'Our Store'}`}
                 </h2>
                 <p style={{ color: 'var(--text-muted)', fontSize: '15px' }}>
-                  {locale === 'id' ? 'Kasir siap melayani transaksi belanja Anda dengan cepat dan nyaman.' : 'Cashier is ready to serve your checkout quickly and securely.'}
+                  {locale === 'id' ? 'Kasir siap melayani transaksi belanja Anda dengan cepat, akurat, dan nyaman.' : 'Cashier is ready to serve your checkout quickly, accurately, and securely.'}
                 </p>
               </div>
             )}
 
-            {/* Promotional Ticker */}
-            <div className="promotional-ticker" style={{ maxWidth: '750px', width: '100%', padding: '12px 24px', borderRadius: 'var(--radius-full)', background: 'rgba(56, 189, 248, 0.12)', border: '1px solid rgba(56, 189, 248, 0.3)', color: '#7DD3FC', fontSize: '15px', fontWeight: 600 }}>
-              {displayState.promoBannerText || (locale === 'id' ? '✨ Dapatkan promo poin member & potongan diskon spesial hari ini di seluruh outlet kami! ✨' : '✨ Earn member reward points and enjoy exclusive discounts today at all branches! ✨')}
+            {/* Running Promotional Slogan Banner (Infinite Marquee) */}
+            <div style={{ maxWidth: '900px', width: '100%', marginTop: '8px' }}>
+              <RunningPromoMarquee
+                promoText={displayState.promoBannerText}
+                outletName={displayState.outletName}
+                locale={locale}
+              />
+            </div>
+
+            {/* Quick Feature Badges in Idle Mode */}
+            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '14px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', background: 'rgba(255, 255, 255, 0.05)', borderRadius: 'var(--radius-full)', border: '1px solid var(--border-subtle)', fontSize: '13px' }}>
+                <span>⚡</span>
+                <span style={{ fontWeight: 600 }}>{locale === 'id' ? 'Transaksi Kasir Cepat' : 'Fast POS Checkout'}</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', background: 'rgba(255, 255, 255, 0.05)', borderRadius: 'var(--radius-full)', border: '1px solid var(--border-subtle)', fontSize: '13px' }}>
+                <span>📱</span>
+                <span style={{ fontWeight: 600 }}>{locale === 'id' ? 'QRIS & EDC Semua Bank' : 'QRIS & Multi-Tender EDC'}</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', background: 'rgba(255, 255, 255, 0.05)', borderRadius: 'var(--radius-full)', border: '1px solid var(--border-subtle)', fontSize: '13px' }}>
+                <span>🎁</span>
+                <span style={{ fontWeight: 600 }}>{locale === 'id' ? 'Program Poin Member' : 'Member Loyalty Rewards'}</span>
+              </div>
             </div>
           </div>
         ) : (
-          <div className="customer-active-grid" style={{ flex: 1 }}>
-            {/* Left: Cart Items Stream */}
-            <div className="customer-items-panel">
-              <div className="panel-title-bar">
-                <h2>{locale === 'id' ? 'Daftar Belanja Anda' : 'Your Shopping Bag'}</h2>
-                <span className="items-count-tag">
-                  {displayState.items.reduce((sum, item) => sum + item.qty, 0)} {locale === 'id' ? 'Item' : 'Items'}
-                </span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', flex: 1, minHeight: 0 }}>
+            {/* Active Transaction Screen Grid */}
+            <div className="customer-active-grid" style={{ flex: 1, minHeight: 0 }}>
+              {/* Left: Cart Items Stream */}
+              <div className="customer-items-panel">
+                <div className="panel-title-bar">
+                  <h2>{locale === 'id' ? 'Daftar Belanja Anda' : 'Your Shopping Bag'}</h2>
+                  <span className="items-count-tag">
+                    {displayState.items.reduce((sum, item) => sum + item.qty, 0)} {locale === 'id' ? 'Item' : 'Items'}
+                  </span>
+                </div>
+
+                <div className="customer-items-list">
+                  {displayState.items.map((item, idx) => {
+                    const hasDisc = Boolean(item.discountAmount && item.discountAmount > 0);
+                    const netTotal = Math.max(0, item.subtotal - (item.discountAmount || 0));
+
+                    return (
+                      <div key={idx} className="customer-item-card">
+                        <div className="item-main-details">
+                          <div className="item-name" style={{ fontWeight: 700, fontSize: '15px' }}>
+                            <span style={{ color: 'var(--brand-ocean)', marginRight: '6px' }}>#{idx + 1}</span>
+                            {item.name}
+                          </div>
+                          <div className="item-qty-price" style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
+                            {item.qty} {item.uom ? `${item.uom} ` : ''}× {formatCurrency(item.price)}
+                          </div>
+
+                          {/* Combo Product Components Breakdown on Customer Display */}
+                          {item.comboItems && item.comboItems.length > 0 && (
+                            <div style={{ marginTop: '6px', paddingLeft: '10px', borderLeft: '2px solid rgba(56, 189, 248, 0.5)', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                              <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                                📦 {locale === 'id' ? 'Isi Paket Combo:' : 'Combo Components:'}
+                              </span>
+                              {item.comboItems.map((ci, cIdx) => (
+                                <span key={cIdx} style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                                  • {ci.quantity}x {ci.name}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+
+                          {hasDisc && (
+                            <div style={{ marginTop: '4px' }}>
+                              <span className="badge badge-success" style={{ fontSize: '11px', padding: '2px 6px', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                                🏷️ {item.promoName || (locale === 'id' ? 'Diskon Item' : 'Item Discount')}: -{formatCurrency(item.discountAmount || 0)}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                        <div className="item-line-total" style={{ textAlign: 'right' }}>
+                          {hasDisc && (
+                            <div style={{ textDecoration: 'line-through', fontSize: '12px', color: 'var(--text-muted)' }}>
+                              {formatCurrency(item.subtotal)}
+                            </div>
+                          )}
+                          <div style={{ fontWeight: 800, color: hasDisc ? 'var(--color-success)' : 'inherit', fontSize: '16px' }}>
+                            {formatCurrency(netTotal)}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
 
-              <div className="customer-items-list">
-                {displayState.items.map((item, idx) => {
-                  const hasDisc = Boolean(item.discountAmount && item.discountAmount > 0);
-                  const netTotal = Math.max(0, item.subtotal - (item.discountAmount || 0));
+              {/* Right: Promotional Box & Payment/Total Display */}
+              <div className="customer-summary-panel" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                {/* Mini Promotional Media Banner while scanning */}
+                {displayState.promoMediaUrl && (
+                  <div style={{ borderRadius: 'var(--radius-md)', overflow: 'hidden', border: '1px solid rgba(56, 189, 248, 0.25)', background: '#0B1724', maxHeight: '150px' }}>
+                    {displayState.promoMediaType === 'VIDEO' ? (
+                      <video
+                        src={displayState.promoMediaUrl}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        style={{ width: '100%', maxHeight: '150px', objectFit: 'cover', display: 'block' }}
+                      />
+                    ) : (
+                      <img
+                        src={displayState.promoMediaUrl}
+                        alt="Promosi"
+                        style={{ width: '100%', maxHeight: '150px', objectFit: 'cover', display: 'block' }}
+                      />
+                    )}
+                  </div>
+                )}
 
-                  return (
-                    <div key={idx} className="customer-item-card">
-                      <div className="item-main-details">
-                        <div className="item-name" style={{ fontWeight: 700, fontSize: '15px' }}>{item.name}</div>
-                        <div className="item-qty-price" style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-                          {item.qty} {item.uom ? `${item.uom} ` : ''}× {formatCurrency(item.price)}
-                        </div>
+                {displayState.status === 'COMPLETED' ? (
+                  <div className="customer-complete-card" style={{ padding: '24px', textAlign: 'center' }}>
+                    <div className="complete-icon" style={{ fontSize: '48px', marginBottom: '8px' }}>🎉</div>
+                    <h2 style={{ fontSize: '22px', fontWeight: 800, color: 'var(--color-success)', margin: '0 0 4px' }}>
+                      {locale === 'id' ? 'Pembayaran Selesai!' : 'Payment Completed!'}
+                    </h2>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: '0 0 16px' }}>
+                      {locale === 'id' ? 'Terima kasih atas kunjungan Anda.' : 'Thank you for shopping with us.'}
+                    </p>
 
-                        {/* Combo Product Components Breakdown on Customer Display */}
-                        {item.comboItems && item.comboItems.length > 0 && (
-                          <div style={{ marginTop: '6px', paddingLeft: '10px', borderLeft: '2px solid rgba(56, 189, 248, 0.5)', display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                            <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
-                              📦 {locale === 'id' ? 'Isi Paket Combo:' : 'Combo Components:'}
-                            </span>
-                            {item.comboItems.map((ci, cIdx) => (
-                              <span key={cIdx} style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                                • {ci.quantity}x {ci.name}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-
-                        {hasDisc && (
-                          <div style={{ marginTop: '4px' }}>
-                            <span className="badge badge-success" style={{ fontSize: '11px', padding: '2px 6px', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                              🏷️ {item.promoName || (locale === 'id' ? 'Diskon Item' : 'Item Discount')}: -{formatCurrency(item.discountAmount || 0)}
-                            </span>
-                          </div>
-                        )}
+                    <div className="complete-details-box" style={{ background: 'var(--bg-canvas)', borderRadius: '10px', padding: '14px', border: '1px solid var(--border-subtle)' }}>
+                      <div className="c-row" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                        <span>{locale === 'id' ? 'Total Belanja:' : 'Grand Total:'}</span>
+                        <strong>{formatCurrency(displayState.grandTotal)}</strong>
                       </div>
-                      <div className="item-line-total" style={{ textAlign: 'right' }}>
-                        {hasDisc && (
-                          <div style={{ textDecoration: 'line-through', fontSize: '12px', color: 'var(--text-muted)' }}>
-                            {formatCurrency(item.subtotal)}
-                          </div>
-                        )}
-                        <div style={{ fontWeight: 800, color: hasDisc ? 'var(--color-success)' : 'inherit', fontSize: '16px' }}>
-                          {formatCurrency(netTotal)}
-                        </div>
+                      <div className="c-row" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                        <span>{locale === 'id' ? 'Uang Diterima:' : 'Amount Tendered:'}</span>
+                        <span>{formatCurrency(displayState.amountPaid || 0)}</span>
+                      </div>
+                      <div className="c-row c-highlight" style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '8px', borderTop: '1px dashed var(--border-subtle)', fontSize: '16px' }}>
+                        <span style={{ fontWeight: 700 }}>{locale === 'id' ? 'Kembalian:' : 'Change Due:'}</span>
+                        <strong className="text-success" style={{ color: '#22c55e', fontSize: '18px' }}>
+                          {formatCurrency(displayState.changeDue || 0)}
+                        </strong>
                       </div>
                     </div>
-                  );
-                })}
+                  </div>
+                ) : (
+                  <div className="customer-total-card">
+                    <div className="total-calculation-rows">
+                      <div className="calc-row">
+                        <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? 'Subtotal Kotor:' : 'Gross Subtotal:'}</span>
+                        <span style={{ fontWeight: 600 }}>{formatCurrency(displayState.subtotalGross || displayState.subtotal)}</span>
+                      </div>
+
+                      {Boolean((displayState.lineDiscountTotal ?? 0) > 0) && (
+                        <div className="calc-row text-success">
+                          <span>🏷️ {locale === 'id' ? 'Diskon Produk (Item):' : 'Item Discounts:'}</span>
+                          <span style={{ fontWeight: 700 }}>-{formatCurrency(displayState.lineDiscountTotal || 0)}</span>
+                        </div>
+                      )}
+
+                      {Boolean((displayState.voucherDiscountTotal ?? 0) > 0) && (
+                        <div className="calc-row" style={{ color: 'var(--brand-ocean)' }}>
+                          <span>🎟️ {locale === 'id' ? 'Potongan Voucher:' : 'Voucher Discount:'}</span>
+                          <span style={{ fontWeight: 700 }}>-{formatCurrency(displayState.voucherDiscountTotal || 0)}</span>
+                        </div>
+                      )}
+
+                      {displayState.discount > 0 && (
+                        <div className="calc-row text-success" style={{ background: 'rgba(34, 197, 94, 0.12)', padding: '6px 10px', borderRadius: 'var(--radius-sm)', margin: '4px 0', fontWeight: 800 }}>
+                          <span>✓ {locale === 'id' ? 'Total Potongan Hemat:' : 'Total Savings:'}</span>
+                          <span>-{formatCurrency(displayState.discount)}</span>
+                        </div>
+                      )}
+
+                      {displayState.tax > 0 && (
+                        <div className="calc-row">
+                          <span>{locale === 'id' ? 'PPN (Pajak):' : 'Tax (PPN):'}</span>
+                          <span>{formatCurrency(displayState.tax)}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="grand-total-hero">
+                      <span className="grand-total-label">{locale === 'id' ? 'TOTAL HARUS DIBAYAR' : 'TOTAL AMOUNT DUE'}</span>
+                      <h1 className="grand-total-amount">
+                        {formatCurrency(displayState.grandTotal)}
+                      </h1>
+                    </div>
+
+                    {displayState.paymentMethod === 'QRIS' && (
+                      <div className="qris-display-box">
+                        <p className="qris-title">{locale === 'id' ? 'Scan QRIS untuk Pembayaran' : 'Scan QRIS to Pay'}</p>
+                        <div className="qris-code-placeholder">
+                          <div className="qris-qr-mock">📱 QRIS DINAMIS</div>
+                        </div>
+                        <span className="qris-instructions">
+                          {locale === 'id' ? 'Buka aplikasi BCA / Mandiri / GoPay / OVO / Dana / ShopeePay' : 'Open any Indonesian mobile banking or e-wallet app'}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* Right: Promotional Box & Payment/Total Display */}
-            <div className="customer-summary-panel" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              {/* Mini Promotional Media Banner while scanning */}
-              {displayState.promoMediaUrl && (
-                <div style={{ borderRadius: 'var(--radius-md)', overflow: 'hidden', border: '1px solid rgba(56, 189, 248, 0.25)', background: '#0B1724', maxHeight: '160px' }}>
-                  {displayState.promoMediaType === 'VIDEO' ? (
-                    <video
-                      src={displayState.promoMediaUrl}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      style={{ width: '100%', maxHeight: '160px', objectFit: 'cover', display: 'block' }}
-                    />
-                  ) : (
-                    <img
-                      src={displayState.promoMediaUrl}
-                      alt="Promosi"
-                      style={{ width: '100%', maxHeight: '160px', objectFit: 'cover', display: 'block' }}
-                    />
-                  )}
-                </div>
-              )}
-
-              {displayState.status === 'COMPLETED' ? (
-                <div className="customer-complete-card" style={{ padding: '24px', textAlign: 'center' }}>
-                  <div className="complete-icon" style={{ fontSize: '48px', marginBottom: '8px' }}>🎉</div>
-                  <h2 style={{ fontSize: '22px', fontWeight: 800, color: 'var(--color-success)', margin: '0 0 4px' }}>
-                    {locale === 'id' ? 'Pembayaran Selesai!' : 'Payment Completed!'}
-                  </h2>
-                  <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: '0 0 16px' }}>
-                    {locale === 'id' ? 'Terima kasih atas kunjungan Anda.' : 'Thank you for shopping with us.'}
-                  </p>
-
-                  <div className="complete-details-box" style={{ background: 'var(--bg-canvas)', borderRadius: '10px', padding: '14px', border: '1px solid var(--border-subtle)' }}>
-                    <div className="c-row" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span>{locale === 'id' ? 'Total Belanja:' : 'Grand Total:'}</span>
-                      <strong>{formatCurrency(displayState.grandTotal)}</strong>
-                    </div>
-                    <div className="c-row" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span>{locale === 'id' ? 'Uang Diterima:' : 'Amount Tendered:'}</span>
-                      <span>{formatCurrency(displayState.amountPaid || 0)}</span>
-                    </div>
-                    <div className="c-row c-highlight" style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '8px', borderTop: '1px dashed var(--border-subtle)', fontSize: '16px' }}>
-                      <span style={{ fontWeight: 700 }}>{locale === 'id' ? 'Kembalian:' : 'Change Due:'}</span>
-                      <strong className="text-success" style={{ color: '#22c55e', fontSize: '18px' }}>
-                        {formatCurrency(displayState.changeDue || 0)}
-                      </strong>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="customer-total-card">
-                  <div className="total-calculation-rows">
-                    <div className="calc-row">
-                      <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? 'Subtotal Kotor:' : 'Gross Subtotal:'}</span>
-                      <span style={{ fontWeight: 600 }}>{formatCurrency(displayState.subtotalGross || displayState.subtotal)}</span>
-                    </div>
-
-                    {Boolean((displayState.lineDiscountTotal ?? 0) > 0) && (
-                      <div className="calc-row text-success">
-                        <span>🏷️ {locale === 'id' ? 'Diskon Produk (Item):' : 'Item Discounts:'}</span>
-                        <span style={{ fontWeight: 700 }}>-{formatCurrency(displayState.lineDiscountTotal || 0)}</span>
-                      </div>
-                    )}
-
-                    {Boolean((displayState.voucherDiscountTotal ?? 0) > 0) && (
-                      <div className="calc-row" style={{ color: 'var(--brand-ocean)' }}>
-                        <span>🎟️ {locale === 'id' ? 'Potongan Voucher:' : 'Voucher Discount:'}</span>
-                        <span style={{ fontWeight: 700 }}>-{formatCurrency(displayState.voucherDiscountTotal || 0)}</span>
-                      </div>
-                    )}
-
-                    {displayState.discount > 0 && (
-                      <div className="calc-row text-success" style={{ background: 'rgba(34, 197, 94, 0.12)', padding: '6px 10px', borderRadius: 'var(--radius-sm)', margin: '4px 0', fontWeight: 800 }}>
-                        <span>✓ {locale === 'id' ? 'Total Potongan Hemat:' : 'Total Savings:'}</span>
-                        <span>-{formatCurrency(displayState.discount)}</span>
-                      </div>
-                    )}
-
-                    {displayState.tax > 0 && (
-                      <div className="calc-row">
-                        <span>{locale === 'id' ? 'PPN (Pajak):' : 'Tax (PPN):'}</span>
-                        <span>{formatCurrency(displayState.tax)}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="grand-total-hero">
-                    <span className="grand-total-label">{locale === 'id' ? 'TOTAL HARUS DIBAYAR' : 'TOTAL AMOUNT DUE'}</span>
-                    <h1 className="grand-total-amount">
-                      {formatCurrency(displayState.grandTotal)}
-                    </h1>
-                  </div>
-
-                  {displayState.paymentMethod === 'QRIS' && (
-                    <div className="qris-display-box">
-                      <p className="qris-title">{locale === 'id' ? 'Scan QRIS untuk Pembayaran' : 'Scan QRIS to Pay'}</p>
-                      <div className="qris-code-placeholder">
-                        <div className="qris-qr-mock">📱 QRIS DINAMIS</div>
-                      </div>
-                      <span className="qris-instructions">
-                        {locale === 'id' ? 'Buka aplikasi BCA / Mandiri / GoPay / OVO / Dana / ShopeePay' : 'Open any Indonesian mobile banking or e-wallet app'}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Ticker in active mode */}
-              {displayState.promoBannerText && (
-                <div style={{ padding: '8px 14px', borderRadius: 'var(--radius-md)', background: 'rgba(56, 189, 248, 0.1)', border: '1px solid rgba(56, 189, 248, 0.2)', color: '#7DD3FC', fontSize: '12px', textAlign: 'center', fontWeight: 600 }}>
-                  {displayState.promoBannerText}
-                </div>
-              )}
+            {/* Persistent Running Banner during Active Scanning */}
+            <div style={{ width: '100%' }}>
+              <RunningPromoMarquee
+                promoText={displayState.promoBannerText}
+                outletName={displayState.outletName}
+                locale={locale}
+                compact={true}
+              />
             </div>
           </div>
         )}
@@ -667,7 +782,10 @@ function CustomerDisplayContent() {
 
       {/* Footer Bar */}
       <footer className="customer-display-footer" style={{ padding: '10px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: 'var(--text-muted)', borderTop: '1px solid var(--border-subtle)' }}>
-        <span>{displayState.outletName || 'RjPOS Enterprise'} • Next-Gen Point of Sale</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#22c55e', boxShadow: '0 0 8px #22c55e' }} />
+          <span>{displayState.outletName || 'RjPOS Enterprise'} • {locale === 'id' ? 'Layar Pelanggan Interaktif' : 'Customer Display'}</span>
+        </div>
         <span>{locale === 'id' ? 'Sinkronisasi Realtime:' : 'Real-time Sync:'} {lastSync.toLocaleTimeString(locale === 'id' ? 'id-ID' : 'en-US')}</span>
       </footer>
     </div>
