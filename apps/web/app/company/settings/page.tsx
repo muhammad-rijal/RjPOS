@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
+import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { useToast } from '@/lib/toast-context';
 
 interface TaxItem {
@@ -206,6 +207,20 @@ export default function SettingsPage() {
   const [channelModalOpen, setChannelModalOpen] = useState(false);
   const [channelForm, setChannelForm] = useState({ code: '', name: '', markupPercentage: 0, markupAmount: 0 });
 
+  // Confirmation Modal state
+  const [deleteConfirmState, setDeleteConfirmState] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => Promise<void>;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: async () => {},
+  });
+  const [isDeleting, setIsDeleting] = useState(false);
+
   const { toast } = useToast();
 
   const showNotification = (type: 'success' | 'error', message: string) => {
@@ -381,15 +396,27 @@ export default function SettingsPage() {
     }
   };
 
-  const handleDeleteTax = async (tx: TaxItem) => {
-    if (!window.confirm(`Apakah Anda yakin ingin menghapus pajak "${tx.name}" (${tx.code})?`)) return;
-    try {
-      await api.delete(`/company/taxes/${tx.id}`);
-      showNotification('success', `Pajak "${tx.name}" berhasil dihapus`);
-      loadAllSettings();
-    } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menghapus pajak');
-    }
+  const handleDeleteTax = (tx: TaxItem) => {
+    setDeleteConfirmState({
+      isOpen: true,
+      title: locale === 'id' ? 'Hapus Tarif Pajak' : 'Delete Tax Rate',
+      message: locale === 'id'
+        ? `Apakah Anda yakin ingin menghapus konfigurasi pajak "${tx.name}" (${tx.code})? Tindakan ini tidak dapat dibatalkan.`
+        : `Are you sure you want to delete tax rate "${tx.name}" (${tx.code})? This action cannot be undone.`,
+      onConfirm: async () => {
+        setIsDeleting(true);
+        try {
+          await api.delete(`/company/taxes/${tx.id}`);
+          showNotification('success', locale === 'id' ? `Pajak "${tx.name}" berhasil dihapus` : `Tax "${tx.name}" deleted successfully`);
+          setDeleteConfirmState((prev) => ({ ...prev, isOpen: false }));
+          loadAllSettings();
+        } catch (err: any) {
+          showNotification('error', err.message || (locale === 'id' ? 'Gagal menghapus pajak' : 'Failed to delete tax'));
+        } finally {
+          setIsDeleting(false);
+        }
+      },
+    });
   };
 
   // Payment Method Handlers (Add, Edit, Delete)
@@ -431,15 +458,27 @@ export default function SettingsPage() {
     }
   };
 
-  const handleDeletePaymentMethod = async (pm: PaymentMethodItem) => {
-    if (!window.confirm(`Apakah Anda yakin ingin menghapus metode pembayaran "${pm.name}" (${pm.code})?`)) return;
-    try {
-      await api.delete(`/company/payment-methods/${pm.id}`);
-      showNotification('success', `Metode pembayaran "${pm.name}" berhasil dihapus`);
-      loadAllSettings();
-    } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menghapus metode pembayaran');
-    }
+  const handleDeletePaymentMethod = (pm: PaymentMethodItem) => {
+    setDeleteConfirmState({
+      isOpen: true,
+      title: locale === 'id' ? 'Hapus Metode Pembayaran' : 'Delete Payment Method',
+      message: locale === 'id'
+        ? `Apakah Anda yakin ingin menghapus metode pembayaran "${pm.name}" (${pm.code})? Tindakan ini tidak dapat dibatalkan.`
+        : `Are you sure you want to delete payment method "${pm.name}" (${pm.code})? This action cannot be undone.`,
+      onConfirm: async () => {
+        setIsDeleting(true);
+        try {
+          await api.delete(`/company/payment-methods/${pm.id}`);
+          showNotification('success', locale === 'id' ? `Metode pembayaran "${pm.name}" berhasil dihapus` : `Payment method "${pm.name}" deleted successfully`);
+          setDeleteConfirmState((prev) => ({ ...prev, isOpen: false }));
+          loadAllSettings();
+        } catch (err: any) {
+          showNotification('error', err.message || (locale === 'id' ? 'Gagal menghapus metode pembayaran' : 'Failed to delete payment method'));
+        } finally {
+          setIsDeleting(false);
+        }
+      },
+    });
   };
 
   // Payment Term Handlers (Add, Edit, Delete)
@@ -482,15 +521,27 @@ export default function SettingsPage() {
     }
   };
 
-  const handleDeletePaymentTerm = async (pt: PaymentTermItem) => {
-    if (!window.confirm(`Apakah Anda yakin ingin menghapus syarat pembayaran "${pt.name}" (${pt.code})?`)) return;
-    try {
-      await api.delete(`/company/payment-terms/${pt.id}`);
-      showNotification('success', `Syarat pembayaran "${pt.name}" berhasil dihapus`);
-      loadAllSettings();
-    } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menghapus syarat pembayaran');
-    }
+  const handleDeletePaymentTerm = (pt: PaymentTermItem) => {
+    setDeleteConfirmState({
+      isOpen: true,
+      title: locale === 'id' ? 'Hapus Syarat Pembayaran' : 'Delete Payment Term',
+      message: locale === 'id'
+        ? `Apakah Anda yakin ingin menghapus syarat pembayaran "${pt.name}" (${pt.code})? Tindakan ini tidak dapat dibatalkan.`
+        : `Are you sure you want to delete payment term "${pt.name}" (${pt.code})? This action cannot be undone.`,
+      onConfirm: async () => {
+        setIsDeleting(true);
+        try {
+          await api.delete(`/company/payment-terms/${pt.id}`);
+          showNotification('success', locale === 'id' ? `Syarat pembayaran "${pt.name}" berhasil dihapus` : `Payment term "${pt.name}" deleted successfully`);
+          setDeleteConfirmState((prev) => ({ ...prev, isOpen: false }));
+          loadAllSettings();
+        } catch (err: any) {
+          showNotification('error', err.message || (locale === 'id' ? 'Gagal menghapus syarat pembayaran' : 'Failed to delete payment term'));
+        } finally {
+          setIsDeleting(false);
+        }
+      },
+    });
   };
 
   // Sales Channel Handlers (Add, Edit, Delete)
@@ -534,15 +585,27 @@ export default function SettingsPage() {
     }
   };
 
-  const handleDeleteChannel = async (ot: OrderTypeItem) => {
-    if (!window.confirm(`Apakah Anda yakin ingin menghapus channel penjualan "${ot.name}" (${ot.code})?`)) return;
-    try {
-      await api.delete(`/company/order-types/${ot.id}`);
-      showNotification('success', `Channel penjualan "${ot.name}" berhasil dihapus`);
-      loadAllSettings();
-    } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menghapus channel penjualan');
-    }
+  const handleDeleteChannel = (ot: OrderTypeItem) => {
+    setDeleteConfirmState({
+      isOpen: true,
+      title: locale === 'id' ? 'Hapus Channel Penjualan' : 'Delete Sales Channel',
+      message: locale === 'id'
+        ? `Apakah Anda yakin ingin menghapus channel penjualan "${ot.name}" (${ot.code})? Tindakan ini tidak dapat dibatalkan.`
+        : `Are you sure you want to delete sales channel "${ot.name}" (${ot.code})? This action cannot be undone.`,
+      onConfirm: async () => {
+        setIsDeleting(true);
+        try {
+          await api.delete(`/company/order-types/${ot.id}`);
+          showNotification('success', locale === 'id' ? `Channel penjualan "${ot.name}" berhasil dihapus` : `Sales channel "${ot.name}" deleted successfully`);
+          setDeleteConfirmState((prev) => ({ ...prev, isOpen: false }));
+          loadAllSettings();
+        } catch (err: any) {
+          showNotification('error', err.message || (locale === 'id' ? 'Gagal menghapus channel penjualan' : 'Failed to delete sales channel'));
+        } finally {
+          setIsDeleting(false);
+        }
+      },
+    });
   };
 
   return (
@@ -1924,8 +1987,8 @@ export default function SettingsPage() {
               </label>
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px', flexWrap: 'wrap' }}>
-              <button type="button" onClick={() => { setTaxModalOpen(false); setEditingTaxId(null); }} className="btn btn-secondary">Batal</button>
-              <button type="submit" className="btn btn-primary">{editingTaxId ? 'Perbarui Pajak' : 'Simpan Pajak'}</button>
+              <button type="button" onClick={() => { setTaxModalOpen(false); setEditingTaxId(null); }} className="btn btn-secondary">{t('common.cancel')}</button>
+              <button type="submit" className="btn btn-primary">{editingTaxId ? (locale === 'id' ? 'Perbarui Pajak' : 'Update Tax') : (locale === 'id' ? 'Simpan Pajak' : 'Save Tax')}</button>
             </div>
           </form>
         </div>
@@ -1968,11 +2031,11 @@ export default function SettingsPage() {
                 value={pmForm.type}
                 onChange={(e) => setPmForm((p) => ({ ...p, type: e.target.value }))}
               >
-                <option value="CASH">Tunai (Cash)</option>
-                <option value="CARD">Kartu Debit / Kredit (EDC)</option>
-                <option value="EWALLET">QRIS / E-Wallet</option>
-                <option value="TRANSFER">Bank Transfer</option>
-                <option value="OTHER">Lainnya</option>
+                <option value="CASH">{locale === 'id' ? 'Tunai (Cash)' : 'Cash'}</option>
+                <option value="CARD">{locale === 'id' ? 'Kartu Debit / Kredit (EDC)' : 'Debit / Credit Card (EDC)'}</option>
+                <option value="EWALLET">{locale === 'id' ? 'QRIS / E-Wallet' : 'QRIS / E-Wallet'}</option>
+                <option value="TRANSFER">{locale === 'id' ? 'Bank Transfer' : 'Bank Transfer'}</option>
+                <option value="OTHER">{locale === 'id' ? 'Lainnya' : 'Other'}</option>
               </select>
             </div>
             <div className="form-group">
@@ -1986,8 +2049,8 @@ export default function SettingsPage() {
               </label>
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px', flexWrap: 'wrap' }}>
-              <button type="button" onClick={() => { setPmModalOpen(false); setEditingPmId(null); }} className="btn btn-secondary">Batal</button>
-              <button type="submit" className="btn btn-primary">{editingPmId ? 'Perbarui Metode' : 'Simpan'}</button>
+              <button type="button" onClick={() => { setPmModalOpen(false); setEditingPmId(null); }} className="btn btn-secondary">{t('common.cancel')}</button>
+              <button type="submit" className="btn btn-primary">{editingPmId ? (locale === 'id' ? 'Perbarui Metode' : 'Update Method') : t('common.save')}</button>
             </div>
           </form>
         </div>
@@ -2002,7 +2065,7 @@ export default function SettingsPage() {
           </div>
           <form onSubmit={handleSavePaymentTerm}>
             <div className="form-group">
-              <label className="form-label">Kode *</label>
+              <label className="form-label">{locale === 'id' ? 'Kode *' : 'Code *'}</label>
               <input
                 type="text"
                 className="form-input"
@@ -2035,8 +2098,8 @@ export default function SettingsPage() {
               />
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px', flexWrap: 'wrap' }}>
-              <button type="button" onClick={() => { setTermModalOpen(false); setEditingTermId(null); }} className="btn btn-secondary">Batal</button>
-              <button type="submit" className="btn btn-primary">{editingTermId ? 'Perbarui Syarat' : 'Simpan'}</button>
+              <button type="button" onClick={() => { setTermModalOpen(false); setEditingTermId(null); }} className="btn btn-secondary">{t('common.cancel')}</button>
+              <button type="submit" className="btn btn-primary">{editingTermId ? (locale === 'id' ? 'Perbarui Syarat' : 'Update Term') : t('common.save')}</button>
             </div>
           </form>
         </div>
@@ -2096,12 +2159,25 @@ export default function SettingsPage() {
               </div>
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px', flexWrap: 'wrap' }}>
-              <button type="button" onClick={() => { setChannelModalOpen(false); setEditingChannelId(null); }} className="btn btn-secondary">Batal</button>
-              <button type="submit" className="btn btn-primary">{editingChannelId ? 'Perbarui Channel' : 'Simpan'}</button>
+              <button type="button" onClick={() => { setChannelModalOpen(false); setEditingChannelId(null); }} className="btn btn-secondary">{t('common.cancel')}</button>
+              <button type="submit" className="btn btn-primary">{editingChannelId ? (locale === 'id' ? 'Perbarui Channel' : 'Update Channel') : t('common.save')}</button>
             </div>
           </form>
         </div>
       </ModalPortal>
+
+      {/* Standardized Deletion Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={deleteConfirmState.isOpen}
+        title={deleteConfirmState.title}
+        message={deleteConfirmState.message}
+        confirmLabel={locale === 'id' ? 'Ya, Hapus Data' : 'Yes, Delete'}
+        cancelLabel={locale === 'id' ? 'Batal' : 'Cancel'}
+        variant="danger"
+        isLoading={isDeleting}
+        onConfirm={deleteConfirmState.onConfirm}
+        onCancel={() => setDeleteConfirmState((prev) => ({ ...prev, isOpen: false }))}
+      />
     </div>
   );
 }

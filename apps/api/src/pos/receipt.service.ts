@@ -79,7 +79,17 @@ export class ReceiptService {
         salesChannel: true,
         lines: {
           include: {
-            product: true,
+            product: {
+              include: {
+                comboItems: {
+                  include: {
+                    componentProduct: {
+                      include: { baseUom: true },
+                    },
+                  },
+                },
+              },
+            },
             uom: true,
           },
         },
@@ -128,6 +138,17 @@ export class ReceiptService {
       discountAmount: l.discountAmount,
       taxRate: l.taxRate,
       lineTotal: l.subtotal,
+      isCombo: l.product.type === 'COMBO',
+      comboItems:
+        l.product.type === 'COMBO' && l.product.comboItems && l.product.comboItems.length > 0
+          ? l.product.comboItems.map((ci) => ({
+              id: ci.id,
+              name: ci.componentProduct.name,
+              quantity: ci.quantity * l.quantity,
+              unitQty: ci.quantity,
+              uom: ci.componentProduct.baseUom?.symbol ?? ci.componentProduct.baseUom?.name ?? 'Pcs',
+            }))
+          : [],
     }));
 
     const payments = order.payments.map((p) => ({
@@ -144,6 +165,7 @@ export class ReceiptService {
     if (address) textLines.push(`     ${address}`);
     if (phone) textLines.push(`           Tel: ${phone}`);
     if (website) textLines.push(`         ${website}`);
+    if (socialMedia) textLines.push(`      ${socialMedia}`);
     if (receiptHeaderNotes) textLines.push(`     ${receiptHeaderNotes}`);
     textLines.push('----------------------------------------');
 
@@ -171,6 +193,11 @@ export class ReceiptService {
       const qtyPrice = `${item.quantity} ${item.uom} @ ${item.unitPrice.toLocaleString('id-ID')}`;
       const totalStr = item.lineTotal.toLocaleString('id-ID');
       textLines.push(`  ${qtyPrice.padEnd(24)} ${totalStr.padStart(12)}`);
+      if (item.comboItems && item.comboItems.length > 0) {
+        for (const ci of item.comboItems) {
+          textLines.push(`    • ${ci.quantity}x ${ci.name}`);
+        }
+      }
       if (item.discountAmount > 0) {
         textLines.push(`  (Disc: -Rp ${item.discountAmount.toLocaleString('id-ID')})`);
       }

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useI18n } from '../../lib/i18n';
 import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
+import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { useToast } from '@/lib/toast-context';
@@ -438,14 +439,25 @@ export default function PromotionsPage() {
     }
   };
 
-  const handleDeletePromo = async (p: Promotion) => {
-    if (!confirm(`Apakah Anda yakin ingin menonaktifkan promosi '${p.name}'?`)) return;
+  const [promoToDeactivate, setPromoToDeactivate] = useState<Promotion | null>(null);
+  const [isDeactivatingPromo, setIsDeactivatingPromo] = useState(false);
+
+  const handleDeletePromo = (p: Promotion) => {
+    setPromoToDeactivate(p);
+  };
+
+  const confirmDeactivatePromo = async () => {
+    if (!promoToDeactivate) return;
+    setIsDeactivatingPromo(true);
     try {
-      await api.delete(`/promotions/${p.id}`);
-      showToast('success', `Promosi '${p.name}' dinonaktifkan`);
+      await api.delete(`/promotions/${promoToDeactivate.id}`);
+      showToast('success', locale === 'id' ? `Promosi '${promoToDeactivate.name}' berhasil dinonaktifkan` : `Promotion '${promoToDeactivate.name}' deactivated successfully`);
+      setPromoToDeactivate(null);
       await loadData();
     } catch (e: any) {
-      showToast('error', e.message || 'Gagal menonaktifkan promosi');
+      showToast('error', e.message || (locale === 'id' ? 'Gagal menonaktifkan promosi' : 'Failed to deactivate promotion'));
+    } finally {
+      setIsDeactivatingPromo(false);
     }
   };
 
@@ -2045,7 +2057,7 @@ export default function PromotionsPage() {
                     onClick={() => {
                       const allCodes = generatedBatchResult.map((v) => v.voucherCode).join('\n');
                       navigator.clipboard.writeText(allCodes);
-                      alert('Semua kode voucher disalin ke clipboard!');
+                      showToast('success', locale === 'id' ? 'Semua kode voucher disalin ke clipboard!' : 'All voucher codes copied to clipboard!');
                     }}
                   >
                     📋 Salin Semua Kode ({generatedBatchResult.length})
@@ -2238,6 +2250,25 @@ export default function PromotionsPage() {
           </div>
         </ModalPortal>
       )}
+
+      {/* Standardized Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={!!promoToDeactivate}
+        title={locale === 'id' ? 'Nonaktifkan Promosi / Voucher' : 'Deactivate Promotion / Voucher'}
+        message={
+          promoToDeactivate
+            ? (locale === 'id'
+                ? `Apakah Anda yakin ingin menonaktifkan promosi '${promoToDeactivate.name}' (${promoToDeactivate.code})? Promosi ini tidak akan dapat digunakan lagi di kasir.`
+                : `Are you sure you want to deactivate promotion '${promoToDeactivate.name}' (${promoToDeactivate.code})? It will no longer apply at checkout.`)
+            : ''
+        }
+        confirmLabel={locale === 'id' ? 'Ya, Nonaktifkan' : 'Yes, Deactivate'}
+        cancelLabel={locale === 'id' ? 'Batal' : 'Cancel'}
+        variant="warning"
+        isLoading={isDeactivatingPromo}
+        onConfirm={confirmDeactivatePromo}
+        onCancel={() => setPromoToDeactivate(null)}
+      />
     </div>
   );
 }

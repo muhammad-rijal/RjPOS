@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect, ReactNode } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n';
 
 export interface ActionMenuItem {
   id?: string;
@@ -38,6 +39,7 @@ export function ActionMenu({
   triggerLabel,
 }: ActionMenuProps) {
   const { hasPermission } = useAuth();
+  const { locale, t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const [dropUp, setDropUp] = useState(false);
   const [confirmItem, setConfirmItem] = useState<ActionMenuItem | null>(null);
@@ -380,12 +382,14 @@ export function ActionMenu({
                 {confirmItem.variant === 'danger' ? '⚠️' : '❓'}
               </div>
               <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>
-                {confirmItem.variant === 'danger' ? 'Konfirmasi Tindakan Hapus' : 'Konfirmasi Tindakan'}
+                {confirmItem.variant === 'danger'
+                  ? (locale === 'id' ? 'Konfirmasi Tindakan Hapus' : 'Confirm Delete Action')
+                  : (locale === 'id' ? 'Konfirmasi Tindakan' : 'Confirm Action')}
               </h3>
             </div>
 
             <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', lineHeight: 1.5, margin: '0 0 20px 0' }}>
-              {confirmItem.confirmMessage || 'Apakah Anda yakin ingin melanjutkan tindakan ini?'}
+              {confirmItem.confirmMessage || (locale === 'id' ? 'Apakah Anda yakin ingin melanjutkan tindakan ini?' : 'Are you sure you want to proceed with this action?')}
             </p>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
@@ -396,7 +400,7 @@ export function ActionMenu({
                 className="btn btn-outline"
                 style={{ padding: '8px 16px', fontSize: '13px' }}
               >
-                Batal
+                {t('common.cancel')}
               </button>
               <button
                 type="button"
@@ -405,7 +409,7 @@ export function ActionMenu({
                 className={`btn btn-${confirmItem.variant === 'danger' ? 'danger' : 'primary'}`}
                 style={{ padding: '8px 18px', fontSize: '13px', fontWeight: 700 }}
               >
-                {isConfirming ? 'Memproses...' : confirmItem.label || 'Ya, Lanjutkan'}
+                {isConfirming ? t('common.processing') : confirmItem.label || (locale === 'id' ? 'Ya, Lanjutkan' : 'Yes, Proceed')}
               </button>
             </div>
           </div>

@@ -1,7 +1,9 @@
 import {
+  Body,
   Controller,
   Get,
   Inject,
+  Post,
   Query,
   Req,
   UseGuards,
@@ -63,4 +65,24 @@ export class AuditController {
   getFilterOptions(@Req() req: AuthenticatedRequest) {
     return this.auditService.getFilterOptions(req.user.organizationId);
   }
+
+  @Get('retention-stats')
+  @RequirePermissions('audit.view')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Get audit logs retention statistics and age breakdown' })
+  getRetentionStats(@Req() req: AuthenticatedRequest) {
+    return this.auditService.getRetentionStats(req.user.organizationId);
+  }
+
+  @Post('purge')
+  @RequirePermissions('audit.manage')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Purge audit logs older than specified retention days' })
+  purgeLogs(
+    @Req() req: AuthenticatedRequest,
+    @Body() body: { retentionDays: number },
+  ) {
+    return this.auditService.purgeOldLogs(req.user.organizationId, Number(body.retentionDays) || 90, req.user.sub);
+  }
 }
+

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
+import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { useToast } from '@/lib/toast-context';
 
 interface CategoryNode {
@@ -24,6 +25,15 @@ export default function CategoriesPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
 
+  // Delete Confirmation Modal State
+  const [deleteModalState, setDeleteModalState] = useState<{
+    isOpen: boolean;
+    node: CategoryNode | null;
+  }>({
+    isOpen: false,
+    node: null,
+  });
+
   // Modal State
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -35,6 +45,7 @@ export default function CategoriesPage() {
   });
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const showNotification = (type: 'success' | 'error', message: string) => {
     showToast(type, message);
@@ -149,16 +160,26 @@ export default function CategoriesPage() {
     }
   };
 
-  // Delete Category
-  const handleDelete = async (node: CategoryNode) => {
-    if (!window.confirm(locale === 'id' ? `Hapus kategori '${node.name}'?` : `Delete category '${node.name}'?`)) return;
+  // Delete Category Trigger
+  const handleDelete = (node: CategoryNode) => {
+    setDeleteModalState({
+      isOpen: true,
+      node,
+    });
+  };
 
+  const handleConfirmDelete = async () => {
+    if (!deleteModalState.node) return;
     try {
-      await api.delete(`/catalog/categories/${node.id}`);
-      showNotification('success', locale === 'id' ? `Kategori '${node.name}' berhasil dihapus` : `Category '${node.name}' deleted successfully`);
+      setIsDeleting(true);
+      await api.delete(`/catalog/categories/${deleteModalState.node.id}`);
+      showNotification('success', locale === 'id' ? `Kategori '${deleteModalState.node.name}' berhasil dihapus` : `Category '${deleteModalState.node.name}' deleted successfully`);
+      setDeleteModalState({ isOpen: false, node: null });
       loadCategories();
     } catch (err: any) {
       showNotification('error', err.message || (locale === 'id' ? 'Gagal menghapus kategori' : 'Failed to delete category'));
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -446,6 +467,22 @@ export default function CategoriesPage() {
           </form>
         </div>
       </ModalPortal>
+
+      {/* Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={deleteModalState.isOpen}
+        onClose={() => setDeleteModalState({ isOpen: false, node: null })}
+        onConfirm={handleConfirmDelete}
+        title={locale === 'id' ? 'Hapus Kategori' : 'Delete Category'}
+        message={
+          locale === 'id'
+            ? `Apakah Anda yakin ingin menghapus kategori '${deleteModalState.node?.name}'?`
+            : `Are you sure you want to delete category '${deleteModalState.node?.name}'?`
+        }
+        variant="danger"
+        isLoading={isDeleting}
+        confirmLabel={t('common.delete')}
+      />
     </div>
   );
 }

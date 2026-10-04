@@ -9,6 +9,7 @@ import { ModalPortal } from '@/components/common/Modal';
 import { SearchableSelect, SearchableMultiSelect } from '@/components/common/SearchableSelect';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
+import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { useToast } from '@/lib/toast-context';
 
 interface SupplierOption {
@@ -285,12 +286,73 @@ export default function PurchaseOrdersPage() {
     });
   };
 
+  const [confirmModalState, setConfirmModalState] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    variant: 'primary' | 'danger' | 'warning' | 'success';
+    confirmLabel?: string;
+    onConfirm: () => Promise<void> | void;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    variant: 'primary',
+    onConfirm: () => {},
+  });
+
   // Remove line item
   const handleRemoveLine = (index: number) => {
     setFormData((prev) => ({
       ...prev,
       lines: prev.lines.filter((_, idx) => idx !== index),
     }));
+  };
+
+  const handleApprovePO = (poId: string, poNum: string) => {
+    setConfirmModalState({
+      isOpen: true,
+      title: locale === 'id' ? 'Setujui Purchase Order' : 'Approve Purchase Order',
+      message: locale === 'id'
+        ? `Setujui Purchase Order ${poNum}? Dokumen akan dikonfirmasi dan siap untuk proses penerimaan barang (GRN).`
+        : `Approve Purchase Order ${poNum}? The document will be confirmed and ready for goods receipt (GRN).`,
+      variant: 'success',
+      confirmLabel: locale === 'id' ? 'Setujui PO' : 'Approve PO',
+      onConfirm: async () => {
+        try {
+          await api.post(`/procurement/purchase-orders/${poId}/approve`, {});
+          showToast(locale === 'id' ? `Purchase Order '${poNum}' berhasil disetujui!` : `Purchase Order '${poNum}' approved successfully!`, 'success');
+          loadData();
+        } catch (err: any) {
+          showToast(err.message || (locale === 'id' ? 'Gagal menyetujui PO.' : 'Failed to approve PO.'), 'error');
+        } finally {
+          setConfirmModalState((prev) => ({ ...prev, isOpen: false }));
+        }
+      },
+    });
+  };
+
+  const handleRejectPO = (poId: string, poNum: string) => {
+    setConfirmModalState({
+      isOpen: true,
+      title: locale === 'id' ? 'Tolak / Batalkan PO' : 'Reject Purchase Order',
+      message: locale === 'id'
+        ? `Apakah Anda yakin ingin menolak / membatalkan Purchase Order ${poNum}?`
+        : `Are you sure you want to reject / cancel Purchase Order ${poNum}?`,
+      variant: 'danger',
+      confirmLabel: locale === 'id' ? 'Tolak PO' : 'Reject PO',
+      onConfirm: async () => {
+        try {
+          await api.post(`/procurement/purchase-orders/${poId}/cancel`, {});
+          showToast(locale === 'id' ? `Purchase Order '${poNum}' berhasil ditolak/dibatalkan.` : `Purchase Order '${poNum}' rejected/cancelled.`, 'info');
+          loadData();
+        } catch (err: any) {
+          showToast(err.message || (locale === 'id' ? 'Gagal membatalkan PO.' : 'Failed to cancel PO.'), 'error');
+        } finally {
+          setConfirmModalState((prev) => ({ ...prev, isOpen: false }));
+        }
+      },
+    });
   };
 
   // Submit PO
@@ -315,7 +377,7 @@ export default function PurchaseOrdersPage() {
     setFormError(null);
 
     try {
-      await api.post('/procurement/purchase-orders', {
+      const res: any = await api.post('/procurement/purchase-orders', {
         poNumber: formData.poNumber,
         supplierId: formData.supplierId,
         warehouseId: formData.warehouseId,
@@ -345,7 +407,7 @@ export default function PurchaseOrdersPage() {
         }),
       });
 
-      showToast(`Purchase Order '${formData.poNumber}' berhasil dibuat!`, 'success');
+      showToast(`Purchase Order '${res?.poNumber || formData.poNumber}' berhasil dibuat (Status: Draft). Silakan setujui untuk memproses.`, 'success');
       setModalOpen(false);
 
       // Reload PO list
@@ -438,8 +500,8 @@ export default function PurchaseOrdersPage() {
               <option value="SUBMITTED">Dikonfirmasi (Submitted)</option>
               <option value="PARTIALLY_RECEIVED">Sebagian Diterima</option>
               <option value="RECEIVED">Diterima Lengkap</option>
-              <option value="DRAFT">Draft</option>
-              <option value="CANCELLED">Dibatalkan</option>
+              <option value="DRAFT">Draft (Belum Disetujui)</option>
+              <option value="CANCELLED">Dibatalkan / Ditolak</option>
             </select>
           </div>
         </div>
@@ -541,6 +603,29 @@ export default function PurchaseOrdersPage() {
                             </svg>
                           ),
                         },
+                        ...(po.status === 'DRAFT'
+                          ? [
+                              {
+                                label: 'Setujui PO (Approve)',
+                                onClick: () => handleApprovePO(po.id, po.poNumber),
+                                icon: (
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <polyline points="20 6 9 17 4 12" />
+                                  </svg>
+                                ),
+                              },
+                              {
+                                label: 'Tolak PO (Reject)',
+                                onClick: () => handleRejectPO(po.id, po.poNumber),
+                                icon: (
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                  </svg>
+                                ),
+                              },
+                            ]
+                          : []),
                         ...(['SUBMITTED', 'PARTIALLY_RECEIVED'].includes(po.status)
                           ? [
                               {
@@ -551,6 +636,16 @@ export default function PurchaseOrdersPage() {
                                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                                     <polyline points="7 10 12 15 17 10" />
                                     <line x1="12" y1="15" x2="12" y2="3" />
+                                  </svg>
+                                ),
+                              },
+                              {
+                                label: 'Tolak / Batalkan PO',
+                                onClick: () => handleRejectPO(po.id, po.poNumber),
+                                icon: (
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                    <line x1="6" y1="6" x2="18" y2="18" />
                                   </svg>
                                 ),
                               },
@@ -612,14 +707,22 @@ export default function PurchaseOrdersPage() {
           <form onSubmit={handleSavePO}>
             <div className="grid-2" style={{ gap: '16px', marginBottom: '16px' }}>
               <div className="form-group">
-                <label className="form-label">{t('procurement.poNumber')} *</label>
-                <input
-                  type="text"
-                  className="form-input"
-                  value={formData.poNumber}
-                  onChange={(e) => setFormData((p) => ({ ...p, poNumber: e.target.value }))}
-                  required
-                />
+                <label className="form-label">{t('procurement.poNumber')}</label>
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '8px 12px',
+                  background: 'var(--bg-canvas)',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: 'var(--radius-md)',
+                  minHeight: '38px',
+                }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', fontWeight: 600, color: 'var(--brand-ocean)' }}>
+                    {formData.poNumber || 'PO-Otomatis (Draft)'}
+                  </span>
+                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>⚡ Auto-Generate</span>
+                </div>
               </div>
 
               {/* Searchable Supplier / Vendor */}
@@ -922,6 +1025,17 @@ export default function PurchaseOrdersPage() {
           </form>
         </div>
       </ModalPortal>
+
+      {/* Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={confirmModalState.isOpen}
+        onClose={() => setConfirmModalState((prev) => ({ ...prev, isOpen: false }))}
+        onConfirm={confirmModalState.onConfirm}
+        title={confirmModalState.title}
+        message={confirmModalState.message}
+        variant={confirmModalState.variant}
+        confirmLabel={confirmModalState.confirmLabel}
+      />
     </div>
   );
 }

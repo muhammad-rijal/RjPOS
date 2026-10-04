@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
+import { useI18n } from '@/lib/i18n';
 
 export interface UomOptionItem {
   id: string;
@@ -59,6 +60,7 @@ export function QuantityWithUomInput({
   onBlur,
   size = 'md',
 }: QuantityWithUomInputProps) {
+  const { locale } = useI18n();
   // Resolve product object
   const currentProduct = useMemo(() => {
     if (product) return product;
@@ -191,7 +193,7 @@ export function QuantityWithUomInput({
               outline: 'none',
               ...selectStyle,
             }}
-            title="Pilih satuan untuk konversi otomatis ke Satuan Utama"
+            title={locale === 'id' ? 'Pilih satuan untuk konversi otomatis ke Satuan Utama' : 'Select unit of measure for auto conversion to Base Unit'}
           >
             {availableUoms.map((u) => (
               <option key={u.id} value={u.id} style={{ backgroundColor: 'var(--bg-surface, #1e293b)', color: 'var(--text-main, #f8fafc)' }}>
@@ -231,7 +233,7 @@ export function QuantityWithUomInput({
             paddingLeft: '2px',
             whiteSpace: 'nowrap',
           }}
-          title="Kuantitas otomatis dihitung dalam Satuan Utama"
+          title={locale === 'id' ? 'Kuantitas otomatis dihitung dalam Satuan Utama' : 'Quantity automatically calculated in Base Unit'}
         >
           = {Number(baseQty.toFixed(4)).toLocaleString()} {baseUomCode}
         </span>

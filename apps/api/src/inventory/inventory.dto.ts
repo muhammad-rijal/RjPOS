@@ -243,6 +243,11 @@ export class PurchaseOrderLineDto {
 }
 
 export class CreatePurchaseOrderDto {
+  @ApiPropertyOptional({ type: String, example: 'PO-202610-0001', description: 'Auto-generated or custom PO Number' })
+  @IsString()
+  @IsOptional()
+  poNumber?: string;
+
   @ApiPropertyOptional({ type: String, description: 'Target Outlet ID' })
   @IsString()
   @IsOptional()

@@ -56,7 +56,7 @@ export class ProcurementService {
     }
 
     const count = await this.db.purchaseOrder.count({ where: { organizationId } });
-    const poNumber = `PO-${new Date().getFullYear()}${(new Date().getMonth() + 1).toString().padStart(2, '0')}-${(count + 1).toString().padStart(4, '0')}`;
+    const poNumber = dto.poNumber?.trim() || `PO-${new Date().getFullYear()}${(new Date().getMonth() + 1).toString().padStart(2, '0')}-${(count + 1).toString().padStart(4, '0')}`;
 
     let totalAmount = 0;
     const lineData = await Promise.all(
@@ -129,7 +129,7 @@ export class ProcurementService {
         supplierId: dto.supplierId,
         orderDate: new Date(),
         expectedDeliveryDate: dto.expectedDeliveryDate ? new Date(dto.expectedDeliveryDate) : null,
-        status: 'SUBMITTED',
+        status: 'DRAFT',
         notes: dto.notes ?? null,
         totalAmount: safeTotalAmount,
         createdById,
@@ -432,7 +432,20 @@ export class ProcurementService {
       const po = await this.db.purchaseOrder.findFirst({
         where: { id: dto.purchaseOrderId, organizationId },
       });
-      if (po && warehouse.outletId && po.outletId && po.outletId !== warehouse.outletId) {
+      if (!po) {
+        throw new NotFoundException('Purchase Order tidak ditemukan.');
+      }
+      if (po.status === 'DRAFT') {
+        throw new BadRequestException(
+          `Pesanan Pembelian (PO) ${po.poNumber} masih berstatus Draft dan harus disetujui (Approve) terlebih dahulu sebelum dapat menerima barang (GRN).`,
+        );
+      }
+      if (['CANCELLED', 'CLOSED'].includes(po.status)) {
+        throw new BadRequestException(
+          `Pesanan Pembelian (PO) ${po.poNumber} tidak dapat diproses karena berstatus ${po.status}.`,
+        );
+      }
+      if (warehouse.outletId && po.outletId && po.outletId !== warehouse.outletId) {
         throw new BadRequestException(
           `Pesanan Pembelian (PO) ${po.poNumber} dialokasikan untuk outlet lain. Penerimaan barang (GRN) harus dilakukan oleh outlet yang bersangkutan.`,
         );
@@ -1179,6 +1192,12 @@ export class ProcurementService {
     if (!po) {
       throw new NotFoundException('Purchase Order (PO) tidak ditemukan');
     }
+    if (po.status === 'DRAFT') {
+      throw new BadRequestException('Purchase Order (PO) masih berstatus Draft dan harus disetujui (Approve) terlebih dahulu sebelum penagihan/billing.');
+    }
+    if (['CANCELLED', 'CLOSED'].includes(po.status)) {
+      throw new BadRequestException(`Purchase Order (PO) tidak dapat ditagih karena berstatus ${po.status}.`);
+    }
 
     // Get existing invoices for this PO
     const existingInvoices = await this.db.purchaseInvoice.findMany({
@@ -1308,8 +1327,12 @@ export class ProcurementService {
       if (!po) throw new NotFoundException('Purchase Order (PO) tidak ditemukan.');
     }
 
-    if (po && po.status === 'CANCELLED') {
-      throw new BadRequestException('Purchase Order ini sudah dibatalkan dan tidak dapat dibuatkan faktur.');
+    if (po && (po.status === 'CANCELLED' || po.status === 'DRAFT')) {
+      throw new BadRequestException(
+        po.status === 'DRAFT'
+          ? `Pesanan Pembelian (PO) ${po.poNumber} masih berstatus Draft dan harus disetujui (Approve) terlebih dahulu sebelum dibuatkan faktur.`
+          : 'Purchase Order ini sudah dibatalkan dan tidak dapat dibuatkan faktur.',
+      );
     }
 
     const supplierId = dto.supplierId || po?.supplierId || receipt?.supplierId;

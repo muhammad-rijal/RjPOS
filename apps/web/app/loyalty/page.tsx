@@ -5,6 +5,7 @@ import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { ModalPortal } from '@/components/common/Modal';
+import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 
 interface LoyaltyConfig {
   id?: string;
@@ -52,7 +53,7 @@ interface PointLedger {
 }
 
 export default function LoyaltyPage() {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const [activeTab, setActiveTab] = useState<'CONFIG' | 'TIERS' | 'EVALUATION' | 'LEDGER'>('CONFIG');
   const [loading, setLoading] = useState(false);
   const [toastMsg, setToastMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
@@ -258,14 +259,25 @@ export default function LoyaltyPage() {
     }
   };
 
-  const handleDeleteTier = async (t: MemberLevel) => {
-    if (!window.confirm(`Hapus tier "${t.name}"? Pastikan tidak ada member yang sedang berada di tier ini.`)) return;
+  const [tierToDelete, setTierToDelete] = useState<MemberLevel | null>(null);
+  const [isDeletingTier, setIsDeletingTier] = useState(false);
+
+  const handleDeleteTier = (t: MemberLevel) => {
+    setTierToDelete(t);
+  };
+
+  const confirmDeleteTier = async () => {
+    if (!tierToDelete) return;
+    setIsDeletingTier(true);
     try {
-      await api.delete(`/contacts/member-levels/${t.id}`);
-      showToast(`Tier "${t.name}" berhasil dihapus.`, 'success');
+      await api.delete(`/contacts/member-levels/${tierToDelete.id}`);
+      showToast(locale === 'id' ? `Tier "${tierToDelete.name}" berhasil dihapus.` : `Tier "${tierToDelete.name}" deleted successfully.`, 'success');
+      setTierToDelete(null);
       await loadAllData();
     } catch (err: any) {
-      showToast(err.message || 'Gagal menghapus tier', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal menghapus tier' : 'Failed to delete tier'), 'error');
+    } finally {
+      setIsDeletingTier(false);
     }
   };
 
@@ -968,43 +980,43 @@ export default function LoyaltyPage() {
         <ModalPortal isOpen={adjustModalOpen} onClose={() => setAdjustModalOpen(false)}>
           <div className="modal-card" style={{ maxWidth: '520px' }}>
             <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0 }}>Penyesuaian Poin Manual</h2>
+              <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0 }}>{locale === 'id' ? 'Penyesuaian Poin Manual' : 'Manual Point Adjustment'}</h2>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAdjustModalOpen(false)}>✕</button>
             </div>
 
             <form onSubmit={handleAdjustPoints} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
-                  Pilih Pelanggan <span style={{ color: 'var(--color-danger)' }}>*</span>
+                  {locale === 'id' ? 'Pilih Pelanggan' : 'Select Customer'} <span style={{ color: 'var(--color-danger)' }}>*</span>
                 </label>
                 <SearchableSelect
                   options={customers.map((c) => ({ value: c.id, label: `${c.name} (${c.phone || c.code})` }))}
                   value={adjustCustomerId}
                   onChange={(val) => setAdjustCustomerId(val)}
-                  placeholder="Cari pelanggan..."
+                  placeholder={locale === 'id' ? 'Cari pelanggan...' : 'Search customer...'}
                 />
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
-                    Tipe Mutasi
+                    {locale === 'id' ? 'Tipe Mutasi' : 'Mutation Type'}
                   </label>
                   <select
                     className="form-control"
                     value={adjustType}
                     onChange={(e) => setAdjustType(e.target.value as any)}
                   >
-                    <option value="MANUAL_ADJUSTMENT">Koreksi Manual (+/-)</option>
-                    <option value="EARN">Hadiah / Bonus (EARN)</option>
-                    <option value="REDEEM">Pengurangan (REDEEM)</option>
-                    <option value="EXPIRE">Kadaluarsa (EXPIRE)</option>
+                    <option value="MANUAL_ADJUSTMENT">{locale === 'id' ? 'Koreksi Manual (+/-)' : 'Manual Correction (+/-)'}</option>
+                    <option value="EARN">{locale === 'id' ? 'Hadiah / Bonus (EARN)' : 'Reward / Bonus (EARN)'}</option>
+                    <option value="REDEEM">{locale === 'id' ? 'Pengurangan (REDEEM)' : 'Deduction (REDEEM)'}</option>
+                    <option value="EXPIRE">{locale === 'id' ? 'Kadaluarsa (EXPIRE)' : 'Expired (EXPIRE)'}</option>
                   </select>
                 </div>
 
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
-                    Jumlah Poin (Dapat Negatif)
+                    {locale === 'id' ? 'Jumlah Poin (Dapat Negatif)' : 'Points Amount (Can be negative)'}
                   </label>
                   <input
                     type="number"
@@ -1018,30 +1030,49 @@ export default function LoyaltyPage() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
-                  Alasan Penyesuaian
+                  {locale === 'id' ? 'Alasan Penyesuaian' : 'Adjustment Reason'}
                 </label>
                 <input
                   type="text"
                   className="form-control"
                   value={adjustNotes}
                   onChange={(e) => setAdjustNotes(e.target.value)}
-                  placeholder="Contoh: Kompensasi kendala layanan..."
+                  placeholder={locale === 'id' ? 'Contoh: Kompensasi kendala layanan...' : 'e.g. Service disruption compensation...'}
                   required
                 />
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '12px', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
                 <button type="button" className="btn btn-ghost" onClick={() => setAdjustModalOpen(false)}>
-                  Batal
+                  {t('common.cancel')}
                 </button>
                 <button type="submit" className="btn btn-primary" disabled={isAdjusting}>
-                  {isAdjusting ? 'Menyimpan...' : 'Simpan Mutasi Poin'}
+                  {isAdjusting ? (locale === 'id' ? 'Menyimpan...' : 'Saving...') : (locale === 'id' ? 'Simpan Mutasi Poin' : 'Save Point Mutation')}
                 </button>
               </div>
             </form>
           </div>
         </ModalPortal>
       )}
+
+      {/* Standardized Confirmation Modal for Tier Deletion */}
+      <ConfirmationModal
+        isOpen={!!tierToDelete}
+        title={locale === 'id' ? 'Hapus Member Tier' : 'Delete Member Tier'}
+        message={
+          tierToDelete
+            ? (locale === 'id'
+                ? `Apakah Anda yakin ingin menghapus tier "${tierToDelete.name}" (${tierToDelete.code})? Pastikan tidak ada data member aktif pada tier ini.`
+                : `Are you sure you want to delete tier "${tierToDelete.name}" (${tierToDelete.code})? Ensure no active members are assigned to this tier.`)
+            : ''
+        }
+        confirmLabel={locale === 'id' ? 'Ya, Hapus Tier' : 'Yes, Delete Tier'}
+        cancelLabel={locale === 'id' ? 'Batal' : 'Cancel'}
+        variant="danger"
+        isLoading={isDeletingTier}
+        onConfirm={confirmDeleteTier}
+        onCancel={() => setTierToDelete(null)}
+      />
     </div>
   );
 }

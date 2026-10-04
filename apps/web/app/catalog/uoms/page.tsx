@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
+import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { useToast } from '@/lib/toast-context';
@@ -138,15 +139,25 @@ export default function UomsPage() {
   };
 
   // Delete UOM
-  const handleDeleteUom = async (id: string, name: string) => {
-    if (!confirm(locale === 'id' ? `Hapus satuan "${name}"? Tindakan ini tidak dapat dibatalkan jika satuan sudah dipakai oleh produk.` : `Delete unit "${name}"? This action cannot be undone if used by existing products.`)) return;
+  const [uomToDelete, setUomToDelete] = useState<{ id: string; name: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
+  const handleDeleteUom = (id: string, name: string) => {
+    setUomToDelete({ id, name });
+  };
+
+  const confirmDeleteUom = async () => {
+    if (!uomToDelete) return;
+    setIsDeleting(true);
     try {
-      await api.delete(`/catalog/uoms/${id}`);
-      showNotification('success', locale === 'id' ? `Satuan "${name}" berhasil dihapus` : `Unit "${name}" deleted successfully`);
+      await api.delete(`/catalog/uoms/${uomToDelete.id}`);
+      showNotification('success', locale === 'id' ? `Satuan "${uomToDelete.name}" berhasil dihapus` : `Unit "${uomToDelete.name}" deleted successfully`);
+      setUomToDelete(null);
       loadUoms();
     } catch (err: any) {
       showNotification('error', err.message || (locale === 'id' ? 'Gagal menghapus satuan' : 'Failed to delete unit'));
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -403,6 +414,25 @@ export default function UomsPage() {
           </div>
         </form>
       </ModalPortal>
+
+      {/* Standardized Delete Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={!!uomToDelete}
+        title={locale === 'id' ? 'Hapus Satuan UoM' : 'Delete Unit of Measure'}
+        message={
+          uomToDelete
+            ? (locale === 'id'
+                ? `Apakah Anda yakin ingin menghapus satuan "${uomToDelete.name}"? Tindakan ini tidak dapat dibatalkan jika satuan sudah dipakai oleh produk katalog.`
+                : `Are you sure you want to delete unit "${uomToDelete.name}"? This action cannot be undone if used by existing catalog products.`)
+            : ''
+        }
+        confirmLabel={locale === 'id' ? 'Ya, Hapus Satuan' : 'Yes, Delete Unit'}
+        cancelLabel={locale === 'id' ? 'Batal' : 'Cancel'}
+        variant="danger"
+        isLoading={isDeleting}
+        onConfirm={confirmDeleteUom}
+        onCancel={() => setUomToDelete(null)}
+      />
     </div>
   );
 }

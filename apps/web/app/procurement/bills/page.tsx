@@ -196,7 +196,8 @@ function VendorBillsContent() {
       ]);
 
       setInvoices(Array.isArray(invRes) ? invRes : (invRes as any)?.data || []);
-      setPurchaseOrders(Array.isArray(poRes) ? poRes : (poRes as any)?.data || []);
+      const allPos = Array.isArray(poRes) ? poRes : (poRes as any)?.data || [];
+      setPurchaseOrders(allPos.filter((p: any) => p.status !== 'DRAFT' && p.status !== 'CANCELLED'));
       setPaymentMethods(Array.isArray(pmRes) ? pmRes : (pmRes as any)?.data || []);
       setTaxes(Array.isArray(taxesRes) ? taxesRes : []);
     } catch (err: any) {

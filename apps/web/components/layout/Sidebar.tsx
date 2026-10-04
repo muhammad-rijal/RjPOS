@@ -47,7 +47,7 @@ export function Sidebar() {
       ],
     },
     {
-      titleKey: 'nav.cashierSales',
+      titleKey: 'nav.cashierOperations',
       items: [
         {
           key: 'nav.posTerminal',
@@ -86,6 +86,11 @@ export function Sidebar() {
             </svg>
           ),
         },
+      ],
+    },
+    {
+      titleKey: 'nav.salesOperations',
+      items: [
         {
           key: 'nav.salesOrders',
           href: '/sales/orders',
@@ -134,6 +139,59 @@ export function Sidebar() {
               <polyline points="14 2 14 8 20 8" />
               <line x1="12" y1="18" x2="12" y2="12" />
               <line x1="9" y1="15" x2="15" y2="15" />
+            </svg>
+          ),
+        },
+      ],
+    },
+    {
+      titleKey: 'nav.procurementPurchasing',
+      items: [
+        {
+          key: 'nav.purchaseOrders',
+          href: '/procurement/orders',
+          permission: 'purchase.view',
+          icon: (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+              <polyline points="10 9 9 9 8 9" />
+            </svg>
+          ),
+        },
+        {
+          key: 'nav.goodsReceipt',
+          href: '/procurement/receipts',
+          permission: 'purchase.view',
+          icon: (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          ),
+        },
+        {
+          key: 'nav.vendorBills',
+          href: '/procurement/bills',
+          permission: 'purchase.view',
+          icon: (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <line x1="6" y1="8" x2="18" y2="8" />
+              <line x1="6" y1="12" x2="18" y2="12" />
+              <line x1="6" y1="16" x2="12" y2="16" />
+            </svg>
+          ),
+        },
+        {
+          key: 'nav.purchaseReturns',
+          href: '/procurement/returns',
+          permission: 'purchase.view',
+          icon: (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <polyline points="1 4 1 10 7 10" />
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
             </svg>
           ),
         },
@@ -200,59 +258,6 @@ export function Sidebar() {
               <path d="M21 16v5h-5" />
               <path d="M15 15l6 6" />
               <path d="M4 4l5 5" />
-            </svg>
-          ),
-        },
-      ],
-    },
-    {
-      titleKey: 'nav.procurementPurchasing',
-      items: [
-        {
-          key: 'nav.purchaseOrders',
-          href: '/procurement/orders',
-          permission: 'purchase.view',
-          icon: (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-              <polyline points="14 2 14 8 20 8" />
-              <line x1="16" y1="13" x2="8" y2="13" />
-              <line x1="16" y1="17" x2="8" y2="17" />
-              <polyline points="10 9 9 9 8 9" />
-            </svg>
-          ),
-        },
-        {
-          key: 'nav.goodsReceipt',
-          href: '/procurement/receipts',
-          permission: 'purchase.view',
-          icon: (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-          ),
-        },
-        {
-          key: 'nav.vendorBills',
-          href: '/procurement/bills',
-          permission: 'purchase.view',
-          icon: (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="2" y="4" width="20" height="16" rx="2" />
-              <line x1="6" y1="8" x2="18" y2="8" />
-              <line x1="6" y1="12" x2="18" y2="12" />
-              <line x1="6" y1="16" x2="12" y2="16" />
-            </svg>
-          ),
-        },
-        {
-          key: 'nav.purchaseReturns',
-          href: '/procurement/returns',
-          permission: 'purchase.view',
-          icon: (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polyline points="1 4 1 10 7 10" />
-              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
             </svg>
           ),
         },
@@ -482,6 +487,16 @@ export function Sidebar() {
             </svg>
           ),
         },
+        {
+          key: 'nav.userProfile',
+          href: '/profile',
+          icon: (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          ),
+        },
       ],
     },
   ];
@@ -580,6 +595,43 @@ export function Sidebar() {
             </div>
           );
         })}
+
+        {/* Standalone Guide - Tanpa Group */}
+        <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid rgba(0,0,0,0.06)' }}>
+          <Link
+            href="/guide"
+            onClick={() => {
+              if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                setSidebarOpen(false);
+              }
+            }}
+            className={`sidebar-nav-item ${pathname.startsWith('/guide') ? 'active' : ''}`}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <span className="sidebar-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+              </span>
+              <span style={{ fontWeight: 600 }}>{t('nav.manualGuide')}</span>
+            </div>
+            <span
+              style={{
+                fontSize: '10px',
+                fontWeight: 800,
+                padding: '2px 6px',
+                borderRadius: '4px',
+                background: pathname.startsWith('/guide')
+                  ? 'rgba(255, 255, 255, 0.25)'
+                  : 'rgba(37, 141, 203, 0.15)',
+                color: pathname.startsWith('/guide') ? '#FFFFFF' : 'var(--brand-ocean)',
+              }}
+            >
+              Doc
+            </span>
+          </Link>
+        </div>
       </div>
 
       {/* Footer / Powered by RjPOS */}

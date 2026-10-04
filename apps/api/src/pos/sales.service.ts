@@ -1515,13 +1515,98 @@ export class SalesService {
       const invoiceCount = await tx.salesInvoice.count({ where: { organizationId } });
       const invoiceNumber = `INV-${dateStr}-${(invoiceCount + 1).toString().padStart(4, '0')}`;
 
-      // 3. Create Sales Invoice Header
+      const orderCount = await tx.salesOrder.count({ where: { organizationId } });
+      const orderNumber = `SO-${dateStr}-${(orderCount + 1).toString().padStart(4, '0')}`;
+
+      // Resolve Register and PosSession for Direct Order tracking
+      let register = await tx.register.findFirst({
+        where: { outletId: dto.outletId },
+      });
+      if (!register) {
+        register = await tx.register.findFirst();
+      }
+      if (!register) {
+        register = await tx.register.create({
+          data: {
+            outletId: dto.outletId,
+            code: 'REG-DEFAULT',
+            name: 'Default Register',
+          },
+        });
+      }
+
+      let session = await tx.posSession.findFirst({
+        where: { organizationId, outletId: dto.outletId, status: 'OPEN' },
+      });
+      if (!session) {
+        session = (await tx.posSession.findFirst({ where: { organizationId } })) || (await tx.posSession.findFirst());
+      }
+      if (!session) {
+        session = await tx.posSession.create({
+          data: {
+            organizationId,
+            outletId: dto.outletId,
+            warehouseId: resolvedWarehouseId,
+            registerId: register.id,
+            cashierUserId: actorUserId,
+            sessionNumber: `SES-DIRECT-${dateStr}-0001`,
+            status: 'OPEN',
+            openingCashFloat: 0,
+            openedAt: new Date(),
+          },
+        });
+      }
+
+      // 3a. Create Sales Order Header so Direct Orders are recorded in Sales Orders history
+      const defaultUom = await tx.uom.findFirst({ where: { organizationId } });
+      const salesOrder = await tx.salesOrder.create({
+        data: {
+          organizationId,
+          outletId: dto.outletId,
+          warehouseId: resolvedWarehouseId,
+          registerId: register.id,
+          posSessionId: session.id,
+          cashierUserId: actorUserId,
+          customerId: dto.customerId || null,
+          orderNumber,
+          orderDate: new Date(),
+          status: 'COMPLETED',
+          paymentStatus: status as any,
+          subtotal,
+          discountAmount: totalDiscount,
+          taxAmount: totalTax,
+          roundingAmount: 0,
+          totalAmount,
+          paidAmount,
+          changeAmount: 0,
+          notes: dto.notes || `Penjualan Direct / Back-Office (${dto.termsOfPayment || 'CASH'})`,
+          lines: {
+            create: dto.lines.map((l) => {
+              const lineSubtotal = l.quantity * l.unitPrice - (l.discountAmount || 0);
+              const lineTax = l.taxRate ? (lineSubtotal * l.taxRate) / 100 : 0;
+              return {
+                productId: l.productId,
+                lotId: l.lotId || null,
+                uomId: l.uomId || defaultUom?.id || '',
+                quantity: l.quantity,
+                unitPrice: l.unitPrice,
+                discountAmount: l.discountAmount || 0,
+                taxAmount: lineTax,
+                subtotal: lineSubtotal + lineTax,
+              };
+            }),
+          },
+        },
+      });
+
+      // 3b. Create Sales Invoice Header linked to Sales Order
       const salesInvoice = await tx.salesInvoice.create({
         data: {
           organizationId,
           outletId: dto.outletId,
           warehouseId: resolvedWarehouseId,
           customerId: dto.customerId || null,
+          salesOrderId: salesOrder.id,
           invoiceNumber,
           invoiceDate: new Date(),
           dueDate,
@@ -1537,13 +1622,16 @@ export class SalesService {
         },
       });
 
-      // 4. Create Invoice Lines & deduct stock
+      const org = await tx.organization.findUnique({
+        where: { id: organizationId },
+      });
+
+      // 4. Create Invoice Lines & deduct stock with strict negative stock validation
       for (const line of dto.lines) {
         const lineSubtotal = line.quantity * line.unitPrice - (line.discountAmount || 0);
         const lineTax = line.taxRate ? (lineSubtotal * line.taxRate) / 100 : 0;
 
         const product = await tx.product.findUnique({ where: { id: line.productId } });
-        const defaultUom = await tx.uom.findFirst({ where: { organizationId } });
         const lineUomId = line.uomId || product?.baseUomId || defaultUom?.id;
 
         if (!lineUomId) {
@@ -1580,6 +1668,12 @@ export class SalesService {
             }
           }
 
+          // Effective blockNegativeStock setting
+          const blockNegativeStock =
+            product.blockNegativeStock !== null && product.blockNegativeStock !== undefined
+              ? product.blockNegativeStock
+              : (org?.blockNegativeStock ?? true);
+
           // Check if product is lot-tracked or has lots in this warehouse
           const lotBalances = await tx.stockBalance.findMany({
             where: {
@@ -1596,6 +1690,22 @@ export class SalesService {
 
           if (line.lotId) {
             // Explicit lot provided
+            const balance = await tx.stockBalance.findFirst({
+              where: {
+                organizationId,
+                warehouseId: resolvedWarehouseId,
+                productId: line.productId,
+                lotId: line.lotId,
+              },
+            });
+
+            const currentAvailable = balance?.qtyAvailable ?? (balance?.qtyOnHand ?? 0);
+            if (blockNegativeStock && currentAvailable < invoiceQtyInBase) {
+              throw new BadRequestException(
+                `Stok produk "${product.name}" pada lot terpilih tidak mencukupi di gudang ${warehouse?.name || 'terpilih'}. Tersedia: ${currentAvailable}, Diminta: ${invoiceQtyInBase}.`,
+              );
+            }
+
             await tx.stockMovement.create({
               data: {
                 organizationId,
@@ -1613,26 +1723,24 @@ export class SalesService {
               },
             });
 
-            const balance = await tx.stockBalance.findFirst({
-              where: {
-                organizationId,
-                warehouseId: resolvedWarehouseId,
-                productId: line.productId,
-                lotId: line.lotId,
-              },
-            });
-
             if (balance) {
-              const newQty = Math.max(0, balance.qtyOnHand - invoiceQtyInBase);
+              const newQty = balance.qtyOnHand - invoiceQtyInBase;
               await tx.stockBalance.update({
                 where: { id: balance.id },
                 data: {
                   qtyOnHand: newQty,
-                  qtyAvailable: Math.max(0, newQty - balance.qtyReserved),
+                  qtyAvailable: newQty - balance.qtyReserved,
                 },
               });
             }
           } else if (isLotManaged) {
+            const totalAvailableLots = lotBalances.reduce((sum, lb) => sum + (lb.qtyAvailable ?? lb.qtyOnHand), 0);
+            if (blockNegativeStock && totalAvailableLots < invoiceQtyInBase) {
+              throw new BadRequestException(
+                `Stok produk "${product.name}" tidak mencukupi di gudang ${warehouse?.name || 'terpilih'}. Tersedia: ${totalAvailableLots}, Diminta: ${invoiceQtyInBase}.`,
+              );
+            }
+
             // Auto FEFO / FIFO allocation across lots
             const allocations = await this.inventoryService.allocateStock(
               organizationId,
@@ -1670,12 +1778,12 @@ export class SalesService {
                 });
 
                 if (balance) {
-                  const newQty = Math.max(0, balance.qtyOnHand - alloc.qtyAllocated);
+                  const newQty = balance.qtyOnHand - alloc.qtyAllocated;
                   await tx.stockBalance.update({
                     where: { id: balance.id },
                     data: {
                       qtyOnHand: newQty,
-                      qtyAvailable: Math.max(0, newQty - balance.qtyReserved),
+                      qtyAvailable: newQty - balance.qtyReserved,
                     },
                   });
                 }
@@ -1683,6 +1791,22 @@ export class SalesService {
             }
           } else {
             // Standard non-lot deduction
+            const balance = await tx.stockBalance.findFirst({
+              where: {
+                organizationId,
+                warehouseId: resolvedWarehouseId,
+                productId: line.productId,
+                lotId: null,
+              },
+            });
+
+            const currentAvailable = balance?.qtyAvailable ?? (balance?.qtyOnHand ?? 0);
+            if (blockNegativeStock && currentAvailable < invoiceQtyInBase) {
+              throw new BadRequestException(
+                `Stok produk "${product.name}" tidak mencukupi di gudang ${warehouse?.name || 'terpilih'}. Tersedia: ${currentAvailable}, Diminta: ${invoiceQtyInBase}.`,
+              );
+            }
+
             await tx.stockMovement.create({
               data: {
                 organizationId,
@@ -1700,27 +1824,29 @@ export class SalesService {
               },
             });
 
-            const balance = await tx.stockBalance.findFirst({
-              where: {
-                organizationId,
-                warehouseId: resolvedWarehouseId,
-                productId: line.productId,
-                lotId: null,
-              },
-            });
-
             if (balance) {
-              const newQty = Math.max(0, balance.qtyOnHand - invoiceQtyInBase);
+              const newQty = balance.qtyOnHand - invoiceQtyInBase;
               await tx.stockBalance.update({
                 where: { id: balance.id },
                 data: {
                   qtyOnHand: newQty,
-                  qtyAvailable: Math.max(0, newQty - balance.qtyReserved),
+                  qtyAvailable: newQty - balance.qtyReserved,
+                },
+              });
+            } else if (!blockNegativeStock) {
+              await tx.stockBalance.create({
+                data: {
+                  organizationId,
+                  warehouseId: resolvedWarehouseId,
+                  productId: line.productId,
+                  lotId: null,
+                  qtyOnHand: -invoiceQtyInBase,
+                  qtyReserved: 0,
+                  qtyAvailable: -invoiceQtyInBase,
                 },
               });
             }
           }
-
         }
       }
 
@@ -1751,6 +1877,7 @@ export class SalesService {
           data: {
             organizationId,
             outletId: dto.outletId,
+            salesOrderId: salesOrder.id,
             salesInvoiceId: salesInvoice.id,
             paymentMethodId: dto.paymentMethodId,
             posSessionId: 'BACKOFFICE',

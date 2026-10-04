@@ -15,11 +15,11 @@
 | Item               | Nilai                                                 |
 | ------------------ | ----------------------------------------------------- |
 | Project            | RjPOS                                                 |
-| Current phase      | M7.6 Selesai -> Siap Masuk M8 (Hardening & UAT)       |
-| Overall status     | In progress (F0, M1-M7 Selesai, Data Isolation OK)    |
+| Current phase      | M8 - Hardening, Testing, UAT dan Rollout              |
+| Overall status     | In progress (M7.12 Selesai 100% -> Siap Masuk M8)     |
 | Owner              | Project Owner                                         |
 | Target MVP         | POS, Inventory, Procurement, Master Data, Audit Trail |
-| Last updated       | 2026-09-28 (Git push & plan update)                   |
+| Last updated       | 2026-10-04 (Standardisasi Modal, Notifikasi & M7.12 100% Selesai) |
 | Source requirement | `rencana awal.txt` dan dokumen Word awal              |
 
 ## Rules for Updating This File
@@ -244,12 +244,12 @@ Target kerja terdekat setelah scaffold dapat dibuka:
 
 ### Checkpoint sebelum coding transaksi
 
-- [ ] Scope MVP dan user role disetujui.
-- [ ] MySQL 8.4 LTS dipilih atau benchmark alternatif selesai.
-- [ ] Formula tax, rounding, moving average, dan allocation policy memiliki contoh golden transaction.
-- [ ] Struktur database dan migration strategy direview.
-- [ ] `.env.example` tersedia dan tidak berisi secret.
-- [ ] Acceptance criteria untuk login, RBAC/RBEC, audit, dan master data tersedia.
+- [x] Scope MVP dan user role disetujui.
+- [x] MySQL 8.4 LTS dipilih atau benchmark alternatif selesai.
+- [x] Formula tax, rounding, moving average, dan allocation policy memiliki contoh golden transaction.
+- [x] Struktur database dan migration strategy direview.
+- [x] `.env.example` tersedia dan tidak berisi secret.
+- [x] Acceptance criteria untuk login, RBAC/RBEC, audit, dan master data tersedia.
 
 ### Bukti yang harus dihasilkan pada slice berikutnya
 
@@ -547,9 +547,31 @@ Target kerja terdekat setelah scaffold dapat dibuka:
     - Ditetapkan sebagai halaman pelaporan/rekapitulasi (bukan terminal kasir tunggal), secara default menampilkan seluruh sesi kasir pada cabang yang sedang dipilih di header (`activeOutlet`) tanpa filter outlet redundan di toolbar (hanya menyertakan filter gudang cabang terkait, tanggal, pencarian sesi/kasir, dan reset filter).
   - **Sinkronisasi Otomatis Register & Gudang saat Buka Shift**:
     - Memastikan mesin register dan gudang stok selalu tersinkronisasi dan divalidasi secara ketat terhadap outlet yang dipilih saat kasir membuka shift baru, mengeliminasi error `Register not found for this outlet` saat berpindah cabang.
-  - Build validation NestJS & Next.js frontend sukses 100% dengan 0 error.
+### M7.12 System Refinements, Business Rules & Security Alignment
+ 
+- [x] M7-REF-001 **Purchasing Auto-PO Number**: Auto-generate nomor PO secara otomatis saat pembuatan PO baru (format terstandar, misal `PO-YYMMDD-XXXX`).
+- [x] M7-REF-002 **PO Initial Status & Actions**: Status awal PO adalah `Draft`; tombol aksi yang muncul sebelum disetujui hanya `Approve` (Konfirmasi) dan `Reject` (Tolak).
+- [x] M7-REF-003 **PO Approval Lock**: PO yang berstatus `Draft` (belum disetujui) terkunci sehingga tidak bisa diproses penerimaan barang (GRN) atau tindakan lanjutan lainnya.
+- [x] M7-REF-004 **Modal Navigation & Closure Fix**: Standarisasi penutupan modal dialog di Next.js frontend; setelah aksi berhasil, modal ditutup tuntas dan mengembalikan fokus ke menu/tabel utama tanpa re-open otomatis kecuali ada alur spesifik yang diinginkan.
+- [x] M7-REF-005 **Comprehensive Approval & PIN Audit**: Audit menyeluruh seluruh fungsi Approval Tier dan validasi PIN otorisasi supervisor di seluruh modul agar konsisten dan berfungsi sebagaimana mestinya.
+- [x] M7-REF-006 **Promotion Simulator POS Alignment**: Sinkronisasi engine kalkulasi promosi pada Simulator Promosi Interaktif agar 100% identik dengan logika kalkulasi POS kasir.
+- [x] M7-REF-007 **Combo Product Component Display**: Tampilan produk tipe `Combo` di antarmuka POS kasir dan cetakan struk kasir harus merinci sub-item/komponen di dalam combo tersebut.
+- [x] M7-REF-008 **Flexible Social Media on Master Outlet**: Penambahan field media sosial (Instagram, WhatsApp, TikTok, Facebook, Website, dll.) yang dinamis dan fleksibel pada form & skema Master Outlet.
+- [x] M7-REF-009 **Customer Display Layout & Outlet Info**: Redesain tata letak antarmuka Layar Pelanggan (Customer Facing Display) dengan layout modern, visual cart interaktif, serta menampilkan info lengkap outlet (Alamat, No Telp, Email, dan Media Sosial).
+- [x] M7-REF-010 **Direct Order Sync to Sales History**: Setiap transaksi langsung di Form Penjualan Direct (Back-Office Order) wajib tercatat dan muncul di Daftar & Riwayat Penjualan (Sales Orders).
+- [x] M7-REF-011 **Strict Negative Stock Control**: Penegakan validasi pencegahan stok minus pada Penjualan Direct (Back-Office Order) dan transaksi TOP sesuai setting outlet/global `allowNegativeStock`.
+- [x] M7-REF-012 **Master Data Integration for Refund Methods**: Metode Pengembalian Dana (Refund) wajib tersinkronisasi dan mengambil dari Master Metode Pembayaran/Master Data agar pelaporan kas & transaksi selaras.
+- [x] M7-REF-013 **Automated Credit Notes on Refund**: Validasi dan integrasi penerbitan Nota Kredit Penjualan (Credit Notes) secara otomatis ketika refund dilakukan pada transaksi Sales maupun TOP.
+- [x] M7-REF-014 **TOP Monthly Recap Clean-Up**: Penghapusan fitur/tombol "Buat Rekap Tagihan Bulanan" pada menu Penerimaan Pembayaran & Rekap Tagihan TOP.
+- [x] M7-REF-015 **TOP Credit Note Redundancy Elimination**: Evaluasi dan eliminasi redundansi data Tab Saldo Nota Kredit pada menu Penerimaan Pembayaran & Rekap Tagihan TOP agar terpusat ke modul Nota Kredit Penjualan.
+- [x] M7-REF-016 **Audit Log Data Retention Policy**: Implementasi kebijakan masa simpan dan mekanisme pembersihan otomatis (auto-purge / archiving) untuk audit log agar ukuran database tetap terkontrol.
+- [x] M7-REF-017 **Per-Outlet Tier Approval Audit**: Pengecekan dan validasi fungsi Konfigurasi Otorisasi & Tier Approval Per Outlet agar batasan nilai nominal berjalan akurat per cabang.
+- [x] M7-REF-018 **User Profile & Security Settings**: Penambahan fitur Profil Saya (ubah data diri) dan Pengaturan Keamanan (ubah password mandiri dan ubah PIN kasir/otorisasi).
+- [x] M7-REF-019 **Force Password Change on First Login**: Mekanisme wajib ganti password pada saat pengguna login pertama kali (first-time login) sebelum dapat mengakses menu sistem.
+- [x] M7-REF-020 **In-App Manual Guide**: Penambahan modul Panduan Pengguna (Manual Guide) yang dapat diakses langsung dari antarmuka aplikasi pada posisi navigasi sidebar paling bawah.
+- [x] M7-REF-021 **Standardized Confirmation & Notification Modals**: Eliminasi seluruh `window.confirm()` dan `alert()` bawaan browser; digantikan dengan komponen modal konfirmasi (`ConfirmationModal`) seragam berpusat via `ModalPortal` dengan animasi, ragam warna aksi (danger, warning, primary), status loading asinkron, dukungan dwi-bahasa EN/ID, serta layer notifikasi toast (`ToastProvider`) dengan z-index global tertinggi.
 
-**M7 exit check:** Seluruh langkah perbaikan multi-outlet, resolusi effective outlet context, sinkronisasi filter gudang halaman, isolasi data multi-cabang, serta alignment POS & laporan sesi kasir selesai diimplementasikan dan tervalidasi 100%.
+**M7.12 exit check:** Seluruh 20 item perbaikan bisnis & keamanan diverifikasi lolos build, test, dan siap masuk M8.
 
 ## M8 - Hardening, Testing, UAT dan Rollout
 
@@ -704,6 +726,8 @@ Sebuah task hanya boleh diubah menjadi `[x]` jika:
 | 2026-09-28 | Multi-Session Combined Report & 3-Way Shift Report Formats | 1) Multi-session selection checkbox & floating action banner untuk menggabungkan 2 atau lebih shift kasir ke dalam 1 laporan konsolidasian (shift 1 + shift 2). 2) Tiga jenis laporan shift independen: 📊 Z-Report (Rekonsiliasi Kas & Finansial), 📦 Totalan Penjualan Per Produk (Product Sales Summary per SKU dengan ranking, volume, harga satuan, diskon item, & kontribusi omzet), dan 📋 Buku Rincian Transaksi (Itemized Order Ledger). 3) Dukungan penuh cetak Struk Thermal (80mm/58mm) dan Dokumen Formal A4 untuk ketiga jenis laporan. | Build API & Web lulus 100% tanpa error | Project owner |
 | 2026-09-28 | Interactive Session Orders Explorer (Non-Report UI) | Fitur penjelajah order interaktif di halaman Cashier Shifts (`/pos/sessions`): tombol `📦 Detail Order` dan link klik nota langsung membuka modal drawer interaktif untuk memeriksa seluruh struk, pelanggan, metode bayar, diskon, dan sub-tabel rincian item produk belanja per transaksi dengan live search & expand/collapse all tanpa membuka menu cetak report. | Build API & Web lulus 100% tanpa error | Project owner |
 | 2026-09-28 | Lot-Tracking Invariants & Automated FEFO Multi-Lot Allocation | 1) Penegakan integritas lot di seluruh modul transaksi: jika produk ber-lot, transaksi wajib mengikat lot dan tidak diperkenankan membuat baris non-lot (`lotId: null`). 2) Skenario multi-lot otomatis (FEFO): jika order melebihi stok 1 lot (misal order 20 pcs, Lot A 10 pcs + Lot B 100 pcs), sistem otomatis memecah (*split*) alokasi stok ke Lot A 10 pcs dan Lot B 10 pcs dengan mutasi ledger dan pengurangan balance presisi. 3) Penerapan menyeluruh di Form Penjualan Direct (Back-Office Orders), Faktur Penjualan Kredit TOP (`/sales/invoices`), Inter-Warehouse Stock Transfers (`/inventory/transfers`), dan Stock Opname per Lot (`/inventory/opname`). 4) Struk thermal kasir tetap bersih tanpa mencetak nomor lot. | Build API & Web 100% lulus 0 error | Project owner |
+| 2026-10-02 | M7.12 System Refinements, Business Rules & Security Alignment | Penambahan 20 item perbaikan & fitur baru: Auto PO Numbering & Status Draft-Approve Lock, Modal Navigation fix, PIN/Tier Approval audit, Promotion Simulator POS match, Combo breakdown di POS & struk, Medsos master outlet, Modern Customer Display, Direct Order Sales sync, Negative stock guard di Direct & TOP, Master data Refund method, Auto Credit Notes, eliminasi redundansi TOP, Audit log retention auto-purge, User profile & self PIN/password change, First-time login force password change, dan In-App Manual Guide | Rencana kerja terpetakan dalam 20 task ID `M7-REF-001` s/d `M7-REF-020` | Project owner |
+
 
 
 

@@ -572,6 +572,181 @@ export class AuthService {
     };
   }
 
+  async getProfile(userId: string) {
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      include: {
+        organization: { select: { id: true, name: true, code: true } },
+        roles: { include: { role: true } },
+        outletAccess: { include: { outlet: true } },
+      },
+    });
+
+    return {
+      id: user.id,
+      email: user.email,
+      displayName: user.displayName,
+      preferredLanguage: user.preferredLanguage || 'id',
+      status: user.status,
+      twoFactorEnabled: user.twoFactorEnabled,
+      hasPin: Boolean(user.pinHash),
+      organization: user.organization,
+      roles: user.roles.map((r) => ({ id: r.role.id, code: r.role.code, name: r.role.name })),
+      outlets: user.outletAccess.map((o) => ({ id: o.outlet.id, code: o.outlet.code, name: o.outlet.name })),
+      createdAt: user.createdAt,
+    };
+  }
+
+  async updateProfile(userId: string, dto: { displayName?: string; preferredLanguage?: string }) {
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    const data: any = {};
+    if (dto.displayName !== undefined) data.displayName = dto.displayName.trim();
+    if (dto.preferredLanguage !== undefined) data.preferredLanguage = dto.preferredLanguage.trim();
+
+    const updated = await this.prisma.user.update({
+      where: { id: userId },
+      data,
+    });
+
+    await this.auditService.record({
+      organizationId: user.organizationId,
+      actorUserId: user.id,
+      action: 'auth.profile.update',
+      entityType: 'User',
+      entityId: user.id,
+      metadata: { fieldsUpdated: Object.keys(data) },
+    });
+
+    return {
+      id: updated.id,
+      displayName: updated.displayName,
+      preferredLanguage: updated.preferredLanguage,
+    };
+  }
+
+  async changePassword(userId: string, dto: { oldPassword: string; newPassword: string }) {
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    const isOldValid = await argon2.verify(user.passwordHash, dto.oldPassword);
+    if (!isOldValid) {
+      throw new UnauthorizedException('Password saat ini (lama) tidak sesuai');
+    }
+
+    if (!dto.newPassword || dto.newPassword.length < 8) {
+      throw new UnauthorizedException('Password baru minimal harus 8 karakter');
+    }
+
+    const newHash = await argon2.hash(dto.newPassword);
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash: newHash },
+    });
+
+    await this.auditService.record({
+      organizationId: user.organizationId,
+      actorUserId: user.id,
+      action: 'auth.password.change',
+      entityType: 'User',
+      entityId: user.id,
+    });
+
+    return { success: true, message: 'Password akun Anda berhasil diperbarui!' };
+  }
+
+  async changePin(userId: string, dto: { currentPasswordOrPin?: string; newPin: string }) {
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (user.pinHash && dto.currentPasswordOrPin) {
+      const isPinMatch = await argon2.verify(user.pinHash, dto.currentPasswordOrPin).catch(() => false);
+      const isPassMatch = await argon2.verify(user.passwordHash, dto.currentPasswordOrPin).catch(() => false);
+      if (!isPinMatch && !isPassMatch) {
+        throw new UnauthorizedException('PIN lama atau password verifikasi tidak sesuai');
+      }
+    }
+
+    if (!dto.newPin || !/^\d{4,6}$/.test(dto.newPin)) {
+      throw new UnauthorizedException('PIN baru harus berupa 4 hingga 6 digit angka');
+    }
+
+    const newPinHash = await argon2.hash(dto.newPin);
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { pinHash: newPinHash },
+    });
+
+    await this.auditService.record({
+      organizationId: user.organizationId,
+      actorUserId: user.id,
+      action: 'auth.pin.change',
+      entityType: 'User',
+      entityId: user.id,
+    });
+
+    return { success: true, message: 'PIN otorisasi supervisor/kasir berhasil diperbarui!' };
+  }
+
+  async verifySupervisorPin(
+    organizationId: string,
+    actorUserId: string,
+    dto: { pin: string; outletId?: string; actionType?: string },
+  ) {
+    const rawPin = dto.pin?.trim();
+    if (!rawPin) {
+      throw new UnauthorizedException('PIN supervisor wajib diisi');
+    }
+
+    const allowedRoleCodes = ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
+
+    // Find all active users in organization with candidate supervisor roles
+    const candidateUsers = await this.prisma.user.findMany({
+      where: {
+        organizationId,
+        status: 'ACTIVE',
+        pinHash: { not: null },
+      },
+      include: {
+        roles: { include: { role: true } },
+      },
+    });
+
+    let matchedSupervisor: any = null;
+    for (const cand of candidateUsers) {
+      if (!cand.pinHash) continue;
+      const isMatch = await argon2.verify(cand.pinHash, rawPin).catch(() => false);
+      if (isMatch) {
+        const userRoles = cand.roles.map((r) => r.role.code.toUpperCase());
+        const isAuthorized = userRoles.some((code) => allowedRoleCodes.includes(code));
+        if (isAuthorized) {
+          matchedSupervisor = cand;
+          break;
+        }
+      }
+    }
+
+    if (!matchedSupervisor) {
+      throw new UnauthorizedException(
+        `PIN tidak valid atau pengguna bukan supervisor/manager yang berwenang (${allowedRoleCodes.join(', ')}).`,
+      );
+    }
+
+    await this.auditService.record({
+      organizationId,
+      actorUserId,
+      action: 'auth.supervisor_pin.verified',
+      entityType: 'User',
+      entityId: matchedSupervisor.id,
+      metadata: { supervisorId: matchedSupervisor.id, supervisorName: matchedSupervisor.displayName, actionType: dto.actionType },
+    });
+
+    return {
+      valid: true,
+      supervisor: {
+        id: matchedSupervisor.id,
+        displayName: matchedSupervisor.displayName,
+        email: matchedSupervisor.email,
+        roles: matchedSupervisor.roles.map((r: any) => r.role.code),
+      },
+    };
+  }
+
   private hashToken(token?: string): string {
     if (!token) return '';
     return createHash('sha256').update(token).digest('hex');

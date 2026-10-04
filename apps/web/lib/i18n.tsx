@@ -80,6 +80,8 @@ export const translations = {
     'nav.arAging': 'Accounts Receivable & Aging',
     'nav.creditNotes': 'Sales Credit Notes',
     'nav.auditLogs': 'Audit Trail Logs',
+    'nav.manualGuide': 'System Manual & Guides',
+    'nav.userProfile': 'My Profile & Security',
     'nav.version': 'v0.1.0 Enterprise',
     'nav.poweredBy': 'Powered by RjPOS',
 
@@ -709,6 +711,7 @@ export const translations = {
     'common.notes': 'Notes',
     'common.success': 'Success',
     'common.error': 'Error',
+    'common.close': 'Close',
   },
   id: {
     // Auth & Login
@@ -784,6 +787,8 @@ export const translations = {
     'nav.arAging': 'Piutang & AR Aging',
     'nav.creditNotes': 'Nota Kredit Penjualan',
     'nav.auditLogs': 'Audit Log Trail',
+    'nav.manualGuide': 'Buku Panduan Sistem',
+    'nav.userProfile': 'Profil Saya & Keamanan',
     'nav.version': 'v0.1.0 Enterprise',
     'nav.poweredBy': 'Powered by RjPOS',
 
@@ -1414,6 +1419,7 @@ export const translations = {
     'common.notes': 'Catatan',
     'common.success': 'Berhasil',
     'common.error': 'Gagal',
+    'common.close': 'Tutup',
   },
 };
 

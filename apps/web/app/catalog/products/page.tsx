@@ -347,7 +347,7 @@ function MultiTaxSelectDropdown({
               }}
               title={locale === 'id' ? 'Hapus semua pilihan pajak' : 'Clear all taxes'}
             >
-              Hapus
+              {locale === 'id' ? 'Hapus' : 'Clear'}
             </button>
           )}
           <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>{isOpen ? '▲' : '▼'}</span>
@@ -385,7 +385,7 @@ function MultiTaxSelectDropdown({
             {availableTaxes.length > 3 ? (
               <input
                 type="text"
-                placeholder="Cari jenis pajak..."
+                placeholder={locale === 'id' ? 'Cari jenis pajak...' : 'Search tax types...'}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 onClick={(e) => e.stopPropagation()}
@@ -394,7 +394,7 @@ function MultiTaxSelectDropdown({
               />
             ) : (
               <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)' }}>
-                Pilih satu atau beberapa pajak:
+                {locale === 'id' ? 'Pilih satu atau beberapa pajak:' : 'Select one or more taxes:'}
               </span>
             )}
             <div style={{ display: 'flex', gap: '6px', marginLeft: 'auto' }}>
@@ -404,7 +404,7 @@ function MultiTaxSelectDropdown({
                 className="btn btn-ghost btn-xs"
                 style={{ fontSize: '10px', padding: '2px 6px', color: accentColor, fontWeight: 700 }}
               >
-                Pilih Semua
+                {locale === 'id' ? 'Pilih Semua' : 'Select All'}
               </button>
               <button
                 type="button"
@@ -421,7 +421,7 @@ function MultiTaxSelectDropdown({
           <div style={{ maxHeight: '200px', overflowY: 'auto', padding: '4px' }}>
             {filteredTaxes.length === 0 ? (
               <div style={{ padding: '12px', textAlign: 'center', fontSize: '12px', color: 'var(--text-muted)' }}>
-                Tidak ada opsi pajak yang cocok
+                {locale === 'id' ? 'Tidak ada opsi pajak yang cocok' : 'No matching tax options found'}
               </div>
             ) : (
               filteredTaxes.map((tax) => {
@@ -4201,12 +4201,12 @@ export default function ProductsPage() {
           onClick={(e) => e.stopPropagation()}
         >
           <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>+ Tambah Kategori Cepat</h3>
+            <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>+ {locale === 'id' ? 'Tambah Kategori Cepat' : 'Quick Add Category'}</h3>
             <button type="button" onClick={() => setQuickCatOpen(false)} className="btn btn-ghost btn-sm" style={{ borderRadius: '50%', width: '28px', height: '28px', padding: 0 }}>✕</button>
           </div>
           <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">Kode Kategori <span style={{ color: '#EF4444' }}>*</span></label>
+              <label className="form-label">{locale === 'id' ? 'Kode Kategori' : 'Category Code'} <span style={{ color: '#EF4444' }}>*</span></label>
               <input
                 type="text"
                 className="form-input"
@@ -4217,11 +4217,11 @@ export default function ProductsPage() {
               />
             </div>
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">Nama Kategori <span style={{ color: '#EF4444' }}>*</span></label>
+              <label className="form-label">{locale === 'id' ? 'Nama Kategori' : 'Category Name'} <span style={{ color: '#EF4444' }}>*</span></label>
               <input
                 type="text"
                 className="form-input"
-                placeholder="Contoh: Minuman Botol"
+                placeholder={locale === 'id' ? 'Contoh: Minuman Botol' : 'e.g. Bottled Beverages'}
                 value={quickCatForm.name}
                 onChange={(e) => setQuickCatForm((prev) => ({ ...prev, name: e.target.value }))}
                 required
@@ -4229,8 +4229,8 @@ export default function ProductsPage() {
             </div>
           </div>
           <div style={{ padding: '12px 20px', borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-subtle)', display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-            <button type="button" onClick={() => setQuickCatOpen(false)} className="btn btn-secondary btn-sm">Batal</button>
-            <button type="submit" className="btn btn-primary btn-sm">Simpan & Pilih</button>
+            <button type="button" onClick={() => setQuickCatOpen(false)} className="btn btn-secondary btn-sm">{t('common.cancel')}</button>
+            <button type="submit" className="btn btn-primary btn-sm">{locale === 'id' ? 'Simpan & Pilih' : 'Save & Select'}</button>
           </div>
         </form>
       </ModalPortal>
@@ -4252,12 +4252,12 @@ export default function ProductsPage() {
           onClick={(e) => e.stopPropagation()}
         >
           <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>+ Tambah Brand Cepat</h3>
+            <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>+ {locale === 'id' ? 'Tambah Brand Cepat' : 'Quick Add Brand'}</h3>
             <button type="button" onClick={() => setQuickBrandOpen(false)} className="btn btn-ghost btn-sm" style={{ borderRadius: '50%', width: '28px', height: '28px', padding: 0 }}>✕</button>
           </div>
           <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">Kode Brand <span style={{ color: '#EF4444' }}>*</span></label>
+              <label className="form-label">{locale === 'id' ? 'Kode Brand' : 'Brand Code'} <span style={{ color: '#EF4444' }}>*</span></label>
               <input
                 type="text"
                 className="form-input"
@@ -4268,11 +4268,11 @@ export default function ProductsPage() {
               />
             </div>
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">Nama Brand / Merek <span style={{ color: '#EF4444' }}>*</span></label>
+              <label className="form-label">{locale === 'id' ? 'Nama Brand / Merek' : 'Brand Name'} <span style={{ color: '#EF4444' }}>*</span></label>
               <input
                 type="text"
                 className="form-input"
-                placeholder="Contoh: Coca Cola"
+                placeholder={locale === 'id' ? 'Contoh: Coca Cola' : 'e.g. Coca Cola'}
                 value={quickBrandForm.name}
                 onChange={(e) => setQuickBrandForm((prev) => ({ ...prev, name: e.target.value }))}
                 required
@@ -4280,8 +4280,8 @@ export default function ProductsPage() {
             </div>
           </div>
           <div style={{ padding: '12px 20px', borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-subtle)', display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-            <button type="button" onClick={() => setQuickBrandOpen(false)} className="btn btn-secondary btn-sm">Batal</button>
-            <button type="submit" className="btn btn-primary btn-sm">Simpan & Pilih</button>
+            <button type="button" onClick={() => setQuickBrandOpen(false)} className="btn btn-secondary btn-sm">{t('common.cancel')}</button>
+            <button type="submit" className="btn btn-primary btn-sm">{locale === 'id' ? 'Simpan & Pilih' : 'Save & Select'}</button>
           </div>
         </form>
       </ModalPortal>
@@ -4303,16 +4303,16 @@ export default function ProductsPage() {
           onClick={(e) => e.stopPropagation()}
         >
           <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>+ Tambah Satuan (UoM) Cepat</h3>
+            <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>+ {locale === 'id' ? 'Tambah Satuan (UoM) Cepat' : 'Quick Add Unit (UoM)'}</h3>
             <button type="button" onClick={() => setQuickUomOpen(false)} className="btn btn-ghost btn-sm" style={{ borderRadius: '50%', width: '28px', height: '28px', padding: 0 }}>✕</button>
           </div>
           <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">Kode Satuan (Huruf Besar) <span style={{ color: '#EF4444' }}>*</span></label>
+              <label className="form-label">{locale === 'id' ? 'Kode Satuan (Huruf Besar)' : 'Unit Code (Uppercase)'} <span style={{ color: '#EF4444' }}>*</span></label>
               <input
                 type="text"
                 className="form-input"
-                placeholder="Contoh: DUS, PACK, LUSIN"
+                placeholder={locale === 'id' ? 'Contoh: DUS, PACK, LUSIN' : 'e.g. BOX, PACK, DOZEN'}
                 value={quickUomForm.code}
                 onChange={(e) => setQuickUomForm((prev) => ({ ...prev, code: e.target.value.toUpperCase() }))}
                 required
@@ -4320,30 +4320,30 @@ export default function ProductsPage() {
               />
             </div>
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">Nama Satuan <span style={{ color: '#EF4444' }}>*</span></label>
+              <label className="form-label">{locale === 'id' ? 'Nama Satuan' : 'Unit Name'} <span style={{ color: '#EF4444' }}>*</span></label>
               <input
                 type="text"
                 className="form-input"
-                placeholder="Contoh: Dus/Karton"
+                placeholder={locale === 'id' ? 'Contoh: Dus/Karton' : 'e.g. Carton Box'}
                 value={quickUomForm.name}
                 onChange={(e) => setQuickUomForm((prev) => ({ ...prev, name: e.target.value }))}
                 required
               />
             </div>
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">Simbol Tampilan</label>
+              <label className="form-label">{locale === 'id' ? 'Simbol Tampilan' : 'Display Symbol'}</label>
               <input
                 type="text"
                 className="form-input"
-                placeholder="Contoh: dus"
+                placeholder={locale === 'id' ? 'Contoh: dus' : 'e.g. box'}
                 value={quickUomForm.symbol}
                 onChange={(e) => setQuickUomForm((prev) => ({ ...prev, symbol: e.target.value }))}
               />
             </div>
           </div>
           <div style={{ padding: '12px 20px', borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-subtle)', display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-            <button type="button" onClick={() => setQuickUomOpen(false)} className="btn btn-secondary btn-sm">Batal</button>
-            <button type="submit" className="btn btn-primary btn-sm">Simpan & Pilih</button>
+            <button type="button" onClick={() => setQuickUomOpen(false)} className="btn btn-secondary btn-sm">{t('common.cancel')}</button>
+            <button type="submit" className="btn btn-primary btn-sm">{locale === 'id' ? 'Simpan & Pilih' : 'Save & Select'}</button>
           </div>
         </form>
       </ModalPortal>

@@ -1,13 +1,17 @@
-import { Body, Controller, Get, Headers, Inject, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Headers, Inject, Post, Put, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { AuthService } from './auth.service';
 import {
+  ChangePasswordDto,
+  ChangePinDto,
   LoginDto,
   RefreshDto,
   RequestTransactionalOtpDto,
   ResendOtpDto,
+  UpdateProfileDto,
   VerifyLoginOtpDto,
+  VerifySupervisorPinDto,
   VerifyTransactionalOtpDto,
 } from './auth.dto';
 import { JwtAuthGuard, type AuthenticatedRequest } from './jwt-auth.guard';
@@ -90,4 +94,49 @@ export class AuthController {
   getCurrentUser(@Req() request: AuthenticatedRequest) {
     return { user: request.user };
   }
+
+  @Get('profile')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'Get full profile, permissions, outlets, and roles of current user' })
+  getProfile(@Req() request: AuthenticatedRequest) {
+    return this.authService.getProfile(request.user.sub);
+  }
+
+  @Put('profile')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'Update user display name and preferred language' })
+  @ApiBody({ type: UpdateProfileDto })
+  updateProfile(@Req() request: AuthenticatedRequest, @Body() dto: UpdateProfileDto) {
+    return this.authService.updateProfile(request.user.sub, dto);
+  }
+
+  @Post('change-password')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'Change password with verification of old password' })
+  @ApiBody({ type: ChangePasswordDto })
+  changePassword(@Req() request: AuthenticatedRequest, @Body() dto: ChangePasswordDto) {
+    return this.authService.changePassword(request.user.sub, dto);
+  }
+
+  @Post('change-pin')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'Set or update 4-6 digit numeric supervisor/cashier PIN' })
+  @ApiBody({ type: ChangePinDto })
+  changePin(@Req() request: AuthenticatedRequest, @Body() dto: ChangePinDto) {
+    return this.authService.changePin(request.user.sub, dto);
+  }
+
+  @Post('verify-supervisor-pin')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'Verify supervisor PIN for POS overrides and authorizations' })
+  @ApiBody({ type: VerifySupervisorPinDto })
+  verifySupervisorPin(@Req() request: AuthenticatedRequest, @Body() dto: VerifySupervisorPinDto) {
+    return this.authService.verifySupervisorPin(request.user.organizationId, request.user.sub, dto);
+  }
 }
+

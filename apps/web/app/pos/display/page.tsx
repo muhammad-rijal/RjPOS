@@ -6,6 +6,14 @@ import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
 import { safeLocalStorage } from '@/lib/safe-storage';
 
+interface ComboSubItem {
+  id: string;
+  name: string;
+  quantity: number;
+  unitQty?: number;
+  uom?: string;
+}
+
 interface DisplayCartItem {
   id: string;
   name: string;
@@ -15,7 +23,32 @@ interface DisplayCartItem {
   discountAmount?: number;
   promoName?: string | null;
   subtotal: number;
+  isCombo?: boolean;
+  comboItems?: ComboSubItem[];
 }
+
+interface SocialMediaItem {
+  platform: string;
+  value: string;
+}
+
+const parseSocialMedia = (raw?: string | null): SocialMediaItem[] => {
+  if (!raw || !raw.trim()) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      return parsed
+        .map((item) => ({
+          platform: item.platform || 'OTHER',
+          value: item.value || item.handle || item.url || '',
+        }))
+        .filter((i) => i.value.trim() !== '');
+    }
+  } catch {
+    return [{ platform: 'OTHER', value: raw.trim() }];
+  }
+  return [];
+};
 
 interface CustomerDisplayState {
   registerName: string;
@@ -23,6 +56,10 @@ interface CustomerDisplayState {
   customerName?: string;
   outletName?: string;
   outletLogoUrl?: string;
+  outletAddress?: string;
+  outletPhone?: string;
+  outletEmail?: string;
+  outletSocialMedia?: string;
   promoMediaUrl?: string;
   promoMediaType?: 'IMAGE' | 'VIDEO';
   promoBannerText?: string;
@@ -43,7 +80,21 @@ interface CustomerDisplayState {
 
 export default function CustomerDisplayPage() {
   return (
-    <Suspense fallback={<div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#0F172A', color: '#94A3B8' }}>Loading Customer Display...</div>}>
+    <Suspense
+      fallback={
+        <div
+          style={{
+            minHeight: '100vh',
+            display: 'grid',
+            placeItems: 'center',
+            background: '#0B1724',
+            color: '#94A3B8',
+          }}
+        >
+          Memuat Layar Pelanggan RjPOS...
+        </div>
+      }
+    >
       <CustomerDisplayContent />
     </Suspense>
   );
@@ -124,6 +175,10 @@ function CustomerDisplayContent() {
               customerName: data.customerName,
               outletName: data.outletName || prev.outletName || 'RjPOS Store',
               outletLogoUrl: data.outletLogoUrl || prev.outletLogoUrl,
+              outletAddress: data.outletAddress || prev.outletAddress,
+              outletPhone: data.outletPhone || prev.outletPhone,
+              outletEmail: data.outletEmail || prev.outletEmail,
+              outletSocialMedia: data.outletSocialMedia || prev.outletSocialMedia,
               promoMediaUrl: data.promoMediaUrl !== undefined ? data.promoMediaUrl : prev.promoMediaUrl,
               promoMediaType: data.promoMediaType || prev.promoMediaType || 'IMAGE',
               promoBannerText: data.promoBannerText !== undefined ? data.promoBannerText : prev.promoBannerText,
@@ -164,6 +219,8 @@ function CustomerDisplayContent() {
               discountAmount: item.discountAmount || item.promoDiscount || 0,
               promoName: item.promoName || null,
               subtotal: item.subtotal ?? ((item.quantity ?? 1) * (item.unitPrice ?? 0)),
+              isCombo: item.isCombo || item.product?.type === 'COMBO',
+              comboItems: item.comboItems,
             }));
 
             const subtotalGross = res.cart?.summary?.subtotalGross ?? res.cart?.summary?.subtotal ?? res.subtotal ?? 0;
@@ -180,6 +237,10 @@ function CustomerDisplayContent() {
               customerName: res.cart?.customerName || res.customerName || prev.customerName,
               outletName: res.storeInfo?.storeName || prev.outletName,
               outletLogoUrl: res.storeInfo?.logoUrl || prev.outletLogoUrl,
+              outletAddress: res.storeInfo?.address || prev.outletAddress,
+              outletPhone: res.storeInfo?.phone || prev.outletPhone,
+              outletEmail: res.storeInfo?.email || prev.outletEmail,
+              outletSocialMedia: res.storeInfo?.socialMedia || prev.outletSocialMedia,
               promoMediaUrl: res.storeInfo?.promoMediaUrl || prev.promoMediaUrl,
               promoMediaType: res.storeInfo?.promoMediaType || prev.promoMediaType || 'IMAGE',
               promoBannerText: res.storeInfo?.promoBannerText || prev.promoBannerText,
@@ -208,6 +269,10 @@ function CustomerDisplayContent() {
               ...prev,
               outletName: defaultOut.name || prev.outletName,
               outletLogoUrl: defaultOut.logoUrl || prev.outletLogoUrl,
+              outletAddress: defaultOut.address || prev.outletAddress,
+              outletPhone: defaultOut.phone || prev.outletPhone,
+              outletEmail: defaultOut.email || prev.outletEmail,
+              outletSocialMedia: defaultOut.socialMedia || prev.outletSocialMedia,
               promoMediaUrl: defaultOut.promoMediaUrl || prev.promoMediaUrl,
               promoMediaType: defaultOut.promoMediaType || prev.promoMediaType || 'IMAGE',
               promoBannerText: defaultOut.promoBannerText || prev.promoBannerText,
@@ -227,31 +292,78 @@ function CustomerDisplayContent() {
     };
   }, [registerId]);
 
+  const socialLinks = parseSocialMedia(displayState.outletSocialMedia);
+
   return (
     <div className={`customer-display-fullscreen theme-${displayTheme}`}>
-      {/* Top Banner with Outlet Logo & Metadata */}
-      <header className="customer-display-header">
-        <div className="brand-zone" style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+      {/* Top Banner with Outlet Logo, Address, Contact & Social Media Badges */}
+      <header className="customer-display-header" style={{ padding: '14px 24px', flexWrap: 'wrap', gap: '14px' }}>
+        <div className="brand-zone" style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0, flex: 1 }}>
           {displayState.outletLogoUrl ? (
             <img
               src={displayState.outletLogoUrl}
               alt="Logo Outlet"
-              style={{ height: '44px', maxWidth: '120px', objectFit: 'contain', borderRadius: 'var(--radius-sm)' }}
+              style={{ height: '48px', maxWidth: '140px', objectFit: 'contain', borderRadius: 'var(--radius-sm)' }}
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = '/logo-rjpos.png';
+              }}
             />
           ) : (
-            <span className="brand-logo-glow">⚡</span>
+            <span className="brand-logo-glow" style={{ fontSize: '32px' }}>⚡</span>
           )}
-          <div>
-            <h1 className="brand-title" style={{ fontSize: '20px', lineHeight: 1.2 }}>
-              {displayState.outletName || 'RjPOS Enterprise'}
+          <div style={{ minWidth: 0 }}>
+            <h1 className="brand-title" style={{ fontSize: '20px', lineHeight: 1.2, margin: 0 }}>
+              {displayState.outletName || 'RjPOS Enterprise Store'}
             </h1>
-            <p className="brand-subtitle" style={{ fontSize: '12px', opacity: 0.85 }}>
-              {locale === 'id' ? 'Selamat Datang! / Welcome' : 'Welcome to our store!'}
-            </p>
+
+            {/* Outlet Contact & Social Media info */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '4px', fontSize: '11px', color: 'var(--text-muted)' }}>
+              {displayState.outletAddress && (
+                <span>📍 {displayState.outletAddress}</span>
+              )}
+              {displayState.outletPhone && (
+                <span>📞 {displayState.outletPhone}</span>
+              )}
+              {displayState.outletEmail && (
+                <span>✉️ {displayState.outletEmail}</span>
+              )}
+            </div>
+
+            {/* Social Media Badges */}
+            {socialLinks.length > 0 && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '4px' }}>
+                {socialLinks.map((sm, smIdx) => {
+                  const icon =
+                    sm.platform === 'INSTAGRAM' ? '📸' :
+                    sm.platform === 'TIKTOK' ? '🎵' :
+                    sm.platform === 'WHATSAPP' ? '💬' :
+                    sm.platform === 'FACEBOOK' ? '👥' :
+                    sm.platform === 'WEBSITE' ? '🌐' :
+                    sm.platform === 'YOUTUBE' ? '🎥' :
+                    sm.platform === 'TWITTER' ? '🐦' : '🔗';
+                  return (
+                    <span
+                      key={smIdx}
+                      className="badge"
+                      style={{
+                        fontSize: '10px',
+                        padding: '1px 6px',
+                        background: 'rgba(56, 189, 248, 0.15)',
+                        color: 'var(--brand-ocean)',
+                        border: '1px solid rgba(56, 189, 248, 0.3)',
+                        fontWeight: 700,
+                      }}
+                    >
+                      {icon} {sm.value}
+                    </span>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
 
-        <div className="display-meta" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div className="display-meta" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <div className="meta-pill">
             <span>Register:</span> <strong>{displayState.registerName}</strong>
           </div>
@@ -306,13 +418,13 @@ function CustomerDisplayContent() {
               transition: 'all 0.15s ease',
             }}
           >
-            {isFullscreen ? (locale === 'id' ? '📺 Layar Penuh (Aktif)' : '📺 Fullscreen (Active)') : (locale === 'id' ? '🖥️ Layar Penuh (Kiosk)' : '🖥️ Fullscreen (Kiosk)')}
+            {isFullscreen ? (locale === 'id' ? '📺 Layar Penuh' : '📺 Fullscreen') : (locale === 'id' ? '🖥️ Kiosk' : '🖥️ Kiosk')}
           </button>
           <button
             type="button"
             onClick={toggleTheme}
             className="theme-toggle-btn"
-            title={displayTheme === 'light' ? (locale === 'id' ? 'Beralih ke Mode Gelap' : 'Switch to Dark Mode') : (locale === 'id' ? 'Beralih ke Mode Terang' : 'Switch to Light Mode')}
+            title={displayTheme === 'light' ? (locale === 'id' ? 'Mode Gelap' : 'Dark Mode') : (locale === 'id' ? 'Mode Terang' : 'Light Mode')}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -325,7 +437,7 @@ function CustomerDisplayContent() {
               transition: 'all 0.15s ease',
             }}
           >
-            {displayTheme === 'light' ? (locale === 'id' ? '🌙 Gelap' : '🌙 Dark') : (locale === 'id' ? '☀️ Terang' : '☀️ Light')}
+            {displayTheme === 'light' ? '🌙' : '☀️'}
           </button>
         </div>
       </header>
@@ -357,7 +469,7 @@ function CustomerDisplayContent() {
             ) : (
               <div className="idle-card" style={{ marginBottom: '20px' }}>
                 <div className="idle-icon" style={{ fontSize: '56px', marginBottom: '12px' }}>✨🛍️</div>
-                <h2 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                <h2 style={{ fontSize: '26px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
                   {locale === 'id' ? `Selamat Datang di ${displayState.outletName || 'Toko Kami'}` : `Welcome to ${displayState.outletName || 'Our Store'}`}
                 </h2>
                 <p style={{ color: 'var(--text-muted)', fontSize: '15px' }}>
@@ -390,10 +502,25 @@ function CustomerDisplayContent() {
                   return (
                     <div key={idx} className="customer-item-card">
                       <div className="item-main-details">
-                        <div className="item-name" style={{ fontWeight: 700 }}>{item.name}</div>
-                        <div className="item-qty-price" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                        <div className="item-name" style={{ fontWeight: 700, fontSize: '15px' }}>{item.name}</div>
+                        <div className="item-qty-price" style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
                           {item.qty} {item.uom ? `${item.uom} ` : ''}× {formatCurrency(item.price)}
                         </div>
+
+                        {/* Combo Product Components Breakdown on Customer Display */}
+                        {item.comboItems && item.comboItems.length > 0 && (
+                          <div style={{ marginTop: '6px', paddingLeft: '10px', borderLeft: '2px solid rgba(56, 189, 248, 0.5)', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                            <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                              📦 {locale === 'id' ? 'Isi Paket Combo:' : 'Combo Components:'}
+                            </span>
+                            {item.comboItems.map((ci, cIdx) => (
+                              <span key={cIdx} style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                                • {ci.quantity}x {ci.name}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
                         {hasDisc && (
                           <div style={{ marginTop: '4px' }}>
                             <span className="badge badge-success" style={{ fontSize: '11px', padding: '2px 6px', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
@@ -408,7 +535,7 @@ function CustomerDisplayContent() {
                             {formatCurrency(item.subtotal)}
                           </div>
                         )}
-                        <div style={{ fontWeight: 800, color: hasDisc ? 'var(--color-success)' : 'inherit', fontSize: '15px' }}>
+                        <div style={{ fontWeight: 800, color: hasDisc ? 'var(--color-success)' : 'inherit', fontSize: '16px' }}>
                           {formatCurrency(netTotal)}
                         </div>
                       </div>
@@ -443,23 +570,27 @@ function CustomerDisplayContent() {
               )}
 
               {displayState.status === 'COMPLETED' ? (
-                <div className="customer-complete-card">
-                  <div className="complete-icon">🎉</div>
-                  <h2>{locale === 'id' ? 'Pembayaran Selesai!' : 'Payment Completed!'}</h2>
-                  <p>{locale === 'id' ? 'Terima kasih atas kunjungan Anda.' : 'Thank you for shopping with us.'}</p>
+                <div className="customer-complete-card" style={{ padding: '24px', textAlign: 'center' }}>
+                  <div className="complete-icon" style={{ fontSize: '48px', marginBottom: '8px' }}>🎉</div>
+                  <h2 style={{ fontSize: '22px', fontWeight: 800, color: 'var(--color-success)', margin: '0 0 4px' }}>
+                    {locale === 'id' ? 'Pembayaran Selesai!' : 'Payment Completed!'}
+                  </h2>
+                  <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: '0 0 16px' }}>
+                    {locale === 'id' ? 'Terima kasih atas kunjungan Anda.' : 'Thank you for shopping with us.'}
+                  </p>
 
-                  <div className="complete-details-box">
-                    <div className="c-row">
+                  <div className="complete-details-box" style={{ background: 'var(--bg-canvas)', borderRadius: '10px', padding: '14px', border: '1px solid var(--border-subtle)' }}>
+                    <div className="c-row" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                       <span>{locale === 'id' ? 'Total Belanja:' : 'Grand Total:'}</span>
                       <strong>{formatCurrency(displayState.grandTotal)}</strong>
                     </div>
-                    <div className="c-row">
+                    <div className="c-row" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                       <span>{locale === 'id' ? 'Uang Diterima:' : 'Amount Tendered:'}</span>
                       <span>{formatCurrency(displayState.amountPaid || 0)}</span>
                     </div>
-                    <div className="c-row c-highlight">
-                      <span>{locale === 'id' ? 'Kembalian:' : 'Change Due:'}</span>
-                      <strong className="text-success">
+                    <div className="c-row c-highlight" style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '8px', borderTop: '1px dashed var(--border-subtle)', fontSize: '16px' }}>
+                      <span style={{ fontWeight: 700 }}>{locale === 'id' ? 'Kembalian:' : 'Change Due:'}</span>
+                      <strong className="text-success" style={{ color: '#22c55e', fontSize: '18px' }}>
                         {formatCurrency(displayState.changeDue || 0)}
                       </strong>
                     </div>
@@ -535,9 +666,8 @@ function CustomerDisplayContent() {
       </main>
 
       {/* Footer Bar */}
-      <footer className="customer-display-footer">
+      <footer className="customer-display-footer" style={{ padding: '10px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: 'var(--text-muted)', borderTop: '1px solid var(--border-subtle)' }}>
         <span>{displayState.outletName || 'RjPOS Enterprise'} • Next-Gen Point of Sale</span>
-        <span>•</span>
         <span>{locale === 'id' ? 'Sinkronisasi Realtime:' : 'Real-time Sync:'} {lastSync.toLocaleTimeString(locale === 'id' ? 'id-ID' : 'en-US')}</span>
       </footer>
     </div>

@@ -93,12 +93,6 @@ function SalesPaymentsContent() {
   const [debtsLoading, setDebtsLoading] = useState(false);
   const [submittingPayment, setSubmittingPayment] = useState(false);
 
-  // Consolidated Billing Modal
-  const [billingModalOpen, setBillingModalOpen] = useState(false);
-  const [billingCustomerId, setBillingCustomerId] = useState('');
-  const [billingDueDate, setBillingDueDate] = useState('');
-  const [submittingBilling, setSubmittingBilling] = useState(false);
-
   const showNotification = (type: 'success' | 'error', message: string) => {
     if (type === 'success') toast.success(message);
     else toast.error(message);
@@ -157,7 +151,6 @@ function SalesPaymentsContent() {
   useEffect(() => {
     const handleOutletChanged = () => {
       setReceiveModalOpen(false);
-      setBillingModalOpen(false);
       setSelectedCustomerId('');
       setCustomerDebts([]);
       loadData();
@@ -228,42 +221,12 @@ function SalesPaymentsContent() {
     }
   };
 
-  const handleCreateBilling = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!billingCustomerId) {
-      showNotification('error', 'Pilih pelanggan');
-      return;
-    }
-
-    // Find first outlet
-    const outletId = customers[0]?.organizationId || 'default';
-
-    setSubmittingBilling(true);
-    try {
-      await api.post('/finance/consolidated-billings', {
-        outletId,
-        customerId: billingCustomerId,
-        dueDate: billingDueDate || undefined,
-        notes: 'Rekap tagihan bulanan seluruh faktur aktif',
-      });
-      showNotification('success', 'Rekap tagihan bulanan berhasil diterbitkan!');
-      setBillingModalOpen(false);
-      setBillingCustomerId('');
-      await loadData();
-    } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menerbitkan rekap tagihan bulanan');
-    } finally {
-      setSubmittingBilling(false);
-    }
-  };
-
   const currencyLocale = locale === 'id' ? 'id-ID' : 'en-US';
   const fmtCurrency = (v: number) => `Rp ${Number(v || 0).toLocaleString(currencyLocale)}`;
   const fmtDate = (d?: string) =>
     d ? new Date(d).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US', { dateStyle: 'medium' }) : '-';
 
   const totalPaymentsReceived = payments.reduce((s, p) => s + Number(p.amount || 0), 0);
-  const totalCreditNoteBalance = creditNotes.reduce((s, c) => s + Number(c.remainingAmount || 0), 0);
 
   const filteredPayments = payments.filter((p) => {
     if (!search) return true;
@@ -295,9 +258,9 @@ function SalesPaymentsContent() {
         </div>
 
         <div className="page-header-actions" style={{ display: 'flex', gap: '10px' }}>
-          <button type="button" className="btn btn-secondary" onClick={() => setBillingModalOpen(true)}>
-            {t('sales.createMonthlyBilling')}
-          </button>
+          <Link href="/finance/credit-notes" className="btn btn-secondary">
+            🎫 {locale === 'id' ? 'Nota Kredit Penjualan' : 'Credit Notes'}
+          </Link>
           <button type="button" className="btn btn-primary" onClick={() => setReceiveModalOpen(true)}>
             {t('sales.receivePayment')}
           </button>
@@ -305,7 +268,7 @@ function SalesPaymentsContent() {
       </div>
 
       {/* KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
         <div className="card" style={{ padding: '16px' }}>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
             {t('sales.kpiTotalPayments')}
@@ -317,15 +280,24 @@ function SalesPaymentsContent() {
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
             {t('sales.kpiBillingStatements')}
           </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--brand-ocean)' }}>{billings.length} {locale === 'id' ? 'Rekap' : 'Summaries'}</div>
+          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--brand-ocean)' }}>{billings.length} {locale === 'id' ? 'Rekap' : 'Statements'}</div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{t('sales.kpiBillingStatementsDesc')}</div>
         </div>
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {t('sales.remainingBalance')}
+        <div className="card" style={{ padding: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
+              {locale === 'id' ? 'Nota Kredit & Deposit' : 'Credit Notes & Deposits'}
+            </div>
+            <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--brand-ocean)' }}>
+              {creditNotes.length} {locale === 'id' ? 'Nota Kredit' : 'Notes'}
+            </div>
+            <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
+              {locale === 'id' ? 'Terpusat di Modul Nota Kredit' : 'Managed in Credit Notes module'}
+            </div>
           </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-warning)' }}>{fmtCurrency(totalCreditNoteBalance)}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{locale === 'id' ? 'Dapat dipotongkan ke faktur' : 'Can be applied to invoices'}</div>
+          <Link href="/finance/credit-notes" className="btn btn-secondary btn-sm">
+            Buka →
+          </Link>
         </div>
       </div>
 
@@ -343,14 +315,7 @@ function SalesPaymentsContent() {
           className={`btn btn-sm ${activeTab === 'BILLINGS' ? 'btn-primary' : 'btn-ghost'}`}
           onClick={() => setActiveTab('BILLINGS')}
         >
-          🗓️ {locale === 'id' ? 'Rekap Tagihan Bulanan' : 'Monthly Statements'} ({billings.length})
-        </button>
-        <button
-          type="button"
-          className={`btn btn-sm ${activeTab === 'CREDIT_NOTES' ? 'btn-primary' : 'btn-ghost'}`}
-          onClick={() => setActiveTab('CREDIT_NOTES')}
-        >
-          🎫 {locale === 'id' ? 'Saldo Nota Kredit' : 'Credit Notes'} ({creditNotes.length})
+          🗓️ {locale === 'id' ? 'Rekap Tagihan Piutang' : 'Statements'} ({billings.length})
         </button>
       </div>
 
@@ -489,66 +454,6 @@ function SalesPaymentsContent() {
         </div>
       )}
 
-      {/* Tab 3: Credit Notes */}
-      {activeTab === 'CREDIT_NOTES' && (
-        <div className="card">
-          <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'var(--bg-secondary)', flexWrap: 'wrap', gap: '8px' }}>
-            <div>
-              <strong style={{ fontSize: '14px' }}>Histori Audit Nota Kredit (Retur Penjualan)</strong>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Pencatatan uang keluar dari pengembalian dana retur penjualan.</div>
-            </div>
-            <Link href="/sales/credit-notes" className="btn btn-primary btn-sm">
-              🎫 Kelola Nota Kredit Penjualan →
-            </Link>
-          </div>
-
-          <div className="table-container">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>{locale === 'id' ? 'No. Nota Kredit' : 'Credit Note No.'}</th>
-                  <th>{locale === 'id' ? 'Tanggal Retur' : 'Return Date'}</th>
-                  <th>{locale === 'id' ? 'Pelanggan' : 'Customer'}</th>
-                  <th>{locale === 'id' ? 'Sumber' : 'Source'}</th>
-                  <th>{locale === 'id' ? 'Alasan Retur' : 'Return Reason'}</th>
-                  <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Nominal Refund (Uang Keluar)' : 'Refund Amount (Cash Out)'}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {creditNotes.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
-                      Belum ada Nota Kredit retur yang diterbitkan.
-                    </td>
-                  </tr>
-                ) : (
-                  creditNotes.map((cn) => (
-                    <tr key={cn.id}>
-                      <td>
-                        <strong style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-danger)' }}>{cn.creditNoteNumber}</strong>
-                      </td>
-                      <td>{fmtDate(cn.creditDate)}</td>
-                      <td><strong>{cn.customer?.name || '-'}</strong></td>
-                      <td>
-                        {!cn.salesInvoiceId ? (
-                          <span className="badge badge-warning" style={{ fontSize: '11px' }}>🛒 Kasir POS</span>
-                        ) : (
-                          <span className="badge badge-info" style={{ fontSize: '11px' }}>📄 Faktur TOP</span>
-                        )}
-                      </td>
-                      <td>{cn.reason}</td>
-                      <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--color-danger)' }}>
-                        {fmtCurrency(cn.totalAmount)}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
       {/* Receive Payment Modal */}
       <ModalPortal isOpen={receiveModalOpen} onClose={() => setReceiveModalOpen(false)}>
         {receiveModalOpen && (
@@ -675,58 +580,6 @@ function SalesPaymentsContent() {
                 </button>
                 <button type="submit" className="btn btn-primary" disabled={submittingPayment || customerDebts.length === 0}>
                   {submittingPayment ? 'Memproses...' : '💾 Simpan & Alokasikan Pembayaran'}
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
-      </ModalPortal>
-
-      {/* Consolidated Billing Modal */}
-      <ModalPortal isOpen={billingModalOpen} onClose={() => setBillingModalOpen(false)}>
-        {billingModalOpen && (
-          <div className="card" style={{ maxWidth: '520px', width: '96vw', padding: '24px', boxShadow: 'var(--shadow-xl)', margin: 'auto' }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ fontSize: '18px', fontWeight: 700 }}>🗓️ Buat Rekap Tagihan Bulanan</h3>
-              <button className="btn btn-ghost" onClick={() => setBillingModalOpen(false)}>✕</button>
-            </div>
-
-            <form onSubmit={handleCreateBilling} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
-                  Pilih Pelanggan <span style={{ color: 'var(--color-danger)' }}>*</span>
-                </label>
-                <select
-                  className="form-control"
-                  value={billingCustomerId}
-                  onChange={(e) => setBillingCustomerId(e.target.value)}
-                  required
-                >
-                  <option value="">-- Pilih Pelanggan --</option>
-                  {customers.map((c) => (
-                    <option key={c.id} value={c.id}>{c.name} ({c.code})</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
-                  Tanggal Jatuh Tempo Pembayaran Rekap
-                </label>
-                <input
-                  type="date"
-                  className="form-control"
-                  value={billingDueDate}
-                  onChange={(e) => setBillingDueDate(e.target.value)}
-                />
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '12px' }}>
-                <button type="button" className="btn btn-ghost" onClick={() => setBillingModalOpen(false)}>
-                  Batal
-                </button>
-                <button type="submit" className="btn btn-primary" disabled={submittingBilling}>
-                  {submittingBilling ? 'Menerbitkan...' : 'Terbitkan Rekap Bulanan'}
                 </button>
               </div>
             </form>

@@ -917,10 +917,10 @@ export default function StockOverviewPage() {
           <div className="card-header">
             <div>
               <h2 style={{ fontSize: '18px' }}>
-                Sebaran Stok per Gudang: {breakdownData?.product.name || 'Memuat...'}
+                {locale === 'id' ? 'Sebaran Stok per Gudang' : 'Stock Breakdown by Warehouse'}: {breakdownData?.product.name || (locale === 'id' ? 'Memuat...' : 'Loading...')}
               </h2>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                SKU: <code style={{ fontFamily: 'var(--font-mono)' }}>{breakdownData?.product.sku}</code> • Satuan: {breakdownData?.product.uomName}
+                SKU: <code style={{ fontFamily: 'var(--font-mono)' }}>{breakdownData?.product.sku}</code> • {locale === 'id' ? 'Satuan' : 'Unit'}: {breakdownData?.product.uomName}
               </p>
             </div>
             <button

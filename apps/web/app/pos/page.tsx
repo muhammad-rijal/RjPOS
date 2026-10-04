@@ -60,6 +60,18 @@ interface PosProduct {
     toUom?: { id: string; code: string; name: string };
   }>;
   type?: string;
+  comboItems?: Array<{
+    id: string;
+    quantity: number;
+    componentProductId: string;
+    componentProduct?: {
+      id: string;
+      name: string;
+      sku: string;
+      code?: string;
+      baseUom?: { id: string; name: string; symbol?: string; code: string };
+    };
+  }>;
 }
 
 interface Category {
@@ -171,7 +183,7 @@ interface ReceiptData {
   customer?: string;
   register: string;
   outletName: string;
-  items: { name: string; qty: number; uom?: string; price: number; total: number; lotNumber?: string; expiryDate?: string }[];
+  items: { name: string; qty: number; uom?: string; price: number; total: number; lotNumber?: string; expiryDate?: string; comboItems?: Array<{ id?: string; name: string; quantity: number }> }[];
   subtotal: number;
   discount: number;
   tax: number;
@@ -326,20 +338,40 @@ export default function PosPage() {
           cashierName: activeSession?.cashier?.displayName || user?.displayName || 'Cashier',
           outletName: activeOutlet?.name || (activeSession as any)?.outlet?.name || 'RjPOS Store',
           outletLogoUrl: activeOutlet?.logoUrl || (activeSession as any)?.outlet?.logoUrl,
+          outletAddress: (activeOutlet as any)?.address || (activeSession as any)?.outlet?.address,
+          outletPhone: (activeOutlet as any)?.phone || (activeSession as any)?.outlet?.phone,
+          outletEmail: (activeOutlet as any)?.email || (activeSession as any)?.outlet?.email,
+          outletSocialMedia: (activeOutlet as any)?.socialMedia || (activeSession as any)?.outlet?.socialMedia,
           promoMediaUrl: (activeOutlet as any)?.promoMediaUrl || (activeSession as any)?.outlet?.promoMediaUrl,
           promoMediaType: (activeOutlet as any)?.promoMediaType || (activeSession as any)?.outlet?.promoMediaType || 'IMAGE',
           promoBannerText: (activeOutlet as any)?.promoBannerText || (activeSession as any)?.outlet?.promoBannerText,
           customerName: cartData?.customer?.name,
-          items: (cartData?.lines || []).map((l: any) => ({
-            id: l.id,
-            name: l.product?.name || l.productName || 'Produk',
-            qty: l.quantity,
-            uom: l.product?.baseUom?.code || l.uom?.code || l.uomSymbol || '',
-            price: l.unitPrice,
-            discountAmount: l.discountAmount || l.promoDiscount || 0,
-            promoName: l.promoName || null,
-            subtotal: l.subtotal,
-          })),
+          items: (cartData?.lines || []).map((l: any) => {
+            const pObj = l.product || products.find((p) => p.id === l.productId);
+            const isCombo = pObj?.type === 'COMBO';
+            const comboItems =
+              isCombo && pObj?.comboItems
+                ? pObj.comboItems.map((ci: any) => ({
+                    id: ci.id,
+                    name: ci.componentProduct?.name || 'Item',
+                    quantity: ci.quantity * l.quantity,
+                    unitQty: ci.quantity,
+                    uom: ci.componentProduct?.baseUom?.symbol || ci.componentProduct?.baseUom?.code || ci.componentProduct?.baseUom?.name || 'Pcs',
+                  }))
+                : [];
+            return {
+              id: l.id,
+              name: l.product?.name || l.productName || 'Produk',
+              qty: l.quantity,
+              uom: l.product?.baseUom?.code || l.uom?.code || l.uomSymbol || '',
+              price: l.unitPrice,
+              discountAmount: l.discountAmount || l.promoDiscount || 0,
+              promoName: l.promoName || null,
+              subtotal: l.subtotal,
+              isCombo,
+              comboItems,
+            };
+          }),
           subtotalGross: cartData?.summary?.subtotalGross || cartData?.subtotal || 0,
           lineDiscountTotal: cartData?.summary?.lineDiscountTotal || 0,
           voucherDiscountTotal: cartData?.summary?.voucherDiscountTotal || cartData?.voucherDiscount || 0,
@@ -1315,6 +1347,16 @@ export default function PosPage() {
         register: activeSession?.register?.name || 'POS Main',
         outletName: activeOutlet?.name || 'RjPOS Store',
         items: cart.lines.flatMap((l: any) => {
+          const prodObj = l.product || products.find((p) => p.id === l.productId);
+          const isCombo = prodObj?.type === 'COMBO';
+          const comboItems = isCombo && prodObj?.comboItems
+            ? prodObj.comboItems.map((ci: any) => ({
+                name: ci.componentProduct?.name || 'Item',
+                quantity: ci.quantity * l.quantity,
+                uom: ci.componentProduct?.baseUom?.symbol || ci.componentProduct?.baseUom?.code || ci.componentProduct?.baseUom?.name || 'Pcs',
+              }))
+            : undefined;
+
           const productName = l.product?.name || l.productName || 'Produk';
           const uom = l.product?.baseUom?.code || l.uom?.code || '';
           // If the line has multiple lot allocations (multi-lot FEFO), expand each into a sub-row
@@ -1329,6 +1371,7 @@ export default function PosPage() {
               expiryDate: alloc.lot?.expiryDate
                 ? new Date(alloc.lot.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')
                 : undefined,
+              comboItems,
             }));
           }
           // Single-lot or non-lot line
@@ -1342,6 +1385,7 @@ export default function PosPage() {
             expiryDate: l.lot?.expiryDate
               ? new Date(l.lot.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')
               : undefined,
+            comboItems,
           }];
         }),
 
@@ -1894,6 +1938,26 @@ export default function PosPage() {
                             {formatCurrency(line.unitPrice)} x {line.quantity} {line.product?.baseUom?.code || line.uom?.code || line.uomName || ''}
                             {line.notes && <span className="text-info ml-2"> 📝 {line.notes}</span>}
                           </div>
+
+                          {/* Combo Product Components Breakdown */}
+                          {(() => {
+                            const pObj = line.product || products.find((p) => p.id === line.productId);
+                            if (pObj?.type === 'COMBO' && pObj?.comboItems && pObj.comboItems.length > 0) {
+                              return (
+                                <div style={{ marginTop: '4px', paddingLeft: '8px', borderLeft: '2px solid rgba(59, 130, 246, 0.45)', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                                  <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                                    📦 {locale === 'id' ? 'Komponen Paket Combo:' : 'Combo Components:'}
+                                  </span>
+                                  {pObj.comboItems.map((ci: any) => (
+                                    <span key={ci.id} style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                                      • {ci.quantity * line.quantity}x {ci.componentProduct?.name || 'Item'} ({ci.componentProduct?.sku || ''})
+                                    </span>
+                                  ))}
+                                </div>
+                              );
+                            }
+                            return null;
+                          })()}
                           {line.lot?.lotNumber ? (
                             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
                               <span
@@ -3190,7 +3254,14 @@ export default function PosPage() {
                           Lot: {item.lotNumber}{item.expiryDate ? ` · Exp: ${item.expiryDate}` : ''}
                         </div>
                       )}
-                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      {item.comboItems && item.comboItems.length > 0 && (
+                        <div style={{ paddingLeft: '8px', fontSize: '0.85em', color: '#555', marginTop: '2px' }}>
+                          {item.comboItems.map((ci: any, cIdx: number) => (
+                            <div key={cIdx}>• {ci.quantity}x {ci.name}</div>
+                          ))}
+                        </div>
+                      )}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '2px' }}>
                         <span>{item.qty} {item.uom ? `${item.uom} ` : ''}x {formatCurrency(item.price)}</span>
                         <strong>{formatCurrency(item.total)}</strong>
                       </div>
@@ -3419,7 +3490,7 @@ export default function PosPage() {
               type="text"
               className="form-control"
               style={{ paddingLeft: '38px', height: '42px', fontSize: '13px' }}
-              placeholder="Cari nama pelanggan, nomor telepon, atau ID..."
+              placeholder={locale === 'id' ? 'Cari nama pelanggan, nomor telepon, atau ID...' : 'Search customer name, phone number, or ID...'}
               value={customerSearch}
               onChange={(e) => setCustomerSearch(e.target.value)}
               autoFocus

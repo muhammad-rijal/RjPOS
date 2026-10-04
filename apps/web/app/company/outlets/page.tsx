@@ -4,6 +4,7 @@ import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
+import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { useToast } from '@/lib/toast-context';
 
 export type OutletStatusType = 'ACTIVE' | 'RENOVATION' | 'TEMPORARILY_CLOSED' | 'COMING_SOON' | 'INACTIVE';
@@ -45,6 +46,29 @@ interface OutletItem {
   registers?: RegisterItem[];
 }
 
+export type SocialPlatform = 'INSTAGRAM' | 'TIKTOK' | 'WHATSAPP' | 'FACEBOOK' | 'WEBSITE' | 'YOUTUBE' | 'TWITTER' | 'OTHER';
+
+export interface SocialMediaItem {
+  platform: SocialPlatform;
+  value: string;
+}
+
+export const parseSocialMediaList = (raw?: string | null): SocialMediaItem[] => {
+  if (!raw || !raw.trim()) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      return parsed.map((item) => ({
+        platform: (item.platform || 'OTHER') as SocialPlatform,
+        value: item.value || item.handle || item.url || '',
+      })).filter((i) => i.value.trim() !== '');
+    }
+  } catch {
+    return [{ platform: 'OTHER', value: raw.trim() }];
+  }
+  return [];
+};
+
 export default function OutletsPage() {
   const { t, locale } = useI18n();
   const { showToast } = useToast();
@@ -55,6 +79,24 @@ export default function OutletsPage() {
   // Search & Filter State
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | OutletStatusType>('ALL');
+
+  // Status toggle confirmation modal
+  const [statusConfirmState, setStatusConfirmState] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    confirmLabel: string;
+    variant: 'danger' | 'warning' | 'primary' | 'success';
+    onConfirm: () => Promise<void>;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    confirmLabel: '',
+    variant: 'warning',
+    onConfirm: async () => {},
+  });
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
   // Modal State: Create / Edit Outlet
   const [outletModalOpen, setOutletModalOpen] = useState(false);
@@ -75,6 +117,7 @@ export default function OutletsPage() {
     allocationPolicy: 'FIFO' | 'FEFO' | 'LIFO';
     isDefault: boolean;
     isHeadquarters: boolean;
+    socialMediaList: SocialMediaItem[];
   }>({
     code: '',
     name: '',
@@ -91,6 +134,7 @@ export default function OutletsPage() {
     allocationPolicy: 'FIFO',
     isDefault: false,
     isHeadquarters: false,
+    socialMediaList: [],
   });
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -256,6 +300,7 @@ export default function OutletsPage() {
       allocationPolicy: 'FIFO',
       isDefault: false,
       isHeadquarters: false,
+      socialMediaList: [],
     });
     setFormError(null);
     setOutletModalOpen(true);
@@ -280,6 +325,7 @@ export default function OutletsPage() {
       allocationPolicy: outlet.allocationPolicy || 'FIFO',
       isDefault: !!outlet.isDefault,
       isHeadquarters: !!(outlet as any).isHeadquarters,
+      socialMediaList: parseSocialMediaList((outlet as any).socialMedia),
     });
     setFormError(null);
     setOutletModalOpen(true);
@@ -314,11 +360,19 @@ export default function OutletsPage() {
     setFormError(null);
 
     try {
+      const payload = {
+        ...outletForm,
+        socialMedia:
+          outletForm.socialMediaList.filter((s) => s.value.trim()).length > 0
+            ? JSON.stringify(outletForm.socialMediaList.filter((s) => s.value.trim()))
+            : null,
+      };
+
       if (editingOutletId) {
-        await api.put(`/company/outlets/${editingOutletId}`, outletForm);
+        await api.put(`/company/outlets/${editingOutletId}`, payload);
         showNotification('success', locale === 'id' ? 'Data outlet berhasil diperbarui' : 'Outlet data updated successfully');
       } else {
-        await api.post('/company/outlets', outletForm);
+        await api.post('/company/outlets', payload);
         showNotification('success', locale === 'id' ? 'Outlet baru berhasil ditambahkan' : 'New outlet added successfully');
       }
       setOutletModalOpen(false);
@@ -434,22 +488,39 @@ export default function OutletsPage() {
       }
     }
 
-    if (!confirm(locale === 'id' ? `Apakah Anda yakin ingin ${actionLabel} gudang "${w.name}"?` : `Are you sure you want to ${actionLabel} warehouse "${w.name}"?`)) return;
-
-    try {
-      await api.put(`/company/warehouses/${w.id}`, {
-        status: nextStatus,
-      });
-      showNotification(
-        'success',
-        locale === 'id'
-          ? `Gudang berhasil ${nextStatus === 'ACTIVE' ? 'diaktifkan' : 'diarsipkan'}`
-          : `Warehouse successfully ${nextStatus === 'ACTIVE' ? 'activated' : 'archived'}`
-      );
-      loadOutlets();
-    } catch (err: any) {
-      showNotification('error', err.message || (locale === 'id' ? 'Gagal mengubah status gudang' : 'Failed to update warehouse status'));
-    }
+    setStatusConfirmState({
+      isOpen: true,
+      title: nextStatus === 'ACTIVE'
+        ? (locale === 'id' ? 'Aktifkan Gudang' : 'Activate Warehouse')
+        : (locale === 'id' ? 'Arsipkan Gudang' : 'Archive Warehouse'),
+      message: locale === 'id'
+        ? `Apakah Anda yakin ingin ${actionLabel} gudang "${w.name}"?`
+        : `Are you sure you want to ${actionLabel} warehouse "${w.name}"?`,
+      confirmLabel: nextStatus === 'ACTIVE'
+        ? (locale === 'id' ? 'Ya, Aktifkan' : 'Yes, Activate')
+        : (locale === 'id' ? 'Ya, Arsipkan' : 'Yes, Archive'),
+      variant: nextStatus === 'ACTIVE' ? 'primary' : 'warning',
+      onConfirm: async () => {
+        setIsUpdatingStatus(true);
+        try {
+          await api.put(`/company/warehouses/${w.id}`, {
+            status: nextStatus,
+          });
+          showNotification(
+            'success',
+            locale === 'id'
+              ? `Gudang berhasil ${nextStatus === 'ACTIVE' ? 'diaktifkan' : 'diarsipkan'}`
+              : `Warehouse successfully ${nextStatus === 'ACTIVE' ? 'activated' : 'archived'}`
+          );
+          setStatusConfirmState((prev) => ({ ...prev, isOpen: false }));
+          loadOutlets();
+        } catch (err: any) {
+          showNotification('error', err.message || (locale === 'id' ? 'Gagal mengubah status gudang' : 'Failed to update warehouse status'));
+        } finally {
+          setIsUpdatingStatus(false);
+        }
+      },
+    });
   };
 
   // Save New Register
@@ -550,22 +621,39 @@ export default function OutletsPage() {
       }
     }
 
-    if (!confirm(locale === 'id' ? `Apakah Anda yakin ingin ${actionLabel} register "${r.name}"?` : `Are you sure you want to ${actionLabel} register "${r.name}"?`)) return;
-
-    try {
-      await api.put(`/company/registers/${r.id}`, {
-        status: nextStatus,
-      });
-      showNotification(
-        'success',
-        locale === 'id'
-          ? `Register berhasil ${nextStatus === 'ACTIVE' ? 'diaktifkan' : 'dinonaktifkan'}`
-          : `Register successfully ${nextStatus === 'ACTIVE' ? 'activated' : 'archived'}`
-      );
-      loadOutlets();
-    } catch (err: any) {
-      showNotification('error', err.message || (locale === 'id' ? 'Gagal mengubah status register' : 'Failed to update register status'));
-    }
+    setStatusConfirmState({
+      isOpen: true,
+      title: nextStatus === 'ACTIVE'
+        ? (locale === 'id' ? 'Aktifkan Register Kasir' : 'Activate Register')
+        : (locale === 'id' ? 'Arsipkan Register Kasir' : 'Archive Register'),
+      message: locale === 'id'
+        ? `Apakah Anda yakin ingin ${actionLabel} register "${r.name}"?`
+        : `Are you sure you want to ${actionLabel} register "${r.name}"?`,
+      confirmLabel: nextStatus === 'ACTIVE'
+        ? (locale === 'id' ? 'Ya, Aktifkan' : 'Yes, Activate')
+        : (locale === 'id' ? 'Ya, Arsipkan' : 'Yes, Archive'),
+      variant: nextStatus === 'ACTIVE' ? 'primary' : 'warning',
+      onConfirm: async () => {
+        setIsUpdatingStatus(true);
+        try {
+          await api.put(`/company/registers/${r.id}`, {
+            status: nextStatus,
+          });
+          showNotification(
+            'success',
+            locale === 'id'
+              ? `Register berhasil ${nextStatus === 'ACTIVE' ? 'diaktifkan' : 'dinonaktifkan'}`
+              : `Register successfully ${nextStatus === 'ACTIVE' ? 'activated' : 'archived'}`
+          );
+          setStatusConfirmState((prev) => ({ ...prev, isOpen: false }));
+          loadOutlets();
+        } catch (err: any) {
+          showNotification('error', err.message || (locale === 'id' ? 'Gagal mengubah status register' : 'Failed to update register status'));
+        } finally {
+          setIsUpdatingStatus(false);
+        }
+      },
+    });
   };
 
   return (
@@ -739,6 +827,41 @@ export default function OutletsPage() {
                     {o.address && <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={o.address}>📍 {o.address}</div>}
                     {o.phone && <div>📞 {o.phone}</div>}
                     {o.email && <div>✉️ {o.email}</div>}
+
+                    {/* Social Media Badges */}
+                    {(() => {
+                      const smList = parseSocialMediaList((o as any).socialMedia);
+                      if (smList.length === 0) return null;
+                      return (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '6px' }}>
+                          {smList.map((sm, smIdx) => {
+                            const icon =
+                              sm.platform === 'INSTAGRAM' ? '📸' :
+                              sm.platform === 'TIKTOK' ? '🎵' :
+                              sm.platform === 'WHATSAPP' ? '💬' :
+                              sm.platform === 'FACEBOOK' ? '👥' :
+                              sm.platform === 'WEBSITE' ? '🌐' :
+                              sm.platform === 'YOUTUBE' ? '🎥' :
+                              sm.platform === 'TWITTER' ? '🐦' : '🔗';
+                            return (
+                              <span
+                                key={smIdx}
+                                className="badge"
+                                style={{
+                                  fontSize: '10px',
+                                  padding: '1px 6px',
+                                  background: 'rgba(56, 189, 248, 0.12)',
+                                  color: 'var(--brand-ocean)',
+                                  border: '1px solid rgba(56, 189, 248, 0.25)',
+                                }}
+                              >
+                                {icon} {sm.value}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   {/* Storage Warehouses Section */}
@@ -1036,6 +1159,103 @@ export default function OutletsPage() {
                   onChange={(e) => setOutletForm((prev) => ({ ...prev, email: e.target.value }))}
                 />
               </div>
+            </div>
+
+            {/* Dynamic Social Media Section */}
+            <div style={{ padding: '14px', borderRadius: 'var(--radius-md)', background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)', marginBottom: '16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                <div>
+                  <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-ocean)', display: 'block' }}>
+                    🌐 {locale === 'id' ? 'Akun Media Sosial & Kontak Publik' : 'Social Media & Public Links'}
+                  </span>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                    {locale === 'id' ? 'Ditampilkan pada Layar Pelanggan (Customer Display) & Struk Kasir' : 'Displayed on Customer Display & POS Receipts'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOutletForm((prev) => ({
+                      ...prev,
+                      socialMediaList: [...prev.socialMediaList, { platform: 'INSTAGRAM', value: '' }],
+                    }))
+                  }
+                  className="btn btn-secondary btn-xs"
+                  style={{ fontSize: '11px', padding: '3px 8px', fontWeight: 700 }}
+                >
+                  + {locale === 'id' ? 'Tambah Medsos' : 'Add Social'}
+                </button>
+              </div>
+
+              {outletForm.socialMediaList.length === 0 ? (
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic', padding: '6px 0' }}>
+                  {locale === 'id' ? 'Belum ada media sosial ditambahkan. Klik "+ Tambah Medsos" untuk menambahkan akun Instagram, TikTok, WhatsApp, dll.' : 'No social media accounts added. Click "+ Add Social" to add Instagram, TikTok, WhatsApp, etc.'}
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {outletForm.socialMediaList.map((sm, smIdx) => (
+                    <div key={smIdx} style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                      <select
+                        className="form-select form-select-sm"
+                        style={{ width: '130px', flexShrink: 0, fontSize: '12px' }}
+                        value={sm.platform}
+                        onChange={(e) => {
+                          const nextList = [...outletForm.socialMediaList];
+                          nextList[smIdx] = {
+                            platform: (e.target.value as SocialPlatform) || 'OTHER',
+                            value: sm.value || '',
+                          };
+                          setOutletForm((prev) => ({ ...prev, socialMediaList: nextList }));
+                        }}
+                      >
+                        <option value="INSTAGRAM">📸 Instagram</option>
+                        <option value="TIKTOK">🎵 TikTok</option>
+                        <option value="WHATSAPP">💬 WhatsApp</option>
+                        <option value="FACEBOOK">👥 Facebook</option>
+                        <option value="WEBSITE">🌐 Website</option>
+                        <option value="YOUTUBE">🎥 YouTube</option>
+                        <option value="TWITTER">🐦 X / Twitter</option>
+                        <option value="OTHER">🔗 Lainnya</option>
+                      </select>
+                      <input
+                        type="text"
+                        className="form-input form-input-sm"
+                        style={{ flex: 1, fontSize: '12px' }}
+                        placeholder={
+                          sm.platform === 'INSTAGRAM' ? '@nama_akun_instagram' :
+                          sm.platform === 'TIKTOK' ? '@nama_akun_tiktok' :
+                          sm.platform === 'WHATSAPP' ? '08123456789 / link' :
+                          sm.platform === 'WEBSITE' ? 'https://tokokita.com' :
+                          sm.platform === 'FACEBOOK' ? 'fb.com/tokokita' : 'Username / URL Akun'
+                        }
+                        value={sm.value}
+                        onChange={(e) => {
+                          const nextList = [...outletForm.socialMediaList];
+                          nextList[smIdx] = {
+                            platform: sm.platform || 'OTHER',
+                            value: e.target.value,
+                          };
+                          setOutletForm((prev) => ({ ...prev, socialMediaList: nextList }));
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOutletForm((prev) => ({
+                            ...prev,
+                            socialMediaList: prev.socialMediaList.filter((_, i) => i !== smIdx),
+                          }));
+                        }}
+                        className="btn btn-ghost btn-xs"
+                        style={{ color: 'var(--color-danger)', padding: '4px 6px' }}
+                        title="Hapus baris medsos"
+                      >
+                        🗑️
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Logo Upload */}
@@ -1498,6 +1718,19 @@ export default function OutletsPage() {
           </div>
         </ModalPortal>
       )}
+
+      {/* Standardized Status Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={statusConfirmState.isOpen}
+        title={statusConfirmState.title}
+        message={statusConfirmState.message}
+        confirmLabel={statusConfirmState.confirmLabel}
+        cancelLabel={locale === 'id' ? 'Batal' : 'Cancel'}
+        variant={statusConfirmState.variant}
+        isLoading={isUpdatingStatus}
+        onConfirm={statusConfirmState.onConfirm}
+        onCancel={() => setStatusConfirmState((prev) => ({ ...prev, isOpen: false }))}
+      />
     </div>
   );
 }

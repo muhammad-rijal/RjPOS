@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
+import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { Pagination } from '@/components/common/Pagination';
 import { useI18n } from '@/lib/i18n';
 import { useToast } from '@/lib/toast-context';
@@ -61,6 +62,58 @@ export default function AuditLogsPage() {
   const [activeLog, setActiveLog] = useState<AuditLogItem | null>(null);
   const [viewRawJson, setViewRawJson] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  // Retention & Purge Modal
+  const [showRetentionModal, setShowRetentionModal] = useState(false);
+  const [retentionStats, setRetentionStats] = useState<{
+    totalCount: number;
+    oldestLogDate: string | null;
+    breakdown: {
+      olderThan30Days: number;
+      olderThan90Days: number;
+      olderThan180Days: number;
+      olderThan365Days: number;
+    };
+  } | null>(null);
+  const [purgeDays, setPurgeDays] = useState(90);
+  const [isPurging, setIsPurging] = useState(false);
+
+  const [showPurgeConfirm, setShowPurgeConfirm] = useState(false);
+
+  const fetchRetentionStats = async () => {
+    try {
+      const res = await api.get<any>('/audit-logs/retention-stats');
+      if (res) setRetentionStats(res);
+    } catch (err) {
+      console.warn('Failed to load retention stats:', err);
+    }
+  };
+
+  const handleOpenRetentionModal = () => {
+    setShowRetentionModal(true);
+    fetchRetentionStats();
+  };
+
+  const handleTriggerPurge = () => {
+    setShowPurgeConfirm(true);
+  };
+
+  const handleConfirmPurge = async () => {
+    setIsPurging(true);
+    try {
+      const res = await api.post<{ message: string; purgedCount: number }>('/audit-logs/purge', {
+        retentionDays: purgeDays,
+      });
+      showToast('success', res?.message || (locale === 'id' ? 'Audit log berhasil dibersihkan' : 'Audit logs purged successfully'));
+      setShowPurgeConfirm(false);
+      fetchRetentionStats();
+      fetchLogs();
+    } catch (err: any) {
+      showToast('error', err?.response?.data?.message || err?.message || (locale === 'id' ? 'Gagal membersihkan audit log' : 'Failed to purge audit logs'));
+    } finally {
+      setIsPurging(false);
+    }
+  };
 
   // Fetch filter dropdown options
   const fetchFilterOptions = useCallback(async () => {
@@ -234,6 +287,14 @@ export default function AuditLogsPage() {
         </div>
 
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            onClick={handleOpenRetentionModal}
+            className="btn btn-secondary"
+            title="Kelola masa retensi dan pembersihan data jejak audit"
+          >
+            ⚙️ {locale === 'id' ? 'Retensi & Pembersihan' : 'Retention & Purge'}
+          </button>
           <button
             type="button"
             onClick={fetchLogs}
@@ -725,6 +786,123 @@ export default function AuditLogsPage() {
           </div>
         </ModalPortal>
       )}
+
+      {/* Retention & Purging Modal */}
+      {showRetentionModal && (
+        <ModalPortal isOpen={showRetentionModal} onClose={() => setShowRetentionModal(false)}>
+          <div className="modal-card" style={{ maxWidth: '640px', width: '94vw', padding: '24px', background: 'var(--bg-surface)', border: '1px solid var(--border-strong)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-xl)', maxHeight: '92vh', overflowY: 'auto' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
+              <h3 style={{ fontSize: '17px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+                ⚙️ Kebijakan Retensi &amp; Pembersihan Audit Log
+              </h3>
+            </div>
+            <div style={{ background: 'rgba(59, 130, 246, 0.08)', border: '1px solid var(--border-subtle)', borderRadius: '10px', padding: '16px', marginBottom: '16px' }}>
+              <h4 style={{ margin: '0 0 8px 0', fontSize: '14px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                ℹ️ Kebijakan Kepatuhan &amp; Penyimpanan Data
+              </h4>
+              <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)', lineHeight: '1.5' }}>
+                Sesuai standar kepatuhan regulasi (UU Perlindungan Data Pribadi &amp; ISO 27001), catatan audit disimpan secara append-only. Anda dapat membersihkan data historis lama untuk efisiensi penyimpanan database.
+              </p>
+            </div>
+
+            {/* Retention Statistics Grid */}
+            <div>
+              <div style={{ fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '0.5px' }}>
+                📊 Status Penyimpanan Audit Log
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px' }}>
+                <div style={{ background: 'var(--bg-canvas)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>Total Log</span>
+                  <strong style={{ fontSize: '18px', color: 'var(--text-main)', fontFamily: 'var(--font-mono)' }}>
+                    {retentionStats ? retentionStats.totalCount.toLocaleString('id-ID') : '...'}
+                  </strong>
+                </div>
+                <div style={{ background: 'var(--bg-canvas)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>&gt; 30 Hari</span>
+                  <strong style={{ fontSize: '18px', color: 'var(--color-warning)', fontFamily: 'var(--font-mono)' }}>
+                    {retentionStats ? retentionStats.breakdown.olderThan30Days.toLocaleString('id-ID') : '...'}
+                  </strong>
+                </div>
+                <div style={{ background: 'var(--bg-canvas)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>&gt; 90 Hari</span>
+                  <strong style={{ fontSize: '18px', color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)' }}>
+                    {retentionStats ? retentionStats.breakdown.olderThan90Days.toLocaleString('id-ID') : '...'}
+                  </strong>
+                </div>
+                <div style={{ background: 'var(--bg-canvas)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>&gt; 180 Hari</span>
+                  <strong style={{ fontSize: '18px', color: 'var(--color-danger)', fontFamily: 'var(--font-mono)' }}>
+                    {retentionStats ? retentionStats.breakdown.olderThan180Days.toLocaleString('id-ID') : '...'}
+                  </strong>
+                </div>
+              </div>
+            </div>
+
+            {/* Purge Action Section */}
+            <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '16px' }}>
+              <div style={{ fontSize: '13px', fontWeight: 800, marginBottom: '8px', color: 'var(--color-danger)' }}>
+                🗑️ Bersihkan Data Log Lama
+              </div>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px' }}>
+                Pilih batasan umur log yang ingin dibersihkan secara permanen:
+              </p>
+
+              <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+                <select
+                  value={purgeDays}
+                  onChange={(e) => setPurgeDays(Number(e.target.value))}
+                  className="form-control"
+                  style={{ width: 'auto', minWidth: '220px' }}
+                >
+                  <option value={30}>Lebih lama dari 30 Hari (~1 Bulan)</option>
+                  <option value={60}>Lebih lama dari 60 Hari (~2 Bulan)</option>
+                  <option value={90}>Lebih lama dari 90 Hari (~3 Bulan) [Direkomendasikan]</option>
+                  <option value={180}>Lebih lama dari 180 Hari (~6 Bulan)</option>
+                  <option value={365}>Lebih lama dari 365 Hari (~1 Tahun)</option>
+                </select>
+
+                <button
+                  type="button"
+                  onClick={handleTriggerPurge}
+                  disabled={isPurging}
+                  className="btn btn-danger"
+                >
+                  {isPurging ? (locale === 'id' ? '⏳ Membersihkan...' : '⏳ Purging...') : (locale === 'id' ? '🧹 Jalankan Pembersihan Log' : '🧹 Run Log Purge')}
+                </button>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid var(--border-subtle)', paddingTop: '14px', marginTop: '10px' }}>
+              <button
+                type="button"
+                onClick={() => setShowRetentionModal(false)}
+                className="btn btn-secondary"
+              >
+                {t('common.cancel') === 'Cancel' ? 'Tutup' : t('common.cancel')}
+              </button>
+            </div>
+          </div>
+        </ModalPortal>
+      )}
+
+      {/* Standardized Confirmation Modal for Purge */}
+      <ConfirmationModal
+        isOpen={showPurgeConfirm}
+        title={locale === 'id' ? 'Konfirmasi Pembersihan Audit Log' : 'Confirm Audit Log Purge'}
+        message={
+          locale === 'id'
+            ? `PERINGATAN KRITIKAL: Apakah Anda yakin ingin MENGHAPUS PERMANEN seluruh catatan audit log yang lebih lama dari ${purgeDays} hari? Tindakan ini tidak dapat dibatalkan.`
+            : `CRITICAL WARNING: Are you sure you want to PERMANENTLY DELETE all audit log records older than ${purgeDays} days? This action cannot be undone.`
+        }
+        confirmLabel={locale === 'id' ? 'Ya, Bersihkan Log Permanen' : 'Yes, Permanently Purge'}
+        cancelLabel={locale === 'id' ? 'Batal' : 'Cancel'}
+        variant="danger"
+        isLoading={isPurging}
+        onConfirm={handleConfirmPurge}
+        onCancel={() => setShowPurgeConfirm(false)}
+      />
     </div>
   );
 }
+

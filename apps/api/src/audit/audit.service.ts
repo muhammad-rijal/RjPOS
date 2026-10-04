@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { Prisma } from '../generated/prisma-rbac/client';
 import { PrismaService } from '../database/prisma.service';
 import { sanitizeSecrets } from '../common/security/secret-sanitizer';
@@ -15,8 +15,47 @@ export interface AuditLogFilterDto {
 }
 
 @Injectable()
-export class AuditService {
+export class AuditService implements OnModuleInit, OnModuleDestroy {
+  private autoPurgeTimer?: NodeJS.Timeout;
+
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+
+  onModuleInit() {
+    // Run automated purge 1 minute after application boot, then periodically every 24 hours
+    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+    setTimeout(() => {
+      this.runAutomatedPurge();
+    }, 60 * 1000);
+
+    this.autoPurgeTimer = setInterval(() => {
+      this.runAutomatedPurge();
+    }, ONE_DAY_MS);
+  }
+
+  onModuleDestroy() {
+    if (this.autoPurgeTimer) {
+      clearInterval(this.autoPurgeTimer);
+    }
+  }
+
+  async runAutomatedPurge() {
+    try {
+      const retentionDays = Number(process.env.AUDIT_LOG_RETENTION_DAYS) || 365; // Default 365 days retention
+      const cutoffDate = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000);
+      const result = await this.prisma.auditLog.deleteMany({
+        where: {
+          createdAt: { lt: cutoffDate },
+        },
+      });
+      if (result.count > 0) {
+        console.log(
+          `[AuditService] Auto-purged ${result.count} audit log records older than ${retentionDays} days (cutoff: ${cutoffDate.toISOString()}).`,
+        );
+      }
+    } catch (err) {
+      console.warn('[AuditService] Automated audit log purge encountered an error:', err);
+    }
+  }
 
   async record(input: {
     organizationId: string;
@@ -143,4 +182,73 @@ export class AuditService {
       actors: users,
     };
   }
+
+  async getRetentionStats(organizationId: string) {
+    const totalCount = await this.prisma.auditLog.count({ where: { organizationId } });
+    const oldestLog = await this.prisma.auditLog.findFirst({
+      where: { organizationId },
+      orderBy: { createdAt: 'asc' },
+      select: { createdAt: true },
+    });
+
+    const now = new Date();
+    const days30Ago = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    const days90Ago = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
+    const days180Ago = new Date(now.getTime() - 180 * 24 * 60 * 60 * 1000);
+    const days365Ago = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
+
+    const [olderThan30, olderThan90, olderThan180, olderThan365] = await Promise.all([
+      this.prisma.auditLog.count({ where: { organizationId, createdAt: { lt: days30Ago } } }),
+      this.prisma.auditLog.count({ where: { organizationId, createdAt: { lt: days90Ago } } }),
+      this.prisma.auditLog.count({ where: { organizationId, createdAt: { lt: days180Ago } } }),
+      this.prisma.auditLog.count({ where: { organizationId, createdAt: { lt: days365Ago } } }),
+    ]);
+
+    return {
+      totalCount,
+      oldestLogDate: oldestLog?.createdAt || null,
+      breakdown: {
+        olderThan30Days: olderThan30,
+        olderThan90Days: olderThan90,
+        olderThan180Days: olderThan180,
+        olderThan365Days: olderThan365,
+      },
+    };
+  }
+
+  async purgeOldLogs(organizationId: string, retentionDays: number, actorUserId?: string) {
+    if (!retentionDays || retentionDays < 7) {
+      throw new Error('Retensi minimal adalah 7 hari untuk alasan kepatuhan audit');
+    }
+
+    const cutoffDate = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000);
+    const deleteResult = await this.prisma.auditLog.deleteMany({
+      where: {
+        organizationId,
+        createdAt: { lt: cutoffDate },
+      },
+    });
+
+    if (actorUserId) {
+      await this.record({
+        organizationId,
+        actorUserId,
+        action: 'audit.logs.purged',
+        entityType: 'AuditLog',
+        metadata: {
+          retentionDays,
+          cutoffDate: cutoffDate.toISOString(),
+          purgedCount: deleteResult.count,
+        },
+      });
+    }
+
+    return {
+      success: true,
+      purgedCount: deleteResult.count,
+      cutoffDate,
+      message: `Berhasil membersihkan ${deleteResult.count} catatan audit log yang lebih lama dari ${retentionDays} hari.`,
+    };
+  }
 }
+

@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
+import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { useToast } from '@/lib/toast-context';
 
 interface PermissionItem {
@@ -382,16 +383,24 @@ export default function RolesPage() {
       return;
     }
 
-    if (!confirm(locale === 'id' ? `Apakah Anda yakin ingin menghapus role "${role.name}" (${role.code})?` : `Are you sure you want to delete role "${role.name}" (${role.code})?`)) {
-      return;
-    }
+    setRoleToDelete(role);
+  };
 
+  const [roleToDelete, setRoleToDelete] = useState<RoleItem | null>(null);
+  const [isDeletingRole, setIsDeletingRole] = useState(false);
+
+  const confirmDeleteRole = async () => {
+    if (!roleToDelete) return;
+    setIsDeletingRole(true);
     try {
-      await api.delete(`/access/roles/${role.id}`);
-      showNotification('success', locale === 'id' ? `Role "${role.name}" berhasil dihapus.` : `Role "${role.name}" deleted successfully.`);
+      await api.delete(`/access/roles/${roleToDelete.id}`);
+      showNotification('success', locale === 'id' ? `Role "${roleToDelete.name}" berhasil dihapus.` : `Role "${roleToDelete.name}" deleted successfully.`);
+      setRoleToDelete(null);
       await loadData();
     } catch (err: any) {
       showNotification('error', err.message || (locale === 'id' ? 'Gagal menghapus role' : 'Failed to delete role'));
+    } finally {
+      setIsDeletingRole(false);
     }
   };
 
@@ -1169,6 +1178,25 @@ export default function RolesPage() {
             </form>
           </div>
       </ModalPortal>
+
+      {/* Standardized Delete Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={!!roleToDelete}
+        title={locale === 'id' ? 'Hapus Role Akses' : 'Delete Access Role'}
+        message={
+          roleToDelete
+            ? (locale === 'id'
+                ? `Apakah Anda yakin ingin menghapus role "${roleToDelete.name}" (${roleToDelete.code})? Pengguna dengan role ini harus dipindahkan ke role lain.`
+                : `Are you sure you want to delete role "${roleToDelete.name}" (${roleToDelete.code})? Users with this role must be reassigned.`)
+            : ''
+        }
+        confirmLabel={locale === 'id' ? 'Ya, Hapus Role' : 'Yes, Delete Role'}
+        cancelLabel={locale === 'id' ? 'Batal' : 'Cancel'}
+        variant="danger"
+        isLoading={isDeletingRole}
+        onConfirm={confirmDeleteRole}
+        onCancel={() => setRoleToDelete(null)}
+      />
     </div>
   );
 }

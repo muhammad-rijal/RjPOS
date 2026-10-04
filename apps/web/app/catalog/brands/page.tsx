@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
+import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { useToast } from '@/lib/toast-context';
@@ -132,15 +133,25 @@ export default function BrandsPage() {
   };
 
   // Delete Brand
-  const handleDeleteBrand = async (id: string, name: string) => {
-    if (!confirm(locale === 'id' ? `Hapus brand "${name}"? Tindakan ini tidak dapat dibatalkan.` : `Delete brand "${name}"? This action cannot be undone.`)) return;
+  const [brandToDelete, setBrandToDelete] = useState<{ id: string; name: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
+  const handleDeleteBrand = (id: string, name: string) => {
+    setBrandToDelete({ id, name });
+  };
+
+  const confirmDeleteBrand = async () => {
+    if (!brandToDelete) return;
+    setIsDeleting(true);
     try {
-      await api.delete(`/catalog/brands/${id}`);
-      showNotification('success', locale === 'id' ? `Brand "${name}" berhasil dihapus` : `Brand "${name}" deleted successfully`);
+      await api.delete(`/catalog/brands/${brandToDelete.id}`);
+      showNotification('success', locale === 'id' ? `Brand "${brandToDelete.name}" berhasil dihapus` : `Brand "${brandToDelete.name}" deleted successfully`);
+      setBrandToDelete(null);
       loadBrands();
     } catch (err: any) {
       showNotification('error', err.message || (locale === 'id' ? 'Gagal menghapus brand' : 'Failed to delete brand'));
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -385,6 +396,25 @@ export default function BrandsPage() {
           </div>
         </form>
       </ModalPortal>
+
+      {/* Standardized Delete Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={!!brandToDelete}
+        title={locale === 'id' ? 'Hapus Brand / Merk' : 'Delete Brand'}
+        message={
+          brandToDelete
+            ? (locale === 'id'
+                ? `Apakah Anda yakin ingin menghapus brand "${brandToDelete.name}"? Tindakan ini tidak dapat dibatalkan.`
+                : `Are you sure you want to delete brand "${brandToDelete.name}"? This action cannot be undone.`)
+            : ''
+        }
+        confirmLabel={locale === 'id' ? 'Ya, Hapus Brand' : 'Yes, Delete Brand'}
+        cancelLabel={locale === 'id' ? 'Batal' : 'Cancel'}
+        variant="danger"
+        isLoading={isDeleting}
+        onConfirm={confirmDeleteBrand}
+        onCancel={() => setBrandToDelete(null)}
+      />
     </div>
   );
 }

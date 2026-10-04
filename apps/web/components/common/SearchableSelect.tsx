@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import { useI18n } from '@/lib/i18n';
 
 export interface SearchableOption {
   value: string;
@@ -28,14 +29,17 @@ export function SearchableSelect({
   options,
   value,
   onChange,
-  placeholder = '-- Pilih --',
-  searchPlaceholder = 'Ketik untuk mencari...',
+  placeholder,
+  searchPlaceholder,
   disabled = false,
   required = false,
   className = '',
   style,
   dropdownStyle,
 }: SearchableSelectProps) {
+  const { locale } = useI18n();
+  const resolvedPlaceholder = placeholder || (locale === 'id' ? '-- Pilih --' : '-- Select --');
+  const resolvedSearchPlaceholder = searchPlaceholder || (locale === 'id' ? 'Ketik untuk mencari...' : 'Type to search...');
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
@@ -173,7 +177,7 @@ export function SearchableSelect({
             </div>
           ) : (
             <span style={{ color: 'var(--text-muted)', fontSize: '13px', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
-              {placeholder} {required && '*'}
+              {resolvedPlaceholder} {required && '*'}
             </span>
           )}
         </div>
@@ -194,7 +198,7 @@ export function SearchableSelect({
                 borderRadius: '4px',
                 color: 'var(--text-subtle)',
               }}
-              title="Hapus Pilihan"
+              title={locale === 'id' ? 'Hapus Pilihan' : 'Clear selection'}
             >
               ✕
             </span>
@@ -244,7 +248,7 @@ export function SearchableSelect({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={searchPlaceholder.replace(/^🔍\s*/, '')}
+              placeholder={resolvedSearchPlaceholder.replace(/^🔍\s*/, '')}
               style={{
                 width: '100%',
                 padding: '5px 8px',
@@ -282,7 +286,7 @@ export function SearchableSelect({
           <div style={{ overflowY: 'auto', flex: 1, padding: '4px' }}>
             {filteredOptions.length === 0 ? (
               <div style={{ padding: '12px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '12px' }}>
-                Tidak ada data yang cocok &quot;{search}&quot;
+                {locale === 'id' ? 'Tidak ada data yang cocok' : 'No matching results found'} &quot;{search}&quot;
               </div>
             ) : (
               filteredOptions.map((opt) => {
@@ -375,13 +379,16 @@ export function SearchableMultiSelect({
   options,
   values,
   onChange,
-  placeholder = '-- Pilih Pajak --',
-  searchPlaceholder = 'Cari pajak...',
+  placeholder,
+  searchPlaceholder,
   disabled = false,
   className = '',
   style,
   dropdownStyle,
 }: SearchableMultiSelectProps) {
+  const { locale } = useI18n();
+  const resolvedPlaceholder = placeholder || (locale === 'id' ? '-- Pilih --' : '-- Select --');
+  const resolvedSearchPlaceholder = searchPlaceholder || (locale === 'id' ? 'Ketik untuk mencari...' : 'Type to search...');
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
@@ -473,7 +480,7 @@ export function SearchableMultiSelect({
       >
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', alignItems: 'center', flex: '1 1 auto', minWidth: 0 }}>
           {selectedOptions.length === 0 ? (
-            <span style={{ color: 'var(--text-muted)', fontSize: '12px', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{placeholder}</span>
+            <span style={{ color: 'var(--text-muted)', fontSize: '12px', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{resolvedPlaceholder}</span>
           ) : (
             selectedOptions.map((opt) => (
               <span
@@ -509,7 +516,7 @@ export function SearchableMultiSelect({
                       marginLeft: '2px',
                       flexShrink: 0,
                     }}
-                    title={`Hapus ${opt.label}`}
+                    title={locale === 'id' ? `Hapus ${opt.label}` : `Remove ${opt.label}`}
                   >
                     ✕
                   </span>
@@ -534,7 +541,7 @@ export function SearchableMultiSelect({
                 padding: '0 3px',
                 color: 'var(--text-subtle)',
               }}
-              title="Hapus Semua Pilihan"
+              title={locale === 'id' ? 'Hapus Semua Pilihan' : 'Clear all selections'}
             >
               ✕
             </span>
@@ -583,7 +590,7 @@ export function SearchableMultiSelect({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={searchPlaceholder.replace(/^🔍\s*/, '')}
+              placeholder={resolvedSearchPlaceholder.replace(/^🔍\s*/, '')}
               style={{
                 width: '100%',
                 padding: '5px 8px',
@@ -602,7 +609,7 @@ export function SearchableMultiSelect({
           <div style={{ overflowY: 'auto', flex: 1, padding: '4px' }}>
             {filteredOptions.length === 0 ? (
               <div style={{ padding: '10px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '12px' }}>
-                Tidak ada opsi yang cocok &quot;{search}&quot;
+                {locale === 'id' ? 'Tidak ada opsi yang cocok' : 'No matching options found'} &quot;{search}&quot;
               </div>
             ) : (
               filteredOptions.map((opt) => {
@@ -662,3 +669,4 @@ export function SearchableMultiSelect({
     </div>
   );
 }
+

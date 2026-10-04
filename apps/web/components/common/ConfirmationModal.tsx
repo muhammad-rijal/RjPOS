@@ -6,7 +6,8 @@ import { useI18n } from '@/lib/i18n';
 
 export interface ConfirmationModalProps {
   isOpen: boolean;
-  onClose: () => void;
+  onClose?: () => void;
+  onCancel?: () => void;
   onConfirm: () => void | Promise<void>;
   title?: string;
   message?: React.ReactNode;
@@ -21,6 +22,7 @@ export interface ConfirmationModalProps {
 export function ConfirmationModal({
   isOpen,
   onClose,
+  onCancel,
   onConfirm,
   title,
   message,
@@ -32,6 +34,7 @@ export function ConfirmationModal({
   isLoading = false,
 }: ConfirmationModalProps) {
   const { t } = useI18n();
+  const handleClose = onCancel || onClose || (() => {});
 
   if (!isOpen) return null;
 
@@ -95,7 +98,7 @@ export function ConfirmationModal({
   const vStyle = getVariantStyles();
 
   return (
-    <ModalPortal isOpen={isOpen} onClose={isLoading ? undefined : onClose}>
+    <ModalPortal isOpen={isOpen} onClose={isLoading ? undefined : handleClose}>
       <div
         className="modal-card"
         style={{
@@ -166,7 +169,7 @@ export function ConfirmationModal({
           <button
             type="button"
             className="btn btn-secondary"
-            onClick={onClose}
+            onClick={handleClose}
             disabled={isLoading}
             style={{ minWidth: '90px' }}
           >

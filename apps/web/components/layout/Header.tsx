@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 import { useI18n } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme-context';
@@ -40,17 +41,19 @@ export function Header() {
           </svg>
         </button>
 
-        {/* Brand / Warehouse Logo (Desktop only >=1024px) */}
-        <div className="header-logo-container">
-          <img
-            src={currentLogo}
-            alt="Brand Logo"
-            className="header-brand-img"
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = '/logo-rjpos.png';
-            }}
-          />
-        </div>
+        {/* Brand Logo (Shown when Sidebar is closed/collapsed) */}
+        {!sidebarOpen && (
+          <div className="header-logo-container">
+            <img
+              src={currentLogo}
+              alt="Brand Logo"
+              className="header-brand-img"
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = '/logo-rjpos.png';
+              }}
+            />
+          </div>
+        )}
 
         {/* Outlet Switcher Popover */}
         {outlets.length > 0 && (
@@ -107,38 +110,274 @@ export function Header() {
 
         <div className="header-hide-mobile" style={{ height: '20px', width: '1px', backgroundColor: 'var(--border-subtle)', margin: '0 2px' }} />
 
-        {/* User Profile Card */}
+        {/* Collapsible User Profile Dropdown */}
         {user && (
-          <div className="header-user-profile" title={user.displayName || user.email}>
-            <div className="header-user-avatar">
-              {user.displayName ? user.displayName.charAt(0).toUpperCase() : 'U'}
-            </div>
-            <div className="header-hide-mobile header-user-info">
-              <span className="header-user-name">
-                {user.displayName || user.email}
-              </span>
-              <span className="header-user-role">
-                {user.roles?.[0]?.name || 'User'}
-              </span>
-            </div>
-          </div>
+          <UserProfileDropdown
+            user={user}
+            logout={logout}
+            locale={locale}
+          />
         )}
-
-        {/* Logout Button */}
-        <button
-          type="button"
-          onClick={logout}
-          className="btn btn-ghost btn-sm header-icon-btn"
-          title={t('header.signOut')}
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-            <polyline points="16 17 21 12 16 7" />
-            <line x1="21" y1="12" x2="9" y2="12" />
-          </svg>
-        </button>
       </div>
     </header>
+  );
+}
+
+interface UserProfileDropdownProps {
+  user: any;
+  logout: () => void;
+  locale: string;
+}
+
+function UserProfileDropdown({ user, logout, locale }: UserProfileDropdownProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setIsOpen(false);
+    }
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleKeyDown);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
+
+  return (
+    <div ref={dropdownRef} style={{ position: 'relative' }}>
+      {/* Profile Badge Trigger Button */}
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        className="header-user-profile"
+        style={{
+          cursor: 'pointer',
+          background: isOpen ? 'var(--bg-canvas)' : 'var(--bg-subtle)',
+          borderColor: isOpen ? 'var(--brand-ocean)' : 'var(--border-subtle)',
+          border: '1px solid',
+          padding: '3px 10px 3px 4px',
+          borderRadius: '24px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          outline: 'none',
+        }}
+        title="Klik untuk membuka menu akun & profil"
+      >
+        <div className="header-user-avatar">
+          {user.displayName ? user.displayName.charAt(0).toUpperCase() : 'U'}
+        </div>
+        <div className="header-hide-mobile header-user-info" style={{ textAlign: 'left' }}>
+          <span className="header-user-name">
+            {user.displayName || user.email}
+          </span>
+          <span className="header-user-role">
+            {user.roles?.[0]?.name || user.roles?.[0]?.code || 'User'}
+          </span>
+        </div>
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          style={{
+            color: 'var(--text-muted)',
+            transition: 'transform 0.2s ease',
+            transform: isOpen ? 'rotate(180deg)' : 'none',
+            marginLeft: '2px',
+          }}
+        >
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
+
+      {/* Collapsible Dropdown Popover */}
+      {isOpen && (
+        <div
+          className="animate-scale-in"
+          style={{
+            position: 'absolute',
+            top: 'calc(100% + 8px)',
+            right: 0,
+            width: '260px',
+            backgroundColor: 'var(--bg-surface)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.16)',
+            zIndex: 1000,
+            overflow: 'hidden',
+          }}
+        >
+          {/* Header Card */}
+          <div
+            style={{
+              padding: '16px',
+              background: 'linear-gradient(135deg, rgba(0, 114, 206, 0.08), rgba(0, 195, 227, 0.04))',
+              borderBottom: '1px solid var(--border-subtle)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '50%',
+                  background: 'linear-gradient(135deg, var(--brand-ocean), var(--brand-sky))',
+                  color: '#fff',
+                  fontWeight: 800,
+                  fontSize: '16px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: '0 2px 8px rgba(0, 114, 206, 0.25)',
+                  flexShrink: 0,
+                }}
+              >
+                {user.displayName ? user.displayName.charAt(0).toUpperCase() : 'U'}
+              </div>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ fontWeight: 800, fontSize: '13px', color: 'var(--text-main)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {user.displayName || 'Pengguna'}
+                </div>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {user.email}
+                </div>
+                <div style={{ marginTop: '4px' }}>
+                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>
+                    {user.roles?.[0]?.name || user.roles?.[0]?.code || 'Operator'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Action Links */}
+          <div style={{ padding: '6px' }}>
+            <Link
+              href="/profile"
+              onClick={() => setIsOpen(false)}
+              className="dropdown-item"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                padding: '9px 12px',
+                borderRadius: 'var(--radius-md)',
+                fontSize: '13px',
+                color: 'var(--text-main)',
+                textDecoration: 'none',
+                fontWeight: 500,
+                transition: 'background 0.15s ease',
+              }}
+            >
+              <span>👤</span> {locale === 'id' ? 'Profil Saya & Pengaturan' : 'My Profile & Settings'}
+            </Link>
+
+            <Link
+              href="/profile"
+              onClick={() => setIsOpen(false)}
+              className="dropdown-item"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                padding: '9px 12px',
+                borderRadius: 'var(--radius-md)',
+                fontSize: '13px',
+                color: 'var(--text-main)',
+                textDecoration: 'none',
+                fontWeight: 500,
+                transition: 'background 0.15s ease',
+              }}
+            >
+              <span>🔒</span> {locale === 'id' ? 'Ubah Kata Sandi' : 'Change Password'}
+            </Link>
+
+            <Link
+              href="/profile"
+              onClick={() => setIsOpen(false)}
+              className="dropdown-item"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                padding: '9px 12px',
+                borderRadius: 'var(--radius-md)',
+                fontSize: '13px',
+                color: 'var(--text-main)',
+                textDecoration: 'none',
+                fontWeight: 500,
+                transition: 'background 0.15s ease',
+              }}
+            >
+              <span>🔑</span> {locale === 'id' ? 'PIN Supervisor / Kasir' : 'Supervisor PIN'}
+            </Link>
+
+            <Link
+              href="/guide"
+              onClick={() => setIsOpen(false)}
+              className="dropdown-item"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                padding: '9px 12px',
+                borderRadius: 'var(--radius-md)',
+                fontSize: '13px',
+                color: 'var(--text-main)',
+                textDecoration: 'none',
+                fontWeight: 500,
+                transition: 'background 0.15s ease',
+              }}
+            >
+              <span>📖</span> {locale === 'id' ? 'Buku Panduan Sistem' : 'System Manual'}
+            </Link>
+
+            <div style={{ height: '1px', background: 'var(--border-subtle)', margin: '4px 6px' }} />
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                logout();
+              }}
+              className="dropdown-item"
+              style={{
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                padding: '9px 12px',
+                borderRadius: 'var(--radius-md)',
+                fontSize: '13px',
+                color: 'var(--color-danger)',
+                background: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                fontWeight: 600,
+                textAlign: 'left',
+                transition: 'background 0.15s ease',
+              }}
+            >
+              <span>🚪</span> {locale === 'id' ? 'Keluar Akun (Sign Out)' : 'Sign Out'}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -221,7 +460,8 @@ function OutletSwitcherPopover({
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
-          padding: '6px 12px',
+          height: '36px',
+          padding: '0 12px',
           borderRadius: 'var(--radius-md)',
           backgroundColor: isOpen ? 'var(--bg-canvas)' : 'var(--bg-subtle)',
           border: '1px solid var(--border-subtle)',

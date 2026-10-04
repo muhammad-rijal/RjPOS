@@ -102,7 +102,8 @@ function SalesOrdersContent() {
   const [returnReason, setReturnReason] = useState('');
   const [returnSupervisorPin, setReturnSupervisorPin] = useState('');
   const [returnLines, setReturnLines] = useState<Record<string, number>>({});
-  const [refundMethod, setRefundMethod] = useState<'CASH' | 'TRANSFER' | 'CREDIT_NOTE'>('CASH');
+  const [refundMethod, setRefundMethod] = useState<string>('CREDIT_NOTE');
+  const [paymentMethods, setPaymentMethods] = useState<any[]>([]);
   const [returning, setReturning] = useState(false);
 
   // Direct Order Creation Modal State
@@ -147,9 +148,17 @@ function SalesOrdersContent() {
     const reqId = ++latestReqIdRef.current;
     try {
       setLoading(true);
-      const res = await api.get<SalesOrderItem[]>('/pos/orders');
+      const [res, pmRes] = await Promise.all([
+        api.get<SalesOrderItem[]>('/pos/orders'),
+        api.get<any[]>('/company/payment-methods').catch(() => []),
+      ]);
       if (reqId === latestReqIdRef.current) {
         setOrders(Array.isArray(res) ? res : (res as any)?.data || []);
+        const pms = Array.isArray(pmRes) ? pmRes : (pmRes as any)?.data || [];
+        setPaymentMethods(pms);
+        if (pms.length > 0 && refundMethod === 'CREDIT_NOTE') {
+          // Keep CREDIT_NOTE or set default cash payment method if preferred
+        }
       }
     } catch (err: any) {
       if (reqId === latestReqIdRef.current) {
@@ -471,11 +480,14 @@ function SalesOrdersContent() {
 
     setReturning(true);
     try {
+      const isCreditNote = refundMethod === 'CREDIT_NOTE';
+      const selectedPm = paymentMethods.find((pm) => pm.id === refundMethod);
       const res: any = await api.post('/pos/orders/return', {
         salesOrderId: selectedOrder.id,
         reason: returnReason,
         supervisorPin: returnSupervisorPin,
-        refundAsCreditNote: refundMethod === 'CREDIT_NOTE',
+        refundAsCreditNote: isCreditNote,
+        refundPaymentMethodId: !isCreditNote && selectedPm ? selectedPm.id : undefined,
         lines: linesToReturn,
       });
 
@@ -1634,13 +1646,26 @@ function SalesOrdersContent() {
                   onChange={(e: any) => setRefundMethod(e.target.value)}
                   required
                 >
-                  <option value="CASH">💵 Tunai Langsung (Kas Laci Kasir)</option>
-                  <option value="TRANSFER">🏦 Transfer Bank</option>
-                  <option value="CREDIT_NOTE">🎫 Nota Kredit (Credit Note)</option>
+                  <optgroup label="Metode Pembayaran (Master Data)">
+                    {paymentMethods.map((pm) => (
+                      <option key={pm.id} value={pm.id}>
+                        💳 {pm.name} ({pm.type})
+                      </option>
+                    ))}
+                    {paymentMethods.length === 0 && (
+                      <>
+                        <option value="CASH">💵 Tunai Langsung (Kas Laci Kasir)</option>
+                        <option value="TRANSFER">🏦 Transfer Bank</option>
+                      </>
+                    )}
+                  </optgroup>
+                  <optgroup label="Saldo Kredit Pelanggan">
+                    <option value="CREDIT_NOTE">🎫 Nota Kredit / Deposit Pelanggan (Credit Note)</option>
+                  </optgroup>
                 </select>
                 {refundMethod === 'CREDIT_NOTE' && (
                   <div style={{ fontSize: '12px', color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                    💡 Saldo akan diterbitkan sebagai Nota Kredit resmi dan dapat dipotongkan pada faktur berikutnya.
+                    💡 Saldo akan diterbitkan sebagai Nota Kredit resmi dan otomatis tercatat di modul Nota Kredit Penjualan.
                   </div>
                 )}
               </div>
@@ -1741,14 +1766,14 @@ function SalesOrdersContent() {
                   <span>{fmtCurrency(receiptData.summary?.grandTotal || receiptData.summary?.totalAmount)}</span>
                 </div>
                 <div style={{ textAlign: 'center', marginTop: '16px', fontSize: '11px', color: 'var(--text-muted)' }}>
-                  *** TERIMA KASIH ATAS KUNJUNGAN ANDA ***
+                  {locale === 'id' ? '*** TERIMA KASIH ATAS KUNJUNGAN ANDA ***' : '*** THANK YOU FOR YOUR BUSINESS ***'}
                 </div>
               </div>
             )}
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px' }}>
-              <button className="btn btn-ghost" onClick={() => setReceiptModalOpen(false)}>Tutup</button>
-              <button className="btn btn-primary" onClick={() => window.print()}>🖨️ Cetak Printer Termal</button>
+              <button className="btn btn-ghost" onClick={() => setReceiptModalOpen(false)}>{t('common.close')}</button>
+              <button className="btn btn-primary" onClick={() => window.print()}>{locale === 'id' ? '🖨️ Cetak Printer Termal' : '🖨️ Print Thermal Receipt'}</button>
             </div>
           </div>
       </ModalPortal>
@@ -1757,47 +1782,49 @@ function SalesOrdersContent() {
       <ModalPortal isOpen={voidModalOpen} onClose={() => setVoidModalOpen(false)}>
         <div className="card" style={{ maxWidth: '480px', width: '100%', padding: '24px', boxShadow: 'var(--shadow-xl)' }} onClick={(e) => e.stopPropagation()}>
           <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-danger)', marginBottom: '8px' }}>
-            Otorisasi Void Transaksi Kasir
+            {locale === 'id' ? 'Otorisasi Void Transaksi Kasir' : 'Cashier Transaction Void Authorization'}
           </h3>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-            Membatalkan transaksi akan merestorasi stok barang kembali ke gudang dan membatalkan status pembayaran. Membutuhkan verifikasi PIN Supervisor.
+            {locale === 'id'
+              ? 'Membatalkan transaksi akan merestorasi stok barang kembali ke gudang dan membatalkan status pembayaran. Membutuhkan verifikasi PIN Supervisor.'
+              : 'Voiding this transaction will restore inventory back to warehouse and cancel payment status. Requires Supervisor PIN verification.'}
           </p>
 
           <form onSubmit={handleVoidOrder} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
-                Alasan Pembatalan (Void) <span style={{ color: 'var(--color-danger)' }}>*</span>
+                {locale === 'id' ? 'Alasan Pembatalan (Void)' : 'Void Reason'} <span style={{ color: 'var(--color-danger)' }}>*</span>
               </label>
               <input
                 type="text"
                 className="form-control"
                 value={voidReason}
                 onChange={(e) => setVoidReason(e.target.value)}
-                placeholder="Contoh: Kesalahan input kasir / pelanggan batal bayar..."
+                placeholder={locale === 'id' ? 'Contoh: Kesalahan input kasir / pelanggan batal bayar...' : 'e.g. Cashier input mistake / customer cancelled payment...'}
                 required
               />
             </div>
 
             <div>
               <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
-                PIN Supervisor (Otorisasi) <span style={{ color: 'var(--color-danger)' }}>*</span>
+                {locale === 'id' ? 'PIN Supervisor (Otorisasi)' : 'Supervisor PIN (Authorization)'} <span style={{ color: 'var(--color-danger)' }}>*</span>
               </label>
               <input
                 type="password"
                 className="form-control"
                 value={voidSupervisorPin}
                 onChange={(e) => setVoidSupervisorPin(e.target.value)}
-                placeholder="Masukkan 4-6 digit PIN Supervisor..."
+                placeholder={locale === 'id' ? 'Masukkan 4-6 digit PIN Supervisor...' : 'Enter 4-6 digit Supervisor PIN...'}
                 required
               />
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '12px' }}>
               <button type="button" className="btn btn-ghost" onClick={() => setVoidModalOpen(false)}>
-                Batal
+                {t('common.cancel')}
               </button>
               <button type="submit" className="btn btn-danger" disabled={voiding}>
-                {voiding ? 'Membatalkan Transaksi...' : 'Konfirmasi VOID'}
+                {voiding ? (locale === 'id' ? 'Membatalkan Transaksi...' : 'Canceling Transaction...') : (locale === 'id' ? 'Konfirmasi VOID' : 'Confirm VOID')}
               </button>
             </div>
           </form>

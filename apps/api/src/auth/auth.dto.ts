@@ -77,3 +77,57 @@ export class VerifyTransactionalOtpDto {
   @IsNotEmpty()
   action!: string;
 }
+
+export class UpdateProfileDto {
+  @ApiPropertyOptional({ type: String, example: 'Budi Santoso', description: 'User display name' })
+  @IsString()
+  @IsOptional()
+  displayName?: string;
+
+  @ApiPropertyOptional({ type: String, example: 'id', description: 'Preferred language code (id / en)' })
+  @IsString()
+  @IsOptional()
+  preferredLanguage?: string;
+}
+
+export class ChangePasswordDto {
+  @ApiProperty({ type: String, example: 'OldPassword.123', description: 'Current password' })
+  @IsString()
+  @IsNotEmpty()
+  oldPassword!: string;
+
+  @ApiProperty({ type: String, example: 'NewStrongPassword.123', description: 'New password' })
+  @IsString()
+  @IsNotEmpty()
+  newPassword!: string;
+}
+
+export class ChangePinDto {
+  @ApiPropertyOptional({ type: String, description: 'Current password or current PIN' })
+  @IsString()
+  @IsOptional()
+  currentPasswordOrPin?: string;
+
+  @ApiProperty({ type: String, example: '123456', description: 'New 4-6 digit numeric PIN' })
+  @IsString()
+  @Length(4, 6)
+  newPin!: string;
+}
+
+export class VerifySupervisorPinDto {
+  @ApiProperty({ type: String, example: '123456', description: '4-6 digit numeric supervisor PIN' })
+  @IsString()
+  @IsNotEmpty()
+  pin!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Outlet ID for outlet-scoped supervisor validation' })
+  @IsString()
+  @IsOptional()
+  outletId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Action type for authorization check (e.g. VOID, REFUND, CASH_DISCREPANCY)' })
+  @IsString()
+  @IsOptional()
+  actionType?: string;
+}
+

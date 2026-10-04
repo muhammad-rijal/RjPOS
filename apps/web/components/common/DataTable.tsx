@@ -2,6 +2,7 @@
 
 import React, { ReactNode } from 'react';
 import { Pagination } from './Pagination';
+import { useI18n } from '@/lib/i18n';
 
 export interface ColumnDef<T> {
   key: string;
@@ -37,14 +38,18 @@ export function DataTable<T>({
   data,
   keyExtractor,
   loading = false,
-  emptyTitle = 'Tidak ada data ditemukan',
-  emptyMessage = 'Belum ada data yang tersedia untuk filter atau pencarian ini.',
+  emptyTitle,
+  emptyMessage,
   emptyIcon = '📋',
   emptyAction,
   pagination,
   onRowClick,
   className = '',
 }: DataTableProps<T>) {
+  const { locale } = useI18n();
+  const resolvedEmptyTitle = emptyTitle || (locale === 'id' ? 'Tidak ada data ditemukan' : 'No data records found');
+  const resolvedEmptyMessage = emptyMessage || (locale === 'id' ? 'Belum ada data yang tersedia untuk filter atau pencarian ini.' : 'No data available matching your current search or filter.');
+
   return (
     <div className={`data-table-wrapper ${className}`} style={{ width: '100%' }}>
       <div
@@ -107,10 +112,10 @@ export function DataTable<T>({
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', maxWidth: '380px', margin: '0 auto' }}>
                     <span style={{ fontSize: '36px', lineHeight: 1 }}>{emptyIcon}</span>
                     <h4 style={{ margin: '4px 0 0 0', fontSize: '15px', fontWeight: 700, color: 'var(--text-main, #102B3F)' }}>
-                      {emptyTitle}
+                      {resolvedEmptyTitle}
                     </h4>
                     <p style={{ margin: 0, fontSize: '12.5px', color: 'var(--text-muted, #4B6E83)', lineHeight: 1.45 }}>
-                      {emptyMessage}
+                      {resolvedEmptyMessage}
                     </p>
                     {emptyAction && <div style={{ marginTop: '12px' }}>{emptyAction}</div>}
                   </div>

@@ -150,12 +150,13 @@ export default function GoodsReceiptPage() {
 
       if (reqId === latestReqIdRef.current) {
         setReceipts(grnRes || []);
-        setPurchaseOrders(poRes || []);
+        const approvedPos = (poRes || []).filter((p) => ['SUBMITTED', 'PARTIALLY_RECEIVED'].includes(p.status as any));
+        setPurchaseOrders(approvedPos);
         setOutlets(outletsRes || []);
         setProducts(prodsRes?.items || prodsRes || []);
 
-        if (initialPoId && poRes && poRes.length > 0) {
-          const found = poRes.find((p) => p.id === initialPoId);
+        if (initialPoId && approvedPos && approvedPos.length > 0) {
+          const found = approvedPos.find((p) => p.id === initialPoId);
           if (found) {
             openCreateModal(found.id);
           }

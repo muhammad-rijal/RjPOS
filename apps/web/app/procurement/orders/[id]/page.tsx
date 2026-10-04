@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
+import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 
 interface PoLine {
   id: string;
@@ -80,7 +81,7 @@ const STATUS_MAP: Record<string, { label: string; badge: string }> = {
 };
 
 export default function PurchaseOrderDetailPage() {
-  const { locale } = useI18n();
+  const { t, locale } = useI18n();
   const params = useParams();
   const poId = params?.id as string;
 
@@ -119,25 +120,69 @@ export default function PurchaseOrderDetailPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [poId]);
 
-  const handleAction = async (action: 'confirm' | 'approve' | 'cancel') => {
+  const [confirmModalState, setConfirmModalState] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    variant: 'primary' | 'danger' | 'warning' | 'success';
+    confirmLabel?: string;
+    onConfirm: () => Promise<void> | void;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    variant: 'primary',
+    onConfirm: () => {},
+  });
+
+  const handleAction = (action: 'confirm' | 'approve' | 'cancel') => {
     if (!po) return;
-    const confirmMsgs: Record<string, string> = {
-      confirm: 'Konfirmasi PO ini? Status akan berubah menjadi Dikonfirmasi.',
-      approve: 'Setujui PO ini? Anda menyatakan PO ini siap untuk proses penerimaan barang.',
-      cancel: 'Batalkan PO ini? Tindakan ini tidak dapat dikembalikan.',
-    };
-    if (!window.confirm(confirmMsgs[action])) return;
-    setActionLoading(true);
-    try {
-      await api.post(`/procurement/purchase-orders/${poId}/${action}`, {});
-      const labels: Record<string, string> = { confirm: 'dikonfirmasi', approve: 'disetujui', cancel: 'dibatalkan' };
-      showNotification('success', `PO berhasil ${labels[action]}`);
-      await loadPO();
-    } catch (err: any) {
-      showNotification('error', err.message || 'Gagal melakukan aksi');
-    } finally {
-      setActionLoading(false);
-    }
+    const config = {
+      confirm: {
+        title: locale === 'id' ? 'Konfirmasi Purchase Order' : 'Confirm Purchase Order',
+        message: locale === 'id' ? 'Konfirmasi PO ini? Status akan berubah menjadi Dikonfirmasi.' : 'Confirm this PO? Status will change to Confirmed.',
+        variant: 'primary' as const,
+        confirmLabel: locale === 'id' ? 'Konfirmasi PO' : 'Confirm PO',
+      },
+      approve: {
+        title: locale === 'id' ? 'Setujui Purchase Order' : 'Approve Purchase Order',
+        message: locale === 'id' ? 'Setujui PO ini? Anda menyatakan PO ini siap untuk proses penerimaan barang (GRN).' : 'Approve this PO? Ready for goods receipt (GRN).',
+        variant: 'success' as const,
+        confirmLabel: locale === 'id' ? 'Setujui PO' : 'Approve PO',
+      },
+      cancel: {
+        title: locale === 'id' ? 'Batalkan Purchase Order' : 'Cancel Purchase Order',
+        message: locale === 'id' ? 'Batalkan PO ini? Tindakan ini tidak dapat dikembalikan.' : 'Cancel this PO? This action cannot be undone.',
+        variant: 'danger' as const,
+        confirmLabel: locale === 'id' ? 'Batalkan PO' : 'Cancel PO',
+      },
+    }[action];
+
+    setConfirmModalState({
+      isOpen: true,
+      title: config.title,
+      message: config.message,
+      variant: config.variant,
+      confirmLabel: config.confirmLabel,
+      onConfirm: async () => {
+        setActionLoading(true);
+        try {
+          await api.post(`/procurement/purchase-orders/${poId}/${action}`, {});
+          const labels: Record<string, string> = {
+            confirm: locale === 'id' ? 'dikonfirmasi' : 'confirmed',
+            approve: locale === 'id' ? 'disetujui' : 'approved',
+            cancel: locale === 'id' ? 'dibatalkan' : 'cancelled',
+          };
+          showNotification('success', locale === 'id' ? `PO berhasil ${labels[action]}` : `PO ${labels[action]} successfully`);
+          await loadPO();
+        } catch (err: any) {
+          showNotification('error', err.message || (locale === 'id' ? 'Gagal melakukan aksi' : 'Failed to execute action'));
+        } finally {
+          setActionLoading(false);
+          setConfirmModalState((prev) => ({ ...prev, isOpen: false }));
+        }
+      },
+    });
   };
 
   const handleClosePO = async (e: React.FormEvent) => {
@@ -184,11 +229,12 @@ export default function PurchaseOrderDetailPage() {
   }
 
   const statusInfo = STATUS_MAP[po.status] ?? { label: po.status, badge: 'badge-neutral' };
-  const canConfirm = po.status === 'DRAFT';
-  const canApprove = ['DRAFT', 'SUBMITTED'].includes(po.status);
+  const isDraft = po.status === 'DRAFT';
   const canReceive = ['SUBMITTED', 'PARTIALLY_RECEIVED'].includes(po.status);
-  const canClose = !['CLOSED', 'CANCELLED'].includes(po.status);
-  const canCancel = !['RECEIVED', 'CLOSED', 'CANCELLED'].includes(po.status);
+  const canBill = ['SUBMITTED', 'PARTIALLY_RECEIVED', 'RECEIVED'].includes(po.status);
+  const canReturn = Boolean(po.receipts && po.receipts.length > 0);
+  const canClose = !['DRAFT', 'CLOSED', 'CANCELLED'].includes(po.status);
+  const canCancel = isDraft || (!['RECEIVED', 'CLOSED', 'CANCELLED'].includes(po.status));
 
   const totalOrdered = po.lines.reduce((s, l) => s + Number(l.qtyOrdered || 0), 0);
   const totalReceived = po.lines.reduce((s, l) => {
@@ -262,71 +308,125 @@ export default function PurchaseOrderDetailPage() {
 
         {/* Action Buttons */}
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
-          {canConfirm && (
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              disabled={actionLoading}
-              onClick={() => handleAction('confirm')}
-            >
-              Konfirmasi PO
-            </button>
-          )}
-          {canApprove && !canConfirm && (
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              disabled={actionLoading}
-              onClick={() => handleAction('approve')}
-            >
-              Setujui PO
-            </button>
-          )}
-          {canReceive && (
-            <Link href={`/procurement/receipts?poId=${po.id}`} className="btn btn-primary btn-sm">
-              🚚 Terima Barang (GRN)
-            </Link>
-          )}
-          <Link
-            href={`/procurement/bills?poId=${po.id}&supplierId=${po.supplier?.id}`}
-            className="btn btn-secondary btn-sm"
-          >
-            📄 Buat Bill (AP)
-          </Link>
-          <Link
-            href={
-              po.receipts && po.receipts.length > 0 && po.receipts[0]
-                ? `/procurement/returns?receiptId=${po.receipts[0].id}`
-                : `/procurement/returns`
-            }
-            className="btn btn-secondary btn-sm"
-          >
-            🔄 Retur Barang (GRN)
-          </Link>
-          {canClose && (
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => setCloseModalOpen(true)}
-            >
-              Tutup PO
-            </button>
-          )}
-          {canCancel && (
-            <button
-              type="button"
-              className="btn btn-danger btn-sm"
-              disabled={actionLoading}
-              onClick={() => handleAction('cancel')}
-            >
-              Batalkan
-            </button>
+          {isDraft ? (
+            <>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                disabled={actionLoading}
+                onClick={() => handleAction('approve')}
+              >
+                ✅ Setujui PO (Approve)
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger btn-sm"
+                disabled={actionLoading}
+                onClick={() => handleAction('cancel')}
+              >
+                ❌ Tolak PO (Reject)
+              </button>
+            </>
+          ) : (
+            <>
+              {canReceive && (
+                <Link href={`/procurement/receipts?poId=${po.id}`} className="btn btn-primary btn-sm">
+                  🚚 Terima Barang (GRN)
+                </Link>
+              )}
+              {canBill && (
+                <Link
+                  href={`/procurement/bills?poId=${po.id}&supplierId=${po.supplier?.id}`}
+                  className="btn btn-secondary btn-sm"
+                >
+                  📄 Buat Bill (AP)
+                </Link>
+              )}
+              {canReturn && (
+                <Link
+                  href={
+                    po.receipts && po.receipts.length > 0 && po.receipts[0]
+                      ? `/procurement/returns?receiptId=${po.receipts[0].id}`
+                      : `/procurement/returns`
+                  }
+                  className="btn btn-secondary btn-sm"
+                >
+                  🔄 Retur Barang (GRN)
+                </Link>
+              )}
+              {canClose && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setCloseModalOpen(true)}
+                >
+                  Tutup PO
+                </button>
+              )}
+              {canCancel && (
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  disabled={actionLoading}
+                  onClick={() => handleAction('cancel')}
+                >
+                  Batalkan
+                </button>
+              )}
+            </>
           )}
           <Link href="/procurement/orders" className="btn btn-secondary btn-sm">
             ← Kembali
           </Link>
         </div>
       </div>
+
+      {/* DRAFT Alert Banner */}
+      {isDraft && (
+        <div
+          style={{
+            padding: '14px 18px',
+            borderRadius: 'var(--radius-md)',
+            backgroundColor: 'var(--bg-card)',
+            border: '1px solid var(--brand-ocean)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <span style={{ fontSize: '20px' }}>🔒</span>
+            <div>
+              <strong style={{ color: 'var(--text-main)', fontSize: '14px', display: 'block' }}>
+                Purchase Order Berstatus DRAFT (Belum Disetujui)
+              </strong>
+              <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                Tindakan penerimaan barang (GRN), pembuatan tagihan vendor (Bill), dan retur terkunci hingga Purchase Order ini disetujui.
+              </span>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              disabled={actionLoading}
+              onClick={() => handleAction('approve')}
+            >
+              ✅ Setujui PO
+            </button>
+            <button
+              type="button"
+              className="btn btn-danger btn-sm"
+              disabled={actionLoading}
+              onClick={() => handleAction('cancel')}
+            >
+              ❌ Tolak PO
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Info Metric Cards */}
       <div
@@ -635,13 +735,13 @@ export default function PurchaseOrderDetailPage() {
             </p>
             <form onSubmit={handleClosePO} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div className="form-group" style={{ margin: 0 }}>
-                <label className="form-label">Alasan / Catatan Penutupan</label>
+                <label className="form-label">{locale === 'id' ? 'Alasan / Catatan Penutupan' : 'Close Reason / Notes'}</label>
                 <textarea
                   className="form-control"
                   rows={3}
                   value={closeNotes}
                   onChange={(e) => setCloseNotes(e.target.value)}
-                  placeholder="Contoh: Seluruh pesanan telah diterima / sisa kuantiti dibatalkan oleh supplier..."
+                  placeholder={locale === 'id' ? 'Contoh: Seluruh pesanan telah diterima / sisa kuantiti dibatalkan oleh supplier...' : 'e.g. All orders fulfilled / remainder canceled by supplier...'}
                 />
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '8px' }}>
@@ -654,16 +754,27 @@ export default function PurchaseOrderDetailPage() {
                     setCloseNotes('');
                   }}
                 >
-                  Batal
+                  {t('common.cancel')}
                 </button>
                 <button type="submit" className="btn btn-primary btn-sm" disabled={closingPo}>
-                  {closingPo ? 'Menutup PO...' : 'Konfirmasi Tutup PO'}
+                  {closingPo ? (locale === 'id' ? 'Menutup PO...' : 'Closing PO...') : (locale === 'id' ? 'Konfirmasi Tutup PO' : 'Confirm Close PO')}
                 </button>
               </div>
             </form>
           </div>
         </ModalPortal>
       )}
+
+      {/* Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={confirmModalState.isOpen}
+        onClose={() => setConfirmModalState((prev) => ({ ...prev, isOpen: false }))}
+        onConfirm={confirmModalState.onConfirm}
+        title={confirmModalState.title}
+        message={confirmModalState.message}
+        variant={confirmModalState.variant}
+        confirmLabel={confirmModalState.confirmLabel}
+      />
     </div>
   );
 }
