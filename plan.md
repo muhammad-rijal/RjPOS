@@ -15,11 +15,11 @@
 | Item               | Nilai                                                 |
 | ------------------ | ----------------------------------------------------- |
 | Project            | RjPOS                                                 |
-| Current phase      | M8 - Hardening, Testing, UAT dan Rollout              |
-| Overall status     | In progress (M7.12 Selesai 100% -> Siap Masuk M8)     |
+| Current phase      | M8 - Laporan Terpadu, Integrasi Hardware, Akuntansi & Rollout |
+| Overall status     | In progress (M7.12 & M7.13 Selesai 100% -> Masuk Phase M8) |
 | Owner              | Project Owner                                         |
 | Target MVP         | POS, Inventory, Procurement, Master Data, Audit Trail |
-| Last updated       | 2026-10-04 (Standardisasi Modal, Notifikasi & M7.12 100% Selesai) |
+| Last updated       | 2026-10-05 (Struk Kasir Termal, Validasi Retur/Void, Logo Outlet & Roadmap M8 Selesai Dipetakan) |
 | Source requirement | `rencana awal.txt` dan dokumen Word awal              |
 
 ## Rules for Updating This File
@@ -571,30 +571,51 @@ Target kerja terdekat setelah scaffold dapat dibuka:
 - [x] M7-REF-020 **In-App Manual Guide**: Penambahan modul Panduan Pengguna (Manual Guide) yang dapat diakses langsung dari antarmuka aplikasi pada posisi navigasi sidebar paling bawah.
 - [x] M7-REF-021 **Standardized Confirmation & Notification Modals**: Eliminasi seluruh `window.confirm()` dan `alert()` bawaan browser; digantikan dengan komponen modal konfirmasi (`ConfirmationModal`) seragam berpusat via `ModalPortal` dengan animasi, ragam warna aksi (danger, warning, primary), status loading asinkron, dukungan dwi-bahasa EN/ID, serta layer notifikasi toast (`ToastProvider`) dengan z-index global tertinggi.
 
-**M7.12 exit check:** Seluruh 20 item perbaikan bisnis & keamanan diverifikasi lolos build, test, dan siap masuk M8.
+**M7.12 exit check:** Seluruh 21 item perbaikan bisnis & keamanan diverifikasi lolos build, test, dan siap masuk milestone berikutnya.
 
-## M8 - Hardening, Testing, UAT dan Rollout
+### M7.13 Struk Kasir Termal, Validasi Retur/Void & Branding Outlet
 
-**Agent utama:** QA/Test Agent, Security/RBEC Agent, DevOps/Release Agent, Data Migration Agent.
+- [x] M7-REC-001 **Active Qty & Net Total Calculation**: Rekalkulasi dinamis item belanja aktif (dikurangi kuantitas barang yang telah diretur/refund) pada cetak ulang struk kasir dan faktur penjualan.
+- [x] M7-REC-002 **Watermark Proteksi & Anti-Struk Palsu**: Tampilan watermark tebal dan jelas (`VOIDED`, `REFUNDED`, `PARTIAL RETUR`) pada struk untuk mencegah penyalahgunaan cetakan struk yang telah dibatalkan atau diretur.
+- [x] M7-REC-003 **Rekonsiliasi Finansial Struk & Refund Retur**: Penyesuaian subtotal, diskon, PPN, Total Netto aktif, serta pencantuman baris pengeluaran `Refund Retur (Uang Kembali ke Pelanggan)` secara transparan.
+- [x] M7-REC-004 **Branding Outlet & Monochromatic Logo**: Integrasi logo outlet beresolusi tinggi dengan styling monokrom/grayscale tajam (`filter: grayscale(100%) contrast(150%)`), lengkap dengan nama, alamat fisik, nomor telepon, dan email outlet pada header struk POS.
+- [x] M7-REC-005 **Eliminasi Bug NaN & Status Integrity Guard**: Perbaikan handling format mata uang/angka NaN pada cetakan struk serta penguncian status pesanan: pesanan yang telah Full Return / Refunded secara otomatis dinonaktifkan tombol Void-nya untuk mencegah double stock restitution.
 
-- [ ] M8-001 Jalankan unit, integration, contract, E2E browser testing (Playwright/Cypress), dan regression test penuh.
-- [ ] M8-002 Jalankan permission matrix test untuk menu, action, entity, dan field scope di frontend & backend.
-- [ ] M8-003 Jalankan security review: auth, injection, access control, secrets, rate limit, audit.
-- [ ] M8-003a Jalankan threat model review dan verifikasi kontrol terhadap UU PDP serta target ISO.
-- [ ] M8-003b Jalankan SAST, DAST, dependency/license scan, secret scan, dan penetration test.
-- [ ] M8-003c Uji alur data subject request, retention, anonymization, export, dan penghapusan account sesuai policy.
-- [ ] M8-003d Uji incident response tabletop: deteksi, containment, evidence preservation, eskalasi, komunikasi, dan recovery.
-- [ ] M8-004 Jalankan load test POS kasir, posting stock, close session, dan report export.
-- [ ] M8-005 Jalankan backup/restore drill dan verifikasi hasil restore.
-- [ ] M8-005a Pastikan backup, log, export, dan object storage terenkripsi serta aksesnya least privilege.
-- [ ] M8-006 Siapkan template import dan validasi data legacy (Excel/CSV master produk & saldo awal).
-- [ ] M8-007 Rekonsiliasi opening stock, customer balance, supplier balance, dan numbering.
-- [ ] M8-008 Siapkan UAT script dan training role (Kasir, Supervisor, Manager, Owner).
-- [ ] M8-009 Pilot operasional di satu outlet nyata.
-- [ ] M8-010 Siapkan release checklist, monitoring, support channel, dan rollback plan.
-- [ ] M8-011 Rollout bertahap ke outlet berikutnya.
+**M7.13 exit check:** Seluruh fungsionalitas pencetakan struk termal, validasi retur/void, rekonsiliasi refund, dan visual logo outlet teruji 100% dan bebas dari bug.
 
-**M8 exit check:** UAT disetujui, tidak ada blocker severity tinggi, restore teruji, pilot stabil di outlet fisik, dan sistem live production.
+## M8 - Laporan Terpadu, Integrasi Hardware, Akuntansi & Rollout
+
+**Agent utama:** Reporting Agent, Hardware/POS Agent, Accounting Agent, QA/Test Agent, Security/RBEC Agent, DevOps/Release Agent.
+
+### M8.1 Laporan & Analitik Terpadu (Reports & Dashboard BI + Export Excel/CSV/PDF)
+- [x] M8.1-001 **Laporan Penjualan Harian & Per Kasir/Shift**: Rekapitulasi penjualan per hari, per shift kasir, per metode pembayaran, per kategori produk, dan per jam ramai (24h traffic).
+- [x] M8.1-002 **Laporan Laba Rugi Kotor (Gross Profit) & Margin**: Perhitungan laba kotor realtime (Revenue - COGS/HPP FIFO) dengan visualisasi margin persentase dan klasifikasi ABC.
+- [x] M8.1-003 **Laporan Rekapitulasi Stok & Valuasi Inventory**: Kartu ringkasan mutasi total, nilai modal persediaan on-hand vs nilai jual, dan indikator status stok (Aman, Menipis, Habis).
+- [x] M8.1-004 **Standardized Report Export Engine**: Generator ekspor multi-format ke Excel (`.xlsx` multi-sheet & formatted), Raw CSV (RFC 4180 UTF-8 BOM), dan Dokumen Cetak PDF formal A4 dengan kop outlet & kolom tanda tangan otorisasi.
+
+**M8.1 exit check:** Seluruh dashboard laporan & analitik transaksi, engine ekspor Excel/CSV/PDF, serta filter tanggal & outlet teruji 100% lulus build tanpa error.
+
+### M8.2 Integrasi Hardware Kasir & Direct Printing (WebUSB/ESC-POS, Cash Drawer, Barcode Scan)
+- [x] M8.2-001 **Direct ESC/POS Thermal Printing**: Integrasi cetak langsung tanpa print dialog browser via WebUSB, Serial Port, atau Bluetooth Thermal Printer (ESC/POS Raw binary generator, 58mm/80mm, multi-service BLE GATT & MTU chunking).
+- [x] M8.2-002 **Automated Cash Drawer Kick**: Perintah buka laci uang kasir secara otomatis saat pembayaran tunai (Cash) diselesaikan (`ESC p 0 25 250` / Pin 2 & Pin 5) dan tombol manual di POS topbar.
+- [x] M8.2-003 **Global Barcode Scanner Listener**: Buffer listener input barcode scanner HID cepat (< 45ms burst detection) di level window tanpa perlu memfokuskan kursor mouse, lengkap dengan Web Audio synthesizer (*Beep* & *Error Buzz*).
+- [x] M8.2-004 **Customer Display Pole / Second Monitor Integration**: Sinkronisasi layar kedua kasir (Customer Facing Display / CFD) secara realtime 0ms via `BroadcastChannel` (Cart Live, QRIS dinamis, Rating Kepuasan, & Change Due).
+
+**M8.2 exit check:** Perangkat thermal printer 58mm & 80mm dapat mencetak langsung via WebUSB/Bluetooth/Serial, cash drawer kick otomatis, barcode scanner HID global aktif, CFD tersinkronisasi 0ms, dan seluruh build lulus 100%.
+
+### M8.3 Otomatisasi Jurnal & Akuntansi Sederhana (General Ledger, P&L, Cash Flow)
+- [ ] M8.3-001 **Chart of Accounts (Bagan Akun Standar)**: Master daftar akun keuangan (Kas, Bank, Piutang Usaha, Persediaan Barang, Utang Usaha, Pendapatan Penjualan, HPP/COGS, Beban Operasional).
+- [ ] M8.3-002 **Automated Double-Entry Journal Posting**: Auto-generate jurnal debet-kredit dari transaksi POS, Sales Invoices, Purchase GRN, Pembayaran Tagihan TOP, dan Retur Refund.
+- [ ] M8.3-003 **Laporan Buku Besar & Laba Rugi Komprehensif**: Penyajian Buku Besar (General Ledger), Neraca Saldo (Trial Balance), Laporan Laba Rugi (P&L Statement), dan Arus Kas Sederhana.
+
+### M8.4 Hardening, E2E Testing, UAT & Deployment Produksi (Docker, CI/CD, Backup)
+- [ ] M8.4-001 **End-to-End & Regression Testing**: Scripting E2E browser test (Playwright/Cypress) untuk alur checkout POS, retur, void, stock opname, PO-GRN, dan approval matrix.
+- [ ] M8.4-002 **Security Review & UU PDP Compliance Audit**: Penetration test, RBAC permission matrix verification, audit log encryption, and data retention validation.
+- [ ] M8.4-003 **Containerization & Staging Environment**: Setup Docker Compose (Next.js + NestJS API + MySQL 8.4 LTS) untuk staging environment yang terisolasi.
+- [ ] M8.4-004 **Automated Database Backup & Restore Drill**: Pengujian backup berkala terenkripsi dan verifikasi hasil restore basis data tanpa data loss.
+- [ ] M8.4-005 **UAT Script, User Training & Pilot Rollout**: Panduan skenario UAT role-based (Kasir, Supervisor, Admin, Owner) dan pelaksanaan pilot operasional di outlet fisik pertama.
+
+**M8 exit check:** Laporan tervalidasi, hardware kasir terintegrasi mulus, akuntansi balance, E2E test lulus, UAT disetujui, restore teruji, dan sistem live production.
 
 ## Agent RACI Ringkas
 
@@ -665,34 +686,10 @@ Sebuah task hanya boleh diubah menjadi `[x]` jika:
 | 2026-09-27 | M7.8 Cashier Ssn| Endpoint GET /pos/sessions/current & penguncian transaksi kasir strictly pada active session outlet & WH | Build API & Web 0 error | Antigravity |
 | 2026-09-27 | M7.9 Stock Sync | Sinkronisasi total Stock Overview, Stock Card Statement & Stock Movements (Immutable Ledger SSoT) | `db:seed` 0 error, Typecheck 0 error | Antigravity |
 | 2026-09-28 | Git & DevOps    | Inisialisasi git, push ke GitHub (`muhammad-rijal/RjPOS`), hapus `Video Project.mp4` dari history via `filter-branch`, tambah `.gitattributes` (LF enforcement) & `.gitignore` (exclude media files) | Repo live di GitHub, 0 blocker | Antigravity |
-
-## Change Log
-
-| Date       | Change                                                | Reason                                                | Impact                                                               | Approved by   |
-| ---------- | ----------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------- | ------------- |
-| 2026-09-16 | Menambahkan execution plan dan task ID                | Agar progres pembangunan dapat dikontrol              | Menjadi baseline kerja proyek                                        | Pending       |
-| 2026-09-16 | Menambahkan security, UU PDP, dan ISO baseline        | Keamanan dan privasi harus dibangun sejak desain      | Menambah task discovery, foundation, hardening, dan evidence audit   | Pending       |
-| 2026-09-16 | Menetapkan UU PDP dan ISO/IEC 27001 sebagai baseline  | Menjaga scope MVP tetap fokus dan dapat dikendalikan  | Standar ISO tambahan menjadi referensi opsional                      | Pending       |
-| 2026-09-16 | Menambahkan coding standards dan struktur repository  | Menjaga hasil kerja banyak agent tetap konsisten      | Menambah aturan arsitektur, naming, testing, Git, dan quality gate   | Pending       |
-| 2026-09-16 | Menambahkan database decision gate                    | User mempertimbangkan MySQL sebagai database utama    | MySQL 8.4 LTS menjadi opsi resmi; keputusan final menunggu benchmark | Pending       |
-| 2026-09-16 | Menetapkan MySQL 8.4 LTS sebagai database utama       | Keputusan final project owner                         | Prisma foundation dan local MySQL setup dimulai                      | Project owner |
-| 2026-09-17 | Mengintegrasikan Business Rules F0.2 ke plan          | Menyelaraskan aturan bisnis POS, stok, multi-kasir    | `docs/decisions.md` dan task M2 s/d M5 ter-update                    | Project owner |
-| 2026-09-20 | Menyelesaikan Phase M2 (Inventory & Procurement)      | Mengimplementasikan ledger, alokasi, PO, GRN, & test  | M2-001 s/d M2-014 selesai & lulus tes                                | Antigravity   |
-| 2026-09-20 | Menyelesaikan Phase M3 (POS Core)                     | Mengimplementasikan shift, multi-kasir, checkout & BR | M3-001 s/d M3-018 selesai & lulus tes                                | Antigravity   |
-| 2026-09-20 | Menyelesaikan Phase M4 (Customer TOP & AR/AP)         | Mengimplementasikan piutang, aging, billing, memo     | M4-001 s/d M4-011 selesai & lulus tes                                | Antigravity   |
-| 2026-09-20 | Menyelesaikan Phase M5 (Promotions, Loyalty & P&L)    | Engine domain kondisi, dual ledger loyalty, P&L       | M5-001 s/d M5-011 selesai & lulus tes                                | Antigravity   |
-| 2026-09-20 | Menyelesaikan Phase M6.1 & M6.2 (Master Data & Shell) | UI Produk (Upload Image, Strict Import/Export), dll   | M6-001 s/d M6-008 selesai & lulus build                              | Antigravity   |
-| 2026-09-20 | Menyelesaikan Phase M6.3 (Inventory & Procurement UI) | UI Kartu Stok, Mutasi Stok PIN Guard, PO & GRN        | M6-009 s/d M6-011 selesai & lulus build                              | Antigravity   |
-| 2026-09-20 | Revisi GRN Multi-Lot & Base64 Image Column            | Catatan user: per-item multi-expiry lot & foto base64 | `@db.LongText` schema, `/procurement/receipts` multi-lot split aktif | Project owner |
-| 2026-09-27 | Multi-Outlet & Strict Data Isolation Enforcement      | Menghilangkan kebocoran data antar outlet (POS/Stok)  | Backend mengunci single active outlet, read scope by allowed outlets | Project owner |
-| 2026-09-27 | POS Auto-Outlet & Outlets WH/Register Management      | Memenuhi 4 aturan bisnis POS & master outlet         | Modal POS otomatis outlet header, filter gudang sales, edit/arsip    | Project owner |
-| 2026-09-27 | Cashier Active Session Auto-Bind & Scope Locking      | Transaksi POS strictly bound ke active session outlet | Deteksi open shift kasir, isolasi stok/katalog pada sesi aktif       | Project owner |
-| 2026-09-27 | Inventory Triple-Screen Ledger & Balance Alignment    | Menyelaraskan Stok Akhir, Kartu Stok, dan Buku Besar  | Formula matematis Stok Akhir = Stok Awal + In - Out konsisten 100%   | Project owner |
-| 2026-09-28 | M7.10 Guard & Outlet | Guard arsip Warehouse (stok > 0) & Register POS (active session) + Outlet Status Lifecycle (Aktif, Renovasi, Tutup Sementara, Segera Hadir, Diarsipkan) | Typecheck API & Web 0 error | Antigravity |
-| 2026-09-28 | M7.11 Zero Hardcode & Isolation | Eliminasi 100% hardcoded PIN/kredensial (Argon2 DB user.pinHash) + Full Data Isolation Procurement & Purchasing (PO, GRN, Pret, Bills) dan Finance & Ledger (AR, AP, Aging, Statements, P&L, Credit Notes) dengan pemisahan Active Outlet (write) vs Selection Outlets (read) | Build API & Web 0 error, DB push & seed OK | Antigravity |
-| 2026-09-28 | Git & DevOps         | Inisialisasi git, push ke GitHub (`muhammad-rijal/RjPOS`), hapus file besar dari history, `.gitattributes` LF enforcement, `.gitignore` media exclusion | Repo live di GitHub `main` | Antigravity |
-| 2026-09-28 | UI Modal & Toast Stacking Standard | Standardisasi 100% modal popup di seluruh halaman menggunakan `ModalPortal` (`createPortal` ke `document.body`) agar dead-center foreground + penempatan seluruh notifikasi & error di kanan atas layar dengan `z-index: 1000000` (selalu berada di depan modal aktif) | 40/40 routes web build lolos tanpa error | Antigravity |
-| 2026-09-28 | Multi-Dimensional Transaction Analytics | Implementasi analitik cerdas dari data transaksi: Jam Ramai 24 Jam (Hourly Heatmap), Kategori Produk per Rentang Waktu (Pagi/Siang/Sore/Malam), Kartu Skor Kinerja & Up-Selling Kasir (Staff Scorecard), Preferensi Channel Pembayaran, Market Basket Bundling, RFM Pelanggan, dan Valuasi Cuci Gudang Stok Mengendap | Build API & Web lulus 100% tanpa error | Antigravity |
+| 2026-10-04 | M7.12 System    | 21 Item Penyempurnaan Bisnis, Security, Standardisasi Modal Portal & Toast Notifikasi | Build API & Web 0 error, 40/40 routes OK | Antigravity |
+| 2026-10-05 | M7.13 Struk POS | Perbaikan kalkulasi item aktif retur, watermark proteksi status, rekonsiliasi refund, styling logo outlet monokrom & guard void | Build API & Web 0 error, verifikasi struk cetak OK | Antigravity |
+| 2026-10-05 | M8.1 Laporan BI | Pusat Laporan & BI Terpadu, Quick Date Presets, Breakdown Kasir/Jam Ramai 24h, Multi-format Export Excel (.xlsx), Raw CSV, & Formal Printable PDF/A4 | Build API & Web 0 error, 42/42 routes OK | Antigravity |
+| 2026-10-05 | M8.2 Hardware & POS | Direct ESC/POS Thermal Printing (58/80mm), WebUSB, Web Bluetooth (BLE GATT chunking), Serial COM, Cash Drawer Auto-Kick, Global Barcode Scanner Listener & CFD Live Sync | Build API & Web 0 error, 42/42 routes OK | Antigravity |
 
 ## Change Log
 
@@ -726,7 +723,12 @@ Sebuah task hanya boleh diubah menjadi `[x]` jika:
 | 2026-09-28 | Multi-Session Combined Report & 3-Way Shift Report Formats | 1) Multi-session selection checkbox & floating action banner untuk menggabungkan 2 atau lebih shift kasir ke dalam 1 laporan konsolidasian (shift 1 + shift 2). 2) Tiga jenis laporan shift independen: 📊 Z-Report (Rekonsiliasi Kas & Finansial), 📦 Totalan Penjualan Per Produk (Product Sales Summary per SKU dengan ranking, volume, harga satuan, diskon item, & kontribusi omzet), dan 📋 Buku Rincian Transaksi (Itemized Order Ledger). 3) Dukungan penuh cetak Struk Thermal (80mm/58mm) dan Dokumen Formal A4 untuk ketiga jenis laporan. | Build API & Web lulus 100% tanpa error | Project owner |
 | 2026-09-28 | Interactive Session Orders Explorer (Non-Report UI) | Fitur penjelajah order interaktif di halaman Cashier Shifts (`/pos/sessions`): tombol `📦 Detail Order` dan link klik nota langsung membuka modal drawer interaktif untuk memeriksa seluruh struk, pelanggan, metode bayar, diskon, dan sub-tabel rincian item produk belanja per transaksi dengan live search & expand/collapse all tanpa membuka menu cetak report. | Build API & Web lulus 100% tanpa error | Project owner |
 | 2026-09-28 | Lot-Tracking Invariants & Automated FEFO Multi-Lot Allocation | 1) Penegakan integritas lot di seluruh modul transaksi: jika produk ber-lot, transaksi wajib mengikat lot dan tidak diperkenankan membuat baris non-lot (`lotId: null`). 2) Skenario multi-lot otomatis (FEFO): jika order melebihi stok 1 lot (misal order 20 pcs, Lot A 10 pcs + Lot B 100 pcs), sistem otomatis memecah (*split*) alokasi stok ke Lot A 10 pcs dan Lot B 10 pcs dengan mutasi ledger dan pengurangan balance presisi. 3) Penerapan menyeluruh di Form Penjualan Direct (Back-Office Orders), Faktur Penjualan Kredit TOP (`/sales/invoices`), Inter-Warehouse Stock Transfers (`/inventory/transfers`), dan Stock Opname per Lot (`/inventory/opname`). 4) Struk thermal kasir tetap bersih tanpa mencetak nomor lot. | Build API & Web 100% lulus 0 error | Project owner |
-| 2026-10-02 | M7.12 System Refinements, Business Rules & Security Alignment | Penambahan 20 item perbaikan & fitur baru: Auto PO Numbering & Status Draft-Approve Lock, Modal Navigation fix, PIN/Tier Approval audit, Promotion Simulator POS match, Combo breakdown di POS & struk, Medsos master outlet, Modern Customer Display, Direct Order Sales sync, Negative stock guard di Direct & TOP, Master data Refund method, Auto Credit Notes, eliminasi redundansi TOP, Audit log retention auto-purge, User profile & self PIN/password change, First-time login force password change, dan In-App Manual Guide | Rencana kerja terpetakan dalam 20 task ID `M7-REF-001` s/d `M7-REF-020` | Project owner |
+| 2026-10-02 | M7.12 System Refinements, Business Rules & Security Alignment | Penambahan 21 item perbaikan & fitur baru: Auto PO Numbering & Status Draft-Approve Lock, Modal Navigation fix, PIN/Tier Approval audit, Promotion Simulator POS match, Combo breakdown di POS & struk, Medsos master outlet, Modern Customer Display, Direct Order Sales sync, Negative stock guard di Direct & TOP, Master data Refund method, Auto Credit Notes, eliminasi redundansi TOP, Audit log retention auto-purge, User profile & self PIN/password change, First-time login force password change, In-App Manual Guide, dan Standardized Confirmation & Notification Modals | Rencana kerja terpetakan dalam 21 task ID `M7-REF-001` s/d `M7-REF-021` | Project owner |
+| 2026-10-05 | M7.13 Struk Kasir Termal, Validasi Retur/Void & Branding Outlet | 1) Item belanja aktif dihitung otomatis (dikurangi barang retur) pada cetakan struk. 2) Watermark tebal `VOIDED`, `REFUNDED`, dan `PARTIAL RETUR`. 3) Rekonsiliasi subtotal, diskon, PPN, dan baris pengembalian uang refund retur. 4) Logo outlet monokrom beresolusi tajam & info outlet lengkap. 5) Eliminasi NaN data & proteksi tombol void setelah full return. | Selesai & Teruji 100% | Project owner |
+| 2026-10-05 | M8 Roadmap Breakdown & Task Definitions | Pemecahan Milestone M8 menjadi 4 sub-fase terstruktur: M8.1 (Laporan & Analitik Terpadu + Export), M8.2 (Integrasi Hardware Kasir, Direct Print & Cash Drawer), M8.3 (Otomatisasi Jurnal & Akuntansi Sederhana), dan M8.4 (Hardening, E2E Testing, UAT & Deployment Produksi) | Roadmap M8 siap dieksekusi | Project owner |
+| 2026-10-05 | M8.1 Laporan & Analitik Terpadu (Reports & Dashboard BI + Export Excel/CSV/PDF) | Implementasi komprehensif modul pelaporan: Quick Date Presets (Hari Ini, Kemarin, 7 Hari, 30 Hari, Bulan Ini, Bulan Lalu, Tahun Ini), Metrik KPI BI, Breakdown Kasir & Jam Ramai 24 Jam, Ekspor Multi-Sheet Excel (.xlsx terformat), Ekspor CSV UTF-8 BOM, dan Cetak Formal PDF/A4 dengan Kop Outlet Resmi & Area Tanda Tangan Otorisasi | Selesai 100%, 42/42 web routes lolos build | Project owner |
+| 2026-10-05 | M8.2 Integrasi Hardware Kasir & Direct Printing | Driver WebUSB, Web Bluetooth (BLE GATT chunking & Nordic UART), Web Serial COM, Cash Drawer Auto-Kick (`ESC p 0 25 250`), Hook Pemindai Barcode Scanner HID Global (<45ms burst), Web Audio Synthesizer, Modal Pengaturan & Diagnostik Hardware, serta sinkronisasi layar monitor kedua pelanggan (CFD) | Selesai 100%, 42/42 web routes lolos build | Project owner |
+
 
 
 

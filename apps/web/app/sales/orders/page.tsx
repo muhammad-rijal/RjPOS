@@ -10,6 +10,7 @@ import { ActionMenu } from '@/components/common/ActionMenu';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { useToast } from '@/lib/toast-context';
 import { ModalPortal } from '@/components/common/Modal';
+import { hardwareManager } from '@/lib/hardware';
 
 interface TaxOption {
   id: string;
@@ -140,6 +141,52 @@ function SalesOrdersContent() {
   const showNotification = (type: 'success' | 'error', message: string) => {
     if (type === 'success') toast.success(message);
     else toast.error(message);
+  };
+
+  const handleDirectPrintReceipt = async () => {
+    if (!receiptData) {
+      window.print();
+      return;
+    }
+    const isCash = receiptData.payments?.some((p: any) => p.method?.toLowerCase().includes('cash') || p.method?.toLowerCase().includes('tunai'));
+    try {
+      const res = await hardwareManager.printReceipt({
+        storeName: receiptData.header?.outletName || activeOutlet?.name || 'RjPOS Store',
+        outletName: receiptData.header?.outletName,
+        address: receiptData.header?.address,
+        phone: receiptData.header?.phone,
+        taxId: receiptData.header?.taxId,
+        orderNumber: receiptData.header?.orderNumber || receiptData.header?.invoiceNumber || 'ORDER',
+        date: receiptData.header?.date || new Date().toLocaleString(),
+        cashierName: receiptData.header?.cashier || 'Kasir',
+        customerName: receiptData.header?.customer,
+        isReprint: true,
+        copyLabel: receiptData.metadata?.copyLabel || 'REPRINT',
+        items: (receiptData.items || []).map((i: any) => ({
+          name: i.name,
+          qty: i.qty,
+          unitPrice: i.price,
+          subtotal: i.total,
+          discount: i.discount,
+        })),
+        subtotal: receiptData.totals?.subtotal || 0,
+        discountTotal: receiptData.totals?.discountTotal || 0,
+        taxAmount: receiptData.totals?.taxAmount || 0,
+        grandTotal: receiptData.totals?.grandTotal || 0,
+        payments: (receiptData.payments || []).map((p: any) => ({
+          method: p.method,
+          amount: p.amount,
+          reference: p.referenceNumber,
+        })),
+        changeAmount: receiptData.totals?.changeAmount || 0,
+      }, isCash);
+
+      if (!res.usedFallback && res.success) {
+        showNotification('success', locale === 'id' ? 'Struk dicetak langsung ke Thermal Printer!' : 'Receipt printed to Thermal Printer!');
+      }
+    } catch {
+      window.print();
+    }
   };
 
   const salesTaxes = taxes.filter(
@@ -2288,7 +2335,7 @@ function SalesOrdersContent() {
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px' }}>
             <button className="btn btn-ghost" onClick={() => setReceiptModalOpen(false)}>{t('common.close')}</button>
-            <button className="btn btn-primary" onClick={() => window.print()}>{locale === 'id' ? '🖨️ Cetak Printer Termal' : '🖨️ Print Thermal Receipt'}</button>
+            <button className="btn btn-primary" onClick={handleDirectPrintReceipt}>{locale === 'id' ? '🖨️ Cetak Printer Termal' : '🖨️ Print Thermal Receipt'}</button>
           </div>
         </div>
       </ModalPortal>

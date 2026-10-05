@@ -8,6 +8,8 @@ import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { useToast } from '@/lib/toast-context';
+import { hardwareManager, useBarcodeScanner, soundSynthesizer } from '@/lib/hardware';
+import { HardwareSettingsModal } from './hardware-settings-modal';
 
 interface Register {
   id: string;
@@ -288,6 +290,7 @@ export default function PosPage() {
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
   const [receiptPaperWidth, setReceiptPaperWidth] = useState<'58mm' | '80mm'>('80mm');
   const [ratingCountdown, setRatingCountdown] = useState<number | null>(null);
+  const [hardwareModalOpen, setHardwareModalOpen] = useState(false);
 
   // Countdown timer for Customer Rating wait at cashier screen
   useEffect(() => {
@@ -332,6 +335,111 @@ export default function PosPage() {
   const [actualCashCounted, setActualCashCounted] = useState('');
   const [shiftClosingNotes, setShiftClosingNotes] = useState('');
   const [closingShiftProgress, setClosingShiftProgress] = useState(false);
+
+  // Barcode Scanner Handler
+  const handleBarcodeScanned = async (barcode: string) => {
+    if (!activeSession || !cart) {
+      showNotification('warning', locale === 'id' ? 'Buka sesi kasir terlebih dahulu untuk memindai barcode.' : 'Open cashier session first to scan barcode.');
+      return;
+    }
+
+    const normalized = barcode.trim().toLowerCase();
+    let found = products.find(
+      (p) =>
+        (p.barcode && p.barcode.trim().toLowerCase() === normalized) ||
+        (p.sku && p.sku.trim().toLowerCase() === normalized) ||
+        (p.code && p.code.trim().toLowerCase() === normalized)
+    );
+
+    if (!found) {
+      try {
+        const targetOutletId = activeSession?.outletId || activeOutlet?.id || '';
+        const targetWhId = activeSession?.warehouseId || activeWarehouse?.id || '';
+        const res = await api.get<any>(`/catalog/products?search=${encodeURIComponent(barcode.trim())}&outletId=${targetOutletId}&warehouseId=${targetWhId}&limit=5`);
+        const list = Array.isArray(res) ? res : (res as any)?.items || [];
+        found = list.find(
+          (p: any) =>
+            (p.barcode && p.barcode.trim().toLowerCase() === normalized) ||
+            (p.sku && p.sku.trim().toLowerCase() === normalized) ||
+            (p.code && p.code.trim().toLowerCase() === normalized)
+        ) || list[0];
+      } catch (e) {
+        console.warn('Barcode query error:', e);
+      }
+    }
+
+    if (found) {
+      await handleAddToCart(found);
+      showNotification('success', `📦 ${found.name} (${found.sku || barcode}) ${locale === 'id' ? 'ditambahkan' : 'added'}`);
+    } else {
+      soundSynthesizer.playScanError();
+      showNotification('error', locale === 'id' ? `Produk dengan barcode/SKU "${barcode}" tidak ditemukan.` : `Product with barcode/SKU "${barcode}" not found.`);
+    }
+  };
+
+  // Global Barcode Scanner Listener Hook
+  useBarcodeScanner({
+    onScan: handleBarcodeScanned,
+    enabled: !!activeSession && !checkoutModalOpen && !openSessionModal && !closeShiftModalOpen && !hardwareModalOpen,
+  });
+
+  // Manual Cash Drawer Kick Action
+  const handleManualKickDrawer = async () => {
+    try {
+      const res = await hardwareManager.kickCashDrawer();
+      if (res.success) {
+        showNotification('success', locale === 'id' ? 'Sinyal buka laci kasir berhasil dikirim' : 'Cash drawer kick signal sent');
+      } else {
+        showNotification('info', res.error || (locale === 'id' ? 'Periksa sambungan printer' : 'Check printer connection'));
+      }
+    } catch (e: any) {
+      showNotification('error', e.message || 'Gagal membuka laci');
+    }
+  };
+
+  // Direct Hardware Receipt Print
+  const handlePrintReceipt = async () => {
+    if (!receiptData) {
+      window.print();
+      return;
+    }
+    const isCash = receiptData.payments.some((p) => p.method.toLowerCase().includes('tunai') || p.method.toLowerCase().includes('cash'));
+    try {
+      const res = await hardwareManager.printReceipt({
+        storeName: receiptData.outletName || activeOutlet?.name || 'RjPOS Store',
+        outletName: receiptData.outletName,
+        address: (activeOutlet as any)?.address,
+        phone: (activeOutlet as any)?.phone,
+        taxId: (activeOutlet as any)?.taxId,
+        orderNumber: receiptData.orderNumber,
+        date: receiptData.date,
+        cashierName: receiptData.cashier,
+        customerName: receiptData.customer,
+        isReprint: receiptData.isReprint,
+        copyLabel: receiptData.isReprint ? 'SALINAN STRUK' : undefined,
+        items: receiptData.items.map((i) => ({
+          name: i.name,
+          qty: i.qty,
+          unitPrice: i.price,
+          subtotal: i.total,
+          note: i.lotNumber ? `Lot: ${i.lotNumber}` : undefined,
+        })),
+        subtotal: receiptData.subtotal,
+        discountTotal: receiptData.discount,
+        taxAmount: receiptData.tax,
+        grandTotal: receiptData.grandTotal,
+        payments: receiptData.payments.map((p) => ({ method: p.method, amount: p.amount })),
+        tenderedAmount: receiptData.payments.reduce((s, p) => s + p.amount, 0),
+        changeAmount: receiptData.change,
+      }, isCash);
+
+      if (!res.usedFallback && res.success) {
+        showNotification('success', locale === 'id' ? 'Struk dicetak langsung ke Thermal Printer!' : 'Receipt sent to thermal printer!');
+      }
+    } catch (e: any) {
+      window.print();
+    }
+  };
 
   // Notifications via unified global toast
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -1663,6 +1771,27 @@ export default function PosPage() {
         </div>
 
         <div className="pos-topbar-right" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+          <button
+            type="button"
+            className="pos-btn-secondary"
+            onClick={handleManualKickDrawer}
+            disabled={!activeSession}
+            title={locale === 'id' ? 'Buka Laci Kasir Fisik (Cash Drawer Kick)' : 'Open Cash Drawer'}
+          >
+            💵 Buka Laci
+          </button>
+          <button
+            type="button"
+            className="pos-btn-secondary"
+            onClick={() => setHardwareModalOpen(true)}
+            title={locale === 'id' ? 'Pengaturan Hardware Printer, Laci & Scanner' : 'Hardware & Direct Printing Settings'}
+            style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
+          >
+            <span>🔌 Hardware</span>
+            {hardwareManager.getSettings().connectionType !== 'SYSTEM_DIALOG' && (
+              <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#10b981', display: 'inline-block' }} />
+            )}
+          </button>
           <button
             type="button"
             className="pos-btn-secondary"
@@ -3425,7 +3554,7 @@ export default function PosPage() {
             )}
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px' }}>
-              <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
+              <button type="button" className="btn btn-secondary" onClick={handlePrintReceipt}>
                 🖨️ {locale === 'id' ? 'Cetak Struk' : 'Print Receipt'}
               </button>
               {ratingCountdown !== null && ratingCountdown > 0 ? (
@@ -4604,6 +4733,13 @@ export default function PosPage() {
         isLoading={clearingCart}
         onConfirm={handleConfirmClearCart}
         onClose={() => setClearCartConfirmOpen(false)}
+      />
+
+      {/* Hardware Settings & Diagnostics Modal */}
+      <HardwareSettingsModal
+        isOpen={hardwareModalOpen}
+        onClose={() => setHardwareModalOpen(false)}
+        locale={locale}
       />
     </div>
   );

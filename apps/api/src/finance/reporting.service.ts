@@ -67,6 +67,8 @@ export class ReportingService {
     const channelBreakdown: Record<string, { channelName: string; amount: number; count: number }> = {};
     const dailyTrendMap: Record<string, { date: string; orders: number; gross: number; discount: number; net: number }> = {};
     const hourlyHeatmap: Record<number, { hour: number; label: string; count: number; total: number }> = {};
+    const cashierBreakdown: Record<string, { cashierId: string; cashierName: string; orderCount: number; gross: number; discount: number; net: number; avgOrderValue: number }> = {};
+    const outletBreakdown: Record<string, { outletId: string; outletName: string; orderCount: number; gross: number; discount: number; net: number }> = {};
 
     for (let h = 0; h < 24; h++) {
       hourlyHeatmap[h] = {
@@ -83,6 +85,28 @@ export class ReportingService {
       totalTax += order.taxAmount;
       totalRounding += order.roundingAmount;
       totalSalesNet += order.totalAmount;
+
+      // Outlet Breakdown
+      const outId = order.outletId;
+      const outName = order.outlet?.name || 'Cabang';
+      if (!outletBreakdown[outId]) {
+        outletBreakdown[outId] = { outletId: outId, outletName: outName, orderCount: 0, gross: 0, discount: 0, net: 0 };
+      }
+      outletBreakdown[outId].orderCount += 1;
+      outletBreakdown[outId].gross += order.subtotal;
+      outletBreakdown[outId].discount += order.discountAmount;
+      outletBreakdown[outId].net += order.totalAmount;
+
+      // Cashier Breakdown
+      const cId = order.cashierUserId || 'unknown';
+      const cName = order.cashier?.displayName || 'Kasir';
+      if (!cashierBreakdown[cId]) {
+        cashierBreakdown[cId] = { cashierId: cId, cashierName: cName, orderCount: 0, gross: 0, discount: 0, net: 0, avgOrderValue: 0 };
+      }
+      cashierBreakdown[cId].orderCount += 1;
+      cashierBreakdown[cId].gross += order.subtotal;
+      cashierBreakdown[cId].discount += order.discountAmount;
+      cashierBreakdown[cId].net += order.totalAmount;
 
       // Date string YYYY-MM-DD
       const dateStr = new Date(order.createdAt).toISOString().slice(0, 10);
@@ -136,6 +160,11 @@ export class ReportingService {
       }
     }
 
+    // Compute Cashier AOV
+    for (const c of Object.values(cashierBreakdown)) {
+      c.avgOrderValue = c.orderCount > 0 ? Number((c.net / c.orderCount).toFixed(2)) : 0;
+    }
+
     const orderCount = orders.length;
     const avgOrderValue = orderCount > 0 ? totalSalesNet / orderCount : 0;
     const avgBasketSize = orderCount > 0 ? totalItemsSold / orderCount : 0;
@@ -158,6 +187,8 @@ export class ReportingService {
       summary,
       dailyTrend: Object.values(dailyTrendMap).sort((a, b) => a.date.localeCompare(b.date)),
       hourlyHeatmap: Object.values(hourlyHeatmap),
+      cashierBreakdown: Object.values(cashierBreakdown).sort((a, b) => b.net - a.net),
+      outletBreakdown: Object.values(outletBreakdown).sort((a, b) => b.net - a.net),
       paymentBreakdown: Object.values(paymentMethodBreakdown).sort((a, b) => b.amount - a.amount),
       categoryBreakdown: Object.values(categoryBreakdown).sort((a, b) => b.amount - a.amount),
       channelBreakdown: Object.values(channelBreakdown).sort((a, b) => b.amount - a.amount),
