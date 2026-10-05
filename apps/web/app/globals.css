@@ -2337,6 +2337,8 @@ body.kiosk-mode-active .pos-container {
 
 .running-marquee-track {
   display: inline-flex;
+  width: max-content;
+  flex-shrink: 0;
   align-items: center;
   gap: 40px;
   animation: rjpos-marquee-scroll 28s linear infinite;
@@ -2404,6 +2406,8 @@ body.kiosk-mode-active .pos-container {
 
 .running-channels-track {
   display: inline-flex;
+  width: max-content;
+  flex-shrink: 0;
   align-items: center;
   gap: 14px;
   animation: rjpos-marquee-scroll 34s linear infinite;

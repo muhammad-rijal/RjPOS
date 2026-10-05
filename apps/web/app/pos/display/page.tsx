@@ -173,6 +173,15 @@ function RunningPromoMarquee({
     return defaultList.map((d) => ({ icon: d.icon, text: replaceVariables(d.text) }));
   }, [promoText, outletName, locale]);
 
+  const repeatedSlogans = React.useMemo(() => {
+    if (!slogans || slogans.length === 0) return [];
+    let base = [...slogans];
+    while (base.length < 6) {
+      base = [...base, ...slogans];
+    }
+    return base;
+  }, [slogans]);
+
   return (
     <div
       className="running-marquee-wrapper"
@@ -188,13 +197,13 @@ function RunningPromoMarquee({
 
       <div className="running-marquee-viewport">
         <div className="running-marquee-track">
-          {slogans.map((s, idx) => (
+          {repeatedSlogans.map((s, idx) => (
             <div key={`s1-${idx}`} className="marquee-item">
               <span className="marquee-icon">{s.icon}</span>
               <span>{s.text}</span>
             </div>
           ))}
-          {slogans.map((s, idx) => (
+          {repeatedSlogans.map((s, idx) => (
             <div key={`s2-${idx}`} className="marquee-item">
               <span className="marquee-icon">{s.icon}</span>
               <span>{s.text}</span>
@@ -217,7 +226,16 @@ function RunningSocialChannelsMarquee({
   theme?: 'light' | 'dark';
   compact?: boolean;
 }) {
-  if (!socialLinks || socialLinks.length === 0) return null;
+  const repeatedLinks = React.useMemo(() => {
+    if (!socialLinks || socialLinks.length === 0) return [];
+    let base = [...socialLinks];
+    while (base.length < 8) {
+      base = [...base, ...socialLinks];
+    }
+    return base;
+  }, [socialLinks]);
+
+  if (repeatedLinks.length === 0) return null;
 
   return (
     <div
@@ -234,7 +252,7 @@ function RunningSocialChannelsMarquee({
 
       <div className="running-channels-viewport">
         <div className="running-channels-track">
-          {socialLinks.map((sm, idx) => (
+          {repeatedLinks.map((sm, idx) => (
             <SocialChannelBadge
               key={`sc1-${idx}`}
               platform={sm.platform}
@@ -243,7 +261,7 @@ function RunningSocialChannelsMarquee({
               variant="compact"
             />
           ))}
-          {socialLinks.map((sm, idx) => (
+          {repeatedLinks.map((sm, idx) => (
             <SocialChannelBadge
               key={`sc2-${idx}`}
               platform={sm.platform}
