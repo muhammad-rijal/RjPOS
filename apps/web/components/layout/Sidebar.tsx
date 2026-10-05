@@ -13,6 +13,8 @@ interface NavItem {
   icon: React.ReactNode;
   permission?: string;
   badge?: string;
+  target?: string;
+  openNewWindow?: boolean;
 }
 
 interface NavSection {
@@ -78,6 +80,8 @@ export function Sidebar() {
           href: '/pos/display',
           permission: 'pos.view',
           badge: 'Kiosk',
+          target: '_blank',
+          openNewWindow: true,
           icon: (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <rect x="2" y="3" width="20" height="14" rx="2" />
@@ -558,7 +562,21 @@ export function Sidebar() {
                     <Link
                       key={item.href}
                       href={item.href}
-                      onClick={() => {
+                      target={item.target || (item.openNewWindow ? '_blank' : undefined)}
+                      rel={item.openNewWindow || item.target === '_blank' ? 'noopener noreferrer' : undefined}
+                      onClick={(e) => {
+                        if (item.openNewWindow) {
+                          e.preventDefault();
+                          window.open(
+                            item.href,
+                            'CustomerFacingDisplay',
+                            'width=1200,height=800,menubar=no,toolbar=no,location=no,status=no,resizable=yes',
+                          );
+                          if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                            setSidebarOpen(false);
+                          }
+                          return;
+                        }
                         if (typeof window !== 'undefined' && window.innerWidth < 1024) {
                           setSidebarOpen(false);
                         }

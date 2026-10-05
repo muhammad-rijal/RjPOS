@@ -805,6 +805,7 @@ export class SalesService {
           lines: { include: { product: true } },
           invoices: true,
           payments: true,
+          returns: { include: { lines: true } },
         },
       });
 
@@ -819,7 +820,13 @@ export class SalesService {
       }
 
       if (order.status === 'VOIDED') {
-        throw new BadRequestException('Sales order is already voided');
+        throw new BadRequestException('Pesanan Penjualan ini sudah berstatus VOIDED (Dibatalkan).');
+      }
+
+      if (order.status === 'REFUNDED' || (order.returns && order.returns.length > 0)) {
+        throw new BadRequestException(
+          `Pesanan Penjualan ${order.orderNumber} tidak dapat di-VOID karena telah memiliki riwayat retur/refund barang. Silakan lakukan proses retur sisa barang jika ingin mengembalikan barang lainnya.`,
+        );
       }
 
       // 2. Void Order, Invoices, Payments
@@ -1017,7 +1024,10 @@ export class SalesService {
           );
         }
 
-        const lineRefund = orderLine.unitPrice * retItem.quantity;
+        // Calculate effective unit refund amount accounting for line discounts and taxes charged
+        const lineNetPaid = (orderLine.subtotal || 0) + (orderLine.taxAmount || 0);
+        const unitEffectivePrice = orderLine.quantity > 0 ? lineNetPaid / orderLine.quantity : orderLine.unitPrice;
+        const lineRefund = Number((unitEffectivePrice * retItem.quantity).toFixed(2));
         totalRefundAmount += lineRefund;
 
         await tx.salesReturnLine.create({

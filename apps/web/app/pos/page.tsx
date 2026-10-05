@@ -3280,8 +3280,33 @@ export default function PosPage() {
                   </div>
                 )}
                 <div style={{ textAlign: 'center', marginBottom: '8px' }}>
-                  <h4 style={{ margin: '0 0 4px', fontWeight: 'bold', fontSize: '14px' }}>{receiptData.outletName}</h4>
-                  <p style={{ margin: 0, fontSize: '10px', color: '#64748b' }}>RjPOS Enterprise Multi-Outlet</p>
+                  {activeOutlet?.logoUrl && (
+                    <div style={{ marginBottom: '6px' }}>
+                      <img
+                        src={activeOutlet.logoUrl}
+                        alt="Logo Outlet"
+                        style={{
+                          maxHeight: '48px',
+                          maxWidth: '120px',
+                          objectFit: 'contain',
+                          filter: 'grayscale(100%) contrast(150%)',
+                          margin: '0 auto',
+                          display: 'block',
+                        }}
+                      />
+                    </div>
+                  )}
+                  <h4 style={{ margin: '0 0 3px', fontWeight: 800, fontSize: '14px' }}>{receiptData.outletName}</h4>
+                  {activeOutlet?.address && (
+                    <p style={{ margin: '0 0 2px', fontSize: '10px', color: '#475569', lineHeight: 1.3 }}>{activeOutlet.address}</p>
+                  )}
+                  {(activeOutlet?.phone || activeOutlet?.email) && (
+                    <p style={{ margin: '0 0 4px', fontSize: '9.5px', color: '#64748b' }}>
+                      {activeOutlet?.phone && <span>Tel: {activeOutlet.phone}</span>}
+                      {activeOutlet?.phone && activeOutlet?.email && <span> • </span>}
+                      {activeOutlet?.email && <span>{activeOutlet.email}</span>}
+                    </p>
+                  )}
                   <p style={{ margin: '4px 0' }}>================================</p>
                 </div>
 

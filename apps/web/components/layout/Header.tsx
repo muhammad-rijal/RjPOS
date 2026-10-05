@@ -162,8 +162,7 @@ function UserProfileDropdown({ user, logout, locale }: UserProfileDropdownProps)
         style={{
           cursor: 'pointer',
           background: isOpen ? 'var(--bg-canvas)' : 'var(--bg-subtle)',
-          borderColor: isOpen ? 'var(--brand-ocean)' : 'var(--border-subtle)',
-          border: '1px solid',
+          border: `1px solid ${isOpen ? 'var(--brand-ocean)' : 'var(--border-subtle)'}`,
           padding: '3px 10px 3px 4px',
           borderRadius: '24px',
           display: 'flex',

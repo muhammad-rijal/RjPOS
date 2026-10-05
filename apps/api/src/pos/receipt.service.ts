@@ -29,11 +29,14 @@ export type ReceiptPayload = {
   items: Array<{
     name: string;
     quantity: number;
+    originalQuantity?: number;
+    returnedQuantity?: number;
     uom: string;
     unitPrice: number;
     discountAmount: number;
     taxRate: number;
     lineTotal: number;
+    comboItems?: Array<{ name: string; quantity: number }>;
   }>;
   financials: {
     subtotal: number;
@@ -42,7 +45,10 @@ export type ReceiptPayload = {
     taxAmount: number;
     roundingAmount: number;
     total: number;
+    originalTotal?: number;
+    totalRefund?: number;
     paidAmount: number;
+    netPaidAmount?: number;
     changeAmount: number;
     paymentStatus: string;
     payments: Array<{
@@ -97,6 +103,9 @@ export class ReceiptService {
         payments: {
           include: { paymentMethod: true },
         },
+        returns: {
+          include: { lines: true },
+        },
       },
     });
 
@@ -113,49 +122,110 @@ export class ReceiptService {
       });
     }
 
-    // Header profile (Outlet takes priority, warehouse fallback)
-    const storeName = order.outlet.name;
-    const logoUrl = order.outlet.logoUrl ?? order.warehouse.logoUrl;
-    const address = order.outlet.address ?? order.warehouse.address;
-    const phone = order.outlet.phone ?? order.warehouse.phone;
-    const email = order.outlet.email ?? order.warehouse.email;
-    const website = order.outlet.website ?? order.warehouse.website;
-    const socialMedia = order.outlet.socialMedia ?? order.warehouse.socialMedia;
-    const receiptHeaderNotes = order.outlet.receiptHeaderNotes ?? order.warehouse.receiptHeaderNotes;
-    const receiptFooter = order.outlet.receiptFooter ?? order.warehouse.receiptFooter;
+    const storeName = order.outlet?.name ?? order.warehouse?.name ?? 'RjPOS ENTERPRISE';
+    const logoUrl = order.outlet?.logoUrl ?? order.warehouse?.logoUrl;
+    const address = order.outlet?.address ?? order.warehouse?.address;
+    const phone = order.outlet?.phone ?? order.warehouse?.phone;
+    const email = order.outlet?.email ?? order.warehouse?.email;
+    const website = order.outlet?.website ?? order.warehouse?.website;
+    const socialMedia = order.outlet?.socialMedia ?? order.warehouse?.socialMedia;
+    const receiptHeaderNotes = order.outlet?.receiptHeaderNotes ?? order.warehouse?.receiptHeaderNotes;
+    const receiptFooter = order.outlet?.receiptFooter ?? order.warehouse?.receiptFooter;
 
-    const invoiceNumber = order.invoices[0]?.invoiceNumber ?? order.orderNumber;
+    const invoiceNumber = order.invoices?.[0]?.invoiceNumber ?? order.orderNumber;
     const isProforma = order.paymentStatus !== 'PAID' && order.status !== 'COMPLETED';
 
-    const watermark = isProforma ? 'PROFORMA / COPY' : isReprint ? 'COPY' : undefined;
+    const totalRefund = (order.returns || []).reduce((s, r) => s + (Number(r.refundAmount) || 0), 0);
+    const hasReturns = totalRefund > 0;
+
+    // Calculate active items and deduct returned quantities
+    const items = (order.lines || []).map((l) => {
+      let returnedQty = 0;
+      for (const ret of order.returns || []) {
+        if (ret.lines) {
+          for (const rl of ret.lines) {
+            if (rl.productId === l.productId) {
+              returnedQty += Number(rl.quantity) || 0;
+            }
+          }
+        }
+      }
+
+      const origQty = Number(l.quantity) || 0;
+      const activeQty = Math.max(0, origQty - returnedQty);
+      const unitPrice = Number(l.unitPrice) || 0;
+      const lineDiscount = Number(l.discountAmount) || 0;
+      const lineTax = Number(l.taxAmount) || 0;
+
+      const unitDiscount = origQty > 0 ? lineDiscount / origQty : 0;
+      const unitTax = origQty > 0 ? lineTax / origQty : 0;
+      const activeLineDiscount = unitDiscount * activeQty;
+      const activeLineTax = unitTax * activeQty;
+      const activeLineSubtotal = Math.max(0, (activeQty * unitPrice) - activeLineDiscount);
+
+      return {
+        name: l.product?.name ?? 'Produk',
+        quantity: activeQty,
+        originalQuantity: origQty,
+        returnedQuantity: returnedQty,
+        uom: l.uom?.symbol ?? l.uom?.name ?? 'Pcs',
+        unitPrice,
+        discountAmount: activeLineDiscount,
+        taxRate: Number(l.taxRate) || 0,
+        taxAmount: activeLineTax,
+        lineTotal: activeLineSubtotal,
+        isCombo: l.product?.type === 'COMBO',
+        comboItems:
+          l.product?.type === 'COMBO' && l.product.comboItems && l.product.comboItems.length > 0
+            ? l.product.comboItems.map((ci) => ({
+                id: ci.id,
+                name: ci.componentProduct?.name ?? 'Item',
+                quantity: (Number(ci.quantity) || 1) * activeQty,
+                unitQty: Number(ci.quantity) || 1,
+                uom: ci.componentProduct?.baseUom?.symbol ?? ci.componentProduct?.baseUom?.name ?? 'Pcs',
+              }))
+            : [],
+      };
+    });
+
+    const isVoided = order.status === 'VOIDED';
+    const isRefunded = order.status === 'REFUNDED' || (order.lines.length > 0 && items.every((it) => it.quantity === 0));
+    const isPartialReturn = !isRefunded && hasReturns;
+
+    const watermark = isVoided
+      ? 'VOIDED / DIBATALKAN'
+      : isRefunded
+      ? 'REFUNDED / TELAH DIRETUR TOTAL'
+      : isPartialReturn
+      ? 'PARTIAL RETUR'
+      : isProforma
+      ? 'PROFORMA / COPY'
+      : isReprint
+      ? 'COPY / SALINAN'
+      : undefined;
     const copyLabel = printCount > 0 ? `COPY ${printCount}` : undefined;
 
-    const items = order.lines.map((l) => ({
-      name: l.product.name,
-      quantity: l.quantity,
-      uom: l.uom.symbol ?? l.uom.name,
-      unitPrice: l.unitPrice,
-      discountAmount: l.discountAmount,
-      taxRate: l.taxRate,
-      lineTotal: l.subtotal,
-      isCombo: l.product.type === 'COMBO',
-      comboItems:
-        l.product.type === 'COMBO' && l.product.comboItems && l.product.comboItems.length > 0
-          ? l.product.comboItems.map((ci) => ({
-              id: ci.id,
-              name: ci.componentProduct.name,
-              quantity: ci.quantity * l.quantity,
-              unitQty: ci.quantity,
-              uom: ci.componentProduct.baseUom?.symbol ?? ci.componentProduct.baseUom?.name ?? 'Pcs',
-            }))
-          : [],
-    }));
+    // Active items to display (items with activeQty > 0 or all if none returned yet)
+    const activeItems = (hasReturns || isVoided || isRefunded) ? items.filter((it) => it.quantity > 0) : items;
+    const displayedItems = activeItems.length > 0 ? activeItems : items;
 
-    const payments = order.payments.map((p) => ({
-      methodName: p.paymentMethod.name,
-      methodType: p.paymentMethod.type,
-      amount: p.amount,
-      referenceNumber: p.referenceNumber,
+    const subtotalNum = activeItems.reduce((s, it) => s + (it.quantity * it.unitPrice), 0);
+    const discountNum = activeItems.reduce((s, it) => s + it.discountAmount, 0);
+    const taxNum = activeItems.reduce((s, it) => s + it.taxAmount, 0);
+    const roundingNum = Number(order.roundingAmount) || 0;
+    const grandTotalNum = (isVoided || isRefunded)
+      ? 0
+      : hasReturns
+      ? Math.max(0, Number(order.totalAmount) - totalRefund)
+      : Number(order.totalAmount) || 0;
+    const paidNum = Number(order.paidAmount) || 0;
+    const changeNum = Number(order.changeAmount) || 0;
+
+    const payments = (order.payments || []).map((p) => ({
+      methodName: p.paymentMethod?.name ?? 'Cash',
+      methodType: p.paymentMethod?.type ?? 'CASH',
+      amount: Number(p.amount) || 0,
+      referenceNumber: p.referenceNumber ?? null,
     }));
 
     // Build plain-text thermal printout representation
@@ -169,53 +239,77 @@ export class ReceiptService {
     if (receiptHeaderNotes) textLines.push(`     ${receiptHeaderNotes}`);
     textLines.push('----------------------------------------');
 
-    if (watermark) {
+    if (isVoided) {
+      textLines.push('****************************************');
+      textLines.push('    *** TRANSAKSI INI TELAH VOID ***    ');
+      textLines.push('        (DIBATALKAN / TIDAK SAH)        ');
+      textLines.push('****************************************');
+    } else if (isRefunded) {
+      textLines.push('****************************************');
+      textLines.push('  *** TRANSAKSI TELAH DIRETUR FULL ***  ');
+      textLines.push('       (REFUNDED / TIDAK BERLAKU)       ');
+      textLines.push('****************************************');
+    } else if (isPartialReturn) {
+      textLines.push('****************************************');
+      textLines.push('   *** CETAKAN SETELAH RETUR ***        ');
+      textLines.push('    (HANYA MEMUAT ITEM YANG AKTIF)      ');
+      textLines.push('****************************************');
+    } else if (watermark) {
       textLines.push(`       *** [ ${watermark} ] ***`);
     }
+
     if (copyLabel) {
       textLines.push(`             *** ${copyLabel} ***`);
     }
 
+    const orderDateStr = order.orderDate ? new Date(order.orderDate).toISOString().replace('T', ' ').slice(0, 19) : '-';
     textLines.push(`TAX INVOICE: ${invoiceNumber}`);
     textLines.push(`ORDER NO   : ${order.orderNumber}`);
-    textLines.push(`DATE       : ${order.orderDate.toISOString().replace('T', ' ').slice(0, 19)}`);
-    textLines.push(`CASHIER    : ${order.cashier.displayName}`);
-    textLines.push(`REGISTER   : ${order.register.name}`);
+    textLines.push(`DATE       : ${orderDateStr}`);
+    textLines.push(`CASHIER    : ${order.cashier?.displayName ?? order.cashier?.email ?? 'Kasir'}`);
+    textLines.push(`REGISTER   : ${order.register?.name ?? 'POS'}`);
     if (order.customer) textLines.push(`CUSTOMER   : ${order.customer.name}`);
     if (order.salesChannel) textLines.push(`CHANNEL    : ${order.salesChannel.name}`);
     textLines.push('----------------------------------------');
     textLines.push('ITEM               QTY    PRICE    TOTAL');
     textLines.push('----------------------------------------');
 
-    for (const item of items) {
-      const nameLine = item.name.length > 38 ? item.name.slice(0, 35) + '...' : item.name;
-      textLines.push(nameLine);
-      const qtyPrice = `${item.quantity} ${item.uom} @ ${item.unitPrice.toLocaleString('id-ID')}`;
-      const totalStr = item.lineTotal.toLocaleString('id-ID');
-      textLines.push(`  ${qtyPrice.padEnd(24)} ${totalStr.padStart(12)}`);
-      if (item.comboItems && item.comboItems.length > 0) {
-        for (const ci of item.comboItems) {
-          textLines.push(`    • ${ci.quantity}x ${ci.name}`);
+    if (activeItems.length === 0) {
+      textLines.push(' (TIDAK ADA ITEM AKTIF / SUDAH DIRETUR)');
+    } else {
+      for (const item of activeItems) {
+        const nameLine = item.name.length > 38 ? item.name.slice(0, 35) + '...' : item.name;
+        textLines.push(nameLine);
+        const qtyPrice = `${item.quantity} ${item.uom} @ ${(item.unitPrice || 0).toLocaleString('id-ID')}`;
+        const totalStr = (item.lineTotal || 0).toLocaleString('id-ID');
+        textLines.push(`  ${qtyPrice.padEnd(24)} ${totalStr.padStart(12)}`);
+        if (item.comboItems && item.comboItems.length > 0) {
+          for (const ci of item.comboItems) {
+            textLines.push(`    • ${ci.quantity}x ${ci.name}`);
+          }
         }
-      }
-      if (item.discountAmount > 0) {
-        textLines.push(`  (Disc: -Rp ${item.discountAmount.toLocaleString('id-ID')})`);
+        if (item.returnedQuantity > 0) {
+          textLines.push(`  (Beli Awal: ${item.originalQuantity}, Retur: -${item.returnedQuantity})`);
+        }
+        if (item.discountAmount > 0) {
+          textLines.push(`  (Disc: -Rp ${item.discountAmount.toLocaleString('id-ID')})`);
+        }
       }
     }
 
     textLines.push('----------------------------------------');
-    textLines.push(`SUBTOTAL   : ${order.subtotal.toLocaleString('id-ID').padStart(25)}`);
-    if (order.discountAmount > 0) {
-      textLines.push(`DISCOUNT   : ${(-order.discountAmount).toLocaleString('id-ID').padStart(25)}`);
+    textLines.push(`SUBTOTAL   : ${subtotalNum.toLocaleString('id-ID').padStart(25)}`);
+    if (discountNum > 0) {
+      textLines.push(`DISCOUNT   : ${(-discountNum).toLocaleString('id-ID').padStart(25)}`);
     }
-    if (order.taxAmount > 0) {
-      textLines.push(`TAX        : ${order.taxAmount.toLocaleString('id-ID').padStart(25)}`);
+    if (taxNum > 0) {
+      textLines.push(`TAX        : ${taxNum.toLocaleString('id-ID').padStart(25)}`);
     }
-    if (order.roundingAmount !== 0) {
-      textLines.push(`ROUNDING   : ${order.roundingAmount.toLocaleString('id-ID').padStart(25)}`);
+    if (roundingNum !== 0) {
+      textLines.push(`ROUNDING   : ${roundingNum.toLocaleString('id-ID').padStart(25)}`);
     }
     textLines.push('========================================');
-    textLines.push(`TOTAL      : ${order.totalAmount.toLocaleString('id-ID').padStart(25)}`);
+    textLines.push(`TOTAL NET  : ${grandTotalNum.toLocaleString('id-ID').padStart(25)}`);
     textLines.push('----------------------------------------');
 
     for (const p of payments) {
@@ -223,7 +317,12 @@ export class ReceiptService {
       textLines.push(`${(p.methodName + ref).padEnd(15)}: ${p.amount.toLocaleString('id-ID').padStart(23)}`);
     }
 
-    textLines.push(`CHANGE     : ${order.changeAmount.toLocaleString('id-ID').padStart(25)}`);
+    if (totalRefund > 0) {
+      textLines.push(`REFUND RETUR   : ${(-totalRefund).toLocaleString('id-ID').padStart(21)}`);
+      textLines.push(`NET DITERIMA   : ${Math.max(0, paidNum - totalRefund).toLocaleString('id-ID').padStart(21)}`);
+    }
+
+    textLines.push(`CHANGE     : ${changeNum.toLocaleString('id-ID').padStart(25)}`);
     textLines.push('========================================');
     if (receiptFooter) {
       textLines.push(`     ${receiptFooter}`);
@@ -249,24 +348,27 @@ export class ReceiptService {
         copyLabel,
         orderNumber: order.orderNumber,
         invoiceNumber,
-        date: order.orderDate.toISOString(),
-        cashierName: order.cashier.displayName,
-        registerName: order.register.name,
-        outletName: order.outlet.name,
-        warehouseName: order.warehouse.name,
+        date: order.orderDate ? new Date(order.orderDate).toISOString() : new Date().toISOString(),
+        cashierName: order.cashier?.displayName ?? order.cashier?.email ?? 'Kasir',
+        registerName: order.register?.name ?? 'POS',
+        outletName: order.outlet?.name ?? 'RjPOS Outlet',
+        warehouseName: order.warehouse?.name ?? 'Gudang Utama',
         customerName: order.customer?.name ?? null,
         salesChannelName: order.salesChannel?.name ?? null,
       },
-      items,
+      items: displayedItems,
       financials: {
-        subtotal: order.subtotal,
-        totalDiscount: order.discountAmount,
-        taxRateSummary: order.lines[0]?.taxRate ?? 0,
-        taxAmount: order.taxAmount,
-        roundingAmount: order.roundingAmount,
-        total: order.totalAmount,
-        paidAmount: order.paidAmount,
-        changeAmount: order.changeAmount,
+        subtotal: subtotalNum,
+        totalDiscount: discountNum,
+        taxRateSummary: Number(order.lines?.[0]?.taxRate) || 0,
+        taxAmount: taxNum,
+        roundingAmount: roundingNum,
+        total: grandTotalNum,
+        originalTotal: Number(order.totalAmount) || 0,
+        totalRefund,
+        paidAmount: paidNum,
+        netPaidAmount: Math.max(0, paidNum - totalRefund),
+        changeAmount: changeNum,
         paymentStatus: order.paymentStatus,
         payments,
       },

@@ -56,9 +56,16 @@ interface SalesOrderItem {
   orderNumber: string;
   status: 'COMPLETED' | 'VOIDED' | 'REFUNDED' | 'DRAFT';
   paymentStatus: 'PAID' | 'PARTIALLY_PAID' | 'UNPAID';
+  subtotal?: number;
+  discountAmount?: number;
+  taxAmount?: number;
+  roundingAmount?: number;
   totalAmount: number;
   paidAmount: number;
   changeAmount: number;
+  voucherCode?: string | null;
+  loyaltyPointsRedeemed?: number;
+  loyaltyDiscountAmount?: number;
   createdAt: string;
   ratingScore?: number | null;
   ratingFeedback?: string | null;
@@ -355,6 +362,10 @@ function SalesOrdersContent() {
     setDetailModalOpen(true);
     try {
       const full = await api.get<SalesOrderItem>(`/pos/orders/${orderId}`);
+      const relatedReturns = returnsList.filter((r) => r.salesOrderId === orderId || r.salesOrder?.id === orderId);
+      if ((!full.returns || full.returns.length === 0) && relatedReturns.length > 0) {
+        full.returns = relatedReturns;
+      }
       setSelectedOrder(full);
       const initialReturns: Record<string, number> = {};
       if (full.lines) {
@@ -387,6 +398,10 @@ function SalesOrdersContent() {
   const openRefundForOrder = async (orderId: string) => {
     try {
       const full = await api.get<SalesOrderItem>(`/pos/orders/${orderId}`);
+      const relatedReturns = returnsList.filter((r) => r.salesOrderId === orderId || r.salesOrder?.id === orderId);
+      if ((!full.returns || full.returns.length === 0) && relatedReturns.length > 0) {
+        full.returns = relatedReturns;
+      }
       setSelectedOrder(full);
       const initialReturns: Record<string, number> = {};
       if (full.lines) {
@@ -418,6 +433,16 @@ function SalesOrdersContent() {
   const openVoidForOrder = async (orderId: string) => {
     try {
       const full = await api.get<SalesOrderItem>(`/pos/orders/${orderId}`);
+      const relatedReturns = returnsList.filter((r) => r.salesOrderId === orderId || r.salesOrder?.id === orderId);
+      if (
+        full.status === 'VOIDED' ||
+        full.status === 'REFUNDED' ||
+        (full.returns && full.returns.length > 0) ||
+        relatedReturns.length > 0
+      ) {
+        showNotification('error', 'Transaksi yang telah memiliki riwayat retur atau status REFUNDED / VOIDED tidak dapat dibatalkan (VOID).');
+        return;
+      }
       setSelectedOrder(full);
       setVoidModalOpen(true);
     } catch {
@@ -512,7 +537,11 @@ function SalesOrdersContent() {
   };
 
   const currencyLocale = locale === 'id' ? 'id-ID' : 'en-US';
-  const fmtCurrency = (v: number) => `Rp ${Number(v).toLocaleString(currencyLocale)}`;
+  const fmtCurrency = (v: any) => {
+    const num = Number(v);
+    const safe = isNaN(num) ? 0 : num;
+    return `Rp ${safe.toLocaleString(currencyLocale)}`;
+  };
   const fmtDate = (d?: string) =>
     d ? new Date(d).toLocaleString(locale === 'id' ? 'id-ID' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
 
@@ -658,6 +687,9 @@ function SalesOrdersContent() {
                 <th>{t('sales.paymentMethod')}</th>
                 <th>{t('common.status')}</th>
                 <th style={{ textAlign: 'center' }}>⭐ Rating</th>
+                <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Subtotal' : 'Subtotal'}</th>
+                <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Diskon / Promo' : 'Discount / Promo'}</th>
+                <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Pajak (PPN)' : 'Tax'}</th>
                 <th style={{ textAlign: 'right' }}>{t('sales.totalAmount')}</th>
                 <th style={{ textAlign: 'center' }}>{t('common.actions')}</th>
               </tr>
@@ -665,18 +697,28 @@ function SalesOrdersContent() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={9} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                  <td colSpan={12} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
                     {t('common.loading')}
                   </td>
                 </tr>
               ) : filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={9} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                  <td colSpan={12} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
                     {t('sales.noOrders')}
                   </td>
                 </tr>
               ) : (
-                paginatedOrders.map((o) => (
+                paginatedOrders.map((o) => {
+                  const orderReturns = (o.returns && o.returns.length > 0)
+                    ? o.returns
+                    : returnsList.filter((r) => r.salesOrderId === o.id || r.salesOrder?.id === o.id);
+                  const hasReturns = orderReturns.length > 0;
+                  const totalReturnedQty = orderReturns.reduce((sum: number, r: any) => sum + (r.lines ? r.lines.reduce((s: number, l: any) => s + (Number(l.quantity) || 0), 0) : 0), 0);
+                  const totalOrderedQty = (o.lines || []).reduce((s: number, l: any) => s + (Number(l.quantity) || 0), 0);
+                  const isFullyReturned = o.status === 'REFUNDED' || (totalOrderedQty > 0 && totalReturnedQty >= totalOrderedQty) || (hasReturns && totalReturnedQty === 0 && totalOrderedQty === 0);
+                  const isPartiallyReturned = !isFullyReturned && (totalReturnedQty > 0 || hasReturns);
+
+                  return (
                   <tr key={o.id}>
                     <td>
                       <strong style={{ fontFamily: 'var(--font-mono)' }}>{o.orderNumber}</strong>
@@ -701,9 +743,21 @@ function SalesOrdersContent() {
                       )}
                     </td>
                     <td>
-                      <span className={`badge ${o.status === 'COMPLETED' ? 'badge-success' : o.status === 'VOIDED' ? 'badge-danger' : 'badge-warning'}`}>
-                        {o.status}
-                      </span>
+                      {o.status === 'VOIDED' ? (
+                        <span className="badge badge-danger">VOIDED</span>
+                      ) : isFullyReturned ? (
+                        <span className="badge badge-warning" style={{ background: 'rgba(239, 68, 68, 0.12)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.3)' }}>
+                          REFUNDED
+                        </span>
+                      ) : isPartiallyReturned ? (
+                        <span className="badge badge-warning" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b', border: '1px solid rgba(245, 158, 11, 0.4)' }} title={`${totalReturnedQty} dari ${totalOrderedQty} barang diretur`}>
+                          PARTIAL RETUR ({totalReturnedQty}/{totalOrderedQty})
+                        </span>
+                      ) : (
+                        <span className="badge badge-success">
+                          {o.status}
+                        </span>
+                      )}
                     </td>
                     <td style={{ textAlign: 'center' }}>
                       {o.ratingScore ? (
@@ -724,6 +778,36 @@ function SalesOrdersContent() {
                           title={o.ratingFeedback || o.ratingTags || `${o.ratingScore} / 5`}
                         >
                           ⭐ {o.ratingScore}/5
+                        </span>
+                      ) : (
+                        <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>-</span>
+                      )}
+                    </td>
+                    <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: '12.5px' }}>
+                      {fmtCurrency(o.subtotal ?? o.totalAmount)}
+                    </td>
+                    <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: '12.5px' }}>
+                      {o.discountAmount && o.discountAmount > 0 ? (
+                        <div>
+                          <div style={{ color: 'var(--color-danger)', fontWeight: 600 }}>
+                            -{fmtCurrency(o.discountAmount)}
+                          </div>
+                          {o.voucherCode && (
+                            <div style={{ fontSize: '10.5px', color: 'var(--brand-ocean)', fontWeight: 600 }}>
+                              🏷️ {o.voucherCode}
+                            </div>
+                          )}
+                        </div>
+                      ) : o.voucherCode ? (
+                        <span className="badge badge-neutral" style={{ fontSize: '10.5px' }}>🏷️ {o.voucherCode}</span>
+                      ) : (
+                        <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>-</span>
+                      )}
+                    </td>
+                    <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: '12.5px' }}>
+                      {o.taxAmount && o.taxAmount > 0 ? (
+                        <span style={{ color: 'var(--brand-ocean)', fontWeight: 600 }}>
+                          +{fmtCurrency(o.taxAmount)}
                         </span>
                       ) : (
                         <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>-</span>
@@ -770,20 +854,21 @@ function SalesOrdersContent() {
                             label: t('sales.returnRefund'),
                             icon: '🔄',
                             onClick: () => openRefundForOrder(o.id),
-                            hidden: o.status !== 'COMPLETED',
+                            hidden: o.status === 'VOIDED' || isFullyReturned,
                           },
                           {
                             label: t('sales.voidOrder'),
                             icon: '⚠️',
                             onClick: () => openVoidForOrder(o.id),
                             danger: true,
-                            hidden: o.status === 'COMPLETED' || o.status === 'VOIDED' || o.status === 'REFUNDED',
+                            hidden: o.status === 'VOIDED' || o.status === 'REFUNDED' || isFullyReturned || isPartiallyReturned || hasReturns,
                           },
                         ]}
                       />
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -936,6 +1021,13 @@ function SalesOrdersContent() {
                   </div>
                 )}
 
+                {(() => {
+                  const totalReturnedQty = (selectedOrder.returns || []).reduce((sum: number, r: any) => sum + (r.lines ? r.lines.reduce((s: number, l: any) => s + (Number(l.quantity) || 0), 0) : 0), 0);
+                  const totalOrderedQty = (selectedOrder.lines || []).reduce((s: number, l: any) => s + (Number(l.quantity) || 0), 0);
+                  const isFullyReturned = selectedOrder.status === 'REFUNDED' || (totalOrderedQty > 0 && totalReturnedQty >= totalOrderedQty);
+                  const isPartiallyReturned = !isFullyReturned && totalReturnedQty > 0;
+
+                  return (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', padding: '12px', backgroundColor: 'var(--bg-secondary)', borderRadius: '6px' }}>
                   <div>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Pelanggan</div>
@@ -946,12 +1038,84 @@ function SalesOrdersContent() {
                     <strong>{fmtDate(selectedOrder.createdAt)}</strong>
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Kasir</div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Kasir & Register</div>
                     <strong>{selectedOrder.cashier?.displayName || selectedOrder.cashier?.email}</strong>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{selectedOrder.register?.name || selectedOrder.outlet?.name}</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Total Pembayaran Awal</div>
-                    <strong style={{ color: 'var(--brand-ocean)' }}>{fmtCurrency(selectedOrder.totalAmount)}</strong>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Status Transaksi</div>
+                    {selectedOrder.status === 'VOIDED' ? (
+                      <span className="badge badge-danger">VOIDED (Dibatalkan)</span>
+                    ) : isFullyReturned ? (
+                      <span className="badge badge-warning" style={{ background: 'rgba(239, 68, 68, 0.12)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.3)' }}>
+                        REFUNDED (Retur Penuh)
+                      </span>
+                    ) : isPartiallyReturned ? (
+                      <span className="badge badge-warning" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b', border: '1px solid rgba(245, 158, 11, 0.4)' }}>
+                        PARTIAL RETUR ({totalReturnedQty}/{totalOrderedQty} unit)
+                      </span>
+                    ) : (
+                      <span className="badge badge-success">
+                        {selectedOrder.status} ({selectedOrder.paymentStatus})
+                      </span>
+                    )}
+                  </div>
+                </div>
+                  );
+                })()}
+
+                {/* Financial Summary Breakdown Card */}
+                <div style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+                  gap: '12px',
+                  padding: '16px',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--bg-canvas)',
+                  border: '1px solid var(--border-color)',
+                }}>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Subtotal Kotor</div>
+                    <strong style={{ fontSize: '14px', fontFamily: 'var(--font-mono)' }}>{fmtCurrency(selectedOrder.subtotal ?? selectedOrder.totalAmount)}</strong>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Total Diskon & Promo</div>
+                    <div style={{ fontWeight: 700, fontSize: '14px', color: (selectedOrder.discountAmount || 0) > 0 ? 'var(--color-danger)' : 'var(--text-main)', fontFamily: 'var(--font-mono)' }}>
+                      {(selectedOrder.discountAmount || 0) > 0 ? `-${fmtCurrency(selectedOrder.discountAmount || 0)}` : '-'}
+                    </div>
+                    {selectedOrder.voucherCode && (
+                      <div style={{ fontSize: '11px', color: 'var(--brand-ocean)', fontWeight: 600, marginTop: '2px' }}>
+                        🏷️ Voucher: {selectedOrder.voucherCode}
+                      </div>
+                    )}
+                    {(selectedOrder.loyaltyDiscountAmount || 0) > 0 && (
+                      <div style={{ fontSize: '11px', color: '#10b981', fontWeight: 600, marginTop: '2px' }}>
+                        ⭐ Poin: -{fmtCurrency(selectedOrder.loyaltyDiscountAmount || 0)}
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Pajak (PPN / PB1)</div>
+                    <div style={{ fontWeight: 700, fontSize: '14px', color: (selectedOrder.taxAmount || 0) > 0 ? 'var(--brand-ocean)' : 'var(--text-main)', fontFamily: 'var(--font-mono)' }}>
+                      {(selectedOrder.taxAmount || 0) > 0 ? `+${fmtCurrency(selectedOrder.taxAmount || 0)}` : '-'}
+                    </div>
+                  </div>
+                  {selectedOrder.roundingAmount !== undefined && selectedOrder.roundingAmount !== 0 && (
+                    <div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Pembulatan</div>
+                      <strong style={{ fontSize: '14px', fontFamily: 'var(--font-mono)' }}>{fmtCurrency(selectedOrder.roundingAmount)}</strong>
+                    </div>
+                  )}
+                  <div style={{ borderLeft: '2px solid var(--brand-ocean)', paddingLeft: '12px' }}>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Grand Total Tagihan</div>
+                    <strong style={{ fontSize: '16px', color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)' }}>{fmtCurrency(selectedOrder.totalAmount)}</strong>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Total Dibayar</div>
+                    <strong style={{ fontSize: '14px', color: 'var(--color-success)', fontFamily: 'var(--font-mono)' }}>{fmtCurrency(selectedOrder.paidAmount)}</strong>
+                    {selectedOrder.changeAmount > 0 && (
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Kembalian: {fmtCurrency(selectedOrder.changeAmount)}</div>
+                    )}
                   </div>
                 </div>
 
@@ -1054,9 +1218,10 @@ function SalesOrdersContent() {
                       <tr>
                         <th>{locale === 'id' ? 'Produk' : 'Product'}</th>
                         <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Qty' : 'Qty'}</th>
-                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Harga' : 'Price'}</th>
-                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Diskon' : 'Discount'}</th>
-                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Subtotal' : 'Subtotal'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Harga Satuan' : 'Unit Price'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Diskon Promo' : 'Discount'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Pajak (PPN)' : 'Tax'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Subtotal Net' : 'Net Subtotal'}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1078,11 +1243,14 @@ function SalesOrdersContent() {
                                 </div>
                               )}
                             </td>
-                            <td style={{ textAlign: 'right' }}>{fmtCurrency(l.unitPrice)}</td>
-                            <td style={{ textAlign: 'right', color: 'var(--color-danger)' }}>
+                            <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>{fmtCurrency(l.unitPrice)}</td>
+                            <td style={{ textAlign: 'right', color: 'var(--color-danger)', fontFamily: 'var(--font-mono)' }}>
                               {l.discountAmount ? `-${fmtCurrency(l.discountAmount)}` : '-'}
                             </td>
-                            <td style={{ textAlign: 'right', fontWeight: 600 }}>
+                            <td style={{ textAlign: 'right', color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)' }}>
+                              {l.taxAmount ? `+${fmtCurrency(l.taxAmount)}` : '-'}
+                            </td>
+                            <td style={{ textAlign: 'right', fontWeight: 600, fontFamily: 'var(--font-mono)' }}>
                               {returnedQty > 0 ? (
                                 <div>
                                   <div style={{ textDecoration: 'line-through', color: 'var(--text-muted)', fontSize: '11px' }}>
@@ -1129,10 +1297,19 @@ function SalesOrdersContent() {
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-color)', paddingTop: '16px', flexWrap: 'wrap', gap: '8px' }}>
-                  <div style={{ display: 'flex', gap: '8px' }}>
-                    {selectedOrder.status !== 'VOIDED' && selectedOrder.status !== 'REFUNDED' && (
-                      <>
-                        {selectedOrder.paymentStatus === 'UNPAID' || selectedOrder.paidAmount === 0 ? (
+                  {(() => {
+                    const orderReturns = (selectedOrder.returns && selectedOrder.returns.length > 0)
+                      ? selectedOrder.returns
+                      : returnsList.filter((r) => r.salesOrderId === selectedOrder.id || r.salesOrder?.id === selectedOrder.id);
+                    const hasReturns = orderReturns.length > 0;
+                    const totalReturnedQty = orderReturns.reduce((sum: number, r: any) => sum + (r.lines ? r.lines.reduce((s: number, l: any) => s + (Number(l.quantity) || 0), 0) : 0), 0);
+                    const totalOrderedQty = (selectedOrder.lines || []).reduce((s: number, l: any) => s + (Number(l.quantity) || 0), 0);
+                    const isFullyReturned = selectedOrder.status === 'REFUNDED' || (totalOrderedQty > 0 && totalReturnedQty >= totalOrderedQty) || (hasReturns && totalReturnedQty === 0 && totalOrderedQty === 0);
+                    const isPartiallyReturned = !isFullyReturned && (totalReturnedQty > 0 || hasReturns);
+
+                    return (
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        {selectedOrder.status !== 'VOIDED' && selectedOrder.status !== 'REFUNDED' && !isFullyReturned && !isPartiallyReturned && !hasReturns && (
                           <button
                             type="button"
                             className="btn btn-danger btn-sm"
@@ -1140,18 +1317,19 @@ function SalesOrdersContent() {
                           >
                             ⚠️ Batalkan Pesanan (Void)
                           </button>
-                        ) : (
+                        )}
+                        {selectedOrder.status !== 'VOIDED' && !isFullyReturned && (
                           <button
                             type="button"
                             className="btn btn-warning btn-sm"
                             onClick={() => setReturnModalOpen(true)}
                           >
-                            🔄 Refund Pembayaran
+                            🔄 Retur / Refund Barang
                           </button>
                         )}
-                      </>
-                    )}
-                  </div>
+                      </div>
+                    );
+                  })()}
 
                   <div style={{ display: 'flex', gap: '8px' }}>
                     <button
@@ -1624,7 +1802,9 @@ function SalesOrdersContent() {
                     }
                     const remainingQty = Math.max(0, line.quantity - alreadyReturned);
                     const currentQty = returnLines[line.id] ?? 0;
-                    const itemRefundAmount = currentQty * line.unitPrice;
+                    const lineNetPaid = (line.subtotal || 0) + (line.taxAmount || 0);
+                    const unitEffectivePrice = line.quantity > 0 ? lineNetPaid / line.quantity : line.unitPrice;
+                    const itemRefundAmount = currentQty * unitEffectivePrice;
 
                     return (
                       <div
@@ -1648,6 +1828,11 @@ function SalesOrdersContent() {
                           </div>
                           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
                             SKU: {line.product?.sku} &bull; Harga: <strong>{fmtCurrency(line.unitPrice)}</strong>
+                            {unitEffectivePrice !== line.unitPrice && (
+                              <span style={{ marginLeft: '6px', color: 'var(--brand-ocean)', fontSize: '11px' }}>
+                                (Net Efektif: {fmtCurrency(unitEffectivePrice)})
+                              </span>
+                            )}
                           </div>
                           <div style={{ display: 'flex', gap: '6px', marginTop: '6px', flexWrap: 'wrap' }}>
                             <span className="badge badge-neutral" style={{ fontSize: '11px', padding: '2px 6px' }}>
@@ -1740,7 +1925,9 @@ function SalesOrdersContent() {
                   for (const line of selectedOrder.lines || []) {
                     const q = returnLines[line.id] || 0;
                     totalQty += q;
-                    totalVal += q * line.unitPrice;
+                    const lineNetPaid = (line.subtotal || 0) + (line.taxAmount || 0);
+                    const unitEffectivePrice = line.quantity > 0 ? lineNetPaid / line.quantity : line.unitPrice;
+                    totalVal += q * unitEffectivePrice;
                   }
                   if (totalQty === 0) return null;
                   return (
@@ -1833,69 +2020,277 @@ function SalesOrdersContent() {
 
       {/* Receipt Modal */}
       <ModalPortal isOpen={receiptModalOpen} onClose={() => setReceiptModalOpen(false)}>
-        <div className="card" style={{ maxWidth: '420px', width: '100%', padding: '24px', boxShadow: 'var(--shadow-xl)' }} onClick={(e) => e.stopPropagation()}>
+        <div className="card" style={{ maxWidth: '440px', width: '100%', padding: '24px', boxShadow: 'var(--shadow-xl)' }} onClick={(e) => e.stopPropagation()}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-              <h3 style={{ fontSize: '16px', fontWeight: 700 }}>Pratinjau Struk Kasir</h3>
-              <button className="btn btn-ghost" onClick={() => setReceiptModalOpen(false)}>✕</button>
-            </div>
+            <h3 style={{ fontSize: '16px', fontWeight: 700 }}>Pratinjau Struk Kasir</h3>
+            <button className="btn btn-ghost" onClick={() => setReceiptModalOpen(false)}>✕</button>
+          </div>
 
-            {receiptLoading ? (
-              <div style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)' }}>Memformat struk...</div>
-            ) : receiptData && (
-              <div style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '12px',
-                backgroundColor: 'var(--bg-secondary)',
-                padding: '16px',
-                borderRadius: '6px',
-                whiteSpace: 'pre-wrap',
-                lineHeight: 1.4,
-                maxHeight: '60vh',
-                overflowY: 'auto',
-                border: '1px dashed var(--border-color)',
-              }}>
-                <div style={{ textAlign: 'center', fontWeight: 700, fontSize: '14px', marginBottom: '4px' }}>
-                  {receiptData.header?.outletName || 'RjPOS ENTERPRISE'}
+          {receiptLoading ? (
+            <div style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)' }}>Memformat struk...</div>
+          ) : receiptData && (
+            <div id="receipt-thermal-print" style={{
+              fontFamily: 'var(--font-mono, monospace)',
+              fontSize: '12px',
+              backgroundColor: 'var(--bg-secondary)',
+              padding: '18px 16px',
+              borderRadius: '6px',
+              whiteSpace: 'pre-wrap',
+              lineHeight: 1.4,
+              maxHeight: '65vh',
+              overflowY: 'auto',
+              border: '1px dashed var(--border-color)',
+            }}>
+              {receiptData.metadata?.copyLabel && (
+                <div style={{ textAlign: 'center', fontWeight: 700, fontSize: '11px', border: '1px solid var(--border-color)', padding: '2px 6px', marginBottom: '8px', borderRadius: '4px' }}>
+                  *** {receiptData.metadata.copyLabel} - REPRINT ***
                 </div>
-                <div style={{ textAlign: 'center', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '12px' }}>
-                  {receiptData.header?.address || 'Retail & POS Store'}
+              )}
+              {receiptData.metadata?.watermark && (
+                <div style={{
+                  textAlign: 'center',
+                  fontWeight: 800,
+                  fontSize: '12.5px',
+                  padding: '6px 10px',
+                  marginBottom: '10px',
+                  borderRadius: '6px',
+                  background: receiptData.metadata.watermark.includes('VOID') || receiptData.metadata.watermark.includes('REFUND')
+                    ? 'rgba(239, 68, 68, 0.12)'
+                    : 'rgba(245, 158, 11, 0.12)',
+                  border: '1.5px dashed ' + (receiptData.metadata.watermark.includes('VOID') || receiptData.metadata.watermark.includes('REFUND') ? '#ef4444' : '#f59e0b'),
+                  color: receiptData.metadata.watermark.includes('VOID') || receiptData.metadata.watermark.includes('REFUND') ? '#ef4444' : '#f59e0b',
+                  letterSpacing: '0.5px',
+                }}>
+                  *** {receiptData.metadata.watermark} ***
                 </div>
-                <div style={{ borderBottom: '1px dashed var(--border-color)', margin: '8px 0' }} />
+              )}
+
+              {receiptData.header?.logoUrl && (
+                <div style={{ textAlign: 'center', marginBottom: '8px' }}>
+                  <img
+                    src={receiptData.header.logoUrl}
+                    alt="Logo Outlet"
+                    style={{
+                      maxHeight: '52px',
+                      maxWidth: '140px',
+                      objectFit: 'contain',
+                      filter: 'grayscale(100%) contrast(160%)', // Monokrom / Hitam Putih untuk Thermal Printer
+                      margin: '0 auto',
+                      display: 'block',
+                    }}
+                  />
+                </div>
+              )}
+
+              <div style={{ textAlign: 'center', fontWeight: 800, fontSize: '15px', marginBottom: '3px' }}>
+                {(receiptData.header?.storeName || receiptData.metadata?.outletName || 'RjPOS STORE').toUpperCase()}
+              </div>
+
+              {receiptData.header?.address && (
+                <div style={{ textAlign: 'center', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '2px', lineHeight: 1.35 }}>
+                  {receiptData.header.address}
+                </div>
+              )}
+
+              {(receiptData.header?.phone || receiptData.header?.email) && (
+                <div style={{ textAlign: 'center', fontSize: '10.5px', color: 'var(--text-muted)', marginBottom: '4px' }}>
+                  {receiptData.header?.phone && <span>Tel: {receiptData.header.phone}</span>}
+                  {receiptData.header?.phone && receiptData.header?.email && <span> &bull; </span>}
+                  {receiptData.header?.email && <span>Email: {receiptData.header.email}</span>}
+                </div>
+              )}
+
+              {receiptData.header?.website && (
+                <div style={{ textAlign: 'center', fontSize: '10px', color: 'var(--text-muted)', marginBottom: '4px' }}>
+                  {receiptData.header.website}
+                </div>
+              )}
+
+              {receiptData.header?.receiptHeaderNotes && (
+                <div style={{ textAlign: 'center', fontSize: '10.5px', fontStyle: 'italic', color: 'var(--text-muted)', marginBottom: '6px' }}>
+                  {receiptData.header.receiptHeaderNotes}
+                </div>
+              )}
+              <div style={{ borderBottom: '1px dashed var(--border-color)', margin: '8px 0' }} />
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '11.5px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span>Order:</span> <span>{receiptData.metadata?.orderNumber}</span>
+                  <span>No. Faktur:</span> <strong>{receiptData.metadata?.invoiceNumber || receiptData.metadata?.orderNumber || '-'}</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>No. Order:</span> <span>{receiptData.metadata?.orderNumber || '-'}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Waktu:</span> <span>{fmtDate(receiptData.metadata?.date)}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span>Kasir:</span> <span>{receiptData.metadata?.cashierName || 'Kasir'}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span>Waktu:</span> <span>{fmtDate(receiptData.metadata?.date)}</span>
+                  <span>Register:</span> <span>{receiptData.metadata?.registerName || 'POS 1'}</span>
                 </div>
-                <div style={{ borderBottom: '1px dashed var(--border-color)', margin: '8px 0' }} />
-                {receiptData.items?.map((it: any, idx: number) => (
-                  <div key={idx} style={{ marginBottom: '6px' }}>
-                    <div><strong>{it.name}</strong></div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)' }}>
-                      <span>{it.qty} x {fmtCurrency(it.unitPrice)}</span>
-                      <span>{fmtCurrency(it.subtotal)}</span>
-                    </div>
+                {receiptData.metadata?.customerName && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>Pelanggan:</span> <span>{receiptData.metadata.customerName}</span>
                   </div>
-                ))}
-                <div style={{ borderBottom: '1px dashed var(--border-color)', margin: '8px 0' }} />
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '13px' }}>
-                  <span>TOTAL:</span>
-                  <span>{fmtCurrency(receiptData.summary?.grandTotal || receiptData.summary?.totalAmount)}</span>
+                )}
+              </div>
+
+              <div style={{ borderBottom: '1px dashed var(--border-color)', margin: '8px 0' }} />
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                {(() => {
+                  const activeItemsList = (receiptData.items || []).filter((it: any) => Number(it.quantity ?? it.qty ?? 0) > 0);
+
+                  if (activeItemsList.length === 0) {
+                    return (
+                      <div style={{
+                        padding: '12px 8px',
+                        textAlign: 'center',
+                        color: 'var(--color-danger)',
+                        background: 'rgba(239, 68, 68, 0.08)',
+                        borderRadius: '6px',
+                        fontSize: '11.5px',
+                        fontWeight: 600,
+                      }}>
+                        ⚠️ Tidak Ada Item Aktif Tersisa<br />
+                        <span style={{ fontSize: '10.5px', color: 'var(--text-muted)', fontWeight: 400 }}>
+                          Seluruh barang pada transaksi ini telah diretur / dibatalkan (VOID).
+                        </span>
+                      </div>
+                    );
+                  }
+
+                  return activeItemsList.map((it: any, idx: number) => {
+                    const qty = Number(it.quantity ?? it.qty ?? 1);
+                    const origQty = Number(it.originalQuantity ?? qty);
+                    const retQty = Number(it.returnedQuantity ?? 0);
+                    const price = Number(it.unitPrice ?? 0);
+                    const lineTotal = Number(it.lineTotal ?? it.subtotal ?? qty * price);
+                    const discount = Number(it.discountAmount ?? 0);
+
+                    return (
+                      <div key={idx} style={{ marginBottom: '4px' }}>
+                        <div style={{ fontWeight: 600 }}>{it.name}</div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)' }}>
+                          <span>
+                            {qty} {it.uom ? `${it.uom} ` : ''}x {fmtCurrency(price)}
+                          </span>
+                          <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>
+                            {fmtCurrency(lineTotal)}
+                          </span>
+                        </div>
+                        {it.comboItems && it.comboItems.length > 0 && (
+                          <div style={{ paddingLeft: '8px', fontSize: '10.5px', color: 'var(--text-muted)' }}>
+                            {it.comboItems.map((ci: any, cIdx: number) => (
+                              <div key={cIdx}>• {ci.quantity}x {ci.name}</div>
+                            ))}
+                          </div>
+                        )}
+                        {retQty > 0 && (
+                          <div style={{ fontSize: '10.5px', color: 'var(--color-danger)', fontWeight: 600 }}>
+                            (Beli: {origQty}, Retur: -{retQty} → Sisa Aktif: {qty})
+                          </div>
+                        )}
+                        {discount > 0 && (
+                          <div style={{ fontSize: '10.5px', color: 'var(--color-danger)' }}>
+                            (Diskon: -{fmtCurrency(discount)})
+                          </div>
+                        )}
+                      </div>
+                    );
+                  });
+                })()}
+              </div>
+
+              <div style={{ borderBottom: '1px dashed var(--border-color)', margin: '8px 0' }} />
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Subtotal:</span>
+                  <span>{fmtCurrency(receiptData.financials?.subtotal ?? receiptData.subtotal ?? 0)}</span>
                 </div>
-                <div style={{ textAlign: 'center', marginTop: '16px', fontSize: '11px', color: 'var(--text-muted)' }}>
-                  {locale === 'id' ? '*** TERIMA KASIH ATAS KUNJUNGAN ANDA ***' : '*** THANK YOU FOR YOUR BUSINESS ***'}
+                {(Number(receiptData.financials?.totalDiscount ?? receiptData.discount ?? 0)) > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-danger)' }}>
+                    <span>Diskon:</span>
+                    <span>-{fmtCurrency(receiptData.financials?.totalDiscount ?? receiptData.discount)}</span>
+                  </div>
+                )}
+                {(Number(receiptData.financials?.taxAmount ?? receiptData.tax ?? 0)) > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--brand-ocean)' }}>
+                    <span>Pajak (PPN):</span>
+                    <span>+{fmtCurrency(receiptData.financials?.taxAmount ?? receiptData.tax)}</span>
+                  </div>
+                )}
+                {(Number(receiptData.financials?.roundingAmount ?? receiptData.roundingAmount ?? 0)) !== 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>Pembulatan:</span>
+                    <span>{fmtCurrency(receiptData.financials?.roundingAmount ?? receiptData.roundingAmount)}</span>
+                  </div>
+                )}
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '14px', marginTop: '4px' }}>
+                  <span>TOTAL NET:</span>
+                  <span>{fmtCurrency(receiptData.financials?.total ?? receiptData.grandTotal ?? receiptData.totalAmount ?? 0)}</span>
                 </div>
               </div>
-            )}
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px' }}>
-              <button className="btn btn-ghost" onClick={() => setReceiptModalOpen(false)}>{t('common.close')}</button>
-              <button className="btn btn-primary" onClick={() => window.print()}>{locale === 'id' ? '🖨️ Cetak Printer Termal' : '🖨️ Print Thermal Receipt'}</button>
+              <div style={{ borderBottom: '1px dashed var(--border-color)', margin: '8px 0' }} />
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '11.5px' }}>
+                {receiptData.financials?.payments && receiptData.financials.payments.length > 0 ? (
+                  receiptData.financials.payments.map((p: any, idx: number) => (
+                    <div key={idx} style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>Bayar ({p.methodName || p.method || 'Cash'}):</span>
+                      <span>{fmtCurrency(p.amount)}</span>
+                    </div>
+                  ))
+                ) : receiptData.payments && receiptData.payments.length > 0 ? (
+                  receiptData.payments.map((p: any, idx: number) => (
+                    <div key={idx} style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>Bayar ({p.method || 'Cash'}):</span>
+                      <span>{fmtCurrency(p.amount)}</span>
+                    </div>
+                  ))
+                ) : (
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>Bayar:</span>
+                    <span>{fmtCurrency(receiptData.financials?.paidAmount ?? receiptData.paidAmount ?? 0)}</span>
+                  </div>
+                )}
+
+                {(Number(receiptData.financials?.totalRefund ?? 0)) > 0 && (
+                  <>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-danger)', fontWeight: 600 }}>
+                      <span>💸 Refund Retur (Uang Kembali):</span>
+                      <span>-{fmtCurrency(receiptData.financials?.totalRefund)}</span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--brand-ocean)', fontWeight: 600 }}>
+                      <span>Net Kas Diterima:</span>
+                      <span>{fmtCurrency(Math.max(0, (Number(receiptData.financials?.paidAmount ?? 0) - Number(receiptData.financials?.totalRefund ?? 0))))}</span>
+                    </div>
+                  </>
+                )}
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600 }}>
+                  <span>{locale === 'id' ? 'Kembalian Awal:' : 'Change:'}</span>
+                  <span>{fmtCurrency(receiptData.financials?.changeAmount ?? receiptData.change ?? 0)}</span>
+                </div>
+              </div>
+
+              <div style={{ textAlign: 'center', marginTop: '14px', fontSize: '11px', color: 'var(--text-muted)' }}>
+                {receiptData.footer?.notes || (locale === 'id' ? '*** TERIMA KASIH ATAS KUNJUNGAN ANDA ***' : '*** THANK YOU FOR YOUR BUSINESS ***')}
+              </div>
+              <div style={{ textAlign: 'center', fontSize: '10px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                {receiptData.footer?.branding || 'Powered by RjPOS'}
+              </div>
             </div>
+          )}
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px' }}>
+            <button className="btn btn-ghost" onClick={() => setReceiptModalOpen(false)}>{t('common.close')}</button>
+            <button className="btn btn-primary" onClick={() => window.print()}>{locale === 'id' ? '🖨️ Cetak Printer Termal' : '🖨️ Print Thermal Receipt'}</button>
           </div>
+        </div>
       </ModalPortal>
 
       {/* Void Modal */}
