@@ -59,10 +59,10 @@ export function HardwareSettingsModal({ isOpen, onClose, locale = 'id' }: Hardwa
     }
   };
 
-  const handleConnectBluetooth = async () => {
-    setLoadingAction('bt');
+  const handleConnectBluetooth = async (showAll: boolean = false) => {
+    setLoadingAction(showAll ? 'bt_all' : 'bt');
     try {
-      const res = await hardwareManager.connectWebBluetooth();
+      const res = await hardwareManager.connectWebBluetooth(showAll);
       if (res.success) {
         setSettings(hardwareManager.getSettings());
         showToast(
@@ -332,8 +332,8 @@ export function HardwareSettingsModal({ isOpen, onClose, locale = 'id' }: Hardwa
 
               <button
                 type="button"
-                onClick={handleConnectBluetooth}
-                disabled={loadingAction === 'bt'}
+                onClick={() => handleConnectBluetooth(false)}
+                disabled={loadingAction === 'bt' || loadingAction === 'bt_all'}
                 className={`btn ${settings.connectionType === 'WEB_BLUETOOTH' ? 'btn-primary' : 'btn-secondary'}`}
                 style={{ padding: '10px 8px', fontSize: '0.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}
               >
@@ -363,6 +363,19 @@ export function HardwareSettingsModal({ isOpen, onClose, locale = 'id' }: Hardwa
                 <span style={{ fontSize: '1.2rem' }}>📄</span>
                 <span style={{ fontWeight: 600 }}>Dialog Standar</span>
                 <span style={{ fontSize: '0.68rem', opacity: 0.8 }}>Universal</span>
+              </button>
+            </div>
+
+            {/* Helper Action for Unbranded / Custom Named Bluetooth Printers */}
+            <div style={{ marginTop: '8px', fontSize: '0.75rem', color: 'var(--text-muted, #64748b)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
+              <span>💡 Filter pintar aktif untuk printer thermal standar.</span>
+              <button
+                type="button"
+                onClick={() => handleConnectBluetooth(true)}
+                disabled={loadingAction === 'bt_all'}
+                style={{ background: 'transparent', border: 'none', color: 'var(--brand-ocean, #0284c7)', cursor: 'pointer', padding: 0, textDecoration: 'underline', fontSize: '0.75rem', fontWeight: 600 }}
+              >
+                🔍 {locale === 'id' ? 'Printer merk lain / Unbranded? Pindai Semua Sinyal' : 'Unbranded printer? Scan all signals'}
               </button>
             </div>
           </div>

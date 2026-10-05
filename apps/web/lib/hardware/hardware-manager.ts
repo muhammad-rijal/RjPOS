@@ -228,7 +228,7 @@ class HardwareManager {
   /**
    * Pair and connect via Web Bluetooth API (GATT ESC/POS / UART)
    */
-  public async connectWebBluetooth(): Promise<{ success: boolean; deviceName?: string; error?: string; cancelled?: boolean }> {
+  public async connectWebBluetooth(showAllDevices: boolean = false): Promise<{ success: boolean; deviceName?: string; error?: string; cancelled?: boolean }> {
     if (!this.isWebBluetoothSupported()) {
       return { success: false, error: 'Browser ini tidak mendukung Web Bluetooth API. Gunakan Chrome atau Edge.' };
     }
@@ -237,11 +237,42 @@ class HardwareManager {
       this.isConnecting = true;
       const navBt = (navigator as any).bluetooth;
 
-      // Request BT device
-      const device = await navBt.requestDevice({
-        acceptAllDevices: true,
-        optionalServices: BT_SERVICE_UUIDS,
-      });
+      // Filter specifically for Thermal POS Printers first to avoid "Unknown" smartwatches/TVs spam
+      const PRINTER_NAME_PREFIXES = [
+        'POS', 'pos', 'RPP', 'rpp', 'PT-', 'pt-', 'MPT', 'mpt', 'MTP', 'mtp',
+        'Panda', 'panda', 'Iware', 'iware', 'ZJiang', 'zjiang', 'Thermal', 'thermal',
+        'Printer', 'printer', 'Sunmi', 'sunmi', 'EPSON', 'epson', 'XP-', 'xp-',
+        '58', '80', 'BT', 'InnerPrinter', 'BlueTooth', 'MPrint'
+      ];
+
+      let device: any = null;
+      if (showAllDevices) {
+        // Direct full scan for unbranded / custom named printers
+        device = await navBt.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: BT_SERVICE_UUIDS,
+        });
+      } else {
+        try {
+          // Attempt 1: Targeted filter by name prefixes + printer services (Clean list without unknown devices)
+          device = await navBt.requestDevice({
+            filters: [
+              ...PRINTER_NAME_PREFIXES.map((prefix) => ({ namePrefix: prefix })),
+              ...BT_SERVICE_UUIDS.map((uuid) => ({ services: [uuid] })),
+            ],
+            optionalServices: BT_SERVICE_UUIDS,
+          });
+        } catch (filterErr: any) {
+          if (this.isUserCancelled(filterErr)) {
+            return { success: false, cancelled: true };
+          }
+          // Attempt 2: Fallback to acceptAllDevices if user printer has completely unbranded name
+          device = await navBt.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: BT_SERVICE_UUIDS,
+          });
+        }
+      }
 
       if (!device) {
         return { success: false, cancelled: true };
