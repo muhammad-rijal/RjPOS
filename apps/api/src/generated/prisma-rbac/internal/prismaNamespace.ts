@@ -5460,6 +5460,8 @@ export const OutletScalarFieldEnum = {
   receiptFooter: 'receiptFooter',
   isDefault: 'isDefault',
   allocationPolicy: 'allocationPolicy',
+  enableCustomerRating: 'enableCustomerRating',
+  customerRatingTimeoutSeconds: 'customerRatingTimeoutSeconds',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -6231,6 +6233,10 @@ export const SalesOrderScalarFieldEnum = {
   receiptPrintCount: 'receiptPrintCount',
   voidReason: 'voidReason',
   voidedById: 'voidedById',
+  ratingScore: 'ratingScore',
+  ratingFeedback: 'ratingFeedback',
+  ratingTags: 'ratingTags',
+  ratingCreatedAt: 'ratingCreatedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -7294,7 +7300,9 @@ export const SalesOrderOrderByRelevanceFieldEnum = {
   voucherCode: 'voucherCode',
   notes: 'notes',
   voidReason: 'voidReason',
-  voidedById: 'voidedById'
+  voidedById: 'voidedById',
+  ratingFeedback: 'ratingFeedback',
+  ratingTags: 'ratingTags'
 } as const
 
 export type SalesOrderOrderByRelevanceFieldEnum = (typeof SalesOrderOrderByRelevanceFieldEnum)[keyof typeof SalesOrderOrderByRelevanceFieldEnum]

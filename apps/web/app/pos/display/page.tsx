@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useEffect, useState, Suspense } from 'react';
+import React, { useEffect, useState, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
 import { safeLocalStorage } from '@/lib/safe-storage';
-import { SocialMediaIcon } from '@/components/common/SocialMediaIcons';
+import { SocialChannelBadge } from '@/components/common/SocialMediaIcons';
 
 interface ComboSubItem {
   id: string;
@@ -77,7 +77,53 @@ interface CustomerDisplayState {
   amountPaid?: number;
   changeDue?: number;
   qrisPayload?: string;
+  orderId?: string;
+  enableCustomerRating?: boolean;
+  customerRatingTimeoutSeconds?: number;
 }
+
+interface PromoBannerItem {
+  icon: string;
+  text: string;
+}
+
+const DEFAULT_PROMO_SLOGANS_ID: PromoBannerItem[] = [
+  {
+    icon: '✨',
+    text: 'Selamat Datang di {outletName}! Nikmati Pelayanan Cepat & Belanja Menyenangkan.',
+  },
+  {
+    icon: '💳',
+    text: 'Menerima Berbagai Tender Pembayaran: QRIS Dinamis, Kartu Debit/Kredit EDC, Transfer & Tunai.',
+  },
+  {
+    icon: '🎁',
+    text: 'Kumpulkan Reward Poin Tiap Belanja & Dapatkan Penawaran Diskon Spesial Eksklusif Member!',
+  },
+  {
+    icon: '🛍️',
+    text: 'Periksa Kembali Barang Belanjaan & Struk Pembayaran Anda Sebelum Meninggalkan Kasir.',
+  },
+];
+
+const DEFAULT_PROMO_SLOGANS_EN: PromoBannerItem[] = [
+  {
+    icon: '✨',
+    text: 'Welcome to {outletName}! Enjoy Fast, Secure & Pleasant Checkout Experience.',
+  },
+  {
+    icon: '💳',
+    text: 'Payment Methods Accepted: Dynamic QRIS, EDC Debit/Credit Cards, Bank Transfer & Cash.',
+  },
+  {
+    icon: '🎁',
+    text: 'Collect Reward Points with Every Purchase & Unlock Exclusive Member Privileges!',
+  },
+  {
+    icon: '🛍️',
+    text: 'Please check your items and receipt before leaving the cashier counter.',
+  },
+];
 
 function RunningPromoMarquee({
   promoText,
@@ -91,49 +137,40 @@ function RunningPromoMarquee({
   compact?: boolean;
 }) {
   const slogans = React.useMemo(() => {
-    const list: Array<{ icon: string; text: string }> = [];
+    const activeOutletName = outletName || (locale === 'id' ? 'Toko Kami' : 'Our Store');
+    const replaceVariables = (txt: string) => {
+      return txt
+        .replace(/\{outletName\}/gi, activeOutletName)
+        .replace(/\{namaOutlet\}/gi, activeOutletName);
+    };
 
     if (promoText && promoText.trim()) {
-      list.push({ icon: '🔥', text: promoText.trim() });
+      try {
+        const parsed = JSON.parse(promoText);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const list = parsed
+            .map((item: any) => ({
+              icon: typeof item.icon === 'string' && item.icon.trim() ? item.icon.trim() : '📢',
+              text: typeof item.text === 'string' ? replaceVariables(item.text.trim()) : '',
+            }))
+            .filter((item) => item.text.length > 0);
+
+          if (list.length > 0) {
+            return list;
+          }
+        }
+      } catch {
+        // Fallback for plain string (legacy single-line promo banner)
+        const defaults = locale === 'id' ? DEFAULT_PROMO_SLOGANS_ID : DEFAULT_PROMO_SLOGANS_EN;
+        return [
+          { icon: '🔥', text: replaceVariables(promoText.trim()) },
+          ...defaults.map((d) => ({ icon: d.icon, text: replaceVariables(d.text) })),
+        ];
+      }
     }
 
-    if (locale === 'id') {
-      list.push({
-        icon: '✨',
-        text: `Selamat Datang di ${outletName || 'Toko Kami'}! Nikmati Pelayanan Cepat & Belanja Menyenangkan.`,
-      });
-      list.push({
-        icon: '💳',
-        text: 'Menerima Berbagai Tender Pembayaran: QRIS Dinamis, Kartu Debit/Kredit EDC, Transfer & Tunai.',
-      });
-      list.push({
-        icon: '🎁',
-        text: 'Kumpulkan Reward Poin Tiap Belanja & Dapatkan Penawaran Diskon Spesial Eksklusif Member!',
-      });
-      list.push({
-        icon: '🛍️',
-        text: 'Periksa Kembali Barang Belanjaan & Struk Pembayaran Anda Sebelum Meninggalkan Kasir.',
-      });
-    } else {
-      list.push({
-        icon: '✨',
-        text: `Welcome to ${outletName || 'Our Store'}! Enjoy Fast, Secure & Pleasant Checkout Experience.`,
-      });
-      list.push({
-        icon: '💳',
-        text: 'Payment Methods Accepted: Dynamic QRIS, EDC Debit/Credit Cards, Bank Transfer & Cash.',
-      });
-      list.push({
-        icon: '🎁',
-        text: 'Collect Reward Points with Every Purchase & Unlock Exclusive Member Privileges!',
-      });
-      list.push({
-        icon: '🛍️',
-        text: 'Please check your items and receipt before leaving the cashier counter.',
-      });
-    }
-
-    return list;
+    const defaultList = locale === 'id' ? DEFAULT_PROMO_SLOGANS_ID : DEFAULT_PROMO_SLOGANS_EN;
+    return defaultList.map((d) => ({ icon: d.icon, text: replaceVariables(d.text) }));
   }, [promoText, outletName, locale]);
 
   return (
@@ -162,6 +199,58 @@ function RunningPromoMarquee({
               <span className="marquee-icon">{s.icon}</span>
               <span>{s.text}</span>
             </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function RunningSocialChannelsMarquee({
+  socialLinks,
+  locale,
+  theme = 'dark',
+  compact = false,
+}: {
+  socialLinks: SocialMediaItem[];
+  locale: string;
+  theme?: 'light' | 'dark';
+  compact?: boolean;
+}) {
+  if (!socialLinks || socialLinks.length === 0) return null;
+
+  return (
+    <div
+      className="running-channels-wrapper"
+      style={{
+        padding: compact ? '4px 8px' : '6px 12px',
+        margin: compact ? '0' : '6px 0',
+      }}
+    >
+      <div className="running-channels-badge">
+        <span>🌐</span>
+        <span>{locale === 'id' ? 'ONLINE SHOP & SOSMED' : 'ONLINE STORES & SOCIALS'}</span>
+      </div>
+
+      <div className="running-channels-viewport">
+        <div className="running-channels-track">
+          {socialLinks.map((sm, idx) => (
+            <SocialChannelBadge
+              key={`sc1-${idx}`}
+              platform={sm.platform}
+              value={sm.value}
+              theme={theme}
+              variant="compact"
+            />
+          ))}
+          {socialLinks.map((sm, idx) => (
+            <SocialChannelBadge
+              key={`sc2-${idx}`}
+              platform={sm.platform}
+              value={sm.value}
+              theme={theme}
+              variant="compact"
+            />
           ))}
         </div>
       </div>
@@ -211,6 +300,57 @@ function CustomerDisplayContent() {
   const [displayTheme, setDisplayTheme] = useState<'light' | 'dark'>('dark');
   const [isFullscreen, setIsFullscreen] = useState(false);
 
+  // Customer Satisfaction Rating State
+  const [selectedRating, setSelectedRating] = useState<number | null>(null);
+  const [hoverRating, setHoverRating] = useState<number | null>(null);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [feedbackText, setFeedbackText] = useState('');
+  const [isSubmittingRating, setIsSubmittingRating] = useState(false);
+  const [ratingSubmitted, setRatingSubmitted] = useState(false);
+  const [ratingPopupOpen, setRatingPopupOpen] = useState(false);
+  const [dismissedOrderId, setDismissedOrderId] = useState<string | null>(null);
+  const [ratingTimeoutRemaining, setRatingTimeoutRemaining] = useState<number | null>(null);
+
+  const displayStateRef = useRef(displayState);
+  useEffect(() => {
+    displayStateRef.current = displayState;
+  }, [displayState]);
+
+  // Automatic countdown timer for customer display rating popup
+  useEffect(() => {
+    if (!ratingPopupOpen || ratingSubmitted || displayState.status !== 'COMPLETED') {
+      setRatingTimeoutRemaining(null);
+      return;
+    }
+
+    const timeoutSec = displayState.customerRatingTimeoutSeconds || 10;
+    setRatingTimeoutRemaining(timeoutSec);
+
+    const timer = setInterval(() => {
+      setRatingTimeoutRemaining((prev) => {
+        if (prev === null || prev <= 1) {
+          clearInterval(timer);
+          setRatingPopupOpen(false);
+          return null;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [ratingPopupOpen, ratingSubmitted, displayState.status, displayState.customerRatingTimeoutSeconds, displayState.orderId]);
+
+  // Reset rating form when new order arrives or cashier resets
+  useEffect(() => {
+    if (displayState.status !== 'COMPLETED') {
+      setSelectedRating(null);
+      setHoverRating(null);
+      setSelectedTags([]);
+      setFeedbackText('');
+      setRatingSubmitted(false);
+    }
+  }, [displayState.status, displayState.orderId]);
+
   useEffect(() => {
     const saved = localStorage.getItem('rjpos_customer_display_theme') as 'light' | 'dark';
     if (saved) {
@@ -250,6 +390,33 @@ function CustomerDisplayContent() {
     }).format(val || 0);
   };
 
+  const handleRatingSubmit = async (scoreToSubmit?: number) => {
+    const finalScore = scoreToSubmit || selectedRating;
+    const targetOrderId = displayState.orderId;
+    if (!finalScore || !targetOrderId) return;
+
+    setIsSubmittingRating(true);
+    try {
+      await api.post(`/pos/transactions/${targetOrderId}/rating`, {
+        ratingScore: finalScore,
+        ratingFeedback: feedbackText.trim() || undefined,
+        ratingTags: selectedTags.length > 0 ? selectedTags.join(', ') : undefined,
+      });
+      setRatingSubmitted(true);
+      setTimeout(() => {
+        setRatingPopupOpen(false);
+      }, 2500);
+    } catch (e: any) {
+      console.warn('Failed to submit rating:', e);
+      setRatingSubmitted(true);
+      setTimeout(() => {
+        setRatingPopupOpen(false);
+      }, 2500);
+    } finally {
+      setIsSubmittingRating(false);
+    }
+  };
+
   // Poll customer display state & listen to BroadcastChannel
   useEffect(() => {
     // 1. BroadcastChannel for instant local screen synchronization (0ms delay)
@@ -260,6 +427,17 @@ function CustomerDisplayContent() {
         channel.onmessage = (event) => {
           const data = event.data;
           if (data && (!registerId || data.registerId === registerId)) {
+            if (data.status === 'COMPLETED' && data.enableCustomerRating !== false) {
+              setRatingPopupOpen(true);
+              setSelectedRating(null);
+              setHoverRating(null);
+              setSelectedTags([]);
+              setFeedbackText('');
+              setRatingSubmitted(false);
+            } else if (data.status !== 'COMPLETED') {
+              setRatingPopupOpen(false);
+            }
+
             setDisplayState((prev) => ({
               registerName: data.registerName || prev.registerName || 'Register POS',
               cashierName: data.cashierName || prev.cashierName,
@@ -286,6 +464,9 @@ function CustomerDisplayContent() {
               amountPaid: data.amountPaid,
               changeDue: data.changeDue,
               qrisPayload: data.qrisPayload,
+              orderId: data.orderId || prev.orderId,
+              enableCustomerRating: data.enableCustomerRating !== undefined ? data.enableCustomerRating : prev.enableCustomerRating,
+              customerRatingTimeoutSeconds: data.customerRatingTimeoutSeconds || prev.customerRatingTimeoutSeconds,
             }));
             setLastSync(new Date());
           }
@@ -322,6 +503,19 @@ function CustomerDisplayContent() {
             const tax = res.cart?.summary?.taxAmount ?? res.tax ?? 0;
             const grandTotal = res.cart?.summary?.grandTotal ?? res.grandTotal ?? 0;
 
+            const isCurrentlyCompleted = displayStateRef.current.status === 'COMPLETED';
+            if (isCurrentlyCompleted && items.length === 0 && res.status !== 'ACTIVE_TRANSACTION') {
+              // Screen is actively showing COMPLETED receipt & rating prompt.
+              // Do not overwrite with WAITING_FOR_ITEMS or close rating popup.
+              return;
+            }
+
+            if (res.status === 'COMPLETED' && res.storeInfo?.enableCustomerRating !== false && res.recentCompletedOrder?.id && res.recentCompletedOrder.id !== dismissedOrderId) {
+              setRatingPopupOpen(true);
+            } else if (res.status !== 'COMPLETED') {
+              setRatingPopupOpen(false);
+            }
+
             setDisplayState((prev) => ({
               registerName: res.storeInfo?.registerName || res.registerName || prev.registerName,
               cashierName: res.cashierName || prev.cashierName,
@@ -335,6 +529,8 @@ function CustomerDisplayContent() {
               promoMediaUrl: res.storeInfo?.promoMediaUrl || prev.promoMediaUrl,
               promoMediaType: res.storeInfo?.promoMediaType || prev.promoMediaType || 'IMAGE',
               promoBannerText: res.storeInfo?.promoBannerText || prev.promoBannerText,
+              enableCustomerRating: res.storeInfo?.enableCustomerRating !== undefined ? res.storeInfo?.enableCustomerRating : prev.enableCustomerRating,
+              customerRatingTimeoutSeconds: res.storeInfo?.customerRatingTimeoutSeconds || prev.customerRatingTimeoutSeconds,
               items,
               subtotalGross,
               lineDiscountTotal,
@@ -348,6 +544,7 @@ function CustomerDisplayContent() {
               amountPaid: res.amountPaid || prev.amountPaid,
               changeDue: res.changeDue || prev.changeDue,
               qrisPayload: res.qrisPayload || prev.qrisPayload,
+              orderId: res.recentCompletedOrder?.id || prev.orderId,
             }));
             setLastSync(new Date());
           }
@@ -367,6 +564,8 @@ function CustomerDisplayContent() {
               promoMediaUrl: defaultOut.promoMediaUrl || prev.promoMediaUrl,
               promoMediaType: defaultOut.promoMediaType || prev.promoMediaType || 'IMAGE',
               promoBannerText: defaultOut.promoBannerText || prev.promoBannerText,
+              enableCustomerRating: defaultOut.enableCustomerRating,
+              customerRatingTimeoutSeconds: defaultOut.customerRatingTimeoutSeconds,
             }));
           }
         }
@@ -387,14 +586,14 @@ function CustomerDisplayContent() {
 
   return (
     <div className={`customer-display-fullscreen theme-${displayTheme}`}>
-      {/* Top Banner with Outlet Logo, Address, Contact & Social Media Badges */}
-      <header className="customer-display-header" style={{ padding: '14px 24px', flexWrap: 'wrap', gap: '14px' }}>
+      {/* Top Banner with Outlet Logo, Title, Address & Register Status */}
+      <header className="customer-display-header" style={{ padding: '12px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
         <div className="brand-zone" style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0, flex: 1 }}>
           {displayState.outletLogoUrl ? (
             <img
               src={displayState.outletLogoUrl}
               alt="Logo Outlet"
-              style={{ height: '48px', maxWidth: '140px', objectFit: 'contain', borderRadius: 'var(--radius-sm)' }}
+              style={{ height: '46px', maxWidth: '140px', objectFit: 'contain', borderRadius: 'var(--radius-sm)' }}
               onError={(e) => {
                 (e.target as HTMLImageElement).src = '/logo-rjpos.png';
               }}
@@ -407,8 +606,8 @@ function CustomerDisplayContent() {
               {displayState.outletName || 'RjPOS Enterprise Store'}
             </h1>
 
-            {/* Outlet Contact & Social Media info */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '4px', fontSize: '11px', color: 'var(--text-muted)' }}>
+            {/* Outlet Contact & Location Info */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginTop: '4px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
               {displayState.outletAddress && (
                 <span>📍 {displayState.outletAddress}</span>
               )}
@@ -419,37 +618,10 @@ function CustomerDisplayContent() {
                 <span>✉️ {displayState.outletEmail}</span>
               )}
             </div>
-
-            {/* Social Media Badges */}
-            {socialLinks.length > 0 && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '6px' }}>
-                {socialLinks.map((sm, smIdx) => (
-                  <span
-                    key={smIdx}
-                    className="badge"
-                    style={{
-                      fontSize: '11px',
-                      padding: '3px 8px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      background: 'rgba(255, 255, 255, 0.08)',
-                      color: 'var(--text-main)',
-                      border: '1px solid var(--border-subtle)',
-                      fontWeight: 600,
-                      borderRadius: 'var(--radius-full)',
-                    }}
-                  >
-                    <SocialMediaIcon platform={sm.platform} size={14} />
-                    <span>{sm.value}</span>
-                  </span>
-                ))}
-              </div>
-            )}
           </div>
         </div>
 
-        <div className="display-meta" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <div className="display-meta" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', flexShrink: 0 }}>
           <div className="meta-pill">
             <span>Register:</span> <strong>{displayState.registerName}</strong>
           </div>
@@ -528,8 +700,18 @@ function CustomerDisplayContent() {
         </div>
       </header>
 
+      {/* Top Prominent INFO & PROMO Running Marquee Banner */}
+      <div style={{ padding: '0 24px', width: '100%', marginTop: '6px' }}>
+        <RunningPromoMarquee
+          promoText={displayState.promoBannerText}
+          outletName={displayState.outletName}
+          locale={locale}
+          compact={false}
+        />
+      </div>
+
       {/* Main Screen Content */}
-      <main className="customer-display-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px', overflowY: 'auto', padding: '18px 24px' }}>
+      <main className="customer-display-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px', overflowY: 'auto', padding: '12px 24px' }}>
         {displayState.status === 'IDLE' && displayState.items.length === 0 ? (
           <div className="customer-idle-hero" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, padding: '16px', textAlign: 'center' }}>
             {/* Full Hero Promotional Showcase */}
@@ -564,14 +746,58 @@ function CustomerDisplayContent() {
               </div>
             )}
 
-            {/* Running Promotional Slogan Banner (Infinite Marquee) */}
-            <div style={{ maxWidth: '900px', width: '100%', marginTop: '8px' }}>
-              <RunningPromoMarquee
-                promoText={displayState.promoBannerText}
-                outletName={displayState.outletName}
-                locale={locale}
-              />
-            </div>
+            {/* Social Media & Online Stores Showcase Section */}
+            {socialLinks.length > 0 && (
+              <div
+                style={{
+                  maxWidth: '920px',
+                  width: '100%',
+                  marginTop: '16px',
+                  padding: '16px 20px',
+                  background: displayTheme === 'light' ? '#FFFFFF' : 'rgba(19, 39, 54, 0.65)',
+                  border: displayTheme === 'light' ? '1px solid #E2E8F0' : '1px solid rgba(56, 189, 248, 0.2)',
+                  borderRadius: '16px',
+                  boxShadow: displayTheme === 'light' ? '0 4px 16px rgba(0,0,0,0.06)' : '0 8px 30px rgba(0, 0, 0, 0.25)',
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                    marginBottom: '12px',
+                    fontSize: '12px',
+                    fontWeight: 800,
+                    letterSpacing: '0.8px',
+                    textTransform: 'uppercase',
+                    color: 'var(--brand-ocean)',
+                  }}
+                >
+                  <span>🛍️</span>
+                  <span>{locale === 'id' ? 'Kunjungi Toko Online & Media Sosial Kami' : 'Our Online Stores & Social Channels'}</span>
+                </div>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    justifyContent: 'center',
+                    gap: '10px',
+                  }}
+                >
+                  {socialLinks.map((sm, smIdx) => (
+                    <SocialChannelBadge
+                      key={smIdx}
+                      platform={sm.platform}
+                      value={sm.value}
+                      theme={displayTheme}
+                      variant="card"
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Quick Feature Badges in Idle Mode */}
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '14px' }}>
@@ -681,31 +907,48 @@ function CustomerDisplayContent() {
                 )}
 
                 {displayState.status === 'COMPLETED' ? (
-                  <div className="customer-complete-card" style={{ padding: '24px', textAlign: 'center' }}>
-                    <div className="complete-icon" style={{ fontSize: '48px', marginBottom: '8px' }}>🎉</div>
-                    <h2 style={{ fontSize: '22px', fontWeight: 800, color: 'var(--color-success)', margin: '0 0 4px' }}>
-                      {locale === 'id' ? 'Pembayaran Selesai!' : 'Payment Completed!'}
-                    </h2>
-                    <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: '0 0 16px' }}>
-                      {locale === 'id' ? 'Terima kasih atas kunjungan Anda.' : 'Thank you for shopping with us.'}
-                    </p>
+                  <div className="customer-complete-card" style={{ padding: '20px', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                    <div>
+                      <div className="complete-icon" style={{ fontSize: '40px', marginBottom: '4px' }}>🎉</div>
+                      <h2 style={{ fontSize: '20px', fontWeight: 800, color: 'var(--color-success)', margin: '0 0 2px' }}>
+                        {locale === 'id' ? 'Pembayaran Selesai!' : 'Payment Completed!'}
+                      </h2>
+                      <p style={{ color: 'var(--text-muted)', fontSize: '12px', margin: 0 }}>
+                        {locale === 'id' ? 'Terima kasih atas kunjungan Anda.' : 'Thank you for shopping with us.'}
+                      </p>
+                    </div>
 
-                    <div className="complete-details-box" style={{ background: 'var(--bg-canvas)', borderRadius: '10px', padding: '14px', border: '1px solid var(--border-subtle)' }}>
-                      <div className="c-row" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                    <div className="complete-details-box" style={{ background: 'var(--bg-canvas)', borderRadius: '10px', padding: '12px 14px', border: '1px solid var(--border-subtle)' }}>
+                      <div className="c-row" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '13px' }}>
                         <span>{locale === 'id' ? 'Total Belanja:' : 'Grand Total:'}</span>
                         <strong>{formatCurrency(displayState.grandTotal)}</strong>
                       </div>
-                      <div className="c-row" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                      <div className="c-row" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '13px' }}>
                         <span>{locale === 'id' ? 'Uang Diterima:' : 'Amount Tendered:'}</span>
                         <span>{formatCurrency(displayState.amountPaid || 0)}</span>
                       </div>
-                      <div className="c-row c-highlight" style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '8px', borderTop: '1px dashed var(--border-subtle)', fontSize: '16px' }}>
+                      <div className="c-row c-highlight" style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '6px', borderTop: '1px dashed var(--border-subtle)', fontSize: '15px' }}>
                         <span style={{ fontWeight: 700 }}>{locale === 'id' ? 'Kembalian:' : 'Change Due:'}</span>
-                        <strong className="text-success" style={{ color: '#22c55e', fontSize: '18px' }}>
+                        <strong className="text-success" style={{ color: '#22c55e', fontSize: '17px' }}>
                           {formatCurrency(displayState.changeDue || 0)}
                         </strong>
                       </div>
                     </div>
+
+                    {/* Re-Open Rating Trigger if closed */}
+                    {displayState.enableCustomerRating !== false && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRatingPopupOpen(true);
+                          setRatingSubmitted(false);
+                        }}
+                        className="btn btn-warning"
+                        style={{ width: '100%', fontWeight: 800, padding: '12px', fontSize: '14px', background: '#f59e0b', borderColor: '#d97706', color: '#000', borderRadius: '10px' }}
+                      >
+                        ⭐ {locale === 'id' ? 'Beri Penilaian Pelayanan Kasir' : 'Rate Your Customer Experience'}
+                      </button>
+                    )}
                   </div>
                 ) : (
                   <div className="customer-total-card">
@@ -766,28 +1009,298 @@ function CustomerDisplayContent() {
                 )}
               </div>
             </div>
-
-            {/* Persistent Running Banner during Active Scanning */}
-            <div style={{ width: '100%' }}>
-              <RunningPromoMarquee
-                promoText={displayState.promoBannerText}
-                outletName={displayState.outletName}
-                locale={locale}
-                compact={true}
-              />
-            </div>
           </div>
         )}
       </main>
 
-      {/* Footer Bar */}
-      <footer className="customer-display-footer" style={{ padding: '10px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', color: 'var(--text-muted)', borderTop: '1px solid var(--border-subtle)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#22c55e', boxShadow: '0 0 8px #22c55e' }} />
-          <span>{displayState.outletName || 'RjPOS Enterprise'} • {locale === 'id' ? 'Layar Pelanggan Interaktif' : 'Customer Display'}</span>
+      {/* Multi-Channel Running Marquee & Real-time Footer Bar */}
+      <footer
+        className="customer-display-footer"
+        style={{
+          padding: '6px 24px 8px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '6px',
+          borderTop: '1px solid var(--border-subtle)',
+        }}
+      >
+        {/* Continuous Smooth Running Channels Ticker */}
+        {socialLinks.length > 0 && (
+          <RunningSocialChannelsMarquee
+            socialLinks={socialLinks}
+            locale={locale}
+            theme={displayTheme}
+            compact={true}
+          />
+        )}
+
+        {/* Status Line */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            fontSize: '11.5px',
+            color: 'var(--text-muted)',
+            paddingTop: socialLinks.length > 0 ? '4px' : '0',
+            borderTop: socialLinks.length > 0 ? '1px dashed rgba(255, 255, 255, 0.08)' : 'none',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#22c55e', boxShadow: '0 0 8px #22c55e' }} />
+            <span>{displayState.outletName || 'RjPOS Enterprise'} • {locale === 'id' ? 'Layar Pelanggan Interaktif' : 'Customer Display'}</span>
+          </div>
+          <span>{locale === 'id' ? 'Sinkronisasi Realtime:' : 'Real-time Sync:'} {lastSync.toLocaleTimeString(locale === 'id' ? 'id-ID' : 'en-US')}</span>
         </div>
-        <span>{locale === 'id' ? 'Sinkronisasi Realtime:' : 'Real-time Sync:'} {lastSync.toLocaleTimeString(locale === 'id' ? 'id-ID' : 'en-US')}</span>
       </footer>
+
+      {/* Dedicated Interactive Customer Satisfaction Rating Pop-up Modal Overlay */}
+      {ratingPopupOpen && displayState.status === 'COMPLETED' && displayState.enableCustomerRating !== false && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 9999,
+            backgroundColor: 'rgba(5, 12, 22, 0.85)',
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px',
+          }}
+        >
+          <div
+            style={{
+              maxWidth: '620px',
+              width: '100%',
+              background: 'linear-gradient(180deg, #111e2f 0%, #0c1624 100%)',
+              border: '2px solid rgba(245, 158, 11, 0.5)',
+              borderRadius: '24px',
+              padding: '30px 32px',
+              boxShadow: '0 24px 70px rgba(0, 0, 0, 0.7), 0 0 50px rgba(245, 158, 11, 0.2)',
+              textAlign: 'center',
+              position: 'relative',
+            }}
+          >
+            {/* Close Button */}
+            <button
+              type="button"
+              onClick={() => {
+                setRatingPopupOpen(false);
+                if (displayState.orderId) setDismissedOrderId(displayState.orderId);
+              }}
+              style={{
+                position: 'absolute',
+                top: '18px',
+                right: '18px',
+                background: 'rgba(255, 255, 255, 0.08)',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+                color: 'var(--text-muted)',
+                borderRadius: '50%',
+                width: '36px',
+                height: '36px',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '15px',
+                fontWeight: 700,
+              }}
+              title={locale === 'id' ? 'Tutup' : 'Close'}
+            >
+              ✕
+            </button>
+
+            {ratingSubmitted ? (
+              <div style={{ padding: '24px 10px' }}>
+                <div style={{ fontSize: '60px', marginBottom: '16px' }}>🎉🌟</div>
+                <h2 style={{ fontSize: '26px', fontWeight: 900, color: '#f59e0b', margin: '0 0 10px' }}>
+                  {locale === 'id' ? 'Terima Kasih Banyak Atas Penilaian Anda!' : 'Thank You Very Much For Your Feedback!'}
+                </h2>
+                <p style={{ fontSize: '14px', color: '#94a3b8', margin: '0 0 20px', lineHeight: 1.6 }}>
+                  {locale === 'id'
+                    ? 'Masukan Anda sangat berharga untuk terus meningkatkan mutu dan kenyamanan belanja di toko kami.'
+                    : 'Your review helps us maintain the highest standard of service and quality for you.'}
+                </p>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '8px 20px', borderRadius: 'var(--radius-full)', background: 'rgba(34, 197, 94, 0.18)', border: '1.5px solid #22c55e', color: '#4ade80', fontSize: '14px', fontWeight: 800 }}>
+                  <span>✓</span> {locale === 'id' ? 'Penilaian Berhasil Disimpan' : 'Feedback Successfully Saved'}
+                </div>
+              </div>
+            ) : (
+              <div>
+                {/* Header Badge & Countdown Timer */}
+                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', marginBottom: '14px', flexWrap: 'wrap' }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 16px', background: 'rgba(245, 158, 11, 0.18)', borderRadius: 'var(--radius-full)', color: '#f59e0b', fontSize: '12px', fontWeight: 800, letterSpacing: '0.5px', border: '1px solid rgba(245, 158, 11, 0.35)' }}>
+                    <span>⭐</span>
+                    <span>{locale === 'id' ? 'PENILAIAN KEPUASAN PELANGGAN' : 'CUSTOMER SATISFACTION RATING'}</span>
+                  </div>
+                  {ratingTimeoutRemaining !== null && ratingTimeoutRemaining > 0 && (
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '5px 12px', background: 'rgba(255, 255, 255, 0.08)', borderRadius: 'var(--radius-full)', color: '#cbd5e1', fontSize: '11px', fontWeight: 700, border: '1px solid rgba(255, 255, 255, 0.15)' }}>
+                      <span>⏳</span>
+                      <span>
+                        {ratingTimeoutRemaining >= 60
+                          ? `${Math.floor(ratingTimeoutRemaining / 60)}m ${ratingTimeoutRemaining % 60}s`
+                          : `${ratingTimeoutRemaining}s`}{' '}
+                        {locale === 'id' ? 'tersisa' : 'left'}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <h2 style={{ fontSize: '24px', fontWeight: 900, color: '#f8fafc', margin: '0 0 6px', letterSpacing: '-0.3px' }}>
+                  {locale === 'id' ? 'Bagaimana Pelayanan Kasir Kami Hari Ini?' : 'How Was Your Checkout Experience Today?'}
+                </h2>
+                <p style={{ fontSize: '13px', color: '#94a3b8', margin: '0 0 20px' }}>
+                  {locale === 'id'
+                    ? 'Sentuh salah satu bintang di bawah ini untuk menilai kepuasan Anda'
+                    : 'Tap a star below to rate your satisfaction with our cashier service'}
+                </p>
+
+                {/* 5 Big Star Buttons */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '10px', marginBottom: '18px' }}>
+                  {[1, 2, 3, 4, 5].map((star) => {
+                    const isFilled = (hoverRating || selectedRating || 0) >= star;
+                    const emojiMap: Record<number, string> = { 1: '😡', 2: '🙁', 3: '😐', 4: '😊', 5: '😍' };
+                    const labelMap: Record<number, { id: string; en: string }> = {
+                      1: { id: 'Kecewa', en: 'Poor' },
+                      2: { id: 'Kurang', en: 'Fair' },
+                      3: { id: 'Cukup', en: 'Good' },
+                      4: { id: 'Puas', en: 'Very Good' },
+                      5: { id: 'Sangat Puas', en: 'Excellent' },
+                    };
+
+                    return (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => setSelectedRating(star)}
+                        onMouseEnter={() => setHoverRating(star)}
+                        onMouseLeave={() => setHoverRating(null)}
+                        style={{
+                          background: isFilled ? 'rgba(245, 158, 11, 0.22)' : 'rgba(255, 255, 255, 0.04)',
+                          border: `2px solid ${isFilled ? '#f59e0b' : 'rgba(255, 255, 255, 0.1)'}`,
+                          borderRadius: '14px',
+                          padding: '12px 6px',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          gap: '6px',
+                          transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                          transform: (hoverRating === star || selectedRating === star) ? 'scale(1.08)' : 'scale(1)',
+                          boxShadow: isFilled ? '0 8px 20px rgba(245, 158, 11, 0.25)' : 'none',
+                        }}
+                      >
+                        <span style={{ fontSize: '32px', lineHeight: 1, filter: isFilled ? 'drop-shadow(0 0 8px rgba(245, 158, 11, 0.8))' : 'grayscale(80%)' }}>
+                          {emojiMap[star]}
+                        </span>
+                        <span style={{ fontSize: '20px', color: isFilled ? '#f59e0b' : 'rgba(255,255,255,0.3)', lineHeight: 1 }}>
+                          {isFilled ? '★' : '☆'}
+                        </span>
+                        <span style={{ fontSize: '11px', fontWeight: 800, color: isFilled ? '#f59e0b' : '#94a3b8' }}>
+                          {locale === 'id' ? (labelMap[star]?.id || '') : (labelMap[star]?.en || '')}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Feedback Chips & Comments */}
+                <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#cbd5e1', marginBottom: '10px' }}>
+                    {locale === 'id' ? 'Apa yang paling Anda sukai? (Bisa pilih lebih dari satu)' : 'What did you like the most? (Multiple choice)'}
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center', marginBottom: '14px' }}>
+                    {[
+                      { id: 'FAST_SERVICE', idLabel: '⚡ Pelayanan Cepat', enLabel: '⚡ Fast Service' },
+                      { id: 'FRIENDLY_STAFF', idLabel: '😊 Kasir Ramah', enLabel: '😊 Friendly Staff' },
+                      { id: 'CLEAN_STORE', idLabel: '🧼 Toko Bersih', enLabel: '🧼 Clean Store' },
+                      { id: 'GREAT_PRICE', idLabel: '🏷️ Harga Sesuai', enLabel: '🏷️ Great Prices' },
+                      { id: 'FULL_STOCK', idLabel: '📦 Produk Lengkap', enLabel: '📦 Complete Stock' },
+                      { id: 'GOOD_PROMO', idLabel: '🎁 Promo Menarik', enLabel: '🎁 Good Promos' },
+                    ].map((chip) => {
+                      const chipText = locale === 'id' ? chip.idLabel : chip.enLabel;
+                      const isSelected = selectedTags.includes(chipText);
+                      return (
+                        <button
+                          key={chip.id}
+                          type="button"
+                          onClick={() => {
+                            if (isSelected) {
+                              setSelectedTags(selectedTags.filter((t) => t !== chipText));
+                            } else {
+                              setSelectedTags([...selectedTags, chipText]);
+                            }
+                          }}
+                          style={{
+                            padding: '6px 14px',
+                            borderRadius: 'var(--radius-full)',
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            background: isSelected ? 'rgba(56, 189, 248, 0.25)' : 'rgba(255, 255, 255, 0.06)',
+                            border: `1.5px solid ${isSelected ? '#38bdf8' : 'rgba(255, 255, 255, 0.12)'}`,
+                            color: isSelected ? '#38bdf8' : '#e2e8f0',
+                            transition: 'all 0.15s ease',
+                            transform: isSelected ? 'scale(1.05)' : 'scale(1)',
+                          }}
+                        >
+                          {chipText}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <textarea
+                    className="form-textarea"
+                    rows={2}
+                    placeholder={locale === 'id' ? 'Tuliskan saran atau ulasan tambahan Anda di sini (opsional)...' : 'Write additional feedback or suggestions here (optional)...'}
+                    style={{ fontSize: '13px', width: '100%', marginBottom: '16px', background: 'rgba(0, 0, 0, 0.3)', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '10px', color: '#fff', padding: '10px 14px' }}
+                    value={feedbackText}
+                    onChange={(e) => setFeedbackText(e.target.value)}
+                  />
+
+                  <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      style={{ padding: '10px 20px', fontSize: '13px', color: '#94a3b8' }}
+                      onClick={() => {
+                        setRatingPopupOpen(false);
+                        if (displayState.orderId) setDismissedOrderId(displayState.orderId);
+                      }}
+                    >
+                      {locale === 'id' ? 'Lewati' : 'Skip'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      style={{
+                        padding: '10px 28px',
+                        fontSize: '14px',
+                        fontWeight: 800,
+                        background: selectedRating ? 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)' : '#475569',
+                        borderColor: selectedRating ? '#d97706' : '#334155',
+                        color: selectedRating ? '#000' : '#94a3b8',
+                        cursor: selectedRating ? 'pointer' : 'not-allowed',
+                        boxShadow: selectedRating ? '0 6px 20px rgba(245, 158, 11, 0.35)' : 'none',
+                        borderRadius: '10px',
+                      }}
+                      disabled={!selectedRating || isSubmittingRating}
+                      onClick={() => handleRatingSubmit()}
+                    >
+                      {isSubmittingRating
+                        ? (locale === 'id' ? 'Mengirim...' : 'Submitting...')
+                        : (locale === 'id' ? '⭐ Kirim Penilaian' : '⭐ Submit Rating')}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

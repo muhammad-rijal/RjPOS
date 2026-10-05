@@ -610,5 +610,41 @@ export class PosController {
     });
   }
 
+  @Post('transactions/:orderId/rating')
+  @RequirePermissions('pos.view')
+  @ApiOperation({ summary: 'Submit customer satisfaction rating for a completed sales order' })
+  submitCustomerRating(
+    @Param('orderId') orderId: string,
+    @Body() dto: { ratingScore: number; ratingFeedback?: string; ratingTags?: string },
+  ) {
+    return this.cartService.submitCustomerRating(orderId, dto);
+  }
+
+  @Get('reports/customer-ratings')
+  @RequirePermissions('pos.view')
+  @ApiOperation({ summary: 'Get Customer Ratings CSAT Report & Feedback log' })
+  getCustomerRatingsReport(
+    @Req() req: AuthenticatedRequest,
+    @Query('outletId') outletId?: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+    @Query('minScore') minScore?: string,
+    @Query('maxScore') maxScore?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
+      throw new ForbiddenException(`Access denied to outlet ${outletId}`);
+    }
+    return this.cartService.getCustomerRatingsReport(req.user.organizationId, {
+      outletId: outletId === 'ALL' ? undefined : (outletId || undefined),
+      startDate,
+      endDate,
+      minScore: minScore ? parseInt(minScore, 10) : undefined,
+      maxScore: maxScore ? parseInt(maxScore, 10) : undefined,
+      page: page ? parseInt(page, 10) : undefined,
+      limit: limit ? parseInt(limit, 10) : undefined,
+    });
+  }
 }
 

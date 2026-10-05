@@ -6,7 +6,7 @@ import { useI18n } from '@/lib/i18n';
 import { getApiUrl, getAuthHeaders } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
 
-type InsightTab = 'ALL' | 'BUNDLING' | 'RFM' | 'HOURLY' | 'STAFF' | 'PAYMENTS' | 'DEADSTOCK' | 'PROMO_ROI';
+type InsightTab = 'ALL' | 'CSAT_INSIGHTS' | 'PRODUCT_MATRIX' | 'BUNDLING' | 'RFM' | 'HOURLY' | 'STAFF' | 'PAYMENTS' | 'DEADSTOCK' | 'PROMO_ROI';
 
 export default function MarketingInsightsPage() {
   const { locale } = useI18n();
@@ -15,6 +15,7 @@ export default function MarketingInsightsPage() {
   const [activeTab, setActiveTab] = useState<InsightTab>('ALL');
   const [selectedRfmSegment, setSelectedRfmSegment] = useState<any | null>(null);
   const [searchCustomerQuery, setSearchCustomerQuery] = useState('');
+  const [selectedMatrixQuadrant, setSelectedMatrixQuadrant] = useState<'ALL' | 'STARS' | 'PLOWHORSES' | 'PUZZLES' | 'DOGS'>('ALL');
 
   useEffect(() => {
     const handleOutletChanged = () => {
@@ -48,11 +49,29 @@ export default function MarketingInsightsPage() {
   const staffItems = marketingData?.staffPerformance || [];
   const hourlyCategory = marketingData?.hourlyCategoryInsights;
   const paymentPrefs = marketingData?.paymentPreferences || [];
+  const csatData = marketingData?.csatIntelligence;
+  const productMatrix = marketingData?.productPortfolioMatrix;
 
   const handleExportCsv = () => {
     if (!marketingData) return;
     const rows: (string | number)[][] = [];
     rows.push(['Kategori Analisis', 'Rekomendasi / Item', 'Detail Target', 'Tindakan Disarankan', 'Proyeksi Hemat / Metrik']);
+
+    // CSAT Insights Export
+    if (csatData && csatData.hasData) {
+      (csatData.cashierLeaderboard || []).forEach((c: any) => {
+        rows.push(['CSAT Kasir', c.cashierName, `Skor Rata-rata: ${c.avgCsat}/5 (${c.ratedCount} ulasan)`, `Kekuatan Utama: ${c.topTag}`, `Bintang 5: ${c.fiveStarRate}%`]);
+      });
+    }
+
+    // Product Matrix Export
+    if (productMatrix && productMatrix.hasData) {
+      ['stars', 'plowhorses', 'puzzles', 'dogs'].forEach((quadKey) => {
+        (productMatrix[quadKey] || []).forEach((p: any) => {
+          rows.push([`Matriks Produk: ${p.quadrant}`, p.name, `Terjual: ${p.totalQty} pcs (Omset: Rp ${p.totalRevenue.toLocaleString('id-ID')})`, p.strategy, `Margin: ${p.marginPercent}% (Laba: Rp ${p.grossProfit.toLocaleString('id-ID')})`]);
+        });
+      });
+    }
 
     (marketingData.marketBasketRules || []).forEach((m: any) => {
       rows.push(['Frequently Bought Together', `${m.productAName} + ${m.productBName}`, `Frekuensi dibeli bersama: ${m.pairCount}x`, 'Buat Promo Bundle Hemat', `Estimasi diskon: ${m.estimatedSavingPercent}%`]);
@@ -183,13 +202,15 @@ export default function MarketingInsightsPage() {
       <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '12px', marginBottom: '16px' }}>
         {[
           { key: 'ALL', label: '🌟 Semua Analisis' },
+          { key: 'CSAT_INSIGHTS', label: '⭐ Kepuasan Pelanggan (CSAT)' },
+          { key: 'PRODUCT_MATRIX', label: '📊 Matriks Produk 4-Kuadran' },
           { key: 'HOURLY', label: '⏰ Jam Ramai & Kategori' },
           { key: 'STAFF', label: '👨‍💼 Kinerja & Up-Selling Kasir' },
           { key: 'BUNDLING', label: '🎯 Bundling Produk (Market Basket)' },
           { key: 'RFM', label: '👥 Segmentasi Pelanggan (RFM)' },
           { key: 'PAYMENTS', label: '💳 Preferensi Pembayaran' },
           { key: 'DEADSTOCK', label: '📦 Cuci Gudang Stok Mati' },
-          { key: 'PROMO_ROI', label: '📊 Evaluasi ROI Promo' },
+          { key: 'PROMO_ROI', label: '📈 Evaluasi ROI Promo' },
         ].map((tab) => (
           <button
             key={tab.key}
@@ -220,6 +241,391 @@ export default function MarketingInsightsPage() {
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+
+          {/* SECTION: CSAT & CUSTOMER EXPERIENCE INTELLIGENCE */}
+          {(activeTab === 'ALL' || activeTab === 'CSAT_INSIGHTS') && (
+            <div className="card" style={{ padding: '22px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '8px' }}>
+                <h3 style={{ fontSize: '17px', fontWeight: 800, margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span>⭐</span> Intelijen Kepuasan Pelanggan &amp; Mutu Pelayanan Kasir (CSAT)
+                </h3>
+                {csatData?.hasData && (
+                  <span className="badge badge-warning" style={{ fontSize: '12px', padding: '4px 12px', fontWeight: 800 }}>
+                    ⭐ Skor CSAT: {csatData.averageCsat} / 5.0 ({csatData.totalRatings} ulasan)
+                  </span>
+                )}
+              </div>
+              <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '18px', lineHeight: 1.5 }}>
+                Analisis kepuasan pelanggan secara per kasir dan sentimen pelayanan, beserta korelasi nilai belanja pelanggan yang puas.
+              </p>
+
+              {!csatData || !csatData.hasData ? (
+                <div style={{ padding: '32px', textAlign: 'center', background: 'var(--bg-canvas)', borderRadius: 'var(--radius-md)', border: '1px dashed var(--border-subtle)' }}>
+                  <div style={{ fontSize: '32px', marginBottom: '8px' }}>⭐</div>
+                  <div style={{ fontWeight: 700, fontSize: '14px' }}>Belum ada data rating kepuasan yang terkumpul</div>
+                  <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0' }}>
+                    Pastikan pengaturan rating outlet diaktifkan dan pelanggan mengisi rating di layar kedua saat pembayaran selesai.
+                  </p>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                  {/* CSAT Metric Cards */}
+                  <div className="grid-4" style={{ gap: '12px' }}>
+                    <div style={{ background: 'rgba(245, 158, 11, 0.08)', border: '1px solid rgba(245, 158, 11, 0.25)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>Rata-rata Skor Bintang</div>
+                      <div style={{ fontSize: '24px', fontWeight: 900, color: '#f59e0b', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
+                        ⭐ {csatData.averageCsat} <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)' }}>/ 5.0</span>
+                      </div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                        Dari {csatData.totalRatings} transaksi dinilai
+                      </div>
+                    </div>
+
+                    <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>Tingkat Bintang 5 (Delight)</div>
+                      <div style={{ fontSize: '24px', fontWeight: 900, color: 'var(--color-success)', marginTop: '4px' }}>
+                        {csatData.fiveStarRate}%
+                      </div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                        Sangat puas dengan pelayanan
+                      </div>
+                    </div>
+
+                    <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>Belanja Pelanggan Puas</div>
+                      <div style={{ fontSize: '20px', fontWeight: 900, color: 'var(--brand-ocean)', marginTop: '4px' }}>
+                        Rp {csatData.basketSizeComparison?.highCsatAvgSpending?.toLocaleString('id-ID') || 0}
+                      </div>
+                      <div style={{ fontSize: '11px', color: 'var(--color-success)', marginTop: '2px', fontWeight: 600 }}>
+                        {csatData.basketSizeComparison?.upliftPercent > 0
+                          ? `+${csatData.basketSizeComparison.upliftPercent}% vs pelanggan netral`
+                          : 'Rata-rata per struk belanja'}
+                      </div>
+                    </div>
+
+                    <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>Faktor Paling Disukai</div>
+                      <div style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text-main)', marginTop: '8px' }}>
+                        {csatData.tagBreakdown?.[0]?.tag || 'Pelayanan Standar'}
+                      </div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                        {csatData.tagBreakdown?.[0]?.count || 0} suara ({csatData.tagBreakdown?.[0]?.percent || 0}%)
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Cashier Leaderboard & Sentiment Tag Breakdown */}
+                  <div className="grid-2" style={{ gap: '16px' }}>
+                    {/* Cashier Leaderboard */}
+                    <div style={{ background: 'var(--bg-canvas)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
+                      <h4 style={{ fontSize: '14px', fontWeight: 700, margin: '0 0 12px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span>🏆</span> Peringkat Kinerja &amp; Kepuasan Staf Kasir:
+                      </h4>
+                      <div style={{ overflowX: 'auto' }}>
+                        <table className="data-table" style={{ margin: 0, fontSize: '12px' }}>
+                          <thead>
+                            <tr>
+                              <th>Kasir</th>
+                              <th style={{ textAlign: 'center' }}>Total Rating</th>
+                              <th style={{ textAlign: 'center' }}>Skor CSAT</th>
+                              <th style={{ textAlign: 'center' }}>Bintang 5</th>
+                              <th>Kekuatan Utama</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {csatData.cashierLeaderboard?.map((c: any, cIdx: number) => (
+                              <tr key={c.cashierId || cIdx}>
+                                <td>
+                                  <strong>{c.cashierName}</strong>
+                                  {cIdx === 0 && <span className="badge badge-warning" style={{ marginLeft: '6px', fontSize: '10px' }}>👑 Juara Pelayanan</span>}
+                                </td>
+                                <td style={{ textAlign: 'center', fontWeight: 600 }}>{c.ratedCount}x</td>
+                                <td style={{ textAlign: 'center' }}>
+                                  <span className="badge badge-warning" style={{ fontWeight: 800 }}>⭐ {c.avgCsat}</span>
+                                </td>
+                                <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--color-success)' }}>
+                                  {c.fiveStarRate}%
+                                </td>
+                                <td>
+                                  <span className="badge badge-ghost" style={{ fontSize: '11px' }}>{c.topTag}</span>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    {/* Sentiment Tag Driver Breakdown */}
+                    <div style={{ background: 'var(--bg-canvas)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
+                      <h4 style={{ fontSize: '14px', fontWeight: 700, margin: '0 0 12px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span>💬</span> Faktor &amp; Sentimen Pendorong Kepuasan:
+                      </h4>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                        {csatData.tagBreakdown?.map((tagItem: any, tIdx: number) => (
+                          <div key={tIdx} style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12px' }}>
+                            <span style={{ width: '130px', fontWeight: 600, flexShrink: 0 }}>{tagItem.tag}</span>
+                            <div style={{ flex: 1, height: '8px', background: 'var(--bg-surface)', borderRadius: 'var(--radius-full)', overflow: 'hidden', border: '1px solid var(--border-subtle)' }}>
+                              <div
+                                style={{
+                                  width: `${Math.min(100, tagItem.percent)}%`,
+                                  height: '100%',
+                                  background: 'var(--brand-ocean)',
+                                  borderRadius: 'var(--radius-full)',
+                                }}
+                              />
+                            </div>
+                            <span style={{ width: '50px', textAlign: 'right', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>
+                              {tagItem.count}x
+                            </span>
+                            <span style={{ width: '45px', textAlign: 'right', color: 'var(--text-muted)', fontSize: '11px' }}>
+                              ({tagItem.percent}%)
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Actionable Advice */}
+                      {csatData.actionableAdvice && csatData.actionableAdvice.length > 0 && (
+                        <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px dashed var(--border-subtle)' }}>
+                          <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--brand-ocean)', marginBottom: '6px' }}>
+                            💡 Rekomendasi Peningkatan Mutu:
+                          </div>
+                          {csatData.actionableAdvice.map((adv: string, aIdx: number) => (
+                            <div key={aIdx} style={{ fontSize: '12px', color: 'var(--text-main)', marginBottom: '4px', lineHeight: 1.4 }}>
+                              • {adv}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* SECTION: PRODUCT PORTFOLIO 4-QUADRANT MATRIX (BOSTON CONSULTING / MENU ENGINEERING) */}
+          {(activeTab === 'ALL' || activeTab === 'PRODUCT_MATRIX') && (
+            <div className="card" style={{ padding: '22px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '8px' }}>
+                <h3 style={{ fontSize: '17px', fontWeight: 800, margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span>📊</span> Matriks Portofolio Produk 4-Kuadran (Product Portfolio Matrix)
+                </h3>
+                {productMatrix?.hasData && (
+                  <span className="badge badge-primary" style={{ fontSize: '12px', padding: '4px 12px' }}>
+                    Ambang Batas: ~{productMatrix.summary?.avgVolume} pcs / {productMatrix.summary?.avgMargin}% Margin
+                  </span>
+                )}
+              </div>
+              <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '18px', lineHeight: 1.5 }}>
+                Klasifikasi produk berdasarkan volume penjualan vs persentase margin keuntungan untuk menentukan strategi pricing, promosi, dan restock.
+              </p>
+
+              {!productMatrix || !productMatrix.hasData ? (
+                <div style={{ padding: '32px', textAlign: 'center', background: 'var(--bg-canvas)', borderRadius: 'var(--radius-md)', border: '1px dashed var(--border-subtle)' }}>
+                  <div style={{ fontSize: '32px', marginBottom: '8px' }}>📦</div>
+                  <div style={{ fontWeight: 700, fontSize: '14px' }}>Belum ada data penjualan produk yang memadai</div>
+                  <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0' }}>
+                    Lakukan penjualan barang melalui POS kasir untuk menghitung matriks kuadran produk.
+                  </p>
+                </div>
+              ) : (
+                <div>
+                  {/* 4 Quadrants Summary Cards */}
+                  <div className="grid-4" style={{ gap: '14px', marginBottom: '18px' }}>
+                    {/* Quadrant 1: Stars */}
+                    <div
+                      onClick={() => setSelectedMatrixQuadrant(selectedMatrixQuadrant === 'STARS' ? 'ALL' : 'STARS')}
+                      style={{
+                        padding: '16px',
+                        borderRadius: 'var(--radius-md)',
+                        background: 'rgba(34, 197, 94, 0.08)',
+                        border: selectedMatrixQuadrant === 'STARS' ? '2px solid #22c55e' : '1px solid rgba(34, 197, 94, 0.3)',
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                        <span style={{ fontSize: '18px' }}>⭐</span>
+                        <span className="badge badge-success" style={{ fontWeight: 800 }}>{productMatrix.summary?.starsCount || 0} Produk</span>
+                      </div>
+                      <strong style={{ fontSize: '14px', color: '#22c55e', display: 'block' }}>STARS (Bintang)</strong>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0' }}>Volume Tinggi • Margin Tinggi</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-main)', marginTop: '8px', lineHeight: 1.4 }}>
+                        🎯 <em>Produk unggulan: Jaga ketersediaan stok &amp; prioritaskan di rak depan/etalase.</em>
+                      </div>
+                    </div>
+
+                    {/* Quadrant 2: Plowhorses */}
+                    <div
+                      onClick={() => setSelectedMatrixQuadrant(selectedMatrixQuadrant === 'PLOWHORSES' ? 'ALL' : 'PLOWHORSES')}
+                      style={{
+                        padding: '16px',
+                        borderRadius: 'var(--radius-md)',
+                        background: 'rgba(56, 189, 248, 0.08)',
+                        border: selectedMatrixQuadrant === 'PLOWHORSES' ? '2px solid #38bdf8' : '1px solid rgba(56, 189, 248, 0.3)',
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                        <span style={{ fontSize: '18px' }}>🐴</span>
+                        <span className="badge badge-primary" style={{ fontWeight: 800 }}>{productMatrix.summary?.plowhorsesCount || 0} Produk</span>
+                      </div>
+                      <strong style={{ fontSize: '14px', color: 'var(--brand-ocean)', display: 'block' }}>PLOWHORSES (Penarik Omset)</strong>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0' }}>Volume Tinggi • Margin Tipis</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-main)', marginTop: '8px', lineHeight: 1.4 }}>
+                        🎯 <em>Penarik traffic: Jadikan pemicu bundle atau naikkan harga sedikit secara bertahap.</em>
+                      </div>
+                    </div>
+
+                    {/* Quadrant 3: Puzzles */}
+                    <div
+                      onClick={() => setSelectedMatrixQuadrant(selectedMatrixQuadrant === 'PUZZLES' ? 'ALL' : 'PUZZLES')}
+                      style={{
+                        padding: '16px',
+                        borderRadius: 'var(--radius-md)',
+                        background: 'rgba(245, 158, 11, 0.08)',
+                        border: selectedMatrixQuadrant === 'PUZZLES' ? '2px solid #f59e0b' : '1px solid rgba(245, 158, 11, 0.3)',
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                        <span style={{ fontSize: '18px' }}>🧩</span>
+                        <span className="badge badge-warning" style={{ fontWeight: 800 }}>{productMatrix.summary?.puzzlesCount || 0} Produk</span>
+                      </div>
+                      <strong style={{ fontSize: '14px', color: '#f59e0b', display: 'block' }}>PUZZLES (Potensial Laba)</strong>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0' }}>Volume Rendah • Margin Tinggi</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-main)', marginTop: '8px', lineHeight: 1.4 }}>
+                        🎯 <em>Potensi tinggi: Pasang diskon bundling atau upselling kasir untuk genjot volume.</em>
+                      </div>
+                    </div>
+
+                    {/* Quadrant 4: Dogs */}
+                    <div
+                      onClick={() => setSelectedMatrixQuadrant(selectedMatrixQuadrant === 'DOGS' ? 'ALL' : 'DOGS')}
+                      style={{
+                        padding: '16px',
+                        borderRadius: 'var(--radius-md)',
+                        background: 'rgba(239, 68, 68, 0.08)',
+                        border: selectedMatrixQuadrant === 'DOGS' ? '2px solid #ef4444' : '1px solid rgba(239, 68, 68, 0.3)',
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                        <span style={{ fontSize: '18px' }}>🐕</span>
+                        <span className="badge badge-danger" style={{ fontWeight: 800 }}>{productMatrix.summary?.dogsCount || 0} Produk</span>
+                      </div>
+                      <strong style={{ fontSize: '14px', color: '#ef4444', display: 'block' }}>DOGS (Performa Rendah)</strong>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0' }}>Volume Rendah • Margin Tipis</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-main)', marginTop: '8px', lineHeight: 1.4 }}>
+                        🎯 <em>Evaluasi: Lakukan cuci gudang (clearance) dan pertimbangkan stop order SKU ini.</em>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Quadrant Products Table */}
+                  <div style={{ background: 'var(--bg-canvas)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', padding: '16px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
+                      <h4 style={{ fontSize: '14px', fontWeight: 700, margin: 0 }}>
+                        📋 Daftar Produk per Kuadran:
+                      </h4>
+                      <div style={{ display: 'flex', gap: '6px' }}>
+                        {['ALL', 'STARS', 'PLOWHORSES', 'PUZZLES', 'DOGS'].map((q) => (
+                          <button
+                            key={q}
+                            type="button"
+                            className={`btn btn-xs ${selectedMatrixQuadrant === q ? 'btn-primary' : 'btn-secondary'}`}
+                            onClick={() => setSelectedMatrixQuadrant(q as any)}
+                            style={{ fontWeight: selectedMatrixQuadrant === q ? 700 : 500 }}
+                          >
+                            {q === 'ALL' ? 'Semua Kuadran' : q}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div style={{ overflowX: 'auto' }}>
+                      <table className="data-table" style={{ margin: 0, fontSize: '12px' }}>
+                        <thead>
+                          <tr>
+                            <th>Produk &amp; Kategori</th>
+                            <th>Kuadran</th>
+                            <th style={{ textAlign: 'right' }}>Terjual (Pcs)</th>
+                            <th style={{ textAlign: 'right' }}>Total Omset</th>
+                            <th style={{ textAlign: 'right' }}>Laba Kotor (Rp)</th>
+                            <th style={{ textAlign: 'center' }}>Margin %</th>
+                            <th>Rekomendasi Tindakan</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(() => {
+                            const itemsToShow = [
+                              ...(selectedMatrixQuadrant === 'ALL' || selectedMatrixQuadrant === 'STARS' ? (productMatrix.stars || []) : []),
+                              ...(selectedMatrixQuadrant === 'ALL' || selectedMatrixQuadrant === 'PLOWHORSES' ? (productMatrix.plowhorses || []) : []),
+                              ...(selectedMatrixQuadrant === 'ALL' || selectedMatrixQuadrant === 'PUZZLES' ? (productMatrix.puzzles || []) : []),
+                              ...(selectedMatrixQuadrant === 'ALL' || selectedMatrixQuadrant === 'DOGS' ? (productMatrix.dogs || []) : []),
+                            ];
+
+                            if (itemsToShow.length === 0) {
+                              return (
+                                <tr>
+                                  <td colSpan={7} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
+                                    Tidak ada produk di kuadran yang dipilih.
+                                  </td>
+                                </tr>
+                              );
+                            }
+
+                            return itemsToShow.slice(0, 30).map((p: any) => {
+                              const badgeStyle =
+                                p.quadrant === 'STARS' ? 'badge-success' :
+                                p.quadrant === 'PLOWHORSES' ? 'badge-primary' :
+                                p.quadrant === 'PUZZLES' ? 'badge-warning' : 'badge-danger';
+
+                              return (
+                                <tr key={p.id}>
+                                  <td>
+                                    <strong>{p.name}</strong>
+                                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                                      {p.category} • SKU: {p.sku}
+                                    </div>
+                                  </td>
+                                  <td>
+                                    <span className={`badge ${badgeStyle}`} style={{ fontWeight: 800 }}>
+                                      {p.quadrant}
+                                    </span>
+                                  </td>
+                                  <td style={{ textAlign: 'right', fontWeight: 700 }}>
+                                    {p.totalQty.toLocaleString('id-ID')} pcs
+                                  </td>
+                                  <td style={{ textAlign: 'right' }}>
+                                    Rp {p.totalRevenue.toLocaleString('id-ID')}
+                                  </td>
+                                  <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-success)' }}>
+                                    Rp {p.grossProfit.toLocaleString('id-ID')}
+                                  </td>
+                                  <td style={{ textAlign: 'center', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>
+                                    {p.marginPercent}%
+                                  </td>
+                                  <td style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                                    {p.strategy}
+                                  </td>
+                                </tr>
+                              );
+                            });
+                          })()}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* SECTION 1: HOURLY & CATEGORY TRAFFIC (JAM RAMAI & KATEGORI) */}
           {(activeTab === 'ALL' || activeTab === 'HOURLY') && hourlyCategory && (

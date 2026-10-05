@@ -38,6 +38,8 @@ interface OutletItem {
   promoMediaUrl?: string;
   promoMediaType?: string;
   promoBannerText?: string;
+  enableCustomerRating?: boolean;
+  customerRatingTimeoutSeconds?: number;
   timezone: string;
   isDefault?: boolean;
   isHeadquarters?: boolean;
@@ -47,19 +49,63 @@ interface OutletItem {
   registers?: RegisterItem[];
 }
 
-export type SocialPlatform = 'INSTAGRAM' | 'TIKTOK' | 'WHATSAPP' | 'FACEBOOK' | 'WEBSITE' | 'YOUTUBE' | 'TWITTER' | 'OTHER';
+export type SocialPlatform =
+  | 'SHOPEE'
+  | 'TOKOPEDIA'
+  | 'TIKTOKSHOP'
+  | 'LAZADA'
+  | 'BLIBLI'
+  | 'GOFOOD'
+  | 'GRABFOOD'
+  | 'SHOPEEFOOD'
+  | 'INSTAGRAM'
+  | 'TIKTOK'
+  | 'WHATSAPP'
+  | 'FACEBOOK'
+  | 'WEBSITE'
+  | 'YOUTUBE'
+  | 'TWITTER'
+  | 'EMAIL'
+  | 'PHONE'
+  | 'OTHER';
 
 export interface SocialMediaItem {
   platform: SocialPlatform;
   value: string;
 }
 
+export const SOCIAL_PLATFORM_OPTIONS: Array<{
+  value: SocialPlatform;
+  label: string;
+  category: string;
+  placeholder: string;
+}> = [
+  { value: 'SHOPEE', label: '🟠 Shopee', category: 'Marketplace / Online Shop', placeholder: 'shopee.co.id/namatoko' },
+  { value: 'TOKOPEDIA', label: '🟢 Tokopedia', category: 'Marketplace / Online Shop', placeholder: 'tokopedia.com/namatoko' },
+  { value: 'TIKTOKSHOP', label: '🛍️ TikTok Shop', category: 'Marketplace / Online Shop', placeholder: '@namatoko / link toko' },
+  { value: 'LAZADA', label: '🔵 Lazada', category: 'Marketplace / Online Shop', placeholder: 'lazada.co.id/shop/namatoko' },
+  { value: 'BLIBLI', label: '🔷 Blibli', category: 'Marketplace / Online Shop', placeholder: 'blibli.com/merchant/namatoko' },
+  { value: 'GOFOOD', label: '🔴 GoFood', category: 'Food Delivery', placeholder: 'gofood.link/u/namaresto' },
+  { value: 'GRABFOOD', label: '🟢 GrabFood', category: 'Food Delivery', placeholder: 'food.grab.com/resto/namatoko' },
+  { value: 'SHOPEEFOOD', label: '🟠 ShopeeFood', category: 'Food Delivery', placeholder: 'shopee.co.id/now-food/shop/id' },
+  { value: 'INSTAGRAM', label: '📸 Instagram', category: 'Media Sosial', placeholder: '@nama_akun_instagram' },
+  { value: 'TIKTOK', label: '🎵 TikTok', category: 'Media Sosial', placeholder: '@nama_akun_tiktok' },
+  { value: 'WHATSAPP', label: '💬 WhatsApp', category: 'Chat & Kontak', placeholder: '08123456789 / wa.me/62812...' },
+  { value: 'FACEBOOK', label: '👥 Facebook', category: 'Media Sosial', placeholder: 'fb.com/namatoko' },
+  { value: 'WEBSITE', label: '🌐 Website', category: 'Website & Lainnya', placeholder: 'https://tokokita.com' },
+  { value: 'YOUTUBE', label: '🎥 YouTube', category: 'Media Sosial', placeholder: 'youtube.com/@namachannel' },
+  { value: 'TWITTER', label: '🐦 X / Twitter', category: 'Media Sosial', placeholder: '@nama_akun_x' },
+  { value: 'EMAIL', label: '✉️ Email', category: 'Chat & Kontak', placeholder: 'cs@tokokita.com' },
+  { value: 'PHONE', label: '📞 Telepon', category: 'Chat & Kontak', placeholder: '021-1234567 / 0812...' },
+  { value: 'OTHER', label: '🔗 Lainnya', category: 'Website & Lainnya', placeholder: 'Username / Tautan Akun' },
+];
+
 export const parseSocialMediaList = (raw?: string | null): SocialMediaItem[] => {
   if (!raw || !raw.trim()) return [];
   try {
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
-      return parsed.map((item) => ({
+      return parsed.map((item: any) => ({
         platform: (item.platform || 'OTHER') as SocialPlatform,
         value: item.value || item.handle || item.url || '',
       })).filter((i) => i.value.trim() !== '');
@@ -69,6 +115,57 @@ export const parseSocialMediaList = (raw?: string | null): SocialMediaItem[] => 
   }
   return [];
 };
+
+export interface PromoBannerItem {
+  icon: string;
+  text: string;
+}
+
+export const DEFAULT_PROMO_BANNER_ITEMS: PromoBannerItem[] = [
+  {
+    icon: '✨',
+    text: 'Selamat Datang di {outletName}! Nikmati Pelayanan Cepat & Belanja Menyenangkan.',
+  },
+  {
+    icon: '💳',
+    text: 'Menerima Berbagai Tender Pembayaran: QRIS Dinamis, Kartu Debit/Kredit EDC, Transfer & Tunai.',
+  },
+  {
+    icon: '🎁',
+    text: 'Kumpulkan Reward Poin Tiap Belanja & Dapatkan Penawaran Diskon Spesial Eksklusif Member!',
+  },
+  {
+    icon: '🛍️',
+    text: 'Periksa Kembali Barang Belanjaan & Struk Pembayaran Anda Sebelum Meninggalkan Kasir.',
+  },
+];
+
+export const AVAILABLE_PROMO_ICONS = [
+  '✨', '🔥', '💳', '🎁', '🛍️', '⚡', '📢', '🏷️',
+  '⭐', '☕', '🍔', '🍕', '🎉', 'ℹ️', '💯', '🛒',
+];
+
+export const parsePromoBannerList = (raw?: string | null): PromoBannerItem[] => {
+  if (!raw || !raw.trim()) return [...DEFAULT_PROMO_BANNER_ITEMS];
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      return parsed
+        .map((item: any) => ({
+          icon: typeof item.icon === 'string' && item.icon.trim() ? item.icon.trim() : '📢',
+          text: typeof item.text === 'string' ? item.text : '',
+        }))
+        .filter((i) => i.text.trim().length > 0);
+    }
+  } catch {
+    return [
+      { icon: '🔥', text: raw.trim() },
+      ...DEFAULT_PROMO_BANNER_ITEMS,
+    ];
+  }
+  return [...DEFAULT_PROMO_BANNER_ITEMS];
+};
+
 
 export default function OutletsPage() {
   const { t, locale } = useI18n();
@@ -113,6 +210,9 @@ export default function OutletsPage() {
     promoMediaUrl: string;
     promoMediaType: 'IMAGE' | 'VIDEO';
     promoBannerText: string;
+    promoBannerList: PromoBannerItem[];
+    enableCustomerRating: boolean;
+    customerRatingTimeoutSeconds: number;
     timezone: string;
     allowNegativeStockMode: 'INHERIT' | 'ALLOW' | 'BLOCK';
     allocationPolicy: 'FIFO' | 'FEFO' | 'LIFO';
@@ -130,6 +230,9 @@ export default function OutletsPage() {
     promoMediaUrl: '',
     promoMediaType: 'IMAGE',
     promoBannerText: '',
+    promoBannerList: [...DEFAULT_PROMO_BANNER_ITEMS],
+    enableCustomerRating: true,
+    customerRatingTimeoutSeconds: 10,
     timezone: 'Asia/Jakarta',
     allowNegativeStockMode: 'INHERIT',
     allocationPolicy: 'FIFO',
@@ -296,6 +399,9 @@ export default function OutletsPage() {
       promoMediaUrl: '',
       promoMediaType: 'IMAGE',
       promoBannerText: '',
+      promoBannerList: [...DEFAULT_PROMO_BANNER_ITEMS],
+      enableCustomerRating: true,
+      customerRatingTimeoutSeconds: 10,
       timezone: 'Asia/Jakarta',
       allowNegativeStockMode: 'INHERIT',
       allocationPolicy: 'FIFO',
@@ -310,6 +416,7 @@ export default function OutletsPage() {
   // Open Edit Outlet Modal
   const openEditOutlet = (outlet: OutletItem) => {
     setEditingOutletId(outlet.id);
+    const parsedPromoList = parsePromoBannerList((outlet as any).promoBannerText);
     setOutletForm({
       code: outlet.code,
       name: outlet.name,
@@ -321,6 +428,9 @@ export default function OutletsPage() {
       promoMediaUrl: (outlet as any).promoMediaUrl || '',
       promoMediaType: (outlet as any).promoMediaType || 'IMAGE',
       promoBannerText: (outlet as any).promoBannerText || '',
+      promoBannerList: parsedPromoList,
+      enableCustomerRating: outlet.enableCustomerRating !== false,
+      customerRatingTimeoutSeconds: outlet.customerRatingTimeoutSeconds || 10,
       timezone: outlet.timezone || 'Asia/Jakarta',
       allowNegativeStockMode: (outlet as any).allowNegativeStockMode || 'INHERIT',
       allocationPolicy: outlet.allocationPolicy || 'FIFO',
@@ -361,13 +471,18 @@ export default function OutletsPage() {
     setFormError(null);
 
     try {
-      const payload = {
+      const validPromoItems = outletForm.promoBannerList.filter((p) => p.text.trim().length > 0);
+      const payload: any = {
         ...outletForm,
+        promoBannerText:
+          validPromoItems.length > 0 ? JSON.stringify(validPromoItems) : null,
         socialMedia:
           outletForm.socialMediaList.filter((s) => s.value.trim()).length > 0
             ? JSON.stringify(outletForm.socialMediaList.filter((s) => s.value.trim()))
             : null,
       };
+      delete payload.promoBannerList;
+      delete payload.socialMediaList;
 
       if (editingOutletId) {
         await api.put(`/company/outlets/${editingOutletId}`, payload);
@@ -1157,99 +1272,265 @@ export default function OutletsPage() {
               </div>
             </div>
 
-            {/* Dynamic Social Media Section */}
+            {/* Social Media & Online Stores Section with Reordering and Live Preview */}
             <div style={{ padding: '14px', borderRadius: 'var(--radius-md)', background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)', marginBottom: '16px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                 <div>
-                  <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-ocean)', display: 'block' }}>
-                    🌐 {locale === 'id' ? 'Akun Media Sosial & Kontak Publik' : 'Social Media & Public Links'}
+                  <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span>🛍️</span> {locale === 'id' ? 'Akun Marketplace, Food Delivery, Medsos & Kontak' : 'Marketplace, Food Delivery, Social & Contacts'}
                   </span>
-                  <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                    {locale === 'id' ? 'Ditampilkan pada Layar Pelanggan (Customer Display) & Struk Kasir' : 'Displayed on Customer Display & POS Receipts'}
-                  </span>
+                  <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
+                    {locale === 'id'
+                      ? 'Atur profil Shopee, Tokopedia, GoFood, GrabFood, Instagram, WhatsApp. Urutan bisa diatur dengan tombol panah.'
+                      : 'Configure Shopee, Tokopedia, GoFood, GrabFood, Instagram, WhatsApp. Reorder with arrow buttons.'}
+                  </p>
                 </div>
                 <button
                   type="button"
                   onClick={() =>
                     setOutletForm((prev) => ({
                       ...prev,
-                      socialMediaList: [...prev.socialMediaList, { platform: 'INSTAGRAM', value: '' }],
+                      socialMediaList: [...prev.socialMediaList, { platform: 'SHOPEE', value: '' }],
                     }))
                   }
                   className="btn btn-secondary btn-xs"
-                  style={{ fontSize: '11px', padding: '3px 8px', fontWeight: 700 }}
+                  style={{ fontSize: '11px', padding: '4px 10px', fontWeight: 700, flexShrink: 0 }}
                 >
-                  + {locale === 'id' ? 'Tambah Medsos' : 'Add Social'}
+                  + {locale === 'id' ? 'Tambah Akun' : 'Add Account'}
                 </button>
               </div>
 
+              {/* Quick Add Preset Buttons */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
+                <span style={{ fontSize: '10px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', fontWeight: 700, textTransform: 'uppercase' }}>
+                  {locale === 'id' ? 'Tambah Cepat:' : 'Quick Add:'}
+                </span>
+                {[
+                  { platform: 'SHOPEE' as SocialPlatform, label: '🟠 Shopee' },
+                  { platform: 'TOKOPEDIA' as SocialPlatform, label: '🟢 Tokopedia' },
+                  { platform: 'TIKTOKSHOP' as SocialPlatform, label: '🛍️ TikTok Shop' },
+                  { platform: 'GOFOOD' as SocialPlatform, label: '🔴 GoFood' },
+                  { platform: 'GRABFOOD' as SocialPlatform, label: '🟢 GrabFood' },
+                  { platform: 'WHATSAPP' as SocialPlatform, label: '💬 WhatsApp' },
+                  { platform: 'INSTAGRAM' as SocialPlatform, label: '📸 Instagram' },
+                  { platform: 'TIKTOK' as SocialPlatform, label: '🎵 TikTok' },
+                ].map((preset) => {
+                  const alreadyAdded = outletForm.socialMediaList.some((sm) => sm.platform === preset.platform);
+                  return (
+                    <button
+                      key={preset.platform}
+                      type="button"
+                      className="btn btn-ghost btn-xs"
+                      style={{
+                        fontSize: '11px',
+                        padding: '2px 7px',
+                        background: alreadyAdded ? 'rgba(56, 189, 248, 0.12)' : 'var(--bg-card)',
+                        border: '1px solid var(--border-subtle)',
+                        borderRadius: 'var(--radius-full)',
+                        fontWeight: alreadyAdded ? 700 : 500,
+                      }}
+                      onClick={() => {
+                        setOutletForm((prev) => ({
+                          ...prev,
+                          socialMediaList: [...prev.socialMediaList, { platform: preset.platform, value: '' }],
+                        }));
+                      }}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+
               {outletForm.socialMediaList.length === 0 ? (
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic', padding: '6px 0' }}>
-                  {locale === 'id' ? 'Belum ada media sosial ditambahkan. Klik "+ Tambah Medsos" untuk menambahkan akun Instagram, TikTok, WhatsApp, dll.' : 'No social media accounts added. Click "+ Add Social" to add Instagram, TikTok, WhatsApp, etc.'}
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic', padding: '10px', textAlign: 'center', background: 'var(--bg-card)', borderRadius: 'var(--radius-sm)', border: '1px dashed var(--border-subtle)' }}>
+                  {locale === 'id'
+                    ? 'Belum ada akun toko online / medsos ditambahkan. Klik tombol "Tambah Akun" atau pilih tombol Tambah Cepat di atas.'
+                    : 'No online store or social media accounts added. Click "+ Add Account" or pick a quick preset above.'}
                 </div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {outletForm.socialMediaList.map((sm, smIdx) => (
-                    <div key={smIdx} style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                      <select
-                        className="form-select form-select-sm"
-                        style={{ width: '130px', flexShrink: 0, fontSize: '12px' }}
-                        value={sm.platform}
-                        onChange={(e) => {
-                          const nextList = [...outletForm.socialMediaList];
-                          nextList[smIdx] = {
-                            platform: (e.target.value as SocialPlatform) || 'OTHER',
-                            value: sm.value || '',
-                          };
-                          setOutletForm((prev) => ({ ...prev, socialMediaList: nextList }));
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '12px' }}>
+                  {outletForm.socialMediaList.map((sm, smIdx) => {
+                    const currentOpt = SOCIAL_PLATFORM_OPTIONS.find((o) => o.value === sm.platform);
+                    const placeholder = currentOpt?.placeholder || 'Username / URL Akun';
+
+                    return (
+                      <div
+                        key={smIdx}
+                        style={{
+                          display: 'flex',
+                          gap: '8px',
+                          alignItems: 'center',
+                          background: 'var(--bg-card)',
+                          padding: '8px 10px',
+                          borderRadius: 'var(--radius-sm)',
+                          border: '1px solid var(--border-subtle)',
                         }}
                       >
-                        <option value="INSTAGRAM">📸 Instagram</option>
-                        <option value="TIKTOK">🎵 TikTok</option>
-                        <option value="WHATSAPP">💬 WhatsApp</option>
-                        <option value="FACEBOOK">👥 Facebook</option>
-                        <option value="WEBSITE">🌐 Website</option>
-                        <option value="YOUTUBE">🎥 YouTube</option>
-                        <option value="TWITTER">🐦 X / Twitter</option>
-                        <option value="OTHER">🔗 Lainnya</option>
-                      </select>
-                      <input
-                        type="text"
-                        className="form-input form-input-sm"
-                        style={{ flex: 1, fontSize: '12px' }}
-                        placeholder={
-                          sm.platform === 'INSTAGRAM' ? '@nama_akun_instagram' :
-                          sm.platform === 'TIKTOK' ? '@nama_akun_tiktok' :
-                          sm.platform === 'WHATSAPP' ? '08123456789 / link' :
-                          sm.platform === 'WEBSITE' ? 'https://tokokita.com' :
-                          sm.platform === 'FACEBOOK' ? 'fb.com/tokokita' : 'Username / URL Akun'
-                        }
-                        value={sm.value}
-                        onChange={(e) => {
-                          const nextList = [...outletForm.socialMediaList];
-                          nextList[smIdx] = {
-                            platform: sm.platform || 'OTHER',
-                            value: e.target.value,
-                          };
-                          setOutletForm((prev) => ({ ...prev, socialMediaList: nextList }));
-                        }}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setOutletForm((prev) => ({
-                            ...prev,
-                            socialMediaList: prev.socialMediaList.filter((_, i) => i !== smIdx),
-                          }));
-                        }}
-                        className="btn btn-ghost btn-xs"
-                        style={{ color: 'var(--color-danger)', padding: '4px 6px' }}
-                        title="Hapus baris medsos"
-                      >
-                        🗑️
-                      </button>
-                    </div>
-                  ))}
+                        {/* Icon Preview */}
+                        <div style={{ width: '22px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                          <SocialMediaIcon platform={sm.platform} size={18} />
+                        </div>
+
+                        {/* Platform Selector Grouped */}
+                        <select
+                          className="form-select form-select-sm"
+                          style={{ width: '160px', flexShrink: 0, fontSize: '12px', fontWeight: 600 }}
+                          value={sm.platform}
+                          onChange={(e) => {
+                            const nextList = [...outletForm.socialMediaList];
+                            const target = nextList[smIdx];
+                            if (target) {
+                              target.platform = (e.target.value as SocialPlatform) || 'OTHER';
+                            }
+                            setOutletForm((prev) => ({ ...prev, socialMediaList: nextList }));
+                          }}
+                        >
+                          <optgroup label="🛍️ Marketplace / Online Shop">
+                            <option value="SHOPEE">🟠 Shopee</option>
+                            <option value="TOKOPEDIA">🟢 Tokopedia</option>
+                            <option value="TIKTOKSHOP">🛍️ TikTok Shop</option>
+                            <option value="LAZADA">🔵 Lazada</option>
+                            <option value="BLIBLI">🔷 Blibli</option>
+                          </optgroup>
+                          <optgroup label="🛵 Food Delivery">
+                            <option value="GOFOOD">🔴 GoFood</option>
+                            <option value="GRABFOOD">🟢 GrabFood</option>
+                            <option value="SHOPEEFOOD">🟠 ShopeeFood</option>
+                          </optgroup>
+                          <optgroup label="📱 Media Sosial">
+                            <option value="INSTAGRAM">📸 Instagram</option>
+                            <option value="TIKTOK">🎵 TikTok</option>
+                            <option value="FACEBOOK">👥 Facebook</option>
+                            <option value="YOUTUBE">🎥 YouTube</option>
+                            <option value="TWITTER">🐦 X / Twitter</option>
+                          </optgroup>
+                          <optgroup label="📞 Chat & Kontak">
+                            <option value="WHATSAPP">💬 WhatsApp</option>
+                            <option value="EMAIL">✉️ Email</option>
+                            <option value="PHONE">📞 Telepon</option>
+                            <option value="WEBSITE">🌐 Website</option>
+                            <option value="OTHER">🔗 Lainnya</option>
+                          </optgroup>
+                        </select>
+
+                        {/* Input Value */}
+                        <input
+                          type="text"
+                          className="form-input form-input-sm"
+                          style={{ flex: 1, fontSize: '12px' }}
+                          placeholder={placeholder}
+                          value={sm.value}
+                          onChange={(e) => {
+                            const nextList = [...outletForm.socialMediaList];
+                            const target = nextList[smIdx];
+                            if (target) {
+                              target.value = e.target.value;
+                            }
+                            setOutletForm((prev) => ({ ...prev, socialMediaList: nextList }));
+                          }}
+                        />
+
+                        {/* Up / Down Reorder Buttons */}
+                        <div style={{ display: 'flex', gap: '2px' }}>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-xs"
+                            style={{ padding: '2px 6px', height: '28px', opacity: smIdx === 0 ? 0.3 : 1 }}
+                            disabled={smIdx === 0}
+                            title="Pindah ke Atas"
+                            onClick={() => {
+                              if (smIdx === 0) return;
+                              setOutletForm((prev) => {
+                                const nextList = [...prev.socialMediaList];
+                                const temp = nextList[smIdx - 1];
+                                const current = nextList[smIdx];
+                                if (temp && current) {
+                                  nextList[smIdx - 1] = current;
+                                  nextList[smIdx] = temp;
+                                }
+                                return { ...prev, socialMediaList: nextList };
+                              });
+                            }}
+                          >
+                            ▲
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-xs"
+                            style={{ padding: '2px 6px', height: '28px', opacity: smIdx === outletForm.socialMediaList.length - 1 ? 0.3 : 1 }}
+                            disabled={smIdx === outletForm.socialMediaList.length - 1}
+                            title="Pindah ke Bawah"
+                            onClick={() => {
+                              if (smIdx >= outletForm.socialMediaList.length - 1) return;
+                              setOutletForm((prev) => {
+                                const nextList = [...prev.socialMediaList];
+                                const temp = nextList[smIdx + 1];
+                                const current = nextList[smIdx];
+                                if (temp && current) {
+                                  nextList[smIdx + 1] = current;
+                                  nextList[smIdx] = temp;
+                                }
+                                return { ...prev, socialMediaList: nextList };
+                              });
+                            }}
+                          >
+                            ▼
+                          </button>
+                        </div>
+
+                        {/* Delete Button */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOutletForm((prev) => ({
+                              ...prev,
+                              socialMediaList: prev.socialMediaList.filter((_, i) => i !== smIdx),
+                            }));
+                          }}
+                          className="btn btn-ghost btn-xs"
+                          style={{ color: 'var(--color-danger)', padding: '2px 6px', height: '28px' }}
+                          title="Hapus baris akun"
+                        >
+                          🗑️
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Live Preview of Badges */}
+              {outletForm.socialMediaList.filter((s) => s.value.trim()).length > 0 && (
+                <div style={{ background: 'var(--bg-card)', padding: '10px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
+                  <div style={{ fontSize: '10px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 800, marginBottom: '6px', letterSpacing: '0.5px' }}>
+                    👀 {locale === 'id' ? 'Pratinjau Urutan Badge di Kartu Toko & Layar Pelanggan' : 'Live Badges Preview on Store Card & Customer Display'}
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                    {outletForm.socialMediaList
+                      .filter((s) => s.value.trim())
+                      .map((sm, smIdx) => (
+                        <span
+                          key={smIdx}
+                          className="badge"
+                          style={{
+                            fontSize: '11px',
+                            padding: '3px 9px',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            background: 'rgba(56, 189, 248, 0.1)',
+                            color: 'var(--text-main)',
+                            border: '1px solid rgba(56, 189, 248, 0.25)',
+                            borderRadius: 'var(--radius-full)',
+                            fontWeight: 600,
+                          }}
+                        >
+                          <SocialMediaIcon platform={sm.platform} size={14} />
+                          <span>{sm.value}</span>
+                        </span>
+                      ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -1376,15 +1657,381 @@ export default function OutletsPage() {
               )}
 
               <div className="form-group" style={{ marginBottom: 0 }}>
-                <label className="form-label" style={{ fontSize: '12px' }}>{locale === 'id' ? 'Teks Running Banner / Slogan Promo' : 'Running Banner Text / Slogan'}</label>
-                <input
-                  type="text"
-                  className="form-input form-input-sm"
-                  placeholder={locale === 'id' ? 'Contoh: ✨ Diskon 20% khusus member baru hari ini! ✨' : 'Example: ✨ Special 20% discount for new members today! ✨'}
-                  value={outletForm.promoBannerText}
-                  onChange={(e) => setOutletForm((prev) => ({ ...prev, promoBannerText: e.target.value }))}
-                />
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
+                    📢 {locale === 'id' ? 'Daftar Slogan & Teks Running Banner (Layar Pelanggan)' : 'Customer Display Running Banner & Slogans'}
+                  </label>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-xs"
+                    style={{ fontSize: '11px', color: 'var(--brand-ocean)' }}
+                    onClick={() =>
+                      setOutletForm((prev) => ({
+                        ...prev,
+                        promoBannerList: [...DEFAULT_PROMO_BANNER_ITEMS],
+                      }))
+                    }
+                  >
+                    🔄 {locale === 'id' ? 'Reset Pesan Bawaan' : 'Reset Defaults'}
+                  </button>
+                </div>
+
+                <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '10px', lineHeight: 1.4 }}>
+                  {locale === 'id'
+                    ? 'Atur beberapa baris pesan informasi toko, promo, dan tender pembayaran yang berputar di layar kedua pelanggan. Gunakan tag '
+                    : 'Manage multiple promotional slogans & notices on customer display. Use tag '}
+                  <code
+                    style={{
+                      background: 'rgba(56, 189, 248, 0.15)',
+                      color: 'var(--brand-ocean)',
+                      padding: '2px 5px',
+                      borderRadius: '4px',
+                      fontSize: '11px',
+                      cursor: 'pointer',
+                    }}
+                    title={locale === 'id' ? 'Klik untuk tambah teks contoh dengan tag ini' : 'Click to add example with this tag'}
+                    onClick={() => {
+                      setOutletForm((prev) => ({
+                        ...prev,
+                        promoBannerList: [
+                          ...prev.promoBannerList,
+                          { icon: '✨', text: 'Selamat Datang di {outletName}! Belanja hemat & praktis.' },
+                        ],
+                      }));
+                    }}
+                  >
+                    {'{outletName}'}
+                  </code>{' '}
+                  {locale === 'id' ? 'untuk menyisipkan nama outlet otomatis.' : 'for dynamic outlet name.'}
+                </p>
+
+                {/* Slogan Items List */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '10px' }}>
+                  {outletForm.promoBannerList.map((item, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        background: 'var(--bg-card)',
+                        padding: '8px 10px',
+                        borderRadius: 'var(--radius-sm)',
+                        border: '1px solid var(--border-subtle)',
+                      }}
+                    >
+                      {/* Icon selector with presets */}
+                      <div style={{ position: 'relative', minWidth: '70px' }}>
+                        <select
+                          className="form-input form-input-sm"
+                          style={{
+                            fontSize: '14px',
+                            padding: '4px 6px',
+                            height: '32px',
+                            cursor: 'pointer',
+                            textAlign: 'center',
+                          }}
+                          value={item.icon}
+                          onChange={(e) => {
+                            const newIcon = e.target.value;
+                            setOutletForm((prev) => {
+                              const updated = [...prev.promoBannerList];
+                              const targetItem = updated[idx];
+                              if (targetItem) {
+                                targetItem.icon = newIcon;
+                              }
+                              return { ...prev, promoBannerList: updated };
+                            });
+                          }}
+                        >
+                          {AVAILABLE_PROMO_ICONS.map((ico) => (
+                            <option key={ico} value={ico}>
+                              {ico}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Text Input */}
+                      <input
+                        type="text"
+                        className="form-input form-input-sm"
+                        style={{ flex: 1, fontSize: '12px' }}
+                        placeholder={
+                          locale === 'id'
+                            ? 'Tulis pesan slogan / promo... (bisa pakai {outletName})'
+                            : 'Write promo text... (e.g. {outletName})'
+                        }
+                        value={item.text}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setOutletForm((prev) => {
+                            const updated = [...prev.promoBannerList];
+                            const targetItem = updated[idx];
+                            if (targetItem) {
+                              targetItem.text = val;
+                            }
+                            return { ...prev, promoBannerList: updated };
+                          });
+                        }}
+                      />
+
+                      {/* Up / Down Move Buttons */}
+                      <div style={{ display: 'flex', gap: '2px' }}>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-xs"
+                          style={{ padding: '2px 6px', height: '28px', opacity: idx === 0 ? 0.3 : 1 }}
+                          disabled={idx === 0}
+                          title="Pindah ke Atas"
+                          onClick={() => {
+                            if (idx === 0) return;
+                            setOutletForm((prev) => {
+                              const updated = [...prev.promoBannerList];
+                              const temp = updated[idx - 1];
+                              const current = updated[idx];
+                              if (temp && current) {
+                                updated[idx - 1] = current;
+                                updated[idx] = temp;
+                              }
+                              return { ...prev, promoBannerList: updated };
+                            });
+                          }}
+                        >
+                          ▲
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-xs"
+                          style={{ padding: '2px 6px', height: '28px', opacity: idx === outletForm.promoBannerList.length - 1 ? 0.3 : 1 }}
+                          disabled={idx === outletForm.promoBannerList.length - 1}
+                          title="Pindah ke Bawah"
+                          onClick={() => {
+                            if (idx >= outletForm.promoBannerList.length - 1) return;
+                            setOutletForm((prev) => {
+                              const updated = [...prev.promoBannerList];
+                              const temp = updated[idx + 1];
+                              const current = updated[idx];
+                              if (temp && current) {
+                                updated[idx + 1] = current;
+                                updated[idx] = temp;
+                              }
+                              return { ...prev, promoBannerList: updated };
+                            });
+                          }}
+                        >
+                          ▼
+                        </button>
+                      </div>
+
+                      {/* Remove Button */}
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-xs"
+                        style={{ color: 'var(--color-danger)', padding: '2px 6px', height: '28px' }}
+                        title="Hapus Pesan"
+                        onClick={() => {
+                          setOutletForm((prev) => {
+                            const updated = prev.promoBannerList.filter((_, i) => i !== idx);
+                            return {
+                              ...prev,
+                              promoBannerList: updated.length > 0 ? updated : [{ icon: '✨', text: '' }],
+                            };
+                          });
+                        }}
+                      >
+                        🗑️
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Add Row Button */}
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-xs"
+                  style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginBottom: '14px' }}
+                  onClick={() => {
+                    setOutletForm((prev) => ({
+                      ...prev,
+                      promoBannerList: [
+                        ...prev.promoBannerList,
+                        { icon: '🔥', text: '' },
+                      ],
+                    }));
+                  }}
+                >
+                  ➕ {locale === 'id' ? 'Tambah Baris Pesan Slogan / Promo' : 'Add Slogan / Promo Line'}
+                </button>
+
+                {/* Live Preview Box */}
+                <div
+                  style={{
+                    background: '#0B1724',
+                    border: '1px solid #1E293B',
+                    borderRadius: 'var(--radius-sm)',
+                    padding: '8px 12px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                    <span style={{ fontSize: '10px', color: '#94A3B8', textTransform: 'uppercase', fontWeight: 800, letterSpacing: '0.5px' }}>
+                      👀 {locale === 'id' ? 'Pratinjau Langsung Running Text' : 'Live Running Text Preview'}
+                    </span>
+                    <span style={{ fontSize: '10px', color: '#38BDF8', fontWeight: 600 }}>
+                      {outletForm.promoBannerList.filter((p) => p.text.trim()).length} {locale === 'id' ? 'pesan aktif' : 'active messages'}
+                    </span>
+                  </div>
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '10px',
+                      background: 'rgba(15, 23, 42, 0.8)',
+                      padding: '6px 10px',
+                      borderRadius: '4px',
+                      overflowX: 'auto',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    <span
+                      style={{
+                        background: 'linear-gradient(135deg, #FF6B00 0%, #FF007A 100%)',
+                        color: '#FFFFFF',
+                        fontSize: '10px',
+                        fontWeight: 900,
+                        padding: '2px 8px',
+                        borderRadius: '4px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <span>📢</span>
+                      <span>INFO & PROMO</span>
+                    </span>
+
+                    <div style={{ display: 'flex', gap: '16px', fontSize: '11px', color: '#F1F5F9' }}>
+                      {outletForm.promoBannerList.filter((p) => p.text.trim()).length === 0 ? (
+                        <span style={{ color: '#64748B', fontStyle: 'italic' }}>
+                          {locale === 'id' ? 'Belum ada teks slogan promo...' : 'No slogans entered...'}
+                        </span>
+                      ) : (
+                        outletForm.promoBannerList
+                          .filter((p) => p.text.trim())
+                          .map((p, idx) => (
+                            <span key={idx} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                              <span>{p.icon}</span>
+                              <span>
+                                {p.text.replace(/\{outletName\}/gi, outletForm.name || (locale === 'id' ? 'Toko Kami' : 'Our Store'))}
+                              </span>
+                            </span>
+                          ))
+                      )}
+                    </div>
+                  </div>
+                </div>
               </div>
+            </div>
+
+            {/* Customer Satisfaction Rating Configuration (Rating Pelanggan) */}
+            <div style={{ padding: '14px', borderRadius: 'var(--radius-md)', background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)', marginBottom: '16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                  ⭐ {locale === 'id' ? 'Rating & Kepuasan Pelanggan (Customer Rating)' : 'Customer Satisfaction Rating'}
+                </span>
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', margin: 0 }}>
+                  <input
+                    type="checkbox"
+                    checked={outletForm.enableCustomerRating}
+                    onChange={(e) => setOutletForm((prev) => ({ ...prev, enableCustomerRating: e.target.checked }))}
+                  />
+                  <span style={{ fontSize: '12px', fontWeight: 600, color: outletForm.enableCustomerRating ? 'var(--color-success)' : 'var(--text-muted)' }}>
+                    {outletForm.enableCustomerRating
+                      ? (locale === 'id' ? 'Aktif' : 'Enabled')
+                      : (locale === 'id' ? 'Nonaktif' : 'Disabled')}
+                  </span>
+                </label>
+              </div>
+
+              <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: outletForm.enableCustomerRating ? '12px' : '0', lineHeight: 1.5 }}>
+                {locale === 'id'
+                  ? 'Saat transaksi POS selesai, layar pelanggan akan otomatis menampilkan pop-up rating 1-5 bintang & feedback. Kasir memiliki hitungan mundur waktu tunggu.'
+                  : 'Upon checkout completion, the customer display prompts 1-5 star ratings & feedback. Cashier screen displays a synchronized countdown timer.'}
+              </p>
+
+              {outletForm.enableCustomerRating && (
+                <div className="form-group" style={{ marginBottom: 0, marginTop: '8px' }}>
+                  <label className="form-label" style={{ fontSize: '12px', display: 'flex', justifyContent: 'space-between' }}>
+                    <span>{locale === 'id' ? 'Durasi Waktu Tunggu Rating di Layar POS' : 'Cashier Rating Wait Timeout'}</span>
+                    <strong style={{ color: 'var(--brand-ocean)' }}>
+                      {outletForm.customerRatingTimeoutSeconds} {locale === 'id' ? 'detik' : 'seconds'}
+                      {outletForm.customerRatingTimeoutSeconds >= 60 && (
+                        <span style={{ color: 'var(--text-muted)', fontWeight: 500, marginLeft: '6px' }}>
+                          ({Math.floor(outletForm.customerRatingTimeoutSeconds / 60)} {locale === 'id' ? 'menit' : 'min'}
+                          {outletForm.customerRatingTimeoutSeconds % 60 > 0 ? ` ${outletForm.customerRatingTimeoutSeconds % 60}s` : ''})
+                        </span>
+                      )}
+                    </strong>
+                  </label>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <input
+                      type="range"
+                      min={5}
+                      max={180}
+                      step={5}
+                      value={outletForm.customerRatingTimeoutSeconds}
+                      onChange={(e) => setOutletForm((prev) => ({ ...prev, customerRatingTimeoutSeconds: Number(e.target.value) || 10 }))}
+                      style={{ flex: 1, accentColor: 'var(--brand-ocean)', cursor: 'pointer' }}
+                    />
+                    <input
+                      type="number"
+                      min={5}
+                      max={180}
+                      className="form-input form-input-sm"
+                      style={{ width: '85px', textAlign: 'center', fontSize: '12px', fontWeight: 700 }}
+                      value={outletForm.customerRatingTimeoutSeconds}
+                      onChange={(e) => setOutletForm((prev) => ({ ...prev, customerRatingTimeoutSeconds: Math.max(5, Math.min(180, Number(e.target.value) || 10)) }))}
+                    />
+                  </div>
+
+                  {/* Quick Preset Buttons */}
+                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '8px' }}>
+                    {[
+                      { sec: 10, label: '10s (Default)' },
+                      { sec: 30, label: '30s' },
+                      { sec: 60, label: '1 Menit (60s)' },
+                      { sec: 120, label: '2 Menit (120s)' },
+                      { sec: 180, label: '3 Menit (180s)' },
+                    ].map((preset) => {
+                      const isSel = outletForm.customerRatingTimeoutSeconds === preset.sec;
+                      return (
+                        <button
+                          key={preset.sec}
+                          type="button"
+                          className={`btn btn-xs ${isSel ? 'btn-primary' : 'btn-secondary'}`}
+                          style={{
+                            padding: '3px 10px',
+                            fontSize: '11px',
+                            fontWeight: isSel ? 700 : 500,
+                            borderRadius: 'var(--radius-full)',
+                          }}
+                          onClick={() => setOutletForm((prev) => ({ ...prev, customerRatingTimeoutSeconds: preset.sec }))}
+                        >
+                          {preset.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <span style={{ fontSize: '10px', color: 'var(--text-muted)', display: 'block', marginTop: '6px' }}>
+                    {locale === 'id'
+                      ? '⏱️ Durasi dapat disetel dari 5 detik hingga 180 detik (3 menit). Kasir tetap dapat menekan tombol lewati kapan saja.'
+                      : '⏱️ Duration can be set from 5s up to 180s (3 minutes). Cashier can click skip anytime.'}
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Negative Stock Mode */}

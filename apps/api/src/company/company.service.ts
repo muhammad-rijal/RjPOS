@@ -139,6 +139,8 @@ export class CompanyService {
         receiptFooter: dto.receiptFooter,
         isDefault: dto.isDefault ?? false,
         allocationPolicy: dto.allocationPolicy as any,
+        enableCustomerRating: dto.enableCustomerRating ?? true,
+        customerRatingTimeoutSeconds: dto.customerRatingTimeoutSeconds ?? 10,
       },
     });
 
@@ -200,6 +202,8 @@ export class CompanyService {
         receiptFooter: dto.receiptFooter,
         isDefault: dto.isDefault,
         allocationPolicy: dto.allocationPolicy as any,
+        enableCustomerRating: dto.enableCustomerRating,
+        customerRatingTimeoutSeconds: dto.customerRatingTimeoutSeconds,
       },
     });
 

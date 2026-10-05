@@ -453,6 +453,8 @@ model Outlet {
   receiptFooter     String?            @db.Text
   isDefault         Boolean            @default(false)
   allocationPolicy  AllocationPolicy?
+  enableCustomerRating Boolean           @default(true)
+  customerRatingTimeoutSeconds Int       @default(10)
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
   organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
@@ -1476,6 +1478,10 @@ model SalesOrder {
   receiptPrintCount     Int               @default(0)
   voidReason            String?           @db.Text
   voidedById            String?
+  ratingScore           Int?
+  ratingFeedback        String?           @db.Text
+  ratingTags            String?           @db.VarChar(255)
+  ratingCreatedAt       DateTime?
   createdAt             DateTime          @default(now())
   updatedAt             DateTime          @updatedAt
   organization          Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)

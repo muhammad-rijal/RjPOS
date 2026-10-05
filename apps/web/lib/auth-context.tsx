@@ -17,6 +17,15 @@ export interface UserOutlet {
   name: string;
   timezone?: string;
   logoUrl?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
+  socialMedia?: string;
+  promoMediaUrl?: string;
+  promoMediaType?: string;
+  promoBannerText?: string;
+  enableCustomerRating?: boolean;
+  customerRatingTimeoutSeconds?: number;
 }
 
 export interface UserWarehouse {

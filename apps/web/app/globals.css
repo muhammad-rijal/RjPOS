@@ -2362,6 +2362,58 @@ body.kiosk-mode-active .pos-container {
   font-size: 16px;
 }
 
+/* Running Social Media & Online Stores Marquee Ticker */
+.running-channels-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.08) 0%, rgba(56, 189, 248, 0.16) 50%, rgba(14, 165, 233, 0.08) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow: 0 2px 12px rgba(56, 189, 248, 0.08);
+  border-radius: var(--radius-full);
+  padding: 4px 8px;
+  width: 100%;
+}
+
+.running-channels-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%);
+  color: #FFFFFF;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
+  flex-shrink: 0;
+  z-index: 3;
+}
+
+.running-channels-viewport {
+  overflow: hidden;
+  flex: 1;
+  position: relative;
+  mask-image: linear-gradient(to right, transparent 0%, black 2%, black 98%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 2%, black 98%, transparent 100%);
+}
+
+.running-channels-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  animation: rjpos-marquee-scroll 34s linear infinite;
+  will-change: transform;
+}
+
+.running-channels-track:hover {
+  animation-play-state: paused;
+}
+
 .promotional-ticker {
   margin-top: 16px;
   width: 100%;
@@ -2535,6 +2587,12 @@ body.kiosk-mode-active .pos-container {
   background: linear-gradient(90deg, #E0F2FE 0%, #BAE6FD 50%, #E0F2FE 100%);
   border: 1px solid #7DD3FC;
   box-shadow: 0 4px 14px rgba(2, 132, 199, 0.1);
+}
+
+.customer-display-fullscreen.theme-light .running-channels-wrapper {
+  background: #F1F5F9;
+  border: 1px solid #CBD5E1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 .customer-display-fullscreen.theme-light .marquee-item {

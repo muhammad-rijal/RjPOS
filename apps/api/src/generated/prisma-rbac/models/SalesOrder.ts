@@ -37,6 +37,7 @@ export type SalesOrderAvgAggregateOutputType = {
   loyaltyDiscountAmount: number | null
   loyaltyPointsEarned: number | null
   receiptPrintCount: number | null
+  ratingScore: number | null
 }
 
 export type SalesOrderSumAggregateOutputType = {
@@ -51,6 +52,7 @@ export type SalesOrderSumAggregateOutputType = {
   loyaltyDiscountAmount: number | null
   loyaltyPointsEarned: number | null
   receiptPrintCount: number | null
+  ratingScore: number | null
 }
 
 export type SalesOrderMinAggregateOutputType = {
@@ -82,6 +84,10 @@ export type SalesOrderMinAggregateOutputType = {
   receiptPrintCount: number | null
   voidReason: string | null
   voidedById: string | null
+  ratingScore: number | null
+  ratingFeedback: string | null
+  ratingTags: string | null
+  ratingCreatedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -115,6 +121,10 @@ export type SalesOrderMaxAggregateOutputType = {
   receiptPrintCount: number | null
   voidReason: string | null
   voidedById: string | null
+  ratingScore: number | null
+  ratingFeedback: string | null
+  ratingTags: string | null
+  ratingCreatedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -148,6 +158,10 @@ export type SalesOrderCountAggregateOutputType = {
   receiptPrintCount: number
   voidReason: number
   voidedById: number
+  ratingScore: number
+  ratingFeedback: number
+  ratingTags: number
+  ratingCreatedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -166,6 +180,7 @@ export type SalesOrderAvgAggregateInputType = {
   loyaltyDiscountAmount?: true
   loyaltyPointsEarned?: true
   receiptPrintCount?: true
+  ratingScore?: true
 }
 
 export type SalesOrderSumAggregateInputType = {
@@ -180,6 +195,7 @@ export type SalesOrderSumAggregateInputType = {
   loyaltyDiscountAmount?: true
   loyaltyPointsEarned?: true
   receiptPrintCount?: true
+  ratingScore?: true
 }
 
 export type SalesOrderMinAggregateInputType = {
@@ -211,6 +227,10 @@ export type SalesOrderMinAggregateInputType = {
   receiptPrintCount?: true
   voidReason?: true
   voidedById?: true
+  ratingScore?: true
+  ratingFeedback?: true
+  ratingTags?: true
+  ratingCreatedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -244,6 +264,10 @@ export type SalesOrderMaxAggregateInputType = {
   receiptPrintCount?: true
   voidReason?: true
   voidedById?: true
+  ratingScore?: true
+  ratingFeedback?: true
+  ratingTags?: true
+  ratingCreatedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -277,6 +301,10 @@ export type SalesOrderCountAggregateInputType = {
   receiptPrintCount?: true
   voidReason?: true
   voidedById?: true
+  ratingScore?: true
+  ratingFeedback?: true
+  ratingTags?: true
+  ratingCreatedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -397,6 +425,10 @@ export type SalesOrderGroupByOutputType = {
   receiptPrintCount: number
   voidReason: string | null
   voidedById: string | null
+  ratingScore: number | null
+  ratingFeedback: string | null
+  ratingTags: string | null
+  ratingCreatedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: SalesOrderCountAggregateOutputType | null
@@ -453,6 +485,10 @@ export type SalesOrderWhereInput = {
   receiptPrintCount?: Prisma.IntFilter<"SalesOrder"> | number
   voidReason?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
   voidedById?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  ratingScore?: Prisma.IntNullableFilter<"SalesOrder"> | number | null
+  ratingFeedback?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  ratingTags?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  ratingCreatedAt?: Prisma.DateTimeNullableFilter<"SalesOrder"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SalesOrder"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SalesOrder"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -500,6 +536,10 @@ export type SalesOrderOrderByWithRelationInput = {
   receiptPrintCount?: Prisma.SortOrder
   voidReason?: Prisma.SortOrderInput | Prisma.SortOrder
   voidedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  ratingScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  ratingFeedback?: Prisma.SortOrderInput | Prisma.SortOrder
+  ratingTags?: Prisma.SortOrderInput | Prisma.SortOrder
+  ratingCreatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
@@ -552,6 +592,10 @@ export type SalesOrderWhereUniqueInput = Prisma.AtLeast<{
   receiptPrintCount?: Prisma.IntFilter<"SalesOrder"> | number
   voidReason?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
   voidedById?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  ratingScore?: Prisma.IntNullableFilter<"SalesOrder"> | number | null
+  ratingFeedback?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  ratingTags?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  ratingCreatedAt?: Prisma.DateTimeNullableFilter<"SalesOrder"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SalesOrder"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SalesOrder"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -599,6 +643,10 @@ export type SalesOrderOrderByWithAggregationInput = {
   receiptPrintCount?: Prisma.SortOrder
   voidReason?: Prisma.SortOrderInput | Prisma.SortOrder
   voidedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  ratingScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  ratingFeedback?: Prisma.SortOrderInput | Prisma.SortOrder
+  ratingTags?: Prisma.SortOrderInput | Prisma.SortOrder
+  ratingCreatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.SalesOrderCountOrderByAggregateInput
@@ -640,6 +688,10 @@ export type SalesOrderScalarWhereWithAggregatesInput = {
   receiptPrintCount?: Prisma.IntWithAggregatesFilter<"SalesOrder"> | number
   voidReason?: Prisma.StringNullableWithAggregatesFilter<"SalesOrder"> | string | null
   voidedById?: Prisma.StringNullableWithAggregatesFilter<"SalesOrder"> | string | null
+  ratingScore?: Prisma.IntNullableWithAggregatesFilter<"SalesOrder"> | number | null
+  ratingFeedback?: Prisma.StringNullableWithAggregatesFilter<"SalesOrder"> | string | null
+  ratingTags?: Prisma.StringNullableWithAggregatesFilter<"SalesOrder"> | string | null
+  ratingCreatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SalesOrder"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SalesOrder"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"SalesOrder"> | Date | string
 }
@@ -665,6 +717,10 @@ export type SalesOrderCreateInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSalesOrdersInput
@@ -712,6 +768,10 @@ export type SalesOrderUncheckedCreateInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutSalesOrderInput
@@ -743,6 +803,10 @@ export type SalesOrderUpdateInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSalesOrdersNestedInput
@@ -790,6 +854,10 @@ export type SalesOrderUncheckedUpdateInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutSalesOrderNestedInput
@@ -829,6 +897,10 @@ export type SalesOrderCreateManyInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -854,6 +926,10 @@ export type SalesOrderUpdateManyMutationInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -887,6 +963,10 @@ export type SalesOrderUncheckedUpdateManyInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -941,6 +1021,10 @@ export type SalesOrderCountOrderByAggregateInput = {
   receiptPrintCount?: Prisma.SortOrder
   voidReason?: Prisma.SortOrder
   voidedById?: Prisma.SortOrder
+  ratingScore?: Prisma.SortOrder
+  ratingFeedback?: Prisma.SortOrder
+  ratingTags?: Prisma.SortOrder
+  ratingCreatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -957,6 +1041,7 @@ export type SalesOrderAvgOrderByAggregateInput = {
   loyaltyDiscountAmount?: Prisma.SortOrder
   loyaltyPointsEarned?: Prisma.SortOrder
   receiptPrintCount?: Prisma.SortOrder
+  ratingScore?: Prisma.SortOrder
 }
 
 export type SalesOrderMaxOrderByAggregateInput = {
@@ -988,6 +1073,10 @@ export type SalesOrderMaxOrderByAggregateInput = {
   receiptPrintCount?: Prisma.SortOrder
   voidReason?: Prisma.SortOrder
   voidedById?: Prisma.SortOrder
+  ratingScore?: Prisma.SortOrder
+  ratingFeedback?: Prisma.SortOrder
+  ratingTags?: Prisma.SortOrder
+  ratingCreatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1021,6 +1110,10 @@ export type SalesOrderMinOrderByAggregateInput = {
   receiptPrintCount?: Prisma.SortOrder
   voidReason?: Prisma.SortOrder
   voidedById?: Prisma.SortOrder
+  ratingScore?: Prisma.SortOrder
+  ratingFeedback?: Prisma.SortOrder
+  ratingTags?: Prisma.SortOrder
+  ratingCreatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1037,6 +1130,7 @@ export type SalesOrderSumOrderByAggregateInput = {
   loyaltyDiscountAmount?: Prisma.SortOrder
   loyaltyPointsEarned?: Prisma.SortOrder
   receiptPrintCount?: Prisma.SortOrder
+  ratingScore?: Prisma.SortOrder
 }
 
 export type SalesOrderScalarRelationFilter = {
@@ -1393,6 +1487,14 @@ export type EnumPaymentStatusFieldUpdateOperationsInput = {
   set?: $Enums.PaymentStatus
 }
 
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type SalesOrderCreateNestedOneWithoutLinesInput = {
   create?: Prisma.XOR<Prisma.SalesOrderCreateWithoutLinesInput, Prisma.SalesOrderUncheckedCreateWithoutLinesInput>
   connectOrCreate?: Prisma.SalesOrderCreateOrConnectWithoutLinesInput
@@ -1506,6 +1608,10 @@ export type SalesOrderCreateWithoutOrganizationInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   outlet: Prisma.OutletCreateNestedOneWithoutSalesOrdersInput
@@ -1551,6 +1657,10 @@ export type SalesOrderUncheckedCreateWithoutOrganizationInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutSalesOrderInput
@@ -1619,6 +1729,10 @@ export type SalesOrderScalarWhereInput = {
   receiptPrintCount?: Prisma.IntFilter<"SalesOrder"> | number
   voidReason?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
   voidedById?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  ratingScore?: Prisma.IntNullableFilter<"SalesOrder"> | number | null
+  ratingFeedback?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  ratingTags?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  ratingCreatedAt?: Prisma.DateTimeNullableFilter<"SalesOrder"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SalesOrder"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SalesOrder"> | Date | string
 }
@@ -1644,6 +1758,10 @@ export type SalesOrderCreateWithoutCashierInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSalesOrdersInput
@@ -1689,6 +1807,10 @@ export type SalesOrderUncheckedCreateWithoutCashierInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutSalesOrderInput
@@ -1746,6 +1868,10 @@ export type SalesOrderCreateWithoutOutletInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSalesOrdersInput
@@ -1791,6 +1917,10 @@ export type SalesOrderUncheckedCreateWithoutOutletInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutSalesOrderInput
@@ -1848,6 +1978,10 @@ export type SalesOrderCreateWithoutWarehouseInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSalesOrdersInput
@@ -1893,6 +2027,10 @@ export type SalesOrderUncheckedCreateWithoutWarehouseInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutSalesOrderInput
@@ -1950,6 +2088,10 @@ export type SalesOrderCreateWithoutRegisterInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSalesOrdersInput
@@ -1995,6 +2137,10 @@ export type SalesOrderUncheckedCreateWithoutRegisterInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutSalesOrderInput
@@ -2052,6 +2198,10 @@ export type SalesOrderCreateWithoutCustomerInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSalesOrdersInput
@@ -2097,6 +2247,10 @@ export type SalesOrderUncheckedCreateWithoutCustomerInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutSalesOrderInput
@@ -2154,6 +2308,10 @@ export type SalesOrderCreateWithoutSalesChannelInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSalesOrdersInput
@@ -2199,6 +2357,10 @@ export type SalesOrderUncheckedCreateWithoutSalesChannelInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutSalesOrderInput
@@ -2256,6 +2418,10 @@ export type SalesOrderCreateWithoutPosSessionInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSalesOrdersInput
@@ -2301,6 +2467,10 @@ export type SalesOrderUncheckedCreateWithoutPosSessionInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutSalesOrderInput
@@ -2358,6 +2528,10 @@ export type SalesOrderCreateWithoutLinesInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSalesOrdersInput
@@ -2404,6 +2578,10 @@ export type SalesOrderUncheckedCreateWithoutLinesInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   invoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutSalesOrderInput
@@ -2450,6 +2628,10 @@ export type SalesOrderUpdateWithoutLinesInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSalesOrdersNestedInput
@@ -2496,6 +2678,10 @@ export type SalesOrderUncheckedUpdateWithoutLinesInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   invoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutSalesOrderNestedInput
@@ -2526,6 +2712,10 @@ export type SalesOrderCreateWithoutInvoicesInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSalesOrdersInput
@@ -2572,6 +2762,10 @@ export type SalesOrderUncheckedCreateWithoutInvoicesInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutSalesOrderInput
@@ -2618,6 +2812,10 @@ export type SalesOrderUpdateWithoutInvoicesInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSalesOrdersNestedInput
@@ -2664,6 +2862,10 @@ export type SalesOrderUncheckedUpdateWithoutInvoicesInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutSalesOrderNestedInput
@@ -2694,6 +2896,10 @@ export type SalesOrderCreateWithoutPaymentsInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSalesOrdersInput
@@ -2740,6 +2946,10 @@ export type SalesOrderUncheckedCreateWithoutPaymentsInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutSalesOrderInput
@@ -2786,6 +2996,10 @@ export type SalesOrderUpdateWithoutPaymentsInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSalesOrdersNestedInput
@@ -2832,6 +3046,10 @@ export type SalesOrderUncheckedUpdateWithoutPaymentsInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutSalesOrderNestedInput
@@ -2862,6 +3080,10 @@ export type SalesOrderCreateWithoutReturnsInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSalesOrdersInput
@@ -2908,6 +3130,10 @@ export type SalesOrderUncheckedCreateWithoutReturnsInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutSalesOrderInput
@@ -2954,6 +3180,10 @@ export type SalesOrderUpdateWithoutReturnsInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSalesOrdersNestedInput
@@ -3000,6 +3230,10 @@ export type SalesOrderUncheckedUpdateWithoutReturnsInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutSalesOrderNestedInput
@@ -3030,6 +3264,10 @@ export type SalesOrderCreateWithoutPromotionUsagesInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSalesOrdersInput
@@ -3076,6 +3314,10 @@ export type SalesOrderUncheckedCreateWithoutPromotionUsagesInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutSalesOrderInput
@@ -3122,6 +3364,10 @@ export type SalesOrderUpdateWithoutPromotionUsagesInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSalesOrdersNestedInput
@@ -3168,6 +3414,10 @@ export type SalesOrderUncheckedUpdateWithoutPromotionUsagesInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutSalesOrderNestedInput
@@ -3198,6 +3448,10 @@ export type SalesOrderCreateWithoutLoyaltyLedgersInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutSalesOrdersInput
@@ -3244,6 +3498,10 @@ export type SalesOrderUncheckedCreateWithoutLoyaltyLedgersInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutSalesOrderInput
@@ -3290,6 +3548,10 @@ export type SalesOrderUpdateWithoutLoyaltyLedgersInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSalesOrdersNestedInput
@@ -3336,6 +3598,10 @@ export type SalesOrderUncheckedUpdateWithoutLoyaltyLedgersInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutSalesOrderNestedInput
@@ -3373,6 +3639,10 @@ export type SalesOrderCreateManyOrganizationInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3398,6 +3668,10 @@ export type SalesOrderUpdateWithoutOrganizationInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   outlet?: Prisma.OutletUpdateOneRequiredWithoutSalesOrdersNestedInput
@@ -3443,6 +3717,10 @@ export type SalesOrderUncheckedUpdateWithoutOrganizationInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutSalesOrderNestedInput
@@ -3481,6 +3759,10 @@ export type SalesOrderUncheckedUpdateManyWithoutOrganizationInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -3513,6 +3795,10 @@ export type SalesOrderCreateManyCashierInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3538,6 +3824,10 @@ export type SalesOrderUpdateWithoutCashierInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSalesOrdersNestedInput
@@ -3583,6 +3873,10 @@ export type SalesOrderUncheckedUpdateWithoutCashierInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutSalesOrderNestedInput
@@ -3621,6 +3915,10 @@ export type SalesOrderUncheckedUpdateManyWithoutCashierInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -3653,6 +3951,10 @@ export type SalesOrderCreateManyOutletInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3678,6 +3980,10 @@ export type SalesOrderUpdateWithoutOutletInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSalesOrdersNestedInput
@@ -3723,6 +4029,10 @@ export type SalesOrderUncheckedUpdateWithoutOutletInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutSalesOrderNestedInput
@@ -3761,6 +4071,10 @@ export type SalesOrderUncheckedUpdateManyWithoutOutletInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -3793,6 +4107,10 @@ export type SalesOrderCreateManyWarehouseInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3818,6 +4136,10 @@ export type SalesOrderUpdateWithoutWarehouseInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSalesOrdersNestedInput
@@ -3863,6 +4185,10 @@ export type SalesOrderUncheckedUpdateWithoutWarehouseInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutSalesOrderNestedInput
@@ -3901,6 +4227,10 @@ export type SalesOrderUncheckedUpdateManyWithoutWarehouseInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -3933,6 +4263,10 @@ export type SalesOrderCreateManyRegisterInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3958,6 +4292,10 @@ export type SalesOrderUpdateWithoutRegisterInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSalesOrdersNestedInput
@@ -4003,6 +4341,10 @@ export type SalesOrderUncheckedUpdateWithoutRegisterInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutSalesOrderNestedInput
@@ -4041,6 +4383,10 @@ export type SalesOrderUncheckedUpdateManyWithoutRegisterInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -4073,6 +4419,10 @@ export type SalesOrderCreateManyCustomerInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -4098,6 +4448,10 @@ export type SalesOrderUpdateWithoutCustomerInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSalesOrdersNestedInput
@@ -4143,6 +4497,10 @@ export type SalesOrderUncheckedUpdateWithoutCustomerInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutSalesOrderNestedInput
@@ -4181,6 +4539,10 @@ export type SalesOrderUncheckedUpdateManyWithoutCustomerInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -4213,6 +4575,10 @@ export type SalesOrderCreateManySalesChannelInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -4238,6 +4604,10 @@ export type SalesOrderUpdateWithoutSalesChannelInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSalesOrdersNestedInput
@@ -4283,6 +4653,10 @@ export type SalesOrderUncheckedUpdateWithoutSalesChannelInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutSalesOrderNestedInput
@@ -4321,6 +4695,10 @@ export type SalesOrderUncheckedUpdateManyWithoutSalesChannelInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -4353,6 +4731,10 @@ export type SalesOrderCreateManyPosSessionInput = {
   receiptPrintCount?: number
   voidReason?: string | null
   voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -4378,6 +4760,10 @@ export type SalesOrderUpdateWithoutPosSessionInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutSalesOrdersNestedInput
@@ -4423,6 +4809,10 @@ export type SalesOrderUncheckedUpdateWithoutPosSessionInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutSalesOrderNestedInput
@@ -4461,6 +4851,10 @@ export type SalesOrderUncheckedUpdateManyWithoutPosSessionInput = {
   receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
   voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -4570,6 +4964,10 @@ export type SalesOrderSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   receiptPrintCount?: boolean
   voidReason?: boolean
   voidedById?: boolean
+  ratingScore?: boolean
+  ratingFeedback?: boolean
+  ratingTags?: boolean
+  ratingCreatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -4620,11 +5018,15 @@ export type SalesOrderSelectScalar = {
   receiptPrintCount?: boolean
   voidReason?: boolean
   voidedById?: boolean
+  ratingScore?: boolean
+  ratingFeedback?: boolean
+  ratingTags?: boolean
+  ratingCreatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type SalesOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "warehouseId" | "registerId" | "posSessionId" | "cashierUserId" | "customerId" | "salesChannelId" | "orderNumber" | "orderDate" | "status" | "subtotal" | "discountAmount" | "taxAmount" | "roundingAmount" | "totalAmount" | "paidAmount" | "changeAmount" | "voucherCode" | "loyaltyPointsRedeemed" | "loyaltyDiscountAmount" | "loyaltyPointsEarned" | "paymentStatus" | "notes" | "receiptPrintCount" | "voidReason" | "voidedById" | "createdAt" | "updatedAt", ExtArgs["result"]["salesOrder"]>
+export type SalesOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "warehouseId" | "registerId" | "posSessionId" | "cashierUserId" | "customerId" | "salesChannelId" | "orderNumber" | "orderDate" | "status" | "subtotal" | "discountAmount" | "taxAmount" | "roundingAmount" | "totalAmount" | "paidAmount" | "changeAmount" | "voucherCode" | "loyaltyPointsRedeemed" | "loyaltyDiscountAmount" | "loyaltyPointsEarned" | "paymentStatus" | "notes" | "receiptPrintCount" | "voidReason" | "voidedById" | "ratingScore" | "ratingFeedback" | "ratingTags" | "ratingCreatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["salesOrder"]>
 export type SalesOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
@@ -4690,6 +5092,10 @@ export type $SalesOrderPayload<ExtArgs extends runtime.Types.Extensions.Internal
     receiptPrintCount: number
     voidReason: string | null
     voidedById: string | null
+    ratingScore: number | null
+    ratingFeedback: string | null
+    ratingTags: string | null
+    ratingCreatedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["salesOrder"]>
@@ -5103,6 +5509,10 @@ export interface SalesOrderFieldRefs {
   readonly receiptPrintCount: Prisma.FieldRef<"SalesOrder", 'Int'>
   readonly voidReason: Prisma.FieldRef<"SalesOrder", 'String'>
   readonly voidedById: Prisma.FieldRef<"SalesOrder", 'String'>
+  readonly ratingScore: Prisma.FieldRef<"SalesOrder", 'Int'>
+  readonly ratingFeedback: Prisma.FieldRef<"SalesOrder", 'String'>
+  readonly ratingTags: Prisma.FieldRef<"SalesOrder", 'String'>
+  readonly ratingCreatedAt: Prisma.FieldRef<"SalesOrder", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"SalesOrder", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"SalesOrder", 'DateTime'>
 }

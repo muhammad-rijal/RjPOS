@@ -1346,6 +1346,8 @@ export class PosCartService {
       promoBannerText: register.outlet.promoBannerText,
       registerName: register.name,
       branding: 'Powered by RjPOS',
+      enableCustomerRating: register.outlet.enableCustomerRating ?? true,
+      customerRatingTimeoutSeconds: register.outlet.customerRatingTimeoutSeconds ?? 10,
     };
 
     if (!session) {
@@ -1365,6 +1367,22 @@ export class PosCartService {
       },
     });
 
+    // Check recent completed order for ratings
+    const recentCompletedOrder = await this.db.salesOrder.findFirst({
+      where: {
+        posSessionId: session.id,
+        createdAt: { gte: new Date(Date.now() - 120000) },
+      },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        orderNumber: true,
+        totalAmount: true,
+        ratingScore: true,
+        customer: { select: { name: true } },
+      },
+    });
+
     if (!activeCart || activeCart.lines.length === 0) {
       return {
         status: 'WAITING_FOR_ITEMS',
@@ -1372,6 +1390,13 @@ export class PosCartService {
         cashierName: session.cashier.displayName,
         storeInfo,
         cart: null,
+        recentCompletedOrder: recentCompletedOrder ? {
+          id: recentCompletedOrder.id,
+          orderNumber: recentCompletedOrder.orderNumber,
+          totalAmount: recentCompletedOrder.totalAmount,
+          customerName: recentCompletedOrder.customer?.name ?? null,
+          hasRated: !!recentCompletedOrder.ratingScore,
+        } : null,
       };
     }
 
@@ -1394,6 +1419,203 @@ export class PosCartService {
           promoName: l.promoName || null,
         })),
         summary: formattedCart.summary,
+      },
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // CUSTOMER SATISFACTION RATING SUBMISSION & REPORTING
+  // -------------------------------------------------------------------------
+
+  async submitCustomerRating(orderId: string, dto: { ratingScore: number; ratingFeedback?: string; ratingTags?: string[] | string }) {
+    const order = await this.db.salesOrder.findUnique({
+      where: { id: orderId },
+      include: { outlet: true },
+    });
+
+    if (!order) {
+      throw new NotFoundException('Transaction not found');
+    }
+
+    const score = Math.max(1, Math.min(5, Math.round(Number(dto.ratingScore) || 5)));
+    const tagsString = Array.isArray(dto.ratingTags) ? dto.ratingTags.join(', ') : (dto.ratingTags || null);
+
+    const updated = await this.db.salesOrder.update({
+      where: { id: orderId },
+      data: {
+        ratingScore: score,
+        ratingFeedback: dto.ratingFeedback ? String(dto.ratingFeedback).trim() : null,
+        ratingTags: tagsString,
+        ratingCreatedAt: new Date(),
+      },
+    });
+
+    await this.audit.record({
+      organizationId: order.organizationId,
+      actorUserId: order.cashierUserId,
+      action: 'pos.customer_rating.submit',
+      entityType: 'SalesOrder',
+      entityId: order.id,
+      metadata: {
+        orderNumber: order.orderNumber,
+        score,
+        tags: dto.ratingTags,
+      },
+    });
+
+    return {
+      success: true,
+      message: 'Rating submitted successfully',
+      ratingScore: score,
+      orderNumber: updated.orderNumber,
+    };
+  }
+
+  async getCustomerRatingsReport(
+    organizationId: string,
+    params: {
+      outletId?: string;
+      cashierUserId?: string;
+      startDate?: string;
+      endDate?: string;
+      minScore?: number;
+      maxScore?: number;
+      ratingScore?: number;
+      page?: number;
+      limit?: number;
+    },
+  ) {
+    const where: any = {
+      organizationId,
+      ratingScore: { not: null },
+    };
+
+    if (params.outletId && params.outletId !== 'ALL') {
+      where.outletId = params.outletId;
+    }
+    if (params.cashierUserId && params.cashierUserId !== 'ALL') {
+      where.cashierUserId = params.cashierUserId;
+    }
+    if (params.ratingScore) {
+      where.ratingScore = Number(params.ratingScore);
+    }
+
+    const parseSafeDate = (val?: string, isEnd: boolean = false): Date | undefined => {
+      if (!val) return undefined;
+      let d = new Date(val);
+      if (isNaN(d.getTime())) {
+        d = new Date(isEnd ? `${val}T23:59:59.999Z` : `${val}T00:00:00.000Z`);
+      }
+      return isNaN(d.getTime()) ? undefined : d;
+    };
+
+    const startDateObj = parseSafeDate(params.startDate, false);
+    const endDateObj = parseSafeDate(params.endDate, true);
+
+    if (startDateObj || endDateObj) {
+      where.createdAt = {};
+      if (startDateObj) where.createdAt.gte = startDateObj;
+      if (endDateObj) where.createdAt.lte = endDateObj;
+    }
+
+    const page = Math.max(1, Number(params.page) || 1);
+    const limit = Math.max(1, Math.min(100, Number(params.limit) || 20));
+    const skip = (page - 1) * limit;
+
+    const [totalOrdersWithRating, totalCompletedOrders, orders, scoreGroups] = await Promise.all([
+      this.db.salesOrder.count({ where }),
+      this.db.salesOrder.count({
+        where: {
+          organizationId,
+          status: 'COMPLETED',
+          ...(params.outletId && params.outletId !== 'ALL' ? { outletId: params.outletId } : {}),
+          ...(params.cashierUserId && params.cashierUserId !== 'ALL' ? { cashierUserId: params.cashierUserId } : {}),
+          ...(startDateObj || endDateObj
+            ? {
+                createdAt: {
+                  ...(startDateObj ? { gte: startDateObj } : {}),
+                  ...(endDateObj ? { lte: endDateObj } : {}),
+                },
+              }
+            : {}),
+        },
+      }),
+      this.db.salesOrder.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { ratingCreatedAt: 'desc' },
+        include: {
+          outlet: { select: { id: true, name: true, code: true } },
+          cashier: { select: { id: true, displayName: true, email: true } },
+          customer: { select: { id: true, name: true, phone: true } },
+        },
+      }),
+      this.db.salesOrder.groupBy({
+        by: ['ratingScore'],
+        where,
+        _count: { ratingScore: true },
+      }),
+    ]);
+
+    const breakdown: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    let sumScore = 0;
+    scoreGroups.forEach((g) => {
+      if (g.ratingScore && g.ratingScore >= 1 && g.ratingScore <= 5) {
+        breakdown[g.ratingScore] = g._count.ratingScore;
+        sumScore += g.ratingScore * g._count.ratingScore;
+      }
+    });
+
+    const averageRating = totalOrdersWithRating > 0 ? Number((sumScore / totalOrdersWithRating).toFixed(2)) : 0;
+    const responseRate = totalCompletedOrders > 0 ? Number(((totalOrdersWithRating / totalCompletedOrders) * 100).toFixed(1)) : 0;
+
+    const starDistribution = {
+      star5: { count: breakdown[5] || 0, percent: totalOrdersWithRating > 0 ? ((breakdown[5] || 0) / totalOrdersWithRating) * 100 : 0 },
+      star4: { count: breakdown[4] || 0, percent: totalOrdersWithRating > 0 ? ((breakdown[4] || 0) / totalOrdersWithRating) * 100 : 0 },
+      star3: { count: breakdown[3] || 0, percent: totalOrdersWithRating > 0 ? ((breakdown[3] || 0) / totalOrdersWithRating) * 100 : 0 },
+      star2: { count: breakdown[2] || 0, percent: totalOrdersWithRating > 0 ? ((breakdown[2] || 0) / totalOrdersWithRating) * 100 : 0 },
+      star1: { count: breakdown[1] || 0, percent: totalOrdersWithRating > 0 ? ((breakdown[1] || 0) / totalOrdersWithRating) * 100 : 0 },
+    };
+
+    const ratingsList = orders.map((o) => ({
+      orderId: o.id,
+      id: o.id,
+      orderNumber: o.orderNumber,
+      orderDate: o.orderDate,
+      totalAmount: o.totalAmount,
+      grandTotal: o.totalAmount,
+      outletName: o.outlet?.name,
+      cashierName: o.cashier?.displayName || o.cashier?.email,
+      customerName: o.customer?.name,
+      outlet: o.outlet,
+      cashier: o.cashier,
+      customer: o.customer,
+      ratingScore: o.ratingScore,
+      ratingFeedback: o.ratingFeedback,
+      ratingTags: o.ratingTags,
+      ratingCreatedAt: o.ratingCreatedAt || o.createdAt,
+    }));
+
+    return {
+      summary: {
+        averageRating,
+        totalRatings: totalOrdersWithRating,
+        ratedTransactions: totalOrdersWithRating,
+        totalTransactions: totalCompletedOrders,
+        totalCompletedOrders,
+        responseRatePercent: responseRate,
+        responseRate,
+        breakdown,
+        starDistribution,
+      },
+      ratings: ratingsList,
+      data: ratingsList,
+      pagination: {
+        page,
+        limit,
+        total: totalOrdersWithRating,
+        totalPages: Math.ceil(totalOrdersWithRating / limit) || 1,
       },
     };
   }

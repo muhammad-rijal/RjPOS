@@ -287,6 +287,33 @@ export default function PosPage() {
   const [receiptData, setReceiptData] = useState<ReceiptData | null>(null);
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
   const [receiptPaperWidth, setReceiptPaperWidth] = useState<'58mm' | '80mm'>('80mm');
+  const [ratingCountdown, setRatingCountdown] = useState<number | null>(null);
+
+  // Countdown timer for Customer Rating wait at cashier screen
+  useEffect(() => {
+    if (ratingCountdown === null || ratingCountdown <= 0) {
+      if (ratingCountdown === 0) {
+        setRatingCountdown(null);
+      }
+      return;
+    }
+    const timer = setInterval(() => {
+      setRatingCountdown((prev) => {
+        if (prev === null || prev <= 1) {
+          clearInterval(timer);
+          return null;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [ratingCountdown]);
+
+  const handleDismissRatingWait = () => {
+    setRatingCountdown(null);
+    setReceiptModalOpen(false);
+    syncToCustomerDisplay(null, 'IDLE');
+  };
 
   // Cash In / Out State
   const [cashAdjustModalOpen, setCashAdjustModalOpen] = useState(false);
@@ -327,7 +354,14 @@ export default function PosPage() {
   const syncToCustomerDisplay = (
     cartData: PosCart | null,
     status: 'IDLE' | 'SCANNING' | 'PAYMENT' | 'COMPLETED' = 'SCANNING',
-    extra?: { paymentMethod?: string; amountPaid?: number; changeDue?: number }
+    extra?: {
+      paymentMethod?: string;
+      amountPaid?: number;
+      changeDue?: number;
+      orderId?: string;
+      enableCustomerRating?: boolean;
+      customerRatingTimeoutSeconds?: number;
+    }
   ) => {
     try {
       if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
@@ -345,6 +379,9 @@ export default function PosPage() {
           promoMediaUrl: (activeOutlet as any)?.promoMediaUrl || (activeSession as any)?.outlet?.promoMediaUrl,
           promoMediaType: (activeOutlet as any)?.promoMediaType || (activeSession as any)?.outlet?.promoMediaType || 'IMAGE',
           promoBannerText: (activeOutlet as any)?.promoBannerText || (activeSession as any)?.outlet?.promoBannerText,
+          orderId: extra?.orderId,
+          enableCustomerRating: extra?.enableCustomerRating !== undefined ? extra.enableCustomerRating : (activeOutlet?.enableCustomerRating !== false),
+          customerRatingTimeoutSeconds: extra?.customerRatingTimeoutSeconds || activeOutlet?.customerRatingTimeoutSeconds || 10,
           customerName: cartData?.customer?.name,
           items: (cartData?.lines || []).map((l: any) => {
             const pObj = l.product || products.find((p) => p.id === l.productId);
@@ -550,11 +587,13 @@ export default function PosPage() {
   };
 
   // Load / Create Active Cart for current session
-  const loadCart = async (sessionId: string) => {
+  const loadCart = async (sessionId: string, skipSyncToDisplay: boolean = false) => {
     try {
       const res = await api.get<PosCart>(`/pos/carts/active?posSessionId=${sessionId}`);
       setCart(res);
-      syncToCustomerDisplay(res, 'SCANNING');
+      if (!skipSyncToDisplay) {
+        syncToCustomerDisplay(res, 'SCANNING');
+      }
     } catch (err: any) {
       showNotification('error', err.message || 'Gagal memuat keranjang');
     }
@@ -1407,18 +1446,28 @@ export default function PosPage() {
       setReceiptModalOpen(true);
       setCheckoutModalOpen(false);
 
+      const enableRating = activeOutlet?.enableCustomerRating !== false;
+      const timeoutSec = activeOutlet?.customerRatingTimeoutSeconds || 10;
+
       syncToCustomerDisplay(cart, 'COMPLETED', {
         paymentMethod: paymentsPayload.map((p) => paymentMethods.find((pm) => pm.id === p.paymentMethodId)?.name || p.paymentMethodId).join(', '),
         amountPaid: totalPaidNum,
         changeDue: changeDue,
+        orderId: res.salesOrderId || res.id,
+        enableCustomerRating: enableRating,
+        customerRatingTimeoutSeconds: timeoutSec,
       });
 
-      showNotification('success', 'Transaksi pembayaran berhasil diselesaikan!');
-      loadCart(activeSession.id);
+      if (enableRating) {
+        setRatingCountdown(timeoutSec);
+      }
+
+      showNotification('success', locale === 'id' ? 'Transaksi pembayaran berhasil diselesaikan!' : 'Payment transaction completed successfully!');
+      loadCart(activeSession.id, true);
       loadProducts(true);
     } catch (err: any) {
 
-      showNotification('error', err.message || 'Gagal memproses transaksi checkout');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal memproses transaksi checkout' : 'Failed to process checkout'));
     } finally {
       setProcessingCheckout(false);
     }
@@ -3317,13 +3366,67 @@ export default function PosPage() {
               </div>
             </div>
 
+            {/* Customer Rating Wait Info Bar */}
+            {ratingCountdown !== null && ratingCountdown > 0 && (
+              <div
+                style={{
+                  marginTop: '14px',
+                  padding: '10px 14px',
+                  borderRadius: '10px',
+                  background: 'rgba(245, 158, 11, 0.1)',
+                  border: '1px solid rgba(245, 158, 11, 0.35)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                }}
+              >
+                <span style={{ fontSize: '18px' }}>⭐</span>
+                <div style={{ flex: 1 }}>
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: '#f59e0b', display: 'block' }}>
+                    {locale === 'id' ? 'Layar Pelanggan Sedang Menampilkan Form Rating Kepuasan' : 'Customer Display Showing Rating Prompt'}
+                  </span>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                    {(() => {
+                      const displayCd = ratingCountdown >= 60
+                        ? `${Math.floor(ratingCountdown / 60)}m ${ratingCountdown % 60}s`
+                        : `${ratingCountdown} detik`;
+                      return locale === 'id'
+                        ? `Waktu tunggu otomatis: ${displayCd} tersisa`
+                        : `Auto-wait timeout: ${ratingCountdown >= 60 ? `${Math.floor(ratingCountdown / 60)}m ${ratingCountdown % 60}s` : `${ratingCountdown}s`} remaining`;
+                    })()}
+                  </span>
+                </div>
+              </div>
+            )}
+
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px' }}>
               <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
-                🖨️ Cetak Struk
+                🖨️ {locale === 'id' ? 'Cetak Struk' : 'Print Receipt'}
               </button>
-              <button type="button" className="btn btn-primary" onClick={() => setReceiptModalOpen(false)}>
-                Transaksi Baru →
-              </button>
+              {ratingCountdown !== null && ratingCountdown > 0 ? (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  style={{ fontWeight: 800, background: '#f59e0b', borderColor: '#d97706', color: '#000' }}
+                  onClick={handleDismissRatingWait}
+                >
+                  ⚡ {locale === 'id'
+                    ? `Lewati / Transaksi Baru (${ratingCountdown >= 60 ? `${Math.floor(ratingCountdown / 60)}m ${ratingCountdown % 60}s` : `${ratingCountdown}s`})`
+                    : `Skip / New Sale (${ratingCountdown >= 60 ? `${Math.floor(ratingCountdown / 60)}m ${ratingCountdown % 60}s` : `${ratingCountdown}s`})`}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => {
+                    setRatingCountdown(null);
+                    setReceiptModalOpen(false);
+                    syncToCustomerDisplay(null, 'IDLE');
+                  }}
+                >
+                  {locale === 'id' ? 'Transaksi Baru →' : 'New Transaction →'}
+                </button>
+              )}
             </div>
           </div>
         )}

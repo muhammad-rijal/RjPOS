@@ -60,6 +60,10 @@ interface SalesOrderItem {
   paidAmount: number;
   changeAmount: number;
   createdAt: string;
+  ratingScore?: number | null;
+  ratingFeedback?: string | null;
+  ratingTags?: string | null;
+  ratingCreatedAt?: string | null;
   outlet?: { id: string; name: string };
   register?: { id: string; name: string };
   cashier?: { id: string; displayName?: string; email: string };
@@ -653,6 +657,7 @@ function SalesOrdersContent() {
                 <th>{t('sales.cashierRegister')}</th>
                 <th>{t('sales.paymentMethod')}</th>
                 <th>{t('common.status')}</th>
+                <th style={{ textAlign: 'center' }}>⭐ Rating</th>
                 <th style={{ textAlign: 'right' }}>{t('sales.totalAmount')}</th>
                 <th style={{ textAlign: 'center' }}>{t('common.actions')}</th>
               </tr>
@@ -660,13 +665,13 @@ function SalesOrdersContent() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={8} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                  <td colSpan={9} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
                     {t('common.loading')}
                   </td>
                 </tr>
               ) : filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={8} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                  <td colSpan={9} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
                     {t('sales.noOrders')}
                   </td>
                 </tr>
@@ -699,6 +704,30 @@ function SalesOrdersContent() {
                       <span className={`badge ${o.status === 'COMPLETED' ? 'badge-success' : o.status === 'VOIDED' ? 'badge-danger' : 'badge-warning'}`}>
                         {o.status}
                       </span>
+                    </td>
+                    <td style={{ textAlign: 'center' }}>
+                      {o.ratingScore ? (
+                        <span
+                          className="badge badge-warning"
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            fontSize: '11px',
+                            fontWeight: 800,
+                            background: 'rgba(245, 158, 11, 0.15)',
+                            border: '1px solid rgba(245, 158, 11, 0.4)',
+                            color: '#f59e0b',
+                            padding: '3px 8px',
+                            borderRadius: 'var(--radius-full)',
+                          }}
+                          title={o.ratingFeedback || o.ratingTags || `${o.ratingScore} / 5`}
+                        >
+                          ⭐ {o.ratingScore}/5
+                        </span>
+                      ) : (
+                        <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>-</span>
+                      )}
                     </td>
                     <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
                       {(() => {
@@ -925,6 +954,97 @@ function SalesOrdersContent() {
                     <strong style={{ color: 'var(--brand-ocean)' }}>{fmtCurrency(selectedOrder.totalAmount)}</strong>
                   </div>
                 </div>
+
+                {/* Customer Satisfaction Rating Box */}
+                {selectedOrder.ratingScore ? (
+                  <div style={{
+                    padding: '14px 16px',
+                    borderRadius: '10px',
+                    background: 'rgba(245, 158, 11, 0.08)',
+                    border: '1.5px solid rgba(245, 158, 11, 0.3)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px',
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ fontSize: '20px' }}>⭐</span>
+                        <div>
+                          <strong style={{ fontSize: '14px', color: '#f59e0b' }}>
+                            {locale === 'id' ? 'Penilaian Kepuasan Pelanggan (CSAT)' : 'Customer Satisfaction Rating (CSAT)'}
+                          </strong>
+                          {selectedOrder.ratingCreatedAt && (
+                            <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>
+                              {fmtDate(selectedOrder.ratingCreatedAt)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <div style={{ fontSize: '18px', color: '#f59e0b', letterSpacing: '2px' }}>
+                          {'★'.repeat(selectedOrder.ratingScore)}{'☆'.repeat(5 - selectedOrder.ratingScore)}
+                        </div>
+                        <span className="badge badge-warning" style={{ fontSize: '12px', fontWeight: 800 }}>
+                          {selectedOrder.ratingScore} / 5 ({
+                            selectedOrder.ratingScore === 5 ? (locale === 'id' ? 'Sangat Puas' : 'Very Satisfied') :
+                            selectedOrder.ratingScore === 4 ? (locale === 'id' ? 'Puas' : 'Satisfied') :
+                            selectedOrder.ratingScore === 3 ? (locale === 'id' ? 'Cukup' : 'Neutral') :
+                            selectedOrder.ratingScore === 2 ? (locale === 'id' ? 'Kurang Puas' : 'Dissatisfied') :
+                            (locale === 'id' ? 'Sangat Kecewa' : 'Very Dissatisfied')
+                          })
+                        </span>
+                      </div>
+                    </div>
+
+                    {selectedOrder.ratingTags && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '4px' }}>
+                        {selectedOrder.ratingTags.split(',').map((tag: string, tIdx: number) => (
+                          <span key={tIdx} style={{
+                            padding: '3px 10px',
+                            borderRadius: 'var(--radius-full)',
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            background: 'rgba(56, 189, 248, 0.15)',
+                            border: '1px solid rgba(56, 189, 248, 0.4)',
+                            color: '#38bdf8',
+                          }}>
+                            {tag.trim()}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    {selectedOrder.ratingFeedback && (
+                      <div style={{
+                        marginTop: '4px',
+                        padding: '8px 12px',
+                        borderRadius: '6px',
+                        background: 'var(--bg-canvas)',
+                        border: '1px dashed var(--border-subtle)',
+                        fontSize: '12px',
+                        fontStyle: 'italic',
+                        color: 'var(--text-main)',
+                      }}>
+                        💬 &ldquo;{selectedOrder.ratingFeedback}&rdquo;
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div style={{
+                    padding: '10px 14px',
+                    borderRadius: '8px',
+                    background: 'var(--bg-canvas)',
+                    border: '1px solid var(--border-subtle)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    fontSize: '12px',
+                    color: 'var(--text-muted)',
+                  }}>
+                    <span>⭐</span>
+                    <span>{locale === 'id' ? 'Belum ada penilaian kepuasan pelanggan untuk transaksi ini.' : 'No customer rating recorded for this transaction.'}</span>
+                  </div>
+                )}
 
                 {/* Line Items */}
                 <div>

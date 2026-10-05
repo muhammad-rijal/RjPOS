@@ -227,7 +227,13 @@ export class MarketingInsightsService {
     // 9. Compute Payment Method Preferences
     const paymentPreferences = this.computePaymentPreferences(orders);
 
-    // 10. General Marketing Health KPIs
+    // 10. Compute CSAT & Customer Experience Intelligence
+    const csatIntelligence = this.computeCsatIntelligence(orders);
+
+    // 11. Compute Product Portfolio 4-Quadrant Matrix (Stars, Plowhorses, Puzzles, Dogs)
+    const productPortfolioMatrix = this.computeProductPortfolioMatrix(orders);
+
+    // 12. General Marketing Health KPIs
     const totalRevenue90d = orders.reduce((sum, o) => sum + o.totalAmount, 0);
     const totalOrders90d = orders.length;
     const avgBasketSize = totalOrders90d > 0
@@ -262,6 +268,8 @@ export class MarketingInsightsService {
       staffPerformance,
       hourlyCategoryInsights,
       paymentPreferences,
+      csatIntelligence,
+      productPortfolioMatrix,
     };
   }
 
@@ -1023,5 +1031,239 @@ export class MarketingInsightsService {
       totalAmount: Number(val.total.toFixed(2)),
       percentage: grandTotal > 0 ? Number(((val.total / grandTotal) * 100).toFixed(1)) : 0,
     })).sort((a, b) => b.totalAmount - a.totalAmount);
+  }
+
+  // =========================================================================
+  // 9. CSAT & CUSTOMER EXPERIENCE INTELLIGENCE
+  // =========================================================================
+  private computeCsatIntelligence(orders: any[]) {
+    const ratedOrders = orders.filter((o) => o.ratingScore && o.ratingScore >= 1 && o.ratingScore <= 5);
+    const totalRated = ratedOrders.length;
+
+    if (totalRated === 0) {
+      return {
+        hasData: false,
+        averageCsat: 0,
+        totalRatings: 0,
+        fiveStarRate: 0,
+        tagBreakdown: [],
+        cashierLeaderboard: [],
+        basketSizeComparison: {
+          highCsatAvgSpending: 0,
+          lowCsatAvgSpending: 0,
+          upliftPercent: 0,
+        },
+        actionableAdvice: [
+          'Aktifkan form kepuasan pelanggan di layar kedua untuk mulai mengumpulkan wawasan kepuasan dan kinerja pelayanan kasir.'
+        ],
+      };
+    }
+
+    const sumScore = ratedOrders.reduce((acc, o) => acc + o.ratingScore, 0);
+    const avgScore = Number((sumScore / totalRated).toFixed(2));
+    const fiveStarCount = ratedOrders.filter((o) => o.ratingScore === 5).length;
+    const fiveStarRate = Number(((fiveStarCount / totalRated) * 100).toFixed(1));
+
+    // Tag breakdown
+    const tagCounts: Record<string, number> = {};
+    for (const o of ratedOrders) {
+      if (o.ratingTags) {
+        const tags = Array.isArray(o.ratingTags) ? o.ratingTags : String(o.ratingTags).split(',');
+        for (const rawTag of tags) {
+          const t = rawTag.trim();
+          if (t) {
+            tagCounts[t] = (tagCounts[t] || 0) + 1;
+          }
+        }
+      }
+    }
+    const tagBreakdown = Object.entries(tagCounts)
+      .map(([tag, count]) => ({
+        tag,
+        count,
+        percent: Number(((count / totalRated) * 100).toFixed(1)),
+      }))
+      .sort((a, b) => b.count - a.count);
+
+    // Cashier Leaderboard
+    const cashierMap: Record<string, { cashierId: string; cashierName: string; count: number; sum: number; fiveStars: number; tags: Record<string, number> }> = {};
+    for (const o of ratedOrders) {
+      const cId = o.cashierUserId || o.cashier?.id || 'unknown';
+      const cName = o.cashier?.displayName || o.cashier?.email || 'Kasir';
+      if (!cashierMap[cId]) {
+        cashierMap[cId] = { cashierId: cId, cashierName: cName, count: 0, sum: 0, fiveStars: 0, tags: {} };
+      }
+      cashierMap[cId].count += 1;
+      cashierMap[cId].sum += o.ratingScore;
+      if (o.ratingScore === 5) cashierMap[cId].fiveStars += 1;
+      if (o.ratingTags) {
+        const tags = Array.isArray(o.ratingTags) ? o.ratingTags : String(o.ratingTags).split(',');
+        for (const rawTag of tags) {
+          const t = rawTag.trim();
+          if (t) cashierMap[cId].tags[t] = (cashierMap[cId].tags[t] || 0) + 1;
+        }
+      }
+    }
+
+    const cashierLeaderboard = Object.values(cashierMap)
+      .map((c) => ({
+        cashierId: c.cashierId,
+        cashierName: c.cashierName,
+        ratedCount: c.count,
+        avgCsat: Number((c.sum / c.count).toFixed(2)),
+        fiveStarRate: Number(((c.fiveStars / c.count) * 100).toFixed(1)),
+        topTag: Object.entries(c.tags).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Pelayanan Standar',
+      }))
+      .sort((a, b) => b.avgCsat - a.avgCsat || b.ratedCount - a.ratedCount);
+
+    // Basket size comparison (5-star customers vs 1-3 star customers)
+    const highCsatOrders = ratedOrders.filter((o) => o.ratingScore >= 4);
+    const lowCsatOrders = ratedOrders.filter((o) => o.ratingScore <= 3);
+
+    const highAvg = highCsatOrders.length > 0
+      ? highCsatOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0) / highCsatOrders.length
+      : 0;
+    const lowAvg = lowCsatOrders.length > 0
+      ? lowCsatOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0) / lowCsatOrders.length
+      : 0;
+    const upliftPercent = lowAvg > 0 ? Number((((highAvg - lowAvg) / lowAvg) * 100).toFixed(1)) : 0;
+
+    // Actionable advice
+    const actionableAdvice: string[] = [];
+    if (avgScore >= 4.5) {
+      actionableAdvice.push('Tingkat kepuasan pelanggan sangat luar biasa (A+). Pertahankan standar keramahan staf dan gunakan testimoni kepuasan di media sosial.');
+    } else if (avgScore >= 3.8) {
+      actionableAdvice.push('Kepuasan pelanggan baik. Fokuskan pelatihan pada kecepatan transaksi di jam ramai untuk menaikkan skor ke level optimal.');
+    } else {
+      actionableAdvice.push('Perhatian diperlukan pada mutu pelayanan. Evaluasi keluhan pelanggan dan periksa kesesuaian harga/promo di kasir.');
+    }
+
+    if (upliftPercent > 0) {
+      actionableAdvice.push(`Pelanggan yang puas (Bintang 4-5) membelanjakan ${upliftPercent}% lebih banyak per transaksi dibanding pelanggan yang kurang puas.`);
+    }
+
+    return {
+      hasData: true,
+      averageCsat: avgScore,
+      totalRatings: totalRated,
+      fiveStarRate,
+      tagBreakdown,
+      cashierLeaderboard,
+      basketSizeComparison: {
+        highCsatAvgSpending: Math.round(highAvg),
+        lowCsatAvgSpending: Math.round(lowAvg),
+        upliftPercent,
+      },
+      actionableAdvice,
+    };
+  }
+
+  // =========================================================================
+  // 10. PRODUCT PORTFOLIO 4-QUADRANT MATRIX
+  // =========================================================================
+  private computeProductPortfolioMatrix(orders: any[]) {
+    const productStats: Record<string, { id: string; name: string; sku: string; category: string; totalQty: number; totalRevenue: number; totalCost: number }> = {};
+
+    for (const order of orders) {
+      for (const line of order.lines) {
+        if (!line.product) continue;
+        const p = line.product;
+        if (!productStats[p.id]) {
+          productStats[p.id] = {
+            id: p.id,
+            name: p.name,
+            sku: p.sku || p.code || '-',
+            category: p.category?.name || 'Umum',
+            totalQty: 0,
+            totalRevenue: 0,
+            totalCost: 0,
+          };
+        }
+        const qty = line.quantity || 1;
+        const lineRevenue = line.subtotal ?? (qty * (line.unitPrice || p.baseSellingPrice || 0));
+        const unitCost = p.basePurchasePrice || (line.unitPrice ? line.unitPrice * 0.7 : 0);
+        const lineCost = qty * unitCost;
+
+        const stat = productStats[p.id];
+        if (stat) {
+          stat.totalQty += qty;
+          stat.totalRevenue += lineRevenue;
+          stat.totalCost += lineCost;
+        }
+      }
+    }
+
+    const productList = Object.values(productStats).map((p) => {
+      const grossProfit = Math.max(0, p.totalRevenue - p.totalCost);
+      const marginPercent = p.totalRevenue > 0 ? Number(((grossProfit / p.totalRevenue) * 100).toFixed(1)) : 0;
+      return {
+        ...p,
+        grossProfit: Math.round(grossProfit),
+        marginPercent,
+      };
+    });
+
+    if (productList.length === 0) {
+      return {
+        hasData: false,
+        stars: [],
+        plowhorses: [],
+        puzzles: [],
+        dogs: [],
+        summary: {
+          starsCount: 0,
+          plowhorsesCount: 0,
+          puzzlesCount: 0,
+          dogsCount: 0,
+          avgVolume: 0,
+          avgMargin: 0,
+        },
+      };
+    }
+
+    // Compute thresholds (average volume and average margin)
+    const avgVolume = productList.reduce((acc, p) => acc + p.totalQty, 0) / productList.length;
+    const avgMargin = productList.reduce((acc, p) => acc + p.marginPercent, 0) / productList.length;
+
+    const stars: any[] = [];
+    const plowhorses: any[] = [];
+    const puzzles: any[] = [];
+    const dogs: any[] = [];
+
+    for (const p of productList) {
+      const isHighVol = p.totalQty >= avgVolume;
+      const isHighMargin = p.marginPercent >= avgMargin;
+
+      if (isHighVol && isHighMargin) {
+        stars.push({ ...p, quadrant: 'STARS', strategy: 'Produk Unggulan: Pertahankan ketersediaan stok & prioritaskan display utama.' });
+      } else if (isHighVol && !isHighMargin) {
+        plowhorses.push({ ...p, quadrant: 'PLOWHORSES', strategy: 'Penarik Volume: Naikkan harga sedikit atau jadikan bundle dengan produk bermargin tinggi.' });
+      } else if (!isHighVol && isHighMargin) {
+        puzzles.push({ ...p, quadrant: 'PUZZLES', strategy: 'Margin Tinggi Potensial: Pasang diskon bundling atau up-selling kasir untuk dongkrak volume.' });
+      } else {
+        dogs.push({ ...p, quadrant: 'DOGS', strategy: 'Performa Rendah: Lakukan cuci gudang (clearance) dan evaluasi penghentian stok.' });
+      }
+    }
+
+    stars.sort((a, b) => b.grossProfit - a.grossProfit);
+    plowhorses.sort((a, b) => b.totalQty - a.totalQty);
+    puzzles.sort((a, b) => b.marginPercent - a.marginPercent);
+    dogs.sort((a, b) => a.totalQty - b.totalQty);
+
+    return {
+      hasData: true,
+      stars,
+      plowhorses,
+      puzzles,
+      dogs,
+      summary: {
+        starsCount: stars.length,
+        plowhorsesCount: plowhorses.length,
+        puzzlesCount: puzzles.length,
+        dogsCount: dogs.length,
+        avgVolume: Math.round(avgVolume),
+        avgMargin: Number(avgMargin.toFixed(1)),
+      },
+    };
   }
 }

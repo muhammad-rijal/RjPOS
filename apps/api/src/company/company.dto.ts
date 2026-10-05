@@ -159,6 +159,16 @@ export class CreateOutletDto {
   @IsEnum(AllocationPolicyEnum)
   @IsOptional()
   allocationPolicy?: AllocationPolicyEnum;
+
+  @ApiPropertyOptional({ type: Boolean, default: true, description: 'Enable customer rating prompt on customer screen' })
+  @IsBoolean()
+  @IsOptional()
+  enableCustomerRating?: boolean;
+
+  @ApiPropertyOptional({ type: Number, default: 10, description: 'Customer rating timeout countdown in seconds' })
+  @IsInt()
+  @IsOptional()
+  customerRatingTimeoutSeconds?: number;
 }
 
 export class UpdateOutletDto {
@@ -241,6 +251,16 @@ export class UpdateOutletDto {
   @IsEnum(AllocationPolicyEnum)
   @IsOptional()
   allocationPolicy?: AllocationPolicyEnum;
+
+  @ApiPropertyOptional({ type: Boolean, description: 'Enable customer rating prompt on customer screen' })
+  @IsBoolean()
+  @IsOptional()
+  enableCustomerRating?: boolean;
+
+  @ApiPropertyOptional({ type: Number, description: 'Customer rating timeout countdown in seconds' })
+  @IsInt()
+  @IsOptional()
+  customerRatingTimeoutSeconds?: number;
 }
 
 export class CreateWarehouseDto {
