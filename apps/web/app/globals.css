@@ -1379,8 +1379,9 @@ body.kiosk-mode-active .pos-container {
   gap: 10px;
   flex-shrink: 0;
   box-sizing: border-box;
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: visible !important;
+  position: relative;
+  z-index: 100;
   white-space: nowrap;
 }
 
@@ -1503,6 +1504,64 @@ body.kiosk-mode-active .pos-container {
 .pos-btn-secondary:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.pos-btn-secondary.active {
+  background-color: var(--bg-subtle);
+  border-color: var(--brand-ocean);
+  color: var(--brand-ocean);
+}
+
+.pos-dropdown-popup {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 270px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.35), 0 8px 10px -6px rgba(0, 0, 0, 0.15);
+  z-index: 99999;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pos-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pos-dropdown-item:hover:not(:disabled) {
+  background-color: var(--bg-subtle);
+  color: var(--brand-ocean);
+}
+
+.pos-dropdown-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pos-dropdown-item.danger {
+  background-color: rgba(239, 68, 68, 0.08);
+  color: #ef4444;
+}
+
+.pos-dropdown-item.danger:hover:not(:disabled) {
+  background-color: rgba(239, 68, 68, 0.16);
+  color: #dc2626;
 }
 
 .pos-body-grid {

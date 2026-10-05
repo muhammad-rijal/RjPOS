@@ -292,6 +292,36 @@ export default function PosPage() {
   const [ratingCountdown, setRatingCountdown] = useState<number | null>(null);
   const [hardwareModalOpen, setHardwareModalOpen] = useState(false);
 
+  // Administrative / POS Dropdown Menu State
+  const [adminMenuOpen, setAdminMenuOpen] = useState(false);
+  const adminMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!adminMenuOpen) return;
+
+    const handleClickOutside = (e: MouseEvent | TouchEvent) => {
+      if (adminMenuRef.current && !adminMenuRef.current.contains(e.target as Node)) {
+        setAdminMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setAdminMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('touchstart', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [adminMenuOpen]);
+
   // Countdown timer for Customer Rating wait at cashier screen
   useEffect(() => {
     if (ratingCountdown === null || ratingCountdown <= 0) {
@@ -1629,36 +1659,6 @@ export default function PosPage() {
   return (
     <div className={`pos-terminal-layout pos-container ${isKioskMode ? 'kiosk-mode-active' : ''}`}>
 
-      {/* Floating Exit Button for Kiosk Mode */}
-      {isKioskMode && (
-        <button
-          type="button"
-          onClick={() => {
-            setIsKioskMode(false);
-            if (document.fullscreenElement) {
-              document.exitFullscreen().catch(() => {});
-            }
-          }}
-          style={{
-            position: 'fixed',
-            top: '8px',
-            right: '8px',
-            zIndex: 99999,
-            padding: '6px 12px',
-            fontSize: '12px',
-            fontWeight: 700,
-            backgroundColor: 'rgba(0, 0, 0, 0.75)',
-            color: '#ffffff',
-            border: '1px solid rgba(255, 255, 255, 0.3)',
-            borderRadius: '20px',
-            cursor: 'pointer',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
-          }}
-        >
-          ⛶ Keluar Mode Kios (ESC)
-        </button>
-      )}
-
       {/* POS Top Header & Session Bar */}
       <header className="pos-topbar">
         <div className="pos-topbar-left" style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flexShrink: 1 }}>
@@ -1770,100 +1770,213 @@ export default function PosPage() {
           </div>
         </div>
 
-        <div className="pos-topbar-right" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+        <div className="pos-topbar-right" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+          {/* Quick Action 1: Held Carts */}
+          <button
+            type="button"
+            className="pos-btn-secondary"
+            onClick={loadHeldCarts}
+            disabled={!activeSession}
+            title={locale === 'id' ? 'Daftar Antrean Tertahan' : 'Held Transactions'}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontWeight: heldCartsCount > 0 ? 700 : 500,
+              backgroundColor: heldCartsCount > 0 ? 'rgba(245, 158, 11, 0.15)' : undefined,
+              borderColor: heldCartsCount > 0 ? '#f59e0b' : undefined,
+              color: heldCartsCount > 0 ? '#d97706' : undefined,
+            }}
+          >
+            <span>📋</span>
+            <span>{locale === 'id' ? 'Tertahan' : 'Held'}</span>
+            {heldCartsCount > 0 && (
+              <span className="badge badge-warning" style={{ fontSize: '10px', padding: '1px 6px', fontWeight: 700 }}>
+                {heldCartsCount}
+              </span>
+            )}
+          </button>
+
+          {/* Quick Action 2: Open Cash Drawer */}
           <button
             type="button"
             className="pos-btn-secondary"
             onClick={handleManualKickDrawer}
             disabled={!activeSession}
             title={locale === 'id' ? 'Buka Laci Kasir Fisik (Cash Drawer Kick)' : 'Open Cash Drawer'}
+            style={{ display: 'flex', alignItems: 'center', gap: '5px' }}
           >
-            💵 Buka Laci
+            <span>💵</span>
+            <span>{locale === 'id' ? 'Buka Laci' : 'Drawer'}</span>
           </button>
+
+          {/* Quick Action 3: Hardware Indicator */}
           <button
             type="button"
             className="pos-btn-secondary"
             onClick={() => setHardwareModalOpen(true)}
-            title={locale === 'id' ? 'Pengaturan Hardware Printer, Laci & Scanner' : 'Hardware & Direct Printing Settings'}
-            style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
+            title={locale === 'id' ? 'Pengaturan Perangkat Keras & Printer' : 'Hardware Settings'}
+            style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 10px' }}
           >
-            <span>🔌 Hardware</span>
-            {hardwareManager.getSettings().connectionType !== 'SYSTEM_DIALOG' && (
-              <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#10b981', display: 'inline-block' }} />
+            <span>🖨️</span>
+            <span
+              style={{
+                width: '8px',
+                height: '8px',
+                borderRadius: '50%',
+                backgroundColor: hardwareManager.getSettings().connectionType !== 'SYSTEM_DIALOG' ? '#10b981' : '#94a3b8',
+                boxShadow: hardwareManager.getSettings().connectionType !== 'SYSTEM_DIALOG' ? '0 0 6px #10b981' : 'none',
+                display: 'inline-block',
+              }}
+            />
+          </button>
+
+          {/* Unified Dropdown Menu: Menu Kasir ▾ */}
+          <div ref={adminMenuRef} style={{ position: 'relative', display: 'inline-block' }}>
+            <button
+              type="button"
+              className={`pos-btn-secondary ${adminMenuOpen ? 'active' : ''}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setAdminMenuOpen((prev) => !prev);
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                fontWeight: 600,
+                padding: '6px 12px',
+                userSelect: 'none',
+              }}
+            >
+              <span>⚙️</span>
+              <span>{locale === 'id' ? 'Menu Kasir' : 'POS Menu'}</span>
+              <span style={{ fontSize: '9px', opacity: 0.75, transition: 'transform 0.15s ease', transform: adminMenuOpen ? 'rotate(180deg)' : 'none' }}>▼</span>
+            </button>
+
+            {/* Dropdown Menu Popup */}
+            {adminMenuOpen && (
+              <div className="pos-dropdown-popup">
+                {/* 1. X-Report */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAdminMenuOpen(false);
+                    handleOpenXReport();
+                  }}
+                  disabled={!activeSession || loadingXReport}
+                  className="pos-dropdown-item"
+                >
+                  <span style={{ fontSize: '1.2rem' }}>📈</span>
+                  <div>
+                    <div style={{ fontWeight: 600 }}>{locale === 'id' ? 'Laporan Shift (X-Report)' : 'X-Report (Live)'}</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Rekap kas & omzet shift berjalan</div>
+                  </div>
+                </button>
+
+                {/* 2. Cash In / Out */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAdminMenuOpen(false);
+                    setCashAdjustModalOpen(true);
+                  }}
+                  disabled={!activeSession}
+                  className="pos-dropdown-item"
+                >
+                  <span style={{ fontSize: '1.2rem' }}>💵</span>
+                  <div>
+                    <div style={{ fontWeight: 600 }}>{locale === 'id' ? 'Mutasi Kas (Cash In/Out)' : 'Cash In / Out'}</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Catat kas masuk/keluar laci</div>
+                  </div>
+                </button>
+
+                {/* 3. Customer Display (CFD) */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAdminMenuOpen(false);
+                    const regId = activeSession?.registerId || otherOutletActiveSession?.registerId || '';
+                    window.open(
+                      `/pos/display?registerId=${regId}`,
+                      'CustomerFacingDisplay',
+                      'width=1024,height=768,menubar=no,toolbar=no,location=no,status=no,resizable=yes'
+                    );
+                  }}
+                  className="pos-dropdown-item"
+                >
+                  <span style={{ fontSize: '1.2rem' }}>🪟</span>
+                  <div>
+                    <div style={{ fontWeight: 600 }}>{locale === 'id' ? 'Layar Pelanggan (CFD)' : 'Customer Display'}</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Buka di monitor pembeli</div>
+                  </div>
+                </button>
+
+                {/* 4. Hardware Settings */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAdminMenuOpen(false);
+                    setHardwareModalOpen(true);
+                  }}
+                  className="pos-dropdown-item"
+                >
+                  <span style={{ fontSize: '1.2rem' }}>🔌</span>
+                  <div>
+                    <div style={{ fontWeight: 600 }}>{locale === 'id' ? 'Pengaturan Hardware' : 'Hardware Settings'}</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Printer, scanner & laci kasir</div>
+                  </div>
+                </button>
+
+                {/* 5. Kiosk Mode Toggle */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAdminMenuOpen(false);
+                    if (!isKioskMode) {
+                      document.body.classList.add('kiosk-mode-active');
+                      document.documentElement.requestFullscreen().catch(() => {});
+                      setIsKioskMode(true);
+                    } else {
+                      document.body.classList.remove('kiosk-mode-active');
+                      if (document.fullscreenElement) {
+                        document.exitFullscreen().catch(() => {});
+                      }
+                      setIsKioskMode(false);
+                    }
+                  }}
+                  className="pos-dropdown-item"
+                >
+                  <span style={{ fontSize: '1.2rem' }}>🖥️</span>
+                  <div>
+                    <div style={{ fontWeight: 600 }}>{isKioskMode ? (locale === 'id' ? 'Keluar Mode Kios' : 'Exit Kiosk') : (locale === 'id' ? 'Mode Kios (Layar Penuh)' : 'Fullscreen Kiosk')}</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Tampilan layar kasir penuh</div>
+                  </div>
+                </button>
+
+                {/* Divider */}
+                <div style={{ height: '1px', backgroundColor: 'var(--border-subtle)', margin: '4px 0' }} />
+
+                {/* 6. Close Shift (Z-Report) */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAdminMenuOpen(false);
+                    handleOpenCloseShiftModal();
+                  }}
+                  disabled={!activeSession && !otherOutletActiveSession}
+                  className="pos-dropdown-item danger"
+                  style={{ fontWeight: 700 }}
+                >
+                  <span style={{ fontSize: '1.2rem' }}>📊</span>
+                  <div>
+                    <div>{locale === 'id' ? 'Rekap & Tutup Shift (Z-Report)' : 'Close Shift (Z-Report)'}</div>
+                    <div style={{ fontSize: '0.72rem', opacity: 0.85, fontWeight: 400 }}>Selesaikan shift & cetak Z-Report</div>
+                  </div>
+                </button>
+              </div>
             )}
-          </button>
-          <button
-            type="button"
-            className="pos-btn-secondary"
-            onClick={() => setCashAdjustModalOpen(true)}
-            disabled={!activeSession}
-            title="Catat Kas Masuk / Keluar"
-          >
-            💵 Kas In/Out
-          </button>
-          <button
-            type="button"
-            className="pos-btn-secondary"
-            onClick={loadHeldCarts}
-            disabled={!activeSession}
-            title="Daftar Antrean Tertahan"
-          >
-            📋 Tertahan ({heldCartsCount})
-          </button>
-          <button
-            type="button"
-            className="pos-btn-secondary"
-            onClick={handleOpenXReport}
-            disabled={!activeSession || loadingXReport}
-            title="Laporan Shift Berjalan (X-Report Real-Time)"
-          >
-            📈 X-Report
-          </button>
-          <button
-            type="button"
-            className="pos-btn-secondary"
-            onClick={() => handleOpenCloseShiftModal()}
-            disabled={!activeSession && !otherOutletActiveSession}
-            title="Rekap & Tutup Shift Kasir (Z-Report)"
-            style={{ fontWeight: 700 }}
-          >
-            📊 Tutup Shift
-          </button>
-          <button
-            type="button"
-            className="pos-btn-secondary pos-btn-display"
-            onClick={() => {
-              const regId = activeSession?.registerId || otherOutletActiveSession?.registerId || '';
-              window.open(
-                `/pos/display?registerId=${regId}`,
-                'CustomerFacingDisplay',
-                'width=1024,height=768,menubar=no,toolbar=no,location=no,status=no,resizable=yes',
-              );
-            }}
-            title="Buka Layar Pelanggan di Jendela Baru (Secondary Display)"
-          >
-            🪟 Layar Pelanggan
-          </button>
-          <button
-            type="button"
-            className={`pos-btn-secondary ${isKioskMode ? 'btn-primary' : ''}`}
-            onClick={() => {
-              if (!isKioskMode) {
-                document.body.classList.add('kiosk-mode-active');
-                document.documentElement.requestFullscreen().catch(() => {});
-                setIsKioskMode(true);
-              } else {
-                document.body.classList.remove('kiosk-mode-active');
-                if (document.fullscreenElement) {
-                  document.exitFullscreen().catch(() => {});
-                }
-                setIsKioskMode(false);
-              }
-            }}
-            title="Toggle Layar Penuh (Mode Kios Kasir)"
-          >
-            🖥️ {isKioskMode ? 'Keluar Kios' : 'Mode Kios'}
-          </button>
+          </div>
         </div>
       </header>
 
