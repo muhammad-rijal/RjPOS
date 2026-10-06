@@ -6,6 +6,7 @@ import { useI18n } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth-context';
 import { api } from '@/lib/api';
 import { exportReportToExcel, exportReportToCsv, ReportMetadata, ExcelSheetData } from '@/lib/report-export';
+import { Pagination } from '@/components/common/Pagination';
 
 type ReportTab = 'SALES' | 'MARGIN' | 'SESSIONS' | 'INVENTORY' | 'RATINGS' | 'COHORT' | 'PROMOTIONS' | 'PROCUREMENT';
 
@@ -40,6 +41,14 @@ export default function ReportsCenterPage() {
   );
   const [endDate, setEndDate] = useState(new Date().toISOString().slice(0, 10));
   const [loading, setLoading] = useState(true);
+
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeTab, startDate, endDate, searchTerm]);
 
   // Report Data States
   const [salesData, setSalesData] = useState<any | null>(null);
@@ -997,6 +1006,7 @@ export default function ReportsCenterPage() {
                         const matchCust = typeof o.customer === 'object' ? o.customer?.name?.toLowerCase().includes(searchTerm.toLowerCase()) : o.customer?.toLowerCase().includes(searchTerm.toLowerCase());
                         return matchNo || matchCust;
                       })
+                      .slice((currentPage - 1) * pageSize, currentPage * pageSize)
                       .map((o: any, idx: number) => (
                         <tr key={o.id ? `order-${o.id}-${idx}` : `order-${idx}`}>
                           <td>
@@ -1027,6 +1037,22 @@ export default function ReportsCenterPage() {
                 </tbody>
               </table>
             </div>
+
+            {salesData?.orders && salesData.orders.length > 0 && (
+              <Pagination
+                currentPage={currentPage}
+                totalItems={salesData.orders.filter((o: any) => {
+                  if (!searchTerm) return true;
+                  const matchNo = o.orderNumber?.toLowerCase().includes(searchTerm.toLowerCase());
+                  const matchCust = typeof o.customer === 'object' ? o.customer?.name?.toLowerCase().includes(searchTerm.toLowerCase()) : o.customer?.toLowerCase().includes(searchTerm.toLowerCase());
+                  return matchNo || matchCust;
+                }).length}
+                pageSize={pageSize}
+                onPageChange={setCurrentPage}
+                onPageSizeChange={setPageSize}
+                itemLabel={locale === 'id' ? 'transaksi' : 'orders'}
+              />
+            )}
           </div>
         </div>
       )}
@@ -1105,7 +1131,9 @@ export default function ReportsCenterPage() {
                       </td>
                     </tr>
                   ) : (
-                    (marginData.items || marginData.products || []).map((p: any, idx: number) => {
+                    (marginData.items || marginData.products || [])
+                      .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+                      .map((p: any, idx: number) => {
                       const qty = p.qtySold ?? p.quantitySold ?? 0;
                       const rev = p.revenue ?? p.totalRevenue ?? 0;
                       const cogs = p.cogs ?? p.totalCOGS ?? 0;
@@ -1148,6 +1176,17 @@ export default function ReportsCenterPage() {
                 </tbody>
               </table>
             </div>
+
+            {(marginData?.items || marginData?.products) && (marginData.items || marginData.products).length > 0 && (
+              <Pagination
+                currentPage={currentPage}
+                totalItems={(marginData.items || marginData.products).length}
+                pageSize={pageSize}
+                onPageChange={setCurrentPage}
+                onPageSizeChange={setPageSize}
+                itemLabel={locale === 'id' ? 'produk' : 'products'}
+              />
+            )}
           </div>
         </div>
       )}
@@ -1238,7 +1277,9 @@ export default function ReportsCenterPage() {
                       </td>
                     </tr>
                   ) : (
-                    sessionData.sessions.map((s: any, idx: number) => {
+                    sessionData.sessions
+                      .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+                      .map((s: any, idx: number) => {
                       const diff = s.difference ?? s.cashDiscrepancy ?? 0;
                       const isDiscrepancy = diff !== 0 && s.closedAt;
                       const cashierName = typeof s.cashier === 'object' ? s.cashier?.displayName || s.cashier?.email : s.cashier || 'Kasir';
@@ -1291,6 +1332,17 @@ export default function ReportsCenterPage() {
                 </tbody>
               </table>
             </div>
+
+            {sessionData?.sessions && sessionData.sessions.length > 0 && (
+              <Pagination
+                currentPage={currentPage}
+                totalItems={sessionData.sessions.length}
+                pageSize={pageSize}
+                onPageChange={setCurrentPage}
+                onPageSizeChange={setPageSize}
+                itemLabel={locale === 'id' ? 'sesi shift' : 'shift sessions'}
+              />
+            )}
           </div>
         </div>
       )}
@@ -1368,7 +1420,9 @@ export default function ReportsCenterPage() {
                       </td>
                     </tr>
                   ) : (
-                    (inventoryData.items || inventoryData.products || []).map((p: any, idx: number) => {
+                    (inventoryData.items || inventoryData.products || [])
+                      .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+                      .map((p: any, idx: number) => {
                       const onHand = p.qtyOnHand ?? p.onHand ?? 0;
                       const reserved = p.qtyReserved ?? p.reserved ?? 0;
                       const available = p.qtyAvailable ?? p.available ?? 0;
@@ -1398,6 +1452,17 @@ export default function ReportsCenterPage() {
                 </tbody>
               </table>
             </div>
+
+            {(inventoryData?.items || inventoryData?.products) && (inventoryData.items || inventoryData.products).length > 0 && (
+              <Pagination
+                currentPage={currentPage}
+                totalItems={(inventoryData.items || inventoryData.products).length}
+                pageSize={pageSize}
+                onPageChange={setCurrentPage}
+                onPageSizeChange={setPageSize}
+                itemLabel={locale === 'id' ? 'item persediaan' : 'inventory items'}
+              />
+            )}
           </div>
         </div>
       )}
@@ -1490,7 +1555,9 @@ export default function ReportsCenterPage() {
                       </td>
                     </tr>
                   ) : (
-                    ratingsData.ratings.map((r: any, idx: number) => {
+                    ratingsData.ratings
+                      .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+                      .map((r: any, idx: number) => {
                       const score = r.ratingScore || 5;
                       return (
                         <tr key={r.orderId ? `rating-${r.orderId}-${idx}` : `rating-${idx}`}>
@@ -1517,6 +1584,17 @@ export default function ReportsCenterPage() {
                 </tbody>
               </table>
             </div>
+
+            {ratingsData?.ratings && ratingsData.ratings.length > 0 && (
+              <Pagination
+                currentPage={currentPage}
+                totalItems={ratingsData.ratings.length}
+                pageSize={pageSize}
+                onPageChange={setCurrentPage}
+                onPageSizeChange={setPageSize}
+                itemLabel={locale === 'id' ? 'ulasan' : 'ratings'}
+              />
+            )}
           </div>
         </div>
       )}

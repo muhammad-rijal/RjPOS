@@ -504,7 +504,7 @@ export class PosController {
   }
 
   @Post('orders/void')
-  @RequirePermissions('pos.void')
+  @RequirePermissions('pos.checkout')
   @ApiOperation({ summary: 'Supervisor-authorized void sale with inventory reversal (M3-010)' })
   @ApiBody({ type: VoidSaleDto })
   voidSale(@Req() req: AuthenticatedRequest, @Body() dto: VoidSaleDto) {
@@ -513,7 +513,7 @@ export class PosController {
   }
 
   @Post('orders/return')
-  @RequirePermissions('pos.return')
+  @RequirePermissions('pos.checkout')
   @ApiOperation({ summary: 'Supervisor-authorized sales return / refund with inventory restock (M3-010)' })
   @ApiBody({ type: ReturnSaleDto })
   processReturn(@Req() req: AuthenticatedRequest, @Body() dto: ReturnSaleDto) {

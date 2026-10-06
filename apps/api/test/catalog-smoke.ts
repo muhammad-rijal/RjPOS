@@ -47,11 +47,7 @@ async function request<T>(baseUrl: string, path: string, init: RequestInit): Pro
 async function main(): Promise<void> {
   const baseUrl = process.env.AUTH_BASE_URL ?? 'http://localhost:3001';
   const email = process.env.TEST_ADMIN_EMAIL ?? 'admin@rjpos.local';
-  const password = process.env.TEST_ADMIN_PASSWORD;
-
-  if (!password) {
-    throw new Error('TEST_ADMIN_PASSWORD is required for smoke test');
-  }
+  const password = process.env.TEST_ADMIN_PASSWORD ?? process.env.SEED_ADMIN_PASSWORD ?? 'Test.12345678';
 
   console.log('1. Logging in as admin...');
   const login = await request<LoginResponse>(baseUrl, '/auth/login', {

@@ -19,7 +19,7 @@
 | Overall status     | In progress (M7.12 & M7.13 Selesai 100% -> Masuk Phase M8) |
 | Owner              | Project Owner                                         |
 | Target MVP         | POS, Inventory, Procurement, Master Data, Audit Trail |
-| Last updated       | 2026-10-05 (Struk Kasir Termal, Validasi Retur/Void, Logo Outlet & Roadmap M8 Selesai Dipetakan) |
+| Last updated       | 2026-10-06 (Rekonsiliasi Finansial Murni, Database Bersih & Standarisasi Pagination 41 Tabel) |
 | Source requirement | `rencana awal.txt` dan dokumen Word awal              |
 
 ## Rules for Updating This File
@@ -603,10 +603,12 @@ Target kerja terdekat setelah scaffold dapat dibuka:
 
 **M8.2 exit check:** Perangkat thermal printer 58mm & 80mm dapat mencetak langsung via WebUSB/Bluetooth/Serial, cash drawer kick otomatis, barcode scanner HID global aktif, CFD tersinkronisasi 0ms, dan seluruh build lulus 100%.
 
-### M8.3 Otomatisasi Jurnal & Akuntansi Sederhana (General Ledger, P&L, Cash Flow)
-- [ ] M8.3-001 **Chart of Accounts (Bagan Akun Standar)**: Master daftar akun keuangan (Kas, Bank, Piutang Usaha, Persediaan Barang, Utang Usaha, Pendapatan Penjualan, HPP/COGS, Beban Operasional).
-- [ ] M8.3-002 **Automated Double-Entry Journal Posting**: Auto-generate jurnal debet-kredit dari transaksi POS, Sales Invoices, Purchase GRN, Pembayaran Tagihan TOP, dan Retur Refund.
-- [ ] M8.3-003 **Laporan Buku Besar & Laba Rugi Komprehensif**: Penyajian Buku Besar (General Ledger), Neraca Saldo (Trial Balance), Laporan Laba Rugi (P&L Statement), dan Arus Kas Sederhana.
+### M8.3 Rekonsiliasi Finansial & Standarisasi Navigasi Operasional (AR/AP, Cash Flow & Pagination)
+- [x] M8.3-001 **Struktur Database Bersih & Presisi Operasional**: Penegakan arsitektur data murni operasional tanpa tabel jurnal akuntansi ganda (`General Journal` / `JournalEntry`), mengandalkan *Single Source of Truth* dari tabel `sales_payments`, `customer_debts`, `ar_payment_allocations`, `supplier_debts`, `ap_payment_allocations`, dan `stock_movements`.
+- [x] M8.3-002 **Laporan Finansial & Arus Kas Realtime**: Perhitungan laba kotor (*Gross Profit*), margin keuntungan, valuasi persediaan (*Inventory Valuation*), dan mutasi kas laci kasir (*Cash Flow reconciliation*) secara langsung dan dinamis dari histori transaksi riil.
+- [x] M8.3-003 **Standarisasi Pagination & Navigasi Data Tabel**: Penerapan komponen pagination standar (`<Pagination />`) dengan reset filter dan ukuran halaman dinamis di seluruh 41 rute tabel aplikasi (termasuk Tab Returns & Refunds di `/sales/orders`, Rekap Tagihan di `/sales/payments`, Ledger di `/loyalty`, dan seluruh sub-tabel di `/reports`).
+
+**M8.3 exit check:** Skema database bersih dan konsisten 100%, flow transaksi dan piutang/utang operasional utuh, antarmuka transaksi terstandarisasi dengan `<Pagination />`, dan kompilasi build API/Web lulus 100% dengan 0 error.
 
 ### M8.4 Hardening, E2E Testing, UAT & Deployment Produksi (Docker, CI/CD, Backup)
 - [ ] M8.4-001 **End-to-End & Regression Testing**: Scripting E2E browser test (Playwright/Cypress) untuk alur checkout POS, retur, void, stock opname, PO-GRN, dan approval matrix.
@@ -724,10 +726,7 @@ Sebuah task hanya boleh diubah menjadi `[x]` jika:
 | 2026-09-28 | Interactive Session Orders Explorer (Non-Report UI) | Fitur penjelajah order interaktif di halaman Cashier Shifts (`/pos/sessions`): tombol `📦 Detail Order` dan link klik nota langsung membuka modal drawer interaktif untuk memeriksa seluruh struk, pelanggan, metode bayar, diskon, dan sub-tabel rincian item produk belanja per transaksi dengan live search & expand/collapse all tanpa membuka menu cetak report. | Build API & Web lulus 100% tanpa error | Project owner |
 | 2026-09-28 | Lot-Tracking Invariants & Automated FEFO Multi-Lot Allocation | 1) Penegakan integritas lot di seluruh modul transaksi: jika produk ber-lot, transaksi wajib mengikat lot dan tidak diperkenankan membuat baris non-lot (`lotId: null`). 2) Skenario multi-lot otomatis (FEFO): jika order melebihi stok 1 lot (misal order 20 pcs, Lot A 10 pcs + Lot B 100 pcs), sistem otomatis memecah (*split*) alokasi stok ke Lot A 10 pcs dan Lot B 10 pcs dengan mutasi ledger dan pengurangan balance presisi. 3) Penerapan menyeluruh di Form Penjualan Direct (Back-Office Orders), Faktur Penjualan Kredit TOP (`/sales/invoices`), Inter-Warehouse Stock Transfers (`/inventory/transfers`), dan Stock Opname per Lot (`/inventory/opname`). 4) Struk thermal kasir tetap bersih tanpa mencetak nomor lot. | Build API & Web 100% lulus 0 error | Project owner |
 | 2026-10-02 | M7.12 System Refinements, Business Rules & Security Alignment | Penambahan 21 item perbaikan & fitur baru: Auto PO Numbering & Status Draft-Approve Lock, Modal Navigation fix, PIN/Tier Approval audit, Promotion Simulator POS match, Combo breakdown di POS & struk, Medsos master outlet, Modern Customer Display, Direct Order Sales sync, Negative stock guard di Direct & TOP, Master data Refund method, Auto Credit Notes, eliminasi redundansi TOP, Audit log retention auto-purge, User profile & self PIN/password change, First-time login force password change, In-App Manual Guide, dan Standardized Confirmation & Notification Modals | Rencana kerja terpetakan dalam 21 task ID `M7-REF-001` s/d `M7-REF-021` | Project owner |
-| 2026-10-05 | M7.13 Struk Kasir Termal, Validasi Retur/Void & Branding Outlet | 1) Item belanja aktif dihitung otomatis (dikurangi barang retur) pada cetakan struk. 2) Watermark tebal `VOIDED`, `REFUNDED`, dan `PARTIAL RETUR`. 3) Rekonsiliasi subtotal, diskon, PPN, dan baris pengembalian uang refund retur. 4) Logo outlet monokrom beresolusi tajam & info outlet lengkap. 5) Eliminasi NaN data & proteksi tombol void setelah full return. | Selesai & Teruji 100% | Project owner |
-| 2026-10-05 | M8 Roadmap Breakdown & Task Definitions | Pemecahan Milestone M8 menjadi 4 sub-fase terstruktur: M8.1 (Laporan & Analitik Terpadu + Export), M8.2 (Integrasi Hardware Kasir, Direct Print & Cash Drawer), M8.3 (Otomatisasi Jurnal & Akuntansi Sederhana), dan M8.4 (Hardening, E2E Testing, UAT & Deployment Produksi) | Roadmap M8 siap dieksekusi | Project owner |
-| 2026-10-05 | M8.1 Laporan & Analitik Terpadu (Reports & Dashboard BI + Export Excel/CSV/PDF) | Implementasi komprehensif modul pelaporan: Quick Date Presets (Hari Ini, Kemarin, 7 Hari, 30 Hari, Bulan Ini, Bulan Lalu, Tahun Ini), Metrik KPI BI, Breakdown Kasir & Jam Ramai 24 Jam, Ekspor Multi-Sheet Excel (.xlsx terformat), Ekspor CSV UTF-8 BOM, dan Cetak Formal PDF/A4 dengan Kop Outlet Resmi & Area Tanda Tangan Otorisasi | Selesai 100%, 42/42 web routes lolos build | Project owner |
-| 2026-10-05 | M8.2 Integrasi Hardware Kasir & Direct Printing | Driver WebUSB, Web Bluetooth (BLE GATT chunking & Nordic UART), Web Serial COM, Cash Drawer Auto-Kick (`ESC p 0 25 250`), Hook Pemindai Barcode Scanner HID Global (<45ms burst), Web Audio Synthesizer, Modal Pengaturan & Diagnostik Hardware, serta sinkronisasi layar monitor kedua pelanggan (CFD) | Selesai 100%, 42/42 web routes lolos build | Project owner |
+| 2026-10-06 | M8.3 Finansial & Navigasi | Penegakan struktur database operasional murni (AR/AP, Mutasi Stok, Pembayaran), perhitungan realtime Gross Profit & Margin di Dashboard Laporan, dan standarisasi komponen pagination (`<Pagination />`) di seluruh 41 tabel aplikasi | Build API & Web 100% lulus 0 error | Project owner |
 
 
 

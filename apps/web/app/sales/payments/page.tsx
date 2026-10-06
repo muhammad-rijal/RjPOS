@@ -241,6 +241,18 @@ function SalesPaymentsContent() {
 
   const paginatedPayments = filteredPayments.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
+  const filteredBillings = billings.filter((b) => {
+    if (!search) return true;
+    const q = search.toLowerCase();
+    return (
+      b.billingNumber.toLowerCase().includes(q) ||
+      b.customer?.name?.toLowerCase().includes(q) ||
+      b.status.toLowerCase().includes(q)
+    );
+  });
+
+  const paginatedBillings = filteredBillings.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       {/* Header */}
@@ -405,6 +417,16 @@ function SalesPaymentsContent() {
       {/* Tab 2: Consolidated Billings */}
       {activeTab === 'BILLINGS' && (
         <div className="card">
+          <div style={{ padding: '16px', borderBottom: '1px solid var(--border-subtle)' }}>
+            <input
+              type="text"
+              className="form-control"
+              placeholder={locale === 'id' ? 'Cari nomor rekap, pelanggan, status...' : 'Search statement no, customer, status...'}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              style={{ maxWidth: '350px' }}
+            />
+          </div>
           <div className="table-container">
             <table className="data-table">
               <thead>
@@ -419,14 +441,20 @@ function SalesPaymentsContent() {
                 </tr>
               </thead>
               <tbody>
-                {billings.length === 0 ? (
+                {loading ? (
                   <tr>
                     <td colSpan={7} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
-                      Belum ada rekap tagihan bulanan diterbitkan.
+                      {t('common.loading')}
+                    </td>
+                  </tr>
+                ) : filteredBillings.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                      Belum ada rekap tagihan bulanan ditemukan.
                     </td>
                   </tr>
                 ) : (
-                  billings.map((b) => (
+                  paginatedBillings.map((b) => (
                     <tr key={b.id}>
                       <td>
                         <strong style={{ fontFamily: 'var(--font-mono)' }}>{b.billingNumber}</strong>
@@ -451,6 +479,15 @@ function SalesPaymentsContent() {
               </tbody>
             </table>
           </div>
+
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filteredBillings.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            itemLabel={locale === 'id' ? 'rekap tagihan' : 'statements'}
+          />
         </div>
       )}
 

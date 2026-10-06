@@ -178,6 +178,7 @@ async function main(): Promise<void> {
   const cashierHeaders = {
     'content-type': 'application/json',
     authorization: `Bearer ${cashierLogin.accessToken}`,
+    'x-active-outlet-id': outlet.id,
   };
 
   const session = await request<any>(baseUrl, '/pos/sessions', {

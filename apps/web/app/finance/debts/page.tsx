@@ -7,6 +7,7 @@ import { useI18n } from '../../../lib/i18n';
 import { useAuth } from '@/lib/auth-context';
 import { ModalPortal } from '@/components/common/Modal';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
+import { Pagination } from '@/components/common/Pagination';
 import { getApiUrl, getAuthHeaders } from '@/lib/api';
 
 interface CustomerDebtItem {
@@ -33,7 +34,7 @@ interface CustomerDebtItem {
 }
 
 export default function DebtsPage() {
-  const { t, locale } = useI18n();
+  const { locale } = useI18n();
   const { activeOutlet } = useAuth();
   const searchParams = useSearchParams();
   const initialCustomerId = searchParams.get('customerId') || '';
@@ -45,6 +46,10 @@ export default function DebtsPage() {
   const [selectedCustomerId, setSelectedCustomerId] = useState(initialCustomerId);
   const [tableSearch, setTableSearch] = useState('');
   const [toastMsg, setToastMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(10);
 
   // Allocate Payment Modal State
   const [allocateModalOpen, setAllocateModalOpen] = useState(false);
@@ -157,7 +162,7 @@ export default function DebtsPage() {
     setAllocAmount(totalRemaining);
     setAllocInvoices(invoiceRows);
     setAllocRefNumber(`PAY-${Date.now().toString().slice(-6)}`);
-    setAllocNotes('Pelunasan piutang faktur');
+    setAllocNotes(locale === 'id' ? 'Pelunasan piutang faktur' : 'Invoice receivable payment');
 
     // Default auto allocate FIFO
     let rem = totalRemaining;
@@ -194,7 +199,10 @@ export default function DebtsPage() {
       }));
 
     if (allocationsToSubmit.length === 0) {
-      setToastMsg({ text: 'Tidak ada nominal alokasi yang diinput.', type: 'error' });
+      setToastMsg({
+        text: locale === 'id' ? 'Tidak ada nominal alokasi yang diinput.' : 'No allocation amount entered.',
+        type: 'error',
+      });
       return;
     }
 
@@ -218,14 +226,17 @@ export default function DebtsPage() {
 
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));
-        throw new Error(errJson.message || 'Gagal menyimpan alokasi pembayaran');
+        throw new Error(errJson.message || (locale === 'id' ? 'Gagal menyimpan alokasi pembayaran' : 'Failed to save payment allocation'));
       }
 
       setAllocateModalOpen(false);
-      setToastMsg({ text: 'Alokasi pembayaran multi-invoice berhasil diproses!', type: 'success' });
+      setToastMsg({
+        text: locale === 'id' ? 'Alokasi pembayaran multi-invoice berhasil diproses!' : 'Multi-invoice payment allocation successfully processed!',
+        type: 'success',
+      });
       await loadData();
     } catch (err: any) {
-      setToastMsg({ text: err.message || 'Gagal menyimpan', type: 'error' });
+      setToastMsg({ text: err.message || (locale === 'id' ? 'Gagal menyimpan' : 'Failed to save'), type: 'error' });
     } finally {
       setIsSubmittingAlloc(false);
     }
@@ -234,7 +245,10 @@ export default function DebtsPage() {
   const handleSaveConsolidatedBilling = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!billingCustomerId || selectedInvoiceIds.length < 2) {
-      setToastMsg({ text: 'Pilih minimal 2 invoice untuk digabungkan ke tagihan konsolidasi.', type: 'error' });
+      setToastMsg({
+        text: locale === 'id' ? 'Pilih minimal 2 invoice untuk digabungkan ke tagihan konsolidasi.' : 'Select at least 2 invoices to consolidate.',
+        type: 'error',
+      });
       return;
     }
 
@@ -255,21 +269,21 @@ export default function DebtsPage() {
 
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));
-        throw new Error(errJson.message || 'Gagal membuat tagihan konsolidasi');
+        throw new Error(errJson.message || (locale === 'id' ? 'Gagal membuat tagihan konsolidasi' : 'Failed to create consolidated billing'));
       }
 
       setBillingModalOpen(false);
-      setToastMsg({ text: 'Tagihan konsolidasi berhasil diterbitkan!', type: 'success' });
+      setToastMsg({
+        text: locale === 'id' ? 'Tagihan konsolidasi berhasil diterbitkan!' : 'Consolidated billing statement issued successfully!',
+        type: 'success',
+      });
       await loadData();
     } catch (err: any) {
-      setToastMsg({ text: err.message || 'Gagal membuat tagihan', type: 'error' });
+      setToastMsg({ text: err.message || (locale === 'id' ? 'Gagal membuat tagihan' : 'Failed to issue billing'), type: 'error' });
     } finally {
       setIsSubmittingBilling(false);
     }
   };
-
-  const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 10;
 
   const filteredDebts = debts.filter((d) => {
     if (!tableSearch.trim()) return true;
@@ -279,10 +293,9 @@ export default function DebtsPage() {
     return invNo.includes(q) || custName.includes(q);
   });
 
-  const totalPages = Math.max(1, Math.ceil(filteredDebts.length / pageSize));
   const paginatedDebts = filteredDebts.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
   const totalOutstanding = filteredDebts.reduce((a, b) => a + (b.remainingAmount || 0), 0);
+  const currencyLocale = locale === 'id' ? 'id-ID' : 'en-US';
 
   return (
     <div className="container" style={{ paddingBottom: '40px' }}>
@@ -291,14 +304,16 @@ export default function DebtsPage() {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Link href="/finance/ar-aging" style={{ color: 'var(--text-muted)', fontSize: '13px', textDecoration: 'none' }}>
-              &larr; Kembali ke Matriks Aging
+              &larr; {locale === 'id' ? 'Kembali ke Matriks Aging' : 'Back to AR Aging Matrix'}
             </Link>
           </div>
           <h1 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-main)', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span>🧾</span> {t('finance.debtsTitle')}
+            <span>🧾</span> {locale === 'id' ? 'Daftar Piutang Pelanggan' : 'Customer Receivables & Debts'}
           </h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: '4px' }}>
-            {t('finance.debtsSubtitle')}
+            {locale === 'id'
+              ? 'Pantau saldo piutang per faktur penjualan, lakukan alokasi multi-invoice, dan terbitkan lembar penagihan konsolidasi.'
+              : 'Track outstanding invoice receivables, perform multi-invoice allocations, and generate consolidated billing statements.'}
           </p>
         </div>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -309,18 +324,18 @@ export default function DebtsPage() {
               setBillingCustomerId(selectedCustomerId || (customers[0]?.id || ''));
               setSelectedInvoiceIds([]);
               setBillingDueDate(new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10));
-              setBillingNotes('Tagihan gabungan periode berjalan');
+              setBillingNotes(locale === 'id' ? 'Tagihan gabungan periode berjalan' : 'Consolidated billing statement');
               setBillingModalOpen(true);
             }}
           >
-            📑 {t('finance.consolidatedBilling')}
+            📑 {locale === 'id' ? 'Tagihan Konsolidasi' : 'Consolidated Billing'}
           </button>
           <button
             type="button"
             className="btn btn-primary"
             onClick={() => openAllocateModal()}
           >
-            💳 {t('finance.allocatePayment')}
+            💳 {locale === 'id' ? 'Alokasi Pembayaran' : 'Allocate Payment'}
           </button>
         </div>
       </div>
@@ -339,27 +354,33 @@ export default function DebtsPage() {
               <input
                 type="text"
                 className="form-input"
-                placeholder="🔍 Cari nomor invoice, nama pelanggan..."
+                placeholder={locale === 'id' ? '🔍 Cari nomor invoice, nama pelanggan...' : '🔍 Search invoice number, customer name...'}
                 value={tableSearch}
-                onChange={(e) => setTableSearch(e.target.value)}
+                onChange={(e) => {
+                  setTableSearch(e.target.value);
+                  setCurrentPage(1);
+                }}
                 style={{ height: '36px' }}
               />
             </div>
             <div style={{ width: '260px' }}>
               <SearchableSelect
                 options={[
-                  { value: '', label: 'Semua Pelanggan' },
+                  { value: '', label: locale === 'id' ? 'Semua Pelanggan' : 'All Customers' },
                   ...customers.map((c) => ({ value: c.id, label: `👤 ${c.name}`, subLabel: c.phone || c.code })),
                 ]}
                 value={selectedCustomerId}
-                onChange={(val) => setSelectedCustomerId(val)}
+                onChange={(val) => {
+                  setSelectedCustomerId(val);
+                  setCurrentPage(1);
+                }}
                 placeholder={locale === 'id' ? '-- Filter Pelanggan --' : '-- Filter Customer --'}
               />
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-              Total Tertunggak: <strong style={{ color: 'var(--brand-ocean)' }}>Rp {totalOutstanding.toLocaleString('id-ID')}</strong>
+              {locale === 'id' ? 'Total Tertunggak:' : 'Total Outstanding:'} <strong style={{ color: 'var(--brand-ocean)' }}>Rp {totalOutstanding.toLocaleString(currencyLocale)}</strong>
             </span>
             <button type="button" onClick={loadData} className="btn btn-secondary btn-sm" style={{ height: '36px' }}>
               🔄 Refresh
@@ -369,9 +390,9 @@ export default function DebtsPage() {
       </div>
 
       {/* Debts Table */}
-      <div className="card">
+      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
-          <table className="data-table" style={{ minWidth: '950px', fontSize: '13px' }}>
+          <table className="data-table" style={{ minWidth: '950px', fontSize: '13px', width: '100%' }}>
             <thead>
               <tr>
                 <th>{locale === 'id' ? 'No. Invoice Penjualan' : 'Sales Invoice No.'}</th>
@@ -389,13 +410,13 @@ export default function DebtsPage() {
               {loading ? (
                 <tr>
                   <td colSpan={9} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    Memuat daftar piutang faktur...
+                    {locale === 'id' ? 'Memuat daftar piutang faktur...' : 'Loading receivables list...'}
                   </td>
                 </tr>
               ) : filteredDebts.length === 0 ? (
                 <tr>
                   <td colSpan={9} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    Tidak ada piutang terbuka atau belum lunas.
+                    {locale === 'id' ? 'Tidak ada piutang terbuka atau belum lunas.' : 'No open or unpaid receivables found.'}
                   </td>
                 </tr>
               ) : (
@@ -415,7 +436,7 @@ export default function DebtsPage() {
                         </strong>
                       </td>
                       <td>
-                        <strong>{d.customer?.name || 'Pelanggan'}</strong>
+                        <strong>{d.customer?.name || (locale === 'id' ? 'Pelanggan' : 'Customer')}</strong>
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{d.customer?.phone || d.customer?.code}</div>
                       </td>
                       <td>{invDate}</td>
@@ -424,28 +445,30 @@ export default function DebtsPage() {
                           {dueDateStr}
                         </span>
                       </td>
-                      <td style={{ textAlign: 'right' }}>Rp {d.totalAmount.toLocaleString('id-ID')}</td>
-                      <td style={{ textAlign: 'right', color: 'var(--color-success)' }}>Rp {d.paidAmount.toLocaleString('id-ID')}</td>
+                      <td style={{ textAlign: 'right' }}>Rp {d.totalAmount.toLocaleString(currencyLocale)}</td>
+                      <td style={{ textAlign: 'right', color: 'var(--color-success)' }}>Rp {d.paidAmount.toLocaleString(currencyLocale)}</td>
                       <td style={{ textAlign: 'right', fontWeight: 800, color: 'var(--brand-ocean)' }}>
-                        Rp {d.remainingAmount.toLocaleString('id-ID')}
+                        Rp {d.remainingAmount.toLocaleString(currencyLocale)}
                       </td>
                       <td>
                         {d.status === 'OVERDUE' ? (
                           <span className="badge badge-danger">{locale === 'id' ? 'Jatuh Tempo' : 'Overdue'}</span>
                         ) : d.status === 'PARTIALLY_PAID' ? (
-                          <span className="badge badge-warning">Sebagian</span>
+                          <span className="badge badge-warning">{locale === 'id' ? 'Sebagian' : 'Partial'}</span>
                         ) : (
-                          <span className="badge badge-primary">Belum Lunas</span>
+                          <span className="badge badge-primary">{locale === 'id' ? 'Belum Lunas' : 'Unpaid'}</span>
                         )}
                       </td>
                       <td style={{ textAlign: 'right' }}>
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-xs"
-                          onClick={() => openAllocateModal(d.customer)}
-                        >
-                          Bayar Faktur →
-                        </button>
+                        <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end', alignItems: 'center' }}>
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-xs"
+                            onClick={() => openAllocateModal(d.customer)}
+                          >
+                            {locale === 'id' ? 'Bayar Faktur →' : 'Pay Invoice →'}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -455,46 +478,15 @@ export default function DebtsPage() {
           </table>
         </div>
 
-        {/* Pagination Footer */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '12px 16px',
-            borderTop: '1px solid var(--border-subtle)',
-            flexWrap: 'wrap',
-            gap: '12px',
-            fontSize: '13px',
-            color: 'var(--text-muted)',
-          }}
-        >
-          <div>
-            Menampilkan {filteredDebts.length === 0 ? 0 : (currentPage - 1) * pageSize + 1} -{' '}
-            {Math.min(currentPage * pageSize, filteredDebts.length)} dari {filteredDebts.length} piutang invoice
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              disabled={currentPage <= 1}
-            >
-              &larr; Sebelumnya
-            </button>
-            <span style={{ fontWeight: 600, color: 'var(--text-main)', padding: '0 4px' }}>
-              {currentPage} / {totalPages}
-            </span>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              disabled={currentPage >= totalPages}
-            >
-              Selanjutnya &rarr;
-            </button>
-          </div>
-        </div>
+        {/* Standard Reusable Pagination Component */}
+        <Pagination
+          currentPage={currentPage}
+          totalItems={filteredDebts.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+          itemLabel={locale === 'id' ? 'Piutang Faktur' : 'Receivables'}
+        />
       </div>
 
       {/* Modal: Multi-Invoice Payment Allocation */}
@@ -502,9 +494,11 @@ export default function DebtsPage() {
         <div className="modal-card" style={{ maxWidth: '850px', width: '96vw' }}>
           <div className="card-header">
             <div>
-              <h2 style={{ fontSize: '18px', fontWeight: 800 }}>💳 {t('finance.allocatePayment')}</h2>
+              <h2 style={{ fontSize: '18px', fontWeight: 800 }}>💳 {locale === 'id' ? 'Alokasi Pembayaran Multi-Invoice' : 'Multi-Invoice Payment Allocation'}</h2>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                Catat penerimaan pembayaran customer dan distribusikan nominalnya ke beberapa invoice terbuka.
+                {locale === 'id'
+                  ? 'Catat penerimaan pembayaran customer dan distribusikan nominalnya ke beberapa invoice terbuka.'
+                  : 'Record customer receipt and distribute payment across multiple open invoices.'}
               </p>
             </div>
             <button type="button" onClick={() => setAllocateModalOpen(false)} className="btn btn-ghost btn-sm">
@@ -537,7 +531,7 @@ export default function DebtsPage() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Metode Pembayaran</label>
+                <label className="form-label">{locale === 'id' ? 'Metode Pembayaran' : 'Payment Method'}</label>
                 <select
                   className="form-select"
                   value={allocPaymentMethodId}
@@ -554,7 +548,7 @@ export default function DebtsPage() {
 
             <div className="grid-2" style={{ gap: '14px', marginBottom: '14px' }}>
               <div className="form-group">
-                <label className="form-label">Total Uang Diterima (Rp) *</label>
+                <label className="form-label">{locale === 'id' ? 'Total Uang Diterima (Rp) *' : 'Total Payment Received (IDR) *'}</label>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <input
                     type="number"
@@ -569,15 +563,15 @@ export default function DebtsPage() {
                     type="button"
                     className="btn btn-secondary btn-sm"
                     onClick={handleAutoFifo}
-                    title="Alokasikan otomatis dari invoice tertua"
+                    title={locale === 'id' ? 'Alokasikan otomatis dari invoice tertua' : 'Auto allocate oldest invoice first'}
                   >
-                    ⚡ {t('finance.autoFifo')}
+                    ⚡ {locale === 'id' ? 'Auto FIFO' : 'Auto FIFO'}
                   </button>
                 </div>
               </div>
 
               <div className="form-group">
-                <label className="form-label">No. Referensi / Bukti Transfer</label>
+                <label className="form-label">{locale === 'id' ? 'No. Referensi / Bukti Transfer' : 'Ref Number / Payment Proof'}</label>
                 <input
                   type="text"
                   className="form-input"
@@ -590,7 +584,7 @@ export default function DebtsPage() {
             {/* Invoices Allocation Matrix */}
             <div style={{ marginBottom: '16px' }}>
               <h4 style={{ fontSize: '13px', fontWeight: 700, marginBottom: '8px' }}>
-                Faktur / Invoice Terbuka yang Dialokasikan:
+                {locale === 'id' ? 'Faktur / Invoice Terbuka yang Dialokasikan:' : 'Open Invoices for Allocation:'}
               </h4>
               <div className="table-responsive" style={{ maxHeight: '240px', overflowY: 'auto' }}>
                 <table className="data-table" style={{ fontSize: '12px' }}>
@@ -605,14 +599,14 @@ export default function DebtsPage() {
                     {allocInvoices.length === 0 ? (
                       <tr>
                         <td colSpan={3} style={{ textAlign: 'center', padding: '16px', color: 'var(--text-muted)' }}>
-                          Tidak ada faktur tertunggak untuk pelanggan ini.
+                          {locale === 'id' ? 'Tidak ada faktur tertunggak untuk pelanggan ini.' : 'No outstanding invoices found for this customer.'}
                         </td>
                       </tr>
                     ) : (
                       allocInvoices.map((row, idx) => (
                         <tr key={row.debtId}>
                           <td><strong>{row.invoiceNumber}</strong></td>
-                          <td style={{ textAlign: 'right' }}>Rp {row.remaining.toLocaleString('id-ID')}</td>
+                          <td style={{ textAlign: 'right' }}>Rp {row.remaining.toLocaleString(currencyLocale)}</td>
                           <td style={{ textAlign: 'right' }}>
                             <input
                               type="number"
@@ -645,14 +639,16 @@ export default function DebtsPage() {
                 onClick={() => setAllocateModalOpen(false)}
                 disabled={isSubmittingAlloc}
               >
-                Batal
+                {locale === 'id' ? 'Batal' : 'Cancel'}
               </button>
               <button
                 type="submit"
                 className="btn btn-primary"
                 disabled={isSubmittingAlloc || allocInvoices.length === 0}
               >
-                {isSubmittingAlloc ? 'Memproses Alokasi...' : '✓ Simpan & Alokasikan Pembayaran'}
+                {isSubmittingAlloc
+                  ? (locale === 'id' ? 'Memproses Alokasi...' : 'Processing Allocation...')
+                  : (locale === 'id' ? '✓ Simpan & Alokasikan Pembayaran' : '✓ Save & Allocate Payment')}
               </button>
             </div>
           </form>
@@ -664,9 +660,11 @@ export default function DebtsPage() {
         <div className="modal-card" style={{ maxWidth: '750px', width: '96vw' }}>
           <div className="card-header">
             <div>
-              <h2 style={{ fontSize: '18px', fontWeight: 800 }}>📑 {t('finance.consolidatedBilling')}</h2>
+              <h2 style={{ fontSize: '18px', fontWeight: 800 }}>📑 {locale === 'id' ? 'Tagihan Konsolidasi' : 'Consolidated Billing'}</h2>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                Gabungkan beberapa tagihan faktur terpisah menjadi satu lembar penagihan konsolidasi resmi.
+                {locale === 'id'
+                  ? 'Gabungkan beberapa tagihan faktur terpisah menjadi satu lembar penagihan konsolidasi resmi.'
+                  : 'Combine multiple individual invoices into one official consolidated billing statement.'}
               </p>
             </div>
             <button type="button" onClick={() => setBillingModalOpen(false)} className="btn btn-ghost btn-sm">
@@ -677,7 +675,7 @@ export default function DebtsPage() {
           <form onSubmit={handleSaveConsolidatedBilling}>
             <div className="grid-2" style={{ gap: '14px', marginBottom: '14px' }}>
               <div className="form-group">
-                <label className="form-label">Pelanggan yang Ditagih *</label>
+                <label className="form-label">{locale === 'id' ? 'Pelanggan yang Ditagih *' : 'Billed Customer *'}</label>
                 <SearchableSelect
                   options={customers.map((c) => ({ value: c.id, label: `👤 ${c.name}` }))}
                   value={billingCustomerId}
@@ -685,13 +683,13 @@ export default function DebtsPage() {
                     setBillingCustomerId(val);
                     setSelectedInvoiceIds([]);
                   }}
-                  placeholder="-- Pilih Pelanggan --"
+                  placeholder={locale === 'id' ? '-- Pilih Pelanggan --' : '-- Select Customer --'}
                   required
                 />
               </div>
 
               <div className="form-group">
-                <label className="form-label">Tanggal Jatuh Tempo Penagihan</label>
+                <label className="form-label">{locale === 'id' ? 'Tanggal Jatuh Tempo Penagihan' : 'Billing Due Date'}</label>
                 <input
                   type="date"
                   className="form-input"
@@ -702,7 +700,9 @@ export default function DebtsPage() {
             </div>
 
             <div style={{ marginBottom: '14px' }}>
-              <label className="form-label">Pilih Faktur yang Ingin Digabungkan (Minimal 2):</label>
+              <label className="form-label">
+                {locale === 'id' ? 'Pilih Faktur yang Ingin Digabungkan (Minimal 2):' : 'Select Invoices to Consolidate (Minimum 2):'}
+              </label>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '200px', overflowY: 'auto', padding: '8px', background: 'var(--bg-canvas)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
                 {debts
                   .filter((d) => d.customerId === billingCustomerId && d.remainingAmount > 0)
@@ -725,7 +725,7 @@ export default function DebtsPage() {
                           <span style={{ fontWeight: 600 }}>{d.salesInvoice?.invoiceNumber || 'INV'}</span>
                         </div>
                         <span style={{ fontWeight: 700, color: 'var(--brand-ocean)' }}>
-                          Rp {d.remainingAmount.toLocaleString('id-ID')}
+                          Rp {d.remainingAmount.toLocaleString(currencyLocale)}
                         </span>
                       </label>
                     );
@@ -734,11 +734,11 @@ export default function DebtsPage() {
             </div>
 
             <div className="form-group" style={{ marginBottom: '16px' }}>
-              <label className="form-label">Catatan Lembar Penagihan</label>
+              <label className="form-label">{locale === 'id' ? 'Catatan Lembar Penagihan' : 'Billing Statement Notes'}</label>
               <input
                 type="text"
                 className="form-input"
-                placeholder="Keterangan tagihan konsolidasi..."
+                placeholder={locale === 'id' ? 'Keterangan tagihan konsolidasi...' : 'Consolidated billing notes...'}
                 value={billingNotes}
                 onChange={(e) => setBillingNotes(e.target.value)}
               />
@@ -751,14 +751,16 @@ export default function DebtsPage() {
                 onClick={() => setBillingModalOpen(false)}
                 disabled={isSubmittingBilling}
               >
-                Batal
+                {locale === 'id' ? 'Batal' : 'Cancel'}
               </button>
               <button
                 type="submit"
                 className="btn btn-primary"
                 disabled={isSubmittingBilling || selectedInvoiceIds.length < 2}
               >
-                {isSubmittingBilling ? 'Menerbitkan...' : '✓ Terbitkan Tagihan Konsolidasi'}
+                {isSubmittingBilling
+                  ? (locale === 'id' ? 'Menerbitkan...' : 'Issuing...')
+                  : (locale === 'id' ? '✓ Terbitkan Tagihan Konsolidasi' : '✓ Issue Consolidated Statement')}
               </button>
             </div>
           </form>
@@ -767,3 +769,4 @@ export default function DebtsPage() {
     </div>
   );
 }
+

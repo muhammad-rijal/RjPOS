@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { ModalPortal } from '@/components/common/Modal';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
+import { Pagination } from '@/components/common/Pagination';
 
 interface LoyaltyConfig {
   id?: string;
@@ -328,7 +329,11 @@ export default function LoyaltyPage() {
     d ? new Date(d).toLocaleString(locale === 'id' ? 'id-ID' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
 
   const [ledgerPage, setLedgerPage] = useState(1);
-  const ledgerPageSize = 10;
+  const [ledgerPageSize, setLedgerPageSize] = useState(10);
+
+  useEffect(() => {
+    setLedgerPage(1);
+  }, [filterCustomerId, filterLedgerType]);
 
   const filteredLedgers = ledgers.filter((l) => {
     if (filterCustomerId && l.customer?.id !== filterCustomerId) return false;
@@ -336,7 +341,6 @@ export default function LoyaltyPage() {
     return true;
   });
 
-  const totalLedgerPages = Math.max(1, Math.ceil(filteredLedgers.length / ledgerPageSize));
   const paginatedLedgers = filteredLedgers.slice((ledgerPage - 1) * ledgerPageSize, ledgerPage * ledgerPageSize);
 
   return (
@@ -768,46 +772,14 @@ export default function LoyaltyPage() {
               </table>
             </div>
 
-            {/* Pagination Footer */}
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '12px 16px',
-                borderTop: '1px solid var(--border-subtle)',
-                flexWrap: 'wrap',
-                gap: '12px',
-                fontSize: '13px',
-                color: 'var(--text-muted)',
-              }}
-            >
-              <div>
-                Menampilkan {filteredLedgers.length === 0 ? 0 : (ledgerPage - 1) * ledgerPageSize + 1} -{' '}
-                {Math.min(ledgerPage * ledgerPageSize, filteredLedgers.length)} dari {filteredLedgers.length} mutasi poin
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => setLedgerPage((p) => Math.max(1, p - 1))}
-                  disabled={ledgerPage <= 1}
-                >
-                  &larr; Sebelumnya
-                </button>
-                <span style={{ fontWeight: 600, color: 'var(--text-main)', padding: '0 4px' }}>
-                  {ledgerPage} / {totalLedgerPages}
-                </span>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => setLedgerPage((p) => Math.min(totalLedgerPages, p + 1))}
-                  disabled={ledgerPage >= totalLedgerPages}
-                >
-                  Selanjutnya &rarr;
-                </button>
-              </div>
-            </div>
+            <Pagination
+              currentPage={ledgerPage}
+              totalItems={filteredLedgers.length}
+              pageSize={ledgerPageSize}
+              onPageChange={setLedgerPage}
+              onPageSizeChange={setLedgerPageSize}
+              itemLabel={locale === 'id' ? 'mutasi poin' : 'point ledgers'}
+            />
           </div>
         </div>
       )}

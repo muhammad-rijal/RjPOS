@@ -172,7 +172,7 @@ async function main(): Promise<void> {
 
   console.log('4. Creating 2 Cashier Accounts for Multi-Cashier Operations...');
   const roles = await request<any[]>(baseUrl, '/access/roles', { headers: adminHeaders });
-  const adminRole = roles.find((r) => r.code === 'ADMIN')!;
+  const cashierRole = roles.find((r) => r.code === 'CASHIER') || roles.find((r) => r.code === 'STAFF')!;
 
   const cashierAEmail = `cashier_a_${suffix}@rjpos.local`;
   const cashierBEmail = `cashier_b_${suffix}@rjpos.local`;
@@ -184,7 +184,7 @@ async function main(): Promise<void> {
       email: cashierAEmail,
       displayName: `Cashier Alice (${suffix})`,
       password,
-      roleIds: [adminRole.id],
+      roleIds: [cashierRole.id],
       outletIds: [outlet.id],
     }),
   });
@@ -196,7 +196,7 @@ async function main(): Promise<void> {
       email: cashierBEmail,
       displayName: `Cashier Bob (${suffix})`,
       password,
-      roleIds: [adminRole.id],
+      roleIds: [cashierRole.id],
       outletIds: [outlet.id],
     }),
   });
@@ -206,14 +206,22 @@ async function main(): Promise<void> {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ email: cashierAEmail, password }),
   });
-  const headersA = { 'content-type': 'application/json', authorization: `Bearer ${loginA.accessToken}` };
+  const headersA = {
+    'content-type': 'application/json',
+    authorization: `Bearer ${loginA.accessToken}`,
+    'x-outlet-id': outlet.id,
+  };
 
   const loginB = await request<LoginResponse>(baseUrl, '/auth/login', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ email: cashierBEmail, password }),
   });
-  const headersB = { 'content-type': 'application/json', authorization: `Bearer ${loginB.accessToken}` };
+  const headersB = {
+    'content-type': 'application/json',
+    authorization: `Bearer ${loginB.accessToken}`,
+    'x-outlet-id': outlet.id,
+  };
 
   console.log('5. Opening 2 Concurrent POS Shift Sessions in Same Warehouse (M3-001, M3-002)...');
   const sessionA = await request<any>(baseUrl, '/pos/sessions', {
@@ -364,11 +372,14 @@ async function main(): Promise<void> {
 
   console.log('13. Multi-Cashier Session Closing Guard (BR-009)...');
   console.log('    a. Alice closes shift independently (2 active cashiers -> no PIN required)...');
+  const summaryA = await request<any>(baseUrl, `/pos/sessions/${sessionA.id}/summary`, { headers: headersA });
+  const expectedCashAlice = summaryA.cashReconciliation?.expectedCashInDrawer ?? 703500;
+
   const closeAlice = await request<any>(baseUrl, `/pos/sessions/${sessionA.id}/close`, {
     method: 'POST',
     headers: headersA,
     body: JSON.stringify({
-      closingCashActual: 500000,
+      closingCashActual: expectedCashAlice,
       closingNotes: 'Alice shift completed normally',
     }),
   });

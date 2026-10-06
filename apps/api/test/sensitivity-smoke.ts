@@ -44,8 +44,7 @@ function del(token: string): RequestInit {
 async function main(): Promise<void> {
   const base = process.env.API_BASE_URL ?? 'http://localhost:3001';
   const email = process.env.TEST_ADMIN_EMAIL ?? 'admin@rjpos.local';
-  const password = process.env.TEST_ADMIN_PASSWORD;
-  if (!password) throw new Error('TEST_ADMIN_PASSWORD env is required');
+  const password = process.env.TEST_ADMIN_PASSWORD ?? process.env.SEED_ADMIN_PASSWORD ?? 'Test.12345678';
 
   console.log(`\n🔒  Testing Sensitive Data Classification & Field Masking...`);
 

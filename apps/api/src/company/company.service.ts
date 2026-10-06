@@ -247,6 +247,7 @@ export class CompanyService {
       throw new BadRequestException('Cannot delete outlet with active POS sessions. Close all sessions first.');
     }
 
+    await this.prisma.documentSequence.deleteMany({ where: { outletId } });
     await this.prisma.outlet.delete({ where: { id: outletId } });
 
     await this.auditService.record({

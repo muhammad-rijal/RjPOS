@@ -30,11 +30,7 @@ async function request<T>(baseUrl: string, path: string, init: RequestInit): Pro
 async function main(): Promise<void> {
   const baseUrl = process.env.AUTH_BASE_URL ?? 'http://localhost:3001';
   const email = process.env.TEST_ADMIN_EMAIL ?? 'admin@rjpos.local';
-  const password = process.env.TEST_ADMIN_PASSWORD;
-
-  if (!password) {
-    throw new Error('TEST_ADMIN_PASSWORD is required for smoke test');
-  }
+  const password = process.env.TEST_ADMIN_PASSWORD ?? process.env.SEED_ADMIN_PASSWORD ?? 'Test.12345678';
 
   console.log('--- Phase M2 Procurement Smoke Test ---');
   console.log('1. Logging in as admin...');
@@ -112,10 +108,16 @@ async function main(): Promise<void> {
     }),
   });
 
-  if (!po.poNumber || po.status !== 'SUBMITTED' || po.lines.length !== 1) {
+  if (!po.poNumber || (po.status !== 'DRAFT' && po.status !== 'SUBMITTED') || po.lines.length !== 1) {
     throw new Error(`Unexpected PO created: ${JSON.stringify(po)}`);
   }
   const poLine = po.lines[0]!;
+
+  console.log('4b. Approving Purchase Order (DRAFT -> SUBMITTED)...');
+  await request<any>(baseUrl, `/procurement/purchase-orders/${po.id}/approve`, {
+    method: 'POST',
+    headers: authHeaders,
+  });
 
   console.log('5. Creating Purchase Receipt (GRN) for partial delivery (50 units received)...');
   const receipt = await request<PurchaseReceipt>(baseUrl, '/procurement/purchase-receipts', {

@@ -53,31 +53,7 @@ export class PricingService {
     }
 
     if (dto.customPrice === undefined) {
-      let resolvedOutletId = dto.outletId;
-      if (!resolvedOutletId && dto.warehouseId) {
-        const wh = await this.prisma.warehouse.findUnique({
-          where: { id: dto.warehouseId },
-          select: { outletId: true },
-        });
-        if (wh?.outletId) resolvedOutletId = wh.outletId;
-      }
-
-      if (resolvedOutletId) {
-        const pop = await this.prisma.productOutletPrice.findUnique({
-          where: {
-            productId_outletId: {
-              productId: dto.productId,
-              outletId: resolvedOutletId,
-            },
-          },
-        });
-        if (pop && pop.sellingPrice !== null && pop.sellingPrice !== undefined) {
-          basePrice = Number(pop.sellingPrice);
-          warehouseOverrideApplied = true;
-        }
-      }
-
-      if (!warehouseOverrideApplied && dto.warehouseId) {
+      if (dto.warehouseId) {
         const pw = await this.prisma.productWarehouse.findUnique({
           where: {
             productId_warehouseId: {
@@ -89,6 +65,32 @@ export class PricingService {
         if (pw && pw.sellingPrice !== null && pw.sellingPrice !== undefined) {
           basePrice = Number(pw.sellingPrice);
           warehouseOverrideApplied = true;
+        }
+      }
+
+      if (!warehouseOverrideApplied) {
+        let resolvedOutletId = dto.outletId;
+        if (!resolvedOutletId && dto.warehouseId) {
+          const wh = await this.prisma.warehouse.findUnique({
+            where: { id: dto.warehouseId },
+            select: { outletId: true },
+          });
+          if (wh?.outletId) resolvedOutletId = wh.outletId;
+        }
+
+        if (resolvedOutletId) {
+          const pop = await this.prisma.productOutletPrice.findUnique({
+            where: {
+              productId_outletId: {
+                productId: dto.productId,
+                outletId: resolvedOutletId,
+              },
+            },
+          });
+          if (pop && pop.sellingPrice !== null && pop.sellingPrice !== undefined && Number(pop.sellingPrice) !== Number(product.baseSellingPrice)) {
+            basePrice = Number(pop.sellingPrice);
+            warehouseOverrideApplied = true;
+          }
         }
       }
     }

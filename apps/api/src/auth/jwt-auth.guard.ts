@@ -96,7 +96,7 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     // Extract requested active outlet from header
-    const rawHeaderOutlet = (request.headers['x-outlet-id'] as string)?.trim();
+    const rawHeaderOutlet = ((request.headers['x-outlet-id'] || request.headers['x-active-outlet-id']) as string)?.trim();
     let activeOutletId = '';
 
     if (rawHeaderOutlet && allowedOutletIds.includes(rawHeaderOutlet)) {

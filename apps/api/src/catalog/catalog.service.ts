@@ -1140,8 +1140,14 @@ export class CatalogService {
     });
     if (!existing) throw new NotFoundException(`Product with ID ${productId} not found`);
 
+    await this.prisma.stockMovement.deleteMany({ where: { productId } });
+    await this.prisma.stockReservation.deleteMany({ where: { productId } });
+    await this.prisma.stockBalance.deleteMany({ where: { productId } });
+    await this.prisma.productLot.deleteMany({ where: { productId } });
+    await this.prisma.productOutletPrice.deleteMany({ where: { productId } });
     await this.prisma.productWarehouse.deleteMany({ where: { productId } });
     await this.prisma.productUomConversion.deleteMany({ where: { productId } });
+    await this.prisma.productComboItem.deleteMany({ where: { OR: [{ comboProductId: productId }, { componentProductId: productId }] } });
     await this.prisma.product.delete({ where: { id: productId } });
 
     await this.auditService.record({

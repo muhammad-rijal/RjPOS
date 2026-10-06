@@ -98,6 +98,7 @@ function SalesOrdersContent() {
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
 
+
   // Reprint / Print Receipt Modal
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
   const [receiptData, setReceiptData] = useState<any | null>(null);
@@ -621,6 +622,20 @@ function SalesOrdersContent() {
 
   const paginatedOrders = filteredOrders.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
+  const filteredReturns = returnsList.filter((r: any) => {
+    if (!search) return true;
+    const q = search.toLowerCase();
+    return (
+      (r.returnNumber && r.returnNumber.toLowerCase().includes(q)) ||
+      (r.salesOrder?.orderNumber && r.salesOrder.orderNumber.toLowerCase().includes(q)) ||
+      (r.salesOrder?.customer?.name && r.salesOrder.customer.name.toLowerCase().includes(q)) ||
+      (r.reason && r.reason.toLowerCase().includes(q)) ||
+      (r.authorizedBySupervisor?.displayName && r.authorizedBySupervisor.displayName.toLowerCase().includes(q))
+    );
+  });
+
+  const paginatedReturns = filteredReturns.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
 
@@ -935,9 +950,20 @@ function SalesOrdersContent() {
 
       {activeTab === 'RETURNS' && (
         <div className="card">
-          <div style={{ padding: '16px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>Histori Retur & Refund Penjualan</h3>
-            <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Menampilkan {returnsList.length} catatan refund</span>
+          <div style={{ padding: '16px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+            <div>
+              <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>Histori Retur &amp; Refund Penjualan</h3>
+              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Menampilkan {filteredReturns.length} catatan refund</span>
+            </div>
+            <div style={{ minWidth: '240px' }}>
+              <input
+                type="text"
+                className="form-control"
+                placeholder={locale === 'id' ? 'Cari no retur, order, pelanggan...' : 'Search return no, order, customer...'}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
           </div>
 
           <div className="table-container">
@@ -961,14 +987,14 @@ function SalesOrdersContent() {
                       Memuat riwayat refund...
                     </td>
                   </tr>
-                ) : returnsList.length === 0 ? (
+                ) : filteredReturns.length === 0 ? (
                   <tr>
                     <td colSpan={8} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
                       Belum ada transaksi refund atau retur barang.
                     </td>
                   </tr>
                 ) : (
-                  returnsList.map((r: any) => (
+                  paginatedReturns.map((r: any) => (
                     <tr key={r.id}>
                       <td>
                         <strong style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-warning)' }}>
@@ -990,16 +1016,18 @@ function SalesOrdersContent() {
                         {fmtCurrency(r.refundAmount || r.totalAmount || (r.lines ? r.lines.reduce((s: number, l: any) => s + (l.subtotal || (l.unitPrice * l.quantity) || 0), 0) : 0))}
                       </td>
                       <td style={{ textAlign: 'center' }}>
-                        <button
-                          type="button"
-                          className="btn btn-ghost btn-sm"
-                          onClick={() => {
-                            setSelectedReturn(r);
-                            setReturnDetailModalOpen(true);
-                          }}
-                        >
-                          🔍 Detail Retur
-                        </button>
+                        <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', alignItems: 'center' }}>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => {
+                              setSelectedReturn(r);
+                              setReturnDetailModalOpen(true);
+                            }}
+                          >
+                            🔍 Detail
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -1007,6 +1035,15 @@ function SalesOrdersContent() {
               </tbody>
             </table>
           </div>
+
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filteredReturns.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={setPageSize}
+            itemLabel={locale === 'id' ? 'retur' : 'returns'}
+          />
         </div>
       )}
 
@@ -1343,53 +1380,69 @@ function SalesOrdersContent() {
                   </table>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-color)', paddingTop: '16px', flexWrap: 'wrap', gap: '8px' }}>
-                  {(() => {
-                    const orderReturns = (selectedOrder.returns && selectedOrder.returns.length > 0)
-                      ? selectedOrder.returns
-                      : returnsList.filter((r) => r.salesOrderId === selectedOrder.id || r.salesOrder?.id === selectedOrder.id);
-                    const hasReturns = orderReturns.length > 0;
-                    const totalReturnedQty = orderReturns.reduce((sum: number, r: any) => sum + (r.lines ? r.lines.reduce((s: number, l: any) => s + (Number(l.quantity) || 0), 0) : 0), 0);
-                    const totalOrderedQty = (selectedOrder.lines || []).reduce((s: number, l: any) => s + (Number(l.quantity) || 0), 0);
-                    const isFullyReturned = selectedOrder.status === 'REFUNDED' || (totalOrderedQty > 0 && totalReturnedQty >= totalOrderedQty) || (hasReturns && totalReturnedQty === 0 && totalOrderedQty === 0);
-                    const isPartiallyReturned = !isFullyReturned && (totalReturnedQty > 0 || hasReturns);
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  borderTop: '1px solid var(--border-color)',
+                  paddingTop: '16px',
+                  flexWrap: 'wrap',
+                  gap: '12px'
+                }}>
+                  {/* Left Side: Hazardous & Reversible Actions */}
+                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                    {(() => {
+                      const orderReturns = (selectedOrder.returns && selectedOrder.returns.length > 0)
+                        ? selectedOrder.returns
+                        : returnsList.filter((r) => r.salesOrderId === selectedOrder.id || r.salesOrder?.id === selectedOrder.id);
+                      const hasReturns = orderReturns.length > 0;
+                      const totalReturnedQty = orderReturns.reduce((sum: number, r: any) => sum + (r.lines ? r.lines.reduce((s: number, l: any) => s + (Number(l.quantity) || 0), 0) : 0), 0);
+                      const totalOrderedQty = (selectedOrder.lines || []).reduce((s: number, l: any) => s + (Number(l.quantity) || 0), 0);
+                      const isFullyReturned = selectedOrder.status === 'REFUNDED' || (totalOrderedQty > 0 && totalReturnedQty >= totalOrderedQty) || (hasReturns && totalReturnedQty === 0 && totalOrderedQty === 0);
+                      const isPartiallyReturned = !isFullyReturned && (totalReturnedQty > 0 || hasReturns);
 
-                    return (
-                      <div style={{ display: 'flex', gap: '8px' }}>
-                        {selectedOrder.status !== 'VOIDED' && selectedOrder.status !== 'REFUNDED' && !isFullyReturned && !isPartiallyReturned && !hasReturns && (
-                          <button
-                            type="button"
-                            className="btn btn-danger btn-sm"
-                            onClick={() => setVoidModalOpen(true)}
-                          >
-                            ⚠️ Batalkan Pesanan (Void)
-                          </button>
-                        )}
-                        {selectedOrder.status !== 'VOIDED' && !isFullyReturned && (
-                          <button
-                            type="button"
-                            className="btn btn-warning btn-sm"
-                            onClick={() => setReturnModalOpen(true)}
-                          >
-                            🔄 Retur / Refund Barang
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })()}
+                      return (
+                        <>
+                          {selectedOrder.status !== 'VOIDED' && selectedOrder.status !== 'REFUNDED' && !isFullyReturned && !isPartiallyReturned && !hasReturns && (
+                            <button
+                              type="button"
+                              className="btn btn-danger btn-sm"
+                              onClick={() => setVoidModalOpen(true)}
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                            >
+                              <span>⚠️</span> <span>Batalkan (Void)</span>
+                            </button>
+                          )}
+                          {selectedOrder.status !== 'VOIDED' && !isFullyReturned && (
+                            <button
+                              type="button"
+                              className="btn btn-warning btn-sm"
+                              onClick={() => setReturnModalOpen(true)}
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                            >
+                              <span>🔄</span> <span>Retur / Refund</span>
+                            </button>
+                          )}
+                        </>
+                      );
+                    })()}
+                  </div>
 
-                  <div style={{ display: 'flex', gap: '8px' }}>
+                  {/* Right Side: Operational Actions */}
+                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', marginLeft: 'auto' }}>
                     <button
                       type="button"
                       className="btn btn-secondary btn-sm"
                       onClick={() => openReceipt(selectedOrder.id)}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                     >
-                      🖨️ Cetak Ulang Struk
+                      <span>🖨️</span> <span>Cetak Struk</span>
                     </button>
                     <button
                       type="button"
-                      className="btn btn-ghost btn-sm"
+                      className="btn btn-secondary btn-sm"
                       onClick={() => setDetailModalOpen(false)}
+                      style={{ minWidth: '70px' }}
                     >
                       Tutup
                     </button>

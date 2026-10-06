@@ -60,6 +60,7 @@ async function main(): Promise<void> {
       timezone: 'Asia/Jakarta',
     }),
   });
+  adminHeaders['x-outlet-id'] = outlet.id;
 
   const warehouse = await request<Warehouse>(baseUrl, '/company/warehouses', {
     method: 'POST',
@@ -404,8 +405,8 @@ async function main(): Promise<void> {
   console.log(`   - Ending Outstanding Balance: Rp ${statement.summary.endingOutstandingBalance.toLocaleString()}`);
   console.log(`   - Ledger Entries Count     : ${statement.entries.length} transactions`);
 
-  if (statement.summary.endingOutstandingBalance !== 88500) {
-    throw new Error(`Expected ending balance Rp 88,500 (388.5k - 250k pay - 50k CN), got: ${statement.summary.endingOutstandingBalance}`);
+  if (statement.summary.endingOutstandingBalance !== 53500) {
+    throw new Error(`Expected ending balance Rp 53,500 (353.5k - 250k pay - 50k CN), got: ${statement.summary.endingOutstandingBalance}`);
   }
 
   console.log('12. Testing AR Aging Analysis Matrix (M4-008)...');

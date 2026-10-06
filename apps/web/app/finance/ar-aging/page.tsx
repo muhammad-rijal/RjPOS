@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useI18n } from '../../../lib/i18n';
 import { useAuth } from '@/lib/auth-context';
 import { ModalPortal } from '@/components/common/Modal';
+import { Pagination } from '@/components/common/Pagination';
 import { getApiUrl, getAuthHeaders } from '@/lib/api';
 import { useToast } from '@/lib/toast-context';
 
@@ -44,6 +45,8 @@ export default function ArAgingPage() {
   const [asOfDate, setAsOfDate] = useState(new Date().toISOString().slice(0, 10));
   const [tableSearch, setTableSearch] = useState('');
   const [riskFilter, setRiskFilter] = useState<'ALL' | 'CRITICAL' | 'WARNING' | 'CURRENT'>('ALL');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   // Statement Modal
   const [statementModalOpen, setStatementModalOpen] = useState(false);
@@ -68,7 +71,7 @@ export default function ArAgingPage() {
       }
     } catch (e) {
       console.error('Failed to load AR aging:', e);
-      showToast('error', 'Gagal memuat data matriks umur piutang');
+      showToast('error', locale === 'id' ? 'Gagal memuat data matriks umur piutang' : 'Failed to load AR aging matrix');
     } finally {
       setLoading(false);
     }
@@ -91,7 +94,7 @@ export default function ArAgingPage() {
       }
     } catch (e) {
       console.error('Failed to load statement:', e);
-      showToast('error', 'Gagal memuat data rekening koran');
+      showToast('error', locale === 'id' ? 'Gagal memuat data rekening koran' : 'Failed to load statement data');
     } finally {
       setLoadingStatement(false);
     }
@@ -133,9 +136,22 @@ export default function ArAgingPage() {
     });
   }, [agingData, riskFilter, tableSearch]);
 
+  const paginatedCustomers = useMemo(() => {
+    return customersList.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  }, [customersList, currentPage, pageSize]);
+
   const handleExportCsv = () => {
     if (!agingData || agingData.customers.length === 0) return;
-    const headers = ['Kode Pelanggan', 'Nama Pelanggan', 'Telepon', 'Lancar (0-30 Hari)', '31-60 Hari', '61-90 Hari', '>90 Hari (Kritis)', 'Total Piutang'];
+    const headers = [
+      locale === 'id' ? 'Kode Pelanggan' : 'Customer Code',
+      locale === 'id' ? 'Nama Pelanggan' : 'Customer Name',
+      locale === 'id' ? 'Telepon' : 'Phone',
+      locale === 'id' ? 'Lancar (0-30 Hari)' : 'Current (0-30 Days)',
+      locale === 'id' ? '31-60 Hari' : '31-60 Days',
+      locale === 'id' ? '61-90 Hari' : '61-90 Days',
+      locale === 'id' ? '>90 Hari (Kritis)' : '>90 Days (Critical)',
+      locale === 'id' ? 'Total Piutang' : 'Total Receivables',
+    ];
     const rows = agingData.customers.map((c) => [
       c.customer.code,
       c.customer.name,
@@ -161,9 +177,13 @@ export default function ArAgingPage() {
     const phone = (customer.customer.phone || '').replace(/\D/g, '');
     const cleanPhone = phone.startsWith('0') ? `62${phone.slice(1)}` : phone;
     const msg = encodeURIComponent(
-      `Halo ${customer.customer.name},\n\nKami menginformasikan rincian saldo piutang Anda per tanggal ${asOfDate} sebesar ${formatCurrency(customer.totalOutstanding)}.\n\n` +
-      (customer.bucketOver90 > 0 ? `🚨 Tagihan jatuh tempo (>90 hari): ${formatCurrency(customer.bucketOver90)}\n` : '') +
-      `Mohon kesediaannya untuk melakukan pembayaran. Terima kasih!`
+      locale === 'id'
+        ? `Halo ${customer.customer.name},\n\nKami menginformasikan rincian saldo piutang Anda per tanggal ${asOfDate} sebesar ${formatCurrency(customer.totalOutstanding)}.\n\n` +
+          (customer.bucketOver90 > 0 ? `🚨 Tagihan jatuh tempo (>90 hari): ${formatCurrency(customer.bucketOver90)}\n` : '') +
+          `Mohon kesediaannya untuk melakukan pembayaran. Terima kasih!`
+        : `Hello ${customer.customer.name},\n\nWe would like to remind you of your outstanding receivables balance as of ${asOfDate} totaling ${formatCurrency(customer.totalOutstanding)}.\n\n` +
+          (customer.bucketOver90 > 0 ? `🚨 Overdue invoices (>90 days): ${formatCurrency(customer.bucketOver90)}\n` : '') +
+          `Please arrange for payment at your earliest convenience. Thank you!`
     );
     return `https://wa.me/${cleanPhone}?text=${msg}`;
   };
@@ -182,28 +202,28 @@ export default function ArAgingPage() {
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <Link href="/finance/debts" className="btn btn-secondary btn-sm">
-            🧾 Daftar Piutang &amp; Alokasi →
+            🧾 {locale === 'id' ? 'Daftar Piutang & Alokasi' : 'Receivables & Allocation'} →
           </Link>
           <Link href="/finance/credit-notes" className="btn btn-secondary btn-sm">
-            📝 Nota Kredit →
+            📝 {locale === 'id' ? 'Nota Kredit' : 'Credit Notes'} →
           </Link>
         </div>
       </div>
 
-      {/* Unified Executive AR Aging Summary Card (Compact & Comprehensive) */}
+      {/* Unified Executive AR Aging Summary Card */}
       <div className="card" style={{ padding: '16px 20px', marginBottom: '16px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
         {/* Top Metric Row */}
         <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 1fr 1fr 1fr', gap: '16px', alignItems: 'center', flexWrap: 'wrap' }}>
           {/* Main Pillar: Total Outstanding */}
           <div style={{ paddingRight: '14px', borderRight: '1px solid var(--border-subtle)' }}>
             <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
-              Total Piutang Terbuka
+              {locale === 'id' ? 'Total Piutang Terbuka' : 'Total Outstanding Receivables'}
             </div>
             <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
               {formatCurrency(summary.totalOutstanding)}
             </div>
             <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              👥 {agingData?.customers?.length || 0} Pelanggan Berpiutang
+              👥 {agingData?.customers?.length || 0} {locale === 'id' ? 'Pelanggan Berpiutang' : 'Customers with Receivables'}
             </div>
           </div>
 
@@ -211,13 +231,13 @@ export default function ArAgingPage() {
           <div style={{ paddingLeft: '4px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: 600, color: 'var(--color-success)' }}>
               <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--color-success)' }} />
-              Lancar (0-30 Hari)
+              {locale === 'id' ? 'Lancar (0-30 Hari)' : 'Current (0-30 Days)'}
             </div>
             <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-main)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
               {formatCurrency(summary.current)}
             </div>
             <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-              {currentPct}% dari total
+              {locale === 'id' ? `${currentPct}% dari total` : `${currentPct}% of total`}
             </div>
           </div>
 
@@ -225,13 +245,13 @@ export default function ArAgingPage() {
           <div style={{ paddingLeft: '4px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: 600, color: '#ca8a04' }}>
               <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#eab308' }} />
-              31 - 60 Hari
+              {locale === 'id' ? '31 - 60 Hari' : '31 - 60 Days'}
             </div>
             <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-main)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
               {formatCurrency(summary.bucket31to60)}
             </div>
             <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-              {bucket30Pct}% dari total
+              {locale === 'id' ? `${bucket30Pct}% dari total` : `${bucket30Pct}% of total`}
             </div>
           </div>
 
@@ -239,13 +259,13 @@ export default function ArAgingPage() {
           <div style={{ paddingLeft: '4px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: 600, color: '#ea580c' }}>
               <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#f97316' }} />
-              61 - 90 Hari
+              {locale === 'id' ? '61 - 90 Hari' : '61 - 90 Days'}
             </div>
             <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-main)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
               {formatCurrency(summary.bucket61to90)}
             </div>
             <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-              {bucket60Pct}% dari total
+              {locale === 'id' ? `${bucket60Pct}% dari total` : `${bucket60Pct}% of total`}
             </div>
           </div>
 
@@ -253,13 +273,13 @@ export default function ArAgingPage() {
           <div style={{ paddingLeft: '4px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: 700, color: 'var(--color-danger)' }}>
               <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--color-danger)' }} />
-              &gt;90 Hari (Kritis)
+              {locale === 'id' ? '>90 Hari (Kritis)' : '>90 Days (Critical)'}
             </div>
             <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--color-danger)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
               {formatCurrency(summary.bucketOver90)}
             </div>
             <div style={{ fontSize: '11px', color: 'var(--color-danger)', fontWeight: 600 }}>
-              {bucket90Pct}% risiko macet
+              {locale === 'id' ? `${bucket90Pct}% risiko macet` : `${bucket90Pct}% default risk`}
             </div>
           </div>
         </div>
@@ -269,17 +289,17 @@ export default function ArAgingPage() {
           <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px solid var(--border-subtle)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', fontSize: '11px' }}>
               <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>
-                Distribusi Risiko Umur Piutang (AR Aging Spectrum)
+                {locale === 'id' ? 'Distribusi Risiko Umur Piutang (AR Aging Spectrum)' : 'AR Aging Risk Distribution'}
               </span>
               <span style={{ color: 'var(--text-muted)' }}>
-                Posisi per <strong>{asOfDate}</strong>
+                {locale === 'id' ? 'Posisi per' : 'As of'} <strong>{asOfDate}</strong>
               </span>
             </div>
             <div style={{ height: '8px', borderRadius: '4px', overflow: 'hidden', display: 'flex', background: 'var(--bg-canvas)' }}>
-              {currentPct > 0 && <div style={{ width: `${currentPct}%`, background: 'var(--color-success)' }} title={`Lancar: ${currentPct}% (${formatCurrency(summary.current)})`} />}
-              {bucket30Pct > 0 && <div style={{ width: `${bucket30Pct}%`, background: '#eab308' }} title={`31-60 Hari: ${bucket30Pct}% (${formatCurrency(summary.bucket31to60)})`} />}
-              {bucket60Pct > 0 && <div style={{ width: `${bucket60Pct}%`, background: '#f97316' }} title={`61-90 Hari: ${bucket60Pct}% (${formatCurrency(summary.bucket61to90)})`} />}
-              {bucket90Pct > 0 && <div style={{ width: `${bucket90Pct}%`, background: 'var(--color-danger)' }} title={`>90 Hari (Kritis): ${bucket90Pct}% (${formatCurrency(summary.bucketOver90)})`} />}
+              {currentPct > 0 && <div style={{ width: `${currentPct}%`, background: 'var(--color-success)' }} title={`${locale === 'id' ? 'Lancar' : 'Current'}: ${currentPct}% (${formatCurrency(summary.current)})`} />}
+              {bucket30Pct > 0 && <div style={{ width: `${bucket30Pct}%`, background: '#eab308' }} title={`31-60 ${locale === 'id' ? 'Hari' : 'Days'}: ${bucket30Pct}% (${formatCurrency(summary.bucket31to60)})`} />}
+              {bucket60Pct > 0 && <div style={{ width: `${bucket60Pct}%`, background: '#f97316' }} title={`61-90 ${locale === 'id' ? 'Hari' : 'Days'}: ${bucket60Pct}% (${formatCurrency(summary.bucket61to90)})`} />}
+              {bucket90Pct > 0 && <div style={{ width: `${bucket90Pct}%`, background: 'var(--color-danger)' }} title={`>90 ${locale === 'id' ? 'Hari (Kritis)' : 'Days (Critical)'}: ${bucket90Pct}% (${formatCurrency(summary.bucketOver90)})`} />}
             </div>
           </div>
         )}
@@ -291,17 +311,20 @@ export default function ArAgingPage() {
           {/* Risk Filter Segmented Tabs */}
           <div style={{ display: 'flex', background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '2px' }}>
             {[
-              { key: 'ALL', label: 'Semua Piutang' },
-              { key: 'CRITICAL', label: '🚨 Kritis (>90h)' },
-              { key: 'WARNING', label: '⚠️ Warning (31-90h)' },
-              { key: 'CURRENT', label: '✓ Lancar' },
+              { key: 'ALL', label: locale === 'id' ? 'Semua Piutang' : 'All Receivables' },
+              { key: 'CRITICAL', label: locale === 'id' ? '🚨 Kritis (>90h)' : '🚨 Critical (>90d)' },
+              { key: 'WARNING', label: locale === 'id' ? '⚠️ Warning (31-90h)' : '⚠️ Warning (31-90d)' },
+              { key: 'CURRENT', label: locale === 'id' ? '✓ Lancar' : '✓ Current' },
             ].map((tab) => (
               <button
                 key={tab.key}
                 type="button"
                 className={`btn btn-xs ${riskFilter === tab.key ? 'btn-primary' : 'btn-ghost'}`}
                 style={{ fontWeight: riskFilter === tab.key ? 700 : 500, borderRadius: '6px', fontSize: '11px', padding: '4px 10px' }}
-                onClick={() => setRiskFilter(tab.key as any)}
+                onClick={() => {
+                  setRiskFilter(tab.key as any);
+                  setCurrentPage(1);
+                }}
               >
                 {tab.label}
               </button>
@@ -313,37 +336,43 @@ export default function ArAgingPage() {
             <input
               type="text"
               className="form-input"
-              placeholder="🔍 Cari nama, kode, atau telp..."
+              placeholder={locale === 'id' ? '🔍 Cari nama, kode, atau telp...' : '🔍 Search name, code, or phone...'}
               value={tableSearch}
-              onChange={(e) => setTableSearch(e.target.value)}
+              onChange={(e) => {
+                setTableSearch(e.target.value);
+                setCurrentPage(1);
+              }}
               style={{ height: '32px', fontSize: '12px', padding: '4px 10px' }}
             />
           </div>
 
           {/* Right Controls: Date Picker & Export */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>Posisi Per:</span>
+            <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>{locale === 'id' ? 'Posisi Per:' : 'As of:'}</span>
             <input
               type="date"
               className="form-input"
               value={asOfDate}
-              onChange={(e) => setAsOfDate(e.target.value)}
+              onChange={(e) => {
+                setAsOfDate(e.target.value);
+                setCurrentPage(1);
+              }}
               style={{ height: '32px', width: '135px', fontSize: '11px', padding: '2px 6px' }}
             />
-            <button type="button" onClick={loadAging} className="btn btn-secondary btn-xs" style={{ height: '32px', padding: '0 8px' }} title="Muat Ulang">
+            <button type="button" onClick={loadAging} className="btn btn-secondary btn-xs" style={{ height: '32px', padding: '0 8px' }} title={locale === 'id' ? 'Muat Ulang' : 'Reload'}>
               🔄
             </button>
             <button type="button" onClick={handleExportCsv} className="btn btn-secondary btn-xs" style={{ height: '32px', padding: '0 10px', fontSize: '11px' }} disabled={loading || !agingData?.customers?.length}>
-              📥 Export CSV
+              📥 {locale === 'id' ? 'Export CSV' : 'Export CSV'}
             </button>
           </div>
         </div>
       </div>
 
       {/* Aging Table per Customer */}
-      <div className="card" style={{ background: 'var(--bg-surface)' }}>
+      <div className="card" style={{ background: 'var(--bg-surface)', padding: 0, overflow: 'hidden' }}>
         <div className="table-responsive" style={{ overflowX: 'auto' }}>
-          <table className="data-table" style={{ minWidth: '980px', fontSize: '12px' }}>
+          <table className="data-table" style={{ minWidth: '980px', fontSize: '12px', width: '100%' }}>
             <thead>
               <tr>
                 <th style={{ width: '260px' }}>{locale === 'id' ? 'Pelanggan & Kontak' : 'Customer & Contact'}</th>
@@ -360,17 +389,17 @@ export default function ArAgingPage() {
               {loading ? (
                 <tr>
                   <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    Memuat matriks umur piutang (AR Aging)...
+                    {locale === 'id' ? 'Memuat matriks umur piutang (AR Aging)...' : 'Loading AR Aging matrix...'}
                   </td>
                 </tr>
               ) : customersList.length === 0 ? (
                 <tr>
                   <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    Tidak ada piutang terbuka sesuai filter per tanggal {asOfDate}.
+                    {locale === 'id' ? `Tidak ada piutang terbuka sesuai filter per tanggal ${asOfDate}.` : `No open receivables matching filter as of ${asOfDate}.`}
                   </td>
                 </tr>
               ) : (
-                customersList.map((row) => {
+                paginatedCustomers.map((row) => {
                   const isCritical = row.bucketOver90 > 0;
                   const isWarning = row.bucket61to90 > 0 || row.bucket31to60 > 0;
                   const initials = row.customer.name.slice(0, 2).toUpperCase();
@@ -414,15 +443,15 @@ export default function ArAgingPage() {
                       <td style={{ textAlign: 'center' }}>
                         {isCritical ? (
                           <span className="badge badge-danger" style={{ fontWeight: 700, fontSize: '10px' }}>
-                            🚨 Macet &gt;90 Hari
+                            {locale === 'id' ? '🚨 Macet >90 Hari' : '🚨 Overdue >90 Days'}
                           </span>
                         ) : isWarning ? (
                           <span className="badge badge-warning" style={{ fontWeight: 700, fontSize: '10px' }}>
-                            ⚠️ Perlu Ditagih
+                            {locale === 'id' ? '⚠️ Perlu Ditagih' : '⚠️ Follow-up Needed'}
                           </span>
                         ) : (
                           <span className="badge badge-success" style={{ fontWeight: 700, fontSize: '10px' }}>
-                            ✓ Lancar
+                            {locale === 'id' ? '✓ Lancar' : '✓ Current'}
                           </span>
                         )}
                       </td>
@@ -432,7 +461,7 @@ export default function ArAgingPage() {
                             type="button"
                             className="btn btn-secondary btn-xs"
                             onClick={() => openStatement(row.customer.id)}
-                            title="Buka Rekening Koran Lengkap"
+                            title={locale === 'id' ? 'Buka Rekening Koran Lengkap' : 'Open Full Statement of Account'}
                           >
                             📄 Statement
                           </button>
@@ -443,7 +472,7 @@ export default function ArAgingPage() {
                               rel="noreferrer"
                               className="btn btn-secondary btn-xs"
                               style={{ color: '#16a34a', borderColor: 'rgba(22, 163, 74, 0.3)' }}
-                              title="Kirim Pesan Pengingat Tagihan via WhatsApp"
+                              title={locale === 'id' ? 'Kirim Pesan Pengingat Tagihan via WhatsApp' : 'Send Reminder via WhatsApp'}
                             >
                               💬 WA
                             </a>
@@ -451,9 +480,9 @@ export default function ArAgingPage() {
                           <Link
                             href={`/finance/debts?customerId=${row.customer.id}`}
                             className="btn btn-primary btn-xs"
-                            title="Alokasi Pembayaran Faktur"
+                            title={locale === 'id' ? 'Alokasi Pembayaran Faktur' : 'Allocate Invoice Payment'}
                           >
-                            💳 Bayar →
+                            💳 {locale === 'id' ? 'Bayar' : 'Pay'} →
                           </Link>
                         </div>
                       </td>
@@ -465,7 +494,7 @@ export default function ArAgingPage() {
             {customersList.length > 0 && (
               <tfoot>
                 <tr style={{ background: 'var(--bg-canvas)', fontWeight: 800 }}>
-                  <td>TOTAL SELURUH PELANGGAN:</td>
+                  <td>{locale === 'id' ? 'TOTAL SELURUH PELANGGAN:' : 'TOTAL ALL CUSTOMERS:'}</td>
                   <td style={{ textAlign: 'right', color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)', fontSize: '13px' }}>
                     {formatCurrency(summary.totalOutstanding)}
                   </td>
@@ -487,6 +516,19 @@ export default function ArAgingPage() {
             )}
           </table>
         </div>
+
+        {/* Standardized Pagination */}
+        <Pagination
+          currentPage={currentPage}
+          totalItems={customersList.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(newSize) => {
+            setPageSize(newSize);
+            setCurrentPage(1);
+          }}
+          itemLabel={locale === 'id' ? 'Pelanggan' : 'Customer'}
+        />
       </div>
 
       {/* Customer Statement of Account Modal */}
@@ -497,10 +539,10 @@ export default function ArAgingPage() {
               <div style={{ fontSize: '24px', background: 'rgba(37,141,203,0.12)', padding: '6px 10px', borderRadius: '8px' }}>📄</div>
               <div>
                 <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0 }}>
-                  Rekening Koran Pelanggan (Statement of Account)
+                  {locale === 'id' ? 'Rekening Koran Pelanggan (Statement of Account)' : 'Customer Statement of Account'}
                 </h2>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
-                  Buku besar kronologis tagihan faktur, alokasi pembayaran, dan saldo berjalan piutang.
+                  {locale === 'id' ? 'Buku besar kronologis tagihan faktur, alokasi pembayaran, dan saldo berjalan piutang.' : 'Chronological ledger of invoices, payment allocations, and running balances.'}
                 </p>
               </div>
             </div>
@@ -511,7 +553,7 @@ export default function ArAgingPage() {
 
           {loadingStatement || !statementData ? (
             <div style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted)' }}>
-              Memuat data rekening koran...
+              {locale === 'id' ? 'Memuat data rekening koran...' : 'Loading statement data...'}
             </div>
           ) : (
             <div>
@@ -521,27 +563,27 @@ export default function ArAgingPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2px solid #0f172a', paddingBottom: '10px', marginBottom: '12px' }}>
                   <div>
                     <h3 style={{ margin: '0 0 2px', fontSize: '16px', fontWeight: 800, textTransform: 'uppercase' }}>
-                      STATEMENT OF ACCOUNT (REKENING KORAN)
+                      STATEMENT OF ACCOUNT ({locale === 'id' ? 'REKENING KORAN' : 'CUSTOMER LEDGER'})
                     </h3>
                     <div style={{ fontSize: '11px', color: '#475569' }}>
                       RjPOS Enterprise Finance &amp; Receivables
                     </div>
                   </div>
                   <div style={{ textAlign: 'right', fontSize: '11px' }}>
-                    <div>Tanggal Cetak: <strong>{new Date().toLocaleDateString('id-ID')}</strong></div>
-                    <div>Mata Uang: <strong>IDR (Rupiah)</strong></div>
+                    <div>{locale === 'id' ? 'Tanggal Cetak:' : 'Print Date:'} <strong>{new Date().toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')}</strong></div>
+                    <div>{locale === 'id' ? 'Mata Uang:' : 'Currency:'} <strong>IDR (Rupiah)</strong></div>
                   </div>
                 </div>
 
                 {/* Customer Profile Header */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', background: '#f8fafc', padding: '12px 14px', borderRadius: '6px', border: '1px solid #e2e8f0', marginBottom: '14px', fontSize: '11px' }}>
                   <div>
-                    <div style={{ color: '#64748b' }}>Pelanggan:</div>
+                    <div style={{ color: '#64748b' }}>{locale === 'id' ? 'Pelanggan:' : 'Customer:'}</div>
                     <div style={{ fontSize: '13px', fontWeight: 800 }}>{statementData.customer?.name} ({statementData.customer?.code})</div>
-                    <div style={{ color: '#475569', marginTop: '2px' }}>Telp: {statementData.customer?.phone || '-'} • TOP: {statementData.customer?.paymentTerm || 'NET 30'}</div>
+                    <div style={{ color: '#475569', marginTop: '2px' }}>{locale === 'id' ? 'Telp:' : 'Phone:'} {statementData.customer?.phone || '-'} • TOP: {statementData.customer?.paymentTerm || 'NET 30'}</div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ color: '#64748b' }}>Saldo Piutang Berjalan (Outstanding):</div>
+                    <div style={{ color: '#64748b' }}>{locale === 'id' ? 'Saldo Piutang Berjalan (Outstanding):' : 'Running Outstanding Balance:'}</div>
                     <div style={{ fontSize: '18px', fontWeight: 800, color: '#0284c7', fontFamily: 'var(--font-mono)' }}>
                       {formatCurrency(statementData.summary?.endingOutstandingBalance || 0)}
                     </div>
@@ -553,13 +595,13 @@ export default function ArAgingPage() {
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px' }}>
                     <thead>
                       <tr style={{ background: '#f1f5f9', borderBottom: '1px solid #cbd5e1', position: 'sticky', top: 0 }}>
-                        <th style={{ padding: '6px 8px', textAlign: 'left' }}>Tanggal</th>
-                        <th style={{ padding: '6px 8px', textAlign: 'left' }}>Tipe</th>
-                        <th style={{ padding: '6px 8px', textAlign: 'left' }}>No. Dokumen / Referensi</th>
-                        <th style={{ padding: '6px 8px', textAlign: 'left' }}>Keterangan</th>
-                        <th style={{ padding: '6px 8px', textAlign: 'right' }}>Debit (Tagihan)</th>
-                        <th style={{ padding: '6px 8px', textAlign: 'right' }}>Kredit (Bayar)</th>
-                        <th style={{ padding: '6px 8px', textAlign: 'right' }}>Saldo Berjalan</th>
+                        <th style={{ padding: '6px 8px', textAlign: 'left' }}>{locale === 'id' ? 'Tanggal' : 'Date'}</th>
+                        <th style={{ padding: '6px 8px', textAlign: 'left' }}>{locale === 'id' ? 'Tipe' : 'Type'}</th>
+                        <th style={{ padding: '6px 8px', textAlign: 'left' }}>{locale === 'id' ? 'No. Dokumen / Referensi' : 'Doc / Ref #'}</th>
+                        <th style={{ padding: '6px 8px', textAlign: 'left' }}>{locale === 'id' ? 'Keterangan' : 'Description'}</th>
+                        <th style={{ padding: '6px 8px', textAlign: 'right' }}>{locale === 'id' ? 'Debit (Tagihan)' : 'Debit (Invoice)'}</th>
+                        <th style={{ padding: '6px 8px', textAlign: 'right' }}>{locale === 'id' ? 'Kredit (Bayar)' : 'Credit (Paid)'}</th>
+                        <th style={{ padding: '6px 8px', textAlign: 'right' }}>{locale === 'id' ? 'Saldo Berjalan' : 'Running Balance'}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -594,15 +636,15 @@ export default function ArAgingPage() {
                 {/* Signatures Footer */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', textAlign: 'center', marginTop: '16px', paddingTop: '10px', borderTop: '1px solid #e2e8f0', fontSize: '11px' }}>
                   <div>
-                    <div style={{ color: '#64748b' }}>Bagian Finance / AR</div>
+                    <div style={{ color: '#64748b' }}>{locale === 'id' ? 'Bagian Finance / AR' : 'Finance / AR Dept'}</div>
                     <div style={{ height: '36px' }} />
                     <div style={{ borderTop: '1px solid #94a3b8', paddingTop: '2px', fontWeight: 700 }}>( ................................ )</div>
                   </div>
                   <div>
-                    <div style={{ color: '#64748b' }}>Konfirmasi Pelanggan</div>
+                    <div style={{ color: '#64748b' }}>{locale === 'id' ? 'Konfirmasi Pelanggan' : 'Customer Confirmation'}</div>
                     <div style={{ height: '36px' }} />
                     <div style={{ borderTop: '1px solid #94a3b8', paddingTop: '2px', fontWeight: 700 }}>
-                      ( {statementData.customer?.name || 'Pelanggan'} )
+                      ( {statementData.customer?.name || (locale === 'id' ? 'Pelanggan' : 'Customer')} )
                     </div>
                   </div>
                 </div>
@@ -615,14 +657,14 @@ export default function ArAgingPage() {
                   className="btn btn-secondary"
                   onClick={handlePrintStatement}
                 >
-                  🖨️ Cetak Statement (A4)
+                  🖨️ {locale === 'id' ? 'Cetak Statement (A4)' : 'Print Statement (A4)'}
                 </button>
                 <button
                   type="button"
                   className="btn btn-primary"
                   onClick={() => setStatementModalOpen(false)}
                 >
-                  Tutup
+                  {locale === 'id' ? 'Tutup' : 'Close'}
                 </button>
               </div>
             </div>

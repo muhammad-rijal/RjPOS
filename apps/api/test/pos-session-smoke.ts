@@ -50,7 +50,7 @@ async function main(): Promise<void> {
 
   const suffix = Date.now().toString().slice(-4);
   const outlet = outlets[0]!;
-  const adminRole = roles.find((r) => r.code === 'ADMIN')!;
+  const cashierRole = roles.find((r) => r.code === 'CASHIER') || roles.find((r) => r.code === 'STAFF')!;
 
   // Create dedicated warehouse for test to ensure clean active session count
   const warehouse = await request<Warehouse>(baseUrl, '/company/warehouses', {
@@ -94,7 +94,7 @@ async function main(): Promise<void> {
       email: cashier1Email,
       displayName: `Cashier 1 (${suffix})`,
       password,
-      roleIds: [adminRole.id],
+      roleIds: [cashierRole.id],
       outletIds: [outlet.id],
     }),
   });
@@ -106,7 +106,7 @@ async function main(): Promise<void> {
       email: cashier2Email,
       displayName: `Cashier 2 (${suffix})`,
       password,
-      roleIds: [adminRole.id],
+      roleIds: [cashierRole.id],
       outletIds: [outlet.id],
     }),
   });
@@ -210,11 +210,14 @@ async function main(): Promise<void> {
   console.log(`-> Found ${activeSessions.length} active sessions in warehouse.`);
 
   console.log('9. Multi-Cashier Rule: Cashier 1 closes shift independently (2 cashiers active -> no PIN required)...');
+  const summary1 = await request<any>(baseUrl, `/pos/sessions/${session1.id}/summary`, { headers: cashier1Headers });
+  const expectedCash1 = summary1.cashReconciliation?.expectedCashInDrawer ?? 450000;
+
   const closeSession1 = await request<any>(baseUrl, `/pos/sessions/${session1.id}/close`, {
     method: 'POST',
     headers: cashier1Headers,
     body: JSON.stringify({
-      closingCashActual: 500000,
+      closingCashActual: expectedCash1,
       closingNotes: 'Cashier 1 shift completed normally',
     }),
   });

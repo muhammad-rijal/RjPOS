@@ -14,6 +14,11 @@
     "lint": "npm run lint --workspaces",
     "test": "npm run test --workspaces",
     "typecheck": "npm run typecheck --workspaces",
+    "db:generate": "npm --workspace apps/api run db:generate",
+    "db:seed": "npm --workspace apps/api run db:seed",
+    "db:seed:settings": "npm --workspace apps/api run db:seed:settings",
+    "db:seed:master": "npm --workspace apps/api run db:seed:master",
+    "db:seed:transactions": "npm --workspace apps/api run db:seed:transactions",
     "generate:marketing-pdf": "node scripts/generate-marketing-pdf.js"
   },
   "engines": {
