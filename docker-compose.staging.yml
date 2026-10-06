@@ -1,0 +1,98 @@
+# =======================================================
+# RjPOS Staging Compose Stack (Isolated Testing & UAT)
+# Usage:
+#   docker compose -f docker-compose.staging.yml --env-file .env.staging up -d --build
+# =======================================================
+
+name: rjpos-staging
+
+services:
+  # 1. Staging Database (MySQL 8.0)
+  rjpos-staging-db:
+    image: mysql:8.0
+    container_name: rjpos-staging-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-RootStagingSecret123!}
+      MYSQL_DATABASE: ${DB_NAME:-rjpos_staging}
+      MYSQL_USER: ${DB_USER:-rjpos_staging}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-StagingSecret123!}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+      - --max_connections=150
+    volumes:
+      - rjpos_staging_db_data:/var/lib/mysql
+      - ./scripts/docker/init-staging-db.sql:/docker-entrypoint-initdb.d/init-auth.sql:ro
+    networks:
+      - rjpos-staging-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-RootStagingSecret123!}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # 2. Staging Backend API (NestJS + Prisma)
+  rjpos-staging-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: rjpos-staging-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: staging
+      PORT: 3001
+      DATABASE_URL: mysql://${DB_USER:-rjpos_staging}:${DB_PASSWORD:-StagingSecret123!}@rjpos-staging-db:3306/${DB_NAME:-rjpos_staging}
+      JWT_SECRET: ${JWT_SECRET:-staging-secret-jwt-key-min32chars-for-testing}
+      JWT_ACCESS_EXPIRES: ${JWT_ACCESS_EXPIRES:-30m}
+      JWT_REFRESH_EXPIRES: ${JWT_REFRESH_EXPIRES:-7d}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:8080}
+    networks:
+      rjpos-staging-net:
+        aliases:
+          - rjpos-api
+    depends_on:
+      rjpos-staging-db:
+        condition: service_healthy
+
+  # 3. Staging Frontend Web (Next.js Standalone)
+  rjpos-staging-web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    container_name: rjpos-staging-web
+    restart: unless-stopped
+    environment:
+      NODE_ENV: staging
+      PORT: 3000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-/api}
+    networks:
+      rjpos-staging-net:
+        aliases:
+          - rjpos-web
+    depends_on:
+      - rjpos-staging-api
+
+  # 4. Staging Reverse Proxy (Nginx on Port 8080)
+  rjpos-staging-proxy:
+    image: nginx:alpine
+    container_name: rjpos-staging-proxy
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - rjpos-staging-net
+    depends_on:
+      - rjpos-staging-web
+      - rjpos-staging-api
+
+volumes:
+  rjpos_staging_db_data:
+
+networks:
+  rjpos-staging-net:
+    driver: bridge

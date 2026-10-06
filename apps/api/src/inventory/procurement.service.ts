@@ -16,6 +16,8 @@ import {
   CreatePurchaseReturnDto,
   PayPurchaseInvoiceDto,
   StockMovementTypeEnum,
+  VoidApPaymentDto,
+  VoidPurchaseInvoiceDto,
 } from './inventory.dto';
 
 @Injectable()
@@ -1730,4 +1732,182 @@ export class ProcurementService {
       allocation,
     };
   }
+
+  // =========================================================================
+  // AP PAYMENT VOID (BATAL BAYAR VENDOR) WITH SUPERVISOR PIN (M7.4)
+  // =========================================================================
+
+  async voidApPayment(
+    organizationId: string,
+    actorUserId: string,
+    allocationId: string,
+    dto: VoidApPaymentDto,
+  ) {
+    const supervisorAuth = await this.companyService.verifyRolePin(
+      organizationId,
+      dto.supervisorPin,
+      ['ADMIN', 'MANAGER', 'SUPERVISOR', 'OWNER', 'STORE_MANAGER'],
+    );
+    if (!supervisorAuth.authorized) {
+      throw new ForbiddenException('PIN Supervisor tidak valid atau tidak memiliki wewenang untuk Batal Bayar (Void AP Payment).');
+    }
+
+    return this.db.$transaction(async (tx) => {
+      const allocation = await tx.apPaymentAllocation.findFirst({
+        where: { id: allocationId, organizationId },
+        include: {
+          purchaseInvoice: true,
+          supplierDebt: true,
+        },
+      });
+
+      if (!allocation) {
+        throw new NotFoundException(`Alokasi pembayaran vendor dengan ID ${allocationId} tidak ditemukan`);
+      }
+
+      const inv = allocation.purchaseInvoice;
+      const debt = allocation.supplierDebt;
+
+      // 1. Rollback purchase invoice outstanding amount
+      if (inv) {
+        const newOutstanding = Math.min(inv.totalAmount, inv.outstandingAmount + allocation.amount);
+        const newStatus = newOutstanding >= inv.totalAmount ? 'UNPAID' : 'PARTIALLY_PAID';
+        await tx.purchaseInvoice.update({
+          where: { id: inv.id },
+          data: {
+            outstandingAmount: newOutstanding,
+            status: newStatus as any,
+          },
+        });
+      }
+
+      // 2. Rollback supplier debt
+      if (debt) {
+        const newPaid = Math.max(0, debt.paidAmount - allocation.amount);
+        const newRemaining = Math.min(debt.totalAmount, debt.remainingAmount + allocation.amount);
+        const newStatus = newRemaining >= debt.totalAmount ? 'OPEN' : 'PARTIALLY_PAID';
+        await tx.supplierDebt.update({
+          where: { id: debt.id },
+          data: {
+            paidAmount: newPaid,
+            remainingAmount: newRemaining,
+            status: newStatus as any,
+          },
+        });
+      }
+
+      // 3. Delete the allocation
+      await tx.apPaymentAllocation.delete({
+        where: { id: allocation.id },
+      });
+
+      await this.audit.record({
+        organizationId,
+        actorUserId,
+        action: 'purchase_invoice.payment.void',
+        entityType: 'ApPaymentAllocation',
+        entityId: allocation.id,
+        metadata: {
+          invoiceId: inv?.id,
+          invoiceNumber: inv?.invoiceNumber,
+          amount: allocation.amount,
+          reason: dto.reason,
+          authorizedBy: supervisorAuth.supervisor?.displayName || actorUserId,
+        },
+      });
+
+      return {
+        success: true,
+        message: `Pembayaran vendor sebesar Rp ${allocation.amount.toLocaleString()} berhasil dibatalkan (VOID). Sisa tagihan faktur telah dikembalikan.`,
+      };
+    });
+  }
+
+  // =========================================================================
+  // PURCHASE INVOICE VOID (BATAL BILL) WITH ZERO-PAYMENT SAFETY GUARD (M7.4)
+  // =========================================================================
+
+  async voidPurchaseInvoice(
+    organizationId: string,
+    actorUserId: string,
+    invoiceId: string,
+    dto: VoidPurchaseInvoiceDto,
+  ) {
+    const supervisorAuth = await this.companyService.verifyRolePin(
+      organizationId,
+      dto.supervisorPin,
+      ['ADMIN', 'MANAGER', 'SUPERVISOR', 'OWNER', 'STORE_MANAGER'],
+    );
+    if (!supervisorAuth.authorized) {
+      throw new ForbiddenException('PIN Supervisor tidak valid atau tidak memiliki wewenang untuk Batal Bill (Void Vendor Bill).');
+    }
+
+    return this.db.$transaction(async (tx) => {
+      const invoice = await tx.purchaseInvoice.findFirst({
+        where: { id: invoiceId, organizationId },
+        include: {
+          apAllocations: true,
+          supplierDebts: true,
+        },
+      });
+
+      if (!invoice) {
+        throw new NotFoundException(`Tagihan Vendor (Bill) dengan ID ${invoiceId} tidak ditemukan`);
+      }
+
+      if (invoice.status === 'CANCELLED') {
+        throw new BadRequestException(`Tagihan Vendor ${invoice.invoiceNumber} sudah berstatus DIBATALKAN (CANCELLED)`);
+      }
+
+      // CRITICAL ZERO-PAYMENT SAFETY GUARD
+      const hasActivePayments = invoice.apAllocations.length > 0 || invoice.outstandingAmount < invoice.totalAmount;
+      if (hasActivePayments) {
+        const paidSoFar = invoice.totalAmount - invoice.outstandingAmount;
+        throw new BadRequestException(
+          `Tagihan Vendor ${invoice.invoiceNumber} tidak dapat dibatalkan karena masih memiliki pembayaran aktif sebesar Rp ${paidSoFar.toLocaleString()}. Silakan lakukan Batal Bayar pada riwayat pembayaran terlebih dahulu.`,
+        );
+      }
+
+      // 1. Mark as CANCELLED
+      await tx.purchaseInvoice.update({
+        where: { id: invoice.id },
+        data: {
+          status: 'CANCELLED',
+          outstandingAmount: 0,
+        },
+      });
+
+
+      // 2. Cancel supplier debt
+      for (const debt of invoice.supplierDebts) {
+        await tx.supplierDebt.update({
+          where: { id: debt.id },
+          data: {
+            remainingAmount: 0,
+            status: 'CANCELLED' as any,
+          },
+        });
+      }
+
+      await this.audit.record({
+        organizationId,
+        actorUserId,
+        action: 'purchase_invoice.void',
+        entityType: 'PurchaseInvoice',
+        entityId: invoice.id,
+        metadata: {
+          invoiceNumber: invoice.invoiceNumber,
+          totalAmount: invoice.totalAmount,
+          reason: dto.reason,
+          authorizedBy: supervisorAuth.supervisor?.displayName || actorUserId,
+        },
+      });
+
+      return {
+        success: true,
+        message: `Tagihan Vendor ${invoice.invoiceNumber} berhasil dibatalkan (VOID).`,
+      };
+    });
+  }
 }
+

@@ -23,7 +23,7 @@ export class ApiError extends Error {
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
-  (typeof window !== 'undefined' ? `${window.location.protocol}//${window.location.hostname}:3001` : 'http://localhost:3001');
+  (typeof window !== 'undefined' ? '/api' : 'http://localhost:3001');
 
 export function getApiUrl(endpoint: string): string {
   if (endpoint.startsWith('http')) return endpoint;

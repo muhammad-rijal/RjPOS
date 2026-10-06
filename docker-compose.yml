@@ -18,6 +18,7 @@ services:
       - --max_connections=300
     volumes:
       - rjpos_db_data:/var/lib/mysql
+      - ./scripts/docker/init-prod-db.sql:/docker-entrypoint-initdb.d/init-auth.sql:ro
     networks:
       - rjpos-internal-net
     healthcheck:

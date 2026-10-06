@@ -533,4 +533,148 @@ export class PromotionActionDto {
   promotionId!: string;
 }
 
+export class CreateSalesOrderLineDto {
+  @ApiProperty({ type: String, description: 'Product ID' })
+  @IsString()
+  @IsNotEmpty()
+  productId!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'UOM ID' })
+  @IsString()
+  @IsOptional()
+  uomId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Product Lot ID' })
+  @IsString()
+  @IsOptional()
+  lotId?: string;
+
+  @ApiProperty({ type: Number, example: 1, description: 'Quantity' })
+  @IsNumber()
+  @Min(0.001)
+  quantity!: number;
+
+  @ApiProperty({ type: Number, example: 15000, description: 'Unit price' })
+  @IsNumber()
+  @Min(0)
+  unitPrice!: number;
+
+  @ApiPropertyOptional({ type: Number, example: 0, description: 'Discount amount' })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  discountAmount?: number;
+
+  @ApiPropertyOptional({ type: Number, example: 0, description: 'Tax rate percentage' })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  taxRate?: number;
+
+  @ApiPropertyOptional({ type: String, description: 'Item notes' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+}
+
+export class CreateSalesOrderDto {
+  @ApiProperty({ type: String, description: 'Outlet ID' })
+  @IsString()
+  @IsNotEmpty()
+  outletId!: string;
+
+  @ApiProperty({ type: String, description: 'Warehouse ID' })
+  @IsString()
+  @IsNotEmpty()
+  warehouseId!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Customer ID' })
+  @IsString()
+  @IsOptional()
+  customerId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Sales Channel ID' })
+  @IsString()
+  @IsOptional()
+  salesChannelId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Terms of Payment (COD, NET_7, NET_14, NET_30, MONTHLY_RECAP)' })
+  @IsString()
+  @IsOptional()
+  termsOfPayment?: string;
+
+  @ApiProperty({ type: [CreateSalesOrderLineDto], description: 'Order line items' })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateSalesOrderLineDto)
+  lines!: CreateSalesOrderLineDto[];
+
+  @ApiPropertyOptional({ type: String, description: 'Notes' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+}
+
+export class CreateInvoiceFromOrdersDto {
+  @ApiProperty({ type: String, description: 'Outlet ID' })
+  @IsString()
+  @IsNotEmpty()
+  outletId!: string;
+
+  @ApiProperty({ type: String, description: 'Customer ID' })
+  @IsString()
+  @IsNotEmpty()
+  customerId!: string;
+
+  @ApiProperty({ type: [String], description: 'List of Sales Order IDs to consolidate' })
+  @IsArray()
+  @IsString({ each: true })
+  salesOrderIds!: string[];
+
+  @ApiPropertyOptional({ type: String, description: 'Warehouse ID' })
+  @IsString()
+  @IsOptional()
+  warehouseId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Terms of Payment (COD, NET_7, NET_14, NET_30, MONTHLY_RECAP)' })
+  @IsString()
+  @IsOptional()
+  termsOfPayment?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Due Date string (ISO)' })
+  @IsString()
+  @IsOptional()
+  dueDate?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Notes' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+}
+
+export class VoidPaymentDto {
+  @ApiProperty({ type: String, example: '123456', description: 'Supervisor PIN for authorization' })
+  @IsString()
+  @IsNotEmpty()
+  supervisorPin!: string;
+
+  @ApiProperty({ type: String, example: 'Salah input nominal pembayaran / double payment', description: 'Reason for voiding payment' })
+  @IsString()
+  @IsNotEmpty()
+  reason!: string;
+}
+
+export class VoidInvoiceDto {
+  @ApiProperty({ type: String, example: '123456', description: 'Supervisor PIN for authorization' })
+  @IsString()
+  @IsNotEmpty()
+  supervisorPin!: string;
+
+  @ApiProperty({ type: String, example: 'Pembatalan transaksi oleh pelanggan', description: 'Reason for voiding invoice' })
+  @IsString()
+  @IsNotEmpty()
+  reason!: string;
+}
+
+
 

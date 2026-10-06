@@ -11,7 +11,9 @@ RjPOS adalah platform retail/POS multi-outlet. Rencana kerja dan status pembangu
 
 ## Dokumen Kendali & Panduan
 
-- [Panduan Docker & Produksi](DOCKER_GUIDE.md) *(Multi-container, Backup DB, & Nginx SSL)*
+- [Panduan Docker Drop, Fresh Start & Update Kodingan](docs/deployment-and-update-guide.md) *(Drop volume, zero-data-loss update & hotfix)*
+- [Panduan Docker & Produksi Lengkap](DOCKER_GUIDE.md) *(Multi-container, Backup DB, & Nginx SSL)*
+- [Dokumen Skenario UAT & Go-Live Runbook](docs/uat-and-golive-runbook.md) *(Skenario Good/Bad per role & Checklist)*
 - [Execution plan](plan.md)
 - [Work log](docs/work-log.md)
 - [Findings](docs/findings.md)

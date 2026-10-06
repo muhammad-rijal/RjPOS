@@ -24,7 +24,7 @@ type OpenApiSpec = {
 };
 
 async function main(): Promise<void> {
-  const base = process.env.API_BASE_URL ?? 'http://localhost:3001';
+  const base = (process.env.API_BASE_URL ?? 'http://127.0.0.1:3001').trim();
 
   console.log(`\n📋  Testing OpenAPI Contract & Documentation at ${base}/docs-json...`);
 

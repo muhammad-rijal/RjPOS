@@ -1,271 +1,353 @@
-# 🐳 Panduan Lengkap Docker Deployment & Operasional RjPOS
+# 🐳 Panduan Lengkap Docker Deployment & Operasional RjPOS (DEV, Staging & Production)
 
-Dokumen ini menjelaskan arsitektur, cara menjalankan, manajemen backup database, dan pemeliharaan sistem **RjPOS** menggunakan Docker & Docker Compose.
-
----
-
-## 🏗️ 1. Arsitektur Multi-Container
-
-RjPOS memisahkan seluruh layanannya ke dalam **5 container independen** yang terhubung dalam satu jaringan privat (`rjpos-internal-net`):
-
-```
-┌────────────────────────────────────────────────────────┐
-│                   INTERNET / PENGGUNA                  │
-└───────────────────────────┬────────────────────────────┘
-                            │ (Port 80 / 443 SSL)
-                            ▼
-     ┌──────────────────────────────────────────────┐
-     │ 🌐 1. rjpos-proxy (Nginx Gateway)            │
-     │    - Reverse proxy ke Web & API              │
-     │    - Kompresi Gzip & Proteksi Rate Limiting  │
-     └──────────────┬────────────────┬──────────────┘
-                    │                │
-          /api/* ───┘                └─── /* (Frontend UI)
-          ▼                               ▼
-┌───────────────────────────┐   ┌───────────────────────────┐
-│ ⚙️ 2. rjpos-api           │   │ 💻 3. rjpos-web           │
-│    - NestJS Backend       │   │    - Next.js Standalone   │
-│    - Prisma ORM           │   │    - Kasir POS & Portal   │
-└─────────────┬─────────────┘   └───────────────────────────┘
-              │ (Internal Port 3306)
-              ▼
-┌───────────────────────────┐   ┌───────────────────────────┐
-│ 🗄️ 4. rjpos-db            │◄──┤ 📦 5. rjpos-db-backup     │
-│    - MySQL 8.0 Server     │   │    - Daily Backup @ 02:00 │
-│    - Volume: rjpos_db_data│   │    - Auto-Purge > 30 Hari │
-└───────────────────────────┘   └───────────────────────────┘
-```
-
-### Rincian 5 Container:
-
-1. **`rjpos-proxy` (Nginx Gateway)**:
-   * Pintu gerbang utama lalu lintas jaringan (Port 80 & 443).
-   * Meneruskan rute URL `/` ke container Web dan `/api/` ke container API.
-   * Melindungi backend dengan rate limiting dan menyembunyikan port internal.
-2. **`rjpos-web` (Frontend Next.js)**:
-   * Antarmuka Kasir POS, Layar Pelanggan (*Customer Display*), Manajemen Backoffice, dan Laporan.
-   * Dibangun dengan mode Next.js *standalone* yang sangat ringan.
-3. **`rjpos-api` (Backend NestJS)**:
-   * Memproses logika bisnis, checkout kasir, otorisasi supervisor, kartu stok inventori, dan audit trail.
-4. **`rjpos-db` (Database MySQL 8.0)**:
-   * Menyimpan data relasional terpusat dengan volume persisten `rjpos_db_data`.
-   * Port 3306 **terkunci di jaringan internal**, tidak terbuka ke internet publik.
-5. **`rjpos-db-backup` (Automated Backup Engine)**:
-   * Mengambil dump database setiap malam pukul 02:00 WIB tanpa mengunci tabel (*hot backup*).
-   * Menghasilkan file terkompresi `.sql.gz` dan otomatis menghapus backup yang lebih lama dari 30 hari (*auto-purge*).
+Dokumen ini adalah panduan resmi arsitektur, cara menjalankan 3-tier stack (**DEV**, **Staging**, dan **Production**), skema update kodingan (_zero-data-loss_), manajemen backup otomatis, dan konfigurasi domain/SSL untuk sistem **RjPOS**.
 
 ---
 
-## 🚀 2. Cara Menjalankan Aplikasi (Quick Start)
+## 🏗️ 1. Arsitektur Multi-Container 3-Tier
 
-### Prasyarat
-* Komputer / Server Linux (Ubuntu 22.04 / 24.04 LTS), macOS, atau Windows.
-* **Docker Engine** & **Docker Compose v2** terpasang (`docker --version` & `docker compose version`).
+RjPOS mendukung tiga stack mandiri yang dapat dijalankan secara bersamaan pada **satu Docker Engine** tanpa konflik port:
 
-### Langkah 1: Siapkan Environment Variable
-Salin template konfigurasi:
+```mermaid
+graph TD
+    subgraph Docker_Host["🐳 HOST SERVER / KOMPUTER (Satu Docker Engine)"]
+
+        subgraph Dev_Stack["💻 DEV STACK (Port 3000 / 3001) - Tempat Koding & Hot Reload"]
+            DEV_Web[rjpos-dev-web<br>Next.js :3000 + Hot Reload]
+            DEV_API[rjpos-dev-api<br>NestJS :3001 + Watch Mode]
+            DEV_DB[(rjpos-dev-db<br>MySQL 8.0 :3306 - rjpos_dev)]
+        end
+
+        subgraph Staging_Stack["🧪 STAGING STACK (Port 8080) - UAT & Testing"]
+            STG_Proxy[rjpos-staging-proxy<br>Nginx :8080] --> STG_Web[rjpos-staging-web<br>Next.js Standalone]
+            STG_Proxy --> STG_API[rjpos-staging-api<br>NestJS API]
+            STG_API --> STG_DB[(rjpos-staging-db<br>MySQL 8.0 - rjpos_staging)]
+        end
+
+        subgraph Prod_Stack["🏭 PRODUCTION STACK (Port 80 / 443) - Toko Fisik & Live"]
+            PRD_Proxy[rjpos-proxy<br>Nginx :80 / :443] --> PRD_Web[rjpos-web<br>Next.js Standalone]
+            PRD_Proxy --> PRD_API[rjpos-api<br>NestJS API]
+            PRD_API --> PRD_DB[(rjpos-db<br>MySQL 8.0 - rjpos)]
+            PRD_Backup[rjpos-db-backup<br>Daily Cron @ 02:00] --> PRD_DB
+        end
+
+    end
+```
+
+### 📌 Ringkasan 3 Lingkungan RjPOS:
+
+#### 💻 1. DEV (Koding Lokal - Hot Reload)
+- **Web UI:** `http://localhost:3000`
+- **API Swagger:** `http://localhost:3001/docs`
+- **MySQL Port:** `localhost:3306` (Database: `rjpos_dev`)
+- **File Compose:** `docker-compose.dev.yml` | **File Env:** `.env.dev`
+- **Keunggulan:** _Hot Reload / Fast Refresh_ aktif. Kodingan yang di-edit langsung tampil tanpa rebuild.
+
+#### 🧪 2. STAGING (Pre-Release UAT & Demo Kasir)
+- **Web UI:** `http://localhost:8080`
+- **API Swagger:** `http://localhost:8080/api/docs` (Proxied via Nginx Gateway)
+- **MySQL Database:** `rjpos_staging` (Terisolasi dalam jaringan privat Docker)
+- **File Compose:** `docker-compose.staging.yml` | **File Env:** `.env.staging`
+- **Keunggulan:** Memuat data simulasi 20 Outlet, 60+ Produk, & riwayat transaksi kasir 60 hari untuk testing.
+
+#### 🏭 3. PRODUCTION (Live Retail Toko Fisik)
+- **Web UI:** `http://localhost` (Port 80 / 443 via Nginx Gateway)
+- **API Swagger:** `http://localhost/api/docs` (Proxied via Nginx Gateway)
+- **MySQL Database:** `rjpos` (Terisolasi + Volume Persisten)
+- **File Compose:** `docker-compose.yml` | **File Env:** `.env`
+- **Keunggulan:** Backup otomatis harian @ 02:00 WIB + retensi 30 hari + _Zero Downtime Update_.
+
+---
+
+## 💻 2. Cara Menjalankan Stack DEV (Koding Langsung di Docker - Tanpa Laragon)
+
+Gunakan stack ini untuk pengembangan lokal sehari-hari:
+
+### Langkah 1: Siapkan Environment Dev
+```bash
+cp .env.dev.example .env.dev
+```
+
+### Langkah 2: Bangun & Jalankan Container Dev
+```bash
+docker compose -f docker-compose.dev.yml --env-file .env.dev up -d --build
+```
+
+### Langkah 3: Terapkan Skema Database & Data Awal
+```bash
+# 1. Terapkan tabel Prisma
+docker compose -f docker-compose.dev.yml exec rjpos-dev-api npx prisma db push --schema=/app/prisma/schema.prisma
+
+# 2. Masukkan data seed awal
+docker compose -f docker-compose.dev.yml exec rjpos-dev-api npx tsx /app/prisma/seed.ts
+```
+
+👉 **Akses Web Dev:** [http://localhost:3000](http://localhost:3000)  
+👉 **Akses API Dev Swagger:** [http://localhost:3001/docs](http://localhost:3001/docs)  
+👉 **Akses Database MySQL Dev:** `localhost:3306` (User: `rjpos_dev`, Pass: `devpassword123`)
+
+#### 🔑 Akun Login Default DEV (`NODE_ENV=development`):
+
+| Role / Jabatan | Email Akun | Password DEV | PIN Supervisor |
+|---|---|---|---|
+| **Super Administrator (Owner)** | `admin@rjpos.local` *(atau `admin@rjpos.com`)* | `DevPassword123!` | `123456` |
+| **Admin Head (GI)** | `head@rjpos.local` | `DevPassword123!` | `123456` |
+| **Kepala Toko (PIM 2)** | `pim.admin@rjpos.local` | `DevPassword123!` | `123456` |
+| **Kasir 1 (Pagi)** | `kasir@rjpos.local` | `DevPassword123!` | — |
+| **Kasir 2 (Siang)** | `kasir2@rjpos.local` | `DevPassword123!` | — |
+| **Kasir 3 (Sore)** | `kasir3@rjpos.local` | `DevPassword123!` | — |
+| **Logistik / Gudang** | `gudang@rjpos.local` | `DevPassword123!` | — |
+| **Purchasing** | `purchasing@rjpos.local` | `DevPassword123!` | — |
+| **Finance / Accounting** | `finance@rjpos.local` *(atau `accounting@rjpos.local`)* | `DevPassword123!` | — |
+| **Supervisor** | `supervisor@rjpos.local` | `DevPassword123!` | `123456` |
+
+---
+
+## 🧪 3. Cara Menjalankan Stack STAGING (UAT / Testing / Demo Kasir)
+
+Gunakan stack ini untuk menguji fitur baru atau melatih kasir tanpa menyentuh data produksi:
+
+### Langkah 1: Siapkan Environment Staging
+```bash
+cp .env.staging.example .env.staging
+```
+
+### Langkah 2: Bangun & Jalankan Container Staging
+```bash
+docker compose -f docker-compose.staging.yml --env-file .env.staging up -d --build
+```
+
+### Langkah 3: Terapkan Skema Database & Data Dummy
+```bash
+# 1. Terapkan tabel Prisma
+docker compose -f docker-compose.staging.yml exec rjpos-staging-api npx prisma db push --schema=/app/prisma/schema.prisma
+
+# 2. Masukkan data simulasi lengkap (20 Outlet, 60+ Produk, & Transaksi Kasir)
+docker compose -f docker-compose.staging.yml exec rjpos-staging-api npx tsx /app/prisma/seed.ts
+```
+
+👉 **Akses Web Staging:** [http://localhost:8080](http://localhost:8080)  
+👉 **Akses API Staging Swagger:** [http://localhost:8080/api/docs](http://localhost:8080/api/docs)  
+👉 **Akses Database Staging:** Internal Docker (`rjpos-staging-db`, Database: `rjpos_staging`)
+
+#### 🔑 Akun Login Default STAGING (`NODE_ENV=staging`):
+
+| Role / Jabatan | Email Akun | Password STAGING | PIN Supervisor |
+|---|---|---|---|
+| **Super Administrator** | `admin@rjpos.local` *(atau `admin@rjpos.com`)* | `StagingDemo2026!` | `654321` |
+| **Admin Head (GI)** | `head@rjpos.local` | `StagingDemo2026!` | `654321` |
+| **Kepala Toko (PIM 2)** | `pim.admin@rjpos.local` | `StagingDemo2026!` | `654321` |
+| **Kasir 1 (Pagi)** | `kasir@rjpos.local` | `StagingDemo2026!` | — |
+| **Kasir 2 (Siang)** | `kasir2@rjpos.local` | `StagingDemo2026!` | — |
+| **Supervisor Kasir** | `supervisor@rjpos.local` | `StagingDemo2026!` | `654321` |
+
+---
+
+## 🏭 4. Cara Menjalankan Stack PRODUCTION (Toko Fisik & Live Retail)
+
+Gunakan stack ini untuk operasional toko fisik sesungguhnya:
+
+### Langkah 1: Siapkan Environment Production
 ```bash
 cp .env.docker.example .env
 ```
-Sesuaikan password database dan secret key pada file `.env`:
-```env
-DB_PASSWORD=PasswordDatabaseKuatAnda123!
-DB_ROOT_PASSWORD=PasswordRootKuatAnda123!
-JWT_SECRET=rahasia-jwt-sangat-kuat-minimal-32-karakter
-```
+_(Sesuaikan password database dan JWT Secret di `.env` sebelum ke live)._
 
-### Langkah 2: Bangun & Jalankan Seluruh Container
-Jalankan satu perintah berikut:
+### Langkah 2: Bangun & Jalankan Container Production
 ```bash
 docker compose up -d --build
 ```
 
-### Langkah 3: Jalankan Migrasi Database & Data Awal (Seed)
-Setelah container menyala, jalankan perintah berikut untuk membuat skema tabel dan mengisi data awal:
+### Langkah 3: Terapkan Skema Database & Inisialisasi Akun Awal
 ```bash
-# 1. Terapkan Skema Tabel Database Lengkap
+# 1. Terapkan tabel Prisma
 docker compose exec rjpos-api npx prisma db push --schema=/app/prisma/schema.prisma
 
-# 2. Inisialisasi Settings & Akun Superadmin Awal (Fresh Produksi)
+# 2. Inisialisasi Akun Superadmin & Setting Toko
 docker compose exec rjpos-api npx tsx /app/prisma/seed.ts --only=settings
-
-# (Opsional) Jika ingin memasukkan seluruh Data Demo/Dummy (60 hari transaksi)
-# docker compose exec rjpos-api npx tsx /app/prisma/seed.ts
 ```
 
-### Langkah 4: Buka di Browser
-* **Aplikasi Web RjPOS**: `http://localhost` (atau IP/Domain Server Anda)
-* **API Documentation (Swagger)**: `http://localhost/docs`
-* **API Healthcheck**: `http://localhost/api/health`
+👉 **Akses Web Production:** [http://localhost](http://localhost) (Port 80 / 443)  
+👉 **Akses API Production Swagger:** [http://localhost/api/docs](http://localhost/api/docs)  
+👉 **Akses Database Production:** Internal Docker (`rjpos-db`, Database: `rjpos` - Port 3306 ditutup ke publik demi keamanan data toko)
+
+#### 🔑 Akun Login Default PRODUCTION (`NODE_ENV=production`):
+
+| Role / Jabatan | Email Akun | Password PRODUCTION | PIN Supervisor |
+|---|---|---|---|
+| **Super Administrator (Owner)** | `admin@rjpos.local` *(atau `admin@rjpos.com`)* | `AdminProd2026!#Live` *(atau sesuai `SEED_ADMIN_PASSWORD` di `.env`)* | `889900` *(atau sesuai `SEED_SUPERVISOR_PIN` di `.env`)* |
+
+> ⚠️ **PENTING:** Harap segera ganti password akun Super Administrator setelah berhasil login pertama kali di lingkungan Production!
 
 ---
 
-## 💾 3. Manajemen Backup & Restore Database
+## 🔄 5. Skema Update Kodingan (_Zero-Data-Loss Update Workflow_)
 
-### Lokasi File Backup
-Seluruh file backup otomatis disimpan di server pada direktori:
-```
-./backups/db/
-```
-Nama file terformat dengan timestamp waktu backup, contoh:
-```
-rjpos-20260930-020000.sql.gz
-```
+> 💡 **Prinsip Utama**: Seluruh data transaksi, pelanggan, dan stok di Database **100% AMAN & TIDAK HILANG** saat update kodingan, karena data tersimpan di Docker Volume persisten. **JANGAN gunakan flag `-v` saat update.**
 
-### Kebijakan Retensi (Auto-Purge)
-* File backup harian disimpan selama **30 hari**.
-* File yang lebih lama dari 30 hari akan **dihapus secara otomatis oleh container `rjpos-db-backup`**, mencegah harddisk server penuh.
+```mermaid
+flowchart TD
+    A[💻 Ada Update Kodingan Baru] --> B{Lingkungan Mana?}
 
-### Cara Melakukan Backup Manual Seketika (On-Demand)
-Jika Anda ingin melakukan backup sebelum melakukan perubahan besar:
-```bash
-docker compose exec rjpos-db-backup /backup.sh
-```
-Atau manual dump langsung dari container DB:
-```bash
-docker compose exec rjpos-db mysqldump -u root -p${DB_ROOT_PASSWORD} rjpos | gzip > ./backups/db/manual_backup_$(date +%Y%m%d_%H%M%S).sql.gz
+    B -->|💻 DEV Local| C[Auto Live Reload / Fast Refresh<br>Tidak perlu build ulang]
+    B -->|🧪 STAGING Server| D[Build Staging Container<br>docker compose -f docker-compose.staging.yml up -d --build]
+    B -->|🏭 PRODUCTION Server| E[Zero-Downtime Rebuild<br>docker compose up -d --build]
+
+    D --> F[Terapkan Perubahan Skema DB jika ada]
+    E --> F
+    C --> G[Kodingan Langsung Aktif Realtime]
 ```
 
-### Cara Restore Database dari File Backup
-Jika terjadi bencana atau ingin mengembalikan data ke titik tertentu:
-```bash
-# 1. Ekstrak dan masukkan file backup ke database
-gunzip < ./backups/db/rjpos-20260930-020000.sql.gz | docker compose exec -T rjpos-db mysql -u root -p${DB_ROOT_PASSWORD} rjpos
+### 💻 1. Update di Lingkungan DEV (Koding Harian)
 
-# 2. Restart container backend API
-docker compose restart rjpos-api
-```
+Di lingkungan DEV, seluruh folder kodingan Anda di-mount secara langsung (_live volume mount_):
 
----
-
-## 🔄 4. Panduan Update Codingan (Deployment / Update Workflow)
-
-> 💡 **Penting**: Seluruh data transaksi, akun, produk, dan laporan di Database **100% AMAN & TIDAK HILANG** saat Anda melakukan update codingan, karena data disimpan pada Docker Volume persisten (`rjpos_db_data`).
-
-Berikut adalah cara melakukan update sistem di server saat ada perubahan kode:
-
-### Skenario A: Update Standar (Ada Perubahan di Frontend UI atau Backend API)
-```bash
-# 1. Tarik source code terbaru dari Git repository
-git pull origin main
-
-# 2. Bangun ulang dan restart container yang kodenya berubah
-docker compose up -d --build
-```
-*Docker secara otomatis hanya akan me-rebuild container yang filenya berubah (memanfaatkan Docker Layer Caching sehingga prosesnya sangat cepat dalam hitungan detik).*
-
----
-
-### Skenario B: Update Spesifik Satu Layanan Saja (Tanpa Mengganggu Layanan Lain)
-
-* **Hanya update tampilan Frontend (Web / Kasir POS)**:
+* **Edit Frontend (`apps/web`):** Cukup simpan file di IDE $\rightarrow$ Tampilan browser langsung berubah otomatis via **Next.js Fast Refresh** (tanpa reload).
+* **Edit Backend API (`apps/api`):** Cukup simpan file di IDE $\rightarrow$ Server NestJS otomatis restart dalam hitungan detik via **Watch Mode**.
+* **Jika Ada Perubahan Skema Database (`prisma/schema.prisma`):**
   ```bash
-  git pull origin main
-  docker compose up -d --build rjpos-web
+  docker compose -f docker-compose.dev.yml exec rjpos-dev-api npx prisma db push --schema=/app/prisma/schema.prisma
   ```
-  *(Database & API tetap hidup melayani data tanpa restart).*
-
-* **Hanya update Backend API**:
+* **Jika Menambah Library / Package npm Baru:**
   ```bash
-  git pull origin main
-  docker compose up -d --build rjpos-api
+  docker compose -f docker-compose.dev.yml exec rjpos-dev-api npm install
+  docker compose -f docker-compose.dev.yml restart rjpos-dev-api rjpos-dev-web
   ```
 
 ---
 
-### Skenario C: Update yang Mengubah Struktur Tabel Database (Prisma Schema Migration)
-Jika update Anda menambahkan tabel, relasi, atau kolom baru di database:
+### 🧪 2. Update di Lingkungan STAGING (Server Testing & UAT)
+
+Gunakan perintah ini saat memperbarui kode di server testing:
+
+* **Skenario A: Update Frontend Web Saja (`apps/web`):**
+  ```bash
+  docker compose -f docker-compose.staging.yml build rjpos-staging-web && docker compose -f docker-compose.staging.yml up -d --no-deps rjpos-staging-web
+  ```
+
+* **Skenario B: Update Backend API Saja (`apps/api`):**
+  ```bash
+  docker compose -f docker-compose.staging.yml build rjpos-staging-api && docker compose -f docker-compose.staging.yml up -d --no-deps rjpos-staging-api
+  ```
+
+* **Skenario C: Update Seluruh Sistem & Skema Database (Git Pull):**
+  ```bash
+  git pull
+  docker compose -f docker-compose.staging.yml up -d --build
+  docker compose -f docker-compose.staging.yml exec rjpos-staging-api npx prisma db push --schema=/app/prisma/schema.prisma
+  ```
+
+---
+
+### 🏭 3. Update di Lingkungan PRODUCTION (Server Toko Fisik & Live Retail)
+
+Gunakan skema _Zero-Downtime_ ini agar operasional kasir toko tidak terganggu:
+
+* **Skenario A: Update Frontend Web Saja (`apps/web`):**
+  ```bash
+  docker compose build rjpos-web && docker compose up -d --no-deps rjpos-web
+  ```
+
+* **Skenario B: Update Backend API Saja (`apps/api`):**
+  ```bash
+  docker compose build rjpos-api && docker compose up -d --no-deps rjpos-api
+  ```
+
+* **Skenario C: Update Menyeluruh & Migrasi Database Tanpa Downtime:**
+  ```bash
+  # 1. Ambil kodingan terbaru dari git repository
+  git pull
+
+  # 2. Bangun image baru di background dan ganti container lama secara mulus
+  docker compose up -d --build
+
+  # 3. Sinkronkan kolom database baru (data lama tetap utuh dan aman)
+  docker compose exec rjpos-api npx prisma db push --schema=/app/prisma/schema.prisma
+  ```
+
+---
+
+## 🛑 6. Cara Drop / Reset Total (Clean Slate)
+
+Gunakan perintah ini jika Anda ingin menghapus seluruh container dan database lama secara bersih:
+
+- **Drop Lingkungan DEV Saja:**
+  ```bash
+  docker compose -f docker-compose.dev.yml down -v --remove-orphans
+  ```
+
+- **Drop Lingkungan STAGING Saja (Data Production Aman):**
+  ```bash
+  docker compose -f docker-compose.staging.yml down -v --remove-orphans
+  ```
+
+- **Drop Lingkungan PRODUCTION Saja:**
+  ```bash
+  docker compose down -v --remove-orphans
+  ```
+
+- **Bersihkan cache image Docker yang tidak terpakai:**
+  ```bash
+  docker image prune -f
+  ```
+
+---
+
+## 💾 7. Manajemen Backup & Disaster Recovery (M8.4.4)
+
+### A. Backup Otomatis Harian (Container Cron)
+- Container `rjpos-db-backup` otomatis melakukan dump terkompresi setiap hari pukul **02:00 WIB**.
+- File tersimpan di `./backups/db/rjpos_YYYYMMDD_HHMMSS.sql.gz`.
+- File berumur $> 30\text{ hari}$ otomatis dibersihkan (_auto-purged_).
+
+### B. Backup & Restore Drill Engine Mandiri
+RjPOS dilengkapi script audit integritas database SHA-256:
+
 ```bash
-# 1. Tarik kode terbaru
-git pull origin main
+# 1. Jalankan Backup Snapshot (Capture 62 Tabel, Metadata JSON, & Hash SHA-256)
+npx tsx scripts/backup_database.ts
 
-# 2. Rebuild container Backend
-docker compose up -d --build rjpos-api
-
-# 3. Terapkan migrasi skema database baru
-docker compose exec rjpos-api npx prisma db push --schema=/app/prisma/schema.prisma
+# 2. Jalankan Disaster Recovery & Parity Restore Drill (100% Zero-Data-Loss Verification)
+npx tsx scripts/restore_database.ts
 ```
 
 ---
 
-### Skenario E: Update via Upload File Langsung (Tanpa Git: ZIP / SFTP / FileZilla / Flashdisk)
-Jika Anda tidak menggunakan Git dan meng-upload file codingan langsung ke server:
+## 🌐 8. Konfigurasi Domain & SSL / HTTPS (Produksi)
 
-1. **Upload / Ekstrak file baru** menimpa file lama di folder server.
-   *(Pastikan **TIDAK** meng-upload folder `node_modules` atau file `.env` server agar konfigurasi server tidak rusak).*
-2. Buka terminal server di folder project, lalu jalankan:
-   ```bash
-   # Rebuild container dengan file kode yang baru di-upload
-   docker compose up -d --build
-   ```
-3. *(Jika ada perubahan skema database)*:
-   ```bash
-   docker compose exec rjpos-api npx prisma db push --schema=/app/prisma/schema.prisma
-   ```
-
----
-
-## 🛠️ 5. Perintah Operasional Sehari-hari (Cheat Sheet)
-
-| Perintah | Fungsi |
-| :--- | :--- |
-| `docker compose up -d` | Menyalakan seluruh 5 container di latar belakang |
-| `docker compose down` | Menghentikan seluruh container (data DB tetap aman) |
-| `docker compose ps` | Memeriksa status kesehatan (*health status*) tiap container |
-| `docker compose logs -f` | Memantau log seluruh container secara real-time |
-| `docker compose logs -f rjpos-api` | Memantau log transaksi Backend API saja |
-| `docker compose restart rjpos-web` | Merestart container Frontend saja (tanpa matikan DB) |
-| `docker compose exec rjpos-db mysql -u rjpos -p` | Masuk ke terminal MySQL interaktif |
-
-## 🌐 6. Panduan Menghubungkan Domain & SSL / HTTPS (Produksi)
-
-Ketika Anda ingin menggunakan nama domain resmi (contoh: `pos.perusahaananda.com` atau `rjpos.id`), berikut adalah 2 opsi penerapannya:
-
----
-
-### 🥇 Opsi A: Menggunakan Cloudflare (Sangat Direkomendasikan & Paling Praktis)
-Jika domain Anda dikelola melalui Cloudflare (fitur Proxy & SSL gratis otomatis):
-
-1. **Arahkan DNS di Cloudflare**:
-   * Tambahkan DNS Record Type `A` mengarah ke IP Public Server VPS Anda (Pastikan status Proxy: **Proxied / Awan Oranye**).
-   * Pada menu **SSL/TLS** di Cloudflare, pilih mode **Full** atau **Flexible**.
-2. **Cukup Ubah 1 Baris di File `.env` Server**:
+### Opsi A: Menggunakan Cloudflare (Paling Praktis)
+1. Arahkan DNS Record `A` ke IP Public VPS server Anda (Status: **Proxied / Awan Oranye**).
+2. Di Cloudflare menu **SSL/TLS**, pilih mode **Full** atau **Flexible**.
+3. Di file `.env` server, ubah:
    ```env
    WEB_ORIGIN=https://pos.perusahaananda.com
    ```
-3. **Terapkan Perubahan**:
-   ```bash
-   docker compose up -d
-   ```
-   > 💡 *Konfigurasi Nginx `nginx/default.conf` sudah disiapkan dengan `server_name localhost _;` sehingga otomatis menerima lalu lintas dari domain apa pun tanpa perlu konfigurasi SSL manual di server!*
+4. Jalankan `docker compose up -d`.
 
----
-
-### 🥈 Opsi B: Menggunakan Let's Encrypt / Certbot Langsung di Server VPS
-Jika Anda tidak menggunakan Cloudflare dan ingin memasang SSL manual:
-
-1. **Arahkan DNS Record `A`**:
-   * Tambahkan DNS Record `A` domain Anda ke IP Public server VPS di dashboard registrar domain Anda.
-2. **Generate Sertifikat SSL Gratis dengan Certbot di Host Server**:
-   ```bash
-   # Pasang Certbot jika belum ada
-   sudo apt update && sudo apt install -y certbot
-
-   # Generate sertifikat SSL (matikan sementara port 80 jika sedang dipakai)
-   sudo certbot certonly --standalone -d pos.perusahaananda.com
-   ```
-3. **Salin / Pasang Sertifikat ke Folder Nginx**:
+### Opsi B: Menggunakan Let's Encrypt / Certbot Langsung di Server
+1. Pasang Certbot: `sudo apt update && sudo apt install -y certbot`
+2. Generate SSL: `sudo certbot certonly --standalone -d pos.perusahaananda.com`
+3. Salin cert ke folder Nginx:
    ```bash
    mkdir -p ./nginx/ssl
    sudo cp /etc/letsencrypt/live/pos.perusahaananda.com/fullchain.pem ./nginx/ssl/fullchain.pem
    sudo cp /etc/letsencrypt/live/pos.perusahaananda.com/privkey.pem ./nginx/ssl/privkey.pem
-   sudo chmod 644 ./nginx/ssl/*
    ```
-4. **Perbarui `.env` Server**:
-   ```env
-   WEB_ORIGIN=https://pos.perusahaananda.com
-   ```
-5. **Restart Container**:
-   ```bash
-   docker compose restart rjpos-proxy rjpos-api
-   ```
+4. Restart Nginx: `docker compose restart rjpos-proxy`
+
+---
+
+## 🛠️ 9. Cheat Sheet Perintah Operasional
+
+| Perintah | Fungsi |
+|---|---|
+| `docker ps` | Melihat seluruh container aktif (DEV, Staging & Production). |
+| `docker compose -f docker-compose.dev.yml ps` | Melihat status container DEV. |
+| `docker compose -f docker-compose.staging.yml ps` | Melihat status container STAGING. |
+| `docker compose ps` | Melihat status container PRODUCTION. |
+| `docker compose -f docker-compose.dev.yml logs -f rjpos-dev-api` | Memantau log real-time API Dev. |
+| `docker compose -f docker-compose.staging.yml logs -f rjpos-staging-api` | Memantau log real-time API Staging. |
+| `docker compose logs -f rjpos-api` | Memantau log real-time API Production. |
+| `docker compose -f docker-compose.dev.yml down -v` | Reset / Drop stack DEV. |
+| `docker compose -f docker-compose.staging.yml down -v` | Reset / Drop stack STAGING. |
+| `docker compose down -v` | Reset / Drop stack PRODUCTION. |

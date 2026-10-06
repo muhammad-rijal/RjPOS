@@ -17,11 +17,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" data-theme="light">
+    <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
         <link rel="icon" href="/logo-rjpos.png" />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <ThemeProvider>
           <I18nProvider>
             <AuthProvider>

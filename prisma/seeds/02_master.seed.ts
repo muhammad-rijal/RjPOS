@@ -158,10 +158,22 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
     }
   }
 
-  // 5. USERS & ROLES
-  const defaultPassword = process.env.SEED_ADMIN_PASSWORD || 'Test.12345678';
+  // 5. USERS & ROLES (ENVIRONMENT SPECIFIC PASSWORDS)
+  const isProduction = process.env.NODE_ENV === 'production';
+  const isStaging = process.env.NODE_ENV === 'staging';
+
+  const defaultPassword = process.env.SEED_ADMIN_PASSWORD || (
+    isProduction ? 'AdminProd2026!#Live' :
+    isStaging ? 'StagingDemo2026!' :
+    'DevPassword123!'
+  );
   const defaultPasswordHash = await argon2.hash(defaultPassword);
-  const defaultSupervisorPin = process.env.SEED_SUPERVISOR_PIN || '123456';
+
+  const defaultSupervisorPin = process.env.SEED_SUPERVISOR_PIN || (
+    isProduction ? '889900' :
+    isStaging ? '654321' :
+    '123456'
+  );
   const defaultPinHash = await argon2.hash(defaultSupervisorPin);
 
   const staffUsers = [

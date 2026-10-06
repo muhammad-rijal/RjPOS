@@ -185,6 +185,96 @@ function VendorBillsContent() {
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [detailInvoice, setDetailInvoice] = useState<PurchaseInvoiceItem | null>(null);
 
+  // Void Bill Modal State
+  const [voidBillModalOpen, setVoidBillModalOpen] = useState(false);
+  const [billToVoid, setBillToVoid] = useState<PurchaseInvoiceItem | null>(null);
+  const [voidBillPin, setVoidBillPin] = useState('');
+  const [voidBillReason, setVoidBillReason] = useState('');
+  const [submittingVoidBill, setSubmittingVoidBill] = useState(false);
+
+  // Void AP Payment Modal State
+  const [voidPaymentModalOpen, setVoidPaymentModalOpen] = useState(false);
+  const [allocationToVoid, setAllocationToVoid] = useState<ApAllocationItem | null>(null);
+  const [voidPaymentPin, setVoidPaymentPin] = useState('');
+  const [voidPaymentReason, setVoidPaymentReason] = useState('');
+  const [submittingVoidPayment, setSubmittingVoidPayment] = useState(false);
+
+  const handleOpenVoidBill = (bill: PurchaseInvoiceItem) => {
+    const paidSoFar = bill.totalAmount - bill.outstandingAmount;
+    if (paidSoFar > 0.001 || (bill.apAllocations && bill.apAllocations.length > 0)) {
+      showToast(locale === 'id' ? `Tagihan #${bill.invoiceNumber} memiliki pembayaran aktif sebesar ${fmtCurrency(paidSoFar)}. Silakan lakukan Batal Bayar pada riwayat pembayaran terlebih dahulu.` : `Bill #${bill.invoiceNumber} has active payments. Please void payments first.`, 'error');
+      return;
+    }
+    setBillToVoid(bill);
+    setVoidBillPin('');
+    setVoidBillReason('');
+    setVoidBillModalOpen(true);
+  };
+
+  const handleVoidBillSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!billToVoid) return;
+    if (!voidBillPin.trim() || !voidBillReason.trim()) {
+      showToast('PIN Supervisor dan Alasan Batal Tagihan wajib diisi', 'error');
+      return;
+    }
+
+    setSubmittingVoidBill(true);
+    try {
+      await api.post(`/procurement/purchase-invoices/${billToVoid.id}/void`, {
+        supervisorPin: voidBillPin,
+        reason: voidBillReason,
+      });
+      showToast(locale === 'id' ? `Tagihan #${billToVoid.invoiceNumber} berhasil dibatalkan (VOID).` : `Bill #${billToVoid.invoiceNumber} voided.`, 'success');
+      setVoidBillModalOpen(false);
+      setDetailModalOpen(false);
+      setBillToVoid(null);
+      await loadData();
+    } catch (err: any) {
+      showToast(err.message || 'Gagal membatalkan tagihan vendor', 'error');
+    } finally {
+      setSubmittingVoidBill(false);
+    }
+  };
+
+  const handleOpenVoidPayment = (alloc: ApAllocationItem) => {
+    setAllocationToVoid(alloc);
+    setVoidPaymentPin('');
+    setVoidPaymentReason('');
+    setVoidPaymentModalOpen(true);
+  };
+
+  const handleVoidPaymentSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!allocationToVoid) return;
+    if (!voidPaymentPin.trim() || !voidPaymentReason.trim()) {
+      showToast('PIN Supervisor dan Alasan Batal Bayar wajib diisi', 'error');
+      return;
+    }
+
+    setSubmittingVoidPayment(true);
+    try {
+      await api.post(`/procurement/purchase-invoices/payments/${allocationToVoid.id}/void`, {
+        supervisorPin: voidPaymentPin,
+        reason: voidPaymentReason,
+      });
+      showToast(locale === 'id' ? 'Pembayaran vendor berhasil dibatalkan (VOID).' : 'AP Payment voided.', 'success');
+      setVoidPaymentModalOpen(false);
+      setAllocationToVoid(null);
+      await loadData();
+      if (detailInvoice) {
+        // Refresh detail view
+        const fresh = await api.get<PurchaseInvoiceItem>(`/procurement/purchase-invoices/${detailInvoice.id}`);
+        setDetailInvoice(fresh);
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Gagal membatalkan pembayaran vendor', 'error');
+    } finally {
+      setSubmittingVoidPayment(false);
+    }
+  };
+
+
   const loadData = async () => {
     try {
       setLoading(true);
@@ -634,6 +724,21 @@ function VendorBillsContent() {
                                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                         <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
                                         <line x1="1" y1="10" x2="23" y2="10" />
+                                      </svg>
+                                    ),
+                                  },
+                                ]
+                              : []),
+                            ...(inv.status !== 'CANCELLED'
+                              ? [
+                                  {
+                                    label: locale === 'id' ? 'Batal Tagihan (Void)' : 'Void Bill',
+                                    onClick: () => handleOpenVoidBill(inv),
+                                    danger: true,
+                                    icon: (
+                                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                        <line x1="18" y1="6" x2="6" y2="18" />
+                                        <line x1="6" y1="6" x2="18" y2="18" />
                                       </svg>
                                     ),
                                   },
@@ -1156,6 +1261,7 @@ function VendorBillsContent() {
                           <th>{locale === 'id' ? 'No. Referensi' : 'Reference #'}</th>
                           <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Nominal Dibayar' : 'Payment Amount'}</th>
                           <th>{locale === 'id' ? 'Catatan' : 'Notes'}</th>
+                          <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Aksi' : 'Action'}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1174,6 +1280,16 @@ function VendorBillsContent() {
                               {fmtCurrency(alloc.amount)}
                             </td>
                             <td style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{alloc.notes || '-'}</td>
+                            <td style={{ textAlign: 'center' }}>
+                              <button
+                                type="button"
+                                className="btn btn-danger btn-sm"
+                                style={{ padding: '2px 8px', fontSize: '11px' }}
+                                onClick={() => handleOpenVoidPayment(alloc)}
+                              >
+                                {locale === 'id' ? 'Batal Bayar' : 'Void'}
+                              </button>
+                            </td>
                           </tr>
                         ))}
                       </tbody>
@@ -1197,7 +1313,18 @@ function VendorBillsContent() {
               </div>
             </div>
 
-            <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
+            <div className="modal-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '16px', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
+              <div>
+                {detailInvoice.status !== 'CANCELLED' && (
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm"
+                    onClick={() => handleOpenVoidBill(detailInvoice)}
+                  >
+                    {locale === 'id' ? '❌ Batal Tagihan (Void)' : '❌ Void Bill'}
+                  </button>
+                )}
+              </div>
               <button
                 type="button"
                 className="btn btn-secondary"
@@ -1206,6 +1333,172 @@ function VendorBillsContent() {
                 {locale === 'id' ? 'Tutup' : 'Close'}
               </button>
             </div>
+          </div>
+        </ModalPortal>
+      )}
+
+      {/* Modal Void Bill */}
+      {voidBillModalOpen && billToVoid && (
+        <ModalPortal isOpen={voidBillModalOpen} onClose={() => setVoidBillModalOpen(false)}>
+          <div className="modal-card" style={{ maxWidth: '480px' }}>
+            <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: 'var(--danger)' }}>
+                {locale === 'id' ? 'Otorisasi Pembatalan Tagihan (Void Bill)' : 'Void Vendor Bill Authorization'}
+              </h3>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setVoidBillModalOpen(false)}
+                disabled={submittingVoidBill}
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleVoidBillSubmit}>
+              <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                <div className="card" style={{ padding: '12px', background: 'var(--bg-card-hover)', borderLeft: '4px solid var(--danger)' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 700, marginBottom: '4px' }}>
+                    {locale === 'id' ? `Faktur: ${billToVoid.invoiceNumber}` : `Bill: ${billToVoid.invoiceNumber}`}
+                  </div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                    Supplier: <strong>{billToVoid.supplier?.name}</strong> | Total: <strong>{fmtCurrency(billToVoid.totalAmount)}</strong>
+                  </div>
+                  <div style={{ fontSize: '12px', color: 'var(--danger)', marginTop: '6px' }}>
+                    {locale === 'id'
+                      ? '⚠️ Pembatalan tagihan akan menghapus status hutang supplier dan mengembalikan status PO/penerimaan.'
+                      : '⚠️ Voiding this bill will cancel supplier debt.'}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="form-label">{locale === 'id' ? 'PIN Supervisor *' : 'Supervisor PIN *'}</label>
+                  <input
+                    type="password"
+                    maxLength={6}
+                    placeholder="Masukkan 6 digit PIN"
+                    className="form-control"
+                    value={voidBillPin}
+                    onChange={(e) => setVoidBillPin(e.target.value)}
+                    required
+                    autoFocus
+                  />
+                </div>
+
+                <div>
+                  <label className="form-label">{locale === 'id' ? 'Alasan Pembatalan Tagihan *' : 'Reason for Voiding *'}</label>
+                  <textarea
+                    rows={2}
+                    className="form-control"
+                    placeholder={locale === 'id' ? 'Contoh: Salah input nomor faktur / tagihan ganda' : 'Reason...'}
+                    value={voidBillReason}
+                    onChange={(e) => setVoidBillReason(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '16px', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setVoidBillModalOpen(false)}
+                  disabled={submittingVoidBill}
+                >
+                  {locale === 'id' ? 'Batal' : 'Cancel'}
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-danger"
+                  disabled={submittingVoidBill || !voidBillPin.trim() || !voidBillReason.trim()}
+                >
+                  {submittingVoidBill ? (locale === 'id' ? 'Membatalkan...' : 'Voiding...') : (locale === 'id' ? 'Konfirmasi Void Tagihan' : 'Confirm Void')}
+                </button>
+              </div>
+            </form>
+          </div>
+        </ModalPortal>
+      )}
+
+      {/* Modal Void AP Payment */}
+      {voidPaymentModalOpen && allocationToVoid && (
+        <ModalPortal isOpen={voidPaymentModalOpen} onClose={() => setVoidPaymentModalOpen(false)}>
+          <div className="modal-card" style={{ maxWidth: '480px' }}>
+            <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: 'var(--danger)' }}>
+                {locale === 'id' ? 'Otorisasi Batal Bayar (Void AP Payment)' : 'Void AP Payment Authorization'}
+              </h3>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setVoidPaymentModalOpen(false)}
+                disabled={submittingVoidPayment}
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleVoidPaymentSubmit}>
+              <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                <div className="card" style={{ padding: '12px', background: 'var(--bg-card-hover)', borderLeft: '4px solid var(--danger)' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 700, marginBottom: '4px' }}>
+                    {locale === 'id' ? `Nominal Pembayaran: ${fmtCurrency(allocationToVoid.amount)}` : `Amount: ${fmtCurrency(allocationToVoid.amount)}`}
+                  </div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                    Metode: <strong>{allocationToVoid.paymentMethod?.name || 'Metode Lain'}</strong> | Ref: <strong>{allocationToVoid.referenceNumber || '-'}</strong>
+                  </div>
+                  <div style={{ fontSize: '12px', color: 'var(--danger)', marginTop: '6px' }}>
+                    {locale === 'id'
+                      ? '⚠️ Pembatalan pembayaran akan mengembalikan sisa hutang ke tagihan vendor dan kartu hutang supplier.'
+                      : '⚠️ Voiding this payment will restore the outstanding debt balance.'}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="form-label">{locale === 'id' ? 'PIN Supervisor *' : 'Supervisor PIN *'}</label>
+                  <input
+                    type="password"
+                    maxLength={6}
+                    placeholder="Masukkan 6 digit PIN"
+                    className="form-control"
+                    value={voidPaymentPin}
+                    onChange={(e) => setVoidPaymentPin(e.target.value)}
+                    required
+                    autoFocus
+                  />
+                </div>
+
+                <div>
+                  <label className="form-label">{locale === 'id' ? 'Alasan Batal Bayar *' : 'Reason for Voiding *'}</label>
+                  <textarea
+                    rows={2}
+                    className="form-control"
+                    placeholder={locale === 'id' ? 'Contoh: Salah nominal transfer / transaksi bank dibatalkan' : 'Reason...'}
+                    value={voidPaymentReason}
+                    onChange={(e) => setVoidPaymentReason(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '16px', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setVoidPaymentModalOpen(false)}
+                  disabled={submittingVoidPayment}
+                >
+                  {locale === 'id' ? 'Batal' : 'Cancel'}
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-danger"
+                  disabled={submittingVoidPayment || !voidPaymentPin.trim() || !voidPaymentReason.trim()}
+                >
+                  {submittingVoidPayment ? (locale === 'id' ? 'Membatalkan...' : 'Voiding...') : (locale === 'id' ? 'Konfirmasi Batal Bayar' : 'Confirm Void Payment')}
+                </button>
+              </div>
+            </form>
           </div>
         </ModalPortal>
       )}

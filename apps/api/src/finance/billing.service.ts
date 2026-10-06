@@ -144,6 +144,56 @@ export class BillingService {
       const totalAmount = subtotal + taxAmount;
       const creditNoteNumber = `CN-${Date.now().toString().slice(-6)}`;
 
+      let finalAppliedAmount = 0;
+      let finalRemainingAmount = totalAmount;
+      let finalStatus: CreditNoteStatus = status;
+
+      // If status is APPROVED and salesInvoiceId is provided, auto-offset the referenced invoice
+      if (status === CreditNoteStatus.APPROVED && dto.salesInvoiceId) {
+        const debt = await tx.customerDebt.findFirst({
+          where: {
+            organizationId,
+            OR: [
+              { salesInvoiceId: dto.salesInvoiceId },
+              { id: dto.salesInvoiceId },
+              { invoiceNumber: dto.salesInvoiceId },
+            ],
+            status: { in: [ArStatus.OPEN, ArStatus.PARTIALLY_PAID, ArStatus.OVERDUE] },
+          },
+        });
+
+        if (debt) {
+          const offsetAmount = Math.min(totalAmount, debt.remainingAmount);
+          if (offsetAmount > 0) {
+            finalAppliedAmount = offsetAmount;
+            finalRemainingAmount = Math.max(0, totalAmount - offsetAmount);
+            finalStatus = finalRemainingAmount <= 0.001 ? CreditNoteStatus.APPLIED : CreditNoteStatus.APPROVED;
+
+            const newPaid = debt.paidAmount + offsetAmount;
+            const newRemaining = Math.max(0, debt.totalAmount - newPaid);
+            const newDebtStatus: ArStatus = newRemaining <= 0.001 ? ArStatus.PAID : ArStatus.PARTIALLY_PAID;
+
+            await tx.customerDebt.update({
+              where: { id: debt.id },
+              data: {
+                paidAmount: newPaid,
+                remainingAmount: newRemaining,
+                status: newDebtStatus,
+              },
+            });
+
+            await tx.salesInvoice.update({
+              where: { id: debt.salesInvoiceId },
+              data: {
+                paidAmount: newPaid,
+                outstandingAmount: newRemaining,
+                status: (newRemaining <= 0.001 ? SalesInvoiceStatus.PAID : SalesInvoiceStatus.PARTIALLY_PAID) as any,
+              },
+            });
+          }
+        }
+      }
+
       const creditNote = await tx.creditNote.create({
         data: {
           organizationId,
@@ -155,9 +205,9 @@ export class BillingService {
           subtotal,
           taxAmount,
           totalAmount,
-          appliedAmount: 0,
-          remainingAmount: totalAmount,
-          status,
+          appliedAmount: finalAppliedAmount,
+          remainingAmount: finalRemainingAmount,
+          status: finalStatus,
           approvedBySupervisorId,
           notes: dto.notes,
           lines: {
@@ -166,6 +216,25 @@ export class BillingService {
         },
         include: { lines: true },
       });
+
+      if (finalAppliedAmount > 0 && dto.salesInvoiceId) {
+        const debt = await tx.customerDebt.findFirst({
+          where: { organizationId, salesInvoiceId: dto.salesInvoiceId },
+        });
+        if (debt) {
+          await tx.arPaymentAllocation.create({
+            data: {
+              organizationId,
+              customerDebtId: debt.id,
+              salesInvoiceId: debt.salesInvoiceId,
+              creditNoteId: creditNote.id,
+              allocationType: AllocationType.CREDIT_NOTE_APPLICATION,
+              amount: finalAppliedAmount,
+              notes: `Credit Note ${creditNoteNumber} auto-applied upon issuance`,
+            },
+          });
+        }
+      }
 
       await this.audit.record({
         organizationId,
@@ -176,8 +245,10 @@ export class BillingService {
         metadata: {
           creditNoteNumber,
           totalAmount,
+          appliedAmount: finalAppliedAmount,
+          remainingAmount: finalRemainingAmount,
           customerId: customer.id,
-          status,
+          status: finalStatus,
         },
       });
 
@@ -210,7 +281,7 @@ export class BillingService {
       actorUserId = pinAuth.supervisor.id;
     }
 
-    const updated = await this.prisma.creditNote.update({
+    let updated = await this.prisma.creditNote.update({
       where: { id },
       data: {
         status: CreditNoteStatus.APPROVED,
@@ -218,6 +289,22 @@ export class BillingService {
       },
       include: { lines: true },
     });
+
+    // If credit note was created with a referenced invoice, auto-apply offset upon approval
+    if (cn.salesInvoiceId && cn.remainingAmount > 0) {
+      try {
+        await this.applyCreditNoteToInvoice(organizationId, actorUserId, id, {
+          salesInvoiceId: cn.salesInvoiceId,
+          amount: cn.remainingAmount,
+        });
+        updated = await this.prisma.creditNote.findFirst({
+          where: { id },
+          include: { lines: true },
+        }) as any;
+      } catch (err: any) {
+        console.warn('Auto-apply on approval skipped/deferred:', err?.message);
+      }
+    }
 
     await this.audit.record({
       organizationId,

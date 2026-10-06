@@ -130,13 +130,15 @@ function SalesOrdersContent() {
   const [formOutletId, setFormOutletId] = useState('');
   const [formWarehouseId, setFormWarehouseId] = useState('');
   const [formCustomerId, setFormCustomerId] = useState('');
-  const [formTOP] = useState('CASH');
-  const [formDueDate] = useState('');
+  const [formOrderMode, setFormOrderMode] = useState<'TOP_ORDER' | 'DIRECT_CASH'>('TOP_ORDER');
+  const [formTOP, setFormTOP] = useState('NET_30');
+  const [formOrderNotes, setFormOrderNotes] = useState('');
   const [formLines, setFormLines] = useState<DirectOrderLine[]>([
     { productId: '', quantity: 1, unitPrice: 0, taxRate: 11, discountAmount: 0 },
   ]);
   const [taxes, setTaxes] = useState<TaxOption[]>([]);
   const [submittingDirectOrder, setSubmittingDirectOrder] = useState(false);
+
 
 
   const showNotification = (type: 'success' | 'error', message: string) => {
@@ -195,10 +197,7 @@ function SalesOrdersContent() {
   );
   const defaultSalesTax = salesTaxes.find((tax) => tax.isDefault);
 
-  // Active Tab state: 'ORDERS' or 'RETURNS'
-  const [activeTab, setActiveTab] = useState<'ORDERS' | 'RETURNS'>('ORDERS');
   const [returnsList, setReturnsList] = useState<any[]>([]);
-  const [returnsLoading, setReturnsLoading] = useState(false);
   const [selectedReturn, setSelectedReturn] = useState<any | null>(null);
   const [returnDetailModalOpen, setReturnDetailModalOpen] = useState(false);
   const latestReqIdRef = useRef(0);
@@ -232,13 +231,10 @@ function SalesOrdersContent() {
 
   const loadReturns = async () => {
     try {
-      setReturnsLoading(true);
       const res = await api.get<any[]>('/pos/returns');
       setReturnsList(Array.isArray(res) ? res : (res as any)?.data || []);
     } catch (err: any) {
       console.warn('Failed loading sales returns:', err);
-    } finally {
-      setReturnsLoading(false);
     }
   };
 
@@ -383,26 +379,45 @@ function SalesOrdersContent() {
     setSubmittingDirectOrder(true);
     try {
       const totals = calculateDirectTotal();
-      await api.post('/pos/invoices', {
-        outletId: formOutletId,
-        warehouseId: formWarehouseId,
-        customerId: formCustomerId || undefined,
-        termsOfPayment: formTOP,
-        dueDate: formDueDate || undefined,
-        paidAmount: formTOP === 'CASH' ? totals.total : 0,
-        lines: validLines,
-      });
+      if (formOrderMode === 'TOP_ORDER') {
+        if (!formCustomerId) {
+          showNotification('error', 'Pilih Pelanggan untuk Pesanan Penjualan TOP');
+          setSubmittingDirectOrder(false);
+          return;
+        }
+        await api.post('/pos/orders/create', {
+          outletId: formOutletId,
+          warehouseId: formWarehouseId,
+          customerId: formCustomerId,
+          termsOfPayment: formTOP,
+          notes: formOrderNotes || `Pesanan Penjualan TOP (${formTOP})`,
+          lines: validLines,
+        });
+        showNotification('success', 'Pesanan Penjualan TOP berhasil dibuat! Pesanan siap dikonsolidasikan & difakturkan pada menu Faktur Penjualan.');
+      } else {
+        await api.post('/pos/invoices', {
+          outletId: formOutletId,
+          warehouseId: formWarehouseId,
+          customerId: formCustomerId || undefined,
+          termsOfPayment: 'CASH',
+          paidAmount: totals.total,
+          notes: formOrderNotes || 'Penjualan Direct Tunai (Lunas)',
+          lines: validLines,
+        });
+        showNotification('success', 'Penjualan direct tunai & faktur lunas berhasil diterbitkan!');
+      }
 
-      showNotification('success', 'Penjualan direct berhasil diterbitkan!');
       setCreateModalOpen(false);
       setFormLines([{ productId: '', quantity: 1, unitPrice: 0, taxRate: defaultSalesTax ? Number(defaultSalesTax.rate) : 11, discountAmount: 0 }]);
+      setFormOrderNotes('');
       await loadOrders();
 
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal membuat penjualan direct');
+      showNotification('error', err.message || 'Gagal memproses pesanan penjualan');
     } finally {
       setSubmittingDirectOrder(false);
     }
+
   };
 
   const openDetail = async (orderId: string) => {
@@ -598,7 +613,7 @@ function SalesOrdersContent() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, statusFilter, activeTab]);
+  }, [search, statusFilter]);
 
   const totalSalesVolume = orders.reduce((s, o) => {
     if (o.status === 'VOIDED') return s;
@@ -609,7 +624,13 @@ function SalesOrdersContent() {
   const totalCompletedCount = orders.filter((o) => o.status === 'COMPLETED').length;
 
   const filteredOrders = orders.filter((o) => {
-    if (statusFilter !== 'ALL' && o.status !== statusFilter) return false;
+    if (statusFilter === 'UNINVOICED') {
+      if (o.status === 'VOIDED' || (o.invoices && o.invoices.length > 0)) return false;
+    } else if (statusFilter === 'INVOICED') {
+      if (!o.invoices || o.invoices.length === 0) return false;
+    } else if (statusFilter !== 'ALL' && o.status !== statusFilter) {
+      return false;
+    }
     if (!search) return true;
     const q = search.toLowerCase();
     return (
@@ -621,20 +642,6 @@ function SalesOrdersContent() {
   });
 
   const paginatedOrders = filteredOrders.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
-  const filteredReturns = returnsList.filter((r: any) => {
-    if (!search) return true;
-    const q = search.toLowerCase();
-    return (
-      (r.returnNumber && r.returnNumber.toLowerCase().includes(q)) ||
-      (r.salesOrder?.orderNumber && r.salesOrder.orderNumber.toLowerCase().includes(q)) ||
-      (r.salesOrder?.customer?.name && r.salesOrder.customer.name.toLowerCase().includes(q)) ||
-      (r.reason && r.reason.toLowerCase().includes(q)) ||
-      (r.authorizedBySupervisor?.displayName && r.authorizedBySupervisor.displayName.toLowerCase().includes(q))
-    );
-  });
-
-  const paginatedReturns = filteredReturns.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -649,13 +656,15 @@ function SalesOrdersContent() {
           </div>
           <h1 style={{ fontSize: '24px', marginBottom: '6px' }}>{t('sales.ordersTitle')}</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>
-            {t('sales.ordersSubtitle')}
+            {locale === 'id'
+              ? 'Daftar semua pesanan penjualan (Sales Order TOP untuk pelanggan B2B & Penjualan Direct Kasir).'
+              : t('sales.ordersSubtitle')}
           </p>
         </div>
 
         <div className="page-header-actions" style={{ display: 'flex', gap: '10px' }}>
           <button type="button" className="btn btn-primary" onClick={openCreateModal}>
-            {t('sales.createOrder')}
+            ➕ {locale === 'id' ? 'Buat Order Baru (TOP / Direct)' : 'New Sales Order (TOP / Direct)'}
           </button>
           <Link href="/pos" className="btn btn-secondary">
             {t('sales.openPos')}
@@ -663,46 +672,26 @@ function SalesOrdersContent() {
         </div>
       </div>
 
-      {/* Navigation Tabs */}
-      <div style={{ display: 'flex', gap: '10px', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
-        <button
-          type="button"
-          className={`btn ${activeTab === 'ORDERS' ? 'btn-primary' : 'btn-ghost'}`}
-          onClick={() => setActiveTab('ORDERS')}
-        >
-          {t('sales.tabOrders')} ({orders.length})
-        </button>
-        <button
-          type="button"
-          className={`btn ${activeTab === 'RETURNS' ? 'btn-primary' : 'btn-ghost'}`}
-          onClick={() => setActiveTab('RETURNS')}
-        >
-          {t('sales.tabReturns')} ({returnsList.length})
-        </button>
-      </div>
-
-      {activeTab === 'ORDERS' && (
-        <>
-          {/* KPI Cards */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
-            <div className="card" style={{ padding: '16px' }}>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>{t('sales.kpiTotalRevenue')}</div>
-              <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--brand-ocean)' }}>{fmtCurrency(totalSalesVolume)}</div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{t('sales.kpiTotalRevenueDesc')}</div>
-            </div>
-            <div className="card" style={{ padding: '16px' }}>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>{t('sales.kpiCompletedOrders')}</div>
-              <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-success)' }}>{totalCompletedCount} {locale === 'id' ? 'transaksi' : 'orders'}</div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{t('sales.kpiCompletedOrdersDesc')}</div>
-            </div>
-            <div className="card" style={{ padding: '16px' }}>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>{t('sales.kpiVoidedOrders')}</div>
-              <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-danger)' }}>
-                {orders.filter((o) => o.status === 'VOIDED').length} {locale === 'id' ? 'order' : 'orders'}
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{t('sales.kpiVoidedOrdersDesc')}</div>
-            </div>
+      {/* KPI Cards */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+        <div className="card" style={{ padding: '16px' }}>
+          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>{t('sales.kpiTotalRevenue')}</div>
+          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--brand-ocean)' }}>{fmtCurrency(totalSalesVolume)}</div>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{t('sales.kpiTotalRevenueDesc')}</div>
+        </div>
+        <div className="card" style={{ padding: '16px' }}>
+          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>{t('sales.kpiCompletedOrders')}</div>
+          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-success)' }}>{totalCompletedCount} {locale === 'id' ? 'transaksi' : 'orders'}</div>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{t('sales.kpiCompletedOrdersDesc')}</div>
+        </div>
+        <div className="card" style={{ padding: '16px' }}>
+          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>{t('sales.kpiVoidedOrders')}</div>
+          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-danger)' }}>
+            {orders.filter((o) => o.status === 'VOIDED').length} {locale === 'id' ? 'order' : 'orders'}
           </div>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{t('sales.kpiVoidedOrdersDesc')}</div>
+        </div>
+      </div>
 
       {/* Filter Bar */}
       <div className="card" style={{ padding: '16px' }}>
@@ -716,8 +705,8 @@ function SalesOrdersContent() {
             style={{ maxWidth: '350px' }}
           />
 
-          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-            {['ALL', 'COMPLETED', 'VOIDED', 'REFUNDED'].map((st) => (
+          <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
+            {['ALL', 'UNINVOICED', 'INVOICED', 'COMPLETED', 'VOIDED', 'REFUNDED'].map((st) => (
               <button
                 key={st}
                 type="button"
@@ -725,7 +714,13 @@ function SalesOrdersContent() {
                 style={{ border: statusFilter === st ? 'none' : '1px solid var(--border-color)' }}
                 onClick={() => setStatusFilter(st)}
               >
-                {st === 'ALL' ? t('sales.allStatuses') : st}
+                {st === 'ALL'
+                  ? t('sales.allStatuses')
+                  : st === 'UNINVOICED'
+                  ? '⏳ Siap Difakturkan'
+                  : st === 'INVOICED'
+                  ? '📄 Sudah Difakturkan'
+                  : st}
               </button>
             ))}
           </div>
@@ -820,7 +815,21 @@ function SalesOrdersContent() {
                           {o.status}
                         </span>
                       )}
+                      {o.invoices && o.invoices.length > 0 ? (
+                        <div style={{ marginTop: '4px' }}>
+                          <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>
+                            📄 {o.invoices[0]?.invoiceNumber || 'Difakturkan'}
+                          </span>
+                        </div>
+                      ) : o.status !== 'VOIDED' ? (
+                        <div style={{ marginTop: '4px' }}>
+                          <span className="badge badge-neutral" style={{ fontSize: '10px', padding: '2px 6px' }}>
+                            ⏳ Siap Difakturkan
+                          </span>
+                        </div>
+                      ) : null}
                     </td>
+
                     <td style={{ textAlign: 'center' }}>
                       {o.ratingScore ? (
                         <span
@@ -945,107 +954,6 @@ function SalesOrdersContent() {
           itemLabel="transaksi"
         />
       </div>
-        </>
-      )}
-
-      {activeTab === 'RETURNS' && (
-        <div className="card">
-          <div style={{ padding: '16px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-            <div>
-              <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>Histori Retur &amp; Refund Penjualan</h3>
-              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Menampilkan {filteredReturns.length} catatan refund</span>
-            </div>
-            <div style={{ minWidth: '240px' }}>
-              <input
-                type="text"
-                className="form-control"
-                placeholder={locale === 'id' ? 'Cari no retur, order, pelanggan...' : 'Search return no, order, customer...'}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="table-container">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>{locale === 'id' ? 'No. Retur' : 'Return No.'}</th>
-                  <th>{locale === 'id' ? 'Order Rujukan' : 'Reference Order'}</th>
-                  <th>{locale === 'id' ? 'Waktu Retur' : 'Return Time'}</th>
-                  <th>{locale === 'id' ? 'Pelanggan' : 'Customer'}</th>
-                  <th>{locale === 'id' ? 'Alasan Refund' : 'Refund Reason'}</th>
-                  <th>{locale === 'id' ? 'Otorisasi Supervisor' : 'Supervisor Authorization'}</th>
-                  <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Total Refund' : 'Total Refund'}</th>
-                  <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Aksi' : 'Actions'}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {returnsLoading ? (
-                  <tr>
-                    <td colSpan={8} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
-                      Memuat riwayat refund...
-                    </td>
-                  </tr>
-                ) : filteredReturns.length === 0 ? (
-                  <tr>
-                    <td colSpan={8} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
-                      Belum ada transaksi refund atau retur barang.
-                    </td>
-                  </tr>
-                ) : (
-                  paginatedReturns.map((r: any) => (
-                    <tr key={r.id}>
-                      <td>
-                        <strong style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-warning)' }}>
-                          {r.returnNumber || `#RET-${r.id.slice(-6)}`}
-                        </strong>
-                      </td>
-                      <td>
-                        <strong style={{ fontFamily: 'var(--font-mono)' }}>{r.salesOrder?.orderNumber || '-'}</strong>
-                      </td>
-                      <td>{fmtDate(r.createdAt)}</td>
-                      <td>{r.salesOrder?.customer?.name || 'Pelanggan Umum'}</td>
-                      <td>{r.reason || '-'}</td>
-                      <td>
-                        <span className="badge badge-neutral">
-                          {r.authorizedBySupervisor?.displayName || r.authorizedBySupervisor?.email || 'Supervisor'}
-                        </span>
-                      </td>
-                      <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--color-danger)' }}>
-                        {fmtCurrency(r.refundAmount || r.totalAmount || (r.lines ? r.lines.reduce((s: number, l: any) => s + (l.subtotal || (l.unitPrice * l.quantity) || 0), 0) : 0))}
-                      </td>
-                      <td style={{ textAlign: 'center' }}>
-                        <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', alignItems: 'center' }}>
-                          <button
-                            type="button"
-                            className="btn btn-ghost btn-sm"
-                            onClick={() => {
-                              setSelectedReturn(r);
-                              setReturnDetailModalOpen(true);
-                            }}
-                          >
-                            🔍 Detail
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          <Pagination
-            currentPage={currentPage}
-            totalItems={filteredReturns.length}
-            pageSize={pageSize}
-            onPageChange={setCurrentPage}
-            onPageSizeChange={setPageSize}
-            itemLabel={locale === 'id' ? 'retur' : 'returns'}
-          />
-        </div>
-      )}
 
       {/* Order Detail Modal */}
       <ModalPortal isOpen={detailModalOpen} onClose={() => setDetailModalOpen(false)}>
@@ -1428,6 +1336,39 @@ function SalesOrdersContent() {
                     })()}
                   </div>
 
+                  {/* Return History for this order */}
+                  {(() => {
+                    const orderReturns = (selectedOrder.returns && selectedOrder.returns.length > 0)
+                      ? selectedOrder.returns
+                      : returnsList.filter((r) => r.salesOrderId === selectedOrder.id || r.salesOrder?.id === selectedOrder.id);
+                    if (orderReturns.length === 0) return null;
+                    return (
+                      <div style={{ width: '100%', marginTop: '8px', padding: '8px 12px', background: 'var(--bg-secondary)', borderRadius: '6px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                          <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--color-warning)' }}>
+                            🔄 Riwayat Retur Pesanan Ini ({orderReturns.length}):
+                          </span>
+                        </div>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                          {orderReturns.map((ret: any) => (
+                            <button
+                              key={ret.id}
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              style={{ fontSize: '11px', padding: '4px 8px' }}
+                              onClick={() => {
+                                setSelectedReturn(ret);
+                                setReturnDetailModalOpen(true);
+                              }}
+                            >
+                              🔍 {ret.returnNumber || `#RET-${ret.id?.slice(-6)}`} ({fmtCurrency(ret.refundAmount || ret.totalAmount || 0)})
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
                   {/* Right Side: Operational Actions */}
                   <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', marginLeft: 'auto' }}>
                     <button
@@ -1454,19 +1395,47 @@ function SalesOrdersContent() {
         </div>
       </ModalPortal>
 
-      {/* Modal Direct Order Creation */}
+      {/* Modal Direct / TOP Order Creation */}
       <ModalPortal isOpen={createModalOpen} onClose={() => setCreateModalOpen(false)}>
-        <div className="card" style={{ maxWidth: '850px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }} onClick={(e) => e.stopPropagation()}>
+        <div className="card" style={{ maxWidth: '880px', width: '100%', maxHeight: '92vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }} onClick={(e) => e.stopPropagation()}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
                 <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
-                  ➕ Form Penjualan Direct (Back-Office Order)
+                  {formOrderMode === 'TOP_ORDER' ? '📦 Buat Pesanan Penjualan (Sales Order TOP)' : '💵 Form Penjualan Direct Tunai'}
                 </h3>
                 <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-                  Terbitkan penjualan & faktur secara langsung tanpa melalui terminal kasir POS.
+                  {formOrderMode === 'TOP_ORDER'
+                    ? 'Pesanan pelanggan dengan Term of Payment (TOP). Dapat dibuat berulang kali sebelum digabungkan ke Faktur Penjualan.'
+                    : 'Terbitkan penjualan langsung tunai tanpa kasir POS.'}
                 </p>
               </div>
               <button className="btn btn-ghost" onClick={() => setCreateModalOpen(false)}>✕</button>
+            </div>
+
+            {/* Mode Switcher */}
+            <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', background: 'var(--bg-canvas)', padding: '6px', borderRadius: 'var(--radius-md)' }}>
+              <button
+                type="button"
+                className={`btn btn-sm ${formOrderMode === 'TOP_ORDER' ? 'btn-primary' : 'btn-ghost'}`}
+                style={{ flex: 1 }}
+                onClick={() => {
+                  setFormOrderMode('TOP_ORDER');
+                  setFormTOP('NET_30');
+                }}
+              >
+                📦 Pesanan Penjualan TOP (B2B Multi-Order)
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm ${formOrderMode === 'DIRECT_CASH' ? 'btn-primary' : 'btn-ghost'}`}
+                style={{ flex: 1 }}
+                onClick={() => {
+                  setFormOrderMode('DIRECT_CASH');
+                  setFormTOP('CASH');
+                }}
+              >
+                💵 Penjualan Langsung Tunai (Lunas Instan)
+              </button>
             </div>
 
             <form onSubmit={handleCreateDirectOrder} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -1505,7 +1474,6 @@ function SalesOrdersContent() {
                         if (l.productId) loadLotsForProduct(l.productId, newWhId);
                       });
                     }}
-
                     required
                   >
                     {(() => {
@@ -1524,41 +1492,56 @@ function SalesOrdersContent() {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
-                    Pelanggan / Customer
+                    Pelanggan / Customer {formOrderMode === 'TOP_ORDER' && <span style={{ color: 'var(--color-danger)' }}>*</span>}
                   </label>
                   <SearchableSelect
                     options={[
-                      { value: '', label: '👤 Pelanggan Umum / Walk-in', subLabel: 'Penjualan Langsung Non-Member' },
+                      ...(formOrderMode === 'DIRECT_CASH' ? [{ value: '', label: '👤 Pelanggan Umum / Walk-in', subLabel: 'Penjualan Langsung Non-Member' }] : []),
                       ...customers.map((c) => ({
                         value: c.id,
                         label: `👤 ${c.name}`,
-                        subLabel: `${c.phone ? `📞 ${c.phone}` : 'Member'}${c.allowTop ? ' • ✓ TOP' : ''}`,
+                        subLabel: `${c.phone ? `📞 ${c.phone}` : 'Member'}${c.allowTop ? ' • ✓ TOP' : ''}${c.paymentTerm ? ` • ${c.paymentTerm.name}` : ''}`,
                       }))
                     ]}
                     value={formCustomerId}
                     onChange={(val) => setFormCustomerId(val)}
-                    placeholder="-- Pelanggan Umum / Pilih Pelanggan --"
+                    placeholder={formOrderMode === 'TOP_ORDER' ? '-- Pilih Pelanggan TOP --' : '-- Pelanggan Umum / Pilih Pelanggan --'}
                     searchPlaceholder="Cari nama atau no. telepon pelanggan..."
                   />
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
-                    Status & Syarat Pembayaran
+                    Syarat Pembayaran (TOP)
                   </label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    value="💵 Tunai / Lunas Langsung (CASH)"
-                    disabled
-                  />
+                  {formOrderMode === 'TOP_ORDER' ? (
+                    <select
+                      className="form-control"
+                      value={formTOP}
+                      onChange={(e) => setFormTOP(e.target.value)}
+                    >
+                      <option value="NET_7">📅 NET 7 (Tempo 7 Hari)</option>
+                      <option value="NET_14">📅 NET 14 (Tempo 14 Hari)</option>
+                      <option value="NET_30">📅 NET 30 (Tempo 30 Hari)</option>
+                      <option value="NET_60">📅 NET 60 (Tempo 60 Hari)</option>
+                      <option value="MONTHLY_RECAP">🗓️ Rekap Bulanan (Akhir Bulan)</option>
+                      <option value="COD">🤝 Cash On Delivery (COD)</option>
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      className="form-control"
+                      value="💵 Tunai / Lunas Langsung (CASH)"
+                      disabled
+                    />
+                  )}
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                    💡 Untuk penerbitan Kredit Tempo / TOP (NET 7/14/30), gunakan menu{' '}
-                    <Link href="/sales/invoices" style={{ color: 'var(--brand-ocean)', fontWeight: 600 }}>
-                      Faktur Penjualan TOP →
-                    </Link>
+                    {formOrderMode === 'TOP_ORDER'
+                      ? '💡 Pesanan ini berstatus "Belum Difakturkan". Faktur gabungan diterbitkan di menu Faktur Penjualan.'
+                      : '💡 Penjualan langsung lunas tanpa termin kredit.'}
                   </div>
                 </div>
               </div>
+
 
               {/* Line Items */}
               <div>

@@ -27,6 +27,8 @@ import {
   RecordStockMovementDto,
   ReleaseReservationDto,
   ReserveStockDto,
+  VoidApPaymentDto,
+  VoidPurchaseInvoiceDto,
 } from './inventory.dto';
 
 @ApiTags('Inventory')
@@ -439,4 +441,39 @@ export class InventoryController {
       activeOutletId,
     );
   }
+
+  @Post('procurement/purchase-invoices/payments/:allocationId/void')
+  @RequirePermissions('purchase.manage')
+  @ApiOperation({ summary: 'Supervisor-authorized void AP Payment (Batal Bayar Vendor)' })
+  @ApiBody({ type: VoidApPaymentDto })
+  voidApPayment(
+    @Req() req: AuthenticatedRequest,
+    @Param('allocationId') allocationId: string,
+    @Body() dto: VoidApPaymentDto,
+  ) {
+    return this.procurementService.voidApPayment(
+      req.user.organizationId,
+      req.user.sub,
+      allocationId,
+      dto,
+    );
+  }
+
+  @Post('procurement/purchase-invoices/:id/void')
+  @RequirePermissions('purchase.manage')
+  @ApiOperation({ summary: 'Supervisor-authorized void Vendor Bill / Purchase Invoice (requires 0 active payments)' })
+  @ApiBody({ type: VoidPurchaseInvoiceDto })
+  voidPurchaseInvoice(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: VoidPurchaseInvoiceDto,
+  ) {
+    return this.procurementService.voidPurchaseInvoice(
+      req.user.organizationId,
+      req.user.sub,
+      id,
+      dto,
+    );
+  }
 }
+

@@ -314,9 +314,14 @@ function CustomerDisplayContent() {
     status: 'IDLE',
   });
 
+  const [mounted, setMounted] = useState(false);
   const [lastSync, setLastSync] = useState<Date>(new Date());
   const [displayTheme, setDisplayTheme] = useState<'light' | 'dark'>('dark');
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Customer Satisfaction Rating State
   const [selectedRating, setSelectedRating] = useState<number | null>(null);
@@ -1068,7 +1073,9 @@ function CustomerDisplayContent() {
             <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#22c55e', boxShadow: '0 0 8px #22c55e' }} />
             <span>{displayState.outletName || 'RjPOS Enterprise'} • {locale === 'id' ? 'Layar Pelanggan Interaktif' : 'Customer Display'}</span>
           </div>
-          <span>{locale === 'id' ? 'Sinkronisasi Realtime:' : 'Real-time Sync:'} {lastSync.toLocaleTimeString(locale === 'id' ? 'id-ID' : 'en-US')}</span>
+          <span suppressHydrationWarning>
+            {locale === 'id' ? 'Sinkronisasi Realtime:' : 'Real-time Sync:'} {mounted ? lastSync.toLocaleTimeString(locale === 'id' ? 'id-ID' : 'en-US') : '--:--:--'}
+          </span>
         </div>
       </footer>
 

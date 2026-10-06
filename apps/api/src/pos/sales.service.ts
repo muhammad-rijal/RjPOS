@@ -18,8 +18,12 @@ import { InventoryService } from '../inventory/inventory.service';
 import {
   CheckoutPosCartDto,
   CreateBackOfficeInvoiceDto,
+  CreateInvoiceFromOrdersDto,
+  CreateSalesOrderDto,
   ReprintReceiptDto,
   ReturnSaleDto,
+  VoidInvoiceDto,
+  VoidPaymentDto,
   VoidSaleDto,
 } from './pos.dto';
 
@@ -209,12 +213,13 @@ export class SalesService {
         const totalLineDisc = (line.discountAmount || 0) + linePromoDisc;
         const lineNetSubtotal = Math.max(0, line.subtotal - totalLineDisc);
 
+        const lineUomId: string = line.uomId || line.product.baseUomId;
         await tx.salesOrderLine.create({
           data: {
             salesOrderId: salesOrder.id,
             productId: line.productId,
-            lotId: line.lotId,
-            uomId: line.uomId,
+            lotId: line.lotId ?? null,
+            uomId: lineUomId,
             quantity: line.quantity,
             unitPrice: line.unitPrice,
             unitCost: line.product.basePurchasePrice,
@@ -274,13 +279,14 @@ export class SalesService {
         const linePromoDisc = matchingLineDisc ? matchingLineDisc.discountAmount : 0;
         const totalLineDisc = (line.discountAmount || 0) + linePromoDisc;
         const lineNetSubtotal = Math.max(0, line.subtotal - totalLineDisc);
+        const lineUomId: string = line.uomId || line.product.baseUomId;
 
         await tx.salesInvoiceLine.create({
           data: {
             salesInvoiceId: salesInvoice.id,
             productId: line.productId,
-            lotId: line.lotId,
-            uomId: line.uomId,
+            lotId: line.lotId ?? null,
+            uomId: lineUomId,
             quantity: line.quantity,
             unitPrice: line.unitPrice,
             taxRate: line.taxRate,
@@ -1261,43 +1267,75 @@ export class SalesService {
   async listOrders(organizationId: string, query?: any) {
     const where: any = { organizationId };
 
+    if (query?.customerId) where.customerId = query.customerId;
     if (query?.warehouseId) where.warehouseId = query.warehouseId;
     if (query?.posSessionId) where.posSessionId = query.posSessionId;
-    if (query?.status) where.status = query.status;
+    if (query?.status && query.status !== 'ALL') where.status = query.status;
     if (query?.outletId) {
       where.outletId = query.outletId;
     } else if (query?.allowedOutletIds && query.allowedOutletIds.length > 0) {
       where.outletId = { in: query.allowedOutletIds };
     }
 
+    if (query?.uninvoicedOnly === 'true' || query?.uninvoicedOnly === true) {
+      if (!where.status) {
+        where.status = { not: 'VOIDED' };
+      }
+      where.invoices = {
+        none: {
+          status: { not: 'VOIDED' },
+        },
+      };
+    }
+
     const orders = await this.db.salesOrder.findMany({
       where,
       include: {
         outlet: { select: { id: true, name: true } },
+        warehouse: { select: { id: true, name: true } },
         register: { select: { id: true, name: true } },
         cashier: { select: { id: true, displayName: true } },
-        customer: { select: { id: true, name: true } },
+        customer: { select: { id: true, name: true, phone: true, email: true, allowTop: true, topDays: true } },
         payments: { include: { paymentMethod: true } },
         returns: { include: { lines: true } },
-        lines: { select: { id: true, quantity: true } },
+        invoices: {
+          select: {
+            id: true,
+            invoiceNumber: true,
+            status: true,
+            totalAmount: true,
+            paidAmount: true,
+            outstandingAmount: true,
+            dueDate: true,
+          },
+        },
+        lines: {
+          include: {
+            product: { select: { id: true, name: true, sku: true } },
+            uom: { select: { id: true, name: true } },
+            lot: { select: { id: true, lotNumber: true } },
+          },
+        },
       },
       orderBy: { createdAt: 'desc' },
       take: 100,
     });
 
-    for (const order of orders) {
+    return orders.map((order) => {
       if (order.status === 'COMPLETED' && order.returns && order.returns.length > 0) {
-        const totalOrderedQty = order.lines.reduce((s, l) => s + l.quantity, 0);
-        const totalReturnedQty = order.returns.reduce((sum, r) => sum + (r.lines?.reduce((s, l) => s + l.quantity, 0) || 0), 0);
+        const totalOrderedQty = order.lines.reduce((s, l) => s + (Number(l.quantity) || 0), 0);
+        const totalReturnedQty = order.returns.reduce(
+          (sum, r) => sum + (r.lines ? r.lines.reduce((sl, l) => sl + (Number(l.quantity) || 0), 0) : 0),
+          0,
+        );
         if (totalReturnedQty >= totalOrderedQty && totalOrderedQty > 0) {
-          order.status = 'REFUNDED' as any;
-          this.db.salesOrder.update({ where: { id: order.id }, data: { status: 'REFUNDED' } }).catch(() => {});
+          return { ...order, status: 'REFUNDED' as const };
         }
       }
-    }
-
-    return orders;
+      return order;
+    });
   }
+
 
   // -------------------------------------------------------------------------
   // BACK-OFFICE INVOICES & PAYMENTS (M7.3)
@@ -1983,6 +2021,602 @@ export class SalesService {
       take: 100,
     });
   }
+
+  // =========================================================================
+  // SALES ORDER TOP CREATION (M7.4)
+  // Orders can be created repeatedly by/for customer without immediate invoice
+  // =========================================================================
+
+  async createSalesOrder(organizationId: string, actorUserId: string, dto: CreateSalesOrderDto) {
+    return this.db.$transaction(async (tx) => {
+      let resolvedWarehouseId = dto.warehouseId;
+      let warehouse = resolvedWarehouseId
+        ? await tx.warehouse.findFirst({
+            where: { id: resolvedWarehouseId, organizationId },
+          })
+        : null;
+
+      if (!warehouse && resolvedWarehouseId) {
+        warehouse = await tx.warehouse.findFirst({
+          where: { id: resolvedWarehouseId },
+        });
+      }
+
+      if (!warehouse) {
+        warehouse =
+          (await tx.warehouse.findFirst({
+            where: { organizationId, outletId: dto.outletId },
+          })) ||
+          (await tx.warehouse.findFirst({
+            where: { organizationId },
+          })) ||
+          (await tx.warehouse.findFirst());
+      }
+
+      if (warehouse) {
+        resolvedWarehouseId = warehouse.id;
+      }
+
+      let subtotal = 0;
+      let totalTax = 0;
+      let totalDiscount = 0;
+
+      for (const line of dto.lines) {
+        const lineSubtotal = line.quantity * line.unitPrice - (line.discountAmount || 0);
+        const lineTax = line.taxRate ? (lineSubtotal * line.taxRate) / 100 : 0;
+        subtotal += lineSubtotal;
+        totalTax += lineTax;
+        totalDiscount += line.discountAmount || 0;
+      }
+
+      const totalAmount = subtotal + totalTax;
+      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const orderCount = await tx.salesOrder.count({ where: { organizationId } });
+      const orderNumber = `SO-${dateStr}-${(orderCount + 1).toString().padStart(4, '0')}`;
+
+      // Resolve Register and PosSession for Direct Order tracking
+      let register = await tx.register.findFirst({
+        where: { outletId: dto.outletId },
+      });
+      if (!register) {
+        register = await tx.register.findFirst();
+      }
+      if (!register) {
+        register = await tx.register.create({
+          data: {
+            outletId: dto.outletId,
+            code: 'REG-DEFAULT',
+            name: 'Default Register',
+          },
+        });
+      }
+
+      let session = await tx.posSession.findFirst({
+        where: { organizationId, outletId: dto.outletId, status: 'OPEN' },
+      });
+      if (!session) {
+        session = (await tx.posSession.findFirst({ where: { organizationId } })) || (await tx.posSession.findFirst());
+      }
+      if (!session) {
+        session = await tx.posSession.create({
+          data: {
+            organizationId,
+            outletId: dto.outletId,
+            warehouseId: resolvedWarehouseId,
+            registerId: register.id,
+            cashierUserId: actorUserId,
+            sessionNumber: `SES-ORDER-${dateStr}-0001`,
+            status: 'OPEN',
+            openingCashFloat: 0,
+            openedAt: new Date(),
+          },
+        });
+      }
+
+      const defaultUom = await tx.uom.findFirst({ where: { organizationId } });
+
+      const salesOrder = await tx.salesOrder.create({
+        data: {
+          organizationId,
+          outletId: dto.outletId,
+          warehouseId: resolvedWarehouseId,
+          registerId: register.id,
+          posSessionId: session.id,
+          cashierUserId: actorUserId,
+          customerId: dto.customerId || null,
+          salesChannelId: dto.salesChannelId || null,
+          orderNumber,
+          orderDate: new Date(),
+          status: 'COMPLETED',
+          paymentStatus: 'UNPAID',
+          subtotal,
+          discountAmount: totalDiscount,
+          taxAmount: totalTax,
+          roundingAmount: 0,
+          totalAmount,
+          paidAmount: 0,
+          changeAmount: 0,
+          notes: dto.notes || `Pesanan Penjualan TOP (${dto.termsOfPayment || 'TOP'})`,
+          lines: {
+            create: dto.lines.map((l) => {
+              const lineSubtotal = l.quantity * l.unitPrice - (l.discountAmount || 0);
+              const lineTax = l.taxRate ? (lineSubtotal * l.taxRate) / 100 : 0;
+              return {
+                productId: l.productId,
+                lotId: l.lotId || null,
+                uomId: l.uomId || defaultUom?.id || '',
+                quantity: l.quantity,
+                unitPrice: l.unitPrice,
+                discountAmount: l.discountAmount || 0,
+                taxRate: l.taxRate || 0,
+                taxAmount: lineTax,
+                subtotal: lineSubtotal + lineTax,
+                notes: l.notes || null,
+              };
+            }),
+          },
+        },
+        include: {
+          customer: true,
+          lines: { include: { product: true, uom: true } },
+        },
+      });
+
+      await this.audit.record({
+        organizationId,
+        actorUserId,
+        action: 'sales.order.create',
+        entityType: 'SalesOrder',
+        entityId: salesOrder.id,
+        metadata: {
+          orderNumber,
+          totalAmount,
+          customerId: dto.customerId,
+          termsOfPayment: dto.termsOfPayment,
+        },
+      });
+
+      return salesOrder;
+    });
+  }
+
+  // =========================================================================
+  // CONSOLIDATED SALES INVOICE FROM MULTIPLE ORDERS (M7.4)
+  // Generates 1 consolidated Sales Invoice from multiple customer Sales Orders
+  // =========================================================================
+
+  async createInvoiceFromOrders(organizationId: string, actorUserId: string, dto: CreateInvoiceFromOrdersDto) {
+    if (!dto.salesOrderIds || !Array.isArray(dto.salesOrderIds) || dto.salesOrderIds.length === 0) {
+      throw new BadRequestException('Pilih minimal 1 pesanan penjualan (Sales Order) untuk membuat faktur');
+    }
+
+    return this.db.$transaction(async (tx) => {
+      const customer = await tx.customer.findFirst({
+        where: { id: dto.customerId, organizationId },
+        include: { paymentTerm: true },
+      });
+      if (!customer) {
+        throw new NotFoundException(`Customer ${dto.customerId} tidak ditemukan`);
+      }
+
+      // Fetch all selected orders
+      const orders = await tx.salesOrder.findMany({
+        where: {
+          id: { in: dto.salesOrderIds },
+          customerId: dto.customerId,
+          organizationId,
+        },
+        include: {
+          lines: { include: { product: true, uom: true } },
+          invoices: { where: { status: { not: 'VOIDED' } } },
+        },
+      });
+
+      if (orders.length !== dto.salesOrderIds.length || orders.length === 0) {
+        throw new BadRequestException('Satu atau lebih pesanan yang dipilih tidak valid atau bukan milik pelanggan ini');
+      }
+
+      const firstOrder = orders[0]!;
+
+      for (const ord of orders) {
+        if (ord.status === 'VOIDED') {
+          throw new BadRequestException(`Pesanan ${ord.orderNumber} sudah berstatus VOIDED (Dibatalkan)`);
+        }
+        if (ord.invoices && ord.invoices.length > 0) {
+          const inv = ord.invoices[0]!;
+          throw new BadRequestException(`Pesanan ${ord.orderNumber} sudah memiliki Faktur Penjualan (${inv.invoiceNumber})`);
+        }
+      }
+
+      const targetOutletId = dto.outletId || firstOrder.outletId;
+      const targetWarehouseId = dto.warehouseId || firstOrder.warehouseId;
+
+      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+
+      // Determine due date from customer TOP or dto
+      let dueDate: Date | null = null;
+      if (dto.dueDate) {
+        dueDate = new Date(dto.dueDate);
+      } else if (dto.termsOfPayment || customer.paymentTerm?.dueDays) {
+        const now = new Date();
+        const top = dto.termsOfPayment;
+        if (top === 'NET_7') dueDate = new Date(now.setDate(now.getDate() + 7));
+        else if (top === 'NET_14') dueDate = new Date(now.setDate(now.getDate() + 14));
+        else if (top === 'NET_30') dueDate = new Date(now.setDate(now.getDate() + 30));
+        else if (top === 'NET_60') dueDate = new Date(now.setDate(now.getDate() + 60));
+        else if (top === 'MONTHLY_RECAP') dueDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+        else if (customer.paymentTerm?.dueDays) dueDate = new Date(now.setDate(now.getDate() + customer.paymentTerm.dueDays));
+      }
+
+      const createdInvoices: any[] = [];
+      let baseCount = await tx.salesInvoice.count({ where: { organizationId } });
+
+      for (let i = 0; i < orders.length; i++) {
+        const ord = orders[i]!;
+        baseCount++;
+        const invNum = `INV-${dateStr}-${baseCount.toString().padStart(4, '0')}`;
+
+        const invoice = await tx.salesInvoice.create({
+          data: {
+            organizationId,
+            outletId: targetOutletId,
+            warehouseId: targetWarehouseId,
+            customerId: dto.customerId,
+            salesOrderId: ord.id,
+            invoiceNumber: invNum,
+            invoiceDate: new Date(),
+            dueDate,
+            status: 'UNPAID',
+            subtotal: ord.subtotal,
+            discountAmount: ord.discountAmount,
+            taxAmount: ord.taxAmount,
+            roundingAmount: ord.roundingAmount || 0,
+            totalAmount: ord.totalAmount,
+            paidAmount: 0,
+            outstandingAmount: ord.totalAmount,
+            notes: dto.notes
+              ? `${dto.notes} (Pesanan #${ord.orderNumber})`
+              : `Faktur dari Pesanan Penjualan #${ord.orderNumber}`,
+            lines: {
+              create: ord.lines.map((l: any) => ({
+                productId: l.productId,
+                lotId: l.lotId || null,
+                uomId: l.uomId,
+                quantity: l.quantity,
+                unitPrice: l.unitPrice,
+                taxRate: l.taxRate,
+                taxAmount: l.taxAmount,
+                subtotal: l.subtotal,
+              })),
+            },
+          },
+        });
+
+        // Update sales order payment status to UNPAID
+        await tx.salesOrder.update({
+          where: { id: ord.id },
+          data: {
+            paymentStatus: 'UNPAID',
+          },
+        });
+
+        // Create CustomerDebt (AR) record
+        await tx.customerDebt.create({
+          data: {
+            organizationId,
+            customerId: dto.customerId,
+            salesInvoiceId: invoice.id,
+            invoiceNumber: invNum,
+            totalAmount: ord.totalAmount,
+            paidAmount: 0,
+            remainingAmount: ord.totalAmount,
+            dueDate,
+            status: 'OPEN',
+            notes: `Tagihan Piutang Faktur ${invNum} (Pesanan ${ord.orderNumber})`,
+          },
+        });
+
+        createdInvoices.push(invoice);
+      }
+
+      await this.audit.record({
+        organizationId,
+        actorUserId,
+        action: 'sales.invoice.create_from_orders',
+        entityType: 'SalesInvoice',
+        entityId: createdInvoices[0]?.id || '',
+        metadata: {
+          invoiceNumbers: createdInvoices.map((inv) => inv.invoiceNumber),
+          totalAmount: createdInvoices.reduce((s, inv) => s + inv.totalAmount, 0),
+          customerId: dto.customerId,
+          orderNumbers: orders.map((o) => o.orderNumber),
+        },
+      });
+
+      return {
+        salesInvoiceId: createdInvoices[0]?.id,
+        invoiceNumber: createdInvoices.map((inv) => inv.invoiceNumber).join(', '),
+        status: 'UNPAID',
+        totalAmount: createdInvoices.reduce((s, inv) => s + inv.totalAmount, 0),
+        outstandingAmount: createdInvoices.reduce((s, inv) => s + inv.outstandingAmount, 0),
+        dueDate,
+        orderCount: orders.length,
+        orderNumbers: orders.map((o) => o.orderNumber),
+        invoices: createdInvoices,
+      };
+    });
+  }
+
+  // =========================================================================
+  // PAYMENT VOID (BATAL BAYAR) WITH SUPERVISOR PIN & AUDIT (M7.4)
+  // =========================================================================
+
+  async voidSalesPayment(
+    organizationId: string,
+    actorUserId: string,
+    paymentId: string,
+    dto: VoidPaymentDto,
+  ) {
+    // 1. Verify supervisor PIN
+    const supervisorAuth = await this.sessionService.verifySupervisor(
+      organizationId,
+      dto.supervisorPin,
+      undefined,
+      ['ADMIN', 'MANAGER', 'SUPERVISOR', 'OWNER', 'STORE_MANAGER'],
+    );
+    if (!supervisorAuth.authorized) {
+      throw new ForbiddenException('PIN Supervisor tidak valid atau tidak memiliki wewenang untuk Batal Bayar (Void Payment).');
+    }
+
+    return this.db.$transaction(async (tx) => {
+      const payment = await tx.salesPayment.findFirst({
+        where: { id: paymentId, organizationId },
+        include: {
+          salesInvoice: true,
+          arAllocations: {
+            include: { customerDebt: true },
+          },
+        },
+      });
+
+      if (!payment) {
+        throw new NotFoundException(`Pembayaran dengan ID ${paymentId} tidak ditemukan`);
+      }
+
+      if (payment.status === 'VOIDED') {
+        throw new BadRequestException(`Pembayaran ${payment.paymentNumber} sudah berstatus VOIDED (Dibatalkan)`);
+      }
+
+      // 2. Mark SalesPayment as VOIDED
+      await tx.salesPayment.update({
+        where: { id: payment.id },
+        data: {
+          status: 'VOIDED',
+          notes: `${payment.notes || ''} [VOIDED: ${dto.reason} oleh ${supervisorAuth.supervisor?.displayName || actorUserId}]`,
+        },
+      });
+
+      // 3. Rollback direct SalesInvoice if linked directly
+      if (payment.salesInvoiceId && payment.salesInvoice) {
+        const inv = payment.salesInvoice;
+        const newPaidAmount = Math.max(0, inv.paidAmount - payment.amount);
+        const newOutstanding = Math.min(inv.totalAmount, inv.outstandingAmount + payment.amount);
+        const newStatus = newOutstanding >= inv.totalAmount ? 'UNPAID' : newPaidAmount > 0 ? 'PARTIALLY_PAID' : 'UNPAID';
+
+        await tx.salesInvoice.update({
+          where: { id: inv.id },
+          data: {
+            paidAmount: newPaidAmount,
+            outstandingAmount: newOutstanding,
+            status: newStatus as any,
+          },
+        });
+      }
+
+      // 4. Rollback CustomerDebt via AR allocations
+      if (payment.arAllocations && payment.arAllocations.length > 0) {
+        for (const alloc of payment.arAllocations) {
+          const debt = alloc.customerDebt;
+          if (debt) {
+            const newPaid = Math.max(0, debt.paidAmount - alloc.amount);
+            const newRemaining = Math.min(debt.totalAmount, debt.remainingAmount + alloc.amount);
+            const newDebtStatus = newRemaining >= debt.totalAmount ? 'OPEN' : 'PARTIALLY_PAID';
+
+            await tx.customerDebt.update({
+              where: { id: debt.id },
+              data: {
+                paidAmount: newPaid,
+                remainingAmount: newRemaining,
+                status: newDebtStatus as any,
+              },
+            });
+
+            // Update associated invoice outstanding balance as well
+            const assocInvoice = await tx.salesInvoice.findUnique({
+              where: { id: debt.salesInvoiceId },
+            });
+            if (assocInvoice) {
+              const invPaid = Math.max(0, assocInvoice.paidAmount - alloc.amount);
+              const invOut = Math.min(assocInvoice.totalAmount, assocInvoice.outstandingAmount + alloc.amount);
+              const invStat = invOut >= assocInvoice.totalAmount ? 'UNPAID' : 'PARTIALLY_PAID';
+              await tx.salesInvoice.update({
+                where: { id: assocInvoice.id },
+                data: {
+                  paidAmount: invPaid,
+                  outstandingAmount: invOut,
+                  status: invStat as any,
+                },
+              });
+            }
+          }
+
+          // Remove allocation record
+          await tx.arPaymentAllocation.delete({
+            where: { id: alloc.id },
+          });
+        }
+      }
+
+      await this.audit.record({
+        organizationId,
+        actorUserId,
+        action: 'sales.payment.void',
+        entityType: 'SalesPayment',
+        entityId: payment.id,
+        metadata: {
+          paymentNumber: payment.paymentNumber,
+          amount: payment.amount,
+          reason: dto.reason,
+          authorizedBy: supervisorAuth.supervisor?.displayName || actorUserId,
+        },
+      });
+
+      return {
+        success: true,
+        message: `Pembayaran ${payment.paymentNumber} sebesar Rp ${payment.amount.toLocaleString()} berhasil dibatalkan (VOID). Tagihan faktur telah dikembalikan.`,
+      };
+    });
+  }
+
+  // =========================================================================
+  // SALES INVOICE VOID (BATAL FAKTUR) WITH ZERO-PAYMENT SAFETY GUARD (M7.4)
+  // =========================================================================
+
+  async voidSalesInvoice(
+    organizationId: string,
+    actorUserId: string,
+    invoiceId: string,
+    dto: VoidInvoiceDto,
+  ) {
+    // 1. Verify supervisor PIN
+    const supervisorAuth = await this.sessionService.verifySupervisor(
+      organizationId,
+      dto.supervisorPin,
+      undefined,
+      ['ADMIN', 'MANAGER', 'SUPERVISOR', 'OWNER', 'STORE_MANAGER'],
+    );
+    if (!supervisorAuth.authorized) {
+      throw new ForbiddenException('PIN Supervisor tidak valid atau tidak memiliki wewenang untuk Batal Faktur (Void Invoice).');
+    }
+
+    return this.db.$transaction(async (tx) => {
+      const invoice = await tx.salesInvoice.findFirst({
+        where: { id: invoiceId, organizationId },
+        include: {
+          payments: true,
+          arAllocations: true,
+          customerDebts: true,
+          lines: true,
+        },
+      });
+
+      if (!invoice) {
+        throw new NotFoundException(`Faktur dengan ID ${invoiceId} tidak ditemukan`);
+      }
+
+      if (invoice.status === 'VOIDED') {
+        throw new BadRequestException(`Faktur ${invoice.invoiceNumber} sudah berstatus VOIDED (Dibatalkan)`);
+      }
+
+      // CRITICAL ZERO-PAYMENT SAFETY GUARD:
+      // Active payment check
+      const activePayments = invoice.payments.filter((p) => p.status === 'COMPLETED');
+      const hasActiveAllocations = invoice.arAllocations.length > 0;
+      const totalActivePaid = invoice.paidAmount;
+
+      if (activePayments.length > 0 || hasActiveAllocations || totalActivePaid > 0.001) {
+        throw new BadRequestException(
+          `Faktur ${invoice.invoiceNumber} tidak dapat dibatalkan karena masih memiliki pembayaran aktif sebesar Rp ${totalActivePaid.toLocaleString()}. Silakan lakukan Batal Bayar (Void Payment) pada menu Pembayaran terlebih dahulu.`,
+        );
+      }
+
+      // 2. Mark invoice as VOIDED
+      await tx.salesInvoice.update({
+        where: { id: invoice.id },
+        data: {
+          status: 'VOIDED',
+          outstandingAmount: 0,
+          notes: `${invoice.notes || ''} [BATAL FAKTUR: ${dto.reason} oleh ${supervisorAuth.supervisor?.displayName || actorUserId}]`,
+        },
+      });
+
+      // 3. Cancel related customer debts
+      for (const debt of invoice.customerDebts) {
+        await tx.customerDebt.update({
+          where: { id: debt.id },
+          data: {
+            remainingAmount: 0,
+            status: 'CANCELLED' as any,
+          },
+        });
+      }
+
+      // 4. Reverse inventory stock movements for invoice lines
+      for (const line of invoice.lines) {
+        const product = await tx.product.findUnique({ where: { id: line.productId } });
+        if (product && product.type === 'STORABLE' && invoice.warehouseId) {
+          const qtyInBase = line.quantity;
+
+          await tx.stockMovement.create({
+            data: {
+              organizationId,
+              warehouseId: invoice.warehouseId,
+              productId: line.productId,
+              lotId: line.lotId || null,
+              movementType: 'IN',
+              quantity: Math.abs(qtyInBase),
+              unitCost: 0,
+              totalCost: 0,
+              referenceType: 'VOID_SALES_INVOICE',
+              referenceId: invoice.invoiceNumber,
+              notes: `Batal Faktur ${invoice.invoiceNumber} (Restock)`,
+              actorUserId,
+            },
+          });
+
+          const balance = await tx.stockBalance.findFirst({
+            where: {
+              organizationId,
+              warehouseId: invoice.warehouseId,
+              productId: line.productId,
+              lotId: line.lotId || null,
+            },
+          });
+
+          if (balance) {
+            const newQty = balance.qtyOnHand + qtyInBase;
+            await tx.stockBalance.update({
+              where: { id: balance.id },
+              data: {
+                qtyOnHand: newQty,
+                qtyAvailable: newQty - balance.qtyReserved,
+              },
+            });
+          }
+        }
+      }
+
+      await this.audit.record({
+        organizationId,
+        actorUserId,
+        action: 'sales.invoice.void',
+        entityType: 'SalesInvoice',
+        entityId: invoice.id,
+        metadata: {
+          invoiceNumber: invoice.invoiceNumber,
+          totalAmount: invoice.totalAmount,
+          reason: dto.reason,
+          authorizedBy: supervisorAuth.supervisor?.displayName || actorUserId,
+        },
+      });
+
+      return {
+        success: true,
+        message: `Faktur ${invoice.invoiceNumber} berhasil dibatalkan (VOID). Stok barang telah dikembalikan ke gudang.`,
+      };
+    });
+  }
 }
+
 
 

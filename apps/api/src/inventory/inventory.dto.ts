@@ -517,6 +517,31 @@ export class PayPurchaseInvoiceDto {
   notes?: string;
 }
 
+export class VoidApPaymentDto {
+  @ApiProperty({ type: String, example: '123456', description: 'Supervisor PIN for authorization' })
+  @IsString()
+  @IsNotEmpty()
+  supervisorPin!: string;
+
+  @ApiProperty({ type: String, example: 'Salah input nominal / double bayar vendor', description: 'Reason for voiding payment' })
+  @IsString()
+  @IsNotEmpty()
+  reason!: string;
+}
+
+export class VoidPurchaseInvoiceDto {
+  @ApiProperty({ type: String, example: '123456', description: 'Supervisor PIN for authorization' })
+  @IsString()
+  @IsNotEmpty()
+  supervisorPin!: string;
+
+  @ApiProperty({ type: String, example: 'Pembatalan tagihan / salah input PO vendor', description: 'Reason for voiding vendor bill' })
+  @IsString()
+  @IsNotEmpty()
+  reason!: string;
+}
+
+
 // ----- Stock Adjustment -----
 export class StockAdjustmentLineDto {
   @ApiProperty({ type: String, description: 'Product ID' })

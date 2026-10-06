@@ -318,10 +318,22 @@ export async function seedSettings(prisma: PrismaClient, organizationId: string)
     },
   });
 
-  // 10. INITIAL SUPERADMIN ACCOUNT (FRESH PRODUCTION READY)
-  const defaultPassword = process.env.SEED_ADMIN_PASSWORD || 'Password123!';
+  // 10. INITIAL SUPERADMIN ACCOUNT (ENVIRONMENT SPECIFIC PASSWORDS)
+  const isProduction = process.env.NODE_ENV === 'production';
+  const isStaging = process.env.NODE_ENV === 'staging';
+
+  const defaultPassword = process.env.SEED_ADMIN_PASSWORD || (
+    isProduction ? 'AdminProd2026!#Live' :
+    isStaging ? 'StagingDemo2026!' :
+    'DevPassword123!'
+  );
   const defaultPasswordHash = await argon2.hash(defaultPassword);
-  const defaultPin = process.env.SEED_SUPERVISOR_PIN || '123456';
+
+  const defaultPin = process.env.SEED_SUPERVISOR_PIN || (
+    isProduction ? '889900' :
+    isStaging ? '654321' :
+    '123456'
+  );
   const defaultPinHash = await argon2.hash(defaultPin);
 
   const adminUsers = [

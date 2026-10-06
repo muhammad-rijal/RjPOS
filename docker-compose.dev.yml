@@ -1,0 +1,95 @@
+# =======================================================
+# RjPOS Development Compose Stack (Live Code & Hot Reload)
+# Usage:
+#   docker compose -f docker-compose.dev.yml --env-file .env.dev up -d --build
+# =======================================================
+
+name: rjpos-dev
+
+services:
+  # 1. Database MySQL 8.0 (Menggantikan Laragon)
+  rjpos-dev-db:
+    image: mysql:8.0
+    container_name: rjpos-dev-db
+    restart: unless-stopped
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-devrootpassword123}
+      MYSQL_DATABASE: ${DB_NAME:-rjpos_dev}
+      MYSQL_USER: ${DB_USER:-rjpos_dev}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-devpassword123}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+    volumes:
+      - rjpos_dev_db_data:/var/lib/mysql
+      - ./scripts/docker/init-dev-db.sql:/docker-entrypoint-initdb.d/init-auth.sql:ro
+    networks:
+      - rjpos-dev-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-devrootpassword123}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 2. Backend API Dev (NestJS with Watch Mode / Hot Reload)
+  rjpos-dev-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+      target: dev
+    container_name: rjpos-dev-api
+    restart: unless-stopped
+    ports:
+      - "${API_PORT:-3001}:3001"
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      DATABASE_URL: mysql://${DB_USER:-rjpos_dev}:${DB_PASSWORD:-devpassword123}@rjpos-dev-db:3306/${DB_NAME:-rjpos_dev}
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-key-min-32-characters-long}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - .:/app
+      - rjpos_dev_node_modules:/app/node_modules
+    command: sh -c "if [ ! -f /app/node_modules/.bin/tsx ]; then npm install; fi && npx prisma generate --schema=prisma/schema.prisma && npm --workspace apps/api run dev"
+    networks:
+      - rjpos-dev-net
+    depends_on:
+      rjpos-dev-db:
+        condition: service_healthy
+
+  # 3. Frontend Web Dev (Next.js with Fast Refresh)
+  rjpos-dev-web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      target: dev
+    container_name: rjpos-dev-web
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001}
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - .:/app
+      - rjpos_dev_node_modules:/app/node_modules
+      - /app/apps/web/.next
+    command: sh -c "if [ ! -f /app/node_modules/.bin/next ]; then npm install; fi && npm --workspace apps/web run dev"
+    networks:
+      - rjpos-dev-net
+    depends_on:
+      - rjpos-dev-api
+
+volumes:
+  rjpos_dev_db_data:
+  rjpos_dev_node_modules:
+
+networks:
+  rjpos-dev-net:
+    driver: bridge

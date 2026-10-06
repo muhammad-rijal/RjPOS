@@ -18,7 +18,7 @@ type ErrorResponseBody = {
 };
 
 async function main(): Promise<void> {
-  const base = process.env.API_BASE_URL ?? 'http://localhost:3001';
+  const base = (process.env.API_BASE_URL ?? 'http://127.0.0.1:3001').trim();
 
   console.log(`\n🛡️   Testing API Security Hardening at ${base}...`);
 

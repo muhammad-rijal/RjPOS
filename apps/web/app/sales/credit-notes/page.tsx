@@ -1,74 +1,200 @@
 'use client';
 
-import React, { useEffect, useState, Suspense } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useI18n } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth-context';
 import { api } from '@/lib/api';
+import { ModalPortal } from '@/components/common/Modal';
+import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
-import { ModalPortal } from '@/components/common/Modal';
 
 interface CreditNoteItem {
   id: string;
   creditNoteNumber: string;
   creditDate: string;
-  totalAmount: number;
-  status: string;
-  reason: string;
+  customerId: string;
+  outletId?: string;
   salesInvoiceId?: string | null;
-  customer?: { id: string; name: string; code?: string };
-  outlet?: { id: string; name: string };
   salesInvoice?: {
     id: string;
     invoiceNumber: string;
     termsOfPayment?: string;
+    salesOrderId?: string;
     salesOrder?: { id: string; orderNumber: string; posSessionId?: string | null };
   };
-  lines?: any[];
+  reason: string;
+  subtotal: number;
+  taxAmount: number;
+  totalAmount: number;
+  appliedAmount: number;
+  remainingAmount: number;
+  status: 'DRAFT' | 'APPROVED' | 'PARTIALLY_APPLIED' | 'FULLY_APPLIED' | 'APPLIED' | 'CANCELLED';
+  notes?: string;
+  customer?: {
+    id: string;
+    code: string;
+    name: string;
+    phone?: string;
+  };
+  outlet?: {
+    id: string;
+    name: string;
+  };
+  lines?: {
+    id?: string;
+    description: string;
+    quantity: number;
+    unitPrice: number;
+    subtotal: number;
+  }[];
 }
 
-function CreditNotesContent() {
+interface InvoiceOptionItem {
+  id: string;
+  invoiceNumber: string;
+  invoiceDate: string;
+  customerId: string;
+  customerName?: string;
+  outletId?: string;
+  outletName?: string;
+  totalAmount: number;
+  outstandingAmount: number;
+  status: string;
+  termsOfPayment?: string;
+}
+
+export default function SalesCreditNotesPage() {
   const { locale, t } = useI18n();
-  const { selectedOutletIds } = useAuth();
+  const { activeOutlet, selectedOutletIds } = useAuth();
+
   const [creditNotes, setCreditNotes] = useState<CreditNoteItem[]>([]);
+  const [customers, setCustomers] = useState<any[]>([]);
+  const [outlets, setOutlets] = useState<any[]>([]);
+  const [invoices, setInvoices] = useState<InvoiceOptionItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Filters
+  // Filters & Pagination
   const [search, setSearch] = useState('');
-  const [sourceFilter, setSourceFilter] = useState<'ALL' | 'POS' | 'TOP'>('ALL');
+  const [sourceFilter, setSourceFilter] = useState<'ALL' | 'POS' | 'TOP' | 'MANUAL'>('ALL');
+  const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
+  const [toastMsg, setToastMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
   // Detail Modal
   const [selectedCN, setSelectedCN] = useState<CreditNoteItem | null>(null);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
 
-  // Pagination
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  // Issue Credit Note Modal State
+  const [issueModalOpen, setIssueModalOpen] = useState(false);
+  const [issueCustomerId, setIssueCustomerId] = useState('');
+  const [issueOutletId, setIssueOutletId] = useState('');
+  const [issueSalesInvoiceId, setIssueSalesInvoiceId] = useState('');
+  const [issueReason, setIssueReason] = useState('Retur Barang / Koreksi Faktur');
+  const [issueNotes, setIssueNotes] = useState('');
+  const [issueSupervisorPin, setIssueSupervisorPin] = useState('');
+  const [issueLines, setIssueLines] = useState<{ description: string; quantity: number; unitPrice: number; subtotal: number }[]>([
+    { description: 'Kompensasi retur barang / koreksi harga faktur', quantity: 1, unitPrice: 50000, subtotal: 50000 },
+  ]);
+  const [isSubmittingIssue, setIsSubmittingIssue] = useState(false);
 
-  const loadCreditNotes = async () => {
+  // Invoice Picker Modal (Sub-modal)
+  const [invoicePickerOpen, setInvoicePickerOpen] = useState(false);
+  const [invoiceSearchQuery, setInvoiceSearchQuery] = useState('');
+
+  // Approve Modal
+  const [approveModalOpen, setApproveModalOpen] = useState(false);
+  const [targetApproveCn, setTargetApproveCn] = useState<CreditNoteItem | null>(null);
+  const [supervisorPin, setSupervisorPin] = useState('');
+  const [isApproving, setIsApproving] = useState(false);
+
+  // Apply to Invoice Modal
+  const [applyModalOpen, setApplyModalOpen] = useState(false);
+  const [targetApplyCn, setTargetApplyCn] = useState<CreditNoteItem | null>(null);
+  const [applyInvoiceId, setApplyInvoiceId] = useState('');
+  const [applyAmount, setApplyAmount] = useState<number>(0);
+  const [openInvoices, setOpenInvoices] = useState<any[]>([]);
+  const [isApplying, setIsApplying] = useState(false);
+
+  const showToast = (text: string, type: 'success' | 'error') => {
+    setToastMsg({ text, type });
+    setTimeout(() => setToastMsg(null), 4500);
+  };
+
+  const latestReqIdRef = useRef(0);
+
+  const loadData = async () => {
+    const reqId = ++latestReqIdRef.current;
+    setLoading(true);
     try {
-      setLoading(true);
-      const res = await api.get<CreditNoteItem[]>('/finance/credit-notes');
-      setCreditNotes(Array.isArray(res) ? res : (res as any)?.data || []);
-    } catch (err: any) {
-      console.warn('Failed loading credit notes:', err);
+      const [cnRes, custRes, outRes, invRes] = await Promise.all([
+        api.get<CreditNoteItem[]>('/finance/credit-notes').catch(() => []),
+        api.get<any[]>('/contacts/customers').catch(() => []),
+        api.get<any[]>('/company/outlets').catch(() => []),
+        api.get<any[]>('/pos/invoices').catch(() => []),
+      ]);
+
+      if (reqId === latestReqIdRef.current) {
+        setCreditNotes(Array.isArray(cnRes) ? cnRes : (cnRes as any)?.data || []);
+        const custList = Array.isArray(custRes) ? custRes : (custRes as any)?.data || [];
+        const outList = Array.isArray(outRes) ? outRes : (outRes as any)?.data || [];
+        const rawInvList = Array.isArray(invRes) ? invRes : (invRes as any)?.data || [];
+
+        // Format invoices
+        const formattedInvoices: InvoiceOptionItem[] = rawInvList.map((inv: any) => ({
+          id: inv.id,
+          invoiceNumber: inv.invoiceNumber,
+          invoiceDate: inv.invoiceDate,
+          customerId: inv.customerId,
+          customerName: inv.customer?.name || inv.customerName || 'Pelanggan Umum',
+          outletId: inv.outletId,
+          outletName: inv.outlet?.name,
+          totalAmount: Number(inv.totalAmount || 0),
+          outstandingAmount: Number(inv.outstandingAmount || inv.remainingAmount || 0),
+          status: inv.status,
+          termsOfPayment: inv.termsOfPayment,
+        }));
+
+        setCustomers(custList);
+        setOutlets(outList);
+        setInvoices(formattedInvoices);
+
+        if (activeOutlet?.id) {
+          setIssueOutletId(activeOutlet.id);
+        } else if (outList.length > 0 && !issueOutletId) {
+          setIssueOutletId(outList[0].id);
+        }
+      }
+    } catch (e) {
+      if (reqId === latestReqIdRef.current) {
+        console.error('Failed to load credit notes:', e);
+      }
     } finally {
-      setLoading(false);
+      if (reqId === latestReqIdRef.current) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
-    loadCreditNotes();
+    loadData();
   }, [selectedOutletIds]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, sourceFilter]);
+  }, [search, sourceFilter, statusFilter]);
 
   useEffect(() => {
     const handleOutletChanged = () => {
-      loadCreditNotes();
+      setIssueModalOpen(false);
+      setInvoicePickerOpen(false);
+      setApproveModalOpen(false);
+      setApplyModalOpen(false);
+      setTargetApproveCn(null);
+      setTargetApplyCn(null);
+      loadData();
     };
     window.addEventListener('rjpos:outlet-changed', handleOutletChanged);
     return () => window.removeEventListener('rjpos:outlet-changed', handleOutletChanged);
@@ -77,46 +203,208 @@ function CreditNotesContent() {
   const currencyLocale = locale === 'id' ? 'id-ID' : 'en-US';
   const fmtCurrency = (v: number) => `Rp ${Number(v || 0).toLocaleString(currencyLocale)}`;
   const fmtDate = (d?: string) =>
-    d ? new Date(d).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US', { dateStyle: 'medium' }) : '-';
+    d ? new Date(d).toLocaleDateString(currencyLocale, { dateStyle: 'medium' }) : '-';
 
-  // Classification for POS vs TOP
-  const checkIsTop = (cn: CreditNoteItem) => {
-    const top = cn.salesInvoice?.termsOfPayment;
-    return !!(top && top !== 'CASH');
+  // Helper untuk menentukan asal Credit Note
+  const detectSource = (cn: CreditNoteItem): 'POS' | 'TOP' | 'MANUAL' => {
+    const text = `${cn.reason || ''} ${cn.notes || ''}`.toUpperCase();
+    if (text.includes('RET-') || text.includes('SALES RETURN') || text.includes('RETUR PENJUALAN')) {
+      return 'POS';
+    }
+    if (cn.salesInvoice?.termsOfPayment && cn.salesInvoice.termsOfPayment !== 'CASH') {
+      return 'TOP';
+    }
+    if (cn.salesInvoiceId) {
+      return 'TOP';
+    }
+    return 'MANUAL';
   };
 
-  // Calculations
-  const totalRefundAmount = creditNotes.reduce((sum, c) => sum + Number(c.totalAmount || 0), 0);
+  // Helper saat memilih invoice dari picker
+  const handleSelectInvoice = (inv: InvoiceOptionItem) => {
+    setIssueSalesInvoiceId(inv.id);
+    if (inv.customerId) {
+      setIssueCustomerId(inv.customerId);
+    }
+    if (inv.outletId) {
+      setIssueOutletId(inv.outletId);
+    }
+    setInvoicePickerOpen(false);
+  };
+
+  // Helper submit Issue CN
+  const handleSaveIssue = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!issueCustomerId || !issueOutletId) {
+      showToast(locale === 'id' ? 'Pilih pelanggan dan outlet penerbit' : 'Select customer and issuing outlet', 'error');
+      return;
+    }
+
+    setIsSubmittingIssue(true);
+    try {
+      const payload = {
+        outletId: issueOutletId,
+        customerId: issueCustomerId,
+        salesInvoiceId: issueSalesInvoiceId || undefined,
+        reason: issueReason,
+        notes: issueNotes,
+        supervisorPin: issueSupervisorPin || undefined,
+        lines: issueLines.map((l) => ({
+          description: l.description,
+          quantity: l.quantity,
+          unitPrice: l.unitPrice,
+        })),
+      };
+
+      await api.post('/finance/credit-notes', payload);
+
+      setIssueModalOpen(false);
+      showToast(locale === 'id' ? 'Nota Kredit berhasil diterbitkan!' : 'Credit Note issued successfully!', 'success');
+      await loadData();
+    } catch (err: any) {
+      showToast(err.message || 'Gagal menyimpan Credit Note', 'error');
+    } finally {
+      setIsSubmittingIssue(false);
+    }
+  };
+
+  // Helper Approve CN
+  const handleApproveCreditNote = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!targetApproveCn) return;
+
+    setIsApproving(true);
+    try {
+      await api.post(`/finance/credit-notes/${targetApproveCn.id}/approve`, {
+        supervisorPin: supervisorPin || undefined,
+      });
+
+      setApproveModalOpen(false);
+      showToast(locale === 'id' ? `Nota Kredit #${targetApproveCn.creditNoteNumber} disetujui (APPROVED)!` : 'Credit Note approved!', 'success');
+      await loadData();
+    } catch (err: any) {
+      showToast(err.message || 'Gagal menyetujui Nota Kredit', 'error');
+    } finally {
+      setIsApproving(false);
+    }
+  };
+
+  // Helper Open Apply Modal
+  const openApplyModal = async (cn: CreditNoteItem) => {
+    setTargetApplyCn(cn);
+    setApplyAmount(cn.remainingAmount);
+    setApplyInvoiceId('');
+    setOpenInvoices([]);
+    setApplyModalOpen(true);
+
+    try {
+      const debts: any = await api.get(`/finance/ar/debts?customerId=${cn.customerId}`);
+      const debtList = Array.isArray(debts) ? debts : debts?.data || [];
+      const openInvs = debtList.map((d: any) => ({
+        value: d.salesInvoiceId,
+        label: `${d.salesInvoice?.invoiceNumber || 'INV'} — Sisa Tagihan: Rp ${Number(d.remainingAmount || 0).toLocaleString('id-ID')}`,
+        remaining: d.remainingAmount,
+      }));
+      setOpenInvoices(openInvs);
+      if (openInvs.length > 0) setApplyInvoiceId(openInvs[0].value);
+    } catch (e) {
+      console.error('Failed to load open invoices:', e);
+    }
+  };
+
+  // Helper Apply CN
+  const handleApplyCreditNote = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!targetApplyCn || !applyInvoiceId) {
+      showToast(locale === 'id' ? 'Pilih faktur yang akan dipotongkan saldo kredit' : 'Select target invoice to apply credit', 'error');
+      return;
+    }
+
+    setIsApplying(true);
+    try {
+      await api.post(`/finance/credit-notes/${targetApplyCn.id}/apply`, {
+        salesInvoiceId: applyInvoiceId,
+        amount: applyAmount,
+      });
+
+      setApplyModalOpen(false);
+      showToast(locale === 'id' ? 'Nota Kredit berhasil dipotongkan ke faktur penjualan!' : 'Credit Note applied to invoice successfully!', 'success');
+      await loadData();
+    } catch (err: any) {
+      showToast(err.message || 'Gagal memotongkan ke faktur', 'error');
+    } finally {
+      setIsApplying(false);
+    }
+  };
+
+  // KPI Calculations
+  const totalIssuedAmount = creditNotes.reduce((sum, c) => sum + Number(c.totalAmount || 0), 0);
   const posRefundAmount = creditNotes
-    .filter((c) => !checkIsTop(c))
+    .filter((c) => detectSource(c) === 'POS')
     .reduce((sum, c) => sum + Number(c.totalAmount || 0), 0);
   const topRefundAmount = creditNotes
-    .filter((c) => checkIsTop(c))
+    .filter((c) => detectSource(c) === 'TOP')
     .reduce((sum, c) => sum + Number(c.totalAmount || 0), 0);
+  const totalRemainingCredit = creditNotes.reduce((sum, c) => sum + Number(c.remainingAmount || 0), 0);
 
   // Filtering
   const filteredNotes = creditNotes.filter((c) => {
-    const isTopDoc = checkIsTop(c);
+    const src = detectSource(c);
 
-    // Source filter
-    if (sourceFilter === 'POS' && isTopDoc) return false;
-    if (sourceFilter === 'TOP' && !isTopDoc) return false;
+    if (sourceFilter !== 'ALL' && src !== sourceFilter) return false;
+    if (statusFilter !== 'ALL' && c.status !== statusFilter) return false;
 
-    // Search query
-    if (!search) return true;
+    if (!search.trim()) return true;
     const q = search.toLowerCase();
     return (
       c.creditNoteNumber.toLowerCase().includes(q) ||
       c.customer?.name?.toLowerCase().includes(q) ||
+      c.customer?.code?.toLowerCase().includes(q) ||
       c.reason?.toLowerCase().includes(q) ||
-      c.salesInvoice?.invoiceNumber?.toLowerCase().includes(q)
+      c.salesInvoice?.invoiceNumber?.toLowerCase().includes(q) ||
+      c.notes?.toLowerCase().includes(q)
     );
   });
 
   const paginatedNotes = filteredNotes.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
+  // Selected Invoice Object for Display in Issue Modal
+  const selectedInvoiceObj = invoices.find((inv) => inv.id === issueSalesInvoiceId);
+
+  // Filtered invoices for picker modal
+  const filteredPickerInvoices = invoices.filter((inv) => {
+    if (issueCustomerId && inv.customerId !== issueCustomerId) return false;
+    if (!invoiceSearchQuery.trim()) return true;
+    const q = invoiceSearchQuery.toLowerCase();
+    return (
+      inv.invoiceNumber.toLowerCase().includes(q) ||
+      (inv.customerName && inv.customerName.toLowerCase().includes(q)) ||
+      (inv.outletName && inv.outletName.toLowerCase().includes(q))
+    );
+  });
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+      {/* Toast Notification */}
+      {toastMsg && (
+        <div
+          style={{
+            position: 'fixed',
+            top: '20px',
+            right: '20px',
+            zIndex: 999999,
+            padding: '12px 20px',
+            borderRadius: '8px',
+            background: toastMsg.type === 'success' ? '#10B981' : '#EF4444',
+            color: '#FFFFFF',
+            fontWeight: 600,
+            boxShadow: '0 4px 14px rgba(0,0,0,0.2)',
+          }}
+        >
+          {toastMsg.text}
+        </div>
+      )}
+
       {/* Header */}
       <div className="page-header-container">
         <div>
@@ -127,17 +415,104 @@ function CreditNotesContent() {
           </div>
           <h1 style={{ fontSize: '24px', marginBottom: '6px' }}>{t('sales.creditNotesTitle')}</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>
-            {t('sales.creditNotesSubtitle')}
+            {locale === 'id'
+              ? 'Kelola saldo kredit pelanggan dari retur otomatis kasir POS, faktur TOP, pemotongan piutang, dan penyesuaian harga.'
+              : 'Manage customer credit balances from POS returns, TOP invoices, AR deductions, and price adjustments.'}
           </p>
         </div>
 
         <div className="page-header-actions" style={{ display: 'flex', gap: '10px' }}>
-          <Link href="/sales/orders" className="btn btn-secondary">
-            🛒 {t('sales.tabOrders')}
-          </Link>
-          <Link href="/sales/payments" className="btn btn-primary">
-            💳 {t('sales.recordPayment')}
-          </Link>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              setIssueCustomerId('');
+              setIssueSalesInvoiceId('');
+              setIssueReason('Retur Barang / Koreksi Faktur');
+              setIssueNotes('');
+              setIssueSupervisorPin('');
+              setIssueLines([{ description: 'Kompensasi retur barang / koreksi harga faktur', quantity: 1, unitPrice: 50000, subtotal: 50000 }]);
+              setIssueModalOpen(true);
+            }}
+          >
+            ➕ {locale === 'id' ? 'Terbitkan Nota Kredit' : 'Issue Credit Note'}
+          </button>
+        </div>
+      </div>
+
+      {/* Navigation Sub-Tabs: Sales vs PO Clarification */}
+      <div style={{ display: 'flex', gap: '8px', borderBottom: '2px solid var(--border-color)', paddingBottom: '8px' }}>
+        <div
+          style={{
+            padding: '8px 16px',
+            borderRadius: '6px 6px 0 0',
+            fontWeight: 700,
+            fontSize: '14px',
+            background: 'var(--brand-ocean-light, rgba(37, 141, 203, 0.12))',
+            color: 'var(--brand-ocean)',
+            borderBottom: '2px solid var(--brand-ocean)',
+            marginBottom: '-10px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+          }}
+        >
+          <span>💳</span>
+          <span>{locale === 'id' ? 'Nota Kredit Pelanggan (Penjualan / Piutang)' : 'Customer Credit Notes (Sales / AR)'}</span>
+        </div>
+
+        <Link
+          href="/procurement/returns"
+          style={{
+            padding: '8px 16px',
+            borderRadius: '6px',
+            fontWeight: 600,
+            fontSize: '14px',
+            color: 'var(--text-muted)',
+            textDecoration: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            transition: 'background 0.2s',
+          }}
+        >
+          <span>📦</span>
+          <span>{locale === 'id' ? 'Retur Pembelian Supplier (Debit Note / PO) →' : 'Supplier Purchase Returns (PO Debit Notes) →'}</span>
+        </Link>
+      </div>
+
+      {/* Info Callout Banner for Clear Workflow */}
+      <div
+        style={{
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border-color)',
+          borderLeft: '4px solid var(--brand-ocean)',
+          borderRadius: '8px',
+          padding: '14px 18px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '16px',
+          flexWrap: 'wrap',
+        }}
+      >
+        <div style={{ fontSize: '13px', lineHeight: '1.6', color: 'var(--text-main)' }}>
+          <strong>💡 Panduan Sumber Dokumen:</strong>
+          <ul style={{ margin: '4px 0 0 16px', padding: 0 }}>
+            <li>
+              <strong>🛒 Auto Kasir POS</strong>: Terbentuk otomatis saat kasir memproses retur penjualan pelanggan di Kasir POS.
+            </li>
+            <li>
+              <strong>📄 Faktur TOP / Piutang</strong>: Terbit untuk pemotongan/koreksi atas faktur penjualan kredit (TOP).
+            </li>
+            <li>
+              <strong>📦 Retur Pembelian PO</strong>: Untuk pengembalian barang PO ke Supplier, gunakan menu{' '}
+              <Link href="/procurement/returns" style={{ color: 'var(--brand-ocean)', fontWeight: 700 }}>
+                Retur Pembelian (Procurement)
+              </Link>{' '}
+              karena otomatis memotong tagihan hutang supplier (AP).
+            </li>
+          </ul>
         </div>
       </div>
 
@@ -145,31 +520,42 @@ function CreditNotesContent() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
         <div className="card" style={{ padding: '16px' }}>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'Total Akumulasi Uang Keluar (Refund)' : 'Total Refund / Returns'}
+            {locale === 'id' ? 'Total Saldo Kredit Diterbitkan' : 'Total Issued Credit'}
           </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-danger)' }}>{fmtCurrency(totalRefundAmount)}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{locale === 'id' ? 'Total nilai pengembalian retur' : 'Total value of refunded returns'}</div>
+          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--text-main)' }}>{fmtCurrency(totalIssuedAmount)}</div>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
+            {creditNotes.length} {locale === 'id' ? 'total nota diterbitkan' : 'total credit notes'}
+          </div>
         </div>
+
         <div className="card" style={{ padding: '16px' }}>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'Retur Penjualan Kasir POS / Ritel' : 'POS Cashier / Retail Returns'}
+            {locale === 'id' ? '🛒 Auto Kasir POS (Retur Ritel)' : '🛒 POS Retail Returns'}
           </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-warning)' }}>{fmtCurrency(posRefundAmount)}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{locale === 'id' ? 'Retur transaksi kasir ritel' : 'Retail cashier returns'}</div>
+          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-warning, #D97706)' }}>{fmtCurrency(posRefundAmount)}</div>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
+            {locale === 'id' ? 'Otomatis dari modul Kasir POS' : 'Auto-generated from POS'}
+          </div>
         </div>
+
         <div className="card" style={{ padding: '16px' }}>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'Retur Faktur Tagihan TOP' : 'TOP Invoice Credit Returns'}
+            {locale === 'id' ? '📄 Faktur TOP (Piutang AR)' : '📄 TOP Invoices'}
           </div>
           <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--brand-ocean)' }}>{fmtCurrency(topRefundAmount)}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{locale === 'id' ? 'Retur faktur tempo kredit mitra' : 'B2B credit invoice returns'}</div>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
+            {locale === 'id' ? 'Potongan faktur kredit pelanggan' : 'B2B credit invoice deductions'}
+          </div>
         </div>
+
         <div className="card" style={{ padding: '16px' }}>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'Total Dokumen Nota Kredit' : 'Total Credit Notes'}
+            {locale === 'id' ? 'Sisa Saldo Kredit Tersedia' : 'Available Unapplied Credit'}
           </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--text-main)' }}>{creditNotes.length} {locale === 'id' ? 'Dokumen' : 'Documents'}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{locale === 'id' ? 'Nota retur resmi diterbitkan' : 'Officially issued return notes'}</div>
+          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-success, #10B981)' }}>{fmtCurrency(totalRemainingCredit)}</div>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
+            {locale === 'id' ? 'Siap diaplikasikan ke faktur' : 'Ready to apply towards debts'}
+          </div>
         </div>
       </div>
 
@@ -179,29 +565,48 @@ function CreditNotesContent() {
           <input
             type="text"
             className="form-control"
-            placeholder={locale === 'id' ? 'Cari no. credit note, pelanggan, alasan, order...' : 'Search credit note no, customer, reason, order...'}
+            placeholder={locale === 'id' ? 'Cari no. credit note, pelanggan, alasan, faktur...' : 'Search credit note no, customer, reason, invoice...'}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            style={{ maxWidth: '350px' }}
+            style={{ maxWidth: '320px' }}
           />
 
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>{t('sales.sourceType')}:</span>
+          {/* Source Filter */}
+          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>Sumber:</span>
             {[
-              { id: 'ALL', label: locale === 'id' ? 'Semua Sumber' : 'All Sources' },
-              { id: 'POS', label: locale === 'id' ? '🛒 Kasir POS / Ritel' : '🛒 POS / Retail' },
-              { id: 'TOP', label: locale === 'id' ? '📄 Faktur TOP' : '📄 TOP Invoices' },
+              { id: 'ALL', label: locale === 'id' ? 'Semua Sumber' : 'All' },
+              { id: 'POS', label: '🛒 Auto POS' },
+              { id: 'TOP', label: '📄 Faktur TOP' },
+              { id: 'MANUAL', label: '✍️ Manual' },
             ].map((s) => (
               <button
                 key={s.id}
                 type="button"
                 className={`btn btn-sm ${sourceFilter === s.id ? 'btn-primary' : 'btn-ghost'}`}
-                style={{ border: sourceFilter === s.id ? 'none' : '1px solid var(--border-color)' }}
+                style={{ border: sourceFilter === s.id ? 'none' : '1px solid var(--border-color)', fontSize: '12px' }}
                 onClick={() => setSourceFilter(s.id as any)}
               >
                 {s.label}
               </button>
             ))}
+          </div>
+
+          {/* Status Filter */}
+          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>Status:</span>
+            <select
+              className="form-control"
+              style={{ width: '150px', fontSize: '12px', height: '32px', padding: '2px 8px' }}
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              <option value="ALL">{locale === 'id' ? 'Semua Status' : 'All Status'}</option>
+              <option value="DRAFT">DRAFT</option>
+              <option value="APPROVED">APPROVED</option>
+              <option value="APPLIED">APPLIED</option>
+              <option value="CANCELLED">CANCELLED</option>
+            </select>
           </div>
 
           <span style={{ fontSize: '13px', color: 'var(--text-muted)', marginLeft: 'auto' }}>
@@ -218,46 +623,62 @@ function CreditNotesContent() {
               <tr>
                 <th>{t('sales.creditNoteNumber')}</th>
                 <th>{t('sales.creditDate')}</th>
+                <th>{locale === 'id' ? 'Sumber Asal' : 'Origin Source'}</th>
                 <th>{t('sales.customer')}</th>
-                <th>{locale === 'id' ? 'Rujukan Order / Faktur' : 'Reference Order / Invoice'}</th>
-                <th>{locale === 'id' ? 'Alasan Retur' : 'Return Reason'}</th>
-                <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Nominal Refund (Uang Keluar)' : 'Refund Amount'}</th>
+                <th>{locale === 'id' ? 'Alasan Retur / Catatan' : 'Reason / Notes'}</th>
+                <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Total Nilai' : 'Total Amount'}</th>
+                <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Sisa Saldo' : 'Remaining'}</th>
+                <th style={{ textAlign: 'center' }}>Status</th>
                 <th style={{ textAlign: 'center' }}>{t('common.actions')}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                  <td colSpan={9} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
                     {t('common.loading')}
                   </td>
                 </tr>
               ) : filteredNotes.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                  <td colSpan={9} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
                     {t('sales.noCreditNotes')}
                   </td>
                 </tr>
               ) : (
                 paginatedNotes.map((cn) => {
-                  const isTopDoc = checkIsTop(cn);
+                  const src = detectSource(cn);
 
                   return (
                     <tr key={cn.id}>
                       <td>
-                        <strong style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-danger)' }}>
+                        <strong style={{ fontFamily: 'var(--font-mono)', color: 'var(--brand-ocean)' }}>
                           {cn.creditNoteNumber}
                         </strong>
+                        {cn.outlet?.name && (
+                          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                            📍 {cn.outlet.name}
+                          </div>
+                        )}
                       </td>
                       <td>{fmtDate(cn.creditDate)}</td>
                       <td>
-                        <strong>{cn.customer?.name || 'Pelanggan Umum'}</strong>
-                      </td>
-                      <td>
-                        {isTopDoc ? (
+                        {src === 'POS' ? (
+                          <span
+                            className="badge badge-warning"
+                            style={{ fontSize: '11px', padding: '4px 8px', borderRadius: '4px', fontWeight: 600 }}
+                            title="Terbentuk otomatis dari modul Retur Kasir POS"
+                          >
+                            🛒 Auto Kasir POS
+                          </span>
+                        ) : src === 'TOP' ? (
                           <div>
-                            <span className="badge badge-info" style={{ fontSize: '11px' }}>
-                              📄 Faktur TOP ({cn.salesInvoice?.termsOfPayment})
+                            <span
+                              className="badge badge-info"
+                              style={{ fontSize: '11px', padding: '4px 8px', borderRadius: '4px', fontWeight: 600 }}
+                              title="Terbit dari Faktur Penjualan TOP / Piutang AR"
+                            >
+                              📄 Faktur TOP
                             </span>
                             {cn.salesInvoice?.invoiceNumber && (
                               <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
@@ -266,33 +687,86 @@ function CreditNotesContent() {
                             )}
                           </div>
                         ) : (
-                          <div>
-                            <span className="badge badge-warning" style={{ fontSize: '11px' }}>
-                              🛒 Kasir POS / Ritel
-                            </span>
-                            {cn.salesInvoice?.salesOrder?.orderNumber && (
-                              <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
-                                #{cn.salesInvoice.salesOrder.orderNumber}
-                              </div>
-                            )}
+                          <span
+                            className="badge badge-secondary"
+                            style={{ fontSize: '11px', padding: '4px 8px', borderRadius: '4px', fontWeight: 600 }}
+                            title="Diterbitkan manual oleh Backoffice / Finance"
+                          >
+                            ✍️ Manual
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <strong style={{ color: 'var(--text-main)' }}>{cn.customer?.name || 'Pelanggan Umum'}</strong>
+                        {cn.customer?.code && (
+                          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{cn.customer.code}</div>
+                        )}
+                      </td>
+                      <td style={{ maxWidth: '220px' }}>
+                        <div style={{ fontWeight: 500, fontSize: '13px' }}>{cn.reason || '-'}</div>
+                        {cn.notes && (
+                          <div style={{ fontSize: '11px', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {cn.notes}
                           </div>
                         )}
                       </td>
-                      <td>{cn.reason || '-'}</td>
                       <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--color-danger)' }}>
                         {fmtCurrency(cn.totalAmount)}
+                      </td>
+                      <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, color: cn.remainingAmount > 0 ? 'var(--color-success)' : 'var(--text-muted)' }}>
+                        {fmtCurrency(cn.remainingAmount)}
+                      </td>
+                      <td style={{ textAlign: 'center' }}>
+                        <span
+                          className={`badge ${
+                            cn.status === 'APPROVED'
+                              ? 'badge-success'
+                              : cn.status === 'DRAFT'
+                              ? 'badge-warning'
+                              : cn.status === 'APPLIED' || cn.status === 'FULLY_APPLIED'
+                              ? 'badge-info'
+                              : 'badge-secondary'
+                          }`}
+                          style={{ fontSize: '11px', textTransform: 'uppercase' }}
+                        >
+                          {cn.status}
+                        </span>
                       </td>
                       <td style={{ textAlign: 'center' }}>
                         <ActionMenu
                           items={[
                             {
-                              label: 'Detail Nota Kredit',
+                              label: 'Detail Rincian',
                               icon: '🔍',
                               onClick: () => {
                                 setSelectedCN(cn);
                                 setDetailModalOpen(true);
                               },
                             },
+                            ...(cn.status === 'DRAFT'
+                              ? [
+                                  {
+                                    label: 'Approve (Otorisasi PIN)',
+                                    icon: '✅',
+                                    onClick: () => {
+                                      setTargetApproveCn(cn);
+                                      setSupervisorPin('');
+                                      setApproveModalOpen(true);
+                                    },
+                                  },
+                                ]
+                              : []),
+                            ...(cn.status === 'APPROVED' && cn.remainingAmount > 0
+                              ? [
+                                  {
+                                    label: 'Gunakan ke Faktur (Apply)',
+                                    icon: '⚡',
+                                    onClick: () => {
+                                      openApplyModal(cn);
+                                    },
+                                  },
+                                ]
+                              : []),
                           ]}
                         />
                       </td>
@@ -304,99 +778,848 @@ function CreditNotesContent() {
           </table>
         </div>
 
-        <Pagination
-          currentPage={currentPage}
-          totalItems={filteredNotes.length}
-          pageSize={pageSize}
-          onPageChange={setCurrentPage}
-          onPageSizeChange={setPageSize}
-          itemLabel="nota kredit"
-        />
+        {/* Pagination */}
+        {filteredNotes.length > pageSize && (
+          <div style={{ padding: '16px' }}>
+            <Pagination
+              currentPage={currentPage}
+              pageSize={pageSize}
+              totalItems={filteredNotes.length}
+              onPageChange={(p) => setCurrentPage(p)}
+            />
+          </div>
+        )}
       </div>
 
-      {/* Credit Note Detail Modal */}
-      <ModalPortal isOpen={detailModalOpen && !!selectedCN} onClose={() => setDetailModalOpen(false)}>
-        {selectedCN && (
-          <div className="card" style={{ maxWidth: '650px', width: '96vw', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)', margin: 'auto' }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+      {/* MODAL 1: ISSUE CREDIT NOTE (USING STANDARD .modal-card) */}
+      <ModalPortal isOpen={issueModalOpen} onClose={() => setIssueModalOpen(false)}>
+        <div className="modal-overlay" onClick={() => setIssueModalOpen(false)}>
+          <div
+            className="modal-card modal-card-lg"
+            style={{
+              maxWidth: '820px',
+              width: '95vw',
+              maxHeight: '92vh',
+              display: 'flex',
+              flexDirection: 'column',
+              padding: '24px',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-strong)',
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: '0 20px 40px rgba(0, 0, 0, 0.35)',
+              overflow: 'hidden',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid var(--border-subtle)' }}>
               <div>
-                <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-danger)' }}>
-                  📄 Detail Nota Kredit Penjualan
-                </h2>
-                <span className="badge badge-warning" style={{ fontFamily: 'var(--font-mono)' }}>
-                  {selectedCN.creditNoteNumber}
-                </span>
+                <h3 style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span>➕</span>
+                  <span>{locale === 'id' ? 'Terbitkan Nota Kredit Penjualan (Credit Note)' : 'Issue Sales Credit Note'}</span>
+                </h3>
+                <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
+                  {locale === 'id'
+                    ? 'Buat nota kredit pelanggan untuk kompensasi retur, koreksi harga, atau pemotongan faktur tagihan.'
+                    : 'Create customer credit note for return allowances, price corrections, or invoice deductions.'}
+                </p>
               </div>
-              <button className="btn btn-ghost" onClick={() => setDetailModalOpen(false)}>✕</button>
+              <button
+                type="button"
+                onClick={() => setIssueModalOpen(false)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '20px',
+                  color: 'var(--text-muted)',
+                  cursor: 'pointer',
+                  padding: '4px 8px',
+                  borderRadius: '4px',
+                }}
+              >
+                ✕
+              </button>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-                gap: '12px',
-                padding: '14px',
-                backgroundColor: 'var(--bg-secondary)',
-                borderRadius: '6px'
-              }}>
-                <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Pelanggan</div>
-                  <strong>{selectedCN.customer?.name || 'Pelanggan Umum'}</strong>
+            <form onSubmit={handleSaveIssue} style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden' }}>
+              {/* Scrollable Body */}
+              <div
+                style={{
+                  overflowY: 'auto',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '18px',
+                  flex: 1,
+                  paddingRight: '6px',
+                }}
+              >
+                {/* Section 1: Entitas & Rujukan Faktur */}
+                <div
+                  style={{
+                    background: 'var(--bg-subtle)',
+                    border: '1px solid var(--border-subtle)',
+                    borderRadius: 'var(--radius-md)',
+                    padding: '16px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '14px',
+                  }}
+                >
+                  <div style={{ fontWeight: 700, fontSize: '12px', color: 'var(--brand-ocean)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                    1. Informasi Outlet & Pelanggan
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
+                    <div>
+                      <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>
+                        Outlet Penerbit <span style={{ color: 'var(--color-danger)' }}>*</span>
+                      </label>
+                      <select
+                        className="form-control"
+                        value={issueOutletId}
+                        onChange={(e) => setIssueOutletId(e.target.value)}
+                        required
+                        style={{ height: '38px', width: '100%' }}
+                      >
+                        {outlets.map((o) => (
+                          <option key={o.id} value={o.id}>{o.name}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>
+                        Pelanggan <span style={{ color: 'var(--color-danger)' }}>*</span>
+                      </label>
+                      <SearchableSelect
+                        options={customers.map((c) => ({
+                          value: c.id,
+                          label: c.name,
+                          subLabel: c.code ? `Kode: ${c.code}` : undefined,
+                        }))}
+                        value={issueCustomerId}
+                        onChange={(val) => {
+                          setIssueCustomerId(val);
+                          // Reset sales invoice if customer changes
+                          if (issueSalesInvoiceId) {
+                            const inv = invoices.find((i) => i.id === issueSalesInvoiceId);
+                            if (inv && inv.customerId !== val) {
+                              setIssueSalesInvoiceId('');
+                            }
+                          }
+                        }}
+                        placeholder="Pilih Pelanggan Terdaftar"
+                        searchPlaceholder="Ketik nama atau kode pelanggan..."
+                      />
+                    </div>
+                  </div>
+
+                  {/* Rujukan Faktur dengan Searchable Select & Search Button */}
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                      <label style={{ fontWeight: 600, fontSize: '13px', color: 'var(--text-main)', margin: 0 }}>
+                        Rujukan Faktur Penjualan (Opsional)
+                      </label>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-ghost"
+                        style={{ color: 'var(--brand-ocean)', fontWeight: 600, fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px', padding: '2px 8px' }}
+                        onClick={() => {
+                          setInvoiceSearchQuery('');
+                          setInvoicePickerOpen(true);
+                        }}
+                      >
+                        <span>🔍</span>
+                        <span>{locale === 'id' ? 'Buka Pencarian Faktur Lengkap' : 'Open Full Invoice Search'}</span>
+                      </button>
+                    </div>
+
+                    {selectedInvoiceObj ? (
+                      <div
+                        style={{
+                          background: 'rgba(37, 141, 203, 0.08)',
+                          border: '1px solid var(--brand-ocean)',
+                          borderRadius: 'var(--radius-md)',
+                          padding: '12px 16px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '12px',
+                        }}
+                      >
+                        <div style={{ fontSize: '13px', lineHeight: '1.5' }}>
+                          <strong style={{ color: 'var(--brand-ocean)', fontSize: '14px' }}>📄 #{selectedInvoiceObj.invoiceNumber}</strong>
+                          <span style={{ color: 'var(--text-muted)', marginLeft: '8px' }}>({fmtDate(selectedInvoiceObj.invoiceDate)})</span>
+                          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                            Pelanggan: <strong>{selectedInvoiceObj.customerName}</strong> | Total: <strong>{fmtCurrency(selectedInvoiceObj.totalAmount)}</strong> | Sisa Tagihan (AR): <strong style={{ color: 'var(--color-danger)' }}>{fmtCurrency(selectedInvoiceObj.outstandingAmount)}</strong>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-ghost"
+                          style={{ color: 'var(--color-danger)', fontSize: '12px', fontWeight: 600 }}
+                          onClick={() => setIssueSalesInvoiceId('')}
+                        >
+                          ✕ Hapus Rujukan
+                        </button>
+                      </div>
+                    ) : (
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '8px', alignItems: 'center' }}>
+                        <SearchableSelect
+                          options={[
+                            { value: '', label: '-- Tanpa Rujukan Faktur Khusus (Manual CN) --' },
+                            ...invoices
+                              .filter((inv) => !issueCustomerId || inv.customerId === issueCustomerId)
+                              .map((inv) => ({
+                                value: inv.id,
+                                label: `#${inv.invoiceNumber} — ${inv.customerName}`,
+                                subLabel: `Total: ${fmtCurrency(inv.totalAmount)} | Sisa Tagihan: ${fmtCurrency(inv.outstandingAmount)}`,
+                                badge: inv.termsOfPayment ? `TOP: ${inv.termsOfPayment}` : undefined,
+                              })),
+                          ]}
+                          value={issueSalesInvoiceId}
+                          onChange={(val) => {
+                            setIssueSalesInvoiceId(val);
+                            const inv = invoices.find((i) => i.id === val);
+                            if (inv && inv.customerId) {
+                              setIssueCustomerId(inv.customerId);
+                            }
+                            if (inv && inv.outletId) {
+                              setIssueOutletId(inv.outletId);
+                            }
+                          }}
+                          placeholder="Cari No. Faktur Penjualan..."
+                          searchPlaceholder="Ketik No. Faktur (misal: INV-2026...)"
+                        />
+
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          style={{ height: '38px', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '6px' }}
+                          onClick={() => {
+                            setInvoiceSearchQuery('');
+                            setInvoicePickerOpen(true);
+                          }}
+                        >
+                          <span>🔍</span>
+                          <span>Cari di Tabel</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Waktu Terbit Retur</div>
-                  <strong>{fmtDate(selectedCN.creditDate)}</strong>
+
+                {/* Section 2: Alasan & Rincian Item */}
+                <div
+                  style={{
+                    background: 'var(--bg-subtle)',
+                    border: '1px solid var(--border-subtle)',
+                    borderRadius: 'var(--radius-md)',
+                    padding: '16px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '14px',
+                  }}
+                >
+                  <div style={{ fontWeight: 700, fontSize: '12px', color: 'var(--brand-ocean)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                    2. Alasan & Rincian Kompensasi
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>
+                      Alasan Penerbitan Nota Kredit <span style={{ color: 'var(--color-danger)' }}>*</span>
+                    </label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={issueReason}
+                      onChange={(e) => setIssueReason(e.target.value)}
+                      placeholder="Contoh: Barang cacat / rusak fisik, koreksi harga faktur, potongan retur"
+                      required
+                      style={{ height: '38px', width: '100%' }}
+                    />
+                  </div>
+
+                  {/* Line Items Table */}
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                      <span style={{ fontWeight: 600, fontSize: '13px', color: 'var(--text-main)' }}>Rincian Item Baris & Nilai:</span>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-secondary"
+                        onClick={() =>
+                          setIssueLines([...issueLines, { description: 'Item kompensasi tambahan', quantity: 1, unitPrice: 0, subtotal: 0 }])
+                        }
+                      >
+                        ➕ Tambah Baris Item
+                      </button>
+                    </div>
+
+                    <div style={{ border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', overflow: 'hidden', background: 'var(--bg-surface)' }}>
+                      <table className="data-table" style={{ margin: 0 }}>
+                        <thead>
+                          <tr>
+                            <th style={{ width: '45%' }}>Deskripsi Item / Keterangan</th>
+                            <th style={{ width: '15%', textAlign: 'center' }}>Qty</th>
+                            <th style={{ width: '22%', textAlign: 'right' }}>Harga Satuan (Rp)</th>
+                            <th style={{ width: '18%', textAlign: 'right' }}>Subtotal (Rp)</th>
+                            <th style={{ width: '40px', textAlign: 'center' }}></th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {issueLines.map((line, idx) => (
+                            <tr key={idx}>
+                              <td style={{ padding: '8px' }}>
+                                <input
+                                  type="text"
+                                  className="form-control"
+                                  placeholder="Deskripsi barang / alasan kompensasi"
+                                  value={line.description}
+                                  onChange={(e) => {
+                                    const updated = [...issueLines];
+                                    if (updated[idx]) {
+                                      updated[idx].description = e.target.value;
+                                      setIssueLines(updated);
+                                    }
+                                  }}
+                                  required
+                                  style={{ height: '34px', fontSize: '13px', width: '100%' }}
+                                />
+                              </td>
+                              <td style={{ padding: '8px' }}>
+                                <input
+                                  type="number"
+                                  className="form-control"
+                                  min="1"
+                                  value={line.quantity}
+                                  onChange={(e) => {
+                                    const qty = Number(e.target.value) || 1;
+                                    const updated = [...issueLines];
+                                    if (updated[idx]) {
+                                      updated[idx].quantity = qty;
+                                      updated[idx].subtotal = qty * updated[idx].unitPrice;
+                                      setIssueLines(updated);
+                                    }
+                                  }}
+                                  required
+                                  style={{ height: '34px', textAlign: 'center', fontSize: '13px', width: '100%' }}
+                                />
+                              </td>
+                              <td style={{ padding: '8px' }}>
+                                <input
+                                  type="number"
+                                  className="form-control"
+                                  min="0"
+                                  value={line.unitPrice}
+                                  onChange={(e) => {
+                                    const price = Number(e.target.value) || 0;
+                                    const updated = [...issueLines];
+                                    if (updated[idx]) {
+                                      updated[idx].unitPrice = price;
+                                      updated[idx].subtotal = updated[idx].quantity * price;
+                                      setIssueLines(updated);
+                                    }
+                                  }}
+                                  required
+                                  style={{ height: '34px', textAlign: 'right', fontSize: '13px', width: '100%' }}
+                                />
+                              </td>
+                              <td style={{ padding: '8px', textAlign: 'right', fontWeight: 600, fontFamily: 'var(--font-mono)', color: 'var(--text-main)' }}>
+                                {fmtCurrency(line.quantity * line.unitPrice)}
+                              </td>
+                              <td style={{ padding: '8px', textAlign: 'center' }}>
+                                {issueLines.length > 1 && (
+                                  <button
+                                    type="button"
+                                    className="btn btn-ghost"
+                                    style={{ color: 'var(--color-danger)', padding: '4px 8px', fontSize: '14px' }}
+                                    onClick={() => setIssueLines(issueLines.filter((_, i) => i !== idx))}
+                                    title="Hapus baris"
+                                  >
+                                    ✕
+                                  </button>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Total Summary Row */}
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'flex-end',
+                        alignItems: 'center',
+                        gap: '12px',
+                        marginTop: '10px',
+                        padding: '12px 16px',
+                        background: 'var(--bg-surface)',
+                        borderRadius: 'var(--radius-md)',
+                        border: '1px solid var(--border-subtle)',
+                      }}
+                    >
+                      <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-main)' }}>Total Nilai Kredit Diterbitkan:</span>
+                      <strong style={{ fontSize: '18px', color: 'var(--color-danger)', fontFamily: 'var(--font-mono)' }}>
+                        {fmtCurrency(issueLines.reduce((s, l) => s + (l.quantity * l.unitPrice), 0))}
+                      </strong>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Rujukan Transaksi</div>
-                  <strong>
-                    {checkIsTop(selectedCN)
-                      ? `📄 Retur Faktur TOP (${selectedCN.salesInvoice?.invoiceNumber})`
-                      : '🛒 Retur Kasir POS / Ritel'}
-                  </strong>
-                </div>
-                <div style={{ gridColumn: '1 / -1' }}>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Alasan Penerbitan Retur</div>
-                  <strong style={{ color: 'var(--text-main)' }}>{selectedCN.reason || 'Restok / Retur Penjualan'}</strong>
+
+                {/* Section 3: Otorisasi & Memo Internal */}
+                <div
+                  style={{
+                    background: 'var(--bg-subtle)',
+                    border: '1px solid var(--border-subtle)',
+                    borderRadius: 'var(--radius-md)',
+                    padding: '16px',
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                    gap: '14px',
+                  }}
+                >
+                  <div>
+                    <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>
+                      PIN Supervisor (Persetujuan Instan)
+                    </label>
+                    <input
+                      type="password"
+                      maxLength={6}
+                      className="form-control"
+                      placeholder="Masukkan 6 digit PIN (Opsional)"
+                      value={issueSupervisorPin}
+                      onChange={(e) => setIssueSupervisorPin(e.target.value)}
+                      style={{ height: '38px', width: '100%' }}
+                    />
+                    <small style={{ color: 'var(--text-muted)', fontSize: '11px', display: 'block', marginTop: '4px' }}>
+                      💡 Jika PIN supervisor valid diisi, status langsung <strong>APPROVED</strong> dan otomatis memotong faktur rujukan.
+                    </small>
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>
+                      Catatan / Memo Tambahan
+                    </label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Catatan internal audit / referensi"
+                      value={issueNotes}
+                      onChange={(e) => setIssueNotes(e.target.value)}
+                      style={{ height: '38px', width: '100%' }}
+                    />
+                  </div>
                 </div>
               </div>
 
-              {/* Total Refund Summary */}
-              <div style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                backgroundColor: 'var(--bg-secondary)',
-                padding: '16px',
-                borderRadius: '6px',
-                borderLeft: '4px solid var(--color-danger)'
-              }}>
+              {/* Sticky Footer */}
+              <div
+                style={{
+                  padding: '16px 0 0',
+                  marginTop: '16px',
+                  borderTop: '1px solid var(--border-subtle)',
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                  gap: '12px',
+                }}
+              >
+                <button type="button" className="btn btn-secondary" onClick={() => setIssueModalOpen(false)}>
+                  {t('common.cancel')}
+                </button>
+                <button type="submit" className="btn btn-primary" disabled={isSubmittingIssue} style={{ minWidth: '160px' }}>
+                  {isSubmittingIssue ? 'Menyimpan...' : 'Terbitkan Nota Kredit'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </ModalPortal>
+
+      {/* SUB-MODAL: INVOICE SEARCH PICKER (DEDICATED FULL POPUP) */}
+      <ModalPortal isOpen={invoicePickerOpen} onClose={() => setInvoicePickerOpen(false)}>
+        <div className="modal-overlay" onClick={() => setInvoicePickerOpen(false)}>
+          <div
+            className="modal-card modal-card-lg"
+            style={{
+              maxWidth: '840px',
+              width: '95vw',
+              maxHeight: '85vh',
+              display: 'flex',
+              flexDirection: 'column',
+              padding: '24px',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-strong)',
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: '0 20px 40px rgba(0, 0, 0, 0.35)',
+              overflow: 'hidden',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--border-subtle)' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span>🔍</span>
+                  <span>Pilih Faktur Penjualan (Invoice Search)</span>
+                </h3>
+                <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
+                  Pilih faktur terbuka yang menjadi rujukan pemotongan atau retur nota kredit.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInvoicePickerOpen(false)}
+                style={{ background: 'none', border: 'none', fontSize: '20px', color: 'var(--text-muted)', cursor: 'pointer' }}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div style={{ marginBottom: '14px' }}>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Ketik No. Faktur (misal: INV-2026...), Nama Pelanggan, atau Outlet..."
+                value={invoiceSearchQuery}
+                onChange={(e) => setInvoiceSearchQuery(e.target.value)}
+                autoFocus
+                style={{ height: '40px', width: '100%', fontSize: '14px' }}
+              />
+            </div>
+
+            <div style={{ overflowY: 'auto', flex: 1, border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)' }}>
+              {filteredPickerInvoices.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)', fontSize: '13px' }}>
+                  Tidak ada faktur yang sesuai dengan kata kunci pencarian.
+                </div>
+              ) : (
+                <table className="data-table" style={{ margin: 0 }}>
+                  <thead>
+                    <tr>
+                      <th>No. Faktur</th>
+                      <th>Tanggal</th>
+                      <th>Pelanggan</th>
+                      <th style={{ textAlign: 'right' }}>Total Tagihan</th>
+                      <th style={{ textAlign: 'right' }}>Sisa Hutang (AR)</th>
+                      <th style={{ textAlign: 'center' }}>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredPickerInvoices.map((inv) => (
+                      <tr key={inv.id}>
+                        <td>
+                          <strong style={{ color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)', fontSize: '13px' }}>
+                            #{inv.invoiceNumber}
+                          </strong>
+                          {inv.termsOfPayment && (
+                            <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>TOP: {inv.termsOfPayment}</div>
+                          )}
+                        </td>
+                        <td>{fmtDate(inv.invoiceDate)}</td>
+                        <td>
+                          <strong style={{ color: 'var(--text-main)' }}>{inv.customerName}</strong>
+                          {inv.outletName && <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>📍 {inv.outletName}</div>}
+                        </td>
+                        <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
+                          {fmtCurrency(inv.totalAmount)}
+                        </td>
+                        <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, color: inv.outstandingAmount > 0 ? 'var(--color-danger)' : 'var(--text-muted)' }}>
+                          {fmtCurrency(inv.outstandingAmount)}
+                        </td>
+                        <td style={{ textAlign: 'center' }}>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-primary"
+                            onClick={() => handleSelectInvoice(inv)}
+                          >
+                            Pilih Faktur
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+
+            <div style={{ padding: '14px 0 0', marginTop: '14px', borderTop: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'flex-end' }}>
+              <button type="button" className="btn btn-secondary" onClick={() => setInvoicePickerOpen(false)}>
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      </ModalPortal>
+
+      {/* MODAL 2: DETAIL CREDIT NOTE */}
+      <ModalPortal isOpen={detailModalOpen && !!selectedCN} onClose={() => setDetailModalOpen(false)}>
+        {selectedCN && (
+          <div className="modal-overlay" onClick={() => setDetailModalOpen(false)}>
+            <div
+              className="modal-card"
+              style={{
+                maxWidth: '640px',
+                width: '95vw',
+                padding: '24px',
+                background: 'var(--bg-surface)',
+                border: '1px solid var(--border-strong)',
+                borderRadius: 'var(--radius-lg)',
+                boxShadow: '0 20px 40px rgba(0, 0, 0, 0.35)',
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid var(--border-subtle)' }}>
                 <div>
-                  <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Total Nominal Refund (Uang Keluar)</div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Nilai pengembalian dana retur penjualan</div>
+                  <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-main)' }}>Rincian Nota Kredit #{selectedCN.creditNoteNumber}</h3>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                    Diterbitkan: {fmtDate(selectedCN.creditDate)}
+                  </div>
                 </div>
-                <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--color-danger)' }}>
-                  {fmtCurrency(selectedCN.totalAmount)}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setDetailModalOpen(false)}
+                  style={{ background: 'none', border: 'none', fontSize: '20px', color: 'var(--text-muted)', cursor: 'pointer' }}
+                >
+                  ✕
+                </button>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-color)', paddingTop: '12px' }}>
-                <button type="button" className="btn btn-ghost" onClick={() => setDetailModalOpen(false)}>
-                  Tutup
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', background: 'var(--bg-subtle)', padding: '14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Pelanggan</div>
+                    <div style={{ fontWeight: 700, color: 'var(--text-main)' }}>{selectedCN.customer?.name || '-'}</div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Sumber Asal</div>
+                    <div style={{ fontWeight: 700 }}>
+                      {detectSource(selectedCN) === 'POS' ? '🛒 Auto Kasir POS' : detectSource(selectedCN) === 'TOP' ? '📄 Faktur TOP' : '✍️ Manual'}
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Total Nilai Kredit</div>
+                    <div style={{ fontWeight: 700, color: 'var(--color-danger)' }}>{fmtCurrency(selectedCN.totalAmount)}</div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Sisa Saldo Belum Dipakai</div>
+                    <div style={{ fontWeight: 700, color: selectedCN.remainingAmount > 0 ? 'var(--color-success)' : 'var(--text-muted)' }}>
+                      {fmtCurrency(selectedCN.remainingAmount)}
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 style={{ fontSize: '14px', marginBottom: '8px', color: 'var(--text-main)' }}>Rincian Barang / Kompensasi</h4>
+                  <div style={{ border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', overflow: 'hidden' }}>
+                    <table className="data-table" style={{ margin: 0 }}>
+                      <thead>
+                        <tr>
+                          <th>Deskripsi</th>
+                          <th style={{ textAlign: 'center' }}>Qty</th>
+                          <th style={{ textAlign: 'right' }}>Harga Satuan</th>
+                          <th style={{ textAlign: 'right' }}>Subtotal</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(selectedCN.lines && selectedCN.lines.length > 0) ? (
+                          selectedCN.lines.map((l, i) => (
+                            <tr key={i}>
+                              <td>{l.description}</td>
+                              <td style={{ textAlign: 'center' }}>{l.quantity}</td>
+                              <td style={{ textAlign: 'right' }}>{fmtCurrency(l.unitPrice)}</td>
+                              <td style={{ textAlign: 'right', fontWeight: 600 }}>{fmtCurrency(l.subtotal)}</td>
+                            </tr>
+                          ))
+                        ) : (
+                          <tr>
+                            <td>{selectedCN.reason || 'Kompensasi Retur / Kredit'}</td>
+                            <td style={{ textAlign: 'center' }}>1</td>
+                            <td style={{ textAlign: 'right' }}>{fmtCurrency(selectedCN.totalAmount)}</td>
+                            <td style={{ textAlign: 'right', fontWeight: 600 }}>{fmtCurrency(selectedCN.totalAmount)}</td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {selectedCN.notes && (
+                  <div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Catatan / Memo:</div>
+                    <div style={{ fontSize: '13px', background: 'var(--bg-subtle)', padding: '10px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
+                      {selectedCN.notes}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div style={{ padding: '16px 0 0', marginTop: '16px', borderTop: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'flex-end' }}>
+                <button type="button" className="btn btn-secondary" onClick={() => setDetailModalOpen(false)}>
+                  {t('common.close')}
                 </button>
               </div>
             </div>
           </div>
         )}
       </ModalPortal>
-    </div>
-  );
-}
 
-export default function CreditNotesPage() {
-  return (
-    <Suspense fallback={<div style={{ padding: '24px', color: 'var(--text-muted)' }}>Memuat Nota Kredit Penjualan...</div>}>
-      <CreditNotesContent />
-    </Suspense>
+      {/* MODAL 3: APPROVE SUPERVISOR */}
+      <ModalPortal isOpen={approveModalOpen && !!targetApproveCn} onClose={() => setApproveModalOpen(false)}>
+        {targetApproveCn && (
+          <div className="modal-overlay" onClick={() => setApproveModalOpen(false)}>
+            <div
+              className="modal-card"
+              style={{
+                maxWidth: '460px',
+                width: '95vw',
+                padding: '24px',
+                background: 'var(--bg-surface)',
+                border: '1px solid var(--border-strong)',
+                borderRadius: 'var(--radius-lg)',
+                boxShadow: '0 20px 40px rgba(0, 0, 0, 0.35)',
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--border-subtle)' }}>
+                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-main)' }}>🔑 Otorisasi Supervisor PIN</h3>
+                <button
+                  type="button"
+                  onClick={() => setApproveModalOpen(false)}
+                  style={{ background: 'none', border: 'none', fontSize: '20px', color: 'var(--text-muted)', cursor: 'pointer' }}
+                >
+                  ✕
+                </button>
+              </div>
+
+              <form onSubmit={handleApproveCreditNote}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted)', lineHeight: '1.5' }}>
+                    Masukkan PIN Supervisor untuk menyetujui Nota Kredit <strong>#{targetApproveCn.creditNoteNumber}</strong> senilai{' '}
+                    <strong style={{ color: 'var(--color-danger)' }}>{fmtCurrency(targetApproveCn.totalAmount)}</strong>.
+                  </p>
+
+                  <div>
+                    <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>Supervisor PIN *</label>
+                    <input
+                      type="password"
+                      maxLength={6}
+                      className="form-control"
+                      placeholder="Masukkan 6 digit PIN"
+                      value={supervisorPin}
+                      onChange={(e) => setSupervisorPin(e.target.value)}
+                      required
+                      autoFocus
+                      style={{ height: '38px', width: '100%', fontSize: '16px', letterSpacing: '4px', textAlign: 'center' }}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ padding: '16px 0 0', marginTop: '16px', borderTop: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                  <button type="button" className="btn btn-secondary" onClick={() => setApproveModalOpen(false)}>
+                    {t('common.cancel')}
+                  </button>
+                  <button type="submit" className="btn btn-success" disabled={isApproving}>
+                    {isApproving ? 'Memverifikasi...' : 'Setujui (Approve)'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+      </ModalPortal>
+
+      {/* MODAL 4: APPLY CREDIT NOTE TO INVOICE */}
+      <ModalPortal isOpen={applyModalOpen && !!targetApplyCn} onClose={() => setApplyModalOpen(false)}>
+        {targetApplyCn && (
+          <div className="modal-overlay" onClick={() => setApplyModalOpen(false)}>
+            <div
+              className="modal-card"
+              style={{
+                maxWidth: '560px',
+                width: '95vw',
+                padding: '24px',
+                background: 'var(--bg-surface)',
+                border: '1px solid var(--border-strong)',
+                borderRadius: 'var(--radius-lg)',
+                boxShadow: '0 20px 40px rgba(0, 0, 0, 0.35)',
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--border-subtle)' }}>
+                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-main)' }}>⚡ Potongkan Saldo Kredit ke Faktur</h3>
+                <button
+                  type="button"
+                  onClick={() => setApplyModalOpen(false)}
+                  style={{ background: 'none', border: 'none', fontSize: '20px', color: 'var(--text-muted)', cursor: 'pointer' }}
+                >
+                  ✕
+                </button>
+              </div>
+
+              <form onSubmit={handleApplyCreditNote}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  <div style={{ background: 'var(--bg-subtle)', padding: '12px 16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', fontSize: '13px' }}>
+                    <div>Pelanggan: <strong>{targetApplyCn.customer?.name}</strong></div>
+                    <div style={{ marginTop: '4px' }}>Sisa Saldo Kredit CN: <strong style={{ color: 'var(--color-success)' }}>{fmtCurrency(targetApplyCn.remainingAmount)}</strong></div>
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>Pilih Faktur Penjualan Terbuka (AR) *</label>
+                    {openInvoices.length === 0 ? (
+                      <div style={{ color: 'var(--color-danger)', fontSize: '13px', padding: '10px', background: 'rgba(239, 68, 68, 0.08)', borderRadius: 'var(--radius-md)' }}>
+                        Pelanggan ini tidak memiliki faktur tagihan terbuka di outlet saat ini.
+                      </div>
+                    ) : (
+                      <select
+                        className="form-control"
+                        value={applyInvoiceId}
+                        onChange={(e) => setApplyInvoiceId(e.target.value)}
+                        required
+                        style={{ height: '38px', width: '100%' }}
+                      >
+                        {openInvoices.map((inv) => (
+                          <option key={inv.value} value={inv.value}>
+                            {inv.label}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>Nominal Saldo Kredit yang Digunakan *</label>
+                    <input
+                      type="number"
+                      className="form-control"
+                      min="1"
+                      max={targetApplyCn.remainingAmount}
+                      value={applyAmount}
+                      onChange={(e) => setApplyAmount(Number(e.target.value) || 0)}
+                      required
+                      style={{ height: '38px', width: '100%' }}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ padding: '16px 0 0', marginTop: '16px', borderTop: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                  <button type="button" className="btn btn-secondary" onClick={() => setApplyModalOpen(false)}>
+                    {t('common.cancel')}
+                  </button>
+                  <button
+                    type="submit"
+                    className="btn btn-primary"
+                    disabled={isApplying || openInvoices.length === 0}
+                  >
+                    {isApplying ? 'Memproses...' : 'Potongkan ke Faktur'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+      </ModalPortal>
+    </div>
   );
 }

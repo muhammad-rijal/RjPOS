@@ -30,6 +30,8 @@ import {
   CheckoutPosCartDto,
   ClosePosSessionDto,
   CreateBackOfficeInvoiceDto,
+  CreateInvoiceFromOrdersDto,
+  CreateSalesOrderDto,
   HoldCartDto,
   OpenPosSessionDto,
   PosCashInOutDto,
@@ -38,6 +40,8 @@ import {
   ReprintReceiptDto,
   ReturnSaleDto,
   UpdateCartLineDto,
+  VoidInvoiceDto,
+  VoidPaymentDto,
   VoidSaleDto,
 } from './pos.dto';
 
@@ -467,6 +471,8 @@ export class PosController {
     @Query('outletId') outletId?: string,
     @Query('posSessionId') posSessionId?: string,
     @Query('status') status?: string,
+    @Query('customerId') customerId?: string,
+    @Query('uninvoicedOnly') uninvoicedOnly?: string,
   ) {
     if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
       throw new ForbiddenException(`Access denied to outlet ${outletId}`);
@@ -476,8 +482,25 @@ export class PosController {
       warehouseId,
       posSessionId,
       status,
+      customerId,
+      uninvoicedOnly,
       outletId: outletId === 'ALL' ? undefined : (outletId || undefined),
       allowedOutletIds: effectiveScope,
+    });
+  }
+
+  @Post('orders/create')
+  @RequirePermissions('pos.checkout')
+  @ApiOperation({ summary: 'Create a Sales Order TOP for a customer (uninvoiced order)' })
+  @ApiBody({ type: CreateSalesOrderDto })
+  createSalesOrder(@Req() req: AuthenticatedRequest, @Body() dto: CreateSalesOrderDto) {
+    const targetOutletId = (dto.outletId || req.user.activeOutletId || '').trim();
+    if (!req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(targetOutletId)) {
+      throw new ForbiddenException(`You do not have access to create orders in outlet ${targetOutletId}`);
+    }
+    return this.salesService.createSalesOrder(req.user.organizationId, req.user.sub, {
+      ...dto,
+      outletId: targetOutletId,
     });
   }
 
@@ -568,6 +591,33 @@ export class PosController {
     });
   }
 
+  @Post('invoices/from-orders')
+  @RequirePermissions('pos.checkout')
+  @ApiOperation({ summary: 'Create 1 consolidated Sales Invoice from multiple customer Sales Orders' })
+  @ApiBody({ type: CreateInvoiceFromOrdersDto })
+  createInvoiceFromOrders(@Req() req: AuthenticatedRequest, @Body() dto: CreateInvoiceFromOrdersDto) {
+    const targetOutletId = (dto.outletId || req.user.activeOutletId || '').trim();
+    if (!req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(targetOutletId)) {
+      throw new ForbiddenException(`You do not have access to create invoices in outlet ${targetOutletId}`);
+    }
+    return this.salesService.createInvoiceFromOrders(req.user.organizationId, req.user.sub, {
+      ...dto,
+      outletId: targetOutletId,
+    });
+  }
+
+  @Post('invoices/:id/void')
+  @RequirePermissions('pos.checkout')
+  @ApiOperation({ summary: 'Supervisor-authorized void Sales Invoice (guarded: requires 0 active payments)' })
+  @ApiBody({ type: VoidInvoiceDto })
+  voidInvoice(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: VoidInvoiceDto,
+  ) {
+    return this.salesService.voidSalesInvoice(req.user.organizationId, req.user.sub, id, dto);
+  }
+
   @Get('returns')
   @RequirePermissions('pos.view')
   @ApiOperation({ summary: 'List all Sales Returns & Refunds' })
@@ -609,6 +659,19 @@ export class PosController {
       allowedOutletIds: effectiveScope,
     });
   }
+
+  @Post('payments/:id/void')
+  @RequirePermissions('pos.checkout')
+  @ApiOperation({ summary: 'Supervisor-authorized void Sales Payment (Batal Bayar) and restore invoice/debt balance' })
+  @ApiBody({ type: VoidPaymentDto })
+  voidPayment(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: VoidPaymentDto,
+  ) {
+    return this.salesService.voidSalesPayment(req.user.organizationId, req.user.sub, id, dto);
+  }
+
 
   @Post('transactions/:orderId/rating')
   @RequirePermissions('pos.view')

@@ -600,6 +600,14 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
 
   let globalOrderSeq = 1;
 
+  const custPointsMap = new Map<string, { current: number; totalEarned: number }>();
+  for (const c of customers) {
+    custPointsMap.set(c.id, {
+      current: c.loyaltyPoints || 0,
+      totalEarned: c.totalEarnedPoints || 0,
+    });
+  }
+
   // We simulate past 60 days (day 59 down to day 0 / today)
   for (let daysAgo = 59; daysAgo >= 0; daysAgo--) {
     const isToday = daysAgo === 0;
@@ -703,7 +711,8 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     for (const sh of shifts) {
       let shiftCashSales = 0;
       let shiftQrisSales = 0;
-      let shiftCardSales = 0;
+      let shiftDebitSales = 0;
+      let shiftCcSales = 0;
 
       for (let txIdx = 1; txIdx <= sh.count; txIdx++) {
         const orderNum = `SO-GI-${String(globalOrderSeq).padStart(6, '0')}`;
@@ -781,7 +790,8 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         const randPm = txIdx % 4 === 0 ? pmCash : (txIdx % 4 === 1 ? pmQris : (txIdx % 4 === 2 ? pmDebitBca : pmCc));
         if (randPm.type === 'CASH') shiftCashSales += totalAmount;
         else if (randPm.type === 'EWALLET') shiftQrisSales += totalAmount;
-        else shiftCardSales += totalAmount;
+        else if (randPm.id === pmDebitBca.id) shiftDebitSales += totalAmount;
+        else shiftCcSales += totalAmount;
 
         const pointsEarned = !isWalkin ? Math.floor(netTaxable / 10000) : 0;
 
@@ -873,6 +883,11 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         }
 
         if (pointsEarned > 0) {
+          const pt = custPointsMap.get(cust.id) || { current: cust.loyaltyPoints || 0, totalEarned: cust.totalEarnedPoints || 0 };
+          pt.current += pointsEarned;
+          pt.totalEarned += pointsEarned;
+          custPointsMap.set(cust.id, pt);
+
           await prisma.loyaltyPointLedger.create({
             data: {
               organizationId,
@@ -880,8 +895,8 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
               salesOrderId: createdSO.id,
               type: 'EARN',
               points: pointsEarned,
-              pointBalanceAfter: (cust.loyaltyPoints || 0) + pointsEarned,
-              tierPeriodBalanceAfter: (cust.totalEarnedPoints || 0) + pointsEarned,
+              pointBalanceAfter: pt.current,
+              tierPeriodBalanceAfter: pt.totalEarned,
               referenceDocNumber: orderNum,
               createdAt: txTime,
             },
@@ -926,7 +941,8 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           data: [
             { posSessionId: sh.session.id, paymentMethodId: pmCash.id, expectedAmount: shiftCashSales, actualAmount: shiftCashSales, differenceAmount: 0 },
             { posSessionId: sh.session.id, paymentMethodId: pmQris.id, expectedAmount: shiftQrisSales, actualAmount: shiftQrisSales, differenceAmount: 0 },
-            { posSessionId: sh.session.id, paymentMethodId: pmDebitBca.id, expectedAmount: shiftCardSales, actualAmount: shiftCardSales, differenceAmount: 0 },
+            { posSessionId: sh.session.id, paymentMethodId: pmDebitBca.id, expectedAmount: shiftDebitSales, actualAmount: shiftDebitSales, differenceAmount: 0 },
+            { posSessionId: sh.session.id, paymentMethodId: pmCc.id, expectedAmount: shiftCcSales, actualAmount: shiftCcSales, differenceAmount: 0 },
           ],
         });
       }
@@ -1161,6 +1177,11 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           });
 
           if (pointsEarned > 0) {
+            const pt = custPointsMap.get(cust.id) || { current: cust.loyaltyPoints || 0, totalEarned: cust.totalEarnedPoints || 0 };
+            pt.current += pointsEarned;
+            pt.totalEarned += pointsEarned;
+            custPointsMap.set(cust.id, pt);
+
             await prisma.loyaltyPointLedger.create({
               data: {
                 organizationId,
@@ -1168,8 +1189,8 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
                 salesOrderId: createdSO.id,
                 type: 'EARN',
                 points: pointsEarned,
-                pointBalanceAfter: (cust.loyaltyPoints || 0) + pointsEarned,
-                tierPeriodBalanceAfter: (cust.totalEarnedPoints || 0) + pointsEarned,
+                pointBalanceAfter: pt.current,
+                tierPeriodBalanceAfter: pt.totalEarned,
                 referenceDocNumber: orderNum,
                 createdAt: txTime,
               },
@@ -1220,6 +1241,19 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         }
       }
     }
+  }
+
+  // Synchronize customer cumulative loyalty points balance
+  console.log('💎 Synchronizing Customer Loyalty Points with Transaction Ledger...');
+  for (const [custId, pts] of custPointsMap.entries()) {
+    await prisma.customer.update({
+      where: { id: custId },
+      data: {
+        loyaltyPoints: pts.current,
+        totalEarnedPoints: pts.totalEarned,
+        redeemablePoints: pts.current,
+      },
+    });
   }
 
   // 8. REFUNDS, RETURNS & VOIDED ORDERS (FULL REFUND & PARTIAL REFUND SHOWCASE)
@@ -1965,6 +1999,24 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     },
   });
 
+  const reservedSb = await prisma.stockBalance.findFirst({
+    where: {
+      organizationId,
+      warehouseId: whGI.id,
+      productId: products[0].id,
+      lotId: products[0].lots?.[0]?.id || null,
+    },
+  });
+  if (reservedSb) {
+    await prisma.stockBalance.update({
+      where: { id: reservedSb.id },
+      data: {
+        qtyReserved: reservedSb.qtyReserved + 1,
+        qtyAvailable: Math.max(0, reservedSb.qtyOnHand - (reservedSb.qtyReserved + 1)),
+      },
+    });
+  }
+
   // 11. SEED SALES RETURNS & CREDIT NOTES (With supervisor approval)
   console.log('🔄 Seeding Sales Returns & Customer Credit Notes...');
   const sampleOrderForReturn = await prisma.salesOrder.findFirst({
@@ -2003,6 +2055,53 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         },
       },
     });
+
+    // Stock masuk kembali ke gudang akibat retur penjualan
+    const returnedProd = products.find((p) => p.id === retLine.productId);
+    await prisma.stockMovement.create({
+      data: {
+        organizationId,
+        warehouseId: whGI.id,
+        productId: retLine.productId,
+        lotId: retLine.lotId,
+        movementType: 'POS_RETURN',
+        quantity: 1,
+        unitCost: returnedProd?.basePurchasePrice || retLine.unitPrice * 0.6,
+        totalCost: returnedProd?.basePurchasePrice || retLine.unitPrice * 0.6,
+        referenceType: 'SALES_RETURN',
+        referenceId: 'RET-202609-0001',
+        notes: 'Pengembalian barang dari pelanggan (retur kasir)',
+        actorUserId: supervisorUser.id,
+        createdAt: new Date(),
+      },
+    });
+
+    // Update StockBalance untuk produk yang diretur
+    const existingBalance = await prisma.stockBalance.findFirst({
+      where: { organizationId, warehouseId: whGI.id, productId: retLine.productId, lotId: retLine.lotId },
+    });
+    if (existingBalance) {
+      await prisma.stockBalance.update({
+        where: { id: existingBalance.id },
+        data: {
+          qtyOnHand: existingBalance.qtyOnHand + 1,
+          qtyAvailable: existingBalance.qtyAvailable + 1,
+        },
+      });
+    } else {
+      await prisma.stockBalance.create({
+        data: {
+          organizationId,
+          warehouseId: whGI.id,
+          productId: retLine.productId,
+          lotId: retLine.lotId,
+          qtyOnHand: 1,
+          qtyReserved: 0,
+          qtyAvailable: 1,
+          avgCost: returnedProd?.basePurchasePrice || retLine.unitPrice * 0.6,
+        },
+      });
+    }
 
     const b2bCust = b2bCustomers[0] || customers[0];
     const sampleB2bInvoice = await prisma.salesInvoice.findFirst({
