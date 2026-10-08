@@ -58,6 +58,11 @@ export class CheckCreditLimitDto {
   @IsString()
   @IsOptional()
   supervisorPin?: string;
+
+  @ApiPropertyOptional({ description: 'Supervisor User ID to override credit limit breaches' })
+  @IsString()
+  @IsOptional()
+  supervisorUserId?: string;
 }
 
 // ----- Payment Allocation Item -----
@@ -175,10 +180,27 @@ export class CreateCreditNoteDto {
   @IsOptional()
   supervisorPin?: string;
 
+  @ApiPropertyOptional({ description: 'Supervisor user ID for authorization' })
+  @IsString()
+  @IsOptional()
+  supervisorUserId?: string;
+
   @ApiPropertyOptional({ description: 'Notes' })
   @IsString()
   @IsOptional()
   notes?: string;
+}
+
+export class ApproveCreditNoteDto {
+  @ApiPropertyOptional({ description: 'Supervisor approval PIN' })
+  @IsString()
+  @IsOptional()
+  supervisorPin?: string;
+
+  @ApiPropertyOptional({ description: 'Supervisor user ID for authorization' })
+  @IsString()
+  @IsOptional()
+  supervisorUserId?: string;
 }
 
 export class ApplyCreditNoteDto {

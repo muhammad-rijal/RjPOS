@@ -76,11 +76,23 @@ interface SalesOrderItem {
   register?: { id: string; name: string };
   cashier?: { id: string; displayName?: string; email: string };
   customer?: { id: string; name: string; phone?: string };
+  notes?: string | null;
   lines?: SalesOrderLineItem[];
   payments?: SalesPaymentItem[];
   returns?: any[];
-  invoices?: { id: string; invoiceNumber: string; outstandingAmount: number; status: string }[];
+  invoices?: {
+    id: string;
+    invoiceNumber: string;
+    totalAmount?: number;
+    paidAmount?: number;
+    outstandingAmount: number;
+    dueDate?: string | null;
+    invoiceDate?: string | null;
+    status: string;
+  }[];
 }
+
+export const isTopOrder = (o?: any) => Boolean(o?.orderNumber?.startsWith('SO-') || (o?.notes && (o.notes.toUpperCase().includes('TOP') || o.notes.toUpperCase().includes('TEMPO'))));
 
 function SalesOrdersContent() {
   const { locale, t } = useI18n();
@@ -91,6 +103,7 @@ function SalesOrdersContent() {
 
   // Filters
   const [search, setSearch] = useState('');
+  const [sourceTab, setSourceTab] = useState<'ALL' | 'POS' | 'TOP'>('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
 
   // Detail Modal
@@ -104,16 +117,21 @@ function SalesOrdersContent() {
   const [receiptData, setReceiptData] = useState<any | null>(null);
   const [receiptLoading, setReceiptLoading] = useState(false);
 
+  // Supervisor list for PIN authorization
+  const [supervisors, setSupervisors] = useState<any[]>([]);
+
   // Void Modal
   const [voidModalOpen, setVoidModalOpen] = useState(false);
   const [voidReason, setVoidReason] = useState('');
   const [voidSupervisorPin, setVoidSupervisorPin] = useState('');
+  const [voidSupervisorUserId, setVoidSupervisorUserId] = useState('');
   const [voiding, setVoiding] = useState(false);
 
   // Return Modal
   const [returnModalOpen, setReturnModalOpen] = useState(false);
   const [returnReason, setReturnReason] = useState('');
   const [returnSupervisorPin, setReturnSupervisorPin] = useState('');
+  const [returnSupervisorUserId, setReturnSupervisorUserId] = useState('');
   const [returnLines, setReturnLines] = useState<Record<string, number>>({});
   const [refundMethod, setRefundMethod] = useState<string>('CREDIT_NOTE');
   const [paymentMethods, setPaymentMethods] = useState<any[]>([]);
@@ -238,9 +256,19 @@ function SalesOrdersContent() {
     }
   };
 
+  const loadSupervisors = async () => {
+    try {
+      const res: any = await api.get('/company/supervisors');
+      setSupervisors(Array.isArray(res) ? res : res?.data || []);
+    } catch (err: any) {
+      console.warn('Failed loading supervisors:', err);
+    }
+  };
+
   useEffect(() => {
     loadOrders();
     loadReturns();
+    loadSupervisors();
   }, []);
 
   useEffect(() => {
@@ -270,13 +298,13 @@ function SalesOrdersContent() {
       const [outs, whs, custs, prods, taxesRes] = await Promise.all([
         api.get<any[]>('/company/outlets').catch(() => []),
         api.get<any[]>('/company/warehouses').catch(() => []),
-        api.get<any[]>('/contacts/customers?limit=200').catch(() => []),
-        api.get<{ items: any[] }>('/catalog/products?limit=300').catch(() => ({ items: [] })),
+        api.get<any>('/contacts/customers?limit=500').catch(() => []),
+        api.get<{ items: any[] }>('/catalog/products?limit=500').catch(() => ({ items: [] })),
         api.get<TaxOption[]>('/company/taxes').catch(() => []),
       ]);
       const outList = Array.isArray(outs) ? outs : (outs as any)?.data || [];
       const whList = Array.isArray(whs) ? whs : (whs as any)?.data || [];
-      const custList = Array.isArray(custs) ? custs : (custs as any)?.data || [];
+      const custList = Array.isArray(custs) ? custs : (custs as any)?.data || (custs as any)?.items || [];
       const prodList = (prods as any)?.items || (Array.isArray(prods) ? prods : (prods as any)?.data || []);
       const taxList = Array.isArray(taxesRes) ? taxesRes : (taxesRes as any)?.data || [];
 
@@ -458,41 +486,6 @@ function SalesOrdersContent() {
     }
   };
 
-  const openRefundForOrder = async (orderId: string) => {
-    try {
-      const full = await api.get<SalesOrderItem>(`/pos/orders/${orderId}`);
-      const relatedReturns = returnsList.filter((r) => r.salesOrderId === orderId || r.salesOrder?.id === orderId);
-      if ((!full.returns || full.returns.length === 0) && relatedReturns.length > 0) {
-        full.returns = relatedReturns;
-      }
-      setSelectedOrder(full);
-      const initialReturns: Record<string, number> = {};
-      if (full.lines) {
-        for (const l of full.lines) {
-          const lineProdId = l.productId || l.product?.id;
-          let returnedQty = 0;
-          if (full.returns) {
-            for (const ret of full.returns) {
-              if (ret.lines) {
-                for (const rl of ret.lines) {
-                  if ((lineProdId && rl.productId === lineProdId) || rl.salesOrderLineId === l.id) {
-                    returnedQty += rl.quantity || 0;
-                  }
-                }
-              }
-            }
-          }
-          const remainingQty = Math.max(0, l.quantity - returnedQty);
-          initialReturns[l.id] = remainingQty;
-        }
-      }
-      setReturnLines(initialReturns);
-      setReturnModalOpen(true);
-    } catch {
-      showNotification('error', 'Gagal memuat detail transaksi untuk refund');
-    }
-  };
-
   const openVoidForOrder = async (orderId: string) => {
     try {
       const full = await api.get<SalesOrderItem>(`/pos/orders/${orderId}`);
@@ -533,12 +526,17 @@ function SalesOrdersContent() {
       showNotification('error', 'PIN Supervisor dan Alasan Void wajib diisi');
       return;
     }
+    if (supervisors.length > 0 && !voidSupervisorUserId) {
+      showNotification('error', 'Pilih User Supervisor yang memberikan otorisasi');
+      return;
+    }
     setVoiding(true);
     try {
       await api.post('/pos/orders/void', {
         salesOrderId: selectedOrder.id,
         reason: voidReason,
         supervisorPin: voidSupervisorPin,
+        supervisorUserId: voidSupervisorUserId || undefined,
       });
       showNotification('success', `Transaksi #${selectedOrder.orderNumber} berhasil dibatalkan (VOID). Stok telah dikembalikan.`);
       setVoidModalOpen(false);
@@ -570,6 +568,11 @@ function SalesOrdersContent() {
       return;
     }
 
+    if (supervisors.length > 0 && !returnSupervisorUserId) {
+      showNotification('error', 'Pilih User Supervisor yang memberikan otorisasi');
+      return;
+    }
+
     setReturning(true);
     try {
       const isCreditNote = refundMethod === 'CREDIT_NOTE';
@@ -578,6 +581,7 @@ function SalesOrdersContent() {
         salesOrderId: selectedOrder.id,
         reason: returnReason,
         supervisorPin: returnSupervisorPin,
+        supervisorUserId: returnSupervisorUserId || undefined,
         refundAsCreditNote: isCreditNote,
         refundPaymentMethodId: !isCreditNote && selectedPm ? selectedPm.id : undefined,
         lines: linesToReturn,
@@ -613,7 +617,32 @@ function SalesOrdersContent() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, statusFilter]);
+  }, [search, statusFilter, sourceTab]);
+
+  const isTopOrder = (o: SalesOrderItem) => {
+    // 1. If order was generated directly from POS cashier checkout (ORD- prefix), it is strictly POS
+    if (o.orderNumber?.startsWith('ORD-')) return false;
+
+    // 2. If it has SO- prefix, check whether it is a credit/TOP order or cash direct order
+    if (o.orderNumber?.startsWith('SO-')) {
+      if (o.notes?.toUpperCase().includes('TOP') || o.notes?.toUpperCase().includes('NET_') || o.notes?.toUpperCase().includes('TEMPO')) {
+        return true;
+      }
+      if (o.paymentStatus === 'UNPAID' || (o.invoices && o.invoices.some((inv) => Number(inv.outstandingAmount) > 0))) {
+        return true;
+      }
+    }
+
+    // 3. Fallback check for explicit TOP terms in notes
+    if (o.notes && (o.notes.toUpperCase().includes('TOP') || o.notes.toUpperCase().includes('TEMPO'))) {
+      return true;
+    }
+
+    return false;
+  };
+
+  const posOrders = orders.filter((o) => !isTopOrder(o));
+  const topOrders = orders.filter((o) => isTopOrder(o));
 
   const totalSalesVolume = orders.reduce((s, o) => {
     if (o.status === 'VOIDED') return s;
@@ -621,13 +650,31 @@ function SalesOrdersContent() {
     const netTotal = Math.max(0, Number(o.totalAmount || 0) - orderRefund);
     return s + netTotal;
   }, 0);
-  const totalCompletedCount = orders.filter((o) => o.status === 'COMPLETED').length;
+
+  const posSalesVolume = posOrders.reduce((s, o) => {
+    if (o.status === 'VOIDED') return s;
+    const orderRefund = o.returns?.reduce((sum: number, r: any) => sum + Number(r.refundAmount || r.totalAmount || 0), 0) || 0;
+    return s + Math.max(0, Number(o.totalAmount || 0) - orderRefund);
+  }, 0);
+
+  const topSalesVolume = topOrders.reduce((s, o) => {
+    if (o.status === 'VOIDED') return s;
+    const orderRefund = o.returns?.reduce((sum: number, r: any) => sum + Number(r.refundAmount || r.totalAmount || 0), 0) || 0;
+    return s + Math.max(0, Number(o.totalAmount || 0) - orderRefund);
+  }, 0);
+
+  const topUninvoicedCount = topOrders.filter((o) => o.status !== 'VOIDED' && (!o.invoices || o.invoices.filter((i) => i.status !== 'VOIDED').length === 0)).length;
 
   const filteredOrders = orders.filter((o) => {
+    const top = isTopOrder(o);
+    const activeInvoices = o.invoices?.filter((i) => i.status !== 'VOIDED') || [];
+    if (sourceTab === 'POS' && top) return false;
+    if (sourceTab === 'TOP' && !top) return false;
+
     if (statusFilter === 'UNINVOICED') {
-      if (o.status === 'VOIDED' || (o.invoices && o.invoices.length > 0)) return false;
+      if (!top || o.status === 'VOIDED' || activeInvoices.length > 0) return false;
     } else if (statusFilter === 'INVOICED') {
-      if (!o.invoices || o.invoices.length === 0) return false;
+      if (!top || activeInvoices.length === 0) return false;
     } else if (statusFilter !== 'ALL' && o.status !== statusFilter) {
       return false;
     }
@@ -635,9 +682,9 @@ function SalesOrdersContent() {
     const q = search.toLowerCase();
     return (
       o.orderNumber.toLowerCase().includes(q) ||
-      o.customer?.name.toLowerCase().includes(q) ||
+      o.customer?.name?.toLowerCase().includes(q) ||
       o.cashier?.displayName?.toLowerCase().includes(q) ||
-      o.outlet?.name.toLowerCase().includes(q)
+      o.outlet?.name?.toLowerCase().includes(q)
     );
   });
 
@@ -657,7 +704,7 @@ function SalesOrdersContent() {
           <h1 style={{ fontSize: '24px', marginBottom: '6px' }}>{t('sales.ordersTitle')}</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>
             {locale === 'id'
-              ? 'Daftar semua pesanan penjualan (Sales Order TOP untuk pelanggan B2B & Penjualan Direct Kasir).'
+              ? 'Daftar semua pesanan penjualan, terpisah antara Pesanan Kredit Pelanggan TOP dan Penjualan Langsung Kasir POS.'
               : t('sales.ordersSubtitle')}
           </p>
         </div>
@@ -673,28 +720,91 @@ function SalesOrdersContent() {
       </div>
 
       {/* KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
         <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>{t('sales.kpiTotalRevenue')}</div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--brand-ocean)' }}>{fmtCurrency(totalSalesVolume)}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{t('sales.kpiTotalRevenueDesc')}</div>
-        </div>
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>{t('sales.kpiCompletedOrders')}</div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-success)' }}>{totalCompletedCount} {locale === 'id' ? 'transaksi' : 'orders'}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{t('sales.kpiCompletedOrdersDesc')}</div>
-        </div>
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>{t('sales.kpiVoidedOrders')}</div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-danger)' }}>
-            {orders.filter((o) => o.status === 'VOIDED').length} {locale === 'id' ? 'order' : 'orders'}
+          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
+            {locale === 'id' ? 'Total Omset Bersih' : t('sales.kpiTotalRevenue')}
           </div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{t('sales.kpiVoidedOrdersDesc')}</div>
+          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--brand-ocean)' }}>{fmtCurrency(totalSalesVolume)}</div>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
+            {locale === 'id' ? `${orders.filter(o => o.status !== 'VOIDED').length} transaksi aktif` : t('sales.kpiTotalRevenueDesc')}
+          </div>
+        </div>
+        <div className="card" style={{ padding: '16px' }}>
+          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
+            {locale === 'id' ? '🛒 Kasir POS & Direct' : '🛒 POS & Direct Sales'}
+          </div>
+          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-success)' }}>{fmtCurrency(posSalesVolume)}</div>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
+            {locale === 'id' ? `${posOrders.length} transaksi kasir` : `${posOrders.length} POS orders`}
+          </div>
+        </div>
+        <div className="card" style={{ padding: '16px' }}>
+          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
+            {locale === 'id' ? '📋 Order TOP (B2B Kredit)' : '📋 TOP Credit Orders'}
+          </div>
+          <div style={{ fontWeight: 700, fontSize: '20px', color: '#6366f1' }}>{fmtCurrency(topSalesVolume)}</div>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
+            {locale === 'id' ? `${topOrders.length} order (${topUninvoicedCount} siap faktur)` : `${topOrders.length} orders (${topUninvoicedCount} uninvoiced)`}
+          </div>
+        </div>
+        <div className="card" style={{ padding: '16px' }}>
+          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
+            {locale === 'id' ? '❌ Void & Retur' : '❌ Void & Returns'}
+          </div>
+          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-danger)' }}>
+            {orders.filter((o) => o.status === 'VOIDED').length} Void / {orders.filter((o) => o.status === 'REFUNDED' || (o.returns && o.returns.length > 0)).length} Retur
+          </div>
+          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
+            {locale === 'id' ? 'Transaksi batal & retur' : 'Voided & refunded orders'}
+          </div>
         </div>
       </div>
 
-      {/* Filter Bar */}
+      {/* Filter Bar with Source Tabs */}
       <div className="card" style={{ padding: '16px' }}>
+        {/* Source Segmented Control */}
+        <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px', marginBottom: '14px', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className={`btn btn-sm ${sourceTab === 'ALL' ? 'btn-primary' : 'btn-ghost'}`}
+            style={{ borderRadius: 'var(--radius-full)', padding: '6px 16px', fontWeight: 600 }}
+            onClick={() => {
+              setSourceTab('ALL');
+              setStatusFilter('ALL');
+            }}
+          >
+            🏢 {locale === 'id' ? 'Semua Pesanan' : 'All Orders'} ({orders.length})
+          </button>
+          <button
+            type="button"
+            className={`btn btn-sm ${sourceTab === 'POS' ? 'btn-primary' : 'btn-ghost'}`}
+            style={{ borderRadius: 'var(--radius-full)', padding: '6px 16px', fontWeight: 600 }}
+            onClick={() => {
+              setSourceTab('POS');
+              setStatusFilter('ALL');
+            }}
+          >
+            🛒 {locale === 'id' ? 'Kasir POS & Direct' : 'POS & Direct'} ({posOrders.length})
+          </button>
+          <button
+            type="button"
+            className={`btn btn-sm ${sourceTab === 'TOP' ? 'btn-primary' : 'btn-ghost'}`}
+            style={{ borderRadius: 'var(--radius-full)', padding: '6px 16px', fontWeight: 600 }}
+            onClick={() => {
+              setSourceTab('TOP');
+              setStatusFilter('ALL');
+            }}
+          >
+            📋 {locale === 'id' ? 'Order TOP / B2B Kredit' : 'TOP Credit Orders'} ({topOrders.length})
+            {topUninvoicedCount > 0 && (
+              <span style={{ marginLeft: '6px', background: '#f59e0b', color: '#fff', fontSize: '10px', padding: '2px 7px', borderRadius: '10px', fontWeight: 700 }}>
+                {topUninvoicedCount} {locale === 'id' ? 'Siap Faktur' : 'Ready'}
+              </span>
+            )}
+          </button>
+        </div>
+
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
           <input
             type="text"
@@ -706,23 +816,59 @@ function SalesOrdersContent() {
           />
 
           <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
-            {['ALL', 'UNINVOICED', 'INVOICED', 'COMPLETED', 'VOIDED', 'REFUNDED'].map((st) => (
-              <button
-                key={st}
-                type="button"
-                className={`btn btn-sm ${statusFilter === st ? 'btn-primary' : 'btn-ghost'}`}
-                style={{ border: statusFilter === st ? 'none' : '1px solid var(--border-color)' }}
-                onClick={() => setStatusFilter(st)}
-              >
-                {st === 'ALL'
-                  ? t('sales.allStatuses')
-                  : st === 'UNINVOICED'
-                  ? '⏳ Siap Difakturkan'
-                  : st === 'INVOICED'
-                  ? '📄 Sudah Difakturkan'
-                  : st}
-              </button>
-            ))}
+            {sourceTab === 'TOP'
+              ? ['ALL', 'UNINVOICED', 'INVOICED', 'VOIDED'].map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    className={`btn btn-sm ${statusFilter === st ? 'btn-primary' : 'btn-ghost'}`}
+                    style={{ border: statusFilter === st ? 'none' : '1px solid var(--border-color)' }}
+                    onClick={() => setStatusFilter(st)}
+                  >
+                    {st === 'ALL'
+                      ? (locale === 'id' ? 'Semua Order TOP' : 'All TOP Orders')
+                      : st === 'UNINVOICED'
+                      ? `⏳ ${locale === 'id' ? 'Siap Difakturkan' : 'Uninvoiced'} (${topUninvoicedCount})`
+                      : st === 'INVOICED'
+                      ? `📄 ${locale === 'id' ? 'Sudah Difakturkan' : 'Invoiced'}`
+                      : (locale === 'id' ? 'Dibatalkan (Void)' : 'Voided')}
+                  </button>
+                ))
+              : sourceTab === 'POS'
+              ? ['ALL', 'COMPLETED', 'VOIDED', 'REFUNDED'].map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    className={`btn btn-sm ${statusFilter === st ? 'btn-primary' : 'btn-ghost'}`}
+                    style={{ border: statusFilter === st ? 'none' : '1px solid var(--border-color)' }}
+                    onClick={() => setStatusFilter(st)}
+                  >
+                    {st === 'ALL'
+                      ? (locale === 'id' ? 'Semua POS' : 'All POS')
+                      : st === 'COMPLETED'
+                      ? (locale === 'id' ? 'Selesai (Lunas)' : 'Completed')
+                      : st === 'VOIDED'
+                      ? (locale === 'id' ? 'Dibatalkan (Void)' : 'Voided')
+                      : (locale === 'id' ? 'Diretur' : 'Refunded')}
+                  </button>
+                ))
+              : ['ALL', 'UNINVOICED', 'INVOICED', 'COMPLETED', 'VOIDED', 'REFUNDED'].map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    className={`btn btn-sm ${statusFilter === st ? 'btn-primary' : 'btn-ghost'}`}
+                    style={{ border: statusFilter === st ? 'none' : '1px solid var(--border-color)' }}
+                    onClick={() => setStatusFilter(st)}
+                  >
+                    {st === 'ALL'
+                      ? t('sales.allStatuses')
+                      : st === 'UNINVOICED'
+                      ? `⏳ ${locale === 'id' ? 'Siap Difakturkan (TOP)' : 'Uninvoiced (TOP)'}`
+                      : st === 'INVOICED'
+                      ? `📄 ${locale === 'id' ? 'Sudah Difakturkan (TOP)' : 'Invoiced (TOP)'}`
+                      : st}
+                  </button>
+                ))}
           </div>
 
           <span style={{ fontSize: '13px', color: 'var(--text-muted)', marginLeft: 'auto' }}>
@@ -737,6 +883,7 @@ function SalesOrdersContent() {
           <table className="data-table">
             <thead>
               <tr>
+                <th style={{ width: '120px' }}>{locale === 'id' ? 'Tipe / Sumber' : 'Source / Type'}</th>
                 <th>{t('sales.orderNumber')}</th>
                 <th>{t('sales.orderDate')}</th>
                 <th>{t('sales.customer')}</th>
@@ -754,18 +901,19 @@ function SalesOrdersContent() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={12} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                  <td colSpan={13} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
                     {t('common.loading')}
                   </td>
                 </tr>
               ) : filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={12} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                  <td colSpan={13} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
                     {t('sales.noOrders')}
                   </td>
                 </tr>
               ) : (
                 paginatedOrders.map((o) => {
+                  const isTop = isTopOrder(o);
                   const orderReturns = (o.returns && o.returns.length > 0)
                     ? o.returns
                     : returnsList.filter((r) => r.salesOrderId === o.id || r.salesOrder?.id === o.id);
@@ -777,6 +925,27 @@ function SalesOrdersContent() {
 
                   return (
                   <tr key={o.id}>
+                    <td>
+                      {isTop ? (
+                        <div>
+                          <span className="badge badge-primary" style={{ fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 700 }}>
+                            📋 Order TOP
+                          </span>
+                          <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                            B2B Kredit
+                          </div>
+                        </div>
+                      ) : (
+                        <div>
+                          <span className="badge badge-neutral" style={{ fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
+                            🛒 POS Kasir
+                          </span>
+                          <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                            Direct Tunai
+                          </div>
+                        </div>
+                      )}
+                    </td>
                     <td>
                       <strong style={{ fontFamily: 'var(--font-mono)' }}>{o.orderNumber}</strong>
                     </td>
@@ -795,6 +964,10 @@ function SalesOrdersContent() {
                             </span>
                           ))}
                         </div>
+                      ) : isTop ? (
+                        <span className="badge badge-neutral" style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                          Tagihan TOP
+                        </span>
                       ) : (
                         <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>-</span>
                       )}
@@ -815,19 +988,39 @@ function SalesOrdersContent() {
                           {o.status}
                         </span>
                       )}
-                      {o.invoices && o.invoices.length > 0 ? (
-                        <div style={{ marginTop: '4px' }}>
-                          <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>
-                            📄 {o.invoices[0]?.invoiceNumber || 'Difakturkan'}
-                          </span>
-                        </div>
-                      ) : o.status !== 'VOIDED' ? (
-                        <div style={{ marginTop: '4px' }}>
-                          <span className="badge badge-neutral" style={{ fontSize: '10px', padding: '2px 6px' }}>
-                            ⏳ Siap Difakturkan
-                          </span>
-                        </div>
-                      ) : null}
+
+                      {/* Invoicing Status badge ONLY applies to TOP orders */}
+                      {(() => {
+                        if (!isTop) {
+                          return o.status !== 'VOIDED' && !isFullyReturned && (
+                            <div style={{ marginTop: '4px' }}>
+                              <span className="badge badge-neutral" style={{ fontSize: '10px', padding: '2px 6px' }}>
+                                🧾 Struk Kasir
+                              </span>
+                            </div>
+                          );
+                        }
+                        const activeInvoices = o.invoices?.filter((inv) => inv.status !== 'VOIDED') || [];
+                        if (activeInvoices.length > 0) {
+                          return (
+                            <div style={{ marginTop: '4px' }}>
+                              <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>
+                                📄 {activeInvoices[0]?.invoiceNumber || 'Difakturkan'}
+                              </span>
+                            </div>
+                          );
+                        }
+                        if (o.status !== 'VOIDED') {
+                          return (
+                            <div style={{ marginTop: '4px' }}>
+                              <span className="badge badge-warning" style={{ fontSize: '10px', padding: '2px 6px', background: 'rgba(245, 158, 11, 0.15)', color: '#d97706', border: '1px solid rgba(245, 158, 11, 0.3)', fontWeight: 600 }}>
+                                ⏳ Siap Difakturkan
+                              </span>
+                            </div>
+                          );
+                        }
+                        return null;
+                      })()}
                     </td>
 
                     <td style={{ textAlign: 'center' }}>
@@ -886,6 +1079,14 @@ function SalesOrdersContent() {
                     </td>
                     <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
                       {(() => {
+                        if (o.status === 'VOIDED') {
+                          return (
+                            <div style={{ fontWeight: 700, color: 'var(--color-danger)' }}>
+                              {fmtCurrency(o.totalAmount)}
+                            </div>
+                          );
+                        }
+
                         const orderRefund = o.returns?.reduce((sum: number, r: any) => sum + Number(r.refundAmount || r.totalAmount || (r.lines ? r.lines.reduce((s: number, l: any) => s + (l.subtotal || (l.unitPrice * l.quantity) || 0), 0) : 0)), 0) || 0;
                         const netTotal = Math.max(0, Number(o.totalAmount || 0) - orderRefund);
 
@@ -922,17 +1123,11 @@ function SalesOrdersContent() {
                             onClick: () => openReceipt(o.id),
                           },
                           {
-                            label: t('sales.returnRefund'),
-                            icon: '🔄',
-                            onClick: () => openRefundForOrder(o.id),
-                            hidden: o.status === 'VOIDED' || isFullyReturned,
-                          },
-                          {
-                            label: t('sales.voidOrder'),
+                            label: 'Batalkan (Void Penuh)',
                             icon: '⚠️',
                             onClick: () => openVoidForOrder(o.id),
                             danger: true,
-                            hidden: o.status === 'VOIDED' || o.status === 'REFUNDED' || isFullyReturned || isPartiallyReturned || hasReturns,
+                            hidden: (isTop && o.invoices && o.invoices.some((inv) => inv.status !== 'VOIDED')) || o.status === 'VOIDED' || o.status === 'REFUNDED',
                           },
                         ]}
                       />
@@ -960,7 +1155,20 @@ function SalesOrdersContent() {
         <div className="card" style={{ maxWidth: '750px', width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)' }} onClick={(e) => e.stopPropagation()}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
-                <h2 style={{ fontSize: '18px', fontWeight: 700 }}>Detail Transaksi #{selectedOrder?.orderNumber}</h2>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                  <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>Detail Transaksi #{selectedOrder?.orderNumber}</h2>
+                  {selectedOrder && (
+                    isTopOrder(selectedOrder) ? (
+                      <span className="badge badge-primary" style={{ fontSize: '11px', fontWeight: 700 }}>
+                        📋 Order TOP (B2B)
+                      </span>
+                    ) : (
+                      <span className="badge badge-neutral" style={{ fontSize: '11px', fontWeight: 600 }}>
+                        🛒 POS Kasir (Direct)
+                      </span>
+                    )
+                  )}
+                </div>
                 <span className={`badge ${selectedOrder?.status === 'COMPLETED' ? 'badge-success' : 'badge-danger'}`}>
                   {selectedOrder?.status}
                 </span>
@@ -971,32 +1179,110 @@ function SalesOrdersContent() {
             {detailLoading ? (
               <div style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)' }}>Memuat detail...</div>
             ) : selectedOrder && (() => {
-              const totalOrderRefund = selectedOrder.returns?.reduce((sum: number, ret: any) => sum + Number(ret.refundAmount || ret.totalAmount || (ret.lines ? ret.lines.reduce((s: number, l: any) => s + (l.subtotal || (l.unitPrice * l.quantity) || 0), 0) : 0)), 0) || 0;
+              const calculateOrderRefundWithTax = (order: SalesOrderItem) => {
+                if (!order.returns || order.returns.length === 0) return 0;
+                let sumRefund = 0;
+                for (const ret of order.returns) {
+                  if (ret.lines && ret.lines.length > 0) {
+                    for (const rl of ret.lines) {
+                      const orderLine = order.lines?.find((ol) => ol.id === rl.salesOrderLineId || ol.productId === rl.productId || ol.product?.id === rl.productId);
+                      if (orderLine && orderLine.quantity > 0) {
+                        const unitWithTax = ((Number(orderLine.subtotal) || 0) + (Number(orderLine.taxAmount) || 0)) / Number(orderLine.quantity);
+                        sumRefund += unitWithTax * Number(rl.quantity);
+                      } else {
+                        sumRefund += Number(rl.subtotal) || (Number(rl.quantity) * Number(rl.unitPrice));
+                      }
+                    }
+                  } else {
+                    sumRefund += Number(ret.refundAmount || ret.totalAmount || 0);
+                  }
+                }
+                return sumRefund;
+              };
+
+              const totalOrderRefund = calculateOrderRefundWithTax(selectedOrder);
               const netOrderTotal = Math.max(0, Number(selectedOrder.totalAmount || 0) - totalOrderRefund);
 
               const getLineReturnInfo = (line: SalesOrderLineItem) => {
                 if (!selectedOrder.returns || selectedOrder.returns.length === 0) {
-                  return { returnedQty: 0, netQty: line.quantity, returnedSubtotal: 0, netSubtotal: line.subtotal };
+                  const unitGross = Number(line.unitPrice || 0);
+                  const qty = Number(line.quantity) > 0 ? Number(line.quantity) : 1;
+                  const unitTax = (Number(line.taxAmount) || 0) / qty;
+                  const unitPriceIncTax = unitGross + unitTax;
+                  const netTotalIncTax = Number(line.subtotal || 0) + Number(line.taxAmount || 0);
+                  return {
+                    returnedQty: 0,
+                    netQty: line.quantity,
+                    unitGross,
+                    unitPriceIncTax,
+                    lineDisc: Number(line.discountAmount || 0),
+                    netDisc: Number(line.discountAmount || 0),
+                    returnedSubtotal: 0,
+                    netSubtotal: line.subtotal,
+                    netTax: line.taxAmount || 0,
+                    returnedTax: 0,
+                    originalTotalIncTax: netTotalIncTax,
+                    netTotalIncTax,
+                  };
                 }
                 const lineProdId = line.productId || line.product?.id;
                 let returnedQty = 0;
-                let returnedSubtotal = 0;
 
                 for (const ret of selectedOrder.returns) {
                   if (ret.lines) {
                     for (const rl of ret.lines) {
                       if ((lineProdId && rl.productId === lineProdId) || rl.salesOrderLineId === line.id) {
-                        returnedQty += rl.quantity || 0;
-                        returnedSubtotal += rl.subtotal || ((rl.quantity || 0) * line.unitPrice);
+                        returnedQty += Number(rl.quantity) || 0;
                       }
                     }
                   }
                 }
 
-                const netQty = Math.max(0, line.quantity - returnedQty);
-                const netSubtotal = Math.max(0, line.subtotal - returnedSubtotal);
-                return { returnedQty, netQty, returnedSubtotal, netSubtotal };
+                const qty = Number(line.quantity) > 0 ? Number(line.quantity) : 1;
+                const netQty = Math.max(0, Number(line.quantity) - returnedQty);
+
+                const unitGross = Number(line.unitPrice || 0);
+                const lineDisc = Number(line.discountAmount || 0);
+                const netDisc = (lineDisc * netQty) / qty;
+                const returnedDisc = lineDisc - netDisc;
+
+                const netSubtotal = (Number(line.subtotal || 0) * netQty) / qty;
+                const returnedSubtotal = Number(line.subtotal || 0) - netSubtotal;
+                const netTax = ((Number(line.taxAmount) || 0) * netQty) / qty;
+                const returnedTax = (Number(line.taxAmount) || 0) - netTax;
+
+                const unitTax = (Number(line.taxAmount) || 0) / qty;
+                const unitPriceIncTax = unitGross + unitTax;
+                const originalTotalIncTax = Number(line.subtotal || 0) + Number(line.taxAmount || 0);
+                const netTotalIncTax = netSubtotal + netTax;
+
+                return {
+                  returnedQty,
+                  netQty,
+                  unitGross,
+                  unitPriceIncTax,
+                  lineDisc,
+                  netDisc,
+                  returnedDisc,
+                  returnedSubtotal,
+                  netSubtotal,
+                  netTax,
+                  returnedTax,
+                  originalTotalIncTax,
+                  netTotalIncTax,
+                };
               };
+
+              const netSubtotalSum = selectedOrder.lines?.reduce((s, l) => s + getLineReturnInfo(l).netSubtotal, 0) ?? (selectedOrder.subtotal ?? selectedOrder.totalAmount);
+              const netTaxSum = selectedOrder.lines?.reduce((s, l) => s + getLineReturnInfo(l).netTax, 0) ?? (selectedOrder.taxAmount ?? 0);
+              const netPaidAmount = selectedOrder.payments && selectedOrder.payments.length > 0
+                ? selectedOrder.payments.reduce((s, p) => s + (p.status !== 'VOIDED' ? Number(p.amount || 0) : 0), 0)
+                : Math.max(0, Number(selectedOrder.paidAmount || 0) - totalOrderRefund);
+
+              const totalReturnedQty = (selectedOrder.returns || []).reduce((sum: number, r: any) => sum + (r.lines ? r.lines.reduce((s: number, l: any) => s + (Number(l.quantity) || 0), 0) : 0), 0);
+              const totalOrderedQty = (selectedOrder.lines || []).reduce((s: number, l: any) => s + (Number(l.quantity) || 0), 0);
+              const isFullyReturned = selectedOrder.status === 'REFUNDED' || (totalOrderedQty > 0 && totalReturnedQty >= totalOrderedQty);
+              const isPartiallyReturned = !isFullyReturned && totalReturnedQty > 0;
 
               return (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -1004,22 +1290,15 @@ function SalesOrdersContent() {
                   <div className="alert alert-warning" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px' }}>
                     <div>
                       <strong>⚠️ Catatan Retur Barang & Refund:</strong>
-                      <div>Transaksi ini telah mengalami retur barang sebanyak {selectedOrder.returns?.flatMap((r: any) => r.lines || []).reduce((s: number, l: any) => s + (l.quantity || 0), 0)} unit senilai <strong>{fmtCurrency(totalOrderRefund)}</strong>.</div>
+                      <div>Transaksi ini telah mengalami retur barang sebanyak {selectedOrder.returns?.flatMap((r: any) => r.lines || []).reduce((s: number, l: any) => s + (l.quantity || 0), 0)} unit senilai <strong>{fmtCurrency(totalOrderRefund)}</strong> (termasuk pajak).</div>
                     </div>
                     <div style={{ textAlign: 'right', whiteSpace: 'nowrap', marginLeft: '12px' }}>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Net Penjualan:</div>
-                      <strong style={{ fontSize: '15px', color: 'var(--brand-ocean)' }}>{fmtCurrency(netOrderTotal)}</strong>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Net Penjualan Bersih:</div>
+                      <strong style={{ fontSize: '16px', color: 'var(--brand-ocean)' }}>{fmtCurrency(netOrderTotal)}</strong>
                     </div>
                   </div>
                 )}
 
-                {(() => {
-                  const totalReturnedQty = (selectedOrder.returns || []).reduce((sum: number, r: any) => sum + (r.lines ? r.lines.reduce((s: number, l: any) => s + (Number(l.quantity) || 0), 0) : 0), 0);
-                  const totalOrderedQty = (selectedOrder.lines || []).reduce((s: number, l: any) => s + (Number(l.quantity) || 0), 0);
-                  const isFullyReturned = selectedOrder.status === 'REFUNDED' || (totalOrderedQty > 0 && totalReturnedQty >= totalOrderedQty);
-                  const isPartiallyReturned = !isFullyReturned && totalReturnedQty > 0;
-
-                  return (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', padding: '12px', backgroundColor: 'var(--bg-secondary)', borderRadius: '6px' }}>
                   <div>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Pelanggan</div>
@@ -1053,8 +1332,6 @@ function SalesOrdersContent() {
                     )}
                   </div>
                 </div>
-                  );
-                })()}
 
                 {/* Financial Summary Breakdown Card */}
                 <div style={{
@@ -1069,21 +1346,39 @@ function SalesOrdersContent() {
                   <div>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Subtotal Kotor</div>
                     <strong style={{ fontSize: '14px', fontFamily: 'var(--font-mono)' }}>{fmtCurrency(selectedOrder.subtotal ?? selectedOrder.totalAmount)}</strong>
+                    {totalOrderRefund > 0 && (
+                      <div style={{ fontSize: '11px', color: 'var(--brand-ocean)', fontWeight: 600 }}>Net: {fmtCurrency(netSubtotalSum)}</div>
+                    )}
                   </div>
                   <div>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Total Diskon & Promo</div>
-                    <div style={{ fontWeight: 700, fontSize: '14px', color: (selectedOrder.discountAmount || 0) > 0 ? 'var(--color-danger)' : 'var(--text-main)', fontFamily: 'var(--font-mono)' }}>
-                      {(selectedOrder.discountAmount || 0) > 0 ? `-${fmtCurrency(selectedOrder.discountAmount || 0)}` : '-'}
-                    </div>
-                    {selectedOrder.voucherCode && (
-                      <div style={{ fontSize: '11px', color: 'var(--brand-ocean)', fontWeight: 600, marginTop: '2px' }}>
-                        🏷️ Voucher: {selectedOrder.voucherCode}
+                    {isFullyReturned || isPartiallyReturned || totalOrderRefund > 0 ? (
+                      <div>
+                        {(selectedOrder.discountAmount || 0) > 0 && (
+                          <div style={{ textDecoration: 'line-through', color: 'var(--text-muted)', fontSize: '12px' }}>
+                            -{fmtCurrency(selectedOrder.discountAmount || 0)}
+                          </div>
+                        )}
+                        <span className="badge badge-neutral" style={{ fontSize: '11px', color: 'var(--color-danger)', fontWeight: 600 }}>
+                          Dibatalkan / Tidak Berlaku
+                        </span>
                       </div>
-                    )}
-                    {(selectedOrder.loyaltyDiscountAmount || 0) > 0 && (
-                      <div style={{ fontSize: '11px', color: '#10b981', fontWeight: 600, marginTop: '2px' }}>
-                        ⭐ Poin: -{fmtCurrency(selectedOrder.loyaltyDiscountAmount || 0)}
-                      </div>
+                    ) : (
+                      <>
+                        <div style={{ fontWeight: 700, fontSize: '14px', color: (selectedOrder.discountAmount || 0) > 0 ? 'var(--color-danger)' : 'var(--text-main)', fontFamily: 'var(--font-mono)' }}>
+                          {(selectedOrder.discountAmount || 0) > 0 ? `-${fmtCurrency(selectedOrder.discountAmount || 0)}` : '-'}
+                        </div>
+                        {selectedOrder.voucherCode && (
+                          <div style={{ fontSize: '11px', color: 'var(--brand-ocean)', fontWeight: 600, marginTop: '2px' }}>
+                            🏷️ Voucher: {selectedOrder.voucherCode}
+                          </div>
+                        )}
+                        {(selectedOrder.loyaltyDiscountAmount || 0) > 0 && (
+                          <div style={{ fontSize: '11px', color: '#10b981', fontWeight: 600, marginTop: '2px' }}>
+                            ⭐ Poin: -{fmtCurrency(selectedOrder.loyaltyDiscountAmount || 0)}
+                          </div>
+                        )}
+                      </>
                     )}
                   </div>
                   <div>
@@ -1091,6 +1386,9 @@ function SalesOrdersContent() {
                     <div style={{ fontWeight: 700, fontSize: '14px', color: (selectedOrder.taxAmount || 0) > 0 ? 'var(--brand-ocean)' : 'var(--text-main)', fontFamily: 'var(--font-mono)' }}>
                       {(selectedOrder.taxAmount || 0) > 0 ? `+${fmtCurrency(selectedOrder.taxAmount || 0)}` : '-'}
                     </div>
+                    {totalOrderRefund > 0 && (
+                      <div style={{ fontSize: '11px', color: 'var(--brand-ocean)', fontWeight: 600 }}>Net: +{fmtCurrency(netTaxSum)}</div>
+                    )}
                   </div>
                   {selectedOrder.roundingAmount !== undefined && selectedOrder.roundingAmount !== 0 && (
                     <div>
@@ -1101,10 +1399,19 @@ function SalesOrdersContent() {
                   <div style={{ borderLeft: '2px solid var(--brand-ocean)', paddingLeft: '12px' }}>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Grand Total Tagihan</div>
                     <strong style={{ fontSize: '16px', color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)' }}>{fmtCurrency(selectedOrder.totalAmount)}</strong>
+                    {totalOrderRefund > 0 && (
+                      <div>
+                        <div style={{ fontSize: '12px', color: 'var(--brand-ocean)', fontWeight: 700 }}>Net: {fmtCurrency(netOrderTotal)}</div>
+                        <div style={{ fontSize: '10.5px', color: 'var(--color-danger)', fontWeight: 600 }}>(-{fmtCurrency(totalOrderRefund)} Retur)</div>
+                      </div>
+                    )}
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Total Dibayar</div>
-                    <strong style={{ fontSize: '14px', color: 'var(--color-success)', fontFamily: 'var(--font-mono)' }}>{fmtCurrency(selectedOrder.paidAmount)}</strong>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Total Dibayar (Net)</div>
+                    <strong style={{ fontSize: '14px', color: 'var(--color-success)', fontFamily: 'var(--font-mono)' }}>{fmtCurrency(netPaidAmount)}</strong>
+                    {totalOrderRefund > 0 && (
+                      <div style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>Semula: {fmtCurrency(selectedOrder.paidAmount)} (Refund: -{fmtCurrency(totalOrderRefund)})</div>
+                    )}
                     {selectedOrder.changeAmount > 0 && (
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Kembalian: {fmtCurrency(selectedOrder.changeAmount)}</div>
                     )}
@@ -1210,15 +1517,16 @@ function SalesOrdersContent() {
                       <tr>
                         <th>{locale === 'id' ? 'Produk' : 'Product'}</th>
                         <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Qty' : 'Qty'}</th>
-                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Harga Satuan' : 'Unit Price'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Harga Satuan (Ekskl. Pajak)' : 'Unit Price (Excl. Tax)'}</th>
+                        <th style={{ textAlign: 'right', color: 'var(--brand-ocean)' }}>{locale === 'id' ? 'Harga Satuan (Inc. Pajak)' : 'Unit Price (Inc. Tax)'}</th>
                         <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Diskon Promo' : 'Discount'}</th>
                         <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Pajak (PPN)' : 'Tax'}</th>
-                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Subtotal Net' : 'Net Subtotal'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Subtotal Net (Inc. Pajak)' : 'Net Subtotal (Inc. Tax)'}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {selectedOrder.lines?.map((l) => {
-                        const { returnedQty, netQty, netSubtotal } = getLineReturnInfo(l);
+                        const { returnedQty, netQty, unitGross, unitPriceIncTax, lineDisc, netTax, originalTotalIncTax, netTotalIncTax } = getLineReturnInfo(l);
                         return (
                           <tr key={l.id}>
                             <td>
@@ -1235,25 +1543,52 @@ function SalesOrdersContent() {
                                 </div>
                               )}
                             </td>
-                            <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>{fmtCurrency(l.unitPrice)}</td>
-                            <td style={{ textAlign: 'right', color: 'var(--color-danger)', fontFamily: 'var(--font-mono)' }}>
-                              {l.discountAmount ? `-${fmtCurrency(l.discountAmount)}` : '-'}
+                            <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>{fmtCurrency(unitGross)}</td>
+                            <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', color: 'var(--brand-ocean)', fontWeight: 600 }}>
+                              {fmtCurrency(unitPriceIncTax)}
+                            </td>
+                            <td style={{ textAlign: 'right', color: 'var(--danger)', fontFamily: 'var(--font-mono)' }}>
+                              {isFullyReturned || isPartiallyReturned || totalOrderRefund > 0 ? (
+                                lineDisc > 0 ? (
+                                  <div>
+                                    <div style={{ textDecoration: 'line-through', color: 'var(--text-muted)', fontSize: '11px' }}>
+                                      -{fmtCurrency(lineDisc)}
+                                    </div>
+                                    <div style={{ color: 'var(--color-danger)', fontSize: '11px', fontWeight: 600 }}>
+                                      Batal (Rp 0)
+                                    </div>
+                                  </div>
+                                ) : '-'
+                              ) : (
+                                lineDisc > 0 ? `-${fmtCurrency(lineDisc)}` : '-'
+                              )}
                             </td>
                             <td style={{ textAlign: 'right', color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)' }}>
-                              {l.taxAmount ? `+${fmtCurrency(l.taxAmount)}` : '-'}
-                            </td>
-                            <td style={{ textAlign: 'right', fontWeight: 600, fontFamily: 'var(--font-mono)' }}>
                               {returnedQty > 0 ? (
                                 <div>
                                   <div style={{ textDecoration: 'line-through', color: 'var(--text-muted)', fontSize: '11px' }}>
-                                    {fmtCurrency(l.subtotal)}
+                                    +{fmtCurrency(l.taxAmount || 0)}
                                   </div>
-                                  <div style={{ color: 'var(--brand-ocean)' }}>
-                                    {fmtCurrency(netSubtotal)}
+                                  <div style={{ color: 'var(--brand-ocean)', fontWeight: 600 }}>
+                                    +{fmtCurrency(netTax)}
                                   </div>
                                 </div>
                               ) : (
-                                fmtCurrency(l.subtotal)
+                                l.taxAmount ? `+${fmtCurrency(l.taxAmount)}` : '-'
+                              )}
+                            </td>
+                            <td style={{ textAlign: 'right', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>
+                              {returnedQty > 0 ? (
+                                <div>
+                                  <div style={{ textDecoration: 'line-through', color: 'var(--text-muted)', fontSize: '11px' }}>
+                                    {fmtCurrency(originalTotalIncTax)}
+                                  </div>
+                                  <div style={{ color: 'var(--brand-ocean)', fontWeight: 800 }}>
+                                    {fmtCurrency(netTotalIncTax)}
+                                  </div>
+                                </div>
+                              ) : (
+                                fmtCurrency(originalTotalIncTax)
                               )}
                             </td>
                           </tr>
@@ -1275,17 +1610,151 @@ function SalesOrdersContent() {
                       </tr>
                     </thead>
                     <tbody>
-                      {selectedOrder.payments?.map((p) => (
-                        <tr key={p.id}>
-                          <td><strong>{p.paymentMethod?.name || 'Cash'}</strong></td>
-                          <td>{p.referenceNumber || '-'}</td>
-                          <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-success)' }}>
-                            {fmtCurrency(p.amount)}
+                      {selectedOrder.payments && selectedOrder.payments.length > 0 ? (
+                        <>
+                          {selectedOrder.payments.map((p) => (
+                            <tr key={p.id}>
+                              <td><strong>{p.paymentMethod?.name || 'Cash'}</strong></td>
+                              <td>{p.referenceNumber || '-'}</td>
+                              <td style={{ textAlign: 'right', fontWeight: 700, color: p.amount < 0 ? 'var(--color-danger)' : 'var(--color-success)' }}>
+                                {fmtCurrency(p.amount)}
+                              </td>
+                            </tr>
+                          ))}
+                          {totalOrderRefund > 0 && !selectedOrder.payments.some((p) => p.amount < 0) && (
+                            <tr style={{ background: 'rgba(239, 68, 68, 0.05)' }}>
+                              <td><strong style={{ color: 'var(--color-danger)' }}>↩️ Pengembalian Dana (Refund Kasir)</strong></td>
+                              <td>-</td>
+                              <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-danger)' }}>
+                                -{fmtCurrency(totalOrderRefund)}
+                              </td>
+                            </tr>
+                          )}
+                        </>
+                      ) : (
+                        <tr>
+                          <td colSpan={3} style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px', padding: '12px' }}>
+                            {locale === 'id' ? 'Belum ada pembayaran langsung (Tagihan Kredit/Piutang TOP)' : 'No direct cashier payments (TOP Credit / AR Account)'}
                           </td>
                         </tr>
-                      ))}
+                      )}
                     </tbody>
                   </table>
+                  {totalOrderRefund > 0 && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: 'var(--bg-canvas)', borderRadius: '6px', marginTop: '6px', border: '1px solid var(--border-subtle)', fontSize: '13px' }}>
+                      <span style={{ color: 'var(--text-muted)' }}>Total Pembayaran Bersih (Net Settle):</span>
+                      <strong style={{ fontSize: '15px', color: 'var(--color-success)', fontFamily: 'var(--font-mono)' }}>{fmtCurrency(netPaidAmount)}</strong>
+                    </div>
+                  )}
+                </div>
+
+                {/* Sales Invoice & AR Status Section */}
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                    <h4 style={{ fontSize: '14px', margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span>📄</span> <span>{locale === 'id' ? 'Informasi Faktur Penjualan & Piutang (AR)' : 'Sales Invoice & AR Status'}</span>
+                    </h4>
+                    <Link href="/sales/invoices" className="btn btn-ghost btn-sm" style={{ fontSize: '12px', color: 'var(--brand-ocean)' }}>
+                      {locale === 'id' ? 'Buka Menu Faktur ↗' : 'View Invoices ↗'}
+                    </Link>
+                  </div>
+
+                  {selectedOrder.invoices && selectedOrder.invoices.length > 0 ? (
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          <th>{locale === 'id' ? 'No. Faktur' : 'Invoice #'}</th>
+                          <th>{locale === 'id' ? 'Tgl Jatuh Tempo' : 'Due Date'}</th>
+                          <th>{locale === 'id' ? 'Status Faktur' : 'Status'}</th>
+                          <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Total Tagihan' : 'Invoice Total'}</th>
+                          <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Sisa Piutang (AR)' : 'Outstanding'}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {selectedOrder.invoices.map((inv) => {
+                          const isVoided = inv.status === 'VOIDED';
+                          const hasPartialReturn = totalOrderRefund > 0 && !isVoided;
+                          const netInvoiceTotal = Math.max(0, Number(inv.totalAmount ?? selectedOrder.totalAmount) - totalOrderRefund);
+
+                          return (
+                            <tr key={inv.id} style={{ opacity: isVoided ? 0.65 : 1 }}>
+                              <td>
+                                <strong style={{ fontFamily: 'var(--font-mono)', color: isVoided ? 'var(--text-muted)' : 'var(--brand-ocean)' }}>
+                                  {inv.invoiceNumber}
+                                </strong>
+                              </td>
+                              <td>{fmtDate(inv.dueDate || undefined)}</td>
+                              <td>
+                                <span className={`badge ${
+                                  inv.status === 'PAID' && hasPartialReturn ? 'badge-warning' :
+                                  inv.status === 'PAID' ? 'badge-success' :
+                                  inv.status === 'PARTIALLY_PAID' ? 'badge-warning' :
+                                  inv.status === 'VOIDED' ? 'badge-danger' : 'badge-neutral'
+                                }`} style={{
+                                  fontSize: '11px',
+                                  background: hasPartialReturn && inv.status === 'PAID' ? 'rgba(245, 158, 11, 0.15)' : undefined,
+                                  color: hasPartialReturn && inv.status === 'PAID' ? '#d97706' : undefined,
+                                  border: hasPartialReturn && inv.status === 'PAID' ? '1px solid rgba(245, 158, 11, 0.3)' : undefined,
+                                  fontWeight: 600,
+                                }}>
+                                  {hasPartialReturn && inv.status === 'PAID' ? 'PARTIAL RETUR (LUNAS)' : inv.status}
+                                </span>
+                              </td>
+                              <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
+                                <div>{fmtCurrency(inv.totalAmount ?? selectedOrder.totalAmount)}</div>
+                                {hasPartialReturn && (
+                                  <div>
+                                    <div style={{ fontSize: '11px', color: 'var(--brand-ocean)', fontWeight: 700 }}>
+                                      Net: {fmtCurrency(netInvoiceTotal)}
+                                    </div>
+                                    <div style={{ fontSize: '10px', color: 'var(--color-danger)', fontWeight: 600 }}>
+                                      (-{fmtCurrency(totalOrderRefund)} Retur)
+                                    </div>
+                                  </div>
+                                )}
+                              </td>
+                              <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, color: isVoided ? 'var(--text-muted)' : (Number(inv.outstandingAmount) > 0 ? 'var(--color-danger)' : 'var(--color-success)') }}>
+                                {isVoided ? (
+                                  <div>
+                                    <span>Rp 0</span>
+                                    <div style={{ fontSize: '10px', color: 'var(--color-danger)' }}>Dibatalkan (VOID)</div>
+                                  </div>
+                                ) : (
+                                  fmtCurrency(inv.outstandingAmount)
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  ) : (
+                    <div style={{
+                      padding: '12px 16px',
+                      borderRadius: '6px',
+                      backgroundColor: 'var(--bg-secondary)',
+                      border: '1px dashed var(--border-color)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      fontSize: '13px',
+                    }}>
+                      <div style={{ color: 'var(--text-muted)' }}>
+                        {isTopOrder(selectedOrder)
+                          ? (locale === 'id'
+                              ? '⏳ Pesanan ini belum difakturkan. Anda dapat mengkonsolidasikan pesanan ini ke Faktur Penjualan pada menu Faktur Penjualan.'
+                              : '⏳ This TOP order has not been invoiced yet. Consolidate it on the Sales Invoices page.')
+                          : (locale === 'id'
+                              ? '🧾 Transaksi langsung kasir POS dengan cetak struk otomatis.'
+                              : '🧾 Direct cashier POS sale with instant receipt print.')}
+                      </div>
+                      {isTopOrder(selectedOrder) && selectedOrder.status !== 'VOIDED' && (
+                        <Link href="/sales/invoices" className="btn btn-primary btn-sm" style={{ whiteSpace: 'nowrap', marginLeft: '12px' }}>
+                          📄 {locale === 'id' ? 'Buat Faktur Penjualan' : 'Create Invoice'}
+                        </Link>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div style={{
@@ -1300,38 +1769,53 @@ function SalesOrdersContent() {
                   {/* Left Side: Hazardous & Reversible Actions */}
                   <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
                     {(() => {
-                      const orderReturns = (selectedOrder.returns && selectedOrder.returns.length > 0)
-                        ? selectedOrder.returns
-                        : returnsList.filter((r) => r.salesOrderId === selectedOrder.id || r.salesOrder?.id === selectedOrder.id);
-                      const hasReturns = orderReturns.length > 0;
-                      const totalReturnedQty = orderReturns.reduce((sum: number, r: any) => sum + (r.lines ? r.lines.reduce((s: number, l: any) => s + (Number(l.quantity) || 0), 0) : 0), 0);
-                      const totalOrderedQty = (selectedOrder.lines || []).reduce((s: number, l: any) => s + (Number(l.quantity) || 0), 0);
-                      const isFullyReturned = selectedOrder.status === 'REFUNDED' || (totalOrderedQty > 0 && totalReturnedQty >= totalOrderedQty) || (hasReturns && totalReturnedQty === 0 && totalOrderedQty === 0);
-                      const isPartiallyReturned = !isFullyReturned && (totalReturnedQty > 0 || hasReturns);
+                      const activeInvoices = selectedOrder.invoices?.filter((inv) => inv.status !== 'VOIDED') || [];
+                      if (isTopOrder(selectedOrder) && activeInvoices.length > 0) {
+                        return (
+                          <div style={{
+                            padding: '8px 12px',
+                            borderRadius: '6px',
+                            background: 'rgba(56, 189, 248, 0.1)',
+                            border: '1px solid rgba(56, 189, 248, 0.3)',
+                            fontSize: '12px',
+                            color: 'var(--brand-ocean)',
+                            fontWeight: 600,
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                          }}>
+                            <span>ℹ️</span>
+                            <span>
+                              {locale === 'id'
+                                ? `Pesanan TOP ini telah difakturkan (${activeInvoices[0]?.invoiceNumber}). Pembatalan dan retur dikelola melalui menu Faktur Penjualan.`
+                                : `This TOP order is invoiced (${activeInvoices[0]?.invoiceNumber}). Void & returns are managed via Sales Invoices.`}
+                            </span>
+                          </div>
+                        );
+                      }
+
+                      const isPosDirect = !isTopOrder(selectedOrder);
 
                       return (
-                        <>
-                          {selectedOrder.status !== 'VOIDED' && selectedOrder.status !== 'REFUNDED' && !isFullyReturned && !isPartiallyReturned && !hasReturns && (
-                            <button
-                              type="button"
-                              className="btn btn-danger btn-sm"
-                              onClick={() => setVoidModalOpen(true)}
-                              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                            >
-                              <span>⚠️</span> <span>Batalkan (Void)</span>
-                            </button>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                            {selectedOrder.status !== 'VOIDED' && selectedOrder.status !== 'REFUNDED' && (
+                              <button
+                                type="button"
+                                className="btn btn-danger btn-sm"
+                                onClick={() => setVoidModalOpen(true)}
+                                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                              >
+                                <span>⚠️</span> <span>Batalkan Transaksi (Void Penuh)</span>
+                              </button>
+                            )}
+                          </div>
+                          {isPosDirect && selectedOrder.status !== 'VOIDED' && selectedOrder.status !== 'REFUNDED' && (
+                            <div style={{ fontSize: '11px', color: 'var(--text-muted)', maxWidth: '500px' }}>
+                              💡 <strong>Aturan Transaksi Kasir POS</strong>: Pembatalan dilakukan secara <strong>Void Penuh</strong>. Jika pelanggan hanya mengembalikan sebagian barang, lakukan Void lalu kasir membuat transaksi baru di POS untuk barang yang dipertahankan agar aturan diskon & promo terhitung ulang secara akurat.
+                            </div>
                           )}
-                          {selectedOrder.status !== 'VOIDED' && !isFullyReturned && (
-                            <button
-                              type="button"
-                              className="btn btn-warning btn-sm"
-                              onClick={() => setReturnModalOpen(true)}
-                              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                            >
-                              <span>🔄</span> <span>Retur / Refund</span>
-                            </button>
-                          )}
-                        </>
+                        </div>
                       );
                     })()}
                   </div>
@@ -1421,6 +1905,11 @@ function SalesOrdersContent() {
                 onClick={() => {
                   setFormOrderMode('TOP_ORDER');
                   setFormTOP('NET_30');
+                  const curr = customers.find((c) => c.id === formCustomerId);
+                  const isTop = curr && (curr.allowTop === true || String(curr.allowTop) === 'true' || Number(curr.allowTop) === 1);
+                  if (!isTop) {
+                    setFormCustomerId('');
+                  }
                 }}
               >
                 📦 Pesanan Penjualan TOP (B2B Multi-Order)
@@ -1494,20 +1983,45 @@ function SalesOrdersContent() {
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
                     Pelanggan / Customer {formOrderMode === 'TOP_ORDER' && <span style={{ color: 'var(--color-danger)' }}>*</span>}
                   </label>
-                  <SearchableSelect
-                    options={[
-                      ...(formOrderMode === 'DIRECT_CASH' ? [{ value: '', label: '👤 Pelanggan Umum / Walk-in', subLabel: 'Penjualan Langsung Non-Member' }] : []),
-                      ...customers.map((c) => ({
-                        value: c.id,
-                        label: `👤 ${c.name}`,
-                        subLabel: `${c.phone ? `📞 ${c.phone}` : 'Member'}${c.allowTop ? ' • ✓ TOP' : ''}${c.paymentTerm ? ` • ${c.paymentTerm.name}` : ''}`,
-                      }))
-                    ]}
-                    value={formCustomerId}
-                    onChange={(val) => setFormCustomerId(val)}
-                    placeholder={formOrderMode === 'TOP_ORDER' ? '-- Pilih Pelanggan TOP --' : '-- Pelanggan Umum / Pilih Pelanggan --'}
-                    searchPlaceholder="Cari nama atau no. telepon pelanggan..."
-                  />
+                  {(() => {
+                    const topCustomers = customers.filter((c) => c.allowTop === true || String(c.allowTop) === 'true' || Number(c.allowTop) === 1);
+                    const displayedCustomers = formOrderMode === 'TOP_ORDER' ? topCustomers : customers;
+
+                    return (
+                      <>
+                        <SearchableSelect
+                          options={[
+                            ...(formOrderMode === 'DIRECT_CASH' ? [{ value: '', label: '👤 Pelanggan Umum / Walk-in', subLabel: 'Penjualan Langsung Non-Member' }] : []),
+                            ...displayedCustomers.map((c) => ({
+                              value: c.id,
+                              label: `👤 ${c.name} (${c.code || 'NO-CODE'})`,
+                              subLabel: `${c.phone ? `📞 ${c.phone}` : 'Member'}${c.allowTop ? ' • ✓ TOP/Kredit Aktif' : ''}${c.paymentTerm ? ` • ${c.paymentTerm.name}` : ''}`,
+                            }))
+                          ]}
+                          value={formCustomerId}
+                          onChange={(val) => {
+                            setFormCustomerId(val);
+                            const cust = customers.find((c) => c.id === val);
+                            if (cust?.paymentTerm?.name) {
+                              if (cust.paymentTerm.dueDays === 7) setFormTOP('NET_7');
+                              else if (cust.paymentTerm.dueDays === 14) setFormTOP('NET_14');
+                              else if (cust.paymentTerm.dueDays === 30) setFormTOP('NET_30');
+                              else if (cust.paymentTerm.dueDays === 60) setFormTOP('NET_60');
+                            }
+                          }}
+                          placeholder={formOrderMode === 'TOP_ORDER' ? (topCustomers.length > 0 ? '-- Pilih Pelanggan TOP Berizin Kredit --' : '-- Tidak ada pelanggan dengan izin TOP --') : '-- Pelanggan Umum / Pilih Pelanggan --'}
+                          searchPlaceholder="Cari nama atau no. telepon pelanggan..."
+                        />
+                        {formOrderMode === 'TOP_ORDER' && (
+                          <div style={{ fontSize: '11px', color: topCustomers.length > 0 ? 'var(--text-muted)' : 'var(--color-warning)', marginTop: '4px' }}>
+                            {topCustomers.length > 0
+                              ? `💡 Menampilkan ${topCustomers.length} pelanggan yang memiliki izin fasilitas kredit/TOP.`
+                              : '⚠️ Belum ada pelanggan berizin kredit (Allow Credit/TOP). Aktifkan di Master Kontak Pelanggan.'}
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
@@ -2076,6 +2590,25 @@ function SalesOrdersContent() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
+                  {locale === 'id' ? 'Pilih Supervisor / Otorisator' : 'Supervisor / Authorizer'} <span style={{ color: 'var(--color-danger)' }}>*</span>
+                </label>
+                <select
+                  className="form-control"
+                  value={returnSupervisorUserId}
+                  onChange={(e) => setReturnSupervisorUserId(e.target.value)}
+                  required
+                >
+                  <option value="">-- {locale === 'id' ? 'Pilih Supervisor yang Otorisasi' : 'Select Authorizing Supervisor'} --</option>
+                  {supervisors.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.displayName} ({s.roles?.join(', ') || 'Supervisor'})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
                   PIN Supervisor (Otorisasi Retur) <span style={{ color: 'var(--color-danger)' }}>*</span>
                 </label>
                 <input
@@ -2401,6 +2934,25 @@ function SalesOrdersContent() {
                 placeholder={locale === 'id' ? 'Contoh: Kesalahan input kasir / pelanggan batal bayar...' : 'e.g. Cashier input mistake / customer cancelled payment...'}
                 required
               />
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
+                {locale === 'id' ? 'Pilih Supervisor / Otorisator' : 'Supervisor / Authorizer'} <span style={{ color: 'var(--color-danger)' }}>*</span>
+              </label>
+              <select
+                className="form-control"
+                value={voidSupervisorUserId}
+                onChange={(e) => setVoidSupervisorUserId(e.target.value)}
+                required
+              >
+                <option value="">-- {locale === 'id' ? 'Pilih Supervisor yang Otorisasi' : 'Select Authorizing Supervisor'} --</option>
+                {supervisors.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.displayName} ({s.roles?.join(', ') || 'Supervisor'})
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>

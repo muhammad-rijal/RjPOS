@@ -106,7 +106,7 @@ interface PurchaseInvoiceItem {
   purchaseReceipt?: { id: string; receiptNumber: string; purchaseOrder?: { id: string; poNumber: string } };
   invoiceDate: string;
   dueDate?: string;
-  status: 'UNPAID' | 'PARTIALLY_PAID' | 'PAID' | 'CANCELLED';
+  status: 'UNPAID' | 'PARTIALLY_PAID' | 'PAID' | 'CANCELLED' | 'VOIDED';
   subtotal: number;
   taxAmount: number;
   totalAmount: number;
@@ -121,7 +121,8 @@ const STATUS_MAP: Record<string, { label: string; badge: string }> = {
   UNPAID: { label: 'Belum Lunas', badge: 'badge-danger' },
   PARTIALLY_PAID: { label: 'Dibayar Sebagian', badge: 'badge-warning' },
   PAID: { label: 'Lunas', badge: 'badge-success' },
-  CANCELLED: { label: 'Dibatalkan', badge: 'badge-neutral' },
+  CANCELLED: { label: 'Dibatalkan (VOID)', badge: 'badge-neutral' },
+  VOIDED: { label: 'Dibatalkan (VOID)', badge: 'badge-neutral' },
 };
 
 function VendorBillsContent() {
@@ -185,9 +186,13 @@ function VendorBillsContent() {
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [detailInvoice, setDetailInvoice] = useState<PurchaseInvoiceItem | null>(null);
 
+  // Supervisor list for PIN authorization
+  const [supervisors, setSupervisors] = useState<any[]>([]);
+
   // Void Bill Modal State
   const [voidBillModalOpen, setVoidBillModalOpen] = useState(false);
   const [billToVoid, setBillToVoid] = useState<PurchaseInvoiceItem | null>(null);
+  const [voidBillSupervisorUserId, setVoidBillSupervisorUserId] = useState('');
   const [voidBillPin, setVoidBillPin] = useState('');
   const [voidBillReason, setVoidBillReason] = useState('');
   const [submittingVoidBill, setSubmittingVoidBill] = useState(false);
@@ -195,9 +200,20 @@ function VendorBillsContent() {
   // Void AP Payment Modal State
   const [voidPaymentModalOpen, setVoidPaymentModalOpen] = useState(false);
   const [allocationToVoid, setAllocationToVoid] = useState<ApAllocationItem | null>(null);
+  const [voidPaymentSupervisorUserId, setVoidPaymentSupervisorUserId] = useState('');
   const [voidPaymentPin, setVoidPaymentPin] = useState('');
   const [voidPaymentReason, setVoidPaymentReason] = useState('');
   const [submittingVoidPayment, setSubmittingVoidPayment] = useState(false);
+
+  const loadSupervisors = async () => {
+    try {
+      const res: any = await api.get('/company/supervisors');
+      const sups = Array.isArray(res) ? res : res?.data || [];
+      setSupervisors(sups);
+    } catch (e) {
+      console.warn('Failed loading supervisors', e);
+    }
+  };
 
   const handleOpenVoidBill = (bill: PurchaseInvoiceItem) => {
     const paidSoFar = bill.totalAmount - bill.outstandingAmount;
@@ -205,7 +221,9 @@ function VendorBillsContent() {
       showToast(locale === 'id' ? `Tagihan #${bill.invoiceNumber} memiliki pembayaran aktif sebesar ${fmtCurrency(paidSoFar)}. Silakan lakukan Batal Bayar pada riwayat pembayaran terlebih dahulu.` : `Bill #${bill.invoiceNumber} has active payments. Please void payments first.`, 'error');
       return;
     }
+    loadSupervisors();
     setBillToVoid(bill);
+    setVoidBillSupervisorUserId('');
     setVoidBillPin('');
     setVoidBillReason('');
     setVoidBillModalOpen(true);
@@ -218,11 +236,16 @@ function VendorBillsContent() {
       showToast('PIN Supervisor dan Alasan Batal Tagihan wajib diisi', 'error');
       return;
     }
+    if (supervisors.length > 0 && !voidBillSupervisorUserId) {
+      showToast('Pilih User Supervisor yang memberikan otorisasi', 'error');
+      return;
+    }
 
     setSubmittingVoidBill(true);
     try {
       await api.post(`/procurement/purchase-invoices/${billToVoid.id}/void`, {
         supervisorPin: voidBillPin,
+        supervisorUserId: voidBillSupervisorUserId || undefined,
         reason: voidBillReason,
       });
       showToast(locale === 'id' ? `Tagihan #${billToVoid.invoiceNumber} berhasil dibatalkan (VOID).` : `Bill #${billToVoid.invoiceNumber} voided.`, 'success');
@@ -238,7 +261,9 @@ function VendorBillsContent() {
   };
 
   const handleOpenVoidPayment = (alloc: ApAllocationItem) => {
+    loadSupervisors();
     setAllocationToVoid(alloc);
+    setVoidPaymentSupervisorUserId('');
     setVoidPaymentPin('');
     setVoidPaymentReason('');
     setVoidPaymentModalOpen(true);
@@ -251,11 +276,16 @@ function VendorBillsContent() {
       showToast('PIN Supervisor dan Alasan Batal Bayar wajib diisi', 'error');
       return;
     }
+    if (supervisors.length > 0 && !voidPaymentSupervisorUserId) {
+      showToast('Pilih User Supervisor yang memberikan otorisasi', 'error');
+      return;
+    }
 
     setSubmittingVoidPayment(true);
     try {
       await api.post(`/procurement/purchase-invoices/payments/${allocationToVoid.id}/void`, {
         supervisorPin: voidPaymentPin,
+        supervisorUserId: voidPaymentSupervisorUserId || undefined,
         reason: voidPaymentReason,
       });
       showToast(locale === 'id' ? 'Pembayaran vendor berhasil dibatalkan (VOID).' : 'AP Payment voided.', 'success');
@@ -278,11 +308,12 @@ function VendorBillsContent() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [invRes, poRes, pmRes, taxesRes] = await Promise.all([
+      const [invRes, poRes, pmRes, taxesRes, supsRes] = await Promise.all([
         api.get<PurchaseInvoiceItem[]>('/procurement/purchase-invoices'),
         api.get<PurchaseOrderOption[]>('/procurement/purchase-orders'),
         api.get<PaymentMethodOption[]>('/company/payment-methods'),
         api.get<TaxOption[]>('/company/taxes').catch(() => []),
+        api.get<any[]>('/company/supervisors').catch(() => []),
       ]);
 
       setInvoices(Array.isArray(invRes) ? invRes : (invRes as any)?.data || []);
@@ -290,6 +321,8 @@ function VendorBillsContent() {
       setPurchaseOrders(allPos.filter((p: any) => p.status !== 'DRAFT' && p.status !== 'CANCELLED'));
       setPaymentMethods(Array.isArray(pmRes) ? pmRes : (pmRes as any)?.data || []);
       setTaxes(Array.isArray(taxesRes) ? taxesRes : []);
+      const sups = Array.isArray(supsRes) ? supsRes : (supsRes as any)?.data || [];
+      setSupervisors(sups);
     } catch (err: any) {
       console.warn('Failed loading vendor bills data:', err);
     } finally {
@@ -535,12 +568,71 @@ function VendorBillsContent() {
   const fmtDate = (d?: string) =>
     d ? new Date(d).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US', { dateStyle: 'medium' }) : '-';
 
-  const totalOutstanding = invoices.reduce((s, i) => s + (i.status !== 'CANCELLED' ? Number(i.outstandingAmount || 0) : 0), 0);
-  const totalInvoiced = invoices.reduce((s, i) => s + (i.status !== 'CANCELLED' ? Number(i.totalAmount || 0) : 0), 0);
+  const getDueDateStatus = (dueDate?: string, isPaidOrVoid?: boolean) => {
+    if (!dueDate || isPaidOrVoid) return null;
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    const due = new Date(dueDate);
+    due.setHours(0, 0, 0, 0);
+    const diffTime = due.getTime() - now.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    if (diffDays < 0) {
+      return {
+        label: `Lewat ${Math.abs(diffDays)} Hari`,
+        isOverdue: true,
+        color: 'var(--color-danger, #ef4444)',
+        bg: 'rgba(239, 68, 68, 0.1)',
+        border: 'rgba(239, 68, 68, 0.3)',
+        icon: '🚨',
+      };
+    }
+    if (diffDays === 0) {
+      return {
+        label: 'Jatuh Tempo Hari Ini',
+        isDueToday: true,
+        color: '#f97316',
+        bg: 'rgba(249, 115, 22, 0.12)',
+        border: 'rgba(249, 115, 22, 0.35)',
+        icon: '⚠️',
+      };
+    }
+    if (diffDays <= 3) {
+      return {
+        label: `Sisa ${diffDays} Hari`,
+        isUrgent: true,
+        color: '#ca8a04',
+        bg: 'rgba(234, 179, 8, 0.12)',
+        border: 'rgba(234, 179, 8, 0.35)',
+        icon: '⏳',
+      };
+    }
+    return {
+      label: `Sisa ${diffDays} Hari`,
+      color: 'var(--text-muted)',
+      bg: 'var(--bg-canvas, #f3f4f6)',
+      border: 'var(--border-subtle, #e5e7eb)',
+      icon: '📅',
+    };
+  };
+
+  const totalOutstanding = invoices.reduce((s, i) => s + (i.status !== 'CANCELLED' && i.status !== 'VOIDED' ? Number(i.outstandingAmount || 0) : 0), 0);
+  const totalInvoiced = invoices.reduce((s, i) => s + (i.status !== 'CANCELLED' && i.status !== 'VOIDED' ? Number(i.totalAmount || 0) : 0), 0);
   const totalPaid = totalInvoiced - totalOutstanding;
 
+  const overdueBills = invoices.filter((i) => {
+    if (i.status === 'PAID' || i.status === 'CANCELLED' || i.status === 'VOIDED' || (i.outstandingAmount || 0) <= 0.001) return false;
+    return i.dueDate && new Date(i.dueDate) < new Date();
+  });
+  const overdueTotalAmount = overdueBills.reduce((s, i) => s + Number(i.outstandingAmount || 0), 0);
+
   const filteredInvoices = invoices.filter((inv) => {
-    if (statusFilter !== 'ALL' && inv.status !== statusFilter) return false;
+    if (statusFilter === 'OVERDUE') {
+      if (inv.status === 'PAID' || inv.status === 'CANCELLED' || inv.status === 'VOIDED' || (inv.outstandingAmount || 0) <= 0.001) return false;
+      if (!inv.dueDate || new Date(inv.dueDate) >= new Date()) return false;
+    } else if (statusFilter !== 'ALL' && inv.status !== statusFilter) {
+      return false;
+    }
     if (!search) return true;
     const q = search.toLowerCase();
     return (
@@ -581,6 +673,40 @@ function VendorBillsContent() {
         </div>
       </div>
 
+      {/* Due Date Overdue Alert Banner */}
+      {overdueBills.length > 0 && (
+        <div
+          style={{
+            background: 'rgba(239, 68, 68, 0.08)',
+            border: '1px solid rgba(239, 68, 68, 0.25)',
+            borderRadius: '8px',
+            padding: '12px 16px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--danger, #ef4444)' }}>
+            <span style={{ fontSize: '20px' }}>🚨</span>
+            <div style={{ fontSize: '13px' }}>
+              <strong>Perhatian Hutang Jatuh Tempo:</strong> Terdapat{' '}
+              <strong>{overdueBills.length} Tagihan Vendor (Bill)</strong> yang telah melewati tanggal jatuh tempo dengan sisa tagihan{' '}
+              <strong>{fmtCurrency(overdueTotalAmount)}</strong>.
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn btn-xs btn-outline"
+            style={{ borderColor: 'var(--danger, #ef4444)', color: 'var(--danger, #ef4444)', fontWeight: 600 }}
+            onClick={() => setStatusFilter(statusFilter === 'OVERDUE' ? 'ALL' : 'OVERDUE')}
+          >
+            {statusFilter === 'OVERDUE' ? '✕ Tampilkan Semua' : '🔍 Lihat Tagihan Lewat Tempo'}
+          </button>
+        </div>
+      )}
+
       {/* KPI Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
         <div className="card" style={{ padding: '16px' }}>
@@ -619,7 +745,7 @@ function VendorBillsContent() {
             />
           </div>
           <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
-            {['ALL', 'UNPAID', 'PARTIALLY_PAID', 'PAID'].map((st) => (
+            {['ALL', 'UNPAID', 'PARTIALLY_PAID', 'PAID', 'CANCELLED'].map((st) => (
               <button
                 key={st}
                 type="button"
@@ -629,6 +755,16 @@ function VendorBillsContent() {
                 {st === 'ALL' ? (locale === 'id' ? 'Semua' : 'All') : STATUS_MAP[st]?.label || st}
               </button>
             ))}
+            {overdueBills.length > 0 && (
+              <button
+                type="button"
+                className={`btn btn-sm ${statusFilter === 'OVERDUE' ? 'btn-danger' : 'btn-secondary'}`}
+                style={statusFilter !== 'OVERDUE' ? { borderColor: 'rgba(239, 68, 68, 0.4)', color: 'var(--danger, #ef4444)' } : {}}
+                onClick={() => setStatusFilter('OVERDUE')}
+              >
+                🚨 {locale === 'id' ? `Lewat Tempo (${overdueBills.length})` : `Overdue (${overdueBills.length})`}
+              </button>
+            )}
           </div>
           <button type="button" onClick={loadData} className="btn btn-secondary" title="Refresh">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -673,8 +809,9 @@ function VendorBillsContent() {
               ) : (
                 paginatedInvoices.map((inv) => {
                   const st = STATUS_MAP[inv.status] || { label: inv.status, badge: 'badge-neutral' };
-                  const canPay = inv.status !== 'PAID' && inv.status !== 'CANCELLED' && inv.outstandingAmount > 0;
-                  const isOverdue = inv.dueDate && new Date(inv.dueDate) < new Date() && inv.outstandingAmount > 0;
+                  const canPay = inv.status !== 'PAID' && inv.status !== 'CANCELLED' && inv.status !== 'VOIDED' && inv.outstandingAmount > 0;
+                  const isSettled = inv.status === 'PAID' || inv.status === 'CANCELLED' || inv.status === 'VOIDED' || (inv.outstandingAmount || 0) <= 0.001;
+                  const dueStatus = getDueDateStatus(inv.dueDate, isSettled);
 
                   return (
                     <tr key={inv.id}>
@@ -687,9 +824,27 @@ function VendorBillsContent() {
                       </td>
                       <td>{fmtDate(inv.invoiceDate)}</td>
                       <td>
-                        <span style={{ color: isOverdue ? 'var(--danger)' : 'inherit', fontWeight: isOverdue ? 700 : 400 }}>
-                          {fmtDate(inv.dueDate)} {isOverdue && '⚠️'}
-                        </span>
+                        <div>{fmtDate(inv.dueDate)}</div>
+                        {dueStatus && (
+                          <div
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              fontSize: '10px',
+                              fontWeight: 700,
+                              color: dueStatus.color,
+                              background: dueStatus.bg,
+                              border: `1px solid ${dueStatus.border}`,
+                              borderRadius: '4px',
+                              padding: '1px 6px',
+                              marginTop: '3px',
+                            }}
+                          >
+                            <span>{dueStatus.icon}</span>
+                            <span>{dueStatus.label}</span>
+                          </div>
+                        )}
                       </td>
                       <td>
                         <span className={`badge ${st.badge}`}>{st.label}</span>
@@ -1372,6 +1527,23 @@ function VendorBillsContent() {
                 </div>
 
                 <div>
+                  <label className="form-label">{locale === 'id' ? 'Supervisor / Otorisator *' : 'Supervisor / Authorizer *'}</label>
+                  <select
+                    className="form-control"
+                    value={voidBillSupervisorUserId}
+                    onChange={(e) => setVoidBillSupervisorUserId(e.target.value)}
+                    required
+                  >
+                    <option value="">-- {locale === 'id' ? 'Pilih Supervisor yang Otorisasi' : 'Select Authorizing Supervisor'} --</option>
+                    {supervisors.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.displayName} ({Array.isArray(s.roles) ? s.roles.join(', ') : s.roles || 'Supervisor'})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
                   <label className="form-label">{locale === 'id' ? 'PIN Supervisor *' : 'Supervisor PIN *'}</label>
                   <input
                     type="password"
@@ -1452,6 +1624,23 @@ function VendorBillsContent() {
                       ? '⚠️ Pembatalan pembayaran akan mengembalikan sisa hutang ke tagihan vendor dan kartu hutang supplier.'
                       : '⚠️ Voiding this payment will restore the outstanding debt balance.'}
                   </div>
+                </div>
+
+                <div>
+                  <label className="form-label">{locale === 'id' ? 'Supervisor / Otorisator *' : 'Supervisor / Authorizer *'}</label>
+                  <select
+                    className="form-control"
+                    value={voidPaymentSupervisorUserId}
+                    onChange={(e) => setVoidPaymentSupervisorUserId(e.target.value)}
+                    required
+                  >
+                    <option value="">-- {locale === 'id' ? 'Pilih Supervisor yang Otorisasi' : 'Select Authorizing Supervisor'} --</option>
+                    {supervisors.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.displayName} ({Array.isArray(s.roles) ? s.roles.join(', ') : s.roles || 'Supervisor'})
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>

@@ -132,6 +132,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Load initial session on mount
   useEffect(() => {
+    const safetyTimer = setTimeout(() => {
+      setIsLoading((prev) => {
+        if (prev) {
+          console.warn('Auth initialization reached safety timeout (3.5s). Releasing loading screen.');
+          return false;
+        }
+        return false;
+      });
+    }, 3500);
+
     try {
       const storedToken = safeLocalStorage.getItem('rjpos_access_token');
       const storedUser = safeLocalStorage.getItem('rjpos_user');
@@ -169,6 +179,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.error('Failed to load local auth state', e);
       setIsLoading(false);
     }
+
+    return () => clearTimeout(safetyTimer);
   }, []);
 
   const fetchUserResources = async () => {

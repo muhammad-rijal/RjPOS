@@ -141,6 +141,7 @@ enum PurchaseInvoiceStatus {
   PARTIALLY_PAID
   PAID
   CANCELLED
+  VOIDED
 }
 
 enum AdjustmentStatus {
@@ -194,6 +195,7 @@ enum SalesInvoiceStatus {
   PARTIALLY_PAID
   PAID
   VOIDED
+  CANCELLED
 }
 
 enum SalesPaymentStatus {
@@ -219,6 +221,8 @@ enum ArStatus {
   PAID
   OVERDUE
   WRITTEN_OFF
+  CANCELLED
+  VOIDED
 }
 
 enum ApStatus {
@@ -226,6 +230,8 @@ enum ApStatus {
   PARTIALLY_PAID
   PAID
   OVERDUE
+  CANCELLED
+  VOIDED
 }
 
 enum CreditNoteStatus {

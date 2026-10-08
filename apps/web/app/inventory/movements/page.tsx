@@ -110,7 +110,7 @@ export default function StockMovementsPage() {
         api.get<WarehouseOption[]>('/company/warehouses'),
         api.get<{ items: ProductOption[] }>('/catalog/products?limit=100'),
         api.get<OutletOption[]>('/company/outlets'),
-        api.get<UserOption[]>('/access/users').catch(() => []),
+        api.get<any[]>('/company/supervisors').catch(() => []),
       ]);
 
       const loadedWhs = whRes || [];
@@ -680,7 +680,7 @@ export default function StockMovementsPage() {
                     options={users.map((u) => ({
                       value: u.id,
                       label: u.displayName,
-                      subLabel: (u.roles && u.roles.length > 0 ? u.roles.map((r) => r.name).join(', ') : u.email),
+                      subLabel: (u.roles && u.roles.length > 0 ? (Array.isArray(u.roles) ? (typeof u.roles[0] === 'string' ? u.roles.join(', ') : u.roles.map((r: any) => r.name || r).join(', ')) : String(u.roles)) : u.email),
                     }))}
                     value={formData.supervisorUserId}
                     onChange={(val) => setFormData((prev) => ({ ...prev, supervisorUserId: val }))}

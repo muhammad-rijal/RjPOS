@@ -166,13 +166,16 @@ export class ContactsService {
 
   async listCustomers(organizationId: string, query: CustomerQueryDto) {
     const page = query.page ?? 1;
-    const limit = Math.min(query.limit ?? 20, 100);
+    const limit = Math.min(query.limit ?? 20, 1000);
     const skip = (page - 1) * limit;
 
     const where: any = { organizationId };
     if (!query.includeArchived) where.isArchived = false;
     if (query.status) where.status = query.status;
     if (query.memberLevelId) where.memberLevelId = query.memberLevelId;
+    if (query.allowTop !== undefined) {
+      where.allowTop = String(query.allowTop) === 'true' || query.allowTop === true;
+    }
     if (query.search) {
       where.OR = [
         { code: { contains: query.search } },

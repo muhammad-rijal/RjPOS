@@ -243,6 +243,10 @@ export class CustomerQueryDto {
   @IsOptional()
   includeArchived?: boolean;
 
+  @ApiPropertyOptional({ type: Boolean, description: 'Filter by TOP/Credit allowed flag' })
+  @IsOptional()
+  allowTop?: boolean;
+
   @ApiPropertyOptional({ type: Number, example: 1, default: 1 })
   @IsInt()
   @Min(1)

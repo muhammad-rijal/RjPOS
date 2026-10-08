@@ -103,6 +103,7 @@ export class CustomerCreditService {
         organizationId,
         dto.supervisorPin,
         allowedTopRoles,
+        dto.supervisorUserId,
       );
       if (pinAuth.authorized) {
         supervisorApproved = true;

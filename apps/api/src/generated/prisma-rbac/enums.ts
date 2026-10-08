@@ -196,7 +196,8 @@ export const PurchaseInvoiceStatus = {
   UNPAID: 'UNPAID',
   PARTIALLY_PAID: 'PARTIALLY_PAID',
   PAID: 'PAID',
-  CANCELLED: 'CANCELLED'
+  CANCELLED: 'CANCELLED',
+  VOIDED: 'VOIDED'
 } as const
 
 export type PurchaseInvoiceStatus = (typeof PurchaseInvoiceStatus)[keyof typeof PurchaseInvoiceStatus]
@@ -270,7 +271,8 @@ export const SalesInvoiceStatus = {
   UNPAID: 'UNPAID',
   PARTIALLY_PAID: 'PARTIALLY_PAID',
   PAID: 'PAID',
-  VOIDED: 'VOIDED'
+  VOIDED: 'VOIDED',
+  CANCELLED: 'CANCELLED'
 } as const
 
 export type SalesInvoiceStatus = (typeof SalesInvoiceStatus)[keyof typeof SalesInvoiceStatus]
@@ -307,7 +309,9 @@ export const ArStatus = {
   PARTIALLY_PAID: 'PARTIALLY_PAID',
   PAID: 'PAID',
   OVERDUE: 'OVERDUE',
-  WRITTEN_OFF: 'WRITTEN_OFF'
+  WRITTEN_OFF: 'WRITTEN_OFF',
+  CANCELLED: 'CANCELLED',
+  VOIDED: 'VOIDED'
 } as const
 
 export type ArStatus = (typeof ArStatus)[keyof typeof ArStatus]
@@ -317,7 +321,9 @@ export const ApStatus = {
   OPEN: 'OPEN',
   PARTIALLY_PAID: 'PARTIALLY_PAID',
   PAID: 'PAID',
-  OVERDUE: 'OVERDUE'
+  OVERDUE: 'OVERDUE',
+  CANCELLED: 'CANCELLED',
+  VOIDED: 'VOIDED'
 } as const
 
 export type ApStatus = (typeof ApStatus)[keyof typeof ApStatus]

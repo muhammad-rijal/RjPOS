@@ -79,13 +79,18 @@ export class BillingService {
     let status: CreditNoteStatus = CreditNoteStatus.DRAFT;
     let approvedBySupervisorId: string | null = null;
 
-    if (dto.supervisorPin) {
-      const pinAuth = await this.companyService.verifyRolePin(organizationId, dto.supervisorPin);
+    if (dto.supervisorPin || dto.supervisorUserId) {
+      const pinAuth = await this.companyService.verifyRolePin(
+        organizationId,
+        dto.supervisorPin,
+        ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
+        dto.supervisorUserId,
+      );
       if (pinAuth.authorized && pinAuth.supervisor) {
         status = CreditNoteStatus.APPROVED;
         approvedBySupervisorId = pinAuth.supervisor.id;
       } else {
-        throw new ForbiddenException('Invalid supervisor PIN for credit note approval');
+        throw new ForbiddenException('PIN / Otorisasi Supervisor tidak valid untuk persetujuan Nota Kredit');
       }
     }
 
@@ -264,6 +269,7 @@ export class BillingService {
     actorUserId: string,
     id: string,
     supervisorPin?: string,
+    supervisorUserId?: string,
   ) {
     const cn = await this.prisma.creditNote.findFirst({
       where: { id, organizationId },
@@ -273,10 +279,15 @@ export class BillingService {
       throw new BadRequestException(`Credit Note is already in status ${cn.status}`);
     }
 
-    if (supervisorPin) {
-      const pinAuth = await this.companyService.verifyRolePin(organizationId, supervisorPin);
+    if (supervisorPin || supervisorUserId) {
+      const pinAuth = await this.companyService.verifyRolePin(
+        organizationId,
+        supervisorPin,
+        ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
+        supervisorUserId,
+      );
       if (!pinAuth.authorized || !pinAuth.supervisor) {
-        throw new ForbiddenException('Invalid supervisor PIN');
+        throw new ForbiddenException('PIN / Otorisasi Supervisor tidak valid');
       }
       actorUserId = pinAuth.supervisor.id;
     }

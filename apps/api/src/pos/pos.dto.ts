@@ -653,6 +653,11 @@ export class CreateInvoiceFromOrdersDto {
 }
 
 export class VoidPaymentDto {
+  @ApiPropertyOptional({ type: String, example: 'user_supervisor_01', description: 'Supervisor user ID' })
+  @IsString()
+  @IsOptional()
+  supervisorUserId?: string;
+
   @ApiProperty({ type: String, example: '123456', description: 'Supervisor PIN for authorization' })
   @IsString()
   @IsNotEmpty()
@@ -665,6 +670,11 @@ export class VoidPaymentDto {
 }
 
 export class VoidInvoiceDto {
+  @ApiPropertyOptional({ type: String, example: 'user_supervisor_01', description: 'Supervisor user ID' })
+  @IsString()
+  @IsOptional()
+  supervisorUserId?: string;
+
   @ApiProperty({ type: String, example: '123456', description: 'Supervisor PIN for authorization' })
   @IsString()
   @IsNotEmpty()
@@ -674,6 +684,33 @@ export class VoidInvoiceDto {
   @IsString()
   @IsNotEmpty()
   reason!: string;
+}
+
+export class PaySalesInvoiceDto {
+  @ApiProperty({ type: Number, example: 500000, description: 'Payment amount' })
+  @IsNumber()
+  @Min(1)
+  amount!: number;
+
+  @ApiProperty({ type: String, description: 'Payment Method ID' })
+  @IsString()
+  @IsNotEmpty()
+  paymentMethodId!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Payment Reference Number / Bank Transfer Ref' })
+  @IsString()
+  @IsOptional()
+  referenceNumber?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Payment Date (ISO string)' })
+  @IsString()
+  @IsOptional()
+  paymentDate?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Notes' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
 }
 
 

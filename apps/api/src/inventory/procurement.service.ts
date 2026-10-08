@@ -368,7 +368,21 @@ export class ProcurementService {
     const po = await this.db.purchaseOrder.findFirst({ where: { id: poId, organizationId } });
     if (!po) throw new NotFoundException('Purchase Order not found');
     if (['RECEIVED', 'CLOSED'].includes(po.status)) {
-      throw new Error(`Cannot cancel PO in status: ${po.status}`);
+      throw new BadRequestException(`Purchase Order tidak dapat dibatalkan karena berstatus: ${po.status}`);
+    }
+
+    const activeBills = await this.db.purchaseInvoice.findMany({
+      where: {
+        organizationId,
+        purchaseReceipt: { purchaseOrderId: po.id },
+        status: { not: 'CANCELLED' as any },
+      },
+    });
+
+    if (activeBills.length > 0) {
+      throw new BadRequestException(
+        `Purchase Order (${po.poNumber}) memiliki Tagihan Vendor / Bill aktif (${activeBills[0]?.invoiceNumber || 'BILL'}). Silakan batalkan Tagihan Vendor terlebih dahulu di menu Tagihan Pembelian sebelum membatalkan Purchase Order ini.`,
+      );
     }
 
     const updated = await this.db.purchaseOrder.update({
@@ -818,6 +832,22 @@ export class ProcurementService {
   }
 
   async createPurchaseReturn(organizationId: string, actorUserId: string, dto: CreatePurchaseReturnDto, activeOutletId?: string) {
+    const approvalPolicy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    if (approvalPolicy.purchaseReturn?.required || dto.supervisorPin) {
+      const allowedRoles = approvalPolicy.purchaseReturn?.allowedRoleCodes || ['ADMIN', 'MANAGER', 'SUPERVISOR', 'PURCHASING', 'OWNER'];
+      const supervisorAuth = await this.companyService.verifyRolePin(
+        organizationId,
+        dto.supervisorPin,
+        allowedRoles,
+        dto.supervisorUserId,
+      );
+      if (!supervisorAuth.authorized) {
+        throw new ForbiddenException(
+          `Retur Pembelian Gagal: PIN Supervisor tidak valid atau tidak memiliki wewenang dari role [${allowedRoles.join(', ')}].`,
+        );
+      }
+    }
+
     if (!dto.purchaseReceiptId) {
       throw new BadRequestException('Nomor / ID Surat Penerimaan Barang (GRN) wajib dipilih untuk melakukan retur pembelian.');
     }
@@ -1746,7 +1776,8 @@ export class ProcurementService {
     const supervisorAuth = await this.companyService.verifyRolePin(
       organizationId,
       dto.supervisorPin,
-      ['ADMIN', 'MANAGER', 'SUPERVISOR', 'OWNER', 'STORE_MANAGER'],
+      ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
+      dto.supervisorUserId,
     );
     if (!supervisorAuth.authorized) {
       throw new ForbiddenException('PIN Supervisor tidak valid atau tidak memiliki wewenang untuk Batal Bayar (Void AP Payment).');
@@ -1836,7 +1867,8 @@ export class ProcurementService {
     const supervisorAuth = await this.companyService.verifyRolePin(
       organizationId,
       dto.supervisorPin,
-      ['ADMIN', 'MANAGER', 'SUPERVISOR', 'OWNER', 'STORE_MANAGER'],
+      ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
+      dto.supervisorUserId,
     );
     if (!supervisorAuth.authorized) {
       throw new ForbiddenException('PIN Supervisor tidak valid atau tidak memiliki wewenang untuk Batal Bill (Void Vendor Bill).');

@@ -51,6 +51,13 @@ export class CompanyController {
     @Inject(ContactsService) private readonly contactsService: ContactsService,
   ) {}
 
+  @Get('supervisors')
+  @ApiOperation({ summary: 'List users with supervisor / admin authorization roles for PIN approval' })
+  listSupervisors(@Req() request: AuthenticatedRequest, @Query('roles') roles?: string) {
+    const roleList = roles ? roles.split(',').map((r) => r.trim()) : undefined;
+    return this.companyService.listSupervisors(request.user.sub, roleList);
+  }
+
   @Get('profile')
   @RequirePermissions('company.view')
   @UseGuards(PermissionsGuard)

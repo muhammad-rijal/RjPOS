@@ -64,36 +64,18 @@ export class PosSessionService {
 
     // 1b. Check POS Open Session Authorization Policy
     const policy = this.companyService.getPosAuthorizationPolicy(organizationId);
-    if (policy.openSession?.required) {
-      const allowedRoles = policy.openSession.allowedRoleCodes || ['ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
-      // Check if user has an allowed role
-      const userWithRole = await this.db.user.findFirst({
-        where: {
-          id: cashierUserId,
-          organizationId,
-          status: 'ACTIVE',
-          roles: {
-            some: {
-              role: {
-                code: { in: allowedRoles.map((r: string) => r.toUpperCase()) },
-              },
-            },
-          },
-        },
-      });
-
-      if (!userWithRole) {
-        const supervisorAuth = await this.verifySupervisor(
-          organizationId,
-          dto.supervisorPin,
-          dto.supervisorUserId,
-          allowedRoles,
+    if (policy.openSession?.required || dto.supervisorPin) {
+      const allowedRoles = policy.openSession?.allowedRoleCodes || ['ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
+      const supervisorAuth = await this.verifySupervisor(
+        organizationId,
+        dto.supervisorPin,
+        dto.supervisorUserId,
+        allowedRoles,
+      );
+      if (!supervisorAuth.authorized) {
+        throw new ForbiddenException(
+          `Otorisasi Buka Sesi Kasir Gagal: PIN Supervisor tidak valid atau tidak memiliki wewenang dari role [${allowedRoles.join(', ')}].`,
         );
-        if (!supervisorAuth.authorized) {
-          throw new ForbiddenException(
-            `Otorisasi Buka Sesi Kasir Diperlukan: Memerlukan PIN / Otorisasi dari role [${allowedRoles.join(', ')}].`,
-          );
-        }
       }
     }
 
@@ -640,42 +622,21 @@ export class PosSessionService {
 
     let supervisorApprovedById: string | null = null;
 
-    if (requireSupervisorAuth) {
-      // Check if actor user itself is already an allowed role
-      const actorSupervisor = await this.db.user.findFirst({
-        where: {
-          id: cashierUserId,
-          organizationId,
-          status: 'ACTIVE',
-          roles: {
-            some: {
-              role: {
-                code: { in: allowedRoles.map((r: string) => r.toUpperCase()) },
-              },
-            },
-          },
-        },
-        select: { id: true, displayName: true },
-      });
+    if (requireSupervisorAuth || dto.supervisorPin) {
+      const supervisorAuth = await this.verifySupervisor(
+        organizationId,
+        dto.supervisorPin,
+        dto.supervisorUserId,
+        allowedRoles,
+      );
 
-      if (actorSupervisor) {
-        supervisorApprovedById = actorSupervisor.id;
-      } else {
-        const supervisorAuth = await this.verifySupervisor(
-          organizationId,
-          dto.supervisorPin,
-          dto.supervisorUserId,
-          allowedRoles,
+      if (!supervisorAuth.authorized) {
+        throw new ForbiddenException(
+          `${authReason || 'Otorisasi Tutup Sesi Kasir Gagal'}: PIN Supervisor tidak valid atau tidak memiliki wewenang dari role [${allowedRoles.join(', ')}].`,
         );
-
-        if (!supervisorAuth.authorized) {
-          throw new ForbiddenException(
-            `${authReason} Diperlukan PIN/Otorisasi dari role [${allowedRoles.join(', ')}].`,
-          );
-        }
-
-        supervisorApprovedById = supervisorAuth.supervisor?.id ?? null;
       }
+
+      supervisorApprovedById = supervisorAuth.supervisor?.id ?? null;
     }
 
     // Save payment method summaries

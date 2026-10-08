@@ -747,6 +747,14 @@ export class CompanyService {
         allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'PURCHASING'],
         thresholdAmount: 5000000,
       },
+      poBillVoid: {
+        required: true,
+        allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FINANCE'],
+      },
+      purchaseReturn: {
+        required: true,
+        allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'WAREHOUSE_STAFF', 'PURCHASING'],
+      },
       stockAdjustment: {
         required: true,
         mode: 'PIN_ROLE',
@@ -756,6 +764,14 @@ export class CompanyService {
         required: true,
         mode: 'PIN_ROLE',
         allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'STORE_MANAGER', 'FINANCE'],
+      },
+      topInvoiceVoid: {
+        required: true,
+        allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FINANCE'],
+      },
+      salesReturn: {
+        required: true,
+        allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER', 'WAREHOUSE_STAFF'],
       },
       posAuth: {
         voidRefund: {
@@ -800,6 +816,14 @@ export class CompanyService {
             thresholdAmount: outletStored.poApproval?.thresholdAmount ?? outletStored.poApproval?.minAmount ?? base.poApproval.thresholdAmount,
             allowedRoleCodes: Array.isArray(outletStored.poApproval?.allowedRoleCodes) ? outletStored.poApproval.allowedRoleCodes : base.poApproval.allowedRoleCodes,
           },
+          poBillVoid: {
+            required: outletStored.poBillVoid?.required ?? base.poBillVoid?.required ?? defaults.poBillVoid.required,
+            allowedRoleCodes: Array.isArray(outletStored.poBillVoid?.allowedRoleCodes) ? outletStored.poBillVoid.allowedRoleCodes : (base.poBillVoid?.allowedRoleCodes || defaults.poBillVoid.allowedRoleCodes),
+          },
+          purchaseReturn: {
+            required: outletStored.purchaseReturn?.required ?? base.purchaseReturn?.required ?? defaults.purchaseReturn.required,
+            allowedRoleCodes: Array.isArray(outletStored.purchaseReturn?.allowedRoleCodes) ? outletStored.purchaseReturn.allowedRoleCodes : (base.purchaseReturn?.allowedRoleCodes || defaults.purchaseReturn.allowedRoleCodes),
+          },
           stockAdjustment: {
             ...base.stockAdjustment,
             ...(outletStored.stockAdjustment || {}),
@@ -811,6 +835,14 @@ export class CompanyService {
             ...(outletStored.topTransaction || {}),
             required: outletStored.topTransaction?.required ?? outletStored.topTransaction?.requirePin ?? base.topTransaction.required,
             allowedRoleCodes: Array.isArray(outletStored.topTransaction?.allowedRoleCodes) ? outletStored.topTransaction.allowedRoleCodes : base.topTransaction.allowedRoleCodes,
+          },
+          topInvoiceVoid: {
+            required: outletStored.topInvoiceVoid?.required ?? base.topInvoiceVoid?.required ?? defaults.topInvoiceVoid.required,
+            allowedRoleCodes: Array.isArray(outletStored.topInvoiceVoid?.allowedRoleCodes) ? outletStored.topInvoiceVoid.allowedRoleCodes : (base.topInvoiceVoid?.allowedRoleCodes || defaults.topInvoiceVoid.allowedRoleCodes),
+          },
+          salesReturn: {
+            required: outletStored.salesReturn?.required ?? base.salesReturn?.required ?? defaults.salesReturn.required,
+            allowedRoleCodes: Array.isArray(outletStored.salesReturn?.allowedRoleCodes) ? outletStored.salesReturn.allowedRoleCodes : (base.salesReturn?.allowedRoleCodes || defaults.salesReturn.allowedRoleCodes),
           },
           posAuth: {
             voidRefund: {
@@ -854,6 +886,14 @@ export class CompanyService {
         thresholdAmount: stored.poApproval?.thresholdAmount ?? stored.poApproval?.minAmount ?? defaults.poApproval.thresholdAmount,
         allowedRoleCodes: Array.isArray(stored.poApproval?.allowedRoleCodes) ? stored.poApproval.allowedRoleCodes : defaults.poApproval.allowedRoleCodes,
       },
+      poBillVoid: {
+        required: stored.poBillVoid?.required ?? defaults.poBillVoid.required,
+        allowedRoleCodes: Array.isArray(stored.poBillVoid?.allowedRoleCodes) ? stored.poBillVoid.allowedRoleCodes : defaults.poBillVoid.allowedRoleCodes,
+      },
+      purchaseReturn: {
+        required: stored.purchaseReturn?.required ?? defaults.purchaseReturn.required,
+        allowedRoleCodes: Array.isArray(stored.purchaseReturn?.allowedRoleCodes) ? stored.purchaseReturn.allowedRoleCodes : defaults.purchaseReturn.allowedRoleCodes,
+      },
       stockAdjustment: {
         ...defaults.stockAdjustment,
         ...(stored.stockAdjustment || {}),
@@ -865,6 +905,14 @@ export class CompanyService {
         ...(stored.topTransaction || {}),
         required: stored.topTransaction?.required ?? stored.topTransaction?.requirePin ?? defaults.topTransaction.required,
         allowedRoleCodes: Array.isArray(stored.topTransaction?.allowedRoleCodes) ? stored.topTransaction.allowedRoleCodes : defaults.topTransaction.allowedRoleCodes,
+      },
+      topInvoiceVoid: {
+        required: stored.topInvoiceVoid?.required ?? defaults.topInvoiceVoid.required,
+        allowedRoleCodes: Array.isArray(stored.topInvoiceVoid?.allowedRoleCodes) ? stored.topInvoiceVoid.allowedRoleCodes : defaults.topInvoiceVoid.allowedRoleCodes,
+      },
+      salesReturn: {
+        required: stored.salesReturn?.required ?? defaults.salesReturn.required,
+        allowedRoleCodes: Array.isArray(stored.salesReturn?.allowedRoleCodes) ? stored.salesReturn.allowedRoleCodes : defaults.salesReturn.allowedRoleCodes,
       },
       posAuth: {
         voidRefund: {
@@ -915,6 +963,52 @@ export class CompanyService {
     return dto;
   }
 
+  async listSupervisors(actorUserId: string, allowedRoleCodes?: string[]) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const rolesToMatch = (allowedRoleCodes && allowedRoleCodes.length > 0)
+      ? allowedRoleCodes.map((r) => r.toUpperCase())
+      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
+
+    const supervisors = await this.prisma.user.findMany({
+      where: {
+        organizationId: actor.organizationId,
+        status: 'ACTIVE',
+        roles: {
+          some: {
+            role: {
+              code: { in: rolesToMatch },
+            },
+          },
+        },
+      },
+      select: {
+        id: true,
+        displayName: true,
+        email: true,
+        roles: {
+          select: {
+            role: {
+              select: {
+                id: true,
+                name: true,
+                code: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: { displayName: 'asc' },
+    });
+
+    return supervisors.map((s) => ({
+      id: s.id,
+      displayName: s.displayName,
+      email: s.email,
+      roles: s.roles.map((r) => r.role.name),
+      roleCodes: s.roles.map((r) => r.role.code),
+    }));
+  }
+
   async verifyRolePin(
     organizationId: string,
     pin?: string,
@@ -929,7 +1023,7 @@ export class CompanyService {
       ? allowedRoleCodes.map((r) => r.toUpperCase())
       : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
 
-    // 1. If explicit supervisor user ID provided
+    // 1. If explicit supervisor user ID is provided
     if (supervisorUserId) {
       const supervisor = await this.prisma.user.findFirst({
         where: {
@@ -947,27 +1041,28 @@ export class CompanyService {
         select: { id: true, displayName: true, pinHash: true, passwordHash: true },
       });
 
-      if (supervisor) {
-        if (pin) {
-          const pinValid = supervisor.pinHash ? await argon2.verify(supervisor.pinHash, pin) : false;
-          const passValid = !pinValid && supervisor.passwordHash ? await argon2.verify(supervisor.passwordHash, pin) : false;
-          if (pinValid || passValid) {
-            return { authorized: true, supervisor: { id: supervisor.id, displayName: supervisor.displayName } };
-          }
-          return { authorized: false };
-        }
-        return { authorized: true, supervisor: { id: supervisor.id, displayName: supervisor.displayName } };
+      if (!supervisor) {
+        return { authorized: false };
       }
-      return { authorized: false };
+
+      if (pin) {
+        const pinValid = supervisor.pinHash ? await argon2.verify(supervisor.pinHash, pin) : false;
+        const passValid = !pinValid && supervisor.passwordHash ? await argon2.verify(supervisor.passwordHash, pin) : false;
+        if (pinValid || passValid) {
+          return { authorized: true, supervisor: { id: supervisor.id, displayName: supervisor.displayName } };
+        }
+        return { authorized: false };
+      }
+
+      return { authorized: true, supervisor: { id: supervisor.id, displayName: supervisor.displayName } };
     }
 
-    // 2. If only PIN is provided, verify against active supervisors in the organization
-    if (pin && pin.length >= 4) {
+    // 2. If only PIN is provided, verify against all active users possessing the allowed roles
+    if (pin && pin.trim().length >= 4) {
       const supervisors = await this.prisma.user.findMany({
         where: {
           organizationId,
           status: 'ACTIVE',
-          pinHash: { not: null },
           roles: {
             some: {
               role: {
@@ -976,11 +1071,14 @@ export class CompanyService {
             },
           },
         },
-        select: { id: true, displayName: true, pinHash: true },
+        select: { id: true, displayName: true, pinHash: true, passwordHash: true },
       });
 
       for (const sup of supervisors) {
-        if (sup.pinHash && (await argon2.verify(sup.pinHash, pin))) {
+        if (sup.pinHash && (await argon2.verify(sup.pinHash, pin.trim()))) {
+          return { authorized: true, supervisor: { id: sup.id, displayName: sup.displayName } };
+        }
+        if (sup.passwordHash && (await argon2.verify(sup.passwordHash, pin.trim()))) {
           return { authorized: true, supervisor: { id: sup.id, displayName: sup.displayName } };
         }
       }

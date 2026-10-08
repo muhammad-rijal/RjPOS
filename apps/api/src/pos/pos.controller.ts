@@ -34,6 +34,7 @@ import {
   CreateSalesOrderDto,
   HoldCartDto,
   OpenPosSessionDto,
+  PaySalesInvoiceDto,
   PosCashInOutDto,
   PromotionActionDto,
   RedeemCartPointsDto,
@@ -616,6 +617,25 @@ export class PosController {
     @Body() dto: VoidInvoiceDto,
   ) {
     return this.salesService.voidSalesInvoice(req.user.organizationId, req.user.sub, id, dto);
+  }
+
+  @Post('invoices/:id/pay')
+  @RequirePermissions('pos.checkout')
+  @ApiOperation({ summary: 'Record payment for a Sales Invoice (AR Collection)' })
+  @ApiBody({ type: PaySalesInvoiceDto })
+  paySalesInvoice(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: PaySalesInvoiceDto,
+  ) {
+    const activeOutletId = (req.user.activeOutletId || '').trim();
+    return this.salesService.paySalesInvoice(
+      req.user.organizationId,
+      req.user.sub,
+      id,
+      dto,
+      activeOutletId,
+    );
   }
 
   @Get('returns')

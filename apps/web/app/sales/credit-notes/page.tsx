@@ -94,6 +94,9 @@ export default function SalesCreditNotesPage() {
   const [issueSalesInvoiceId, setIssueSalesInvoiceId] = useState('');
   const [issueReason, setIssueReason] = useState('Retur Barang / Koreksi Faktur');
   const [issueNotes, setIssueNotes] = useState('');
+  // Supervisor list for PIN authorization
+  const [supervisors, setSupervisors] = useState<any[]>([]);
+  const [issueSupervisorUserId, setIssueSupervisorUserId] = useState('');
   const [issueSupervisorPin, setIssueSupervisorPin] = useState('');
   const [issueLines, setIssueLines] = useState<{ description: string; quantity: number; unitPrice: number; subtotal: number }[]>([
     { description: 'Kompensasi retur barang / koreksi harga faktur', quantity: 1, unitPrice: 50000, subtotal: 50000 },
@@ -107,6 +110,7 @@ export default function SalesCreditNotesPage() {
   // Approve Modal
   const [approveModalOpen, setApproveModalOpen] = useState(false);
   const [targetApproveCn, setTargetApproveCn] = useState<CreditNoteItem | null>(null);
+  const [approveSupervisorUserId, setApproveSupervisorUserId] = useState('');
   const [supervisorPin, setSupervisorPin] = useState('');
   const [isApproving, setIsApproving] = useState(false);
 
@@ -129,11 +133,12 @@ export default function SalesCreditNotesPage() {
     const reqId = ++latestReqIdRef.current;
     setLoading(true);
     try {
-      const [cnRes, custRes, outRes, invRes] = await Promise.all([
+      const [cnRes, custRes, outRes, invRes, supRes] = await Promise.all([
         api.get<CreditNoteItem[]>('/finance/credit-notes').catch(() => []),
         api.get<any[]>('/contacts/customers').catch(() => []),
         api.get<any[]>('/company/outlets').catch(() => []),
         api.get<any[]>('/pos/invoices').catch(() => []),
+        api.get<any[]>('/company/supervisors').catch(() => []),
       ]);
 
       if (reqId === latestReqIdRef.current) {
@@ -141,6 +146,7 @@ export default function SalesCreditNotesPage() {
         const custList = Array.isArray(custRes) ? custRes : (custRes as any)?.data || [];
         const outList = Array.isArray(outRes) ? outRes : (outRes as any)?.data || [];
         const rawInvList = Array.isArray(invRes) ? invRes : (invRes as any)?.data || [];
+        const sups = Array.isArray(supRes) ? supRes : (supRes as any)?.data || [];
 
         // Format invoices
         const formattedInvoices: InvoiceOptionItem[] = rawInvList.map((inv: any) => ({
@@ -160,6 +166,7 @@ export default function SalesCreditNotesPage() {
         setCustomers(custList);
         setOutlets(outList);
         setInvoices(formattedInvoices);
+        setSupervisors(sups);
 
         if (activeOutlet?.id) {
           setIssueOutletId(activeOutlet.id);
@@ -249,6 +256,7 @@ export default function SalesCreditNotesPage() {
         reason: issueReason,
         notes: issueNotes,
         supervisorPin: issueSupervisorPin || undefined,
+        supervisorUserId: issueSupervisorUserId || undefined,
         lines: issueLines.map((l) => ({
           description: l.description,
           quantity: l.quantity,
@@ -277,6 +285,7 @@ export default function SalesCreditNotesPage() {
     try {
       await api.post(`/finance/credit-notes/${targetApproveCn.id}/approve`, {
         supervisorPin: supervisorPin || undefined,
+        supervisorUserId: approveSupervisorUserId || undefined,
       });
 
       setApproveModalOpen(false);
@@ -1183,7 +1192,24 @@ export default function SalesCreditNotesPage() {
                 >
                   <div>
                     <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>
-                      PIN Supervisor (Persetujuan Instan)
+                      Supervisor / Otorisator (Persetujuan Langsung)
+                    </label>
+                    <select
+                      className="form-control"
+                      value={issueSupervisorUserId}
+                      onChange={(e) => setIssueSupervisorUserId(e.target.value)}
+                      style={{ height: '38px', width: '100%', marginBottom: '8px' }}
+                    >
+                      <option value="">-- Tanpa Persetujuan Instan (Status: DRAFT) --</option>
+                      {supervisors.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.displayName} ({s.roles?.join(', ') || 'Supervisor'})
+                        </option>
+                      ))}
+                    </select>
+
+                    <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>
+                      PIN Supervisor
                     </label>
                     <input
                       type="password"
@@ -1195,7 +1221,7 @@ export default function SalesCreditNotesPage() {
                       style={{ height: '38px', width: '100%' }}
                     />
                     <small style={{ color: 'var(--text-muted)', fontSize: '11px', display: 'block', marginTop: '4px' }}>
-                      💡 Jika PIN supervisor valid diisi, status langsung <strong>APPROVED</strong> dan otomatis memotong faktur rujukan.
+                      💡 Jika Supervisor dan PIN valid diisi, status langsung <strong>APPROVED</strong> dan otomatis memotong faktur rujukan.
                     </small>
                   </div>
 
@@ -1501,6 +1527,24 @@ export default function SalesCreditNotesPage() {
                   </p>
 
                   <div>
+                    <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>
+                      Pilih Supervisor / Otorisator *
+                    </label>
+                    <select
+                      className="form-control"
+                      value={approveSupervisorUserId}
+                      onChange={(e) => setApproveSupervisorUserId(e.target.value)}
+                      required
+                      style={{ height: '38px', width: '100%', marginBottom: '10px' }}
+                    >
+                      <option value="">-- Pilih Supervisor yang Otorisasi --</option>
+                      {supervisors.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.displayName} ({s.roles?.join(', ') || 'Supervisor'})
+                        </option>
+                      ))}
+                    </select>
+
                     <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>Supervisor PIN *</label>
                     <input
                       type="password"

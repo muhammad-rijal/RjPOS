@@ -79,7 +79,7 @@ export default function StockOpnamePage() {
       try {
         const [outRes, usersRes] = await Promise.all([
           api.get<any[]>('/company/outlets').catch(() => []),
-          api.get<any[]>('/access/users').catch(() => []),
+          api.get<any[]>('/company/supervisors').catch(() => []),
         ]);
         const loadedOutlets = outRes || [];
         setOutlets(loadedOutlets);
@@ -868,7 +868,7 @@ export default function StockOpnamePage() {
                   options={users.map((u) => ({
                     value: u.id,
                     label: u.displayName,
-                    subLabel: (u.roles && u.roles.length > 0 ? u.roles.map((r: any) => r.name).join(', ') : u.email),
+                    subLabel: (u.roles && u.roles.length > 0 ? (Array.isArray(u.roles) ? (typeof u.roles[0] === 'string' ? u.roles.join(', ') : u.roles.map((r: any) => r.name || r).join(', ')) : String(u.roles)) : u.email),
                   }))}
                   value={supervisorUserId}
                   onChange={(val) => setSupervisorUserId(val)}

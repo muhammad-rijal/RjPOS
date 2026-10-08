@@ -99,6 +99,8 @@ export default function PosSessionsPage() {
   const [closeModalOpen, setCloseModalOpen] = useState(false);
   const [sessionToClose, setSessionToClose] = useState<PosSessionSummary | null>(null);
   const [actualEndingCash, setActualEndingCash] = useState('');
+  const [supervisors, setSupervisors] = useState<any[]>([]);
+  const [supervisorUserId, setSupervisorUserId] = useState('');
   const [supervisorPin, setSupervisorPin] = useState('');
   const [closingNotes, setClosingNotes] = useState('');
   const [closingInProgress, setClosingInProgress] = useState(false);
@@ -159,10 +161,11 @@ export default function PosSessionsPage() {
       closedParams.append('status', 'CLOSED');
       const closedUrl = `/pos/sessions?${closedParams.toString()}`;
 
-      const [activeRes, closedRes, outletsRes] = await Promise.all([
+      const [activeRes, closedRes, outletsRes, supRes] = await Promise.all([
         api.get<PosSessionSummary[]>(activeUrl).catch(() => []),
         api.get<PosSessionSummary[]>(closedUrl).catch(() => []),
         api.get<any[]>('/company/outlets').catch(() => []),
+        api.get<any[]>('/company/supervisors').catch(() => []),
       ]);
 
       if (reqId === latestReqIdRef.current) {
@@ -171,6 +174,9 @@ export default function PosSessionsPage() {
 
         const outList = Array.isArray(outletsRes) ? outletsRes : [];
         setOutletsData(outList);
+
+        const supList = Array.isArray(supRes) ? supRes : (supRes as any)?.data || [];
+        setSupervisors(supList);
 
         if (outList.length > 0 && !openForm.outletId) {
           const defaultOut = (activeOutlet && outList.find((o) => o.id === activeOutlet.id)) || outList[0];
@@ -383,17 +389,27 @@ export default function PosSessionsPage() {
   };
 
   const handleOpenCloseModal = async (session: PosSessionSummary) => {
-    setSessionToClose(session); setActualEndingCash(''); setSupervisorPin(''); setClosingNotes('');
+    setSessionToClose(session); setActualEndingCash(''); setSupervisorUserId(''); setSupervisorPin(''); setClosingNotes('');
     try { const summary = await api.get<any>(`/pos/sessions/${session.id}/summary`); setXReportData(summary); setCloseModalOpen(true); }
     catch (err: any) { showToast('error', err.message || (locale === 'id' ? 'Gagal memuat data kas' : 'Failed to load cash data')); }
   };
 
   const handleSubmitCloseSession = async (e: React.FormEvent) => {
     e.preventDefault(); if (!sessionToClose) return;
+    if (supervisors.length > 0 && !supervisorUserId) {
+      showToast('error', locale === 'id' ? 'Pilih User Supervisor yang memberikan otorisasi' : 'Select authorizing supervisor');
+      return;
+    }
     setClosingInProgress(true);
     try {
       const endingCashVal = parseFloat(actualEndingCash) || 0;
-      await api.post(`/pos/sessions/${sessionToClose.id}/close`, { closingCashActual: endingCashVal, actualEndingBalance: endingCashVal, supervisorPin: supervisorPin.trim(), closingNotes: closingNotes.trim() });
+      await api.post(`/pos/sessions/${sessionToClose.id}/close`, {
+        closingCashActual: endingCashVal,
+        actualEndingBalance: endingCashVal,
+        supervisorPin: supervisorPin.trim(),
+        supervisorUserId: supervisorUserId || undefined,
+        closingNotes: closingNotes.trim(),
+      });
       setCloseModalOpen(false);
       showToast('success', locale === 'id' ? `Sesi #${sessionToClose.sessionNumber} berhasil ditutup (Z-Report diterbitkan)` : `Session #${sessionToClose.sessionNumber} closed (Z-Report issued)`);
       loadSessions();
@@ -1589,6 +1605,18 @@ export default function PosSessionsPage() {
                   <span style={{ fontSize: '15px', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>{closeDiscrepancy === 0 ? 'Rp 0' : `${closeDiscrepancy > 0 ? '+' : ''}${formatCurrency(closeDiscrepancy)}`}</span>
                 </div>
               )}
+
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', marginBottom: '6px' }}>{locale === 'id' ? 'Pilih Supervisor / Otorisator' : 'Supervisor / Authorizer'} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
+                <select className="form-input" style={{ height: '40px', fontSize: '13px' }} value={supervisorUserId} onChange={(e) => setSupervisorUserId(e.target.value)} required>
+                  <option value="">-- {locale === 'id' ? 'Pilih Supervisor yang Otorisasi' : 'Select Authorizing Supervisor'} --</option>
+                  {supervisors.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.displayName} ({s.roles?.join(', ') || 'Supervisor'})
+                    </option>
+                  ))}
+                </select>
+              </div>
 
               <div className="form-group" style={{ margin: 0 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>

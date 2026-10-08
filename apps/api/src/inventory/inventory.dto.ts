@@ -415,6 +415,16 @@ export class CreatePurchaseReturnDto {
   @IsOptional()
   notes?: string;
 
+  @ApiPropertyOptional({ type: String, description: 'Supervisor PIN for authorized returns' })
+  @IsString()
+  @IsOptional()
+  supervisorPin?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Supervisor User ID' })
+  @IsString()
+  @IsOptional()
+  supervisorUserId?: string;
+
   @ApiProperty({ type: [PurchaseReturnLineDto], description: 'Return line items' })
   @IsArray()
   @ValidateNested({ each: true })
@@ -518,6 +528,11 @@ export class PayPurchaseInvoiceDto {
 }
 
 export class VoidApPaymentDto {
+  @ApiPropertyOptional({ type: String, example: 'user_supervisor_01', description: 'Supervisor user ID' })
+  @IsString()
+  @IsOptional()
+  supervisorUserId?: string;
+
   @ApiProperty({ type: String, example: '123456', description: 'Supervisor PIN for authorization' })
   @IsString()
   @IsNotEmpty()
@@ -530,6 +545,11 @@ export class VoidApPaymentDto {
 }
 
 export class VoidPurchaseInvoiceDto {
+  @ApiPropertyOptional({ type: String, example: 'user_supervisor_01', description: 'Supervisor user ID' })
+  @IsString()
+  @IsOptional()
+  supervisorUserId?: string;
+
   @ApiProperty({ type: String, example: '123456', description: 'Supervisor PIN for authorization' })
   @IsString()
   @IsNotEmpty()

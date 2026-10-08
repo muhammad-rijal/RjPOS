@@ -80,6 +80,9 @@ function SalesReturnsContent() {
   const [returnReason, setReturnReason] = useState('Barang Cacat / Rusak');
   const [refundPaymentMethodId, setRefundPaymentMethodId] = useState('');
   const [paymentMethods, setPaymentMethods] = useState<any[]>([]);
+  // Supervisor list for PIN authorization
+  const [supervisors, setSupervisors] = useState<any[]>([]);
+  const [supervisorUserId, setSupervisorUserId] = useState('');
   const [supervisorPin, setSupervisorPin] = useState('');
   const [returnNotes, setReturnNotes] = useState('');
   const [submittingReturn, setSubmittingReturn] = useState(false);
@@ -88,17 +91,30 @@ function SalesReturnsContent() {
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [selectedReturn, setSelectedReturn] = useState<SalesReturnItem | null>(null);
 
+  const loadSupervisors = async () => {
+    try {
+      const res: any = await api.get('/company/supervisors');
+      const sups = Array.isArray(res) ? res : res?.data || [];
+      setSupervisors(sups);
+    } catch (e) {
+      console.warn('Failed loading supervisors', e);
+    }
+  };
+
   const loadData = async () => {
     setLoading(true);
     try {
       const outletParam = activeOutlet && activeOutlet.id !== 'ALL' ? `?outletId=${activeOutlet.id}` : '';
-      const [resReturns, resMethods] = await Promise.all([
+      const [resReturns, resMethods, resSups] = await Promise.all([
         api.get<SalesReturnItem[]>(`/pos/returns${outletParam}`),
-        api.get<any[]>('/master-data/payment-methods').catch(() => []),
+        api.get<any[]>('/company/payment-methods').catch(() => api.get<any[]>('/master-data/payment-methods')).catch(() => []),
+        api.get<any[]>('/company/supervisors').catch(() => []),
       ]);
       setReturns(Array.isArray(resReturns) ? resReturns : []);
       const methods = Array.isArray(resMethods) ? resMethods : (resMethods as any)?.data || [];
       setPaymentMethods(methods.filter((m: any) => m.isActive !== false));
+      const sups = Array.isArray(resSups) ? resSups : (resSups as any)?.data || [];
+      setSupervisors(sups);
       if (methods.length > 0 && !refundPaymentMethodId) {
         setRefundPaymentMethodId(methods[0].id);
       }
@@ -180,7 +196,9 @@ function SalesReturnsContent() {
 
   const handleOpenCreateModal = (presetOrderId?: string) => {
     loadCompletedOrders();
+    loadSupervisors();
     setReturnReason('Barang Cacat / Rusak');
+    setSupervisorUserId('');
     setSupervisorPin('');
     setReturnNotes('');
     setCreateModalOpen(true);
@@ -222,6 +240,11 @@ function SalesReturnsContent() {
       return;
     }
 
+    if (supervisors.length > 0 && !supervisorUserId) {
+      showToast('Pilih User Supervisor yang memberikan otorisasi', 'error');
+      return;
+    }
+
     setSubmittingReturn(true);
     try {
       await api.post('/pos/orders/return', {
@@ -229,6 +252,7 @@ function SalesReturnsContent() {
         reason: returnReason,
         refundPaymentMethodId: refundPaymentMethodId || undefined,
         supervisorPin,
+        supervisorUserId: supervisorUserId || undefined,
         notes: returnNotes || undefined,
         lines: activeLines.map((l) => ({
           salesOrderLineId: l.salesOrderLineId,
@@ -626,20 +650,41 @@ function SalesReturnsContent() {
               />
             </div>
 
-            <div style={{ background: 'rgba(59, 130, 246, 0.05)', border: '1px solid rgba(59, 130, 246, 0.2)', padding: '12px', borderRadius: '8px' }}>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)', marginBottom: '4px' }}>
-                🔑 PIN Otorisasi Supervisor <span style={{ color: 'var(--color-danger)' }}>*</span>
-              </label>
-              <input
-                type="password"
-                className="form-control"
-                required
-                placeholder="Masukkan 6 digit PIN Supervisor..."
-                value={supervisorPin}
-                onChange={(e) => setSupervisorPin(e.target.value)}
-                maxLength={10}
-              />
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
+            <div style={{ background: 'rgba(59, 130, 246, 0.05)', border: '1px solid rgba(59, 130, 246, 0.2)', padding: '12px', borderRadius: '8px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)', marginBottom: '4px' }}>
+                  👤 Pilih Supervisor / Otorisator <span style={{ color: 'var(--color-danger)' }}>*</span>
+                </label>
+                <select
+                  className="form-control"
+                  value={supervisorUserId}
+                  onChange={(e) => setSupervisorUserId(e.target.value)}
+                  required
+                >
+                  <option value="">-- Pilih Supervisor yang Otorisasi --</option>
+                  {supervisors.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.displayName} ({s.roles?.join(', ') || 'Supervisor'})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)', marginBottom: '4px' }}>
+                  🔑 PIN Otorisasi Supervisor <span style={{ color: 'var(--color-danger)' }}>*</span>
+                </label>
+                <input
+                  type="password"
+                  className="form-control"
+                  required
+                  placeholder="Masukkan 6 digit PIN Supervisor..."
+                  value={supervisorPin}
+                  onChange={(e) => setSupervisorPin(e.target.value)}
+                  maxLength={10}
+                />
+              </div>
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                 Otorisasi supervisor diperlukan untuk memvalidasi pemotongan penjualan dan restock inventori.
               </div>
             </div>

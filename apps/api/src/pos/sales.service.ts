@@ -20,6 +20,7 @@ import {
   CreateBackOfficeInvoiceDto,
   CreateInvoiceFromOrdersDto,
   CreateSalesOrderDto,
+  PaySalesInvoiceDto,
   ReprintReceiptDto,
   ReturnSaleDto,
   VoidInvoiceDto,
@@ -771,36 +772,18 @@ export class SalesService {
   async voidSale(organizationId: string, cashierUserId: string, dto: VoidSaleDto, activeOutletId?: string) {
     let supervisorAuth: { authorized: boolean; supervisor?: { id: string; displayName: string } } = { authorized: true };
     const policy = this.companyService.getPosAuthorizationPolicy(organizationId);
-    if (policy.voidRefund?.required) {
-      const allowedRoles = policy.voidRefund.allowedRoleCodes || ['ADMIN', 'MANAGER', 'SUPERVISOR'];
-      // Check if actor user has role
-      const userWithRole = await this.db.user.findFirst({
-        where: {
-          id: cashierUserId,
-          organizationId,
-          status: 'ACTIVE',
-          roles: {
-            some: {
-              role: {
-                code: { in: allowedRoles.map((r: string) => r.toUpperCase()) },
-              },
-            },
-          },
-        },
-      });
-
-      if (!userWithRole) {
-        supervisorAuth = await this.sessionService.verifySupervisor(
-          organizationId,
-          dto.supervisorPin,
-          dto.supervisorUserId,
-          allowedRoles,
+    if (policy.voidRefund?.required || dto.supervisorPin) {
+      const allowedRoles = policy.voidRefund?.allowedRoleCodes || ['ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER', 'OWNER'];
+      supervisorAuth = await this.companyService.verifyRolePin(
+        organizationId,
+        dto.supervisorPin,
+        allowedRoles,
+        dto.supervisorUserId,
+      );
+      if (!supervisorAuth.authorized) {
+        throw new ForbiddenException(
+          `Void Transaksi Gagal: PIN Supervisor tidak valid atau tidak memiliki wewenang dari role [${allowedRoles.join(', ')}].`,
         );
-        if (!supervisorAuth.authorized) {
-          throw new ForbiddenException(
-            `Void Transaksi Memerlukan Otorisasi Supervisor: Role yang berhak [${allowedRoles.join(', ')}].`,
-          );
-        }
       }
     }
 
@@ -835,25 +818,101 @@ export class SalesService {
         );
       }
 
+      // Inter-Guarding: Check if this is a TOP order with active invoices
+      const isTopOrder = order.orderNumber.startsWith('SO-') || (order.notes && (order.notes.toUpperCase().includes('TOP') || order.notes.toUpperCase().includes('TEMPO')));
+      const activeInvoices = order.invoices?.filter((inv) => inv.status !== 'VOIDED' && inv.status !== 'DRAFT') || [];
+
+      if (isTopOrder && activeInvoices.length > 0) {
+        throw new BadRequestException(
+          `Pesanan Penjualan TOP (${order.orderNumber}) memiliki Faktur Penjualan aktif (${activeInvoices[0]?.invoiceNumber || 'INV'}). Silakan batalkan (Void) Faktur Penjualan terlebih dahulu pada menu Faktur Penjualan sebelum membatalkan Pesanan Penjualan ini.`,
+        );
+      }
+
       // 2. Void Order, Invoices, Payments
+      const voidBy = supervisorAuth.supervisor?.displayName || cashierUserId;
       await tx.salesOrder.update({
         where: { id: order.id },
         data: {
           status: 'VOIDED',
           paymentStatus: 'UNPAID',
+          discountAmount: 0,
+          loyaltyDiscountAmount: 0,
+          voucherCode: null,
           voidReason: dto.reason,
           voidedById: supervisorAuth.supervisor?.id ?? cashierUserId,
+          notes: `${order.notes || ''} [BATAL/VOID: ${dto.reason} oleh ${voidBy}]`,
         },
       });
 
-      await tx.salesInvoice.updateMany({
+      await tx.salesOrderLine.updateMany({
         where: { salesOrderId: order.id },
-        data: { status: 'VOIDED' },
+        data: { discountAmount: 0 },
       });
+
+      // Revert promotion usages
+      const promoUsages = await tx.promotionUsage.findMany({
+        where: { salesOrderId: order.id },
+      });
+      for (const u of promoUsages) {
+        await tx.promotion.update({
+          where: { id: u.promotionId },
+          data: { currentUsageCount: { decrement: 1 } },
+        }).catch(() => {});
+      }
+      await tx.promotionUsage.deleteMany({
+        where: { salesOrderId: order.id },
+      });
+
+      // Revert redeemed loyalty points
+      if (order.customerId && (order as any).loyaltyPointsRedeemed && (order as any).loyaltyPointsRedeemed > 0) {
+        const cust = await tx.customer.findUnique({ where: { id: order.customerId } });
+        if (cust) {
+          const pts = Number((order as any).loyaltyPointsRedeemed);
+          await tx.customer.update({
+            where: { id: cust.id },
+            data: {
+              redeemablePoints: cust.redeemablePoints + pts,
+              lifetimeRedeemedPoints: Math.max(0, cust.lifetimeRedeemedPoints - pts),
+            },
+          });
+          await tx.loyaltyPointLedger.create({
+            data: {
+              organizationId,
+              customerId: cust.id,
+              salesOrderId: order.id,
+              type: 'MANUAL_ADJUSTMENT',
+              points: pts,
+              pointBalanceAfter: cust.redeemablePoints + pts,
+              notes: `Pengembalian ${pts} poin loyalti karena pembatalan (Void) transaksi #${order.orderNumber}`,
+            },
+          });
+        }
+      }
+
+      if (order.invoices && order.invoices.length > 0) {
+        const invIds = order.invoices.map((i) => i.id);
+        for (const inv of order.invoices) {
+          await tx.salesInvoice.update({
+            where: { id: inv.id },
+            data: {
+              status: 'VOIDED',
+              outstandingAmount: 0,
+              discountAmount: 0,
+              notes: `${inv.notes || ''} [BATAL/VOID: ${dto.reason} oleh ${voidBy}]`,
+            },
+          });
+        }
+        await tx.customerDebt.updateMany({
+          where: { salesInvoiceId: { in: invIds } },
+          data: { status: 'VOIDED', remainingAmount: 0 },
+        });
+      }
 
       await tx.salesPayment.updateMany({
         where: { salesOrderId: order.id },
-        data: { status: 'VOIDED' },
+        data: {
+          status: 'VOIDED',
+        },
       });
 
       // 3. Reverse stock movements (POS_VOID)
@@ -928,36 +987,21 @@ export class SalesService {
   async processReturn(organizationId: string, cashierUserId: string, dto: ReturnSaleDto, activeOutletId?: string) {
     let supervisorAuth: { authorized: boolean; supervisor?: { id: string; displayName: string } } = { authorized: true };
     const policy = this.companyService.getPosAuthorizationPolicy(organizationId);
-    if (policy.voidRefund?.required) {
-      const allowedRoles = policy.voidRefund.allowedRoleCodes || ['ADMIN', 'MANAGER', 'SUPERVISOR'];
-      // Check if actor user has role
-      const userWithRole = await this.db.user.findFirst({
-        where: {
-          id: cashierUserId,
-          organizationId,
-          status: 'ACTIVE',
-          roles: {
-            some: {
-              role: {
-                code: { in: allowedRoles.map((r: string) => r.toUpperCase()) },
-              },
-            },
-          },
-        },
-      });
+    const approvalPolicy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    const returnRequired = policy.voidRefund?.required || approvalPolicy.salesReturn?.required;
 
-      if (!userWithRole) {
-        supervisorAuth = await this.sessionService.verifySupervisor(
-          organizationId,
-          dto.supervisorPin,
-          dto.supervisorUserId,
-          allowedRoles,
+    if (returnRequired || dto.supervisorPin) {
+      const allowedRoles = approvalPolicy.salesReturn?.allowedRoleCodes || policy.voidRefund?.allowedRoleCodes || ['ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER', 'OWNER'];
+      supervisorAuth = await this.companyService.verifyRolePin(
+        organizationId,
+        dto.supervisorPin,
+        allowedRoles,
+        dto.supervisorUserId,
+      );
+      if (!supervisorAuth.authorized) {
+        throw new ForbiddenException(
+          `Retur Penjualan Gagal: PIN Supervisor tidak valid atau tidak memiliki wewenang dari role [${allowedRoles.join(', ')}].`,
         );
-        if (!supervisorAuth.authorized) {
-          throw new ForbiddenException(
-            `Retur Penjualan Memerlukan Otorisasi Supervisor: Role yang berhak [${allowedRoles.join(', ')}].`,
-          );
-        }
       }
     }
 
@@ -967,6 +1011,7 @@ export class SalesService {
         include: {
           lines: { include: { product: true } },
           invoices: true,
+          payments: true,
           returns: { include: { lines: true } },
         },
       });
@@ -981,10 +1026,14 @@ export class SalesService {
         );
       }
 
-      // Accounting Guard: If the order is already invoiced, auto-enable Credit Note creation for customer deposit
+      // Inter-Guarding: Check if this is a TOP order with active invoices
+      const isTopOrder = order.orderNumber.startsWith('SO-') || (order.notes && (order.notes.toUpperCase().includes('TOP') || order.notes.toUpperCase().includes('TEMPO')));
       const activeInvoices = order.invoices?.filter((inv) => inv.status !== 'VOIDED' && inv.status !== 'DRAFT') || [];
-      if (activeInvoices.length > 0 && order.customerId) {
-        dto.refundAsCreditNote = true;
+
+      if (isTopOrder && activeInvoices.length > 0) {
+        throw new BadRequestException(
+          `Pesanan Penjualan TOP (${order.orderNumber}) tidak dapat di-retur langsung karena telah memiliki Faktur Penjualan aktif (${activeInvoices[0]?.invoiceNumber || 'INV'}). Harap batalkan pembayaran dan Faktur Penjualan terlebih dahulu pada menu Faktur Penjualan, atau kelola penyesuaian melalui Faktur Penjualan.`,
+        );
       }
 
       let totalRefundAmount = 0;
@@ -1030,9 +1079,9 @@ export class SalesService {
           );
         }
 
-        // Calculate effective unit refund amount accounting for line discounts and taxes charged
-        const lineNetPaid = (orderLine.subtotal || 0) + (orderLine.taxAmount || 0);
-        const unitEffectivePrice = orderLine.quantity > 0 ? lineNetPaid / orderLine.quantity : orderLine.unitPrice;
+        // Calculate effective unit refund amount (including tax and discounts)
+        const lineTotalWithTax = (Number(orderLine.subtotal) || 0) + (Number(orderLine.taxAmount) || 0);
+        const unitEffectivePrice = orderLine.quantity > 0 ? (lineTotalWithTax / orderLine.quantity) : orderLine.unitPrice;
         const lineRefund = Number((unitEffectivePrice * retItem.quantity).toFixed(2));
         totalRefundAmount += lineRefund;
 
@@ -1122,11 +1171,158 @@ export class SalesService {
         return sum + (r.lines?.reduce((s, l) => s + l.quantity, 0) || 0);
       }, 0);
 
-      if (totalReturnedQty >= totalOrderedQty) {
+      const isFullReturn = totalReturnedQty >= totalOrderedQty;
+
+      if (isFullReturn) {
         await tx.salesOrder.update({
           where: { id: order.id },
-          data: { status: 'REFUNDED' },
+          data: {
+            status: 'REFUNDED',
+            paymentStatus: 'UNPAID',
+            discountAmount: 0,
+            loyaltyDiscountAmount: 0,
+            voucherCode: null,
+          },
         });
+
+        await tx.salesOrderLine.updateMany({
+          where: { salesOrderId: order.id },
+          data: { discountAmount: 0 },
+        });
+
+        // Revert promotion / discount usages upon full refund
+        const promoUsages = await tx.promotionUsage.findMany({
+          where: { salesOrderId: order.id },
+        });
+        for (const u of promoUsages) {
+          await tx.promotion.update({
+            where: { id: u.promotionId },
+            data: { currentUsageCount: { decrement: 1 } },
+          }).catch(() => {});
+        }
+        await tx.promotionUsage.deleteMany({
+          where: { salesOrderId: order.id },
+        });
+
+        // Revert redeemed loyalty points if any
+        if (order.customerId && (order as any).loyaltyPointsRedeemed && (order as any).loyaltyPointsRedeemed > 0) {
+          const cust = await tx.customer.findUnique({ where: { id: order.customerId } });
+          if (cust) {
+            const pts = Number((order as any).loyaltyPointsRedeemed);
+            await tx.customer.update({
+              where: { id: cust.id },
+              data: {
+                redeemablePoints: cust.redeemablePoints + pts,
+                lifetimeRedeemedPoints: Math.max(0, cust.lifetimeRedeemedPoints - pts),
+              },
+            });
+            await tx.loyaltyPointLedger.create({
+              data: {
+                organizationId,
+                customerId: cust.id,
+                salesOrderId: order.id,
+                type: 'MANUAL_ADJUSTMENT',
+                points: pts,
+                pointBalanceAfter: cust.redeemablePoints + pts,
+                notes: `Pengembalian ${pts} poin loyalti karena pembatalan/retur penuh transaksi #${order.orderNumber}`,
+              },
+            });
+          }
+        }
+
+        // For POS direct sales, mark linked invoice as VOIDED / REFUNDED and clear discount
+        if (order.invoices && order.invoices.length > 0) {
+          for (const inv of order.invoices) {
+            await tx.salesInvoice.update({
+              where: { id: inv.id },
+              data: {
+                status: 'VOIDED',
+                outstandingAmount: 0,
+                discountAmount: 0,
+                notes: `${inv.notes || ''} [RETUR PENUH #${returnNumber}: ${dto.reason}]`,
+              },
+            });
+            await tx.customerDebt.updateMany({
+              where: { salesInvoiceId: inv.id },
+              data: { status: 'CANCELLED' as any, remainingAmount: 0 },
+            });
+          }
+        }
+      } else {
+        // Partial Return: Zero out remaining discounts to protect promo integrity
+        await tx.salesOrder.update({
+          where: { id: order.id },
+          data: {
+            discountAmount: 0,
+            loyaltyDiscountAmount: 0,
+            voucherCode: null,
+          },
+        });
+        await tx.salesOrderLine.updateMany({
+          where: { salesOrderId: order.id },
+          data: { discountAmount: 0 },
+        });
+
+        if (order.invoices && order.invoices.length > 0) {
+          for (const inv of order.invoices) {
+            await tx.salesInvoice.update({
+              where: { id: inv.id },
+              data: {
+                discountAmount: 0,
+                notes: `${inv.notes || ''} [RETUR SEBAGIAN #${returnNumber}: -Rp ${totalRefundAmount.toLocaleString('id-ID')}]`,
+              },
+            });
+
+            const debts = await tx.customerDebt.findMany({ where: { salesInvoiceId: inv.id } });
+            for (const d of debts) {
+              const newRem = Math.max(0, d.remainingAmount - totalRefundAmount);
+              const newStat = newRem <= 0 ? 'PAID' : d.status;
+              await tx.customerDebt.update({
+                where: { id: d.id },
+                data: {
+                  remainingAmount: newRem,
+                  status: newStat as any,
+                  notes: `${d.notes || ''} [RETUR SEBAGIAN #${returnNumber}: -Rp ${totalRefundAmount.toLocaleString('id-ID')}]`,
+                },
+              });
+            }
+          }
+        }
+      }
+
+      // Record refund payment line for cashier shift reconciliation if paid via payment method
+      if (!dto.refundAsCreditNote) {
+        let refundPmId = dto.refundPaymentMethodId;
+        if (!refundPmId) {
+          refundPmId = order.payments?.[0]?.paymentMethodId;
+        }
+        if (!refundPmId) {
+          const defaultCash = await tx.paymentMethod.findFirst({
+            where: { organizationId, type: 'CASH', isActive: true },
+          });
+          refundPmId = defaultCash?.id;
+        }
+
+        if (refundPmId) {
+          const payCount = await tx.salesPayment.count({ where: { organizationId } });
+          const refPayNumber = `PAY-REF-${dateStr}-${(payCount + 1).toString().padStart(4, '0')}`;
+          await tx.salesPayment.create({
+            data: {
+              organizationId,
+              outletId: order.outletId,
+              salesOrderId: order.id,
+              salesInvoiceId: order.invoices?.[0]?.id || null,
+              paymentMethodId: refundPmId,
+              cashierUserId,
+              posSessionId: order.posSessionId,
+              paymentNumber: refPayNumber,
+              paymentDate: new Date(),
+              amount: -Math.abs(totalRefundAmount),
+              status: 'COMPLETED',
+              notes: `Pengembalian Dana Retur #${returnNumber} (${dto.reason})`,
+            },
+          });
+        }
       }
 
       let creditNoteCreated = null;
@@ -1267,7 +1463,9 @@ export class SalesService {
   async listOrders(organizationId: string, query?: any) {
     const where: any = { organizationId };
 
-    if (query?.customerId) where.customerId = query.customerId;
+    if (query?.customerId && query.customerId !== 'ALL' && query.customerId !== '') {
+      where.customerId = query.customerId;
+    }
     if (query?.warehouseId) where.warehouseId = query.warehouseId;
     if (query?.posSessionId) where.posSessionId = query.posSessionId;
     if (query?.status && query.status !== 'ALL') where.status = query.status;
@@ -1286,6 +1484,8 @@ export class SalesService {
           status: { not: 'VOIDED' },
         },
       };
+      // Only include UNPAID or PARTIALLY_PAID TOP orders (exclude cash transactions already settled at POS)
+      where.paymentStatus = { in: ['UNPAID', 'PARTIALLY_PAID'] };
     }
 
     const orders = await this.db.salesOrder.findMany({
@@ -1295,7 +1495,16 @@ export class SalesService {
         warehouse: { select: { id: true, name: true } },
         register: { select: { id: true, name: true } },
         cashier: { select: { id: true, displayName: true } },
-        customer: { select: { id: true, name: true, phone: true, email: true, allowTop: true, topDays: true } },
+        customer: {
+          select: {
+            id: true,
+            name: true,
+            phone: true,
+            email: true,
+            allowTop: true,
+            paymentTerm: { select: { name: true, dueDays: true } },
+          },
+        },
         payments: { include: { paymentMethod: true } },
         returns: { include: { lines: true } },
         invoices: {
@@ -1425,6 +1634,17 @@ export class SalesService {
         salesOrder: {
           include: {
             cashier: { select: { id: true, displayName: true, email: true } },
+            returns: {
+              include: {
+                lines: { include: { product: true, uom: true } },
+              },
+            },
+            payments: {
+              include: {
+                paymentMethod: true,
+                cashier: { select: { id: true, displayName: true, email: true } },
+              },
+            },
           },
         },
         lines: {
@@ -1468,6 +1688,15 @@ export class SalesService {
     const paymentsList = [...(invoice.payments || [])];
     const existingPaymentIds = new Set(paymentsList.map((p) => p.id));
 
+    if (invoice.salesOrder?.payments) {
+      for (const p of invoice.salesOrder.payments) {
+        if (!existingPaymentIds.has(p.id)) {
+          existingPaymentIds.add(p.id);
+          paymentsList.push(p);
+        }
+      }
+    }
+
     if (invoice.arAllocations) {
       for (const alloc of invoice.arAllocations) {
         if (alloc.salesPayment && !existingPaymentIds.has(alloc.salesPayment.id)) {
@@ -1480,8 +1709,10 @@ export class SalesService {
       }
     }
 
+    const netPaid = paymentsList.reduce((s, p) => s + (p.status !== 'VOIDED' ? Number(p.amount || 0) : 0), 0);
     return {
       ...invoice,
+      paidAmount: paymentsList.length > 0 ? Math.max(0, netPaid) : invoice.paidAmount,
       payments: paymentsList,
     };
   }
@@ -2009,8 +2240,31 @@ export class SalesService {
         outlet: { select: { id: true, name: true } },
         paymentMethod: { select: { id: true, name: true, type: true } },
         cashier: { select: { id: true, displayName: true } },
-        salesOrder: { select: { id: true, orderNumber: true, customer: true } },
-        salesInvoice: { select: { id: true, invoiceNumber: true, customer: true } },
+        salesOrder: {
+          select: {
+            id: true,
+            orderNumber: true,
+            totalAmount: true,
+            paidAmount: true,
+            status: true,
+            customer: true,
+            returns: {
+              include: {
+                lines: { include: { product: { select: { id: true, name: true, sku: true } } } },
+              },
+            },
+          },
+        },
+        salesInvoice: {
+          select: {
+            id: true,
+            invoiceNumber: true,
+            totalAmount: true,
+            paidAmount: true,
+            status: true,
+            customer: true,
+          },
+        },
         arAllocations: {
           include: {
             customerDebt: { select: { id: true, invoiceNumber: true, remainingAmount: true } },
@@ -2199,7 +2453,7 @@ export class SalesService {
         throw new NotFoundException(`Customer ${dto.customerId} tidak ditemukan`);
       }
 
-      // Fetch all selected orders
+      // Fetch all selected orders including returns
       const orders = await tx.salesOrder.findMany({
         where: {
           id: { in: dto.salesOrderIds },
@@ -2208,6 +2462,7 @@ export class SalesService {
         },
         include: {
           lines: { include: { product: true, uom: true } },
+          returns: { include: { lines: true } },
           invoices: { where: { status: { not: 'VOIDED' } } },
         },
       });
@@ -2221,6 +2476,9 @@ export class SalesService {
       for (const ord of orders) {
         if (ord.status === 'VOIDED') {
           throw new BadRequestException(`Pesanan ${ord.orderNumber} sudah berstatus VOIDED (Dibatalkan)`);
+        }
+        if (ord.status === 'REFUNDED') {
+          throw new BadRequestException(`Pesanan ${ord.orderNumber} sudah berstatus REFUNDED (Retur Penuh) dan tidak dapat difakturkan`);
         }
         if (ord.invoices && ord.invoices.length > 0) {
           const inv = ord.invoices[0]!;
@@ -2256,6 +2514,53 @@ export class SalesService {
         baseCount++;
         const invNum = `INV-${dateStr}-${baseCount.toString().padStart(4, '0')}`;
 
+        // Compute net unreturned lines and totals
+        let netSubtotal = 0;
+        let netTax = 0;
+        const validInvoiceLines: any[] = [];
+
+        for (const l of ord.lines) {
+          const lineProdId = l.productId || l.product?.id;
+          let returnedQty = 0;
+          if (ord.returns && ord.returns.length > 0) {
+            for (const ret of ord.returns) {
+              if (ret.lines) {
+                for (const rl of ret.lines) {
+                  if ((lineProdId && rl.productId === lineProdId) || (rl as any).salesOrderLineId === l.id) {
+                    returnedQty += rl.quantity || 0;
+                  }
+                }
+              }
+            }
+          }
+
+          const netQty = Math.max(0, l.quantity - returnedQty);
+          if (netQty > 0) {
+            const lineGross = netQty * l.unitPrice;
+            const lineDisc = l.discountAmount ? (l.discountAmount * (netQty / l.quantity)) : 0;
+            const lineSub = Math.max(0, lineGross - lineDisc);
+            const lineTax = l.taxRate ? (lineSub * l.taxRate) / 100 : (l.taxAmount ? (l.taxAmount * (netQty / l.quantity)) : 0);
+            netSubtotal += lineSub;
+            netTax += lineTax;
+
+            validInvoiceLines.push({
+              productId: l.productId,
+              lotId: l.lotId || null,
+              uomId: l.uomId,
+              quantity: netQty,
+              unitPrice: l.unitPrice,
+              taxRate: l.taxRate,
+              taxAmount: lineTax,
+              subtotal: lineSub + lineTax,
+            });
+          }
+        }
+
+        const netTotal = netSubtotal + netTax;
+        if (validInvoiceLines.length === 0 || netTotal <= 0) {
+          throw new BadRequestException(`Pesanan ${ord.orderNumber} seluruh barangnya telah diretur dan tidak dapat difakturkan.`);
+        }
+
         const invoice = await tx.salesInvoice.create({
           data: {
             organizationId,
@@ -2267,27 +2572,18 @@ export class SalesService {
             invoiceDate: new Date(),
             dueDate,
             status: 'UNPAID',
-            subtotal: ord.subtotal,
-            discountAmount: ord.discountAmount,
-            taxAmount: ord.taxAmount,
+            subtotal: netSubtotal,
+            discountAmount: ord.discountAmount || 0,
+            taxAmount: netTax,
             roundingAmount: ord.roundingAmount || 0,
-            totalAmount: ord.totalAmount,
+            totalAmount: netTotal,
             paidAmount: 0,
-            outstandingAmount: ord.totalAmount,
+            outstandingAmount: netTotal,
             notes: dto.notes
               ? `${dto.notes} (Pesanan #${ord.orderNumber})`
               : `Faktur dari Pesanan Penjualan #${ord.orderNumber}`,
             lines: {
-              create: ord.lines.map((l: any) => ({
-                productId: l.productId,
-                lotId: l.lotId || null,
-                uomId: l.uomId,
-                quantity: l.quantity,
-                unitPrice: l.unitPrice,
-                taxRate: l.taxRate,
-                taxAmount: l.taxAmount,
-                subtotal: l.subtotal,
-              })),
+              create: validInvoiceLines,
             },
           },
         });
@@ -2307,9 +2603,9 @@ export class SalesService {
             customerId: dto.customerId,
             salesInvoiceId: invoice.id,
             invoiceNumber: invNum,
-            totalAmount: ord.totalAmount,
+            totalAmount: netTotal,
             paidAmount: 0,
-            remainingAmount: ord.totalAmount,
+            remainingAmount: netTotal,
             dueDate,
             status: 'OPEN',
             notes: `Tagihan Piutang Faktur ${invNum} (Pesanan ${ord.orderNumber})`,
@@ -2361,8 +2657,8 @@ export class SalesService {
     const supervisorAuth = await this.sessionService.verifySupervisor(
       organizationId,
       dto.supervisorPin,
-      undefined,
-      ['ADMIN', 'MANAGER', 'SUPERVISOR', 'OWNER', 'STORE_MANAGER'],
+      dto.supervisorUserId,
+      ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
     );
     if (!supervisorAuth.authorized) {
       throw new ForbiddenException('PIN Supervisor tidak valid atau tidak memiliki wewenang untuk Batal Bayar (Void Payment).');
@@ -2492,8 +2788,8 @@ export class SalesService {
     const supervisorAuth = await this.sessionService.verifySupervisor(
       organizationId,
       dto.supervisorPin,
-      undefined,
-      ['ADMIN', 'MANAGER', 'SUPERVISOR', 'OWNER', 'STORE_MANAGER'],
+      dto.supervisorUserId,
+      ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
     );
     if (!supervisorAuth.authorized) {
       throw new ForbiddenException('PIN Supervisor tidak valid atau tidak memiliki wewenang untuk Batal Faktur (Void Invoice).');
@@ -2613,6 +2909,192 @@ export class SalesService {
       return {
         success: true,
         message: `Faktur ${invoice.invoiceNumber} berhasil dibatalkan (VOID). Stok barang telah dikembalikan ke gudang.`,
+      };
+    });
+  }
+
+  async paySalesInvoice(
+    organizationId: string,
+    actorUserId: string,
+    invoiceId: string,
+    dto: PaySalesInvoiceDto,
+    activeOutletId?: string,
+  ) {
+    return this.db.$transaction(async (tx) => {
+      const invoice = await tx.salesInvoice.findFirst({
+        where: { id: invoiceId, organizationId },
+        include: {
+          customer: true,
+          customerDebts: true,
+        },
+      });
+
+      if (!invoice) {
+        throw new NotFoundException('Faktur Penjualan tidak ditemukan');
+      }
+
+      if (activeOutletId && activeOutletId !== 'ALL' && invoice.outletId && invoice.outletId !== activeOutletId) {
+        throw new BadRequestException(
+          `Faktur ${invoice.invoiceNumber} milik outlet lain. Pembayaran faktur hanya dapat diproses jika outlet aktif pada header sesuai dengan outlet faktur.`,
+        );
+      }
+
+      if (invoice.outstandingAmount <= 0 || invoice.status === 'PAID') {
+        throw new BadRequestException('Faktur ini sudah lunas');
+      }
+
+      const payAmount = Number(dto.amount);
+      if (payAmount <= 0) {
+        throw new BadRequestException('Nominal pembayaran harus lebih dari Rp 0');
+      }
+
+      if (payAmount > invoice.outstandingAmount + 0.001) {
+        throw new BadRequestException(
+          `Nominal pembayaran (Rp ${payAmount.toLocaleString()}) melebihi sisa tagihan faktur (Rp ${invoice.outstandingAmount.toLocaleString()})`,
+        );
+      }
+
+      const paymentMethod = await tx.paymentMethod.findFirst({
+        where: { id: dto.paymentMethodId, organizationId },
+      });
+      if (!paymentMethod) {
+        throw new NotFoundException('Metode pembayaran tidak valid');
+      }
+
+      // Ensure CustomerDebt exists
+      let customerDebt = invoice.customerDebts?.[0];
+      if (!customerDebt) {
+        customerDebt = await tx.customerDebt.create({
+          data: {
+            organizationId,
+            customerId: invoice.customerId || '',
+            salesInvoiceId: invoice.id,
+            invoiceNumber: invoice.invoiceNumber,
+            totalAmount: invoice.totalAmount,
+            paidAmount: invoice.paidAmount,
+            remainingAmount: invoice.outstandingAmount,
+            status: 'OPEN',
+          },
+        });
+      }
+
+      // Resolve Register and PosSession for AR Payment recording
+      let session = await tx.posSession.findFirst({
+        where: { organizationId, outletId: invoice.outletId, status: 'OPEN' },
+      });
+      if (!session) {
+        session = (await tx.posSession.findFirst({ where: { organizationId } })) || (await tx.posSession.findFirst());
+      }
+      if (!session) {
+        let register = await tx.register.findFirst({ where: { outletId: invoice.outletId } });
+        if (!register) register = await tx.register.findFirst();
+        if (!register) {
+          register = await tx.register.create({
+            data: {
+              outletId: invoice.outletId,
+              code: 'REG-DEFAULT',
+              name: 'Default Register',
+            },
+          });
+        }
+        session = await tx.posSession.create({
+          data: {
+            organizationId,
+            outletId: invoice.outletId,
+            warehouseId: invoice.warehouseId,
+            registerId: register.id,
+            cashierUserId: actorUserId,
+            sessionNumber: `SES-AR-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-0001`,
+            status: 'OPEN',
+            openingCashFloat: 0,
+            openedAt: new Date(),
+          },
+        });
+      }
+
+      // Generate paymentNumber
+      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const payCount = await tx.salesPayment.count({ where: { organizationId } });
+      const paymentNumber = dto.referenceNumber || `PAY-AR-${dateStr}-${(payCount + 1).toString().padStart(4, '0')}`;
+
+      // Create SalesPayment
+      const payment = await tx.salesPayment.create({
+        data: {
+          organizationId,
+          outletId: invoice.outletId,
+          posSessionId: session.id,
+          cashierUserId: actorUserId,
+          salesInvoiceId: invoice.id,
+          paymentMethodId: paymentMethod.id,
+          paymentNumber,
+          paymentDate: dto.paymentDate ? new Date(dto.paymentDate) : new Date(),
+          amount: payAmount,
+          referenceNumber: dto.referenceNumber || null,
+          status: 'COMPLETED',
+          notes: dto.notes || `Pembayaran Faktur #${invoice.invoiceNumber}`,
+        },
+      });
+
+      // Create ArPaymentAllocation
+      await tx.arPaymentAllocation.create({
+        data: {
+          organizationId,
+          salesPaymentId: payment.id,
+          customerDebtId: customerDebt.id,
+          salesInvoiceId: invoice.id,
+          amount: payAmount,
+        },
+      });
+
+      // Update CustomerDebt
+      const newDebtPaid = customerDebt.paidAmount + payAmount;
+      const newDebtRemaining = Math.max(0, customerDebt.remainingAmount - payAmount);
+      const newDebtStatus = newDebtRemaining <= 0.001 ? 'PAID' : 'PARTIALLY_PAID';
+
+      await tx.customerDebt.update({
+        where: { id: customerDebt.id },
+        data: {
+          paidAmount: newDebtPaid,
+          remainingAmount: newDebtRemaining,
+          status: newDebtStatus as any,
+        },
+      });
+
+      // Update SalesInvoice
+      const newInvPaid = invoice.paidAmount + payAmount;
+      const newInvOutstanding = Math.max(0, invoice.outstandingAmount - payAmount);
+      const newInvStatus = newInvOutstanding <= 0.001 ? 'PAID' : 'PARTIALLY_PAID';
+
+      await tx.salesInvoice.update({
+        where: { id: invoice.id },
+        data: {
+          paidAmount: newInvPaid,
+          outstandingAmount: newInvOutstanding,
+          status: newInvStatus as any,
+        },
+      });
+
+      await this.audit.record({
+        organizationId,
+        actorUserId,
+        action: 'sales.invoice.pay',
+        entityType: 'SalesInvoice',
+        entityId: invoice.id,
+        metadata: {
+          invoiceNumber: invoice.invoiceNumber,
+          paymentNumber,
+          amount: payAmount,
+          customerName: invoice.customer?.name,
+        },
+      });
+
+      return {
+        success: true,
+        paymentNumber,
+        paidAmount: payAmount,
+        remainingOutstanding: newInvOutstanding,
+        status: newInvStatus,
+        message: `Pembayaran Faktur #${invoice.invoiceNumber} sebesar Rp ${payAmount.toLocaleString()} berhasil dicatat.`,
       };
     });
   }

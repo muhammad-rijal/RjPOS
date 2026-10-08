@@ -135,13 +135,14 @@ export class FinanceController {
   approveCreditNote(
     @Req() req: AuthenticatedRequest,
     @Param('id') id: string,
-    @Body() body: { supervisorPin?: string },
+    @Body() body: { supervisorPin?: string; supervisorUserId?: string },
   ) {
     return this.billing.approveCreditNote(
       req.user.organizationId,
       req.user.sub,
       id,
       body.supervisorPin,
+      body.supervisorUserId,
     );
   }
 

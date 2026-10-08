@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useEffect, useState, Suspense, useRef } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useI18n } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth-context';
 import { api } from '@/lib/api';
 import { useToast } from '@/lib/toast-context';
 import { Pagination } from '@/components/common/Pagination';
 import { ModalPortal } from '@/components/common/Modal';
+import { SearchableSelect } from '@/components/common/SearchableSelect';
 
 interface SalesPaymentItem {
   id: string;
@@ -19,8 +21,50 @@ interface SalesPaymentItem {
   outlet?: { name: string };
   paymentMethod?: { id: string; name: string; type: string };
   cashier?: { displayName?: string };
-  salesOrder?: { orderNumber: string; customer?: { name: string } };
-  salesInvoice?: { invoiceNumber: string; customer?: { name: string } };
+  salesOrder?: {
+    id?: string;
+    orderNumber: string;
+    totalAmount?: number;
+    paidAmount?: number;
+    status?: string;
+    customer?: { name: string; phone?: string };
+    returns?: {
+      id: string;
+      returnNumber: string;
+      createdAt: string;
+      reason?: string;
+      refundAmount?: number;
+      lines?: {
+        id: string;
+        quantity: number;
+        unitPrice: number;
+        subtotal: number;
+        product?: { name: string; sku: string };
+      }[];
+    }[];
+  };
+  salesInvoice?: {
+    id?: string;
+    invoiceNumber: string;
+    totalAmount?: number;
+    paidAmount?: number;
+    status?: string;
+    customer?: { name: string; phone?: string };
+    returns?: {
+      id: string;
+      returnNumber: string;
+      createdAt: string;
+      reason?: string;
+      refundAmount?: number;
+      lines?: {
+        id: string;
+        quantity: number;
+        unitPrice: number;
+        subtotal: number;
+        product?: { name: string; sku: string };
+      }[];
+    }[];
+  };
   arAllocations?: {
     id: string;
     amount: number;
@@ -49,10 +93,11 @@ interface CustomerDebtItem {
   remainingAmount: number;
   dueDate?: string;
   status: string;
-  salesInvoice?: { id: string; invoiceNumber: string };
+  salesInvoice?: { id: string; invoiceNumber: string; totalAmount?: number };
 }
 
 function SalesPaymentsContent() {
+  const searchParams = useSearchParams();
   const { locale, t } = useI18n();
   const { activeOutlet } = useAuth();
   const { toast } = useToast();
@@ -68,10 +113,15 @@ function SalesPaymentsContent() {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
+  // Detail Payment Modal State
+  const [detailModalOpen, setDetailModalOpen] = useState(false);
+  const [selectedPaymentDetail, setSelectedPaymentDetail] = useState<SalesPaymentItem | null>(null);
+
   // Receive AR Payment Modal
   const [receiveModalOpen, setReceiveModalOpen] = useState(false);
   const [selectedCustomerId, setSelectedCustomerId] = useState('');
   const [customerDebts, setCustomerDebts] = useState<CustomerDebtItem[]>([]);
+  const [debtAllocations, setDebtAllocations] = useState<Record<string, { selected: boolean; amount: number }>>({});
   const [paymentMethodId, setPaymentMethodId] = useState('');
   const [receiveAmount, setReceiveAmount] = useState<number>(0);
   const [referenceNumber, setReferenceNumber] = useState('');
@@ -79,10 +129,14 @@ function SalesPaymentsContent() {
   const [debtsLoading, setDebtsLoading] = useState(false);
   const [submittingPayment, setSubmittingPayment] = useState(false);
 
+  // Supervisor list for PIN authorization
+  const [supervisors, setSupervisors] = useState<any[]>([]);
+
   // Void Payment Modal State
   const [voidModalOpen, setVoidModalOpen] = useState(false);
   const [paymentToVoid, setPaymentToVoid] = useState<SalesPaymentItem | null>(null);
   const [voidSupervisorPin, setVoidSupervisorPin] = useState('');
+  const [voidSupervisorUserId, setVoidSupervisorUserId] = useState('');
   const [voidReason, setVoidReason] = useState('');
   const [submittingVoid, setSubmittingVoid] = useState(false);
 
@@ -98,6 +152,7 @@ function SalesPaymentsContent() {
     }
     setPaymentToVoid(payment);
     setVoidSupervisorPin('');
+    setVoidSupervisorUserId('');
     setVoidReason('');
     setVoidModalOpen(true);
   };
@@ -109,11 +164,16 @@ function SalesPaymentsContent() {
       showNotification('error', 'PIN Supervisor dan Alasan Batal Bayar wajib diisi');
       return;
     }
+    if (supervisors.length > 0 && !voidSupervisorUserId) {
+      showNotification('error', 'Pilih User Supervisor yang memberikan otorisasi');
+      return;
+    }
 
     setSubmittingVoid(true);
     try {
       await api.post(`/pos/payments/${paymentToVoid.id}/void`, {
         supervisorPin: voidSupervisorPin,
+        supervisorUserId: voidSupervisorUserId || undefined,
         reason: voidReason,
       });
       showNotification('success', `Pembayaran #${paymentToVoid.paymentNumber} berhasil dibatalkan (VOID). Tagihan faktur telah dipulihkan.`);
@@ -127,6 +187,10 @@ function SalesPaymentsContent() {
     }
   };
 
+  const handleOpenDetail = (payment: SalesPaymentItem) => {
+    setSelectedPaymentDetail(payment);
+    setDetailModalOpen(true);
+  };
 
   const latestReqIdRef = useRef(0);
 
@@ -134,11 +198,12 @@ function SalesPaymentsContent() {
     const reqId = ++latestReqIdRef.current;
     try {
       setLoading(true);
-      const [payRes, billRes, custRes, pmRes] = await Promise.all([
+      const [payRes, billRes, custRes, pmRes, supRes] = await Promise.all([
         api.get<SalesPaymentItem[]>('/pos/payments').catch(() => []),
         api.get<ConsolidatedBillingItem[]>('/finance/consolidated-billings').catch(() => []),
         api.get<any[]>('/contacts/customers').catch(() => []),
         api.get<any[]>('/company/payment-methods').catch(() => []),
+        api.get<any[]>('/company/supervisors').catch(() => []),
       ]);
 
       if (reqId === latestReqIdRef.current) {
@@ -146,14 +211,25 @@ function SalesPaymentsContent() {
         const billList = Array.isArray(billRes) ? billRes : (billRes as any)?.data || [];
         const custList = Array.isArray(custRes) ? custRes : (custRes as any)?.data || [];
         const pmList = Array.isArray(pmRes) ? pmRes : (pmRes as any)?.data || [];
+        const supList = Array.isArray(supRes) ? supRes : (supRes as any)?.data || [];
 
         setPayments(payList);
         setBillings(billList);
         setCustomers(custList);
         setPaymentMethods(pmList);
+        setSupervisors(supList);
 
         if (pmList.length > 0 && !paymentMethodId) {
           setPaymentMethodId(pmList[0].id);
+        }
+
+        // Handle URL search parameters if arriving from another page
+        const paramCustomerId = searchParams?.get('customerId');
+        const paramInvoiceId = searchParams?.get('invoiceId');
+        if (paramCustomerId) {
+          setSelectedCustomerId(paramCustomerId);
+          setReceiveModalOpen(true);
+          loadCustomerDebts(paramCustomerId, paramInvoiceId || undefined);
         }
       }
     } catch (err: any) {
@@ -180,32 +256,93 @@ function SalesPaymentsContent() {
       setReceiveModalOpen(false);
       setSelectedCustomerId('');
       setCustomerDebts([]);
+      setDebtAllocations({});
       loadData();
     };
     window.addEventListener('rjpos:outlet-changed', handleOutletChanged);
     return () => window.removeEventListener('rjpos:outlet-changed', handleOutletChanged);
   }, []);
 
-  const loadCustomerDebts = async (customerId: string) => {
+  const loadCustomerDebts = async (customerId: string, targetInvoiceId?: string) => {
     setSelectedCustomerId(customerId);
     if (!customerId) {
       setCustomerDebts([]);
+      setDebtAllocations({});
+      setReceiveAmount(0);
       return;
     }
     setDebtsLoading(true);
     try {
       const outletFilter = (activeOutlet && activeOutlet.id && activeOutlet.id !== 'ALL') ? `&outletId=${activeOutlet.id}` : '';
       const res = await api.get<any>(`/finance/ar/debts?customerId=${encodeURIComponent(customerId)}&status=OPEN${outletFilter}`);
-      const list = Array.isArray(res) ? res : (res as any)?.data || [];
+      const list: CustomerDebtItem[] = Array.isArray(res) ? res : (res as any)?.data || [];
       setCustomerDebts(list);
-      // Default amount to total remaining debts
-      const totalRemaining = list.reduce((sum: number, d: any) => sum + (d.remainingAmount || 0), 0);
-      setReceiveAmount(totalRemaining);
+
+      // Initialize allocations for debts
+      const initAlloc: Record<string, { selected: boolean; amount: number }> = {};
+      let total = 0;
+      list.forEach((d) => {
+        const isTarget = targetInvoiceId ? (d.id === targetInvoiceId || d.salesInvoice?.id === targetInvoiceId) : true;
+        initAlloc[d.id] = {
+          selected: isTarget,
+          amount: isTarget ? Number(d.remainingAmount || 0) : 0,
+        };
+        if (isTarget) {
+          total += Number(d.remainingAmount || 0);
+        }
+      });
+      setDebtAllocations(initAlloc);
+      setReceiveAmount(total);
     } catch (err: any) {
       console.warn('Failed loading customer debts:', err);
     } finally {
       setDebtsLoading(false);
     }
+  };
+
+  const handleToggleDebt = (debtId: string, remainingAmount: number) => {
+    setDebtAllocations((prev) => {
+      const current = prev[debtId] || { selected: false, amount: 0 };
+      const nextSelected = !current.selected;
+      const nextAmount = nextSelected ? remainingAmount : 0;
+      const next = { ...prev, [debtId]: { selected: nextSelected, amount: nextAmount } };
+      
+      const newTotal = Object.values(next).reduce((sum, item) => sum + (item.selected ? item.amount : 0), 0);
+      setReceiveAmount(newTotal);
+      return next;
+    });
+  };
+
+  const handleAllocationAmountChange = (debtId: string, value: number, remainingAmount: number) => {
+    const clamped = Math.max(0, Math.min(value, remainingAmount));
+    setDebtAllocations((prev) => {
+      const next = {
+        ...prev,
+        [debtId]: {
+          selected: clamped > 0,
+          amount: clamped,
+        },
+      };
+      const newTotal = Object.values(next).reduce((sum, item) => sum + (item.selected ? item.amount : 0), 0);
+      setReceiveAmount(newTotal);
+      return next;
+    });
+  };
+
+  const handleSelectAllDebts = (selectAll: boolean) => {
+    const next: Record<string, { selected: boolean; amount: number }> = {};
+    let total = 0;
+    customerDebts.forEach((d) => {
+      next[d.id] = {
+        selected: selectAll,
+        amount: selectAll ? Number(d.remainingAmount || 0) : 0,
+      };
+      if (selectAll) {
+        total += Number(d.remainingAmount || 0);
+      }
+    });
+    setDebtAllocations(next);
+    setReceiveAmount(total);
   };
 
   const handleAllocatePayment = async (e: React.FormEvent) => {
@@ -218,8 +355,16 @@ function SalesPaymentsContent() {
       showNotification('error', 'Pilih pelanggan terlebih dahulu');
       return;
     }
-    if (receiveAmount <= 0) {
-      showNotification('error', 'Nominal pembayaran harus lebih dari Rp 0');
+
+    const selectedAllocations = Object.entries(debtAllocations)
+      .filter(([_, item]) => item.selected && item.amount > 0)
+      .map(([debtId, item]) => ({
+        invoiceId: debtId,
+        amount: Number(item.amount),
+      }));
+
+    if (selectedAllocations.length === 0 || receiveAmount <= 0) {
+      showNotification('error', 'Pilih minimal satu faktur yang akan dibayar dan masukkan nominal pembayaran');
       return;
     }
 
@@ -230,13 +375,15 @@ function SalesPaymentsContent() {
         paymentMethodId,
         totalAmount: Number(receiveAmount),
         referenceNumber,
-        notes: receiveNotes || 'Pelunasan piutang pelanggan',
+        notes: receiveNotes || 'Pelunasan piutang faktur pelanggan',
+        allocations: selectedAllocations,
       });
 
-      showNotification('success', `Pembayaran piutang sebesar ${fmtCurrency(receiveAmount)} berhasil dicatat!`);
+      showNotification('success', `Pembayaran piutang sebesar ${fmtCurrency(receiveAmount)} berhasil dialokasikan ke faktur terpilih!`);
       setReceiveModalOpen(false);
       setSelectedCustomerId('');
       setCustomerDebts([]);
+      setDebtAllocations({});
       setReceiveAmount(0);
       setReferenceNumber('');
       setReceiveNotes('');
@@ -392,55 +539,79 @@ function SalesPaymentsContent() {
                     </td>
                   </tr>
                 ) : (
-                  paginatedPayments.map((p) => (
-                    <tr key={p.id} style={{ opacity: p.status === 'VOIDED' ? 0.6 : 1 }}>
-                      <td>
-                        <strong style={{ fontFamily: 'var(--font-mono)' }}>{p.paymentNumber}</strong>
-                      </td>
-                      <td>{fmtDate(p.paymentDate)}</td>
-                      <td>
-                        <strong>{p.salesInvoice?.customer?.name || p.salesOrder?.customer?.name || 'Pelanggan Umum'}</strong>
-                      </td>
-                      <td>
-                        {p.salesInvoice?.invoiceNumber ? (
-                          <span style={{ fontFamily: 'var(--font-mono)' }}>{p.salesInvoice.invoiceNumber}</span>
-                        ) : p.salesOrder?.orderNumber ? (
-                          <span style={{ fontFamily: 'var(--font-mono)' }}>{p.salesOrder.orderNumber}</span>
-                        ) : (
-                          <span style={{ color: 'var(--text-muted)' }}>Alokasi Piutang AR</span>
-                        )}
-                      </td>
-                      <td>
-                        <span className="badge badge-neutral">{p.paymentMethod?.name || 'Cash'}</span>
-                      </td>
-                      <td>{p.referenceNumber || '-'}</td>
-                      <td>
-                        {p.status === 'VOIDED' ? (
-                          <span className="badge badge-danger">VOIDED</span>
-                        ) : (
-                          <span className="badge badge-success">SUKSES</span>
-                        )}
-                      </td>
-                      <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, color: p.status === 'VOIDED' ? 'var(--text-muted)' : 'var(--color-success)', textDecoration: p.status === 'VOIDED' ? 'line-through' : 'none' }}>
-                        {fmtCurrency(p.amount)}
-                      </td>
-                      <td style={{ textAlign: 'center' }}>
-                        {p.status !== 'VOIDED' ? (
-                          <button
-                            type="button"
-                            className="btn btn-ghost btn-sm"
-                            style={{ color: 'var(--color-danger)', fontSize: '12px' }}
-                            title="Batal Bayar (Void Payment)"
-                            onClick={() => handleOpenVoidModal(p)}
-                          >
-                            ❌ Batal Bayar
-                          </button>
-                        ) : (
-                          <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Dibatalkan</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))
+                  paginatedPayments.map((p) => {
+                    const isVoided = p.status === 'VOIDED';
+
+                    return (
+                      <tr
+                        key={p.id}
+                        style={{ opacity: isVoided ? 0.6 : 1, cursor: 'pointer' }}
+                        onClick={() => handleOpenDetail(p)}
+                      >
+                        <td>
+                          <strong style={{ fontFamily: 'var(--font-mono)', color: isVoided ? 'var(--text-muted)' : 'var(--brand-ocean)' }}>
+                            {p.paymentNumber}
+                          </strong>
+                          {p.notes && (
+                            <div style={{ fontSize: '11px', color: 'var(--text-muted)', maxWidth: '220px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {p.notes}
+                            </div>
+                          )}
+                        </td>
+                        <td>{fmtDate(p.paymentDate)}</td>
+                        <td>
+                          <strong>{p.salesInvoice?.customer?.name || p.salesOrder?.customer?.name || 'Pelanggan Umum'}</strong>
+                        </td>
+                        <td>
+                          {p.salesInvoice?.invoiceNumber ? (
+                            <span style={{ fontFamily: 'var(--font-mono)' }}>{p.salesInvoice.invoiceNumber}</span>
+                          ) : p.salesOrder?.orderNumber ? (
+                            <span style={{ fontFamily: 'var(--font-mono)' }}>{p.salesOrder.orderNumber}</span>
+                          ) : (
+                            <span style={{ color: 'var(--text-muted)' }}>Alokasi Piutang AR</span>
+                          )}
+                        </td>
+                        <td>
+                          <span className="badge badge-neutral">{p.paymentMethod?.name || 'Cash'}</span>
+                        </td>
+                        <td>{p.referenceNumber || '-'}</td>
+                        <td>
+                          {isVoided ? (
+                            <span className="badge badge-danger">VOIDED</span>
+                          ) : (
+                            <span className="badge badge-success">SUKSES</span>
+                          )}
+                        </td>
+                        <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, color: isVoided ? 'var(--text-muted)' : 'var(--color-success)', textDecoration: isVoided ? 'line-through' : 'none' }}>
+                          {fmtCurrency(p.amount)}
+                        </td>
+                        <td style={{ textAlign: 'center' }} onClick={(e) => e.stopPropagation()}>
+                          <div style={{ display: 'flex', gap: '4px', justifyContent: 'center', alignItems: 'center' }}>
+                            <button
+                              type="button"
+                              className="btn btn-ghost btn-sm"
+                              style={{ fontSize: '12px' }}
+                              title="Lihat Detail Pembayaran"
+                              onClick={() => handleOpenDetail(p)}
+                            >
+                              👁️ Detail
+                            </button>
+                            {!isVoided && (
+                              <button
+                                type="button"
+                                className="btn btn-ghost btn-sm"
+                                style={{ color: 'var(--color-danger)', fontSize: '12px' }}
+                                title="Batal Bayar (Void Payment)"
+                                onClick={() => handleOpenVoidModal(p)}
+                              >
+                                ❌ Batal Bayar
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
@@ -538,12 +709,12 @@ function SalesPaymentsContent() {
       {/* Receive Payment Modal */}
       <ModalPortal isOpen={receiveModalOpen} onClose={() => setReceiveModalOpen(false)}>
         {receiveModalOpen && (
-          <div className="card" style={{ maxWidth: '680px', width: '96vw', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)', margin: 'auto' }} onClick={(e) => e.stopPropagation()}>
+          <div className="card" style={{ maxWidth: '850px', width: '96vw', maxHeight: '92vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)', margin: 'auto' }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
-                <h3 style={{ fontSize: '18px', fontWeight: 700 }}>💳 Terima Pembayaran Piutang (AR)</h3>
+                <h3 style={{ fontSize: '18px', fontWeight: 700 }}>💳 Terima Pembayaran Piutang (AR Payment)</h3>
                 <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-                  Alokasikan penerimaan kas/bank untuk melunasi saldo piutang faktur pelanggan secara otomatis (FIFO).
+                  Pilih faktur pelanggan yang akan dibayar dan tentukan alokasi pembayaran untuk setiap faktur (mirip pembayaran Bill/PO).
                 </p>
               </div>
               <button className="btn btn-ghost" onClick={() => setReceiveModalOpen(false)}>✕</button>
@@ -551,58 +722,147 @@ function SalesPaymentsContent() {
 
             <form onSubmit={handleAllocatePayment} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
-                  Pilih Pelanggan <span style={{ color: 'var(--color-danger)' }}>*</span>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
+                  Pilih Pelanggan TOP / Kredit <span style={{ color: 'var(--color-danger)' }}>*</span>
                 </label>
-                <select
-                  className="form-control"
+                <SearchableSelect
+                  options={customers
+                    .filter((c) => c.allowTop)
+                    .map((c) => ({
+                      value: c.id,
+                      label: `${c.name} (${c.code || 'NO-CODE'})`,
+                      subLabel: c.phone ? `Telp: ${c.phone}` : undefined,
+                      badge: c.paymentTerm ? c.paymentTerm.name : 'Credit/TOP',
+                      badgeColor: 'var(--brand-ocean)',
+                    }))}
                   value={selectedCustomerId}
-                  onChange={(e) => loadCustomerDebts(e.target.value)}
+                  onChange={(val) => loadCustomerDebts(val)}
+                  placeholder="-- Pilih Pelanggan (Hanya Pelanggan TOP) --"
+                  searchPlaceholder="Ketik nama atau kode pelanggan..."
                   required
-                >
-                  <option value="">-- Pilih Pelanggan dengan Piutang --</option>
-                  {customers.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name} ({c.code})
-                    </option>
-                  ))}
-                </select>
+                />
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                  💡 Hanya menampilkan pelanggan yang memiliki izin fasilitas kredit/TOP (Allow Credit / TOP = Aktif).
+                </div>
               </div>
 
-              {/* Outstanding Debts Breakdown */}
+              {/* Outstanding Debts Breakdown & Selection */}
               {selectedCustomerId && (
                 <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
-                    Daftar Faktur Belum Lunas:
-                  </label>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                    <label style={{ fontSize: '13px', fontWeight: 600 }}>
+                      Daftar Faktur Belum Lunas ({customerDebts.length} Faktur):
+                    </label>
+                    {customerDebts.length > 0 && (
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <button
+                          type="button"
+                          className="btn btn-xs btn-ghost"
+                          onClick={() => handleSelectAllDebts(true)}
+                          style={{ fontSize: '11px' }}
+                        >
+                          ✓ Pilih & Lunasi Semua
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-xs btn-ghost"
+                          onClick={() => handleSelectAllDebts(false)}
+                          style={{ fontSize: '11px', color: 'var(--color-danger)' }}
+                        >
+                          ✕ Kosongkan Pilihan
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
                   {debtsLoading ? (
-                    <div style={{ padding: '16px', textAlign: 'center', color: 'var(--text-muted)' }}>Memuat tagihan...</div>
+                    <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', border: '1px dashed var(--border-color)', borderRadius: '6px' }}>
+                      ⏳ Memuat daftar faktur tagihan pelanggan...
+                    </div>
                   ) : customerDebts.length === 0 ? (
-                    <div style={{ padding: '16px', textAlign: 'center', color: 'var(--color-success)', backgroundColor: 'var(--bg-secondary)', borderRadius: '6px' }}>
-                      🎉 Pelanggan ini tidak memiliki piutang yang tertunggak.
+                    <div style={{ padding: '20px', textAlign: 'center', color: 'var(--color-success)', backgroundColor: 'var(--bg-secondary)', borderRadius: '6px', border: '1px solid var(--border-subtle)' }}>
+                      🎉 Pelanggan ini tidak memiliki piutang terbuka atau semua faktur di outlet aktif telah lunas.
                     </div>
                   ) : (
-                    <div style={{ border: '1px solid var(--border-color)', borderRadius: '6px', overflow: 'hidden' }}>
-                      <table className="data-table">
+                    <div style={{ border: '1px solid var(--border-color)', borderRadius: '8px', overflow: 'hidden', backgroundColor: 'var(--bg-card)' }}>
+                      <table className="data-table" style={{ margin: 0 }}>
                         <thead>
-                          <tr>
+                          <tr style={{ background: 'var(--bg-secondary)' }}>
+                            <th style={{ width: '40px', textAlign: 'center' }}>
+                              <input
+                                type="checkbox"
+                                checked={customerDebts.length > 0 && customerDebts.every((d) => debtAllocations[d.id]?.selected)}
+                                onChange={(e) => handleSelectAllDebts(e.target.checked)}
+                              />
+                            </th>
                             <th>{locale === 'id' ? 'No. Faktur' : 'Invoice No.'}</th>
                             <th>{locale === 'id' ? 'Jatuh Tempo' : 'Due Date'}</th>
-                            <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Total Tagihan' : 'Total Amount'}</th>
+                            <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Total Tagihan' : 'Total'}</th>
                             <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Sisa Piutang' : 'Outstanding'}</th>
+                            <th style={{ textAlign: 'right', width: '200px' }}>{locale === 'id' ? 'Nominal Bayar (Rp)' : 'Pay Amount (Rp)'}</th>
                           </tr>
                         </thead>
                         <tbody>
-                          {customerDebts.map((d) => (
-                            <tr key={d.id}>
-                              <td style={{ fontFamily: 'var(--font-mono)' }}>{d.invoiceNumber}</td>
-                              <td>{fmtDate(d.dueDate)}</td>
-                              <td style={{ textAlign: 'right' }}>{fmtCurrency(d.totalAmount)}</td>
-                              <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-warning)' }}>
-                                {fmtCurrency(d.remainingAmount)}
-                              </td>
-                            </tr>
-                          ))}
+                          {customerDebts.map((d) => {
+                            const isSelected = !!debtAllocations[d.id]?.selected;
+                            const allocAmount = debtAllocations[d.id]?.amount ?? 0;
+                            const isOverdue = d.dueDate && new Date(d.dueDate) < new Date();
+
+                            return (
+                              <tr
+                                key={d.id}
+                                style={{
+                                  backgroundColor: isSelected ? 'rgba(59, 130, 246, 0.04)' : undefined,
+                                  transition: 'background-color 0.2s',
+                                }}
+                              >
+                                <td style={{ textAlign: 'center' }}>
+                                  <input
+                                    type="checkbox"
+                                    checked={isSelected}
+                                    onChange={() => handleToggleDebt(d.id, d.remainingAmount)}
+                                  />
+                                </td>
+                                <td>
+                                  <strong style={{ fontFamily: 'var(--font-mono)' }}>{d.invoiceNumber}</strong>
+                                </td>
+                                <td>
+                                  <span style={{ color: isOverdue ? 'var(--color-danger)' : undefined, fontWeight: isOverdue ? 600 : 400 }}>
+                                    {fmtDate(d.dueDate)} {isOverdue && '⚠️ Terlambat'}
+                                  </span>
+                                </td>
+                                <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
+                                  {fmtCurrency(d.totalAmount)}
+                                </td>
+                                <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--color-warning)' }}>
+                                  {fmtCurrency(d.remainingAmount)}
+                                </td>
+                                <td style={{ textAlign: 'right' }}>
+                                  <div style={{ display: 'flex', gap: '4px', alignItems: 'center', justifyContent: 'flex-end' }}>
+                                    <input
+                                      type="number"
+                                      className="form-control form-control-sm"
+                                      min={0}
+                                      max={d.remainingAmount}
+                                      value={allocAmount || ''}
+                                      placeholder="0"
+                                      onChange={(e) => handleAllocationAmountChange(d.id, Number(e.target.value) || 0, d.remainingAmount)}
+                                      style={{ width: '130px', textAlign: 'right', fontFamily: 'var(--font-mono)' }}
+                                    />
+                                    <button
+                                      type="button"
+                                      className="btn btn-xs btn-outline"
+                                      title="Bayar Penuh Sisa Tagihan"
+                                      onClick={() => handleAllocationAmountChange(d.id, d.remainingAmount, d.remainingAmount)}
+                                      style={{ padding: '2px 6px', fontSize: '10px' }}
+                                    >
+                                      Max
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
                         </tbody>
                       </table>
                     </div>
@@ -610,57 +870,83 @@ function SalesPaymentsContent() {
                 </div>
               )}
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
-                    Metode Pembayaran <span style={{ color: 'var(--color-danger)' }}>*</span>
-                  </label>
-                  <select
-                    className="form-control"
-                    value={paymentMethodId}
-                    onChange={(e) => setPaymentMethodId(e.target.value)}
-                    required
-                  >
-                    {paymentMethods.map((pm) => (
-                      <option key={pm.id} value={pm.id}>{pm.name}</option>
-                    ))}
-                  </select>
+              {/* Payment Details Form */}
+              <div style={{ background: 'var(--bg-secondary)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
+                      Metode Pembayaran <span style={{ color: 'var(--color-danger)' }}>*</span>
+                    </label>
+                    <select
+                      className="form-control"
+                      value={paymentMethodId}
+                      onChange={(e) => setPaymentMethodId(e.target.value)}
+                      required
+                    >
+                      {paymentMethods.map((pm) => (
+                        <option key={pm.id} value={pm.id}>{pm.name}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
+                      Total Pembayaran Diterima <span style={{ color: 'var(--color-danger)' }}>*</span>
+                    </label>
+                    <div style={{ position: 'relative' }}>
+                      <input
+                        type="text"
+                        className="form-control"
+                        readOnly
+                        value={fmtCurrency(receiveAmount)}
+                        style={{ fontWeight: 700, fontSize: '16px', color: 'var(--color-success)', backgroundColor: 'var(--bg-card)' }}
+                      />
+                    </div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px' }}>
+                      Dihitung otomatis dari akumulasi alokasi faktur terpilih.
+                    </div>
+                  </div>
                 </div>
 
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
-                    Nominal Pembayaran (Rp) <span style={{ color: 'var(--color-danger)' }}>*</span>
-                  </label>
-                  <input
-                    type="number"
-                    className="form-control"
-                    min={1}
-                    value={receiveAmount}
-                    onChange={(e) => setReceiveAmount(Number(e.target.value) || 0)}
-                    required
-                  />
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
+                      No. Bukti Transfer / Referensi Bank
+                    </label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Contoh: TRF-BCA-987214"
+                      value={referenceNumber}
+                      onChange={(e) => setReferenceNumber(e.target.value)}
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
+                      Catatan Pembayaran
+                    </label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="Contoh: Pelunasan invoice batch Maret..."
+                      value={receiveNotes}
+                      onChange={(e) => setReceiveNotes(e.target.value)}
+                    />
+                  </div>
                 </div>
               </div>
 
-              <div>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
-                  No. Bukti Transfer / Referensi Bank
-                </label>
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Contoh: TRF-BCA-987214"
-                  value={referenceNumber}
-                  onChange={(e) => setReferenceNumber(e.target.value)}
-                />
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '8px' }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '4px' }}>
                 <button type="button" className="btn btn-ghost" onClick={() => setReceiveModalOpen(false)}>
                   Batal
                 </button>
-                <button type="submit" className="btn btn-primary" disabled={submittingPayment || customerDebts.length === 0}>
-                  {submittingPayment ? 'Memproses...' : '💾 Simpan & Alokasikan Pembayaran'}
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={submittingPayment || customerDebts.length === 0 || receiveAmount <= 0}
+                >
+                  {submittingPayment ? 'Memproses Alokasi...' : `💾 Simpan Pembayaran (${fmtCurrency(receiveAmount)})`}
                 </button>
               </div>
             </form>
@@ -707,6 +993,25 @@ function SalesPaymentsContent() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
+                  Pilih Supervisor / Otorisator <span style={{ color: 'var(--color-danger)' }}>*</span>
+                </label>
+                <select
+                  className="form-control"
+                  value={voidSupervisorUserId}
+                  onChange={(e) => setVoidSupervisorUserId(e.target.value)}
+                  required
+                >
+                  <option value="">-- Pilih Supervisor yang Otorisasi --</option>
+                  {supervisors.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.displayName} ({s.roles?.join(', ') || 'Supervisor'})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
                   PIN Otorisasi Supervisor <span style={{ color: 'var(--color-danger)' }}>*</span>
                 </label>
                 <input
@@ -731,6 +1036,93 @@ function SalesPaymentsContent() {
             </form>
           )}
         </div>
+      </ModalPortal>
+
+      {/* Modal Detail Pembayaran */}
+      <ModalPortal isOpen={detailModalOpen} onClose={() => setDetailModalOpen(false)}>
+        {selectedPaymentDetail && (
+          <div className="card modal-card" style={{ maxWidth: '650px', width: '96vw', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)', margin: 'auto' }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '16px', marginBottom: '16px' }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', flexWrap: 'wrap' }}>
+                  <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>
+                    💳 Bukti Pembayaran #{selectedPaymentDetail.paymentNumber}
+                  </h3>
+                  {selectedPaymentDetail.status === 'VOIDED' ? (
+                    <span className="badge badge-danger">VOIDED</span>
+                  ) : (
+                    <span className="badge badge-success">SUKSES</span>
+                  )}
+                </div>
+                <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>
+                  Tanggal: {fmtDate(selectedPaymentDetail.paymentDate)} &bull; Metode: <strong>{selectedPaymentDetail.paymentMethod?.name || 'Cash'}</strong>
+                </p>
+              </div>
+              <button className="btn btn-ghost" onClick={() => setDetailModalOpen(false)}>✕</button>
+            </div>
+
+            {/* KPI Summary Cards */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '20px' }}>
+              <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '14px' }}>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  Total Nominal Terbayar
+                </div>
+                <div style={{ fontSize: '20px', fontWeight: 700, color: selectedPaymentDetail.status === 'VOIDED' ? 'var(--text-muted)' : 'var(--color-success)', marginTop: '4px', textDecoration: selectedPaymentDetail.status === 'VOIDED' ? 'line-through' : 'none' }}>
+                  {fmtCurrency(selectedPaymentDetail.amount)}
+                </div>
+              </div>
+
+              <div style={{ background: 'rgba(59, 130, 246, 0.05)', border: '1px solid rgba(59, 130, 246, 0.2)', borderRadius: '8px', padding: '14px' }}>
+                <div style={{ fontSize: '11px', color: 'var(--brand-ocean)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  Metode Pembayaran
+                </div>
+                <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
+                  {selectedPaymentDetail.paymentMethod?.name || 'Cash'}
+                </div>
+              </div>
+            </div>
+
+            {/* Informational Details Grid */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '8px', padding: '16px', fontSize: '13px' }}>
+              <div>
+                <div style={{ color: 'var(--text-muted)', fontSize: '11px', marginBottom: '2px' }}>Pelanggan</div>
+                <div style={{ fontWeight: 600 }}>{selectedPaymentDetail.salesInvoice?.customer?.name || selectedPaymentDetail.salesOrder?.customer?.name || 'Pelanggan Umum'}</div>
+              </div>
+              <div>
+                <div style={{ color: 'var(--text-muted)', fontSize: '11px', marginBottom: '2px' }}>Outlet / Kasir</div>
+                <div><strong>{selectedPaymentDetail.outlet?.name || '-'}</strong> &bull; {selectedPaymentDetail.cashier?.displayName || '-'}</div>
+              </div>
+              <div>
+                <div style={{ color: 'var(--text-muted)', fontSize: '11px', marginBottom: '2px' }}>Dokumen Terkait</div>
+                <div style={{ fontFamily: 'var(--font-mono)' }}>
+                  {selectedPaymentDetail.salesInvoice?.invoiceNumber ? (
+                    <span>Faktur: <strong>{selectedPaymentDetail.salesInvoice.invoiceNumber}</strong></span>
+                  ) : selectedPaymentDetail.salesOrder?.orderNumber ? (
+                    <span>Pesanan: <strong>{selectedPaymentDetail.salesOrder.orderNumber}</strong></span>
+                  ) : (
+                    <span>Alokasi Piutang AR</span>
+                  )}
+                </div>
+              </div>
+              <div>
+                <div style={{ color: 'var(--text-muted)', fontSize: '11px', marginBottom: '2px' }}>No. Referensi Transaksi</div>
+                <div style={{ fontFamily: 'var(--font-mono)' }}>{selectedPaymentDetail.referenceNumber || '-'}</div>
+              </div>
+              {selectedPaymentDetail.notes && (
+                <div style={{ gridColumn: '1 / -1' }}>
+                  <div style={{ color: 'var(--text-muted)', fontSize: '11px', marginBottom: '2px' }}>Catatan Pembayaran</div>
+                  <div style={{ background: 'var(--bg-secondary)', padding: '8px 12px', borderRadius: '6px' }}>{selectedPaymentDetail.notes}</div>
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '20px' }}>
+              <button type="button" className="btn btn-secondary" onClick={() => setDetailModalOpen(false)}>
+                Tutup
+              </button>
+            </div>
+          </div>
+        )}
       </ModalPortal>
     </div>
 

@@ -71,6 +71,14 @@ const DEFAULT_APPROVAL_SETTINGS = {
     allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'PURCHASING'],
     thresholdAmount: 5000000,
   },
+  poBillVoid: {
+    required: true,
+    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FINANCE'],
+  },
+  purchaseReturn: {
+    required: true,
+    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'WAREHOUSE_STAFF', 'PURCHASING'],
+  },
   stockAdjustment: {
     required: true,
     mode: 'PIN_ROLE',
@@ -80,6 +88,14 @@ const DEFAULT_APPROVAL_SETTINGS = {
     required: true,
     mode: 'PIN_ROLE',
     allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'STORE_MANAGER', 'FINANCE'],
+  },
+  topInvoiceVoid: {
+    required: true,
+    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FINANCE'],
+  },
+  salesReturn: {
+    required: true,
+    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER', 'WAREHOUSE_STAFF'],
   },
   posAuth: {
     voidRefund: {
@@ -111,6 +127,14 @@ function sanitizeApprovalSettings(raw: any, fallback = DEFAULT_APPROVAL_SETTINGS
       allowedRoleCodes: Array.isArray(raw.poApproval?.allowedRoleCodes) ? raw.poApproval.allowedRoleCodes : fallback.poApproval.allowedRoleCodes,
       thresholdAmount: Number(raw.poApproval?.thresholdAmount ?? raw.poApproval?.minAmount ?? fallback.poApproval.thresholdAmount),
     },
+    poBillVoid: {
+      required: raw.poBillVoid?.required ?? fallback.poBillVoid.required,
+      allowedRoleCodes: Array.isArray(raw.poBillVoid?.allowedRoleCodes) ? raw.poBillVoid.allowedRoleCodes : fallback.poBillVoid.allowedRoleCodes,
+    },
+    purchaseReturn: {
+      required: raw.purchaseReturn?.required ?? fallback.purchaseReturn.required,
+      allowedRoleCodes: Array.isArray(raw.purchaseReturn?.allowedRoleCodes) ? raw.purchaseReturn.allowedRoleCodes : fallback.purchaseReturn.allowedRoleCodes,
+    },
     stockAdjustment: {
       required: raw.stockAdjustment?.required ?? raw.stockAdjustment?.requirePin ?? fallback.stockAdjustment.required,
       mode: raw.stockAdjustment?.mode ?? fallback.stockAdjustment.mode,
@@ -120,6 +144,14 @@ function sanitizeApprovalSettings(raw: any, fallback = DEFAULT_APPROVAL_SETTINGS
       required: raw.topTransaction?.required ?? raw.topTransaction?.requirePin ?? fallback.topTransaction.required,
       mode: raw.topTransaction?.mode ?? fallback.topTransaction.mode,
       allowedRoleCodes: Array.isArray(raw.topTransaction?.allowedRoleCodes) ? raw.topTransaction.allowedRoleCodes : fallback.topTransaction.allowedRoleCodes,
+    },
+    topInvoiceVoid: {
+      required: raw.topInvoiceVoid?.required ?? fallback.topInvoiceVoid.required,
+      allowedRoleCodes: Array.isArray(raw.topInvoiceVoid?.allowedRoleCodes) ? raw.topInvoiceVoid.allowedRoleCodes : fallback.topInvoiceVoid.allowedRoleCodes,
+    },
+    salesReturn: {
+      required: raw.salesReturn?.required ?? fallback.salesReturn.required,
+      allowedRoleCodes: Array.isArray(raw.salesReturn?.allowedRoleCodes) ? raw.salesReturn.allowedRoleCodes : fallback.salesReturn.allowedRoleCodes,
     },
     posAuth: {
       voidRefund: {
@@ -1311,16 +1343,31 @@ export default function SettingsPage() {
                 )}
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '20px' }}>
-                  {/* Module 1: PO Approval Tier */}
+                  {/* ======================================================== */}
+                  {/* SEKSI 1: PEMBELIAN & HUTANG DAGANG (PROCUREMENT & AP)    */}
+                  {/* ======================================================== */}
+                  <div style={{ gridColumn: '1 / -1', marginTop: '8px', marginBottom: '-6px' }}>
+                    <h3 style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span>📦</span> Pembelian & Hutang Dagang (Procurement & AP)
+                    </h3>
+                    <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
+                      Pemisahan kewenangan antara Otorisasi Pembelian, Finansial Tagihan (Accounting), dan Penanganan Fisik Barang (Operasional Gudang).
+                    </p>
+                  </div>
+
+                  {/* 1.1: PO Approval Tier (Purchasing / Manager) */}
                   <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', opacity: isLocked ? 0.75 : 1 }}>
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
                         <div>
-                          <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <span>📦</span> Approval Purchase Order (PO)
-                          </h3>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <span className="badge badge-primary" style={{ fontSize: '10px' }}>PURCHASING</span>
+                            <h4 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>
+                              Approval Purchase Order (PO)
+                            </h4>
+                          </div>
                           <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
-                            Otorisasi persetujuan pembelian berdasarkan jabatan/role terpilih saja.
+                            Otorisasi persetujuan pesanan pembelian PO kepada supplier sebelum penerimaan barang (GRN).
                           </p>
                         </div>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
@@ -1361,7 +1408,7 @@ export default function SettingsPage() {
                             }
                           />
                           <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                            PO dengan total di atas nominal ini wajib disetujui oleh role terpilih sebelum penerimaan barang (GRN).
+                            PO dengan total di atas nominal ini wajib disetujui oleh role terpilih.
                           </p>
                         </div>
 
@@ -1372,7 +1419,7 @@ export default function SettingsPage() {
                               const s = sanitizeApprovalSettings(prev);
                               return { ...s, poApproval: { ...s.poApproval, allowedRoleCodes: roles } };
                             }),
-                          'Jabatan / Role yang Berhak Menyetujui PO:',
+                          'Role yang Berhak Menyetujui PO:',
                           isLocked
                         )}
                       </div>
@@ -1383,16 +1430,325 @@ export default function SettingsPage() {
                     </div>
                   </div>
 
-                  {/* Module 2: Stock Adjustment PIN */}
+                  {/* 1.2: Batal Tagihan Vendor / Void Bill AP (Team Accounting) */}
                   <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', opacity: isLocked ? 0.75 : 1 }}>
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
                         <div>
-                          <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <span>📊</span> Penyesuaian Stok (Stock Adjustment)
-                          </h3>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <span className="badge badge-warning" style={{ fontSize: '10px' }}>ACCOUNTING</span>
+                            <h4 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>
+                              Batal Tagihan Vendor (Void Bill / AP)
+                            </h4>
+                          </div>
                           <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
-                            Otorisasi PIN Supervisor dari role terpilih saja saat koreksi barang rusak/hilang/opname.
+                            Otorisasi pembatalan dokumen Faktur Pembelian (Vendor Bill) dan pelunasan Hutang Dagang (AP).
+                          </p>
+                        </div>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
+                          <input
+                            type="checkbox"
+                            disabled={isLocked}
+                            checked={cur.poBillVoid.required}
+                            onChange={(e) =>
+                              setApprovalSettings((prev) => {
+                                const s = sanitizeApprovalSettings(prev);
+                                return { ...s, poBillVoid: { ...s.poBillVoid, required: e.target.checked } };
+                              })
+                            }
+                            style={{ width: '16px', height: '16px' }}
+                          />
+                          <span style={{ fontSize: '12px', fontWeight: 600 }}>
+                            {cur.poBillVoid.required ? 'Aktif' : 'Nonaktif'}
+                          </span>
+                        </label>
+                      </div>
+
+                      <div style={{ marginTop: '12px' }}>
+                        <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
+                          Membatalkan tagihan vendor resmi wajib diverifikasi menggunakan PIN Supervisor dari role Accounting / Finance berikut:
+                        </p>
+
+                        {renderRoleSelector(
+                          cur.poBillVoid.allowedRoleCodes,
+                          (roles) =>
+                            setApprovalSettings((prev) => {
+                              const s = sanitizeApprovalSettings(prev);
+                              return { ...s, poBillVoid: { ...s.poBillVoid, allowedRoleCodes: roles } };
+                            }),
+                          'Role yang Berhak Memberi PIN Batal Tagihan (AP):',
+                          isLocked
+                        )}
+                      </div>
+                    </div>
+
+                    <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                      🛡️ Mengamankan buku besar hutang dagang dari pembatalan tagihan sepihak tanpa persetujuan tim akuntansi.
+                    </div>
+                  </div>
+
+                  {/* 1.3: Retur Pembelian ke Supplier (Team Operation & Gudang) */}
+                  <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', opacity: isLocked ? 0.75 : 1 }}>
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <span className="badge badge-success" style={{ fontSize: '10px' }}>OPERATIONS / GUDANG</span>
+                            <h4 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>
+                              Retur Pembelian ke Supplier (Purchase Return)
+                            </h4>
+                          </div>
+                          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
+                            Otorisasi pengembalian fisik barang cacat/rusak ke vendor & pengurangan stok gudang.
+                          </p>
+                        </div>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
+                          <input
+                            type="checkbox"
+                            disabled={isLocked}
+                            checked={cur.purchaseReturn.required}
+                            onChange={(e) =>
+                              setApprovalSettings((prev) => {
+                                const s = sanitizeApprovalSettings(prev);
+                                return { ...s, purchaseReturn: { ...s.purchaseReturn, required: e.target.checked } };
+                              })
+                            }
+                            style={{ width: '16px', height: '16px' }}
+                          />
+                          <span style={{ fontSize: '12px', fontWeight: 600 }}>
+                            {cur.purchaseReturn.required ? 'Aktif' : 'Nonaktif'}
+                          </span>
+                        </label>
+                      </div>
+
+                      <div style={{ marginTop: '12px' }}>
+                        <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
+                          Penerbitan Nota Retur Pembelian dan pengeluaran fisik barang dari gudang wajib diotorisasi oleh role berikut:
+                        </p>
+
+                        {renderRoleSelector(
+                          cur.purchaseReturn.allowedRoleCodes,
+                          (roles) =>
+                            setApprovalSettings((prev) => {
+                              const s = sanitizeApprovalSettings(prev);
+                              return { ...s, purchaseReturn: { ...s.purchaseReturn, allowedRoleCodes: roles } };
+                            }),
+                          'Role yang Berhak Mengotorisasi Retur Pembelian:',
+                          isLocked
+                        )}
+                      </div>
+                    </div>
+
+                    <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                      🚚 Memastikan barang yang keluar untuk retur fisik telah diverifikasi oleh kepala gudang/operasional.
+                    </div>
+                  </div>
+
+                  {/* ======================================================== */}
+                  {/* SEKSI 2: PENJUALAN & PIUTANG PELANGGAN (SALES & AR)      */}
+                  {/* ======================================================== */}
+                  <div style={{ gridColumn: '1 / -1', marginTop: '16px', marginBottom: '-6px' }}>
+                    <h3 style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span>💳</span> Penjualan & Piutang Pelanggan (Sales & AR)
+                    </h3>
+                    <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
+                      Pemisahan kewenangan antara Penjualan Komersial, Pembatalan Faktur Piutang (Accounting), dan Retur Fisik Barang (Operasional).
+                    </p>
+                  </div>
+
+                  {/* 2.1: Transaksi TOP / Kredit (Sales & Commercial) */}
+                  <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', opacity: isLocked ? 0.75 : 1 }}>
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <span className="badge badge-primary" style={{ fontSize: '10px' }}>SALES</span>
+                            <h4 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>
+                              Transaksi TOP (Penjualan Kredit / Tempo)
+                            </h4>
+                          </div>
+                          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
+                            Otorisasi PIN Supervisor saat penerbitan pesanan penjualan bertempo / kredit pelanggan.
+                          </p>
+                        </div>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
+                          <input
+                            type="checkbox"
+                            disabled={isLocked}
+                            checked={cur.topTransaction.required}
+                            onChange={(e) =>
+                              setApprovalSettings((prev) => {
+                                const s = sanitizeApprovalSettings(prev);
+                                return { ...s, topTransaction: { ...s.topTransaction, required: e.target.checked } };
+                              })
+                            }
+                            style={{ width: '16px', height: '16px' }}
+                          />
+                          <span style={{ fontSize: '12px', fontWeight: 600 }}>
+                            {cur.topTransaction.required ? 'Aktif' : 'Nonaktif'}
+                          </span>
+                        </label>
+                      </div>
+
+                      <div style={{ marginTop: '12px' }}>
+                        <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
+                          Checkout pesanan kredit pelanggan TOP wajib diverifikasi menggunakan PIN dari salah satu role berikut:
+                        </p>
+
+                        {renderRoleSelector(
+                          cur.topTransaction.allowedRoleCodes,
+                          (roles) =>
+                            setApprovalSettings((prev) => {
+                              const s = sanitizeApprovalSettings(prev);
+                              return { ...s, topTransaction: { ...s.topTransaction, allowedRoleCodes: roles } };
+                            }),
+                          'Role yang Berhak Memberi PIN Otorisasi TOP:',
+                          isLocked
+                        )}
+                      </div>
+                    </div>
+
+                    <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                      🛡️ Mengontrol risiko piutang dagang tak tertagih dengan validasi otorisasi dari pejabat berwenang.
+                    </div>
+                  </div>
+
+                  {/* 2.2: Batal Faktur Penjualan / Void Sales Invoice (Team Accounting) */}
+                  <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', opacity: isLocked ? 0.75 : 1 }}>
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <span className="badge badge-warning" style={{ fontSize: '10px' }}>ACCOUNTING</span>
+                            <h4 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>
+                              Batal Faktur Penjualan (Void Invoice / AR)
+                            </h4>
+                          </div>
+                          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
+                            Otorisasi pembatalan dokumen Faktur Penjualan resmi dan pencatatan Piutang Dagang (AR).
+                          </p>
+                        </div>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
+                          <input
+                            type="checkbox"
+                            disabled={isLocked}
+                            checked={cur.topInvoiceVoid.required}
+                            onChange={(e) =>
+                              setApprovalSettings((prev) => {
+                                const s = sanitizeApprovalSettings(prev);
+                                return { ...s, topInvoiceVoid: { ...s.topInvoiceVoid, required: e.target.checked } };
+                              })
+                            }
+                            style={{ width: '16px', height: '16px' }}
+                          />
+                          <span style={{ fontSize: '12px', fontWeight: 600 }}>
+                            {cur.topInvoiceVoid.required ? 'Aktif' : 'Nonaktif'}
+                          </span>
+                        </label>
+                      </div>
+
+                      <div style={{ marginTop: '12px' }}>
+                        <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
+                          Membatalkan Faktur Penjualan TOP resmi wajib diverifikasi menggunakan PIN dari role Accounting berikut:
+                        </p>
+
+                        {renderRoleSelector(
+                          cur.topInvoiceVoid.allowedRoleCodes,
+                          (roles) =>
+                            setApprovalSettings((prev) => {
+                              const s = sanitizeApprovalSettings(prev);
+                              return { ...s, topInvoiceVoid: { ...s.topInvoiceVoid, allowedRoleCodes: roles } };
+                            }),
+                          'Role yang Berhak Memberi PIN Batal Faktur (AR):',
+                          isLocked
+                        )}
+                      </div>
+                    </div>
+
+                    <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                      🔒 Menjamin integritas piutang dan pencatatan audit trail pembatalan dokumen invoice resmi.
+                    </div>
+                  </div>
+
+                  {/* 2.3: Retur Penjualan & Nota Kredit (Team Operation & Gudang) */}
+                  <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', opacity: isLocked ? 0.75 : 1 }}>
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <span className="badge badge-success" style={{ fontSize: '10px' }}>OPERATIONS / GUDANG</span>
+                            <h4 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>
+                              Retur Penjualan (Sales Return)
+                            </h4>
+                          </div>
+                          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
+                            Otorisasi penerimaan kembali fisik barang dari pelanggan & pengembalian stok ke rak gudang.
+                          </p>
+                        </div>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
+                          <input
+                            type="checkbox"
+                            disabled={isLocked}
+                            checked={cur.salesReturn.required}
+                            onChange={(e) =>
+                              setApprovalSettings((prev) => {
+                                const s = sanitizeApprovalSettings(prev);
+                                return { ...s, salesReturn: { ...s.salesReturn, required: e.target.checked } };
+                              })
+                            }
+                            style={{ width: '16px', height: '16px' }}
+                          />
+                          <span style={{ fontSize: '12px', fontWeight: 600 }}>
+                            {cur.salesReturn.required ? 'Aktif' : 'Nonaktif'}
+                          </span>
+                        </label>
+                      </div>
+
+                      <div style={{ marginTop: '12px' }}>
+                        <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
+                          Penerbitan Nota Retur Penjualan dan restock fisik barang ke gudang wajib diotorisasi oleh role berikut:
+                        </p>
+
+                        {renderRoleSelector(
+                          cur.salesReturn.allowedRoleCodes,
+                          (roles) =>
+                            setApprovalSettings((prev) => {
+                              const s = sanitizeApprovalSettings(prev);
+                              return { ...s, salesReturn: { ...s.salesReturn, allowedRoleCodes: roles } };
+                            }),
+                          'Role yang Berhak Mengotorisasi Retur Penjualan:',
+                          isLocked
+                        )}
+                      </div>
+                    </div>
+
+                    <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                      📦 Memastikan kondisi fisik barang yang diretur telah dicek oleh tim operasional gudang sebelum stok dipulihkan.
+                    </div>
+                  </div>
+
+                  {/* ======================================================== */}
+                  {/* SEKSI 3: INVENTORY & MANAJEMEN STOK GUDANG               */}
+                  {/* ======================================================== */}
+                  <div style={{ gridColumn: '1 / -1', marginTop: '16px', marginBottom: '-6px' }}>
+                    <h3 style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span>📊</span> Manajemen Stok & Fisik Barang (Inventory Operations)
+                    </h3>
+                  </div>
+
+                  {/* 3.1: Stock Adjustment PIN */}
+                  <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', opacity: isLocked ? 0.75 : 1 }}>
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <span className="badge badge-success" style={{ fontSize: '10px' }}>GUDANG & LOGISTIK</span>
+                            <h4 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>
+                              Penyesuaian Stok & Opname (Stock Adjustment)
+                            </h4>
+                          </div>
+                          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
+                            Otorisasi PIN Supervisor saat koreksi barang rusak/hilang/hasil stok opname.
                           </p>
                         </div>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
@@ -1426,7 +1782,7 @@ export default function SettingsPage() {
                               const s = sanitizeApprovalSettings(prev);
                               return { ...s, stockAdjustment: { ...s.stockAdjustment, allowedRoleCodes: roles } };
                             }),
-                          'Jabatan / Role yang Berhak Memberi PIN Koreksi Stok:',
+                          'Role yang Berhak Memberi PIN Koreksi Stok:',
                           isLocked
                         )}
                       </div>
@@ -1437,69 +1793,20 @@ export default function SettingsPage() {
                     </div>
                   </div>
 
-                  {/* Module 3: TOP Transaction PIN */}
-                  <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', opacity: isLocked ? 0.75 : 1 }}>
-                    <div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
-                        <div>
-                          <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <span>💳</span> Transaksi TOP (Piutang / Tempo)
-                          </h3>
-                          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
-                            Otorisasi PIN Supervisor dari role terpilih saja saat transaksi penjualan bertempo / kredit.
-                          </p>
-                        </div>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
-                          <input
-                            type="checkbox"
-                            disabled={isLocked}
-                            checked={cur.topTransaction.required}
-                            onChange={(e) =>
-                              setApprovalSettings((prev) => {
-                                const s = sanitizeApprovalSettings(prev);
-                                return { ...s, topTransaction: { ...s.topTransaction, required: e.target.checked } };
-                              })
-                            }
-                            style={{ width: '16px', height: '16px' }}
-                          />
-                          <span style={{ fontSize: '12px', fontWeight: 600 }}>
-                            {cur.topTransaction.required ? 'Aktif' : 'Nonaktif'}
-                          </span>
-                        </label>
-                      </div>
-
-                      <div style={{ marginTop: '12px' }}>
-                        <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                          Penerbitan faktur tempo atau checkout kredit pelanggan wajib diverifikasi menggunakan PIN dari salah satu role berikut:
-                        </p>
-
-                        {renderRoleSelector(
-                          cur.topTransaction.allowedRoleCodes,
-                          (roles) =>
-                            setApprovalSettings((prev) => {
-                              const s = sanitizeApprovalSettings(prev);
-                              return { ...s, topTransaction: { ...s.topTransaction, allowedRoleCodes: roles } };
-                            }),
-                          'Jabatan / Role yang Berhak Memberi PIN Otorisasi TOP:',
-                          isLocked
-                        )}
-                      </div>
-                    </div>
-
-                    <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                      🛡️ Mengontrol risiko piutang dagang tak tertagih dengan validasi otorisasi dari pejabat berwenang.
-                    </div>
-                  </div>
-
-                  {/* Module 4: POS Terminal Authorization Policies */}
-                  <div className="card" style={{ gridColumn: '1 / -1', opacity: isLocked ? 0.75 : 1 }}>
+                  {/* ======================================================== */}
+                  {/* SEKSI 4: KASIR & TERMINAL POS (FRONTLINER)               */}
+                  {/* ======================================================== */}
+                  <div className="card" style={{ gridColumn: '1 / -1', marginTop: '10px', opacity: isLocked ? 0.75 : 1 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
                       <div>
-                        <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span>🔒</span> Otorisasi Terminal Kasir (POS Authorization Policy)
-                        </h3>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span className="badge badge-neutral" style={{ fontSize: '10px' }}>POS FRONTLINER</span>
+                          <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>
+                            Otorisasi Terminal Kasir Retail (POS Policy)
+                          </h3>
+                        </div>
                         <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
-                          Konfigurasi kontrol peran (Role-Based Access) & PIN supervisor untuk 4 skenario operasional kasir.
+                          Konfigurasi otorisasi instan di kasir toko (Void kasir cepat, refund langsung di kasir, buka/tutup shift, dan selisih kas).
                         </p>
                       </div>
                     </div>

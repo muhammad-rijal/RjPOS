@@ -71,9 +71,13 @@ function ProcurementPaymentsContent() {
     notes: '',
   });
 
+  // Supervisor list for PIN authorization
+  const [supervisors, setSupervisors] = useState<any[]>([]);
+
   // Void AP Payment Modal State
   const [voidModalOpen, setVoidModalOpen] = useState(false);
   const [allocationToVoid, setAllocationToVoid] = useState<ApAllocationItem | null>(null);
+  const [voidSupervisorUserId, setVoidSupervisorUserId] = useState('');
   const [voidSupervisorPin, setVoidSupervisorPin] = useState('');
   const [voidReason, setVoidReason] = useState('');
   const [submittingVoid, setSubmittingVoid] = useState(false);
@@ -83,16 +87,29 @@ function ProcurementPaymentsContent() {
   const fmtDate = (d?: string) =>
     d ? new Date(d).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US', { dateStyle: 'medium' }) : '-';
 
+  const loadSupervisors = async () => {
+    try {
+      const res: any = await api.get('/company/supervisors');
+      const sups = Array.isArray(res) ? res : res?.data || [];
+      setSupervisors(sups);
+    } catch (e) {
+      console.warn('Failed loading supervisors', e);
+    }
+  };
+
   const loadData = async () => {
     try {
       setLoading(true);
-      const [invRes, pmRes] = await Promise.all([
+      const [invRes, pmRes, supsRes] = await Promise.all([
         api.get<any[]>('/procurement/purchase-invoices'),
         api.get<PaymentMethodOption[]>('/company/payment-methods'),
+        api.get<any[]>('/company/supervisors').catch(() => []),
       ]);
 
       const invoices = Array.isArray(invRes) ? invRes : (invRes as any)?.data || [];
       const pms = Array.isArray(pmRes) ? pmRes : (pmRes as any)?.data || [];
+      const sups = Array.isArray(supsRes) ? supsRes : (supsRes as any)?.data || [];
+      setSupervisors(sups);
 
       // Extract all AP allocations with invoice reference
       const allAllocs: ApAllocationItem[] = [];
@@ -148,7 +165,9 @@ function ProcurementPaymentsContent() {
   }, [search, methodFilter]);
 
   const handleOpenVoidPayment = (alloc: ApAllocationItem) => {
+    loadSupervisors();
     setAllocationToVoid(alloc);
+    setVoidSupervisorUserId('');
     setVoidSupervisorPin('');
     setVoidReason('');
     setVoidModalOpen(true);
@@ -161,11 +180,16 @@ function ProcurementPaymentsContent() {
       showToast('PIN Supervisor dan Alasan Batal Bayar wajib diisi', 'error');
       return;
     }
+    if (supervisors.length > 0 && !voidSupervisorUserId) {
+      showToast('Pilih User Supervisor yang memberikan otorisasi', 'error');
+      return;
+    }
 
     setSubmittingVoid(true);
     try {
       await api.post(`/procurement/purchase-invoices/payments/${allocationToVoid.id}/void`, {
         supervisorPin: voidSupervisorPin,
+        supervisorUserId: voidSupervisorUserId || undefined,
         reason: voidReason,
       });
       showToast(locale === 'id' ? 'Pembayaran tagihan vendor berhasil dibatalkan (VOID).' : 'AP Payment voided successfully.', 'success');
@@ -648,6 +672,23 @@ function ProcurementPaymentsContent() {
                       ? '⚠️ Pembatalan pembayaran ini akan memulihkan sisa hutang pada tagihan vendor & kartu hutang supplier.'
                       : '⚠️ Voiding this payment will restore the outstanding debt balance.'}
                   </div>
+                </div>
+
+                <div>
+                  <label className="form-label">{locale === 'id' ? 'Supervisor / Otorisator *' : 'Supervisor / Authorizer *'}</label>
+                  <select
+                    className="form-control"
+                    value={voidSupervisorUserId}
+                    onChange={(e) => setVoidSupervisorUserId(e.target.value)}
+                    required
+                  >
+                    <option value="">-- {locale === 'id' ? 'Pilih Supervisor yang Otorisasi' : 'Select Authorizing Supervisor'} --</option>
+                    {supervisors.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.displayName} ({Array.isArray(s.roles) ? s.roles.join(', ') : s.roles || 'Supervisor'})
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>
