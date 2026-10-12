@@ -189,6 +189,12 @@ enum SalesOrderStatus {
   REFUNDED
 }
 
+enum SalesOrderType {
+  POS_DIRECT
+  TOP_CREDIT
+  DIRECT_SALE
+}
+
 enum SalesInvoiceStatus {
   DRAFT
   UNPAID
@@ -1468,6 +1474,7 @@ model SalesOrder {
   orderNumber       String            @db.VarChar(100)
   orderDate         DateTime          @default(now())
   status            SalesOrderStatus  @default(COMPLETED)
+  orderType         SalesOrderType    @default(POS_DIRECT)
   subtotal          Float             @default(0)
   discountAmount        Float             @default(0)
   taxAmount             Float             @default(0)

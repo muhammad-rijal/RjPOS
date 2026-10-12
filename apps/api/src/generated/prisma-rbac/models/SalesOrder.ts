@@ -68,6 +68,7 @@ export type SalesOrderMinAggregateOutputType = {
   orderNumber: string | null
   orderDate: Date | null
   status: $Enums.SalesOrderStatus | null
+  orderType: $Enums.SalesOrderType | null
   subtotal: number | null
   discountAmount: number | null
   taxAmount: number | null
@@ -105,6 +106,7 @@ export type SalesOrderMaxAggregateOutputType = {
   orderNumber: string | null
   orderDate: Date | null
   status: $Enums.SalesOrderStatus | null
+  orderType: $Enums.SalesOrderType | null
   subtotal: number | null
   discountAmount: number | null
   taxAmount: number | null
@@ -142,6 +144,7 @@ export type SalesOrderCountAggregateOutputType = {
   orderNumber: number
   orderDate: number
   status: number
+  orderType: number
   subtotal: number
   discountAmount: number
   taxAmount: number
@@ -211,6 +214,7 @@ export type SalesOrderMinAggregateInputType = {
   orderNumber?: true
   orderDate?: true
   status?: true
+  orderType?: true
   subtotal?: true
   discountAmount?: true
   taxAmount?: true
@@ -248,6 +252,7 @@ export type SalesOrderMaxAggregateInputType = {
   orderNumber?: true
   orderDate?: true
   status?: true
+  orderType?: true
   subtotal?: true
   discountAmount?: true
   taxAmount?: true
@@ -285,6 +290,7 @@ export type SalesOrderCountAggregateInputType = {
   orderNumber?: true
   orderDate?: true
   status?: true
+  orderType?: true
   subtotal?: true
   discountAmount?: true
   taxAmount?: true
@@ -409,6 +415,7 @@ export type SalesOrderGroupByOutputType = {
   orderNumber: string
   orderDate: Date
   status: $Enums.SalesOrderStatus
+  orderType: $Enums.SalesOrderType
   subtotal: number
   discountAmount: number
   taxAmount: number
@@ -469,6 +476,7 @@ export type SalesOrderWhereInput = {
   orderNumber?: Prisma.StringFilter<"SalesOrder"> | string
   orderDate?: Prisma.DateTimeFilter<"SalesOrder"> | Date | string
   status?: Prisma.EnumSalesOrderStatusFilter<"SalesOrder"> | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFilter<"SalesOrder"> | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFilter<"SalesOrder"> | number
   discountAmount?: Prisma.FloatFilter<"SalesOrder"> | number
   taxAmount?: Prisma.FloatFilter<"SalesOrder"> | number
@@ -520,6 +528,7 @@ export type SalesOrderOrderByWithRelationInput = {
   orderNumber?: Prisma.SortOrder
   orderDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  orderType?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
@@ -576,6 +585,7 @@ export type SalesOrderWhereUniqueInput = Prisma.AtLeast<{
   orderNumber?: Prisma.StringFilter<"SalesOrder"> | string
   orderDate?: Prisma.DateTimeFilter<"SalesOrder"> | Date | string
   status?: Prisma.EnumSalesOrderStatusFilter<"SalesOrder"> | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFilter<"SalesOrder"> | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFilter<"SalesOrder"> | number
   discountAmount?: Prisma.FloatFilter<"SalesOrder"> | number
   taxAmount?: Prisma.FloatFilter<"SalesOrder"> | number
@@ -627,6 +637,7 @@ export type SalesOrderOrderByWithAggregationInput = {
   orderNumber?: Prisma.SortOrder
   orderDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  orderType?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
@@ -672,6 +683,7 @@ export type SalesOrderScalarWhereWithAggregatesInput = {
   orderNumber?: Prisma.StringWithAggregatesFilter<"SalesOrder"> | string
   orderDate?: Prisma.DateTimeWithAggregatesFilter<"SalesOrder"> | Date | string
   status?: Prisma.EnumSalesOrderStatusWithAggregatesFilter<"SalesOrder"> | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeWithAggregatesFilter<"SalesOrder"> | $Enums.SalesOrderType
   subtotal?: Prisma.FloatWithAggregatesFilter<"SalesOrder"> | number
   discountAmount?: Prisma.FloatWithAggregatesFilter<"SalesOrder"> | number
   taxAmount?: Prisma.FloatWithAggregatesFilter<"SalesOrder"> | number
@@ -701,6 +713,7 @@ export type SalesOrderCreateInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -752,6 +765,7 @@ export type SalesOrderUncheckedCreateInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -787,6 +801,7 @@ export type SalesOrderUpdateInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -838,6 +853,7 @@ export type SalesOrderUncheckedUpdateInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -881,6 +897,7 @@ export type SalesOrderCreateManyInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -910,6 +927,7 @@ export type SalesOrderUpdateManyMutationInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -947,6 +965,7 @@ export type SalesOrderUncheckedUpdateManyInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1005,6 +1024,7 @@ export type SalesOrderCountOrderByAggregateInput = {
   orderNumber?: Prisma.SortOrder
   orderDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  orderType?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
@@ -1057,6 +1077,7 @@ export type SalesOrderMaxOrderByAggregateInput = {
   orderNumber?: Prisma.SortOrder
   orderDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  orderType?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
@@ -1094,6 +1115,7 @@ export type SalesOrderMinOrderByAggregateInput = {
   orderNumber?: Prisma.SortOrder
   orderDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  orderType?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
@@ -1483,6 +1505,10 @@ export type EnumSalesOrderStatusFieldUpdateOperationsInput = {
   set?: $Enums.SalesOrderStatus
 }
 
+export type EnumSalesOrderTypeFieldUpdateOperationsInput = {
+  set?: $Enums.SalesOrderType
+}
+
 export type EnumPaymentStatusFieldUpdateOperationsInput = {
   set?: $Enums.PaymentStatus
 }
@@ -1592,6 +1618,7 @@ export type SalesOrderCreateWithoutOrganizationInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -1641,6 +1668,7 @@ export type SalesOrderUncheckedCreateWithoutOrganizationInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -1713,6 +1741,7 @@ export type SalesOrderScalarWhereInput = {
   orderNumber?: Prisma.StringFilter<"SalesOrder"> | string
   orderDate?: Prisma.DateTimeFilter<"SalesOrder"> | Date | string
   status?: Prisma.EnumSalesOrderStatusFilter<"SalesOrder"> | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFilter<"SalesOrder"> | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFilter<"SalesOrder"> | number
   discountAmount?: Prisma.FloatFilter<"SalesOrder"> | number
   taxAmount?: Prisma.FloatFilter<"SalesOrder"> | number
@@ -1742,6 +1771,7 @@ export type SalesOrderCreateWithoutCashierInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -1791,6 +1821,7 @@ export type SalesOrderUncheckedCreateWithoutCashierInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -1852,6 +1883,7 @@ export type SalesOrderCreateWithoutOutletInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -1901,6 +1933,7 @@ export type SalesOrderUncheckedCreateWithoutOutletInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -1962,6 +1995,7 @@ export type SalesOrderCreateWithoutWarehouseInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -2011,6 +2045,7 @@ export type SalesOrderUncheckedCreateWithoutWarehouseInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -2072,6 +2107,7 @@ export type SalesOrderCreateWithoutRegisterInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -2121,6 +2157,7 @@ export type SalesOrderUncheckedCreateWithoutRegisterInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -2182,6 +2219,7 @@ export type SalesOrderCreateWithoutCustomerInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -2231,6 +2269,7 @@ export type SalesOrderUncheckedCreateWithoutCustomerInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -2292,6 +2331,7 @@ export type SalesOrderCreateWithoutSalesChannelInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -2341,6 +2381,7 @@ export type SalesOrderUncheckedCreateWithoutSalesChannelInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -2402,6 +2443,7 @@ export type SalesOrderCreateWithoutPosSessionInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -2451,6 +2493,7 @@ export type SalesOrderUncheckedCreateWithoutPosSessionInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -2512,6 +2555,7 @@ export type SalesOrderCreateWithoutLinesInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -2562,6 +2606,7 @@ export type SalesOrderUncheckedCreateWithoutLinesInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -2612,6 +2657,7 @@ export type SalesOrderUpdateWithoutLinesInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -2662,6 +2708,7 @@ export type SalesOrderUncheckedUpdateWithoutLinesInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -2696,6 +2743,7 @@ export type SalesOrderCreateWithoutInvoicesInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -2746,6 +2794,7 @@ export type SalesOrderUncheckedCreateWithoutInvoicesInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -2796,6 +2845,7 @@ export type SalesOrderUpdateWithoutInvoicesInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -2846,6 +2896,7 @@ export type SalesOrderUncheckedUpdateWithoutInvoicesInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -2880,6 +2931,7 @@ export type SalesOrderCreateWithoutPaymentsInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -2930,6 +2982,7 @@ export type SalesOrderUncheckedCreateWithoutPaymentsInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -2980,6 +3033,7 @@ export type SalesOrderUpdateWithoutPaymentsInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3030,6 +3084,7 @@ export type SalesOrderUncheckedUpdateWithoutPaymentsInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3064,6 +3119,7 @@ export type SalesOrderCreateWithoutReturnsInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -3114,6 +3170,7 @@ export type SalesOrderUncheckedCreateWithoutReturnsInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -3164,6 +3221,7 @@ export type SalesOrderUpdateWithoutReturnsInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3214,6 +3272,7 @@ export type SalesOrderUncheckedUpdateWithoutReturnsInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3248,6 +3307,7 @@ export type SalesOrderCreateWithoutPromotionUsagesInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -3298,6 +3358,7 @@ export type SalesOrderUncheckedCreateWithoutPromotionUsagesInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -3348,6 +3409,7 @@ export type SalesOrderUpdateWithoutPromotionUsagesInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3398,6 +3460,7 @@ export type SalesOrderUncheckedUpdateWithoutPromotionUsagesInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3432,6 +3495,7 @@ export type SalesOrderCreateWithoutLoyaltyLedgersInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -3482,6 +3546,7 @@ export type SalesOrderUncheckedCreateWithoutLoyaltyLedgersInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -3532,6 +3597,7 @@ export type SalesOrderUpdateWithoutLoyaltyLedgersInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3582,6 +3648,7 @@ export type SalesOrderUncheckedUpdateWithoutLoyaltyLedgersInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3623,6 +3690,7 @@ export type SalesOrderCreateManyOrganizationInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -3652,6 +3720,7 @@ export type SalesOrderUpdateWithoutOrganizationInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3701,6 +3770,7 @@ export type SalesOrderUncheckedUpdateWithoutOrganizationInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3743,6 +3813,7 @@ export type SalesOrderUncheckedUpdateManyWithoutOrganizationInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3779,6 +3850,7 @@ export type SalesOrderCreateManyCashierInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -3808,6 +3880,7 @@ export type SalesOrderUpdateWithoutCashierInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3857,6 +3930,7 @@ export type SalesOrderUncheckedUpdateWithoutCashierInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3899,6 +3973,7 @@ export type SalesOrderUncheckedUpdateManyWithoutCashierInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3935,6 +4010,7 @@ export type SalesOrderCreateManyOutletInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -3964,6 +4040,7 @@ export type SalesOrderUpdateWithoutOutletInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4013,6 +4090,7 @@ export type SalesOrderUncheckedUpdateWithoutOutletInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4055,6 +4133,7 @@ export type SalesOrderUncheckedUpdateManyWithoutOutletInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4091,6 +4170,7 @@ export type SalesOrderCreateManyWarehouseInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -4120,6 +4200,7 @@ export type SalesOrderUpdateWithoutWarehouseInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4169,6 +4250,7 @@ export type SalesOrderUncheckedUpdateWithoutWarehouseInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4211,6 +4293,7 @@ export type SalesOrderUncheckedUpdateManyWithoutWarehouseInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4247,6 +4330,7 @@ export type SalesOrderCreateManyRegisterInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -4276,6 +4360,7 @@ export type SalesOrderUpdateWithoutRegisterInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4325,6 +4410,7 @@ export type SalesOrderUncheckedUpdateWithoutRegisterInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4367,6 +4453,7 @@ export type SalesOrderUncheckedUpdateManyWithoutRegisterInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4403,6 +4490,7 @@ export type SalesOrderCreateManyCustomerInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -4432,6 +4520,7 @@ export type SalesOrderUpdateWithoutCustomerInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4481,6 +4570,7 @@ export type SalesOrderUncheckedUpdateWithoutCustomerInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4523,6 +4613,7 @@ export type SalesOrderUncheckedUpdateManyWithoutCustomerInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4559,6 +4650,7 @@ export type SalesOrderCreateManySalesChannelInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -4588,6 +4680,7 @@ export type SalesOrderUpdateWithoutSalesChannelInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4637,6 +4730,7 @@ export type SalesOrderUncheckedUpdateWithoutSalesChannelInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4679,6 +4773,7 @@ export type SalesOrderUncheckedUpdateManyWithoutSalesChannelInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4715,6 +4810,7 @@ export type SalesOrderCreateManyPosSessionInput = {
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
   subtotal?: number
   discountAmount?: number
   taxAmount?: number
@@ -4744,6 +4840,7 @@ export type SalesOrderUpdateWithoutPosSessionInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4793,6 +4890,7 @@ export type SalesOrderUncheckedUpdateWithoutPosSessionInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4835,6 +4933,7 @@ export type SalesOrderUncheckedUpdateManyWithoutPosSessionInput = {
   orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4948,6 +5047,7 @@ export type SalesOrderSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   orderNumber?: boolean
   orderDate?: boolean
   status?: boolean
+  orderType?: boolean
   subtotal?: boolean
   discountAmount?: boolean
   taxAmount?: boolean
@@ -5002,6 +5102,7 @@ export type SalesOrderSelectScalar = {
   orderNumber?: boolean
   orderDate?: boolean
   status?: boolean
+  orderType?: boolean
   subtotal?: boolean
   discountAmount?: boolean
   taxAmount?: boolean
@@ -5026,7 +5127,7 @@ export type SalesOrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SalesOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "warehouseId" | "registerId" | "posSessionId" | "cashierUserId" | "customerId" | "salesChannelId" | "orderNumber" | "orderDate" | "status" | "subtotal" | "discountAmount" | "taxAmount" | "roundingAmount" | "totalAmount" | "paidAmount" | "changeAmount" | "voucherCode" | "loyaltyPointsRedeemed" | "loyaltyDiscountAmount" | "loyaltyPointsEarned" | "paymentStatus" | "notes" | "receiptPrintCount" | "voidReason" | "voidedById" | "ratingScore" | "ratingFeedback" | "ratingTags" | "ratingCreatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["salesOrder"]>
+export type SalesOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "warehouseId" | "registerId" | "posSessionId" | "cashierUserId" | "customerId" | "salesChannelId" | "orderNumber" | "orderDate" | "status" | "orderType" | "subtotal" | "discountAmount" | "taxAmount" | "roundingAmount" | "totalAmount" | "paidAmount" | "changeAmount" | "voucherCode" | "loyaltyPointsRedeemed" | "loyaltyDiscountAmount" | "loyaltyPointsEarned" | "paymentStatus" | "notes" | "receiptPrintCount" | "voidReason" | "voidedById" | "ratingScore" | "ratingFeedback" | "ratingTags" | "ratingCreatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["salesOrder"]>
 export type SalesOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
@@ -5076,6 +5177,7 @@ export type $SalesOrderPayload<ExtArgs extends runtime.Types.Extensions.Internal
     orderNumber: string
     orderDate: Date
     status: $Enums.SalesOrderStatus
+    orderType: $Enums.SalesOrderType
     subtotal: number
     discountAmount: number
     taxAmount: number
@@ -5493,6 +5595,7 @@ export interface SalesOrderFieldRefs {
   readonly orderNumber: Prisma.FieldRef<"SalesOrder", 'String'>
   readonly orderDate: Prisma.FieldRef<"SalesOrder", 'DateTime'>
   readonly status: Prisma.FieldRef<"SalesOrder", 'SalesOrderStatus'>
+  readonly orderType: Prisma.FieldRef<"SalesOrder", 'SalesOrderType'>
   readonly subtotal: Prisma.FieldRef<"SalesOrder", 'Float'>
   readonly discountAmount: Prisma.FieldRef<"SalesOrder", 'Float'>
   readonly taxAmount: Prisma.FieldRef<"SalesOrder", 'Float'>

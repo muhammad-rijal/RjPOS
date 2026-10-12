@@ -6,7 +6,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';
-import { execSync } from 'child_process';
 import * as dotenv from 'dotenv';
 import { PrismaClient } from '../apps/api/src/generated/prisma-rbac/client';
 

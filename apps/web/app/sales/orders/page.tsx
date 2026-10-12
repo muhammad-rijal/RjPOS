@@ -90,9 +90,35 @@ interface SalesOrderItem {
     invoiceDate?: string | null;
     status: string;
   }[];
+  orderType?: 'POS_DIRECT' | 'TOP_CREDIT' | 'DIRECT_SALE';
+  salesChannel?: { id: string; name: string; code?: string; channelType?: string };
 }
 
-export const isTopOrder = (o?: any) => Boolean(o?.orderNumber?.startsWith('SO-') || (o?.notes && (o.notes.toUpperCase().includes('TOP') || o.notes.toUpperCase().includes('TEMPO'))));
+export const isTopOrder = (o?: any) => {
+  if (!o) return false;
+  // 1. Direct database field check (Source of Truth)
+  if (o.orderType === 'TOP_CREDIT') return true;
+  if (o.orderType === 'POS_DIRECT' || o.orderType === 'DIRECT_SALE') return false;
+
+  // 2. Fallback check for notes (e.g. 'Pesanan Penjualan TOP', 'NET_30', 'TEMPO', 'B2B')
+  const notesUpper = String(o.notes || '').toUpperCase();
+  if (notesUpper.includes('TOP') || notesUpper.includes('TEMPO') || notesUpper.includes('NET_') || notesUpper.includes('B2B')) {
+    return true;
+  }
+
+  // 3. Fallback check for sales channel: WHOLESALE or B2B sales channels
+  if (o.salesChannel?.channelType === 'WHOLESALE' || o.salesChannel?.code === 'WHOLESALE' || o.salesChannel?.code === 'B2B') {
+    return true;
+  }
+
+  // 4. Fallback: customer has payment term and order has no instant cashier payments
+  const hasInstantPayment = Array.isArray(o.payments) && o.payments.some((p: any) => p.status !== 'VOIDED' && Number(p.amount) > 0);
+  if (o.customer?.paymentTerm && !hasInstantPayment && (!o.invoices || o.invoices.length === 0 || o.invoices.some((inv: any) => inv.dueDate && inv.status !== 'PAID'))) {
+    return true;
+  }
+
+  return false;
+};
 
 function SalesOrdersContent() {
   const { locale, t } = useI18n();
@@ -619,27 +645,7 @@ function SalesOrdersContent() {
     setCurrentPage(1);
   }, [search, statusFilter, sourceTab]);
 
-  const isTopOrder = (o: SalesOrderItem) => {
-    // 1. If order was generated directly from POS cashier checkout (ORD- prefix), it is strictly POS
-    if (o.orderNumber?.startsWith('ORD-')) return false;
-
-    // 2. If it has SO- prefix, check whether it is a credit/TOP order or cash direct order
-    if (o.orderNumber?.startsWith('SO-')) {
-      if (o.notes?.toUpperCase().includes('TOP') || o.notes?.toUpperCase().includes('NET_') || o.notes?.toUpperCase().includes('TEMPO')) {
-        return true;
-      }
-      if (o.paymentStatus === 'UNPAID' || (o.invoices && o.invoices.some((inv) => Number(inv.outstandingAmount) > 0))) {
-        return true;
-      }
-    }
-
-    // 3. Fallback check for explicit TOP terms in notes
-    if (o.notes && (o.notes.toUpperCase().includes('TOP') || o.notes.toUpperCase().includes('TEMPO'))) {
-      return true;
-    }
-
-    return false;
-  };
+  // Source filtered lists
 
   const posOrders = orders.filter((o) => !isTopOrder(o));
   const topOrders = orders.filter((o) => isTopOrder(o));

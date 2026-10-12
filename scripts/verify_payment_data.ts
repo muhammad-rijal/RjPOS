@@ -9,15 +9,16 @@ async function main() {
   });
   console.log('=== AP PAYMENT ALLOCATIONS ===');
   console.log('Count:', apAllocs.length);
-  if (apAllocs.length > 0) {
+  const firstAp = apAllocs[0];
+  if (firstAp) {
     console.log('Sample AP Allocation:', {
-      id: apAllocs[0].id,
-      amount: apAllocs[0].amount,
-      paymentMethod: apAllocs[0].paymentMethod?.name,
-      referenceNumber: apAllocs[0].referenceNumber,
-      allocatedAt: apAllocs[0].allocatedAt,
-      notes: apAllocs[0].notes,
-      invoiceNumber: apAllocs[0].purchaseInvoice?.invoiceNumber,
+      id: firstAp.id,
+      amount: firstAp.amount,
+      paymentMethod: firstAp.paymentMethod?.name,
+      referenceNumber: firstAp.referenceNumber,
+      allocatedAt: firstAp.allocatedAt,
+      notes: firstAp.notes,
+      invoiceNumber: firstAp.purchaseInvoice?.invoiceNumber,
     });
   }
 
@@ -37,21 +38,22 @@ async function main() {
   );
   console.log('PAID Invoices with Payment/Allocation History:', paidWithPayments.length);
 
-  if (paidInvoices.length > 0) {
-    const sample = paidInvoices[0];
+  const sample = paidInvoices[0];
+  if (sample) {
+    const firstPay = sample.payments[0];
     console.log('Sample PAID Invoice:', {
       invoiceNumber: sample.invoiceNumber,
       totalAmount: sample.totalAmount,
       paidAmount: sample.paidAmount,
       status: sample.status,
       paymentsCount: sample.payments.length,
-      samplePayment: sample.payments[0]
+      samplePayment: firstPay
         ? {
-            paymentNumber: sample.payments[0].paymentNumber,
-            amount: sample.payments[0].amount,
-            method: sample.payments[0].paymentMethod?.name,
-            cashier: sample.payments[0].cashier?.displayName,
-            date: sample.payments[0].paymentDate,
+            paymentNumber: firstPay.paymentNumber,
+            amount: firstPay.amount,
+            method: firstPay.paymentMethod?.name,
+            cashier: firstPay.cashier?.displayName,
+            date: firstPay.paymentDate,
           }
         : null,
     });

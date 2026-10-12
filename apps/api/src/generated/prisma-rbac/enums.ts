@@ -266,6 +266,15 @@ export const SalesOrderStatus = {
 export type SalesOrderStatus = (typeof SalesOrderStatus)[keyof typeof SalesOrderStatus]
 
 
+export const SalesOrderType = {
+  POS_DIRECT: 'POS_DIRECT',
+  TOP_CREDIT: 'TOP_CREDIT',
+  DIRECT_SALE: 'DIRECT_SALE'
+} as const
+
+export type SalesOrderType = (typeof SalesOrderType)[keyof typeof SalesOrderType]
+
+
 export const SalesInvoiceStatus = {
   DRAFT: 'DRAFT',
   UNPAID: 'UNPAID',

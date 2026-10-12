@@ -16,23 +16,23 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
   const supervisorUser = (await prisma.user.findFirst({ where: { organizationId, email: { contains: 'supervisor' } } })) || adminUser;
 
   const outlets = await prisma.outlet.findMany({ where: { organizationId } });
-  const outletGI = outlets.find((o) => o.code === 'GI_STORE') || outlets[0];
-  const outletPIM = outlets.find((o) => o.code === 'PIM_STORE') || outlets[1] || outlets[0];
-  const outletTP = outlets.find((o) => o.code === 'TP_STORE') || outlets[2] || outlets[0];
+  const outletGI = (outlets.find((o) => o.code === 'GI_STORE') || outlets[0])!;
+  const outletPIM = (outlets.find((o) => o.code === 'PIM_STORE') || outlets[1] || outlets[0])!;
+  const outletTP = (outlets.find((o) => o.code === 'TP_STORE') || outlets[2] || outlets[0])!;
 
   const warehouses = await prisma.warehouse.findMany({ where: { organizationId } });
-  const whCentral = warehouses.find((w) => w.code === 'WH_CENTRAL') || warehouses[0];
-  const whGI = warehouses.find((w) => w.code === 'WH_GI') || warehouses[0];
-  const whPIM = warehouses.find((w) => w.code === 'WH_PIM') || warehouses[0];
-  const whTP = warehouses.find((w) => w.code === 'WH_TP') || warehouses[0];
+  const whCentral = (warehouses.find((w) => w.code === 'WH_CENTRAL') || warehouses[0])!;
+  const whGI = (warehouses.find((w) => w.code === 'WH_GI') || warehouses[0])!;
+  const whPIM = (warehouses.find((w) => w.code === 'WH_PIM') || warehouses[0])!;
+  const whTP = (warehouses.find((w) => w.code === 'WH_TP') || warehouses[0])!;
 
   const registers = await prisma.register.findMany({ where: { outlet: { organizationId } } });
-  const regGI1 = registers.find((r) => r.code === 'POS_GI_STORE') || registers[0];
-  const regPIM = registers.find((r) => r.code === 'POS_PIM_STORE') || registers[0];
-  const regTP = registers.find((r) => r.code === 'POS_TP_STORE') || registers[0];
+  const regGI1 = (registers.find((r) => r.code === 'POS_GI_STORE') || registers[0])!;
+  const regPIM = (registers.find((r) => r.code === 'POS_PIM_STORE') || registers[0])!;
+  const regTP = (registers.find((r) => r.code === 'POS_TP_STORE') || registers[0])!;
 
   const uoms = await prisma.uom.findMany({ where: { organizationId } });
-  const uomPcs = uoms.find((u) => u.code === 'PCS') || uoms[0];
+  const uomPcs = (uoms.find((u) => u.code === 'PCS') || uoms[0])!;
 
   const products = await prisma.product.findMany({
     where: { organizationId },
@@ -44,29 +44,31 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     where: { organizationId },
     include: { memberLevel: true },
   });
-  const custWalkin = customers.find((c) => c.code === 'CUST_WALKIN') || customers[0];
+  const custWalkin = (customers.find((c) => c.code === 'CUST_WALKIN') || customers[0])!;
   const b2bCustomers = customers.filter((c) => c.allowTop);
   const memberCustomers = customers.filter((c) => c.code !== 'CUST_WALKIN' && !c.code.startsWith('CUST_B2B'));
 
   const channels = await prisma.salesChannel.findMany({ where: { organizationId } });
-  const chStore = channels.find((c) => c.code === 'STORE') || channels[0];
-  const chGoMart = channels.find((c) => c.code === 'GOMART') || chStore;
-  const chGrabMart = channels.find((c) => c.code === 'GRABMART') || chStore;
-  const chShopee = channels.find((c) => c.code === 'SHOPEE') || chStore;
-  const chWholesale = channels.find((c) => c.code === 'WHOLESALE') || chStore;
+  const chStore = (channels.find((c) => c.code === 'STORE') || channels[0])!;
+  const chGoMart = (channels.find((c) => c.code === 'GOMART') || chStore)!;
+  const chGrabMart = (channels.find((c) => c.code === 'GRABMART') || chStore)!;
+  const _chShopee = (channels.find((c) => c.code === 'SHOPEE') || chStore)!;
+  const chWholesale = (channels.find((c) => c.code === 'WHOLESALE') || chStore)!;
+  void _chShopee;
 
   const paymentMethods = await prisma.paymentMethod.findMany({ where: { organizationId } });
-  const pmCash = paymentMethods.find((p) => p.code === 'CASH') || paymentMethods[0];
-  const pmQris = paymentMethods.find((p) => p.code === 'QRIS') || paymentMethods[0];
-  const pmDebitBca = paymentMethods.find((p) => p.code === 'DEBIT_BCA') || paymentMethods[0];
-  const pmCc = paymentMethods.find((p) => p.code === 'CC_VISA_MASTER') || paymentMethods[0];
-  const pmTransfer = paymentMethods.find((p) => p.code === 'TRANSFER_BCA') || paymentMethods[0];
+  const pmCash = (paymentMethods.find((p) => p.code === 'CASH') || paymentMethods[0])!;
+  const pmQris = (paymentMethods.find((p) => p.code === 'QRIS') || paymentMethods[0])!;
+  const pmDebitBca = (paymentMethods.find((p) => p.code === 'DEBIT_BCA') || paymentMethods[0])!;
+  const pmCc = (paymentMethods.find((p) => p.code === 'CC_VISA_MASTER') || paymentMethods[0])!;
+  const pmTransfer = (paymentMethods.find((p) => p.code === 'TRANSFER_BCA') || paymentMethods[0])!;
 
   const promotions = await prisma.promotion.findMany({ where: { organizationId } });
   const promoHeboh10 = promotions.find((p) => p.code === 'PROMO-HEBOH10');
-  const promoSkincare15 = promotions.find((p) => p.code === 'PROMO-SKINCARE15');
+  const _promoSkincare15 = promotions.find((p) => p.code === 'PROMO-SKINCARE15');
   const vchVip20 = promotions.find((p) => p.code === 'VCH-VIP-20');
   const vchKasir15k = promotions.find((p) => p.code === 'VCH-POS-KASIR');
+  void _promoSkincare15;
 
   // 3. PERIODIC PURCHASE ORDERS (15+ POs ACROSS 60 DAYS - 30,000+ UNITS REPLENISHMENT)
   console.log('📦 Seeding 15+ Purchase Orders & Vendor Bills with massive 30,000+ stock replenishment...');
@@ -92,11 +94,11 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
   ];
 
   for (const poItem of poSchedule) {
-    const supp = suppliers.find((s) => s.code === poItem.suppCode) || suppliers[0];
+    const supp = (suppliers.find((s) => s.code === poItem.suppCode) || suppliers[0])!;
     const orderDate = new Date(Date.now() - 86400000 * poItem.daysAgo);
 
     const poLinesData = poItem.items.map((item) => {
-      const prod = products.find((p) => p.sku === item.sku) || products[0];
+      const prod = (products.find((p) => p.sku === item.sku) || products[0])!;
       const qtyRec = (item as any).qtyReceived !== undefined ? (item as any).qtyReceived : (poItem.status === 'RECEIVED' ? item.qty : 0);
       const subtotal = item.qty * item.cost;
       return {
@@ -266,7 +268,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
       unitCost: prod.basePurchasePrice || 50000,
     }));
 
-    const createdOpname = await prisma.stockOpname.create({
+    await prisma.stockOpname.create({
       data: {
         organizationId,
         opnameNumber: opnameNum,
@@ -333,13 +335,12 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     { toWh: whTP, daysAgo: 18, items: [{ sku: 'SMT-NIACIN-20ML', qty: 600 }, { sku: 'SMT-CUSHION-02', qty: 600 }] },
   ];
 
-  for (let idx = 0; idx < transferSchedule.length; idx++) {
-    const tCfg = transferSchedule[idx];
+  for (const [idx, tCfg] of transferSchedule.entries()) {
     const transferNum = `STR-202609-${String(idx + 1).padStart(4, '0')}`;
     const transferDate = new Date(Date.now() - 86400000 * tCfg.daysAgo);
 
     const tLines = tCfg.items.map((it) => {
-      const prod = products.find((p) => p.sku === it.sku) || products[0];
+      const prod = (products.find((p) => p.sku === it.sku) || products[0])!;
       return {
         productId: prod.id,
         lotId: prod.lots?.[0]?.id || null,
@@ -349,7 +350,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
       };
     });
 
-    const createdTransfer = await prisma.stockTransfer.create({
+    await prisma.stockTransfer.create({
       data: {
         organizationId,
         transferNumber: transferNum,
@@ -424,21 +425,20 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
   });
 
   const b2bOrders = [
-    { cust: b2bCustomers[0] || customers[1], daysAgo: 52, termDays: 30, isPaid: true, items: [{ sku: 'SKT-CERAMIDE-30G', qty: 100 }, { sku: 'SMT-NIACIN-20ML', qty: 80 }, { sku: 'WRD-LIP-01', qty: 100 }] },
-    { cust: b2bCustomers[1] || customers[2], daysAgo: 28, termDays: 14, isPaid: true, items: [{ sku: 'AVO-TONER-100', qty: 60 }, { sku: 'SKT-SUNSCREEN-30', qty: 80 }] },
-    { cust: b2bCustomers[2] || customers[3], daysAgo: 14, termDays: 30, isPaid: false, partial: true, items: [{ sku: 'SMT-CUSHION-02', qty: 60 }, { sku: 'MAY-STAY-117', qty: 80 }] },
-    { cust: b2bCustomers[0] || customers[1], daysAgo: 5, termDays: 30, isPaid: false, partial: false, items: [{ sku: 'SKT-CERAMIDE-30G', qty: 80 }, { sku: 'WRD-HYDRA-GEL', qty: 60 }] },
+    { cust: b2bCustomers[0] || customers[1] || custWalkin, daysAgo: 52, termDays: 30, isPaid: true, partial: false, items: [{ sku: 'SKT-CERAMIDE-30G', qty: 100 }, { sku: 'SMT-NIACIN-20ML', qty: 80 }, { sku: 'WRD-LIP-01', qty: 100 }] },
+    { cust: b2bCustomers[1] || customers[2] || custWalkin, daysAgo: 28, termDays: 14, isPaid: true, partial: false, items: [{ sku: 'AVO-TONER-100', qty: 60 }, { sku: 'SKT-SUNSCREEN-30', qty: 80 }] },
+    { cust: b2bCustomers[2] || customers[3] || custWalkin, daysAgo: 14, termDays: 30, isPaid: false, partial: true, items: [{ sku: 'SMT-CUSHION-02', qty: 60 }, { sku: 'MAY-STAY-117', qty: 80 }] },
+    { cust: b2bCustomers[0] || customers[1] || custWalkin, daysAgo: 5, termDays: 30, isPaid: false, partial: false, items: [{ sku: 'SKT-CERAMIDE-30G', qty: 80 }, { sku: 'WRD-HYDRA-GEL', qty: 60 }] },
   ];
 
-  for (let idx = 0; idx < b2bOrders.length; idx++) {
-    const bCfg = b2bOrders[idx];
+  for (const [idx, bCfg] of b2bOrders.entries()) {
     const orderDate = new Date(Date.now() - 86400000 * bCfg.daysAgo);
     const dueDate = new Date(orderDate.getTime() + 86400000 * bCfg.termDays);
     const soNum = `SO-B2B-202609-${String(idx + 1).padStart(4, '0')}`;
     const invNum = `INV-B2B-202609-${String(idx + 1).padStart(4, '0')}`;
 
     const linesData = bCfg.items.map((it) => {
-      const prod = products.find((p) => p.sku === it.sku) || products[0];
+      const prod = (products.find((p) => p.sku === it.sku) || products[0])!;
       const price = (prod.baseSellingPrice || 100000) * 0.9;
       const sub = it.qty * price;
       return {
@@ -474,6 +474,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         customerId: bCfg.cust.id,
         salesChannelId: chWholesale.id,
         status: 'COMPLETED',
+        orderType: 'TOP_CREDIT',
         paymentStatus: paymentStatus as any,
         subtotal,
         taxAmount,
@@ -727,7 +728,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         const cust = isWalkin ? custWalkin : memberCustomers[txIdx % memberCustomers.length] || custWalkin;
         const ch = txIdx % 12 === 0 ? chGoMart : (txIdx % 16 === 0 ? chGrabMart : chStore);
 
-        const basketSkus = popularBaskets[(daysAgo + txIdx) % popularBaskets.length];
+        const basketSkus = (popularBaskets[(daysAgo + txIdx) % popularBaskets.length] || popularBaskets[0])!;
         let orderSubtotal = 0;
         let orderDiscount = 0;
 
@@ -744,7 +745,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         }
 
         const linesData = basketSkus.map((sku) => {
-          const prod = products.find((p) => p.sku === sku) || products[0];
+          const prod = (products.find((p) => p.sku === sku) || products[0])!;
           const qty = sku === 'ACC-SPONGE-01' ? 2 : 1;
           const price = prod.baseSellingPrice || 100000;
           const cost = prod.basePurchasePrice || 50000;
@@ -1065,12 +1066,12 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           const isWalkin = txIdx % 3 === 0;
           const cust = isWalkin ? custWalkin : memberCustomers[txIdx % memberCustomers.length] || custWalkin;
 
-          const basketSkus = popularBaskets[(daysAgo + txIdx) % popularBaskets.length];
+          const basketSkus = (popularBaskets[(daysAgo + txIdx) % popularBaskets.length] || popularBaskets[0])!;
           let orderSubtotal = 0;
           let orderDiscount = 0;
 
           const linesData = basketSkus.map((sku) => {
-            const prod = products.find((p) => p.sku === sku) || products[0];
+            const prod = (products.find((p) => p.sku === sku) || products[0])!;
             const qty = 1;
             const price = prod.baseSellingPrice || 100000;
             const cost = prod.basePurchasePrice || 50000;
@@ -1114,6 +1115,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
               cashierUserId: sh.cashier.id,
               customerId: cust.id,
               salesChannelId: chStore.id,
+              orderType: 'POS_DIRECT',
               status: 'COMPLETED',
               paymentStatus: 'PAID',
               subtotal: orderSubtotal,
@@ -1296,8 +1298,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     },
   ];
 
-  for (let fIdx = 0; fIdx < fullRefundCases.length; fIdx++) {
-    const fr = fullRefundCases[fIdx];
+  for (const [fIdx, fr] of fullRefundCases.entries()) {
     const txDate = new Date(Date.now() - 86400000 * fr.daysAgo);
     const returnDate = new Date(Date.now() - 86400000 * (fr.daysAgo - 1));
     const orderNum = `SO-${fr.ot.code}-REFUND-FULL-${String(fIdx + 1).padStart(3, '0')}`;
@@ -1307,7 +1308,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
 
     let subtotal = 0;
     const orderLines = fr.items.map((it) => {
-      const prod = products.find((p) => p.sku === it.sku) || products[0];
+      const prod = (products.find((p) => p.sku === it.sku) || products[0])!;
       const price = prod.baseSellingPrice || 100000;
       const cost = prod.basePurchasePrice || 50000;
       const lineSub = price * it.qty;
@@ -1341,6 +1342,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         cashierUserId: fr.cashier.id,
         customerId: fr.cust.id,
         salesChannelId: chStore.id,
+        orderType: 'POS_DIRECT',
         status: 'REFUNDED',
         paymentStatus: 'PAID',
         subtotal,
@@ -1564,8 +1566,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     },
   ];
 
-  for (let pIdx = 0; pIdx < partialRefundCases.length; pIdx++) {
-    const pr = partialRefundCases[pIdx];
+  for (const [pIdx, pr] of partialRefundCases.entries()) {
     const txDate = new Date(Date.now() - 86400000 * pr.daysAgo);
     const returnDate = new Date(Date.now() - 86400000 * (pr.daysAgo - 1));
     const orderNum = `SO-${pr.ot.code}-REFUND-PARTIAL-${String(pIdx + 1).padStart(3, '0')}`;
@@ -1575,7 +1576,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
 
     let totalSub = 0;
     const orderLines = pr.allPurchased.map((it) => {
-      const prod = products.find((p) => p.sku === it.sku) || products[0];
+      const prod = (products.find((p) => p.sku === it.sku) || products[0])!;
       const price = prod.baseSellingPrice || 100000;
       const cost = prod.basePurchasePrice || 50000;
       const lineSub = price * it.qty;
@@ -1609,6 +1610,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         cashierUserId: pr.cashier.id,
         customerId: pr.cust.id,
         salesChannelId: chStore.id,
+        orderType: 'POS_DIRECT',
         status: 'COMPLETED',
         paymentStatus: 'PAID',
         subtotal: totalSub,
@@ -1692,7 +1694,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     }
 
     // Calculate Partial Refund Amount
-    const retProd = products.find((p) => p.sku === pr.returnedSku) || products[0];
+    const retProd = (products.find((p) => p.sku === pr.returnedSku) || products[0])!;
     const retLine = partialSO.lines.find((l) => l.productId === retProd.id) || partialSO.lines[0];
     const retUnitPrice = retProd.baseSellingPrice || 75000;
     const retSubtotal = retUnitPrice * pr.returnedQty;
@@ -1792,12 +1794,11 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     { ot: outletPIM, wh: whPIM, reg: regPIM, cashier: cashierPIM, daysAgo: 7, reason: 'Pelanggan lupa bawa dompet & kartu, transaksi di-void kasir' },
   ];
 
-  for (let vIdx = 0; vIdx < voidCases.length; vIdx++) {
-    const vc = voidCases[vIdx];
+  for (const [vIdx, vc] of voidCases.entries()) {
     const txDate = new Date(Date.now() - 86400000 * vc.daysAgo);
     const orderNum = `SO-${vc.ot.code}-VOID-${String(vIdx + 1).padStart(3, '0')}`;
     const invNum = `INV-${vc.ot.code}-VOID-${String(vIdx + 1).padStart(3, '0')}`;
-    const prod = products[vIdx % products.length];
+    const prod = (products[vIdx % products.length] || products[0])!;
 
     const createdSO = await prisma.salesOrder.create({
       data: {
@@ -1810,6 +1811,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         cashierUserId: vc.cashier.id,
         customerId: custWalkin.id,
         salesChannelId: chStore.id,
+        orderType: 'POS_DIRECT',
         status: 'VOIDED',
         paymentStatus: 'UNPAID',
         subtotal: prod.baseSellingPrice || 100000,
@@ -1961,24 +1963,24 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
       lines: {
         create: [
           {
-            productId: products[0].id,
-            lotId: products[0].lots?.[0]?.id || null,
+            productId: products[0]!.id,
+            lotId: products[0]!.lots?.[0]?.id || null,
             uomId: uomPcs.id,
             quantity: 1,
-            unitPrice: products[0].baseSellingPrice || 139000,
+            unitPrice: products[0]!.baseSellingPrice || 139000,
             taxRate: 11,
-            taxAmount: (products[0].baseSellingPrice || 139000) * 0.11,
-            subtotal: (products[0].baseSellingPrice || 139000) * 1.11,
+            taxAmount: (products[0]!.baseSellingPrice || 139000) * 0.11,
+            subtotal: (products[0]!.baseSellingPrice || 139000) * 1.11,
           },
           {
-            productId: products[1].id,
-            lotId: products[1].lots?.[0]?.id || null,
+            productId: (products[1] || products[0])!.id,
+            lotId: (products[1] || products[0])!.lots?.[0]?.id || null,
             uomId: uomPcs.id,
             quantity: 1,
-            unitPrice: products[1].baseSellingPrice || 119000,
+            unitPrice: (products[1] || products[0])!.baseSellingPrice || 119000,
             taxRate: 11,
-            taxAmount: (products[1].baseSellingPrice || 119000) * 0.11,
-            subtotal: (products[1].baseSellingPrice || 119000) * 1.11,
+            taxAmount: ((products[1] || products[0])!.baseSellingPrice || 119000) * 0.11,
+            subtotal: ((products[1] || products[0])!.baseSellingPrice || 119000) * 1.11,
           },
         ],
       },
@@ -1989,8 +1991,8 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     data: {
       organizationId,
       warehouseId: whGI.id,
-      productId: products[0].id,
-      lotId: products[0].lots?.[0]?.id || null,
+      productId: products[0]!.id,
+      lotId: products[0]!.lots?.[0]?.id || null,
       cartId: demoCart.id,
       cashierUserId: cashierShift1.id,
       qtyReserved: 1,
@@ -2003,8 +2005,8 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     where: {
       organizationId,
       warehouseId: whGI.id,
-      productId: products[0].id,
-      lotId: products[0].lots?.[0]?.id || null,
+      productId: products[0]!.id,
+      lotId: products[0]!.lots?.[0]?.id || null,
     },
   });
   if (reservedSb) {
@@ -2025,8 +2027,8 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
   });
 
   if (sampleOrderForReturn && sampleOrderForReturn.lines.length > 0) {
-    const retLine = sampleOrderForReturn.lines[0];
-    const returnTx = await prisma.salesReturn.create({
+    const retLine = sampleOrderForReturn.lines[0]!;
+    await prisma.salesReturn.create({
       data: {
         organizationId,
         outletId: outletGI.id,
@@ -2103,12 +2105,12 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
       });
     }
 
-    const b2bCust = b2bCustomers[0] || customers[0];
+    const b2bCust = (b2bCustomers[0] || customers[0])!;
     const sampleB2bInvoice = await prisma.salesInvoice.findFirst({
       where: { organizationId, customerId: b2bCust.id },
     });
 
-    const creditNote = await prisma.creditNote.create({
+    await prisma.creditNote.create({
       data: {
         organizationId,
         outletId: outletGI.id,

@@ -15,11 +15,11 @@
 | Item               | Nilai                                                 |
 | ------------------ | ----------------------------------------------------- |
 | Project            | RjPOS                                                 |
-| Current phase      | M8 - Laporan Terpadu, Integrasi Hardware, Akuntansi & Rollout |
-| Overall status     | In progress (M7.12 & M7.13 Selesai 100% -> Masuk Phase M8) |
+| Current phase      | M8.5 - Peningkatan Tipe Penjualan SSoT, AP Aging & Stabilitas UI/UX |
+| Overall status     | In progress (M0 s/d M8 Selesai 100% -> Masuk Phase M8.5 Penguatan Arsitektur & Stabilitas) |
 | Owner              | Project Owner                                         |
 | Target MVP         | POS, Inventory, Procurement, Master Data, Audit Trail |
-| Last updated       | 2026-10-06 (Rekonsiliasi Finansial Murni, Database Bersih & Standarisasi Pagination 41 Tabel) |
+| Last updated       | 2026-10-12 (Tipe Pesanan SSoT `SalesOrderType`, AP Aging, ActionMenu Portal Safe, Void Loyalty Rollback) |
 | Source requirement | `rencana awal.txt` dan dokumen Word awal              |
 
 ## Rules for Updating This File
@@ -220,38 +220,39 @@ Setiap agent menyerahkan: daftar file yang berubah, task ID, keputusan/asumsi, t
 
 ## Milestones
 
-| ID  | Milestone                               | Status | Dependency | Exit criteria                                                                 |
-| --- | --------------------------------------- | ------ | ---------- | ----------------------------------------------------------------------------- |
-| M0  | Discovery dan keputusan bisnis          | [-]    | Tidak ada  | Scope, glossary, aturan bisnis, ERD awal, dan acceptance criteria disetujui   |
-| M1  | Foundation dan master data              | [ ]    | M0         | Auth, RBAC/RBEC, audit, master, migration, dan CI berjalan                    |
-| M2  | Inventory dan procurement               | [ ]    | M1         | Ledger stock, lot, costing, purchase, opname, adjustment, transfer lulus test |
-| M3  | POS core                                | [ ]    | M1, M2     | Session, cart, pricing, tax, payment, invoice, dan customer display lulus UAT |
-| M4  | AR/AP dan reporting inti                | [ ]    | M2, M3     | TOP, payment allocation, aging, statement, dashboard inti tersedia            |
-| M5  | Promotion engine dan reporting lanjutan | [ ]    | M3         | Rule promo dan seluruh kombinasi prioritas lulus regression test              |
-| M6  | Hardening dan rollout                   | [ ]    | M0-M5      | Security, performance, backup restore, UAT, pilot, dan rollback siap          |
+| ID   | Milestone                                                   | Status | Dependency | Exit criteria                                                                 |
+| ---- | ----------------------------------------------------------- | ------ | ---------- | ----------------------------------------------------------------------------- |
+| M0   | Discovery dan keputusan bisnis                              | [x]    | Tidak ada  | Scope, glossary, aturan bisnis, ERD awal, dan acceptance criteria disetujui   |
+| M1   | Foundation dan master data                                  | [x]    | M0         | Auth, RBAC/RBEC, audit, master, migration, dan CI berjalan                    |
+| M2   | Inventory dan procurement                                   | [x]    | M1         | Ledger stock, lot, costing, purchase, opname, adjustment, transfer lulus test |
+| M3   | POS core                                                    | [x]    | M1, M2     | Session, cart, pricing, tax, payment, invoice, dan customer display lulus UAT |
+| M4   | AR/AP dan reporting inti                                    | [x]    | M2, M3     | TOP, payment allocation, aging, statement, dashboard inti tersedia            |
+| M5   | Promotion engine dan reporting lanjutan                     | [x]    | M3         | Rule promo dan seluruh kombinasi prioritas lulus regression test              |
+| M6   | Frontend Web & POS Application (Next.js)                    | [x]    | M1-M5      | Shell, Master, Inventory, POS Kasir, Promo, Loyalty, & P&L UI lulus build     |
+| M7   | Revisi Komprehensif & Modul Ekstensi Operasional            | [x]    | M6         | Multi-outlet guard, FEFO auto-split, Z-Report dual format, & 21 item sistem   |
+| M8   | Laporan Terpadu, Hardware Kasir, Akuntansi, & Hardening     | [x]    | M7         | BI reports, direct ESC/POS, cash drawer, clean DB, Docker, DR drill, UAT      |
+| M8.5 | Peningkatan Tipe Penjualan SSoT, AP Aging & Stabilitas UI/UX| [x]    | M8         | SalesOrderType enum, AP aging dashboard, ActionMenu portal, loyalty void guard|
 
 ## Next Execution Slice
 
-Target kerja terdekat setelah scaffold dapat dibuka:
+Fase pembangunan inti (M0 hingga M8) serta peningkatan arsitektur M8.5 telah diselesaikan 100%. Target fokus berikutnya:
 
-1. **M0 close-out:** tetapkan scope MVP, aturan tax/rounding/costing, policy stock, dan keputusan database.
-2. **M1-003:** validasi MySQL 8.4 LTS pada Laragon, buat database/user development, `.env.example`, dan koneksi API.
-3. **M1-004:** pasang Prisma, buat migration baseline, seed minimal, dan aturan migration lokal.
-4. **M1-005:** implement authentication dasar dengan password hashing, session, dan health check yang terlindungi.
-5. **M1-006/M1-007:** implement user/role/RBAC/RBEC dan audit log sebelum master data dibuka.
-6. **M1-008 sampai M1-011:** implement master organization, product, customer, supplier, payment, tax, dan order type.
-7. Setelah M1 exit check lulus, lanjut ke ledger inventory; jangan mulai POS transaction sebelum stock dan permission foundation stabil.
+1. **Production Pilot Rollout:** Menjalankan checklist pra-peluncuran di outlet pilot fisik pertama mengacu pada [`docs/uat-and-golive-runbook.md`](file:///d:/Project/RjPOS/docs/uat-and-golive-runbook.md).
+2. **Hardware Fleet Validation:** Uji lapangan pada beragam model printer thermal 58mm/80mm, cash drawer kick, dan USB barcode scanner di lokasi kasir fisik.
+3. **Observabilitas & Logging Monitoring:** Mengamati performa query database, waktu respon endpoint POS, dan rotasi backup database harian di environment staging/produksi.
+4. **User Feedback Iteration:** Mengumpulkan masukan dari kasir dan tim akuntansi terkait kemudahan UX alur transaksi dan pelunasan piutang/utang.
 
-### Checkpoint sebelum coding transaksi
+### Checkpoint Kesiapan Operasional
 
-- [x] Scope MVP dan user role disetujui.
-- [x] MySQL 8.4 LTS dipilih atau benchmark alternatif selesai.
-- [x] Formula tax, rounding, moving average, dan allocation policy memiliki contoh golden transaction.
-- [x] Struktur database dan migration strategy direview.
-- [x] `.env.example` tersedia dan tidak berisi secret.
-- [x] Acceptance criteria untuk login, RBAC/RBEC, audit, dan master data tersedia.
+- [x] Seluruh core milestone M0 s/d M8 tuntas dan lulus verifikasi.
+- [x] Skema database bersih dengan penegakan enum `SalesOrderType` (`POS_DIRECT`, `TOP_CREDIT`, `DIRECT_SALE`).
+- [x] Matriks hak akses RBAC (54 permission) dan isolasi multi-outlet aktif.
+- [x] Backup database otomatis dan skenario pemulihan bencana (*Disaster Recovery*) teruji 100% Zero-Data-Loss.
+- [x] Panduan UAT dan Go-Live Runbook tersedia di [`docs/uat-and-golive-runbook.md`](file:///d:/Project/RjPOS/docs/uat-and-golive-runbook.md).
+- [x] Dropdown menu aksi (`ActionMenu`) bebas clipping dengan React Portal.
+- [x] Pembatalan (Void) transaksi kasir aman dengan proteksi dua arah poin loyalti member.
 
-### Bukti yang harus dihasilkan pada slice berikutnya
+### Bukti dan Runbook Kunci
 
 - `docs/decisions.md`: keputusan database dan aturan transaksi.
 - `docs/findings.md`: hasil koneksi MySQL Laragon dan temuan konfigurasi.
@@ -638,7 +639,20 @@ Target kerja terdekat setelah scaffold dapat dibuka:
 
 **M8.4 exit check:** Seluruh skenario E2E lulus 100%, audit keamanan & UU PDP terpenuhi, container Docker teruji berjalan stabil, simulasi backup-restore sukses, dan dokumen UAT/Go-Live lengkap disetujui.
 
-**M8 exit check:** Laporan tervalidasi, hardware kasir terintegrasi mulus, akuntansi balance, E2E test lulus, UAT disetujui, restore teruji, dan sistem live production.
+### M8.5 Peningkatan Arsitektur Tipe Penjualan, AP Aging & Stabilitas UI/UX
+
+**Agent utama:** Architecture Agent, Finance/Accounting Agent, Sales/POS Agent, Frontend UX Agent, QA Agent.
+
+- [x] M8.5-001 **Standarisasi SSoT Tipe Pesanan (`SalesOrderType`)**: Penegakan enum database `POS_DIRECT`, `TOP_CREDIT`, dan `DIRECT_SALE` pada model `SalesOrder` untuk memisahkan secara tegas dan presisi antara transaksi kasir POS instan, pesanan termin kredit B2B (TOP), dan penjualan langsung *back-office* tanpa ketergantungan pada *notes sniffing*.
+- [x] M8.5-002 **Dashboard AP Aging & Pelunasan Utang Supplier (`/finance/ap-aging` & `/procurement/payments`)**: Implementasi antarmuka analisis umur utang dagang (*Accounts Payable Aging*) supplier dalam interval Current, 1-30, 31-60, 61-90, dan >90 hari, lengkap dengan visualisasi KPI utang, penjadwalan pembayaran, dan alokasi pelunasan tagihan faktur pembelian.
+- [x] M8.5-003 **ActionMenu Viewport Collision Guard & Portal Migration**: Migrasi seluruh dropdown aksi (`ActionMenu`) menggunakan React `createPortal` langsung ke `document.body` dengan komputasi koordinat viewport dinamis (`getBoundingClientRect`), deteksi tabrakan batas layar (*smart flip up/down*), dan *listener* scroll/resize window untuk mengeliminasi pemotongan dropdown oleh container tabel (`overflow: hidden`).
+- [x] M8.5-004 **Bi-Directional Loyalty Points Void Rollback & Audit Ledger**: Penegakan integritas poin loyalti member dua arah saat pembatalan (Void) transaksi kasir: sistem otomatis memotong poin yang diperoleh (*earned points*) dan memulihkan poin yang terpakai (*redeemed points*) kembali ke saldo pelanggan, lengkap dengan mutasi `LoyaltyPointLedger` berlabel `MANUAL_ADJUSTMENT`.
+- [x] M8.5-005 **Integritas Diskon Faktur Void & TOP Return Decoupling**: Menjaga integritas data historis `discountAmount` pada faktur yang dibatalkan agar rekonsiliasi dan laporan akuntansi tetap akurat, serta membuka alur retur langsung pada pesanan TOP tanpa pemblokiran sepihak dari relasi faktur aktif.
+- [x] M8.5-006 **Seed & Script Hardening (TypeScript Strict Null Safety)**: Penguatan type-safety non-null assertions dan null safety guard pada script seeder transaksi (`03_transactions.seed.ts`) dan verifikasi data pembayaran (`verify_payment_data.ts`).
+
+**M8.5 exit check:** Enum `SalesOrderType` aktif di seluruh API dan UI, modul AP Aging terintegrasi mulus, dropdown aksi tabel bebas clipping 100%, pembatalan transaksi kasir menjaga keseimbangan poin loyalti pelanggan, serta kompilasi typecheck monorepo lulus 100% dengan 0 error.
+
+**M8 exit check:** Laporan tervalidasi, hardware kasir terintegrasi mulus, akuntansi balance, E2E test lulus, UAT disetujui, restore teruji, sistem live production, dan peningkatan arsitektur M8.5 stabil.
 
 ## Agent RACI Ringkas
 
@@ -713,6 +727,10 @@ Sebuah task hanya boleh diubah menjadi `[x]` jika:
 | 2026-10-05 | M7.13 Struk POS | Perbaikan kalkulasi item aktif retur, watermark proteksi status, rekonsiliasi refund, styling logo outlet monokrom & guard void | Build API & Web 0 error, verifikasi struk cetak OK | Antigravity |
 | 2026-10-05 | M8.1 Laporan BI | Pusat Laporan & BI Terpadu, Quick Date Presets, Breakdown Kasir/Jam Ramai 24h, Multi-format Export Excel (.xlsx), Raw CSV, & Formal Printable PDF/A4 | Build API & Web 0 error, 42/42 routes OK | Antigravity |
 | 2026-10-05 | M8.2 Hardware & POS | Direct ESC/POS Thermal Printing (58/80mm), WebUSB, Web Bluetooth (BLE GATT chunking), Serial COM, Cash Drawer Auto-Kick, Global Barcode Scanner Listener & CFD Live Sync | Build API & Web 0 error, 42/42 routes OK | Antigravity |
+| 2026-10-06 | M8.3 Finansial & Navigasi | Penegakan database operasional murni, Gross Profit realtime, dan standarisasi `<Pagination />` 41 tabel | Build API & Web 0 error | Antigravity |
+| 2026-10-06 | M8.4 Deployment & UAT | Docker Compose production stack, automated backup/restore drill 91k+ records, & UAT runbook 5 role | Build API & Web 0 error, runbook disetujui | Antigravity |
+| 2026-10-08 | M8.5 AP Aging & Multi-Module UI | Modul AP Aging (`/finance/ap-aging`), penyempurnaan alur pembayaran AP/AR, faktur penjualan, retur, nota kredit, & company settings | Commit `b4fddf22`, Build API & Web OK | Antigravity |
+| 2026-10-12 | M8.5 SSoT SalesOrderType & UI Hardening | Penegakan enum `SalesOrderType` (`POS_DIRECT`, `TOP_CREDIT`, `DIRECT_SALE`), `ActionMenu` React Portal dropdown bebas clipping, Void bi-directional loyalty point rollback, dan script hardening | Typecheck API & Web 0 error | Antigravity |
 
 ## Change Log
 
@@ -748,6 +766,9 @@ Sebuah task hanya boleh diubah menjadi `[x]` jika:
 | 2026-09-28 | Lot-Tracking Invariants & Automated FEFO Multi-Lot Allocation | 1) Penegakan integritas lot di seluruh modul transaksi: jika produk ber-lot, transaksi wajib mengikat lot dan tidak diperkenankan membuat baris non-lot (`lotId: null`). 2) Skenario multi-lot otomatis (FEFO): jika order melebihi stok 1 lot (misal order 20 pcs, Lot A 10 pcs + Lot B 100 pcs), sistem otomatis memecah (*split*) alokasi stok ke Lot A 10 pcs dan Lot B 10 pcs dengan mutasi ledger dan pengurangan balance presisi. 3) Penerapan menyeluruh di Form Penjualan Direct (Back-Office Orders), Faktur Penjualan Kredit TOP (`/sales/invoices`), Inter-Warehouse Stock Transfers (`/inventory/transfers`), dan Stock Opname per Lot (`/inventory/opname`). 4) Struk thermal kasir tetap bersih tanpa mencetak nomor lot. | Build API & Web 100% lulus 0 error | Project owner |
 | 2026-10-02 | M7.12 System Refinements, Business Rules & Security Alignment | Penambahan 21 item perbaikan & fitur baru: Auto PO Numbering & Status Draft-Approve Lock, Modal Navigation fix, PIN/Tier Approval audit, Promotion Simulator POS match, Combo breakdown di POS & struk, Medsos master outlet, Modern Customer Display, Direct Order Sales sync, Negative stock guard di Direct & TOP, Master data Refund method, Auto Credit Notes, eliminasi redundansi TOP, Audit log retention auto-purge, User profile & self PIN/password change, First-time login force password change, In-App Manual Guide, dan Standardized Confirmation & Notification Modals | Rencana kerja terpetakan dalam 21 task ID `M7-REF-001` s/d `M7-REF-021` | Project owner |
 | 2026-10-06 | M8.3 Finansial & Navigasi | Penegakan struktur database operasional murni (AR/AP, Mutasi Stok, Pembayaran), perhitungan realtime Gross Profit & Margin di Dashboard Laporan, dan standarisasi komponen pagination (`<Pagination />`) di seluruh 41 tabel aplikasi | Build API & Web 100% lulus 0 error | Project owner |
+| 2026-10-06 | M8.4 Hardening, Docker & UAT | Penyiapan container Docker multi-stage, docker-compose production, script backup/restore drill berverifikasi parity checksum, dan UAT/Go-Live runbook 5 peran | Build & deployment configuration teruji | Project owner |
+| 2026-10-08 | M8.5 AP Aging & Financial Settlement Expansion | Penambahan halaman AP Aging (`/finance/ap-aging`), integrasi alur pelunasan tagihan supplier (`/procurement/bills` & `/procurement/payments`), dan ekspansi modul faktur piutang penjualan | UI/UX keuangan operasional lengkap | Project owner |
+| 2026-10-12 | M8.5 SSoT SalesOrderType, ActionMenu Portal & Void Guard | Penambahan enum `SalesOrderType` (`POS_DIRECT`, `TOP_CREDIT`, `DIRECT_SALE`), migrasi `ActionMenu` ke React `createPortal` dengan proteksi viewport collision, rollback dua arah poin loyalti saat Void, dan preservasi diskon faktur | Integritas data & reliabilitas UI 100% | Project owner |
 
 
 

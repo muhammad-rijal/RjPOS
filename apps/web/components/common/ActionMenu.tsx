@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useRef, useEffect, ReactNode } from 'react';
+import React, { useState, useRef, useEffect, useCallback, ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 import { useI18n } from '@/lib/i18n';
@@ -41,7 +42,8 @@ export function ActionMenu({
   const { hasPermission } = useAuth();
   const { locale, t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
-  const [dropUp, setDropUp] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [coords, setCoords] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
   const [confirmItem, setConfirmItem] = useState<ActionMenuItem | null>(null);
   const [isConfirming, setIsConfirming] = useState(false);
 
@@ -50,6 +52,10 @@ export function ActionMenu({
   const menuRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   // Filter visible items based on hidden & RBAC permission
   const visibleItems = effectiveItems.filter((item) => {
     if (item.hidden) return false;
@@ -57,12 +63,54 @@ export function ActionMenu({
     return true;
   });
 
-  // Handle click outside and Escape key
+  // Calculate and update dropdown position accurately relative to viewport
+  const updatePosition = useCallback(() => {
+    if (!menuRef.current) return;
+    const rect = menuRef.current.getBoundingClientRect();
+    const windowHeight = window.innerHeight;
+    const windowWidth = window.innerWidth;
+
+    // Estimated or measured dimensions
+    const menuHeight = dropdownRef.current ? dropdownRef.current.offsetHeight : (visibleItems.length * 38 + 16);
+    const menuWidth = dropdownRef.current ? dropdownRef.current.offsetWidth : 190;
+
+    const spaceBelow = windowHeight - rect.bottom;
+    const spaceAbove = rect.top;
+
+    // Prefer opening downwards; flip up only if bottom space is insufficient and top space is larger
+    const shouldDropUp = spaceBelow < menuHeight && spaceAbove > spaceBelow;
+
+    let top = shouldDropUp ? rect.top - menuHeight - 4 : rect.bottom + 4;
+    if (top < 8) top = 8;
+    if (top + menuHeight > windowHeight - 8) {
+      top = Math.max(8, windowHeight - menuHeight - 8);
+    }
+
+    let left = align === 'left' ? rect.left : rect.right - menuWidth;
+    if (left + menuWidth > windowWidth - 8) {
+      left = windowWidth - menuWidth - 8;
+    }
+    if (left < 8) {
+      left = 8;
+    }
+
+    setCoords({ top, left });
+  }, [align, visibleItems.length]);
+
+  // Handle click outside, Escape key, and reposition on scroll/resize
   useEffect(() => {
     if (!isOpen) return;
 
+    updatePosition();
+
     const handleClickOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(target) &&
+        dropdownRef.current &&
+        !dropdownRef.current.contains(target)
+      ) {
         setIsOpen(false);
       }
     };
@@ -73,27 +121,22 @@ export function ActionMenu({
       }
     };
 
+    const handleScrollOrResize = () => {
+      updatePosition();
+    };
+
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleKeyDown);
-
-    // Smart viewport collision detection (Flip up if near bottom)
-    if (menuRef.current) {
-      const rect = menuRef.current.getBoundingClientRect();
-      const windowHeight = window.innerHeight;
-      const spaceBelow = windowHeight - rect.bottom;
-      const estimatedMenuHeight = visibleItems.length * 40 + 16;
-      if (spaceBelow < estimatedMenuHeight && rect.top > estimatedMenuHeight) {
-        setDropUp(true);
-      } else {
-        setDropUp(false);
-      }
-    }
+    window.addEventListener('scroll', handleScrollOrResize, true);
+    window.addEventListener('resize', handleScrollOrResize);
 
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('scroll', handleScrollOrResize, true);
+      window.removeEventListener('resize', handleScrollOrResize);
     };
-  }, [isOpen, visibleItems.length]);
+  }, [isOpen, updatePosition]);
 
   if (visibleItems.length === 0) return null;
 
@@ -172,6 +215,14 @@ export function ActionMenu({
     }
   };
 
+  const toggleDropdown = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!isOpen) {
+      updatePosition();
+    }
+    setIsOpen((prev) => !prev);
+  };
+
   return (
     <>
       <div
@@ -182,7 +233,7 @@ export function ActionMenu({
       >
         <button
           type="button"
-          onClick={() => setIsOpen(!isOpen)}
+          onClick={toggleDropdown}
           aria-expanded={isOpen}
           aria-label={triggerLabel || 'Menu aksi'}
           className={`btn btn-outline btn-${size}`}
@@ -211,28 +262,34 @@ export function ActionMenu({
             <span style={{ fontSize: '16px', fontWeight: 700, lineHeight: 1, letterSpacing: '1px' }}>⋮</span>
           )}
         </button>
+      </div>
 
-        {isOpen && (
+      {/* Render Dropdown via React Portal directly into body to prevent any table clipping */}
+      {isOpen &&
+        mounted &&
+        createPortal(
           <div
             ref={dropdownRef}
             className="action-menu-dropdown"
             role="menu"
             style={{
-              position: 'absolute',
-              [dropUp ? 'bottom' : 'top']: 'calc(100% + 4px)',
-              [align === 'left' ? 'left' : 'right']: 0,
-              minWidth: '170px',
+              position: 'fixed',
+              top: `${coords.top}px`,
+              left: `${coords.left}px`,
+              minWidth: '175px',
               maxWidth: '260px',
               background: 'var(--bg-surface, #FFFFFF)',
               borderRadius: 'var(--radius-md, 10px)',
               border: '1px solid var(--border-subtle, #DCE8EE)',
-              boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.08)',
+              boxShadow: '0 12px 30px -4px rgba(0, 0, 0, 0.2), 0 6px 12px -4px rgba(0, 0, 0, 0.08)',
               padding: '6px',
-              zIndex: 1000,
+              zIndex: 99999,
               display: 'flex',
               flexDirection: 'column',
               gap: '2px',
+              animation: 'actionMenuFadeIn 0.12s ease-out forwards',
             }}
+            onClick={(e) => e.stopPropagation()}
           >
             {visibleItems.map((item, idx) => {
               const isDanger = item.variant === 'danger' || item.danger;
@@ -323,9 +380,9 @@ export function ActionMenu({
                 </button>
               );
             })}
-          </div>
+          </div>,
+          document.body
         )}
-      </div>
 
       {/* Confirmation Modal for Destructive or Protected Actions */}
       {confirmItem && (

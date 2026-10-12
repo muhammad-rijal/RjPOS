@@ -189,6 +189,7 @@ export class SalesService {
           orderNumber,
           orderDate: new Date(),
           status: orderStatus,
+          orderType: 'POS_DIRECT',
           subtotal: rawSubtotal,
           discountAmount: totalDiscount,
           taxAmount: totalTax,
@@ -795,6 +796,7 @@ export class SalesService {
           invoices: true,
           payments: true,
           returns: { include: { lines: true } },
+          salesChannel: true,
         },
       });
 
@@ -818,16 +820,6 @@ export class SalesService {
         );
       }
 
-      // Inter-Guarding: Check if this is a TOP order with active invoices
-      const isTopOrder = order.orderNumber.startsWith('SO-') || (order.notes && (order.notes.toUpperCase().includes('TOP') || order.notes.toUpperCase().includes('TEMPO')));
-      const activeInvoices = order.invoices?.filter((inv) => inv.status !== 'VOIDED' && inv.status !== 'DRAFT') || [];
-
-      if (isTopOrder && activeInvoices.length > 0) {
-        throw new BadRequestException(
-          `Pesanan Penjualan TOP (${order.orderNumber}) memiliki Faktur Penjualan aktif (${activeInvoices[0]?.invoiceNumber || 'INV'}). Silakan batalkan (Void) Faktur Penjualan terlebih dahulu pada menu Faktur Penjualan sebelum membatalkan Pesanan Penjualan ini.`,
-        );
-      }
-
       // 2. Void Order, Invoices, Payments
       const voidBy = supervisorAuth.supervisor?.displayName || cashierUserId;
       await tx.salesOrder.update({
@@ -835,21 +827,14 @@ export class SalesService {
         data: {
           status: 'VOIDED',
           paymentStatus: 'UNPAID',
-          discountAmount: 0,
-          loyaltyDiscountAmount: 0,
-          voucherCode: null,
+          // Preserve discountAmount, loyaltyDiscountAmount, voucherCode for audit and history tracking
           voidReason: dto.reason,
           voidedById: supervisorAuth.supervisor?.id ?? cashierUserId,
           notes: `${order.notes || ''} [BATAL/VOID: ${dto.reason} oleh ${voidBy}]`,
         },
       });
 
-      await tx.salesOrderLine.updateMany({
-        where: { salesOrderId: order.id },
-        data: { discountAmount: 0 },
-      });
-
-      // Revert promotion usages
+      // Revert promotion usages quota without deleting historical record
       const promoUsages = await tx.promotionUsage.findMany({
         where: { salesOrderId: order.id },
       });
@@ -859,33 +844,79 @@ export class SalesService {
           data: { currentUsageCount: { decrement: 1 } },
         }).catch(() => {});
       }
-      await tx.promotionUsage.deleteMany({
-        where: { salesOrderId: order.id },
-      });
 
-      // Revert redeemed loyalty points
-      if (order.customerId && (order as any).loyaltyPointsRedeemed && (order as any).loyaltyPointsRedeemed > 0) {
-        const cust = await tx.customer.findUnique({ where: { id: order.customerId } });
+      // Rollback Member Loyalty Points (Both Earned and Redeemed)
+      if (order.customerId) {
+        let cust = await tx.customer.findUnique({ where: { id: order.customerId } });
         if (cust) {
-          const pts = Number((order as any).loyaltyPointsRedeemed);
-          await tx.customer.update({
-            where: { id: cust.id },
-            data: {
-              redeemablePoints: cust.redeemablePoints + pts,
-              lifetimeRedeemedPoints: Math.max(0, cust.lifetimeRedeemedPoints - pts),
-            },
-          });
-          await tx.loyaltyPointLedger.create({
-            data: {
-              organizationId,
-              customerId: cust.id,
+          // A. Rollback EARNED points (deduct points given on this transaction)
+          if (order.loyaltyPointsEarned && order.loyaltyPointsEarned > 0) {
+            const ptsEarned = Number(order.loyaltyPointsEarned);
+            const newRedeemable = Math.max(0, cust.redeemablePoints - ptsEarned);
+            const newTierPeriod = Math.max(0, cust.tierPeriodPoints - ptsEarned);
+            const newTotalEarned = Math.max(0, cust.totalEarnedPoints - ptsEarned);
+
+            cust = await tx.customer.update({
+              where: { id: cust.id },
+              data: {
+                redeemablePoints: newRedeemable,
+                tierPeriodPoints: newTierPeriod,
+                totalEarnedPoints: newTotalEarned,
+                loyaltyPoints: Math.round(newRedeemable),
+              },
+            });
+
+            await tx.loyaltyPointLedger.create({
+              data: {
+                organizationId,
+                customerId: cust.id,
+                salesOrderId: order.id,
+                type: 'MANUAL_ADJUSTMENT',
+                points: -ptsEarned,
+                pointBalanceAfter: newRedeemable,
+                tierPeriodBalanceAfter: newTierPeriod,
+                referenceDocNumber: order.orderNumber,
+                notes: `Pembatalan (Void) perolehan ${ptsEarned} poin dari transaksi #${order.orderNumber}`,
+              },
+            });
+          }
+
+          // B. Rollback REDEEMED points (restore points redeemed back to member balance)
+          const redeemLedgers = await tx.loyaltyPointLedger.findMany({
+            where: {
               salesOrderId: order.id,
-              type: 'MANUAL_ADJUSTMENT',
-              points: pts,
-              pointBalanceAfter: cust.redeemablePoints + pts,
-              notes: `Pengembalian ${pts} poin loyalti karena pembatalan (Void) transaksi #${order.orderNumber}`,
+              type: 'REDEEM',
             },
           });
+          const totalPointsRedeemed = redeemLedgers.reduce((sum, l) => sum + Math.abs(l.points), 0);
+
+          if (totalPointsRedeemed > 0) {
+            const newRedeemable = cust.redeemablePoints + totalPointsRedeemed;
+            const newLifetimeRedeemed = Math.max(0, cust.lifetimeRedeemedPoints - totalPointsRedeemed);
+
+            cust = await tx.customer.update({
+              where: { id: cust.id },
+              data: {
+                redeemablePoints: newRedeemable,
+                lifetimeRedeemedPoints: newLifetimeRedeemed,
+                loyaltyPoints: Math.round(newRedeemable),
+              },
+            });
+
+            await tx.loyaltyPointLedger.create({
+              data: {
+                organizationId,
+                customerId: cust.id,
+                salesOrderId: order.id,
+                type: 'MANUAL_ADJUSTMENT',
+                points: totalPointsRedeemed,
+                pointBalanceAfter: newRedeemable,
+                tierPeriodBalanceAfter: cust.tierPeriodPoints,
+                referenceDocNumber: order.orderNumber,
+                notes: `Pengembalian ${totalPointsRedeemed} poin loyalti yang terpotong karena Void transaksi #${order.orderNumber}`,
+              },
+            });
+          }
         }
       }
 
@@ -897,7 +928,7 @@ export class SalesService {
             data: {
               status: 'VOIDED',
               outstandingAmount: 0,
-              discountAmount: 0,
+              // Keep invoice discountAmount for history and reporting
               notes: `${inv.notes || ''} [BATAL/VOID: ${dto.reason} oleh ${voidBy}]`,
             },
           });
@@ -1013,6 +1044,7 @@ export class SalesService {
           invoices: true,
           payments: true,
           returns: { include: { lines: true } },
+          salesChannel: true,
         },
       });
 
@@ -1023,16 +1055,6 @@ export class SalesService {
       if (activeOutletId && activeOutletId !== 'ALL' && order.outletId && order.outletId !== activeOutletId) {
         throw new BadRequestException(
           `Pesanan Penjualan ${order.orderNumber} dibuat di outlet lain. Retur penjualan hanya dapat diproses pada outlet aktif yang bersangkutan.`,
-        );
-      }
-
-      // Inter-Guarding: Check if this is a TOP order with active invoices
-      const isTopOrder = order.orderNumber.startsWith('SO-') || (order.notes && (order.notes.toUpperCase().includes('TOP') || order.notes.toUpperCase().includes('TEMPO')));
-      const activeInvoices = order.invoices?.filter((inv) => inv.status !== 'VOIDED' && inv.status !== 'DRAFT') || [];
-
-      if (isTopOrder && activeInvoices.length > 0) {
-        throw new BadRequestException(
-          `Pesanan Penjualan TOP (${order.orderNumber}) tidak dapat di-retur langsung karena telah memiliki Faktur Penjualan aktif (${activeInvoices[0]?.invoiceNumber || 'INV'}). Harap batalkan pembayaran dan Faktur Penjualan terlebih dahulu pada menu Faktur Penjualan, atau kelola penyesuaian melalui Faktur Penjualan.`,
         );
       }
 
@@ -1475,6 +1497,10 @@ export class SalesService {
       where.outletId = { in: query.allowedOutletIds };
     }
 
+    if (query?.orderType && query.orderType !== 'ALL') {
+      where.orderType = query.orderType;
+    }
+
     if (query?.uninvoicedOnly === 'true' || query?.uninvoicedOnly === true) {
       if (!where.status) {
         where.status = { not: 'VOIDED' };
@@ -1484,8 +1510,11 @@ export class SalesService {
           status: { not: 'VOIDED' },
         },
       };
-      // Only include UNPAID or PARTIALLY_PAID TOP orders (exclude cash transactions already settled at POS)
-      where.paymentStatus = { in: ['UNPAID', 'PARTIALLY_PAID'] };
+      // Only include TOP orders or UNPAID/PARTIALLY_PAID orders
+      where.OR = [
+        { orderType: 'TOP_CREDIT' },
+        { paymentStatus: { in: ['UNPAID', 'PARTIALLY_PAID'] } },
+      ];
     }
 
     const orders = await this.db.salesOrder.findMany({
@@ -1495,6 +1524,7 @@ export class SalesService {
         warehouse: { select: { id: true, name: true } },
         register: { select: { id: true, name: true } },
         cashier: { select: { id: true, displayName: true } },
+        salesChannel: { select: { id: true, name: true, code: true, channelType: true } },
         customer: {
           select: {
             id: true,
@@ -1850,6 +1880,7 @@ export class SalesService {
           orderNumber,
           orderDate: new Date(),
           status: 'COMPLETED',
+          orderType: 'DIRECT_SALE',
           paymentStatus: status as any,
           subtotal,
           discountAmount: totalDiscount,
@@ -2382,6 +2413,7 @@ export class SalesService {
           orderNumber,
           orderDate: new Date(),
           status: 'COMPLETED',
+          orderType: 'TOP_CREDIT',
           paymentStatus: 'UNPAID',
           subtotal,
           discountAmount: totalDiscount,

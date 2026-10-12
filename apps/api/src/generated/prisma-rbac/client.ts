@@ -485,6 +485,9 @@ export const CartStatus = $Enums.CartStatus
 export type SalesOrderStatus = $Enums.SalesOrderStatus
 export const SalesOrderStatus = $Enums.SalesOrderStatus
 
+export type SalesOrderType = $Enums.SalesOrderType
+export const SalesOrderType = $Enums.SalesOrderType
+
 export type SalesInvoiceStatus = $Enums.SalesInvoiceStatus
 export const SalesInvoiceStatus = $Enums.SalesInvoiceStatus
 
