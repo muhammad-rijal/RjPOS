@@ -184,7 +184,7 @@ export function ConfirmationModal({
           >
             {isLoading ? (
               <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span className="spinner-border spinner-border-sm" style={{ width: '14px', height: '14px', borderWidth: '2px' }} />
+                <span className="spinner spinner-sm" style={{ width: '14px', height: '14px', borderWidth: '2px' }} />
                 {t('common.processing')}
               </span>
             ) : (

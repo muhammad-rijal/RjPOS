@@ -5,6 +5,7 @@ import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
+import { Pagination } from '@/components/common/Pagination';
 import { useToast } from '@/lib/toast-context';
 
 interface TaxItem {
@@ -214,6 +215,16 @@ export default function SettingsPage() {
   const [orderTypes, setOrderTypes] = useState<OrderTypeItem[]>([]);
   const [coaAccounts, setCoaAccounts] = useState<Array<{ id: string; accountNumber: string; name: string; type: string; category?: string; isActive: boolean }>>([]);
 
+  // Pagination states for settings tables
+  const [taxesPage, setTaxesPage] = useState(1);
+  const [taxesPageSize, setTaxesPageSize] = useState(10);
+  const [paymentMethodsPage, setPaymentMethodsPage] = useState(1);
+  const [paymentMethodsPageSize, setPaymentMethodsPageSize] = useState(10);
+  const [paymentTermsPage, setPaymentTermsPage] = useState(1);
+  const [paymentTermsPageSize, setPaymentTermsPageSize] = useState(10);
+  const [channelsPage, setChannelsPage] = useState(1);
+  const [channelsPageSize, setChannelsPageSize] = useState(10);
+
   // Editing Item IDs
   const [editingTaxId, setEditingTaxId] = useState<string | null>(null);
   const [editingPmId, setEditingPmId] = useState<string | null>(null);
@@ -360,10 +371,14 @@ export default function SettingsPage() {
         outletId: selectedOutletId,
         ...sanitizeApprovalSettings(approvalSettings),
       });
-      const outletName = selectedOutletId === 'ALL' ? 'Semua Outlet (Default)' : outlets.find((o) => o.id === selectedOutletId)?.name || 'Outlet';
-      showNotification('success', `Pengaturan otorisasi & tier approval untuk "${outletName}" berhasil disimpan!`);
+      const outletName = selectedOutletId === 'ALL'
+        ? (locale === 'id' ? 'Semua Outlet (Default)' : 'All Outlets (Default)')
+        : outlets.find((o) => o.id === selectedOutletId)?.name || 'Outlet';
+      showNotification('success', locale === 'id'
+        ? `Pengaturan otorisasi & tier approval untuk "${outletName}" berhasil disimpan!`
+        : `Authorization & approval tier settings for "${outletName}" successfully saved!`);
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menyimpan pengaturan otorisasi');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menyimpan pengaturan otorisasi' : 'Failed to save authorization settings'));
     } finally {
       setIsSavingApprovals(false);
     }
@@ -764,7 +779,7 @@ export default function SettingsPage() {
                 </tr>
               </thead>
               <tbody>
-                {taxes.map((tx) => (
+                {taxes.slice((taxesPage - 1) * taxesPageSize, taxesPage * taxesPageSize).map((tx) => (
                   <tr key={tx.id}>
                     <td><strong>{tx.code}</strong></td>
                     <td>{tx.name}</td>
@@ -825,6 +840,16 @@ export default function SettingsPage() {
               </tbody>
             </table>
           </div>
+          {taxes.length > 0 && (
+            <Pagination
+              currentPage={taxesPage}
+              totalItems={taxes.length}
+              pageSize={taxesPageSize}
+              onPageChange={setTaxesPage}
+              onPageSizeChange={setTaxesPageSize}
+              itemLabel={locale === 'id' ? 'pajak' : 'taxes'}
+            />
+          )}
         </div>
       )}
 
@@ -864,7 +889,7 @@ export default function SettingsPage() {
                 </tr>
               </thead>
               <tbody>
-                {paymentMethods.map((pm) => (
+                {paymentMethods.slice((paymentMethodsPage - 1) * paymentMethodsPageSize, paymentMethodsPage * paymentMethodsPageSize).map((pm) => (
                   <tr key={pm.id}>
                     <td><strong>{pm.code}</strong></td>
                     <td>{pm.name}</td>
@@ -914,6 +939,16 @@ export default function SettingsPage() {
               </tbody>
             </table>
           </div>
+          {paymentMethods.length > 0 && (
+            <Pagination
+              currentPage={paymentMethodsPage}
+              totalItems={paymentMethods.length}
+              pageSize={paymentMethodsPageSize}
+              onPageChange={setPaymentMethodsPage}
+              onPageSizeChange={setPaymentMethodsPageSize}
+              itemLabel={locale === 'id' ? 'metode pembayaran' : 'payment methods'}
+            />
+          )}
         </div>
       )}
 
@@ -952,7 +987,7 @@ export default function SettingsPage() {
                 </tr>
               </thead>
               <tbody>
-                {paymentTerms.map((pt) => {
+                {paymentTerms.slice((paymentTermsPage - 1) * paymentTermsPageSize, paymentTermsPage * paymentTermsPageSize).map((pt) => {
                   const daysVal = pt.dueDays !== undefined ? pt.dueDays : (pt.days || 0);
                   return (
                     <tr key={pt.id}>
@@ -994,6 +1029,16 @@ export default function SettingsPage() {
               </tbody>
             </table>
           </div>
+          {paymentTerms.length > 0 && (
+            <Pagination
+              currentPage={paymentTermsPage}
+              totalItems={paymentTerms.length}
+              pageSize={paymentTermsPageSize}
+              onPageChange={setPaymentTermsPage}
+              onPageSizeChange={setPaymentTermsPageSize}
+              itemLabel={locale === 'id' ? 'syarat bayar' : 'payment terms'}
+            />
+          )}
         </div>
       )}
 
@@ -1032,7 +1077,7 @@ export default function SettingsPage() {
                 </tr>
               </thead>
               <tbody>
-                {orderTypes.map((ot) => {
+                {orderTypes.slice((channelsPage - 1) * channelsPageSize, channelsPage * channelsPageSize).map((ot) => {
                   const markupPct = ot.markupPercent !== undefined ? ot.markupPercent : (ot.markupPercentage || 0);
                   const markupAmt = ot.markupAmount || 0;
                   return (
@@ -1085,6 +1130,16 @@ export default function SettingsPage() {
               </tbody>
             </table>
           </div>
+          {orderTypes.length > 0 && (
+            <Pagination
+              currentPage={channelsPage}
+              totalItems={orderTypes.length}
+              pageSize={channelsPageSize}
+              onPageChange={setChannelsPage}
+              onPageSizeChange={setChannelsPageSize}
+              itemLabel={locale === 'id' ? 'channel' : 'channels'}
+            />
+          )}
         </div>
       )}
 
@@ -1099,14 +1154,16 @@ export default function SettingsPage() {
                   <span>🛡️</span> {locale === 'id' ? 'Konfigurasi Otorisasi & Tier Approval Per Outlet' : 'Authorization & Multi-Tier Approvals by Outlet'}
                 </h2>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
-                  Tentukan role/jabatan yang berhak menyetujui Purchase Order (PO), penyesuaian stok, transaksi piutang (TOP), serta otorisasi terminal kasir.
+                  {locale === 'id'
+                    ? 'Tentukan role/jabatan yang berhak menyetujui Purchase Order (PO), penyesuaian stok, transaksi piutang (TOP), serta otorisasi terminal kasir.'
+                    : 'Configure authorized roles for Purchase Order (PO) approvals, inventory adjustments, credit sales (TOP), and POS cashier terminal authorizations.'}
                 </p>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
-                    🏢 Target Outlet:
+                    🏢 {locale === 'id' ? 'Target Outlet:' : 'Target Outlet:'}
                   </label>
                   <select
                     className="form-select"
@@ -1129,7 +1186,9 @@ export default function SettingsPage() {
                   onClick={handleSaveApprovalSettings}
                   disabled={isSavingApprovals}
                 >
-                  {isSavingApprovals ? 'Menyimpan...' : '💾 Simpan Pengaturan Otorisasi'}
+                  {isSavingApprovals
+                    ? (locale === 'id' ? 'Menyimpan...' : 'Saving...')
+                    : (locale === 'id' ? '💾 Simpan Pengaturan Otorisasi' : '💾 Save Authorization Settings')}
                 </button>
               </div>
             </div>
@@ -1137,11 +1196,15 @@ export default function SettingsPage() {
             <div style={{ marginTop: '14px', padding: '10px 14px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '12px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span>ℹ️</span>
               <span>
-                Saat ini mengonfigurasi:{' '}
+                {locale === 'id' ? 'Saat ini mengonfigurasi: ' : 'Currently configuring: '}
                 <strong style={{ color: 'var(--color-primary)' }}>
                   {selectedOutletId === 'ALL'
-                    ? 'Default Global Organisasi (Berlaku untuk semua outlet yang tidak memiliki setting khusus)'
-                    : `Outlet Spesifik: ${outlets.find((o) => o.id === selectedOutletId)?.name || selectedOutletId}`}
+                    ? (locale === 'id'
+                        ? 'Default Global Organisasi (Berlaku untuk semua outlet yang tidak memiliki setting khusus)'
+                        : 'Organization Global Default (Applies to all outlets without specific overrides)')
+                    : (locale === 'id'
+                        ? `Outlet Spesifik: ${outlets.find((o) => o.id === selectedOutletId)?.name || selectedOutletId}`
+                        : `Specific Outlet: ${outlets.find((o) => o.id === selectedOutletId)?.name || selectedOutletId}`)}
                 </strong>
               </span>
             </div>
@@ -1155,7 +1218,7 @@ export default function SettingsPage() {
             const renderRoleSelector = (
               selectedRoles: string[],
               onChange: (roles: string[]) => void,
-              title = 'Pilih Role yang Berhak Memberi Otorisasi:',
+              title = locale === 'id' ? 'Pilih Role yang Berhak Memberi Otorisasi:' : 'Select Authorized Roles:',
               disabled = false
             ) => {
               const toggleRole = (code: string) => {
@@ -1178,7 +1241,7 @@ export default function SettingsPage() {
                           onClick={() => onChange(availableRoles.map((r) => r.code))}
                           style={{ background: 'none', border: 'none', color: 'var(--color-primary)', cursor: 'pointer', padding: 0 }}
                         >
-                          Pilih Semua
+                          {locale === 'id' ? 'Pilih Semua' : 'Select All'}
                         </button>
                         <span style={{ color: 'var(--border-subtle)' }}>|</span>
                         <button
@@ -1186,7 +1249,7 @@ export default function SettingsPage() {
                           onClick={() => onChange([])}
                           style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 0 }}
                         >
-                          Hapus Semua
+                          {locale === 'id' ? 'Hapus Semua' : 'Clear All'}
                         </button>
                       </div>
                     )}
@@ -1244,7 +1307,9 @@ export default function SettingsPage() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <span style={{ fontSize: '18px' }}>{cur.useCustom ? '⚙️' : '🌐'}</span>
                           <h4 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>
-                            Mode Pengaturan: {outlets.find((o) => o.id === selectedOutletId)?.name || 'Outlet'}
+                            {locale === 'id'
+                              ? `Mode Pengaturan: ${outlets.find((o) => o.id === selectedOutletId)?.name || 'Outlet'}`
+                              : `Configuration Mode: ${outlets.find((o) => o.id === selectedOutletId)?.name || 'Outlet'}`}
                           </h4>
                           <span
                             className="badge"
@@ -1256,11 +1321,15 @@ export default function SettingsPage() {
                               color: cur.useCustom ? 'var(--color-primary)' : 'var(--text-muted)',
                             }}
                           >
-                            {cur.useCustom ? 'Pengaturan Khusus Outlet' : 'Mewarisi Default Perusahaan'}
+                            {cur.useCustom
+                              ? (locale === 'id' ? 'Pengaturan Khusus Outlet' : 'Outlet Custom Override')
+                              : (locale === 'id' ? 'Mewarisi Default Perusahaan' : 'Inherits Company Default')}
                           </span>
                         </div>
                         <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
-                          Pilih apakah outlet ini menggunakan konfigurasi standar perusahaan atau memiliki hak otorisasi tersendiri.
+                          {locale === 'id'
+                            ? 'Pilih apakah outlet ini menggunakan konfigurasi standar perusahaan atau memiliki hak otorisasi tersendiri.'
+                            : 'Select whether this outlet follows company standard defaults or maintains dedicated custom authorization rules.'}
                         </p>
                       </div>
 
@@ -1276,7 +1345,7 @@ export default function SettingsPage() {
                           className={`btn ${!cur.useCustom ? 'btn-primary' : 'btn-outline'}`}
                           style={{ fontSize: '12px', padding: '8px 16px', display: 'flex', alignItems: 'center', gap: '6px' }}
                         >
-                          <span>🌐</span> Ikuti Default Perusahaan
+                          <span>🌐</span> {locale === 'id' ? 'Ikuti Default Perusahaan' : 'Follow Company Default'}
                         </button>
 
                         <button
@@ -1290,7 +1359,7 @@ export default function SettingsPage() {
                           className={`btn ${cur.useCustom ? 'btn-primary' : 'btn-outline'}`}
                           style={{ fontSize: '12px', padding: '8px 16px', display: 'flex', alignItems: 'center', gap: '6px' }}
                         >
-                          <span>⚡</span> Gunakan Settingan Outlet Khusus
+                          <span>⚡</span> {locale === 'id' ? 'Gunakan Settingan Outlet Khusus' : 'Use Custom Outlet Settings'}
                         </button>
                       </div>
                     </div>
@@ -1313,7 +1382,9 @@ export default function SettingsPage() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <span>🔒</span>
                           <span>
-                            Nilai di bawah ini adalah <strong>preview dari pengaturan default perusahaan</strong>. Form terkunci untuk menghindari perubahan tidak sengaja.
+                            {locale === 'id'
+                              ? 'Nilai di bawah ini adalah preview dari pengaturan default perusahaan. Form terkunci untuk menghindari perubahan tidak sengaja.'
+                              : 'The values below preview company default settings. The form is locked to prevent accidental modifications.'}
                           </span>
                         </div>
                         <button
@@ -1335,7 +1406,7 @@ export default function SettingsPage() {
                             whiteSpace: 'nowrap',
                           }}
                         >
-                          Buka Kunci / Edit Khusus Outlet Ini →
+                          {locale === 'id' ? 'Buka Kunci / Edit Khusus Outlet Ini →' : 'Unlock / Edit Specifically for This Outlet →'}
                         </button>
                       </div>
                     )}
@@ -1348,10 +1419,12 @@ export default function SettingsPage() {
                   {/* ======================================================== */}
                   <div style={{ gridColumn: '1 / -1', marginTop: '8px', marginBottom: '-6px' }}>
                     <h3 style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span>📦</span> Pembelian & Hutang Dagang (Procurement & AP)
+                      <span>📦</span> {locale === 'id' ? 'Pembelian & Hutang Dagang (Procurement & AP)' : 'Procurement & Accounts Payable (AP)'}
                     </h3>
                     <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
-                      Pemisahan kewenangan antara Otorisasi Pembelian, Finansial Tagihan (Accounting), dan Penanganan Fisik Barang (Operasional Gudang).
+                      {locale === 'id'
+                        ? 'Pemisahan kewenangan antara Otorisasi Pembelian, Finansial Tagihan (Accounting), dan Penanganan Fisik Barang (Operasional Gudang).'
+                        : 'Segregation of duties between Purchasing Authorization, Vendor Billing Finance (Accounting), and Physical Goods Movement (Warehouse Operations).'}
                     </p>
                   </div>
 
@@ -1363,11 +1436,13 @@ export default function SettingsPage() {
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                             <span className="badge badge-primary" style={{ fontSize: '10px' }}>PURCHASING</span>
                             <h4 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>
-                              Approval Purchase Order (PO)
+                              {locale === 'id' ? 'Approval Purchase Order (PO)' : 'Purchase Order (PO) Approval'}
                             </h4>
                           </div>
                           <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
-                            Otorisasi persetujuan pesanan pembelian PO kepada supplier sebelum penerimaan barang (GRN).
+                            {locale === 'id'
+                              ? 'Otorisasi persetujuan pesanan pembelian PO kepada supplier sebelum penerimaan barang (GRN).'
+                              : 'Authorization to approve purchase orders to suppliers before goods receipt (GRN).'}
                           </p>
                         </div>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
@@ -1384,7 +1459,7 @@ export default function SettingsPage() {
                             style={{ width: '16px', height: '16px' }}
                           />
                           <span style={{ fontSize: '12px', fontWeight: 600 }}>
-                            {cur.poApproval.required ? 'Aktif' : 'Nonaktif'}
+                            {cur.poApproval.required ? (locale === 'id' ? 'Aktif' : 'Active') : (locale === 'id' ? 'Nonaktif' : 'Inactive')}
                           </span>
                         </label>
                       </div>
@@ -1392,13 +1467,13 @@ export default function SettingsPage() {
                       <div style={{ marginTop: '12px' }}>
                         <div className="form-group">
                           <label className="form-label" style={{ fontWeight: 600 }}>
-                            Batas Nominal Wajib Approval (Threshold Rp)
+                            {locale === 'id' ? 'Batas Nominal Wajib Approval (Threshold Rp)' : 'Mandatory Approval Threshold (IDR)'}
                           </label>
                           <input
                             type="number"
                             disabled={isLocked}
                             className="form-input"
-                            placeholder="0 = Seluruh nominal wajib approval"
+                            placeholder={locale === 'id' ? '0 = Seluruh nominal wajib approval' : '0 = All order amounts require approval'}
                             value={cur.poApproval.thresholdAmount}
                             onChange={(e) =>
                               setApprovalSettings((prev) => {
@@ -1408,7 +1483,9 @@ export default function SettingsPage() {
                             }
                           />
                           <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                            PO dengan total di atas nominal ini wajib disetujui oleh role terpilih.
+                            {locale === 'id'
+                              ? 'PO dengan total di atas nominal ini wajib disetujui oleh role terpilih.'
+                              : 'Purchase orders equal to or above this amount must be approved by designated roles.'}
                           </p>
                         </div>
 
@@ -1419,14 +1496,16 @@ export default function SettingsPage() {
                               const s = sanitizeApprovalSettings(prev);
                               return { ...s, poApproval: { ...s.poApproval, allowedRoleCodes: roles } };
                             }),
-                          'Role yang Berhak Menyetujui PO:',
+                          locale === 'id' ? 'Role yang Berhak Menyetujui PO:' : 'Roles Authorized to Approve PO:',
                           isLocked
                         )}
                       </div>
                     </div>
 
                     <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                      💡 Staf purchasing dapat membuat draft PO, namun hanya role di atas yang dapat menekan tombol <strong>Approve</strong>.
+                      {locale === 'id'
+                        ? '💡 Staf purchasing dapat membuat draft PO, namun hanya role di atas yang dapat menekan tombol Approve.'
+                        : '💡 Purchasing staff can create draft POs, but only designated roles above can click Approve.'}
                     </div>
                   </div>
 
@@ -1438,11 +1517,13 @@ export default function SettingsPage() {
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                             <span className="badge badge-warning" style={{ fontSize: '10px' }}>ACCOUNTING</span>
                             <h4 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>
-                              Batal Tagihan Vendor (Void Bill / AP)
+                              {locale === 'id' ? 'Batal Tagihan Vendor (Void Bill / AP)' : 'Void Vendor Bill / AP Payment'}
                             </h4>
                           </div>
                           <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
-                            Otorisasi pembatalan dokumen Faktur Pembelian (Vendor Bill) dan pelunasan Hutang Dagang (AP).
+                            {locale === 'id'
+                              ? 'Otorisasi pembatalan dokumen Faktur Pembelian (Vendor Bill) dan pelunasan Hutang Dagang (AP).'
+                              : 'Authorization for voiding vendor bills and accounts payable payment allocations.'}
                           </p>
                         </div>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
@@ -1459,14 +1540,16 @@ export default function SettingsPage() {
                             style={{ width: '16px', height: '16px' }}
                           />
                           <span style={{ fontSize: '12px', fontWeight: 600 }}>
-                            {cur.poBillVoid.required ? 'Aktif' : 'Nonaktif'}
+                            {cur.poBillVoid.required ? (locale === 'id' ? 'Aktif' : 'Active') : (locale === 'id' ? 'Nonaktif' : 'Inactive')}
                           </span>
                         </label>
                       </div>
 
                       <div style={{ marginTop: '12px' }}>
                         <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                          Membatalkan tagihan vendor resmi wajib diverifikasi menggunakan PIN Supervisor dari role Accounting / Finance berikut:
+                          {locale === 'id'
+                            ? 'Membatalkan tagihan vendor resmi wajib diverifikasi menggunakan PIN Supervisor dari role Accounting / Finance berikut:'
+                            : 'Voiding official vendor bills requires verification using a supervisor PIN from the following Accounting / Finance roles:'}
                         </p>
 
                         {renderRoleSelector(
@@ -1476,14 +1559,16 @@ export default function SettingsPage() {
                               const s = sanitizeApprovalSettings(prev);
                               return { ...s, poBillVoid: { ...s.poBillVoid, allowedRoleCodes: roles } };
                             }),
-                          'Role yang Berhak Memberi PIN Batal Tagihan (AP):',
+                          locale === 'id' ? 'Role yang Berhak Memberi PIN Batal Tagihan (AP):' : 'Roles Authorized for AP Void PIN:',
                           isLocked
                         )}
                       </div>
                     </div>
 
                     <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                      🛡️ Mengamankan buku besar hutang dagang dari pembatalan tagihan sepihak tanpa persetujuan tim akuntansi.
+                      {locale === 'id'
+                        ? '🛡️ Mengamankan buku besar hutang dagang dari pembatalan tagihan sepihak tanpa persetujuan tim akuntansi.'
+                        : '🛡️ Safeguards accounts payable ledger against unilateral bill cancellations without accounting approval.'}
                     </div>
                   </div>
 
@@ -1493,13 +1578,17 @@ export default function SettingsPage() {
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <span className="badge badge-success" style={{ fontSize: '10px' }}>OPERATIONS / GUDANG</span>
+                            <span className="badge badge-success" style={{ fontSize: '10px' }}>
+                              {locale === 'id' ? 'OPERASIONAL / GUDANG' : 'OPERATIONS / WAREHOUSE'}
+                            </span>
                             <h4 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>
-                              Retur Pembelian ke Supplier (Purchase Return)
+                              {locale === 'id' ? 'Retur Pembelian ke Supplier (Purchase Return)' : 'Supplier Purchase Return'}
                             </h4>
                           </div>
                           <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
-                            Otorisasi pengembalian fisik barang cacat/rusak ke vendor & pengurangan stok gudang.
+                            {locale === 'id'
+                              ? 'Otorisasi pengembalian fisik barang cacat/rusak ke vendor & pengurangan stok gudang.'
+                              : 'Authorization for returning defective goods to vendors and warehouse inventory deduction.'}
                           </p>
                         </div>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
@@ -1516,14 +1605,16 @@ export default function SettingsPage() {
                             style={{ width: '16px', height: '16px' }}
                           />
                           <span style={{ fontSize: '12px', fontWeight: 600 }}>
-                            {cur.purchaseReturn.required ? 'Aktif' : 'Nonaktif'}
+                            {cur.purchaseReturn.required ? (locale === 'id' ? 'Aktif' : 'Active') : (locale === 'id' ? 'Nonaktif' : 'Inactive')}
                           </span>
                         </label>
                       </div>
 
                       <div style={{ marginTop: '12px' }}>
                         <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                          Penerbitan Nota Retur Pembelian dan pengeluaran fisik barang dari gudang wajib diotorisasi oleh role berikut:
+                          {locale === 'id'
+                            ? 'Penerbitan Nota Retur Pembelian dan pengeluaran fisik barang dari gudang wajib diotorisasi oleh role berikut:'
+                            : 'Issuing purchase return notes and physically dispatching items from warehouse requires authorization from:'}
                         </p>
 
                         {renderRoleSelector(
@@ -1533,14 +1624,16 @@ export default function SettingsPage() {
                               const s = sanitizeApprovalSettings(prev);
                               return { ...s, purchaseReturn: { ...s.purchaseReturn, allowedRoleCodes: roles } };
                             }),
-                          'Role yang Berhak Mengotorisasi Retur Pembelian:',
+                          locale === 'id' ? 'Role yang Berhak Mengotorisasi Retur Pembelian:' : 'Roles Authorized for Purchase Return:',
                           isLocked
                         )}
                       </div>
                     </div>
 
                     <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                      🚚 Memastikan barang yang keluar untuk retur fisik telah diverifikasi oleh kepala gudang/operasional.
+                      {locale === 'id'
+                        ? '🚚 Memastikan barang yang keluar untuk retur fisik telah diverifikasi oleh kepala gudang/operasional.'
+                        : '🚚 Ensures goods dispatched for return have been verified by warehouse/operations supervisors.'}
                     </div>
                   </div>
 
@@ -1549,10 +1642,12 @@ export default function SettingsPage() {
                   {/* ======================================================== */}
                   <div style={{ gridColumn: '1 / -1', marginTop: '16px', marginBottom: '-6px' }}>
                     <h3 style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span>💳</span> Penjualan & Piutang Pelanggan (Sales & AR)
+                      <span>💳</span> {locale === 'id' ? 'Penjualan & Piutang Pelanggan (Sales & AR)' : 'Sales & Accounts Receivable (AR)'}
                     </h3>
                     <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
-                      Pemisahan kewenangan antara Penjualan Komersial, Pembatalan Faktur Piutang (Accounting), dan Retur Fisik Barang (Operasional).
+                      {locale === 'id'
+                        ? 'Pemisahan kewenangan antara Penjualan Komersial, Pembatalan Faktur Piutang (Accounting), dan Retur Fisik Barang (Operasional).'
+                        : 'Segregation of duties between Commercial Sales, Invoice Void Accounting, and Physical Goods Returns (Operations).'}
                     </p>
                   </div>
 
@@ -1564,11 +1659,13 @@ export default function SettingsPage() {
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                             <span className="badge badge-primary" style={{ fontSize: '10px' }}>SALES</span>
                             <h4 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>
-                              Transaksi TOP (Penjualan Kredit / Tempo)
+                              {locale === 'id' ? 'Transaksi TOP (Penjualan Kredit / Tempo)' : 'Customer Credit / Term of Payment (TOP)'}
                             </h4>
                           </div>
                           <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
-                            Otorisasi PIN Supervisor saat penerbitan pesanan penjualan bertempo / kredit pelanggan.
+                            {locale === 'id'
+                              ? 'Otorisasi PIN Supervisor saat penerbitan pesanan penjualan bertempo / kredit pelanggan.'
+                              : 'Supervisor PIN authorization for orders issued on customer payment terms (TOP) or credit limit override.'}
                           </p>
                         </div>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
@@ -1585,14 +1682,16 @@ export default function SettingsPage() {
                             style={{ width: '16px', height: '16px' }}
                           />
                           <span style={{ fontSize: '12px', fontWeight: 600 }}>
-                            {cur.topTransaction.required ? 'Aktif' : 'Nonaktif'}
+                            {cur.topTransaction.required ? (locale === 'id' ? 'Aktif' : 'Active') : (locale === 'id' ? 'Nonaktif' : 'Inactive')}
                           </span>
                         </label>
                       </div>
 
                       <div style={{ marginTop: '12px' }}>
                         <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                          Checkout pesanan kredit pelanggan TOP wajib diverifikasi menggunakan PIN dari salah satu role berikut:
+                          {locale === 'id'
+                            ? 'Checkout pesanan kredit pelanggan TOP wajib diverifikasi menggunakan PIN dari salah satu role berikut:'
+                            : 'Checking out credit term sales orders requires PIN authorization from one of the following roles:'}
                         </p>
 
                         {renderRoleSelector(
@@ -1602,14 +1701,16 @@ export default function SettingsPage() {
                               const s = sanitizeApprovalSettings(prev);
                               return { ...s, topTransaction: { ...s.topTransaction, allowedRoleCodes: roles } };
                             }),
-                          'Role yang Berhak Memberi PIN Otorisasi TOP:',
+                          locale === 'id' ? 'Role yang Berhak Memberi PIN Otorisasi TOP:' : 'Roles Authorized for TOP PIN Authorization:',
                           isLocked
                         )}
                       </div>
                     </div>
 
                     <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                      🛡️ Mengontrol risiko piutang dagang tak tertagih dengan validasi otorisasi dari pejabat berwenang.
+                      {locale === 'id'
+                        ? '🛡️ Mengontrol risiko piutang dagang tak tertagih dengan validasi otorisasi dari pejabat berwenang.'
+                        : '🛡️ Mitigates uncollectible debt exposure through authorized supervisor oversight.'}
                     </div>
                   </div>
 
@@ -1621,11 +1722,13 @@ export default function SettingsPage() {
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                             <span className="badge badge-warning" style={{ fontSize: '10px' }}>ACCOUNTING</span>
                             <h4 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>
-                              Batal Faktur Penjualan (Void Invoice / AR)
+                              {locale === 'id' ? 'Batal Faktur Penjualan (Void Invoice / AR)' : 'Void Sales Invoice / AR Payment'}
                             </h4>
                           </div>
                           <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
-                            Otorisasi pembatalan dokumen Faktur Penjualan resmi dan pencatatan Piutang Dagang (AR).
+                            {locale === 'id'
+                              ? 'Otorisasi pembatalan dokumen Faktur Penjualan resmi dan pencatatan Piutang Dagang (AR).'
+                              : 'Authorization for voiding official sales invoices and accounts receivable settlement records.'}
                           </p>
                         </div>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
@@ -1642,14 +1745,16 @@ export default function SettingsPage() {
                             style={{ width: '16px', height: '16px' }}
                           />
                           <span style={{ fontSize: '12px', fontWeight: 600 }}>
-                            {cur.topInvoiceVoid.required ? 'Aktif' : 'Nonaktif'}
+                            {cur.topInvoiceVoid.required ? (locale === 'id' ? 'Aktif' : 'Active') : (locale === 'id' ? 'Nonaktif' : 'Inactive')}
                           </span>
                         </label>
                       </div>
 
                       <div style={{ marginTop: '12px' }}>
                         <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                          Membatalkan Faktur Penjualan TOP resmi wajib diverifikasi menggunakan PIN dari role Accounting berikut:
+                          {locale === 'id'
+                            ? 'Membatalkan Faktur Penjualan TOP resmi wajib diverifikasi menggunakan PIN dari role Accounting berikut:'
+                            : 'Canceling official sales invoices and AR records requires PIN verification from the following Accounting roles:'}
                         </p>
 
                         {renderRoleSelector(
@@ -1659,14 +1764,16 @@ export default function SettingsPage() {
                               const s = sanitizeApprovalSettings(prev);
                               return { ...s, topInvoiceVoid: { ...s.topInvoiceVoid, allowedRoleCodes: roles } };
                             }),
-                          'Role yang Berhak Memberi PIN Batal Faktur (AR):',
+                          locale === 'id' ? 'Role yang Berhak Memberi PIN Batal Faktur (AR):' : 'Roles Authorized for Invoice Void PIN:',
                           isLocked
                         )}
                       </div>
                     </div>
 
                     <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                      🔒 Menjamin integritas piutang dan pencatatan audit trail pembatalan dokumen invoice resmi.
+                      {locale === 'id'
+                        ? '🔒 Menjamin integritas piutang dan pencatatan audit trail pembatalan dokumen invoice resmi.'
+                        : '🔒 Guarantees receivable ledger integrity and audit trail for official invoice cancellations.'}
                     </div>
                   </div>
 
@@ -1676,13 +1783,17 @@ export default function SettingsPage() {
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <span className="badge badge-success" style={{ fontSize: '10px' }}>OPERATIONS / GUDANG</span>
+                            <span className="badge badge-success" style={{ fontSize: '10px' }}>
+                              {locale === 'id' ? 'OPERASIONAL / GUDANG' : 'OPERATIONS / WAREHOUSE'}
+                            </span>
                             <h4 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>
-                              Retur Penjualan (Sales Return)
+                              {locale === 'id' ? 'Retur Penjualan (Sales Return)' : 'Customer Sales Return'}
                             </h4>
                           </div>
                           <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
-                            Otorisasi penerimaan kembali fisik barang dari pelanggan & pengembalian stok ke rak gudang.
+                            {locale === 'id'
+                              ? 'Otorisasi penerimaan kembali fisik barang dari pelanggan & pengembalian stok ke rak gudang.'
+                              : 'Authorization for accepting customer item returns and restocking items to warehouse.'}
                           </p>
                         </div>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
@@ -1699,14 +1810,16 @@ export default function SettingsPage() {
                             style={{ width: '16px', height: '16px' }}
                           />
                           <span style={{ fontSize: '12px', fontWeight: 600 }}>
-                            {cur.salesReturn.required ? 'Aktif' : 'Nonaktif'}
+                            {cur.salesReturn.required ? (locale === 'id' ? 'Aktif' : 'Active') : (locale === 'id' ? 'Nonaktif' : 'Inactive')}
                           </span>
                         </label>
                       </div>
 
                       <div style={{ marginTop: '12px' }}>
                         <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                          Penerbitan Nota Retur Penjualan dan restock fisik barang ke gudang wajib diotorisasi oleh role berikut:
+                          {locale === 'id'
+                            ? 'Penerbitan Nota Retur Penjualan dan restock fisik barang ke gudang wajib diotorisasi oleh role berikut:'
+                            : 'Issuing sales return notes and restocking warehouse inventory requires authorization from:'}
                         </p>
 
                         {renderRoleSelector(
@@ -1716,14 +1829,16 @@ export default function SettingsPage() {
                               const s = sanitizeApprovalSettings(prev);
                               return { ...s, salesReturn: { ...s.salesReturn, allowedRoleCodes: roles } };
                             }),
-                          'Role yang Berhak Mengotorisasi Retur Penjualan:',
+                          locale === 'id' ? 'Role yang Berhak Mengotorisasi Retur Penjualan:' : 'Roles Authorized for Sales Return:',
                           isLocked
                         )}
                       </div>
                     </div>
 
                     <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                      📦 Memastikan kondisi fisik barang yang diretur telah dicek oleh tim operasional gudang sebelum stok dipulihkan.
+                      {locale === 'id'
+                        ? '📦 Memastikan kondisi fisik barang yang diretur telah dicek oleh tim operasional gudang sebelum stok dipulihkan.'
+                        : '📦 Ensures returned item physical condition is verified by warehouse team before restock.'}
                     </div>
                   </div>
 
@@ -1732,7 +1847,7 @@ export default function SettingsPage() {
                   {/* ======================================================== */}
                   <div style={{ gridColumn: '1 / -1', marginTop: '16px', marginBottom: '-6px' }}>
                     <h3 style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span>📊</span> Manajemen Stok & Fisik Barang (Inventory Operations)
+                      <span>📊</span> {locale === 'id' ? 'Manajemen Stok & Fisik Barang (Inventory Operations)' : 'Inventory & Physical Stock Operations'}
                     </h3>
                   </div>
 
@@ -1742,13 +1857,17 @@ export default function SettingsPage() {
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <span className="badge badge-success" style={{ fontSize: '10px' }}>GUDANG & LOGISTIK</span>
+                            <span className="badge badge-success" style={{ fontSize: '10px' }}>
+                              {locale === 'id' ? 'GUDANG & LOGISTIK' : 'WAREHOUSE & LOGISTICS'}
+                            </span>
                             <h4 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>
-                              Penyesuaian Stok & Opname (Stock Adjustment)
+                              {locale === 'id' ? 'Penyesuaian Stok & Opname (Stock Adjustment)' : 'Stock Adjustment & Opname PIN'}
                             </h4>
                           </div>
                           <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
-                            Otorisasi PIN Supervisor saat koreksi barang rusak/hilang/hasil stok opname.
+                            {locale === 'id'
+                              ? 'Otorisasi PIN Supervisor saat koreksi barang rusak/hilang/hasil stok opname.'
+                              : 'Supervisor PIN authorization for damaged/lost inventory corrections or stock opname variance.'}
                           </p>
                         </div>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
@@ -1765,14 +1884,16 @@ export default function SettingsPage() {
                             style={{ width: '16px', height: '16px' }}
                           />
                           <span style={{ fontSize: '12px', fontWeight: 600 }}>
-                            {cur.stockAdjustment.required ? 'Aktif' : 'Nonaktif'}
+                            {cur.stockAdjustment.required ? (locale === 'id' ? 'Aktif' : 'Active') : (locale === 'id' ? 'Nonaktif' : 'Inactive')}
                           </span>
                         </label>
                       </div>
 
                       <div style={{ marginTop: '12px' }}>
                         <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                          Setiap mutasi stok manual dan koreksi stok opname wajib memasukkan PIN otorisasi dari salah satu role berikut:
+                          {locale === 'id'
+                            ? 'Setiap mutasi stok manual dan koreksi stok opname wajib memasukkan PIN otorisasi dari salah satu role berikut:'
+                            : 'Every manual inventory adjustment and opname reconciliation requires PIN authorization from:'}
                         </p>
 
                         {renderRoleSelector(
@@ -1782,14 +1903,16 @@ export default function SettingsPage() {
                               const s = sanitizeApprovalSettings(prev);
                               return { ...s, stockAdjustment: { ...s.stockAdjustment, allowedRoleCodes: roles } };
                             }),
-                          'Role yang Berhak Memberi PIN Koreksi Stok:',
+                          locale === 'id' ? 'Role yang Berhak Memberi PIN Koreksi Stok:' : 'Roles Authorized for Stock Adjustment PIN:',
                           isLocked
                         )}
                       </div>
                     </div>
 
                     <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                      🔒 Mencegah kecurangan atau manipulasi quantity stok fisik tanpa otorisasi penanggung jawab gudang/toko.
+                      {locale === 'id'
+                        ? '🔒 Mencegah kecurangan atau manipulasi quantity stok fisik tanpa otorisasi penanggung jawab gudang/toko.'
+                        : '🔒 Prevents inventory manipulation or shrinkage cover-ups without store/warehouse manager approval.'}
                     </div>
                   </div>
 
@@ -1802,11 +1925,13 @@ export default function SettingsPage() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <span className="badge badge-neutral" style={{ fontSize: '10px' }}>POS FRONTLINER</span>
                           <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>
-                            Otorisasi Terminal Kasir Retail (POS Policy)
+                            {locale === 'id' ? 'Otorisasi Terminal Kasir Retail (POS Policy)' : 'Retail POS Terminal Authorization (POS Policy)'}
                           </h3>
                         </div>
                         <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
-                          Konfigurasi otorisasi instan di kasir toko (Void kasir cepat, refund langsung di kasir, buka/tutup shift, dan selisih kas).
+                          {locale === 'id'
+                            ? 'Konfigurasi otorisasi instan di kasir toko (Void kasir cepat, refund langsung di kasir, buka/tutup shift, dan selisih kas).'
+                            : 'Configure instant point-of-sale cashier authorizations (quick void, refunds, opening/closing shifts, and cash variance).'}
                         </p>
                       </div>
                     </div>
@@ -1835,7 +1960,9 @@ export default function SettingsPage() {
                           <span>1. {locale === 'id' ? 'Void Transaksi & Retur Kasir' : 'Transaction Void & Cashier Return'}</span>
                         </label>
                         <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', marginLeft: '22px' }}>
-                          Memerlukan PIN / Otorisasi Supervisor jika kasir membatalkan transaksi atau meretur barang.
+                          {locale === 'id'
+                            ? 'Memerlukan PIN / Otorisasi Supervisor jika kasir membatalkan transaksi atau meretur barang.'
+                            : 'Requires Supervisor PIN authorization when a cashier voids a cart or refunds items.'}
                         </p>
                         {cur.posAuth.voidRefund.required && (
                           <div style={{ marginLeft: '22px' }}>
@@ -1852,7 +1979,7 @@ export default function SettingsPage() {
                                     },
                                   };
                                 }),
-                              'Role yang berhak otorisasi Void & Retur:',
+                              locale === 'id' ? 'Role yang berhak otorisasi Void & Retur:' : 'Roles authorized for Void & Refund:',
                               isLocked
                             )}
                           </div>
@@ -1882,7 +2009,9 @@ export default function SettingsPage() {
                           <span>2. {locale === 'id' ? 'Buka Sesi Kasir (Open Shift)' : 'Open Cashier Shift (Open Shift)'}</span>
                         </label>
                         <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', marginLeft: '22px' }}>
-                          Wajib otorisasi supervisor sebelum kasir dapat membuka modal awal & memulai shift baru.
+                          {locale === 'id'
+                            ? 'Wajib otorisasi supervisor sebelum kasir dapat membuka modal awal & memulai shift baru.'
+                            : 'Requires supervisor authorization before cashier can input opening float and start shift.'}
                         </p>
                         {cur.posAuth.openSession.required && (
                           <div style={{ marginLeft: '22px' }}>
@@ -1899,7 +2028,7 @@ export default function SettingsPage() {
                                     },
                                   };
                                 }),
-                              'Role yang berhak otorisasi Buka Shift:',
+                              locale === 'id' ? 'Role yang berhak otorisasi Buka Shift:' : 'Roles authorized for Open Shift:',
                               isLocked
                             )}
                           </div>
@@ -1929,7 +2058,9 @@ export default function SettingsPage() {
                           <span>3. {locale === 'id' ? 'Tutup Sesi Kasir (Close Shift / X-Report)' : 'Close Cashier Shift (Close Shift / X-Report)'}</span>
                         </label>
                         <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', marginLeft: '22px' }}>
-                          Wajib otorisasi supervisor pada setiap proses penutupan shift kasir.
+                          {locale === 'id'
+                            ? 'Wajib otorisasi supervisor pada setiap proses penutupan shift kasir.'
+                            : 'Requires supervisor authorization on all cashier shift closing procedures.'}
                         </p>
                         {cur.posAuth.closeSession.required && (
                           <div style={{ marginLeft: '22px' }}>
@@ -1946,7 +2077,7 @@ export default function SettingsPage() {
                                     },
                                   };
                                 }),
-                              'Role yang berhak otorisasi Tutup Shift:',
+                              locale === 'id' ? 'Role yang berhak otorisasi Tutup Shift:' : 'Roles authorized for Close Shift:',
                               isLocked
                             )}
                           </div>
@@ -1976,7 +2107,9 @@ export default function SettingsPage() {
                           <span>4. {locale === 'id' ? 'Selisih Kas Saat Tutup Sesi (Z-Report)' : 'Cash Discrepancy at Session Close (Z-Report)'}</span>
                         </label>
                         <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', marginLeft: '22px' }}>
-                          Wajib otorisasi supervisor bila terdapat selisih antara kas fisik di laci dengan sistem.
+                          {locale === 'id'
+                            ? 'Wajib otorisasi supervisor bila terdapat selisih antara kas fisik di laci dengan sistem.'
+                            : 'Mandatory supervisor authorization if physical drawer cash differs from expected system cash.'}
                         </p>
                         {cur.posAuth.discrepancyOnly.required && (
                           <div style={{ marginLeft: '22px' }}>
@@ -1993,7 +2126,7 @@ export default function SettingsPage() {
                                     },
                                   };
                                 }),
-                              'Role yang berhak otorisasi Selisih Kas:',
+                              locale === 'id' ? 'Role yang berhak otorisasi Selisih Kas:' : 'Roles authorized for Cash Discrepancy:',
                               isLocked
                             )}
                           </div>

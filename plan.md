@@ -600,7 +600,7 @@ Fase pembangunan inti (M0 hingga M8) serta peningkatan arsitektur M8.5 telah dis
 - [x] M8.2-001 **Direct ESC/POS Thermal Printing**: Integrasi cetak langsung tanpa print dialog browser via WebUSB, Serial Port, atau Bluetooth Thermal Printer (ESC/POS Raw binary generator, 58mm/80mm, multi-service BLE GATT & MTU chunking).
 - [x] M8.2-002 **Automated Cash Drawer Kick**: Perintah buka laci uang kasir secara otomatis saat pembayaran tunai (Cash) diselesaikan (`ESC p 0 25 250` / Pin 2 & Pin 5) dan tombol manual di POS topbar.
 - [x] M8.2-003 **Global Barcode Scanner Listener**: Buffer listener input barcode scanner HID cepat (< 45ms burst detection) di level window tanpa perlu memfokuskan kursor mouse, lengkap dengan Web Audio synthesizer (*Beep* & *Error Buzz*).
-- [x] M8.2-004 **Customer Display Pole / Second Monitor Integration**: Sinkronisasi layar kedua kasir (Customer Facing Display / CFD) secara realtime 0ms via `BroadcastChannel` (Cart Live, QRIS dinamis, Rating Kepuasan, & Change Due).
+- [x] M8.2-004 **Customer Display Pole / Second Monitor Integration**: Sinkronisasi layar kedua kasir (Customer Facing Display / CFD) secara realtime 0ms via `BroadcastChannel` (Cart Live, QRIS dinamis, Rating Kepuasan, Change Due, serta Showcase Media Promosi: multi-image upload dengan slideshow rotasi otomatis 5 detik, transisi crossfade, indikator badge/dot, dan restriksi 1 video promosi loop).
 
 **M8.2 exit check:** Perangkat thermal printer 58mm & 80mm dapat mencetak langsung via WebUSB/Bluetooth/Serial, cash drawer kick otomatis, barcode scanner HID global aktif, CFD tersinkronisasi 0ms, dan seluruh build lulus 100%.
 

@@ -10,7 +10,6 @@ import { AuditService } from '../audit/audit.service';
 import { PricingService } from '../catalog/pricing.service';
 import { PromotionsService } from '../promotions/promotions.service';
 import { LoyaltyService } from '../loyalty/loyalty.service';
-import { PosSessionService } from './pos-session.service';
 import { PosCartService } from './pos-cart.service';
 import { ReceiptService } from './receipt.service';
 import { CompanyService } from '../company/company.service';
@@ -36,7 +35,6 @@ export class SalesService {
     @Inject(PricingService) private readonly pricingService: PricingService,
     @Inject(PromotionsService) private readonly promotionsService: PromotionsService,
     @Inject(LoyaltyService) private readonly loyaltyService: LoyaltyService,
-    @Inject(PosSessionService) private readonly sessionService: PosSessionService,
     @Inject(ReceiptService) private readonly receiptService: ReceiptService,
     @Inject(CompanyService) private readonly companyService: CompanyService,
     @Inject(InventoryService) private readonly inventoryService: InventoryService,
@@ -2685,15 +2683,27 @@ export class SalesService {
     paymentId: string,
     dto: VoidPaymentDto,
   ) {
-    // 1. Verify supervisor PIN
-    const supervisorAuth = await this.sessionService.verifySupervisor(
-      organizationId,
-      dto.supervisorPin,
-      dto.supervisorUserId,
-      ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
-    );
-    if (!supervisorAuth.authorized) {
-      throw new ForbiddenException('PIN Supervisor tidak valid atau tidak memiliki wewenang untuk Batal Bayar (Void Payment).');
+    // 1. Verify supervisor PIN against dynamic approval policy
+    await this.companyService.ensureApprovalSettingsHydrated(organizationId);
+    const approvalPolicy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    const allowedRoles: string[] = (approvalPolicy.topInvoiceVoid?.allowedRoleCodes && approvalPolicy.topInvoiceVoid.allowedRoleCodes.length > 0)
+      ? approvalPolicy.topInvoiceVoid.allowedRoleCodes.map((r: string) => r.toUpperCase())
+      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FINANCE', 'SUPERVISOR', 'STORE_MANAGER'];
+
+    let authorizedByName = actorUserId;
+    if (approvalPolicy.topInvoiceVoid?.required !== false || dto.supervisorPin) {
+      const supervisorAuth = await this.companyService.verifyRolePin(
+        organizationId,
+        dto.supervisorPin,
+        allowedRoles,
+        dto.supervisorUserId,
+      );
+      if (!supervisorAuth.authorized) {
+        throw new ForbiddenException(
+          `Batal Bayar Piutang Gagal: PIN Supervisor tidak valid atau tidak memiliki wewenang dari role [${allowedRoles.join(', ')}].`,
+        );
+      }
+      authorizedByName = supervisorAuth.supervisor?.displayName || actorUserId;
     }
 
     return this.db.$transaction(async (tx) => {
@@ -2720,7 +2730,7 @@ export class SalesService {
         where: { id: payment.id },
         data: {
           status: 'VOIDED',
-          notes: `${payment.notes || ''} [VOIDED: ${dto.reason} oleh ${supervisorAuth.supervisor?.displayName || actorUserId}]`,
+          notes: `${payment.notes || ''} [VOIDED: ${dto.reason} oleh ${authorizedByName}]`,
         },
       });
 
@@ -2795,7 +2805,7 @@ export class SalesService {
           paymentNumber: payment.paymentNumber,
           amount: payment.amount,
           reason: dto.reason,
-          authorizedBy: supervisorAuth.supervisor?.displayName || actorUserId,
+          authorizedBy: authorizedByName,
         },
       });
 
@@ -2816,15 +2826,27 @@ export class SalesService {
     invoiceId: string,
     dto: VoidInvoiceDto,
   ) {
-    // 1. Verify supervisor PIN
-    const supervisorAuth = await this.sessionService.verifySupervisor(
-      organizationId,
-      dto.supervisorPin,
-      dto.supervisorUserId,
-      ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
-    );
-    if (!supervisorAuth.authorized) {
-      throw new ForbiddenException('PIN Supervisor tidak valid atau tidak memiliki wewenang untuk Batal Faktur (Void Invoice).');
+    // 1. Verify supervisor PIN against dynamic approval policy
+    await this.companyService.ensureApprovalSettingsHydrated(organizationId);
+    const approvalPolicy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    const allowedRoles: string[] = (approvalPolicy.topInvoiceVoid?.allowedRoleCodes && approvalPolicy.topInvoiceVoid.allowedRoleCodes.length > 0)
+      ? approvalPolicy.topInvoiceVoid.allowedRoleCodes.map((r: string) => r.toUpperCase())
+      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FINANCE', 'SUPERVISOR', 'STORE_MANAGER'];
+
+    let authorizedByName = actorUserId;
+    if (approvalPolicy.topInvoiceVoid?.required !== false || dto.supervisorPin) {
+      const supervisorAuth = await this.companyService.verifyRolePin(
+        organizationId,
+        dto.supervisorPin,
+        allowedRoles,
+        dto.supervisorUserId,
+      );
+      if (!supervisorAuth.authorized) {
+        throw new ForbiddenException(
+          `Batal Faktur Gagal: PIN Supervisor tidak valid atau tidak memiliki wewenang dari role [${allowedRoles.join(', ')}].`,
+        );
+      }
+      authorizedByName = supervisorAuth.supervisor?.displayName || actorUserId;
     }
 
     return this.db.$transaction(async (tx) => {
@@ -2864,7 +2886,7 @@ export class SalesService {
         data: {
           status: 'VOIDED',
           outstandingAmount: 0,
-          notes: `${invoice.notes || ''} [BATAL FAKTUR: ${dto.reason} oleh ${supervisorAuth.supervisor?.displayName || actorUserId}]`,
+          notes: `${invoice.notes || ''} [BATAL FAKTUR: ${dto.reason} oleh ${authorizedByName}]`,
         },
       });
 
@@ -2934,7 +2956,7 @@ export class SalesService {
           invoiceNumber: invoice.invoiceNumber,
           totalAmount: invoice.totalAmount,
           reason: dto.reason,
-          authorizedBy: supervisorAuth.supervisor?.displayName || actorUserId,
+          authorizedBy: authorizedByName,
         },
       });
 

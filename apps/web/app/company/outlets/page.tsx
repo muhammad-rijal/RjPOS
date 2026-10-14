@@ -166,6 +166,22 @@ export const parsePromoBannerList = (raw?: string | null): PromoBannerItem[] => 
   return [...DEFAULT_PROMO_BANNER_ITEMS];
 };
 
+export const parsePromoMediaUrls = (raw?: string | null): string[] => {
+  if (!raw || !raw.trim()) return [];
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((item) => typeof item === 'string' && item.trim().length > 0);
+      }
+    } catch {
+      // Fallback to single string
+    }
+  }
+  return [trimmed];
+};
+
 
 export default function OutletsPage() {
   const { t, locale } = useI18n();
@@ -199,6 +215,7 @@ export default function OutletsPage() {
   // Modal State: Create / Edit Outlet
   const [outletModalOpen, setOutletModalOpen] = useState(false);
   const [editingOutletId, setEditingOutletId] = useState<string | null>(null);
+  const [promoImageUrlInput, setPromoImageUrlInput] = useState('');
   const [outletForm, setOutletForm] = useState<{
     code: string;
     name: string;
@@ -209,6 +226,7 @@ export default function OutletsPage() {
     logoUrl: string;
     promoMediaUrl: string;
     promoMediaType: 'IMAGE' | 'VIDEO';
+    promoImageList: string[];
     promoBannerText: string;
     promoBannerList: PromoBannerItem[];
     enableCustomerRating: boolean;
@@ -229,6 +247,7 @@ export default function OutletsPage() {
     logoUrl: '',
     promoMediaUrl: '',
     promoMediaType: 'IMAGE',
+    promoImageList: [],
     promoBannerText: '',
     promoBannerList: [...DEFAULT_PROMO_BANNER_ITEMS],
     enableCustomerRating: true,
@@ -245,12 +264,17 @@ export default function OutletsPage() {
   const logoFileRef = useRef<HTMLInputElement>(null);
   const promoMediaFileRef = useRef<HTMLInputElement>(null);
 
-  // Handle Promo Media File Upload (Image / Video)
+  // Handle Promo Media File Upload (Multi-Image / Single-Video)
   const handlePromoMediaFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 15 * 1024 * 1024) {
-        setFormError(locale === 'id' ? 'Ukuran media promosi maksimal 15MB' : 'Promo media size must be under 15MB');
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    if (outletForm.promoMediaType === 'VIDEO') {
+      // Video is strictly limited to 1 file
+      const file = files[0];
+      if (!file) return;
+      if (file.size > 25 * 1024 * 1024) {
+        setFormError(locale === 'id' ? 'Ukuran file video promosi maksimal 25MB' : 'Promo video file size must be under 25MB');
         return;
       }
       const reader = new FileReader();
@@ -258,11 +282,81 @@ export default function OutletsPage() {
         setOutletForm((prev) => ({
           ...prev,
           promoMediaUrl: reader.result as string,
-          promoMediaType: file.type.startsWith('video') ? 'VIDEO' : 'IMAGE',
+          promoImageList: [],
         }));
       };
       reader.readAsDataURL(file);
+    } else {
+      // Images: supports multiple image files
+      const fileArr = Array.from(files);
+      const validFiles = fileArr.filter((file) => {
+        if (file.size > 10 * 1024 * 1024) {
+          setFormError(locale === 'id' ? `Ukuran gambar ${file.name} melebihi 10MB` : `Image ${file.name} exceeds 10MB`);
+          return false;
+        }
+        return true;
+      });
+
+      if (validFiles.length === 0) return;
+
+      Promise.all(
+        validFiles.map((f) => {
+          return new Promise<string>((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.readAsDataURL(f);
+          });
+        })
+      ).then((newImgs) => {
+        setOutletForm((prev) => {
+          const updated = [...prev.promoImageList, ...newImgs];
+          return {
+            ...prev,
+            promoImageList: updated,
+            promoMediaUrl: updated.length === 1 ? updated[0] || '' : JSON.stringify(updated),
+          };
+        });
+      });
     }
+
+    // Reset input value so same files can be re-selected if desired
+    e.target.value = '';
+  };
+
+  // Add Promo Image URL
+  const handleAddPromoImageUrl = () => {
+    const trimmed = promoImageUrlInput.trim();
+    if (!trimmed) return;
+    setOutletForm((prev) => {
+      const updated = [...prev.promoImageList, trimmed];
+      return {
+        ...prev,
+        promoImageList: updated,
+        promoMediaUrl: updated.length === 1 ? updated[0] || '' : JSON.stringify(updated),
+      };
+    });
+    setPromoImageUrlInput('');
+  };
+
+  // Remove Single Promo Image
+  const handleRemovePromoImage = (indexToRemove: number) => {
+    setOutletForm((prev) => {
+      const updated = prev.promoImageList.filter((_, idx) => idx !== indexToRemove);
+      return {
+        ...prev,
+        promoImageList: updated,
+        promoMediaUrl: updated.length === 0 ? '' : updated.length === 1 ? updated[0] || '' : JSON.stringify(updated),
+      };
+    });
+  };
+
+  // Clear All Promo Images
+  const handleClearAllPromoImages = () => {
+    setOutletForm((prev) => ({
+      ...prev,
+      promoImageList: [],
+      promoMediaUrl: '',
+    }));
   };
 
   // Handle Logo File Upload
@@ -388,6 +482,7 @@ export default function OutletsPage() {
   // Open Create Outlet Modal
   const openCreateOutlet = () => {
     setEditingOutletId(null);
+    setPromoImageUrlInput('');
     setOutletForm({
       code: `OUT-${Date.now().toString().slice(-4)}`,
       name: '',
@@ -398,6 +493,7 @@ export default function OutletsPage() {
       logoUrl: '',
       promoMediaUrl: '',
       promoMediaType: 'IMAGE',
+      promoImageList: [],
       promoBannerText: '',
       promoBannerList: [...DEFAULT_PROMO_BANNER_ITEMS],
       enableCustomerRating: true,
@@ -417,6 +513,10 @@ export default function OutletsPage() {
   const openEditOutlet = (outlet: OutletItem) => {
     setEditingOutletId(outlet.id);
     const parsedPromoList = parsePromoBannerList((outlet as any).promoBannerText);
+    const mediaType = ((outlet as any).promoMediaType as 'IMAGE' | 'VIDEO') || 'IMAGE';
+    const rawMediaUrl = (outlet as any).promoMediaUrl || '';
+    const parsedImages = mediaType === 'IMAGE' ? parsePromoMediaUrls(rawMediaUrl) : [];
+    setPromoImageUrlInput('');
     setOutletForm({
       code: outlet.code,
       name: outlet.name,
@@ -425,8 +525,9 @@ export default function OutletsPage() {
       phone: outlet.phone || '',
       email: outlet.email || '',
       logoUrl: outlet.logoUrl || '',
-      promoMediaUrl: (outlet as any).promoMediaUrl || '',
-      promoMediaType: (outlet as any).promoMediaType || 'IMAGE',
+      promoMediaUrl: rawMediaUrl,
+      promoMediaType: mediaType,
+      promoImageList: parsedImages,
       promoBannerText: (outlet as any).promoBannerText || '',
       promoBannerList: parsedPromoList,
       enableCustomerRating: outlet.enableCustomerRating !== false,
@@ -471,9 +572,24 @@ export default function OutletsPage() {
     setFormError(null);
 
     try {
+      let finalPromoMediaUrl = '';
+      if (outletForm.promoMediaType === 'VIDEO') {
+        finalPromoMediaUrl = outletForm.promoMediaUrl.trim();
+      } else {
+        if (outletForm.promoImageList.length === 1) {
+          finalPromoMediaUrl = outletForm.promoImageList[0] || '';
+        } else if (outletForm.promoImageList.length > 1) {
+          finalPromoMediaUrl = JSON.stringify(outletForm.promoImageList);
+        } else {
+          finalPromoMediaUrl = outletForm.promoMediaUrl.trim();
+        }
+      }
+
       const validPromoItems = outletForm.promoBannerList.filter((p) => p.text.trim().length > 0);
       const payload: any = {
         ...outletForm,
+        promoMediaUrl: finalPromoMediaUrl || null,
+        promoMediaType: outletForm.promoMediaType,
         promoBannerText:
           validPromoItems.length > 0 ? JSON.stringify(validPromoItems) : null,
         socialMedia:
@@ -483,6 +599,7 @@ export default function OutletsPage() {
       };
       delete payload.promoBannerList;
       delete payload.socialMediaList;
+      delete payload.promoImageList;
 
       if (editingOutletId) {
         await api.put(`/company/outlets/${editingOutletId}`, payload);
@@ -1582,26 +1699,51 @@ export default function OutletsPage() {
                 <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Tampil di Layar 2 POS' : 'Displays on POS 2nd Screen'}</span>
               </div>
 
-              <div className="grid-2" style={{ marginBottom: '10px' }}>
+              <div className="grid-2" style={{ marginBottom: '12px' }}>
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <label className="form-label" style={{ fontSize: '12px' }}>{locale === 'id' ? 'Tipe Media' : 'Media Type'}</label>
                   <select
                     className="form-select form-select-sm"
                     value={outletForm.promoMediaType}
-                    onChange={(e) => setOutletForm((prev) => ({ ...prev, promoMediaType: e.target.value as any }))}
+                    onChange={(e) => {
+                      const newType = e.target.value as 'IMAGE' | 'VIDEO';
+                      setOutletForm((prev) => {
+                        if (newType === 'VIDEO') {
+                          return {
+                            ...prev,
+                            promoMediaType: 'VIDEO',
+                            promoMediaUrl: '',
+                            promoImageList: [],
+                          };
+                        } else {
+                          const images = parsePromoMediaUrls(prev.promoMediaUrl);
+                          return {
+                            ...prev,
+                            promoMediaType: 'IMAGE',
+                            promoImageList: images,
+                            promoMediaUrl: images.length === 1 ? images[0] || '' : images.length > 1 ? JSON.stringify(images) : '',
+                          };
+                        }
+                      });
+                    }}
                   >
-                    <option value="IMAGE">🖼️ {locale === 'id' ? 'Gambar / Banner Poster' : 'Image / Promo Banner'}</option>
-                    <option value="VIDEO">🎥 {locale === 'id' ? 'Video Promosi (MP4 / WebM / Link)' : 'Promo Video (MP4 / WebM / Link)'}</option>
+                    <option value="IMAGE">🖼️ {locale === 'id' ? 'Gambar / Banner (Bisa > 1 Gambar)' : 'Image / Banner (Multiple Allowed)'}</option>
+                    <option value="VIDEO">🎥 {locale === 'id' ? 'Video Promosi (Dibatasi 1 Video)' : 'Promo Video (Limited to 1 Video)'}</option>
                   </select>
                 </div>
 
                 <div className="form-group" style={{ marginBottom: 0 }}>
-                  <label className="form-label" style={{ fontSize: '12px' }}>{locale === 'id' ? 'Unggah File Media' : 'Upload Media File'}</label>
+                  <label className="form-label" style={{ fontSize: '12px' }}>
+                    {outletForm.promoMediaType === 'VIDEO'
+                      ? (locale === 'id' ? 'Unggah 1 File Video' : 'Upload 1 Video File')
+                      : (locale === 'id' ? 'Unggah Gambar (Bisa > 1 File)' : 'Upload Images (> 1 File Allowed)')}
+                  </label>
                   <input
                     type="file"
                     ref={promoMediaFileRef}
                     style={{ display: 'none' }}
                     accept={outletForm.promoMediaType === 'VIDEO' ? 'video/*' : 'image/*'}
+                    multiple={outletForm.promoMediaType === 'IMAGE'}
                     onChange={handlePromoMediaFileChange}
                   />
                   <button
@@ -1610,49 +1752,179 @@ export default function OutletsPage() {
                     style={{ width: '100%', height: '36px' }}
                     onClick={() => promoMediaFileRef.current?.click()}
                   >
-                    📁 {locale === 'id' ? `Pilih File ${outletForm.promoMediaType === 'VIDEO' ? 'Video' : 'Gambar'}` : `Choose ${outletForm.promoMediaType === 'VIDEO' ? 'Video' : 'Image'} File`}
+                    📁 {outletForm.promoMediaType === 'VIDEO'
+                      ? (locale === 'id' ? 'Pilih 1 Video (Maks. 25MB)' : 'Choose 1 Video (Max 25MB)')
+                      : (locale === 'id' ? 'Pilih File Gambar (Bisa > 1)' : 'Choose Images (> 1 Allowed)')}
                   </button>
                 </div>
               </div>
 
-              <div className="form-group" style={{ marginBottom: '10px' }}>
-                <label className="form-label" style={{ fontSize: '12px' }}>{locale === 'id' ? 'Atau Masukkan URL Media Promosi' : 'Or Enter Promo Media URL'}</label>
-                <input
-                  type="text"
-                  className="form-input form-input-sm"
-                  placeholder={locale === 'id' ? 'https://example.com/banner-promo.jpg atau video.mp4' : 'https://example.com/banner-promo.jpg or video.mp4'}
-                  value={outletForm.promoMediaUrl}
-                  onChange={(e) => setOutletForm((prev) => ({ ...prev, promoMediaUrl: e.target.value }))}
-                />
-              </div>
+              {outletForm.promoMediaType === 'IMAGE' ? (
+                /* MULTI-IMAGE PROMO MEDIA SECTION */
+                <div style={{ marginBottom: '10px', background: 'var(--bg-canvas)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', padding: '12px' }}>
+                  <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+                    <input
+                      type="text"
+                      className="form-input form-input-sm"
+                      placeholder={locale === 'id' ? 'Atau tempel URL gambar (https://...)' : 'Or paste image URL (https://...)'}
+                      value={promoImageUrlInput}
+                      onChange={(e) => setPromoImageUrlInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleAddPromoImageUrl();
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      style={{ whiteSpace: 'nowrap' }}
+                      onClick={handleAddPromoImageUrl}
+                    >
+                      ➕ {locale === 'id' ? 'Tambah URL' : 'Add URL'}
+                    </button>
+                  </div>
 
-              {outletForm.promoMediaUrl && (
-                <div style={{ marginBottom: '10px', padding: '8px', background: 'var(--bg-canvas)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', textAlign: 'center' }}>
-                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>{locale === 'id' ? 'Pratinjau Media Promosi:' : 'Promo Media Preview:'}</span>
-                  {outletForm.promoMediaType === 'VIDEO' ? (
-                    <video
-                      src={outletForm.promoMediaUrl}
-                      controls
-                      autoPlay
-                      muted
-                      loop
-                      style={{ maxHeight: '140px', maxWidth: '100%', borderRadius: '4px', margin: 'auto' }}
-                    />
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                      🖼️ {locale === 'id' ? `Total Gambar: ${outletForm.promoImageList.length}` : `Total Images: ${outletForm.promoImageList.length}`}
+                      {outletForm.promoImageList.length > 1 && (
+                        <span style={{ color: 'var(--brand-ocean)', fontWeight: 600, marginLeft: '6px' }}>
+                          ⚡ {locale === 'id' ? 'Otomatis berganti slide setiap 5 detik di Layar 2' : 'Auto-slides every 5s on Customer Display'}
+                        </span>
+                      )}
+                    </div>
+                    {outletForm.promoImageList.length > 0 && (
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-xs"
+                        style={{ color: 'var(--color-danger)', fontSize: '11px', padding: '2px 6px' }}
+                        onClick={handleClearAllPromoImages}
+                      >
+                        🗑️ {locale === 'id' ? 'Hapus Semua' : 'Clear All'}
+                      </button>
+                    )}
+                  </div>
+
+                  {outletForm.promoImageList.length === 0 ? (
+                    <div style={{ padding: '16px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '12px', border: '1px dashed var(--border-subtle)', borderRadius: '6px' }}>
+                      {locale === 'id' ? 'Belum ada gambar promosi. Unggah beberapa gambar sekaligus atau masukkan URL di atas.' : 'No promo images added yet. Upload multiple image files or enter image URLs above.'}
+                    </div>
                   ) : (
-                    <img
-                      src={outletForm.promoMediaUrl}
-                      alt="Promo Preview"
-                      style={{ maxHeight: '140px', maxWidth: '100%', objectFit: 'contain', borderRadius: '4px', margin: 'auto' }}
-                    />
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fill, minmax(105px, 1fr))',
+                        gap: '10px',
+                        maxHeight: '260px',
+                        overflowY: 'auto',
+                        padding: '4px',
+                      }}
+                    >
+                      {outletForm.promoImageList.map((imgUrl, imgIdx) => (
+                        <div
+                          key={`promo-thumb-${imgIdx}`}
+                          style={{
+                            position: 'relative',
+                            aspectRatio: '16/9',
+                            background: '#0f172a',
+                            borderRadius: '6px',
+                            overflow: 'hidden',
+                            border: '1px solid var(--border-subtle)',
+                            boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+                          }}
+                        >
+                          <img
+                            src={imgUrl}
+                            alt={`Promo ${imgIdx + 1}`}
+                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                          />
+                          <div
+                            style={{
+                              position: 'absolute',
+                              top: '4px',
+                              left: '4px',
+                              background: 'rgba(0,0,0,0.7)',
+                              color: '#ffffff',
+                              fontSize: '10px',
+                              fontWeight: 700,
+                              padding: '1px 5px',
+                              borderRadius: '4px',
+                            }}
+                          >
+                            #{imgIdx + 1}
+                          </div>
+                          <button
+                            type="button"
+                            title={locale === 'id' ? 'Hapus gambar ini' : 'Delete this image'}
+                            onClick={() => handleRemovePromoImage(imgIdx)}
+                            style={{
+                              position: 'absolute',
+                              top: '4px',
+                              right: '4px',
+                              width: '20px',
+                              height: '20px',
+                              borderRadius: '50%',
+                              background: 'rgba(239, 68, 68, 0.9)',
+                              color: '#ffffff',
+                              border: 'none',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontSize: '11px',
+                              fontWeight: 800,
+                              padding: 0,
+                              lineHeight: 1,
+                            }}
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   )}
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-xs"
-                    style={{ color: 'var(--color-danger)', marginTop: '6px' }}
-                    onClick={() => setOutletForm((prev) => ({ ...prev, promoMediaUrl: '' }))}
-                  >
-                    {locale === 'id' ? 'Hapus Media Promosi' : 'Remove Promo Media'}
-                  </button>
+                </div>
+              ) : (
+                /* SINGLE-VIDEO PROMO MEDIA SECTION */
+                <div style={{ marginBottom: '10px', background: 'var(--bg-canvas)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', padding: '12px' }}>
+                  <div className="form-group" style={{ marginBottom: '8px' }}>
+                    <label className="form-label" style={{ fontSize: '12px' }}>
+                      {locale === 'id' ? 'Atau Masukkan URL Video Promosi (Maksimal 1 Video)' : 'Or Enter Promo Video URL (Strictly 1 Video)'}
+                    </label>
+                    <input
+                      type="text"
+                      className="form-input form-input-sm"
+                      placeholder="https://example.com/promo-video.mp4"
+                      value={outletForm.promoMediaUrl}
+                      onChange={(e) => setOutletForm((prev) => ({ ...prev, promoMediaUrl: e.target.value }))}
+                    />
+                  </div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '8px' }}>
+                    ⚠️ {locale === 'id' ? 'Media video dibatasi maksimal 1 video promosi. Video akan diputar otomatis tanpa suara (muted, loop) di layar pelanggan.' : 'Video media is strictly limited to 1 video. It will auto-play muted on loop in customer display.'}
+                  </div>
+
+                  {outletForm.promoMediaUrl && (
+                    <div style={{ textAlign: 'center', padding: '10px', background: '#0f172a', borderRadius: '6px' }}>
+                      <video
+                        src={outletForm.promoMediaUrl}
+                        controls
+                        autoPlay
+                        muted
+                        loop
+                        style={{ maxHeight: '160px', maxWidth: '100%', borderRadius: '4px', margin: 'auto', display: 'block' }}
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-xs"
+                        style={{ color: 'var(--color-danger)', marginTop: '8px' }}
+                        onClick={() => setOutletForm((prev) => ({ ...prev, promoMediaUrl: '' }))}
+                      >
+                        🗑️ {locale === 'id' ? 'Hapus Video Promosi' : 'Remove Promo Video'}
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
 

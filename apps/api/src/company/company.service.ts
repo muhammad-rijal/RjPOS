@@ -736,6 +736,39 @@ export class CompanyService {
 
   private static approvalSettingsStore = new Map<string, any>();
   private static posAuthPolicyStore = new Map<string, any>();
+  private static hydratedOrgs = new Set<string>();
+
+  async ensureApprovalSettingsHydrated(organizationId: string): Promise<void> {
+    if (CompanyService.hydratedOrgs.has(organizationId)) {
+      return;
+    }
+    CompanyService.hydratedOrgs.add(organizationId);
+    try {
+      const logs = await this.prisma.auditLog.findMany({
+        where: {
+          organizationId,
+          action: { in: ['company.approval_settings.update', 'company.pos_authorization.update'] },
+        },
+        orderBy: { createdAt: 'asc' },
+      });
+      for (const log of logs) {
+        if (!log.metadata || typeof log.metadata !== 'object') continue;
+        const meta = log.metadata as any;
+        if (log.action === 'company.pos_authorization.update') {
+          CompanyService.posAuthPolicyStore.set(organizationId, meta);
+        } else {
+          const targetOutlet = meta.outletId || 'ALL';
+          const key = `${organizationId}:${targetOutlet}`;
+          CompanyService.approvalSettingsStore.set(key, meta);
+          if (meta.posAuth) {
+            CompanyService.posAuthPolicyStore.set(organizationId, meta.posAuth);
+          }
+        }
+      }
+    } catch {
+      // Best-effort hydration
+    }
+  }
 
   getDefaultApprovalSettings(_organizationId: string, outletId = 'ALL') {
     return {
@@ -937,6 +970,7 @@ export class CompanyService {
 
   async getApprovalSettings(actorUserId: string, outletId?: string) {
     const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    await this.ensureApprovalSettingsHydrated(actor.organizationId);
     return this.getApprovalSettingsPolicy(actor.organizationId, outletId);
   }
 
@@ -945,6 +979,7 @@ export class CompanyService {
     const targetOutlet = dto.outletId || 'ALL';
     const key = `${actor.organizationId}:${targetOutlet}`;
 
+    CompanyService.hydratedOrgs.add(actor.organizationId);
     CompanyService.approvalSettingsStore.set(key, dto);
 
     if (dto.posAuth) {
@@ -1018,6 +1053,8 @@ export class CompanyService {
     if (!pin && !supervisorUserId) {
       return { authorized: false };
     }
+
+    await this.ensureApprovalSettingsHydrated(organizationId);
 
     const rolesToMatch = (allowedRoleCodes && allowedRoleCodes.length > 0)
       ? allowedRoleCodes.map((r) => r.toUpperCase())
@@ -1098,6 +1135,7 @@ export class CompanyService {
 
   async getPosAuthSettings(actorUserId: string) {
     const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    await this.ensureApprovalSettingsHydrated(actor.organizationId);
     return this.getPosAuthorizationPolicy(actor.organizationId);
   }
 

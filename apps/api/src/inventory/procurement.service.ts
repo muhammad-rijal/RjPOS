@@ -328,8 +328,13 @@ export class ProcurementService {
     }
 
     // Role-based PO approval check based on organization / outlet policy
+    await this.companyService.ensureApprovalSettingsHydrated(organizationId);
     const policy = this.companyService.getApprovalSettingsPolicy(organizationId, (po as any).outletId || undefined);
     const poConfig = policy?.poApproval;
+    const isRequired = poConfig?.required !== false;
+    const threshold = Number(poConfig?.thresholdAmount || 0);
+    const poTotal = Number(po.totalAmount || 0);
+
     const allowedRoles: string[] = (poConfig?.allowedRoleCodes && poConfig.allowedRoleCodes.length > 0)
       ? poConfig.allowedRoleCodes.map((r: string) => r.toUpperCase())
       : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'PURCHASING'];
@@ -339,12 +344,15 @@ export class ProcurementService {
       include: { roles: { include: { role: true } } },
     });
     const userRoles = userWithRoles?.roles.map((r) => r.role.code.toUpperCase()) || [];
-    const isAuthorized = userRoles.some((code) => allowedRoles.includes(code));
 
-    if (!isAuthorized) {
-      throw new ForbiddenException(
-        `Approval Purchase Order hanya berhak disetujui oleh jabatan/role terpilih: ${allowedRoles.join(', ')}`,
-      );
+    if (isRequired && (threshold <= 0 || poTotal >= threshold)) {
+      const isAuthorized = userRoles.some((code) => allowedRoles.includes(code));
+
+      if (!isAuthorized) {
+        throw new ForbiddenException(
+          `Approval Purchase Order hanya berhak disetujui oleh jabatan/role terpilih: ${allowedRoles.join(', ')}`,
+        );
+      }
     }
 
     const updated = await this.db.purchaseOrder.update({
@@ -1773,14 +1781,26 @@ export class ProcurementService {
     allocationId: string,
     dto: VoidApPaymentDto,
   ) {
-    const supervisorAuth = await this.companyService.verifyRolePin(
-      organizationId,
-      dto.supervisorPin,
-      ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
-      dto.supervisorUserId,
-    );
-    if (!supervisorAuth.authorized) {
-      throw new ForbiddenException('PIN Supervisor tidak valid atau tidak memiliki wewenang untuk Batal Bayar (Void AP Payment).');
+    await this.companyService.ensureApprovalSettingsHydrated(organizationId);
+    const approvalPolicy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    const allowedRoles: string[] = (approvalPolicy.poBillVoid?.allowedRoleCodes && approvalPolicy.poBillVoid.allowedRoleCodes.length > 0)
+      ? approvalPolicy.poBillVoid.allowedRoleCodes.map((r: string) => r.toUpperCase())
+      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FINANCE', 'SUPERVISOR', 'STORE_MANAGER'];
+
+    let authorizedByName = actorUserId;
+    if (approvalPolicy.poBillVoid?.required !== false || dto.supervisorPin) {
+      const supervisorAuth = await this.companyService.verifyRolePin(
+        organizationId,
+        dto.supervisorPin,
+        allowedRoles,
+        dto.supervisorUserId,
+      );
+      if (!supervisorAuth.authorized) {
+        throw new ForbiddenException(
+          `Batal Bayar Tagihan Vendor (AP) Gagal: PIN Supervisor tidak valid atau tidak memiliki wewenang dari role [${allowedRoles.join(', ')}].`,
+        );
+      }
+      authorizedByName = supervisorAuth.supervisor?.displayName || actorUserId;
     }
 
     return this.db.$transaction(async (tx) => {
@@ -1843,7 +1863,7 @@ export class ProcurementService {
           invoiceNumber: inv?.invoiceNumber,
           amount: allocation.amount,
           reason: dto.reason,
-          authorizedBy: supervisorAuth.supervisor?.displayName || actorUserId,
+          authorizedBy: authorizedByName,
         },
       });
 
@@ -1864,14 +1884,26 @@ export class ProcurementService {
     invoiceId: string,
     dto: VoidPurchaseInvoiceDto,
   ) {
-    const supervisorAuth = await this.companyService.verifyRolePin(
-      organizationId,
-      dto.supervisorPin,
-      ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
-      dto.supervisorUserId,
-    );
-    if (!supervisorAuth.authorized) {
-      throw new ForbiddenException('PIN Supervisor tidak valid atau tidak memiliki wewenang untuk Batal Bill (Void Vendor Bill).');
+    await this.companyService.ensureApprovalSettingsHydrated(organizationId);
+    const approvalPolicy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    const allowedRoles: string[] = (approvalPolicy.poBillVoid?.allowedRoleCodes && approvalPolicy.poBillVoid.allowedRoleCodes.length > 0)
+      ? approvalPolicy.poBillVoid.allowedRoleCodes.map((r: string) => r.toUpperCase())
+      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FINANCE', 'SUPERVISOR', 'STORE_MANAGER'];
+
+    let authorizedByName = actorUserId;
+    if (approvalPolicy.poBillVoid?.required !== false || dto.supervisorPin) {
+      const supervisorAuth = await this.companyService.verifyRolePin(
+        organizationId,
+        dto.supervisorPin,
+        allowedRoles,
+        dto.supervisorUserId,
+      );
+      if (!supervisorAuth.authorized) {
+        throw new ForbiddenException(
+          `Batal Tagihan Vendor (Bill) Gagal: PIN Supervisor tidak valid atau tidak memiliki wewenang dari role [${allowedRoles.join(', ')}].`,
+        );
+      }
+      authorizedByName = supervisorAuth.supervisor?.displayName || actorUserId;
     }
 
     return this.db.$transaction(async (tx) => {
@@ -1931,7 +1963,7 @@ export class ProcurementService {
           invoiceNumber: invoice.invoiceNumber,
           totalAmount: invoice.totalAmount,
           reason: dto.reason,
-          authorizedBy: supervisorAuth.supervisor?.displayName || actorUserId,
+          authorizedBy: authorizedByName,
         },
       });
 

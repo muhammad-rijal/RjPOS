@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useI18n } from '../../../lib/i18n';
 import { api } from '@/lib/api';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
+import { Pagination } from '@/components/common/Pagination';
 
 interface CartLine {
   productId: string;
@@ -86,6 +87,8 @@ export default function PromotionSimulatorPage() {
 
   // Cart Lines
   const [cartLines, setCartLines] = useState<CartLine[]>([]);
+  const [cartPage, setCartPage] = useState(1);
+  const [cartPageSize, setCartPageSize] = useState(10);
   const [selectedProductId, setSelectedProductId] = useState('');
   const [addItemQty, setAddItemQty] = useState(1);
 
@@ -350,12 +353,12 @@ export default function PromotionSimulatorPage() {
                 <label className="form-label">{t('simulator.memberTier')}</label>
                 <SearchableSelect
                   options={[
-                    { value: '', label: 'Non-Member (Umum)' },
+                    { value: '', label: locale === 'id' ? 'Non-Member (Umum)' : 'Non-Member (Standard)' },
                     ...memberTiers.map((tier) => ({ value: tier.id, label: `⭐ ${tier.name}` })),
                   ]}
                   value={memberTierId}
                   onChange={(val) => setMemberTierId(val)}
-                  placeholder="-- Pilih Level Member --"
+                  placeholder={locale === 'id' ? '-- Pilih Level Member --' : '-- Select Member Tier --'}
                 />
               </div>
             </div>
@@ -365,7 +368,7 @@ export default function PromotionSimulatorPage() {
               <input
                 type="text"
                 className="form-input"
-                placeholder="Contoh: GAJIANHEMAT / RJVIP2026"
+                placeholder={locale === 'id' ? 'Contoh: GAJIANHEMAT / RJVIP2026' : 'Example: GAJIANHEMAT / RJVIP2026'}
                 value={voucherCode}
                 onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
                 style={{ fontFamily: 'var(--font-mono)', fontWeight: 700 }}
@@ -380,14 +383,14 @@ export default function PromotionSimulatorPage() {
                 <span>🛒</span> {t('simulator.cartItems')}
               </h3>
               <span className="badge badge-neutral" style={{ fontSize: '11px' }}>
-                {cartLines.length} Item
+                {cartLines.length} {locale === 'id' ? 'Item' : 'Items'}
               </span>
             </div>
 
             {/* Add Item Bar */}
             <div style={{ display: 'flex', gap: '8px', marginBottom: '14px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
               <div style={{ flex: '1 1 240px' }}>
-                <label className="form-label" style={{ fontSize: '11px' }}>Pilih Produk</label>
+                <label className="form-label" style={{ fontSize: '11px' }}>{locale === 'id' ? 'Pilih Produk' : 'Select Product'}</label>
                 <SearchableSelect
                   options={products.map((p) => ({
                     value: p.id,
@@ -396,7 +399,7 @@ export default function PromotionSimulatorPage() {
                   }))}
                   value={selectedProductId}
                   onChange={(val) => setSelectedProductId(val)}
-                  placeholder="-- Cari Produk --"
+                  placeholder={locale === 'id' ? '-- Cari Produk --' : '-- Search Product --'}
                 />
               </div>
               <div style={{ width: '80px' }}>
@@ -416,7 +419,7 @@ export default function PromotionSimulatorPage() {
                 disabled={!selectedProductId}
                 style={{ height: '36px' }}
               >
-                + Tambah
+                {locale === 'id' ? '+ Tambah' : '+ Add'}
               </button>
             </div>
 
@@ -436,90 +439,106 @@ export default function PromotionSimulatorPage() {
                   {cartLines.length === 0 ? (
                     <tr>
                       <td colSpan={5} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
-                        Keranjang uji coba kosong. Silakan tambahkan produk di atas.
+                        {locale === 'id' ? 'Keranjang uji coba kosong. Silakan tambahkan produk di atas.' : 'Test cart is empty. Please add products above.'}
                       </td>
                     </tr>
                   ) : (
-                    cartLines.map((line, idx) => {
-                      // Match winning line discount for this product from simResult
-                      const matchingLineDisc = simResult?.lineDiscounts?.find(
-                        (ld) => (ld.lineId && ld.lineId === `sim-line-${idx + 1}`) || ld.productId === line.productId,
-                      );
-                      const lineDiscount = matchingLineDisc ? matchingLineDisc.discountAmount : 0;
-                      const netLineSubtotal = Math.max(0, line.subtotal - lineDiscount);
+                    cartLines
+                      .slice((cartPage - 1) * cartPageSize, cartPage * cartPageSize)
+                      .map((line, idx) => {
+                        const actualIdx = (cartPage - 1) * cartPageSize + idx;
+                        // Match winning line discount for this product from simResult
+                        const matchingLineDisc = simResult?.lineDiscounts?.find(
+                          (ld) => (ld.lineId && ld.lineId === `sim-line-${actualIdx + 1}`) || ld.productId === line.productId,
+                        );
+                        const lineDiscount = matchingLineDisc ? matchingLineDisc.discountAmount : 0;
+                        const netLineSubtotal = Math.max(0, line.subtotal - lineDiscount);
 
-                      return (
-                        <tr key={`${line.productId}-${idx}`}>
-                          <td>
-                            <strong>{line.productName}</strong>
-                            <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-                              {line.sku} {line.categoryName ? `• ${line.categoryName}` : ''}
-                            </div>
-                            {matchingLineDisc && lineDiscount > 0 && (
-                              <div style={{ marginTop: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                <span className="badge badge-success" style={{ fontSize: '10px', padding: '2px 6px' }}>
-                                  🏷️ {matchingLineDisc.promotionCode}: {matchingLineDisc.promotionName}
-                                </span>
+                        return (
+                          <tr key={`${line.productId}-${actualIdx}`}>
+                            <td>
+                              <strong>{line.productName}</strong>
+                              <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
+                                {line.sku} {line.categoryName ? `• ${line.categoryName}` : ''}
                               </div>
-                            )}
-                          </td>
-                          <td>
-                            <input
-                              type="number"
-                              min="1"
-                              className="form-input form-input-sm"
-                              style={{ width: '55px' }}
-                              value={line.quantity}
-                              onChange={(e) => handleUpdateLine(idx, 'quantity', parseInt(e.target.value) || 1)}
-                            />
-                          </td>
-                          <td>
-                            <input
-                              type="number"
-                              min="0"
-                              className="form-input form-input-sm"
-                              style={{ width: '90px' }}
-                              value={line.unitPrice}
-                              onChange={(e) => handleUpdateLine(idx, 'unitPrice', parseFloat(e.target.value) || 0)}
-                            />
-                          </td>
-                          <td>
-                            {lineDiscount > 0 ? (
-                              <div>
-                                <span style={{ textDecoration: 'line-line-through', textDecorationLine: 'line-through', color: 'var(--text-muted)', fontSize: '11px', marginRight: '4px' }}>
-                                  Rp {line.subtotal.toLocaleString('id-ID')}
-                                </span>
-                                <strong style={{ color: 'var(--color-success)', display: 'block' }}>
-                                  Rp {netLineSubtotal.toLocaleString('id-ID')}
-                                </strong>
-                                <span style={{ fontSize: '10px', color: 'var(--color-success)' }}>
-                                  (Hemat Rp {lineDiscount.toLocaleString('id-ID')})
-                                </span>
-                              </div>
-                            ) : (
-                              <strong>Rp {line.subtotal.toLocaleString('id-ID')}</strong>
-                            )}
-                          </td>
-                          <td>
-                            <button
-                              type="button"
-                              className="btn btn-danger-outline btn-xs"
-                              onClick={() => handleRemoveLine(idx)}
-                            >
-                              ✕
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })
+                              {matchingLineDisc && lineDiscount > 0 && (
+                                <div style={{ marginTop: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                  <span className="badge badge-success" style={{ fontSize: '10px', padding: '2px 6px' }}>
+                                    🏷️ {matchingLineDisc.promotionCode}: {matchingLineDisc.promotionName}
+                                  </span>
+                                </div>
+                              )}
+                            </td>
+                            <td>
+                              <input
+                                type="number"
+                                min="1"
+                                className="form-input form-input-sm"
+                                style={{ width: '55px' }}
+                                value={line.quantity}
+                                onChange={(e) => handleUpdateLine(actualIdx, 'quantity', parseInt(e.target.value) || 1)}
+                              />
+                            </td>
+                            <td>
+                              <input
+                                type="number"
+                                min="0"
+                                className="form-input form-input-sm"
+                                style={{ width: '90px' }}
+                                value={line.unitPrice}
+                                onChange={(e) => handleUpdateLine(actualIdx, 'unitPrice', parseFloat(e.target.value) || 0)}
+                              />
+                            </td>
+                            <td>
+                              {lineDiscount > 0 ? (
+                                <div>
+                                  <span style={{ textDecoration: 'line-line-through', textDecorationLine: 'line-through', color: 'var(--text-muted)', fontSize: '11px', marginRight: '4px' }}>
+                                    Rp {line.subtotal.toLocaleString('id-ID')}
+                                  </span>
+                                  <strong style={{ color: 'var(--color-success)', display: 'block' }}>
+                                    Rp {netLineSubtotal.toLocaleString('id-ID')}
+                                  </strong>
+                                  <span style={{ fontSize: '10px', color: 'var(--color-success)' }}>
+                                    ({locale === 'id' ? 'Hemat' : 'Save'} Rp {lineDiscount.toLocaleString('id-ID')})
+                                  </span>
+                                </div>
+                              ) : (
+                                <strong>Rp {line.subtotal.toLocaleString('id-ID')}</strong>
+                              )}
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                className="btn btn-danger-outline btn-xs"
+                                onClick={() => handleRemoveLine(actualIdx)}
+                              >
+                                ✕
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })
                   )}
                 </tbody>
               </table>
             </div>
 
+            {cartLines.length > 0 && (
+              <div style={{ marginTop: '8px' }}>
+                <Pagination
+                  currentPage={cartPage}
+                  totalItems={cartLines.length}
+                  pageSize={cartPageSize}
+                  onPageChange={setCartPage}
+                  onPageSizeChange={setCartPageSize}
+                  itemLabel={locale === 'id' ? 'item' : 'items'}
+                />
+              </div>
+            )}
+
             {/* Cart Gross Subtotal */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '12px', paddingTop: '12px', borderTop: '1px solid var(--border-subtle)' }}>
-              <span style={{ fontWeight: 600, color: 'var(--text-muted)' }}>Subtotal Kotor Keranjang:</span>
+              <span style={{ fontWeight: 600, color: 'var(--text-muted)' }}>{locale === 'id' ? 'Subtotal Kotor Keranjang:' : 'Gross Cart Subtotal:'}</span>
               <span style={{ fontSize: '16px', fontWeight: 800 }}>Rp {cartGrossTotal.toLocaleString('id-ID')}</span>
             </div>
 
@@ -530,7 +549,7 @@ export default function PromotionSimulatorPage() {
               disabled={isSimulating || cartLines.length === 0}
               style={{ width: '100%', marginTop: '14px', height: '42px', fontSize: '14px', fontWeight: 700 }}
             >
-              {isSimulating ? 'Sedang Mengevaluasi Aturan...' : '⚡ ' + t('simulator.runSimulation')}
+              {isSimulating ? (locale === 'id' ? 'Sedang Mengevaluasi Aturan...' : 'Evaluating Rules...') : '⚡ ' + t('simulator.runSimulation')}
             </button>
           </div>
         </div>
@@ -545,9 +564,11 @@ export default function PromotionSimulatorPage() {
             {!simResult ? (
               <div style={{ padding: '48px 24px', textAlign: 'center', color: 'var(--text-muted)', background: 'var(--bg-canvas)', borderRadius: 'var(--radius-md)' }}>
                 <div style={{ fontSize: '32px', marginBottom: '8px' }}>🧪</div>
-                <div style={{ fontWeight: 600 }}>Belum Ada Simulasi Berjalan</div>
+                <div style={{ fontWeight: 600 }}>{locale === 'id' ? 'Belum Ada Simulasi Berjalan' : 'No Simulation Run Yet'}</div>
                 <p style={{ fontSize: '12px', marginTop: '4px' }}>
-                  Atur parameter lingkungan dan item keranjang di sebelah kiri, lalu klik tombol <strong>"Evaluasi Keranjang"</strong> untuk melihat rincian promosi yang aktif.
+                  {locale === 'id'
+                    ? 'Atur parameter lingkungan dan item keranjang di sebelah kiri, lalu klik tombol "Evaluasi Keranjang" untuk melihat rincian promosi yang aktif.'
+                    : 'Configure parameters and cart items on the left, then click "Evaluate Cart" to see active promotion details.'}
                 </p>
               </div>
             ) : (
@@ -555,7 +576,7 @@ export default function PromotionSimulatorPage() {
                 {/* Structured Bill Breakdown Box */}
                 <div style={{ background: 'var(--bg-canvas)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', marginBottom: '16px' }}>
                   <div style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: '10px' }}>
-                    🧾 Rincian Perhitungan Nota
+                    {locale === 'id' ? '🧾 Rincian Perhitungan Nota' : '🧾 Receipt Calculation Breakdown'}
                   </div>
 
                   {/* 1. Subtotal Kotor */}
@@ -567,7 +588,7 @@ export default function PromotionSimulatorPage() {
                   {/* 2. Total Diskon Item Produk */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '13px', color: 'var(--color-success)' }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <span>🏷️</span> {t('bill.itemDiscounts')} ({simResult.lineDiscounts?.length || 0} item):
+                      <span>🏷️</span> {t('bill.itemDiscounts')} ({simResult.lineDiscounts?.length || 0} {locale === 'id' ? 'item' : 'items'}):
                     </span>
                     <span style={{ fontWeight: 700 }}>
                       - Rp {(simResult.totalLineDiscount || (simResult.lineDiscounts?.reduce((s, l) => s + l.discountAmount, 0) || 0)).toLocaleString('id-ID')}
@@ -614,14 +635,14 @@ export default function PromotionSimulatorPage() {
                           setManualOverridePromoId(null);
                         }}
                       >
-                        Reset ke Otomatis
+                        {locale === 'id' ? 'Reset ke Otomatis' : 'Reset to Automatic'}
                       </button>
                     )}
                   </div>
 
                   {displayedAppliedPromotions.length === 0 ? (
                     <div style={{ padding: '12px', background: 'var(--bg-surface)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', color: 'var(--text-muted)', fontSize: '12px' }}>
-                      Tidak ada promosi aktif yang diterapkan pada keranjang ini.
+                      {locale === 'id' ? 'Tidak ada promosi aktif yang diterapkan pada keranjang ini.' : 'No active promotions applied to this cart.'}
                     </div>
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -662,7 +683,7 @@ export default function PromotionSimulatorPage() {
                               <button
                                 type="button"
                                 className="btn btn-danger-outline btn-xs"
-                                title="Batalkan promo ini dari keranjang (Kontrol Kasir)"
+                                title={locale === 'id' ? 'Batalkan promo ini dari keranjang (Kontrol Kasir)' : 'Dismiss this promo from cart (Cashier override)'}
                                 onClick={() => {
                                   if (promoId) {
                                     setDismissedPromoIds((prev) => [...prev, promoId]);
@@ -672,7 +693,7 @@ export default function PromotionSimulatorPage() {
                                   }
                                 }}
                               >
-                                ✕ Batalkan
+                                ✕ {locale === 'id' ? 'Batalkan' : 'Dismiss'}
                               </button>
                             </div>
                           </div>
@@ -686,7 +707,7 @@ export default function PromotionSimulatorPage() {
                 {simResult.eligiblePromotions && simResult.eligiblePromotions.length > 0 && (
                   <div style={{ marginBottom: '16px' }}>
                     <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--brand-ocean)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span>💡</span> Kandidat Promo Memenuhi Syarat ({simResult.eligiblePromotions.length})
+                      <span>💡</span> {locale === 'id' ? 'Kandidat Promo Memenuhi Syarat' : 'Eligible Candidate Promotions'} ({simResult.eligiblePromotions.length})
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                       {simResult.eligiblePromotions.map((cand: any) => {
@@ -708,12 +729,12 @@ export default function PromotionSimulatorPage() {
                             <div>
                               <strong>{cand.name}</strong> ({cand.code})
                               <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                                Potensi Diskon: Rp {cand.discountAmount.toLocaleString('id-ID')}
+                                {locale === 'id' ? 'Potensi Diskon:' : 'Potential Discount:'} Rp {cand.discountAmount.toLocaleString('id-ID')}
                               </div>
                             </div>
                             <div>
                               {isCurrentlyApplied ? (
-                                <span className="badge badge-success" style={{ fontSize: '10px' }}>✓ Sedang Dipakai</span>
+                                <span className="badge badge-success" style={{ fontSize: '10px' }}>✓ {locale === 'id' ? 'Sedang Dipakai' : 'Currently Applied'}</span>
                               ) : (
                                 <button
                                   type="button"
@@ -723,7 +744,7 @@ export default function PromotionSimulatorPage() {
                                     setDismissedPromoIds([]);
                                   }}
                                 >
-                                  Pilih Promo Ini
+                                  {locale === 'id' ? 'Pilih Promo Ini' : 'Apply This Promo'}
                                 </button>
                               )}
                             </div>
@@ -742,7 +763,7 @@ export default function PromotionSimulatorPage() {
 
                   {!simResult.disqualifiedPromotions || simResult.disqualifiedPromotions.length === 0 ? (
                     <div style={{ padding: '12px', background: 'var(--bg-surface)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', color: 'var(--text-muted)', fontSize: '12px' }}>
-                      Seluruh promosi yang diuji memenuhi syarat.
+                      {locale === 'id' ? 'Seluruh promosi yang diuji memenuhi syarat.' : 'All evaluated promotions met the qualification criteria.'}
                     </div>
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '250px', overflowY: 'auto' }}>

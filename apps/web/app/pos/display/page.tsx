@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useRef, Suspense } from 'react';
+import React, { useEffect, useState, useRef, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
@@ -49,6 +49,22 @@ const parseSocialMedia = (raw?: string | null): SocialMediaItem[] => {
     return [{ platform: 'OTHER', value: raw.trim() }];
   }
   return [];
+};
+
+export const parsePromoMediaUrls = (raw?: string | null): string[] => {
+  if (!raw || !raw.trim()) return [];
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((item) => typeof item === 'string' && item.trim().length > 0);
+      }
+    } catch {
+      // Fallback to single string
+    }
+  }
+  return [trimmed];
 };
 
 interface CustomerDisplayState {
@@ -125,52 +141,61 @@ const DEFAULT_PROMO_SLOGANS_EN: PromoBannerItem[] = [
   },
 ];
 
+function getPromoBannerSlogans(
+  promoText?: string,
+  outletName?: string,
+  locale: string = 'id'
+): PromoBannerItem[] {
+  const activeOutletName = outletName || (locale === 'id' ? 'Toko Kami' : 'Our Store');
+  const replaceVariables = (txt: string) => {
+    return txt
+      .replace(/\{outletName\}/gi, activeOutletName)
+      .replace(/\{namaOutlet\}/gi, activeOutletName);
+  };
+
+  if (promoText && promoText.trim()) {
+    try {
+      const parsed = JSON.parse(promoText);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        const list = parsed
+          .map((item: any) => ({
+            icon: typeof item.icon === 'string' && item.icon.trim() ? item.icon.trim() : '📢',
+            text: typeof item.text === 'string' ? replaceVariables(item.text.trim()) : '',
+          }))
+          .filter((item) => item.text.length > 0);
+
+        if (list.length > 0) {
+          return list;
+        }
+      }
+    } catch {
+      // Fallback for plain string (legacy single-line promo banner)
+      const defaults = locale === 'id' ? DEFAULT_PROMO_SLOGANS_ID : DEFAULT_PROMO_SLOGANS_EN;
+      return [
+        { icon: '🔥', text: replaceVariables(promoText.trim()) },
+        ...defaults.map((d) => ({ icon: d.icon, text: replaceVariables(d.text) })),
+      ];
+    }
+  }
+
+  const defaultList = locale === 'id' ? DEFAULT_PROMO_SLOGANS_ID : DEFAULT_PROMO_SLOGANS_EN;
+  return defaultList.map((d) => ({ icon: d.icon, text: replaceVariables(d.text) }));
+}
+
 function RunningPromoMarquee({
   promoText,
   outletName,
   locale,
-  compact = false,
+  speedSeconds = 72,
 }: {
   promoText?: string;
   outletName?: string;
   locale: string;
   compact?: boolean;
+  speedSeconds?: number;
 }) {
   const slogans = React.useMemo(() => {
-    const activeOutletName = outletName || (locale === 'id' ? 'Toko Kami' : 'Our Store');
-    const replaceVariables = (txt: string) => {
-      return txt
-        .replace(/\{outletName\}/gi, activeOutletName)
-        .replace(/\{namaOutlet\}/gi, activeOutletName);
-    };
-
-    if (promoText && promoText.trim()) {
-      try {
-        const parsed = JSON.parse(promoText);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const list = parsed
-            .map((item: any) => ({
-              icon: typeof item.icon === 'string' && item.icon.trim() ? item.icon.trim() : '📢',
-              text: typeof item.text === 'string' ? replaceVariables(item.text.trim()) : '',
-            }))
-            .filter((item) => item.text.length > 0);
-
-          if (list.length > 0) {
-            return list;
-          }
-        }
-      } catch {
-        // Fallback for plain string (legacy single-line promo banner)
-        const defaults = locale === 'id' ? DEFAULT_PROMO_SLOGANS_ID : DEFAULT_PROMO_SLOGANS_EN;
-        return [
-          { icon: '🔥', text: replaceVariables(promoText.trim()) },
-          ...defaults.map((d) => ({ icon: d.icon, text: replaceVariables(d.text) })),
-        ];
-      }
-    }
-
-    const defaultList = locale === 'id' ? DEFAULT_PROMO_SLOGANS_ID : DEFAULT_PROMO_SLOGANS_EN;
-    return defaultList.map((d) => ({ icon: d.icon, text: replaceVariables(d.text) }));
+    return getPromoBannerSlogans(promoText, outletName, locale);
   }, [promoText, outletName, locale]);
 
   const repeatedSlogans = React.useMemo(() => {
@@ -183,20 +208,14 @@ function RunningPromoMarquee({
   }, [slogans]);
 
   return (
-    <div
-      className="running-marquee-wrapper"
-      style={{
-        padding: compact ? '4px 8px' : '6px 14px',
-        margin: compact ? '0' : '10px 0',
-      }}
-    >
+    <div className="running-marquee-wrapper">
       <div className="running-marquee-badge">
         <span>📢</span>
-        <span>{locale === 'id' ? 'INFO & PROMO' : 'PROMO & NEWS'}</span>
+        <span>PROMO & NEWS</span>
       </div>
 
       <div className="running-marquee-viewport">
-        <div className="running-marquee-track">
+        <div className="running-marquee-track" style={{ animationDuration: `${speedSeconds}s` }}>
           {repeatedSlogans.map((s, idx) => (
             <div key={`s1-${idx}`} className="marquee-item">
               <span className="marquee-icon">{s.icon}</span>
@@ -219,39 +238,45 @@ function RunningSocialChannelsMarquee({
   socialLinks,
   locale,
   theme = 'dark',
-  compact = false,
+  speedSeconds = 48,
 }: {
   socialLinks: SocialMediaItem[];
   locale: string;
   theme?: 'light' | 'dark';
   compact?: boolean;
+  speedSeconds?: number;
 }) {
+  const activeLinks = React.useMemo(() => {
+    if (socialLinks && socialLinks.length > 0) return socialLinks;
+    return [
+      { platform: 'SHOPEE', value: 'Shopee Official Store' },
+      { platform: 'TOKOPEDIA', value: 'Tokopedia Official' },
+      { platform: 'TIKTOK', value: '@official_store' },
+      { platform: 'INSTAGRAM', value: '@official_store' },
+      { platform: 'WHATSAPP', value: 'CS Online Order' },
+    ];
+  }, [socialLinks]);
+
   const repeatedLinks = React.useMemo(() => {
-    if (!socialLinks || socialLinks.length === 0) return [];
-    let base = [...socialLinks];
+    if (!activeLinks || activeLinks.length === 0) return [];
+    let base = [...activeLinks];
     while (base.length < 8) {
-      base = [...base, ...socialLinks];
+      base = [...base, ...activeLinks];
     }
     return base;
-  }, [socialLinks]);
+  }, [activeLinks]);
 
   if (repeatedLinks.length === 0) return null;
 
   return (
-    <div
-      className="running-channels-wrapper"
-      style={{
-        padding: compact ? '4px 8px' : '6px 12px',
-        margin: compact ? '0' : '6px 0',
-      }}
-    >
+    <div className="running-channels-wrapper">
       <div className="running-channels-badge">
-        <span>🌐</span>
-        <span>{locale === 'id' ? 'ONLINE SHOP & SOSMED' : 'ONLINE STORES & SOCIALS'}</span>
+        <span>🛍️</span>
+        <span>{locale === 'id' ? 'TOKO ONLINE & SOSIAL' : 'ONLINE STORES & SOCIALS'}</span>
       </div>
 
       <div className="running-channels-viewport">
-        <div className="running-channels-track">
+        <div className="running-channels-track" style={{ animationDuration: `${speedSeconds}s` }}>
           {repeatedLinks.map((sm, idx) => (
             <SocialChannelBadge
               key={`sc1-${idx}`}
@@ -271,6 +296,178 @@ function RunningSocialChannelsMarquee({
             />
           ))}
         </div>
+      </div>
+    </div>
+  );
+}
+
+function CustomerDisplayPromoMediaShowcase({
+  promoMediaUrl,
+  promoMediaType,
+  outletName,
+  locale,
+}: {
+  promoMediaUrl?: string;
+  promoMediaType?: 'IMAGE' | 'VIDEO';
+  outletName?: string;
+  locale: string;
+}) {
+  const images = useMemo(() => {
+    if (promoMediaType === 'VIDEO') return [];
+    return parsePromoMediaUrls(promoMediaUrl);
+  }, [promoMediaUrl, promoMediaType]);
+
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  // Reset index when images list changes
+  useEffect(() => {
+    setCurrentIndex(0);
+  }, [images.length]);
+
+  // Auto-rotate every 5 seconds if more than 1 image is configured
+  useEffect(() => {
+    if (images.length <= 1) return;
+    const interval = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % images.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [images.length]);
+
+  if (promoMediaType === 'VIDEO') {
+    const videoUrl = promoMediaUrl?.trim();
+    if (!videoUrl) {
+      return (
+        <div className="promo-media-fallback">
+          <div style={{ fontSize: '54px', marginBottom: '12px' }}>✨🛍️</div>
+          <h2 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--brand-ocean)', margin: '0 0 6px', textAlign: 'center' }}>
+            {locale === 'id' ? `Selamat Datang di ${outletName || 'Toko Kami'}` : `Welcome to ${outletName || 'Our Store'}`}
+          </h2>
+          <p style={{ color: 'var(--text-muted)', fontSize: '14px', margin: 0, textAlign: 'center', maxWidth: '520px' }}>
+            {locale === 'id' ? 'Nikmati Pelayanan Cepat, Nyaman & Belanja Menyenangkan Bersama Kami.' : 'Enjoy Fast, Accurate & Secure POS Checkout Experience With Us.'}
+          </p>
+        </div>
+      );
+    }
+    return (
+      <video
+        key={videoUrl}
+        src={videoUrl}
+        autoPlay
+        loop
+        muted
+        playsInline
+        style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', margin: 'auto' }}
+      />
+    );
+  }
+
+  // IMAGE Mode
+  if (images.length === 0) {
+    return (
+      <div className="promo-media-fallback">
+        <div style={{ fontSize: '54px', marginBottom: '12px' }}>✨🛍️</div>
+        <h2 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--brand-ocean)', margin: '0 0 6px', textAlign: 'center' }}>
+          {locale === 'id' ? `Selamat Datang di ${outletName || 'Toko Kami'}` : `Welcome to ${outletName || 'Our Store'}`}
+        </h2>
+        <p style={{ color: 'var(--text-muted)', fontSize: '14px', margin: 0, textAlign: 'center', maxWidth: '520px' }}>
+          {locale === 'id' ? 'Nikmati Pelayanan Cepat, Nyaman & Belanja Menyenangkan Bersama Kami.' : 'Enjoy Fast, Accurate & Secure POS Checkout Experience With Us.'}
+        </p>
+      </div>
+    );
+  }
+
+  if (images.length === 1) {
+    return (
+      <img
+        src={images[0]}
+        alt="Promosi Toko"
+        style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', margin: 'auto' }}
+      />
+    );
+  }
+
+  // Multiple images: smooth cross-fade rotation with slide counter & indicator dots
+  return (
+    <div style={{ flex: 1, position: 'relative', width: '100%', height: '100%', minHeight: 0, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      {images.map((imgUrl: string, idx: number) => (
+        <img
+          key={`${imgUrl.slice(0, 32)}-${idx}`}
+          src={imgUrl}
+          alt={`Promosi ${idx + 1}`}
+          style={{
+            position: idx === 0 ? 'relative' : 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'contain',
+            margin: 'auto',
+            opacity: idx === currentIndex ? 1 : 0,
+            transition: 'opacity 0.75s ease-in-out',
+            pointerEvents: idx === currentIndex ? 'auto' : 'none',
+          }}
+        />
+      ))}
+
+      {/* Slide Badge Indicator */}
+      <div
+        style={{
+          position: 'absolute',
+          top: '12px',
+          right: '12px',
+          background: 'rgba(0, 0, 0, 0.6)',
+          color: '#ffffff',
+          fontSize: '11px',
+          fontWeight: 700,
+          padding: '4px 10px',
+          borderRadius: '14px',
+          backdropFilter: 'blur(6px)',
+          zIndex: 3,
+          display: 'flex',
+          alignItems: 'center',
+          gap: '5px',
+          boxShadow: '0 2px 6px rgba(0,0,0,0.3)',
+        }}
+      >
+        <span>🖼️</span>
+        <span>{currentIndex + 1} / {images.length}</span>
+      </div>
+
+      {/* Dots Indicator */}
+      <div
+        style={{
+          position: 'absolute',
+          bottom: '12px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '6px',
+          background: 'rgba(0, 0, 0, 0.5)',
+          padding: '4px 10px',
+          borderRadius: '20px',
+          backdropFilter: 'blur(6px)',
+          zIndex: 3,
+        }}
+      >
+        {images.map((_: string, dotIdx: number) => (
+          <button
+            key={dotIdx}
+            type="button"
+            onClick={() => setCurrentIndex(dotIdx)}
+            style={{
+              width: dotIdx === currentIndex ? '20px' : '8px',
+              height: '8px',
+              borderRadius: '4px',
+              background: dotIdx === currentIndex ? 'var(--brand-ocean, #0ea5e9)' : 'rgba(255, 255, 255, 0.65)',
+              border: 'none',
+              padding: 0,
+              cursor: 'pointer',
+              transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+            }}
+            title={`Slide ${dotIdx + 1}`}
+          />
+        ))}
       </div>
     </div>
   );
@@ -723,134 +920,60 @@ function CustomerDisplayContent() {
         </div>
       </header>
 
-      {/* Top Prominent INFO & PROMO Running Marquee Banner */}
-      <div style={{ padding: '0 24px', width: '100%', marginTop: '6px' }}>
-        <RunningPromoMarquee
-          promoText={displayState.promoBannerText}
-          outletName={displayState.outletName}
-          locale={locale}
-          compact={false}
-        />
-      </div>
-
       {/* Main Screen Content */}
-      <main className="customer-display-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px', overflowY: 'auto', padding: '12px 24px' }}>
-        {displayState.status === 'IDLE' && displayState.items.length === 0 ? (
-          <div className="customer-idle-hero" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, padding: '16px', textAlign: 'center' }}>
-            {/* Full Hero Promotional Showcase */}
-            {displayState.promoMediaUrl ? (
-              <div style={{ maxWidth: '840px', width: '100%', marginBottom: '16px', borderRadius: 'var(--radius-lg)', overflow: 'hidden', boxShadow: '0 16px 40px rgba(0,0,0,0.5)', border: '1px solid rgba(56, 189, 248, 0.3)', background: '#0B1724' }}>
-                {displayState.promoMediaType === 'VIDEO' ? (
-                  <video
-                    src={displayState.promoMediaUrl}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    style={{ width: '100%', maxHeight: '400px', objectFit: 'cover', display: 'block' }}
-                  />
-                ) : (
-                  <img
-                    src={displayState.promoMediaUrl}
-                    alt="Promosi Toko"
-                    style={{ width: '100%', maxHeight: '400px', objectFit: 'contain', display: 'block', margin: 'auto' }}
-                  />
-                )}
-              </div>
-            ) : (
-              <div className="idle-card" style={{ marginBottom: '16px' }}>
-                <div className="idle-icon" style={{ fontSize: '56px', marginBottom: '12px' }}>✨🛍️</div>
-                <h2 style={{ fontSize: '26px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
-                  {locale === 'id' ? `Selamat Datang di ${displayState.outletName || 'Toko Kami'}` : `Welcome to ${displayState.outletName || 'Our Store'}`}
-                </h2>
-                <p style={{ color: 'var(--text-muted)', fontSize: '15px' }}>
-                  {locale === 'id' ? 'Kasir siap melayani transaksi belanja Anda dengan cepat, akurat, dan nyaman.' : 'Cashier is ready to serve your checkout quickly, accurately, and securely.'}
-                </p>
-              </div>
-            )}
+      <main className="customer-display-body" style={{ flex: 1, minHeight: 0, padding: '16px 24px', display: 'flex', flexDirection: 'column' }}>
+        <div className="customer-active-grid">
+          {/* SISI KIRI (70%): Unified Customer Display Promo Media Card with Integrated Running Tickers */}
+          <div className="customer-left-card">
+            {/* 1. Customer Display Promo Media Showcase (Upper area) */}
+            <div className="promo-media-container">
+              <CustomerDisplayPromoMediaShowcase
+                promoMediaUrl={displayState.promoMediaUrl}
+                promoMediaType={displayState.promoMediaType}
+                outletName={displayState.outletName}
+                locale={locale}
+              />
+            </div>
 
-            {/* Social Media & Online Stores Showcase Section */}
-            {socialLinks.length > 0 && (
-              <div
-                style={{
-                  maxWidth: '920px',
-                  width: '100%',
-                  marginTop: '16px',
-                  padding: '16px 20px',
-                  background: displayTheme === 'light' ? '#FFFFFF' : 'rgba(19, 39, 54, 0.65)',
-                  border: displayTheme === 'light' ? '1px solid #E2E8F0' : '1px solid rgba(56, 189, 248, 0.2)',
-                  borderRadius: '16px',
-                  boxShadow: displayTheme === 'light' ? '0 4px 16px rgba(0,0,0,0.06)' : '0 8px 30px rgba(0, 0, 0, 0.25)',
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '8px',
-                    marginBottom: '12px',
-                    fontSize: '12px',
-                    fontWeight: 800,
-                    letterSpacing: '0.8px',
-                    textTransform: 'uppercase',
-                    color: 'var(--brand-ocean)',
-                  }}
-                >
-                  <span>🛍️</span>
-                  <span>{locale === 'id' ? 'Kunjungi Toko Online & Media Sosial Kami' : 'Our Online Stores & Social Channels'}</span>
-                </div>
-
-                <div
-                  style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    justifyContent: 'center',
-                    gap: '10px',
-                  }}
-                >
-                  {socialLinks.map((sm, smIdx) => (
-                    <SocialChannelBadge
-                      key={smIdx}
-                      platform={sm.platform}
-                      value={sm.value}
-                      theme={displayTheme}
-                      variant="card"
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Quick Feature Badges in Idle Mode */}
-            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '14px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', background: 'rgba(255, 255, 255, 0.05)', borderRadius: 'var(--radius-full)', border: '1px solid var(--border-subtle)', fontSize: '13px' }}>
-                <span>⚡</span>
-                <span style={{ fontWeight: 600 }}>{locale === 'id' ? 'Transaksi Kasir Cepat' : 'Fast POS Checkout'}</span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', background: 'rgba(255, 255, 255, 0.05)', borderRadius: 'var(--radius-full)', border: '1px solid var(--border-subtle)', fontSize: '13px' }}>
-                <span>📱</span>
-                <span style={{ fontWeight: 600 }}>{locale === 'id' ? 'QRIS & EDC Semua Bank' : 'QRIS & Multi-Tender EDC'}</span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', background: 'rgba(255, 255, 255, 0.05)', borderRadius: 'var(--radius-full)', border: '1px solid var(--border-subtle)', fontSize: '13px' }}>
-                <span>🎁</span>
-                <span style={{ fontWeight: 600 }}>{locale === 'id' ? 'Program Poin Member' : 'Member Loyalty Rewards'}</span>
-              </div>
+            {/* 2. Docked Running Text Tickers INSIDE the 70% Card */}
+            <div className="promo-tickers-dock">
+              <RunningPromoMarquee
+                promoText={displayState.promoBannerText}
+                outletName={displayState.outletName}
+                locale={locale}
+                compact={true}
+              />
+              <RunningSocialChannelsMarquee
+                socialLinks={socialLinks}
+                locale={locale}
+                theme={displayTheme}
+                compact={true}
+              />
             </div>
           </div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', flex: 1, minHeight: 0 }}>
-            {/* Active Transaction Screen Grid */}
-            <div className="customer-active-grid" style={{ flex: 1, minHeight: 0 }}>
-              {/* Left: Cart Items Stream */}
-              <div className="customer-items-panel">
-                <div className="panel-title-bar">
-                  <h2>{locale === 'id' ? 'Daftar Belanja Anda' : 'Your Shopping Bag'}</h2>
-                  <span className="items-count-tag">
-                    {displayState.items.reduce((sum, item) => sum + item.qty, 0)} {locale === 'id' ? 'Item' : 'Items'}
-                  </span>
-                </div>
 
+          {/* SISI KANAN (30%): Your Shopping Bag & Gross Subtotal */}
+          <div className="customer-right-column">
+            {/* 1. Your Shopping Bag */}
+            <div className="customer-items-panel" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+              <div className="panel-title-bar">
+                <h2>{locale === 'id' ? 'Daftar Belanja Anda' : 'Your Shopping Bag'}</h2>
+                <span className="items-count-tag">
+                  {displayState.items.reduce((sum, item) => sum + item.qty, 0)} {locale === 'id' ? 'Item' : 'Items'}
+                </span>
+              </div>
+
+              {displayState.items.length === 0 ? (
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px', textAlign: 'center', color: 'var(--text-muted)', minHeight: '140px' }}>
+                  <div style={{ fontSize: '38px', marginBottom: '8px', opacity: 0.8 }}>🛒</div>
+                  <p style={{ fontWeight: 700, fontSize: '14.5px', margin: '0 0 4px', color: 'var(--text-main)' }}>
+                    {locale === 'id' ? 'Keranjang Belanja Masih Kosong' : 'Your Shopping Bag is Empty'}
+                  </p>
+                  <p style={{ fontSize: '12px', margin: 0 }}>
+                    {locale === 'id' ? 'Kasir siap melayani transaksi belanja Anda.' : 'Cashier is ready to scan your items.'}
+                  </p>
+                </div>
+              ) : (
                 <div className="customer-items-list">
                   {displayState.items.map((item, idx) => {
                     const hasDisc = Boolean(item.discountAmount && item.discountAmount > 0);
@@ -903,180 +1026,139 @@ function CustomerDisplayContent() {
                     );
                   })}
                 </div>
-              </div>
+              )}
+            </div>
 
-              {/* Right: Promotional Box & Payment/Total Display */}
-              <div className="customer-summary-panel" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                {/* Mini Promotional Media Banner while scanning */}
-                {displayState.promoMediaUrl && (
-                  <div style={{ borderRadius: 'var(--radius-md)', overflow: 'hidden', border: '1px solid rgba(56, 189, 248, 0.25)', background: '#0B1724', maxHeight: '150px' }}>
-                    {displayState.promoMediaType === 'VIDEO' ? (
-                      <video
-                        src={displayState.promoMediaUrl}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        style={{ width: '100%', maxHeight: '150px', objectFit: 'cover', display: 'block' }}
-                      />
-                    ) : (
-                      <img
-                        src={displayState.promoMediaUrl}
-                        alt="Promosi"
-                        style={{ width: '100%', maxHeight: '150px', objectFit: 'cover', display: 'block' }}
-                      />
-                    )}
+            {/* 2. Gross Subtotal & Total Bill / Payment / Completed */}
+            <div className="customer-summary-panel">
+              {displayState.status === 'COMPLETED' ? (
+                <div className="customer-complete-card" style={{ padding: '16px 20px', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <div>
+                    <div className="complete-icon" style={{ fontSize: '36px', marginBottom: '2px' }}>🎉</div>
+                    <h2 style={{ fontSize: '19px', fontWeight: 800, color: 'var(--color-success)', margin: '0 0 2px' }}>
+                      {locale === 'id' ? 'Pembayaran Selesai!' : 'Payment Completed!'}
+                    </h2>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '12px', margin: 0 }}>
+                      {locale === 'id' ? 'Terima kasih atas kunjungan Anda.' : 'Thank you for shopping with us.'}
+                    </p>
                   </div>
-                )}
 
-                {displayState.status === 'COMPLETED' ? (
-                  <div className="customer-complete-card" style={{ padding: '20px', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                    <div>
-                      <div className="complete-icon" style={{ fontSize: '40px', marginBottom: '4px' }}>🎉</div>
-                      <h2 style={{ fontSize: '20px', fontWeight: 800, color: 'var(--color-success)', margin: '0 0 2px' }}>
-                        {locale === 'id' ? 'Pembayaran Selesai!' : 'Payment Completed!'}
-                      </h2>
-                      <p style={{ color: 'var(--text-muted)', fontSize: '12px', margin: 0 }}>
-                        {locale === 'id' ? 'Terima kasih atas kunjungan Anda.' : 'Thank you for shopping with us.'}
-                      </p>
+                  <div className="complete-details-box" style={{ background: 'var(--bg-canvas)', borderRadius: '10px', padding: '12px 14px', border: '1px solid var(--border-subtle)' }}>
+                    <div className="c-row" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '13px' }}>
+                      <span>{locale === 'id' ? 'Total Belanja:' : 'Grand Total:'}</span>
+                      <strong>{formatCurrency(displayState.grandTotal)}</strong>
+                    </div>
+                    <div className="c-row" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '13px' }}>
+                      <span>{locale === 'id' ? 'Uang Diterima:' : 'Amount Tendered:'}</span>
+                      <span>{formatCurrency(displayState.amountPaid || 0)}</span>
+                    </div>
+                    <div className="c-row c-highlight" style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '6px', borderTop: '1px dashed var(--border-subtle)', fontSize: '15px' }}>
+                      <span style={{ fontWeight: 700 }}>{locale === 'id' ? 'Kembalian:' : 'Change Due:'}</span>
+                      <strong className="text-success" style={{ color: '#22c55e', fontSize: '17px' }}>
+                        {formatCurrency(displayState.changeDue || 0)}
+                      </strong>
+                    </div>
+                  </div>
+
+                  {/* Re-Open Rating Trigger if closed */}
+                  {displayState.enableCustomerRating !== false && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRatingPopupOpen(true);
+                        setRatingSubmitted(false);
+                      }}
+                      className="btn btn-warning"
+                      style={{ width: '100%', fontWeight: 800, padding: '10px', fontSize: '13px', background: '#f59e0b', borderColor: '#d97706', color: '#000', borderRadius: '10px' }}
+                    >
+                      ⭐ {locale === 'id' ? 'Beri Penilaian Pelayanan Kasir' : 'Rate Your Customer Experience'}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="customer-total-card" style={{ padding: '18px 20px', gap: '12px' }}>
+                  <div className="total-calculation-rows" style={{ gap: '6px' }}>
+                    <div className="calc-row">
+                      <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? 'Subtotal Kotor:' : 'Gross Subtotal:'}</span>
+                      <span style={{ fontWeight: 600 }}>{formatCurrency(displayState.subtotalGross || displayState.subtotal)}</span>
                     </div>
 
-                    <div className="complete-details-box" style={{ background: 'var(--bg-canvas)', borderRadius: '10px', padding: '12px 14px', border: '1px solid var(--border-subtle)' }}>
-                      <div className="c-row" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '13px' }}>
-                        <span>{locale === 'id' ? 'Total Belanja:' : 'Grand Total:'}</span>
-                        <strong>{formatCurrency(displayState.grandTotal)}</strong>
+                    {Boolean((displayState.lineDiscountTotal ?? 0) > 0) && (
+                      <div className="calc-row text-success">
+                        <span>🏷️ {locale === 'id' ? 'Diskon Produk (Item):' : 'Item Discounts:'}</span>
+                        <span style={{ fontWeight: 700 }}>-{formatCurrency(displayState.lineDiscountTotal || 0)}</span>
                       </div>
-                      <div className="c-row" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '13px' }}>
-                        <span>{locale === 'id' ? 'Uang Diterima:' : 'Amount Tendered:'}</span>
-                        <span>{formatCurrency(displayState.amountPaid || 0)}</span>
-                      </div>
-                      <div className="c-row c-highlight" style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '6px', borderTop: '1px dashed var(--border-subtle)', fontSize: '15px' }}>
-                        <span style={{ fontWeight: 700 }}>{locale === 'id' ? 'Kembalian:' : 'Change Due:'}</span>
-                        <strong className="text-success" style={{ color: '#22c55e', fontSize: '17px' }}>
-                          {formatCurrency(displayState.changeDue || 0)}
-                        </strong>
-                      </div>
-                    </div>
-
-                    {/* Re-Open Rating Trigger if closed */}
-                    {displayState.enableCustomerRating !== false && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setRatingPopupOpen(true);
-                          setRatingSubmitted(false);
-                        }}
-                        className="btn btn-warning"
-                        style={{ width: '100%', fontWeight: 800, padding: '12px', fontSize: '14px', background: '#f59e0b', borderColor: '#d97706', color: '#000', borderRadius: '10px' }}
-                      >
-                        ⭐ {locale === 'id' ? 'Beri Penilaian Pelayanan Kasir' : 'Rate Your Customer Experience'}
-                      </button>
                     )}
-                  </div>
-                ) : (
-                  <div className="customer-total-card">
-                    <div className="total-calculation-rows">
+
+                    {Boolean((displayState.voucherDiscountTotal ?? 0) > 0) && (
+                      <div className="calc-row" style={{ color: 'var(--brand-ocean)' }}>
+                        <span>🎟️ {locale === 'id' ? 'Potongan Voucher:' : 'Voucher Discount:'}</span>
+                        <span style={{ fontWeight: 700 }}>-{formatCurrency(displayState.voucherDiscountTotal || 0)}</span>
+                      </div>
+                    )}
+
+                    {displayState.discount > 0 && (
+                      <div className="calc-row text-success" style={{ background: 'rgba(34, 197, 94, 0.12)', padding: '4px 8px', borderRadius: 'var(--radius-sm)', margin: '2px 0', fontWeight: 800 }}>
+                        <span>✓ {locale === 'id' ? 'Total Potongan Hemat:' : 'Total Savings:'}</span>
+                        <span>-{formatCurrency(displayState.discount)}</span>
+                      </div>
+                    )}
+
+                    {displayState.tax > 0 && (
                       <div className="calc-row">
-                        <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? 'Subtotal Kotor:' : 'Gross Subtotal:'}</span>
-                        <span style={{ fontWeight: 600 }}>{formatCurrency(displayState.subtotalGross || displayState.subtotal)}</span>
-                      </div>
-
-                      {Boolean((displayState.lineDiscountTotal ?? 0) > 0) && (
-                        <div className="calc-row text-success">
-                          <span>🏷️ {locale === 'id' ? 'Diskon Produk (Item):' : 'Item Discounts:'}</span>
-                          <span style={{ fontWeight: 700 }}>-{formatCurrency(displayState.lineDiscountTotal || 0)}</span>
-                        </div>
-                      )}
-
-                      {Boolean((displayState.voucherDiscountTotal ?? 0) > 0) && (
-                        <div className="calc-row" style={{ color: 'var(--brand-ocean)' }}>
-                          <span>🎟️ {locale === 'id' ? 'Potongan Voucher:' : 'Voucher Discount:'}</span>
-                          <span style={{ fontWeight: 700 }}>-{formatCurrency(displayState.voucherDiscountTotal || 0)}</span>
-                        </div>
-                      )}
-
-                      {displayState.discount > 0 && (
-                        <div className="calc-row text-success" style={{ background: 'rgba(34, 197, 94, 0.12)', padding: '6px 10px', borderRadius: 'var(--radius-sm)', margin: '4px 0', fontWeight: 800 }}>
-                          <span>✓ {locale === 'id' ? 'Total Potongan Hemat:' : 'Total Savings:'}</span>
-                          <span>-{formatCurrency(displayState.discount)}</span>
-                        </div>
-                      )}
-
-                      {displayState.tax > 0 && (
-                        <div className="calc-row">
-                          <span>{locale === 'id' ? 'PPN (Pajak):' : 'Tax (PPN):'}</span>
-                          <span>{formatCurrency(displayState.tax)}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="grand-total-hero">
-                      <span className="grand-total-label">{locale === 'id' ? 'TOTAL HARUS DIBAYAR' : 'TOTAL AMOUNT DUE'}</span>
-                      <h1 className="grand-total-amount">
-                        {formatCurrency(displayState.grandTotal)}
-                      </h1>
-                    </div>
-
-                    {displayState.paymentMethod === 'QRIS' && (
-                      <div className="qris-display-box">
-                        <p className="qris-title">{locale === 'id' ? 'Scan QRIS untuk Pembayaran' : 'Scan QRIS to Pay'}</p>
-                        <div className="qris-code-placeholder">
-                          <div className="qris-qr-mock">📱 QRIS DINAMIS</div>
-                        </div>
-                        <span className="qris-instructions">
-                          {locale === 'id' ? 'Buka aplikasi BCA / Mandiri / GoPay / OVO / Dana / ShopeePay' : 'Open any Indonesian mobile banking or e-wallet app'}
-                        </span>
+                        <span>{locale === 'id' ? 'PPN (Pajak):' : 'Tax (PPN):'}</span>
+                        <span>{formatCurrency(displayState.tax)}</span>
                       </div>
                     )}
                   </div>
-                )}
-              </div>
+
+                  <div className="grand-total-hero" style={{ paddingTop: '10px' }}>
+                    <span className="grand-total-label">{locale === 'id' ? 'TOTAL HARUS DIBAYAR' : 'TOTAL AMOUNT DUE'}</span>
+                    <h1 className="grand-total-amount" style={{ fontSize: '32px', margin: '4px 0 0' }}>
+                      {formatCurrency(displayState.grandTotal)}
+                    </h1>
+                  </div>
+
+                  {displayState.paymentMethod === 'QRIS' && (
+                    <div className="qris-display-box" style={{ marginTop: '8px' }}>
+                      <p className="qris-title" style={{ margin: '0 0 6px', fontWeight: 700, fontSize: '13px' }}>
+                        {locale === 'id' ? 'Scan QRIS untuk Pembayaran' : 'Scan QRIS to Pay'}
+                      </p>
+                      <div className="qris-code-placeholder" style={{ padding: '12px' }}>
+                        <div className="qris-qr-mock">📱 QRIS DINAMIS</div>
+                      </div>
+                      <span className="qris-instructions" style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                        {locale === 'id' ? 'Buka aplikasi BCA / Mandiri / GoPay / OVO / Dana / ShopeePay' : 'Open any Indonesian mobile banking or e-wallet app'}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
-        )}
+        </div>
       </main>
 
-      {/* Multi-Channel Running Marquee & Real-time Footer Bar */}
+      {/* Real-time Status Footer Bar */}
       <footer
         className="customer-display-footer"
         style={{
-          padding: '6px 24px 8px',
+          padding: '8px 24px',
           display: 'flex',
-          flexDirection: 'column',
-          gap: '6px',
+          justifyContent: 'space-between',
+          alignItems: 'center',
           borderTop: '1px solid var(--border-subtle)',
+          fontSize: '11.5px',
+          color: 'var(--text-muted)',
         }}
       >
-        {/* Continuous Smooth Running Channels Ticker */}
-        {socialLinks.length > 0 && (
-          <RunningSocialChannelsMarquee
-            socialLinks={socialLinks}
-            locale={locale}
-            theme={displayTheme}
-            compact={true}
-          />
-        )}
-
-        {/* Status Line */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            fontSize: '11.5px',
-            color: 'var(--text-muted)',
-            paddingTop: socialLinks.length > 0 ? '4px' : '0',
-            borderTop: socialLinks.length > 0 ? '1px dashed rgba(255, 255, 255, 0.08)' : 'none',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#22c55e', boxShadow: '0 0 8px #22c55e' }} />
-            <span>{displayState.outletName || 'RjPOS Enterprise'} • {locale === 'id' ? 'Layar Pelanggan Interaktif' : 'Customer Display'}</span>
-          </div>
-          <span suppressHydrationWarning>
-            {locale === 'id' ? 'Sinkronisasi Realtime:' : 'Real-time Sync:'} {mounted ? lastSync.toLocaleTimeString(locale === 'id' ? 'id-ID' : 'en-US') : '--:--:--'}
-          </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#22c55e', boxShadow: '0 0 8px #22c55e' }} />
+          <span>{displayState.outletName || 'RjPOS Enterprise'} • {locale === 'id' ? 'Layar Pelanggan Interaktif' : 'Customer Display'}</span>
         </div>
+        <span suppressHydrationWarning>
+          {locale === 'id' ? 'Sinkronisasi Realtime:' : 'Real-time Sync:'} {mounted ? lastSync.toLocaleTimeString(locale === 'id' ? 'id-ID' : 'en-US') : '--:--:--'}
+        </span>
       </footer>
 
       {/* Dedicated Interactive Customer Satisfaction Rating Pop-up Modal Overlay */}

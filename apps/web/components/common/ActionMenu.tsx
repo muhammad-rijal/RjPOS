@@ -385,93 +385,96 @@ export function ActionMenu({
         )}
 
       {/* Confirmation Modal for Destructive or Protected Actions */}
-      {confirmItem && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0, 0, 0, 0.5)',
-            backdropFilter: 'blur(3px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 99990,
-            padding: '16px',
-          }}
-          onClick={() => !isConfirming && setConfirmItem(null)}
-        >
+      {confirmItem &&
+        mounted &&
+        createPortal(
           <div
             style={{
-              background: 'var(--bg-surface, #FFFFFF)',
-              color: 'var(--text-main, #102B3F)',
-              borderRadius: 'var(--radius-lg, 14px)',
-              padding: '24px',
-              maxWidth: '440px',
-              width: '100%',
-              boxShadow: '0 20px 35px -10px rgba(0,0,0,0.3)',
-              border: '1px solid var(--border-subtle)',
-              animation: 'actionMenuFadeIn 0.2s ease forwards',
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(0, 0, 0, 0.65)',
+              backdropFilter: 'blur(4px)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              zIndex: 99999,
+              padding: '16px',
             }}
-            onClick={(e) => e.stopPropagation()}
+            onClick={() => !isConfirming && setConfirmItem(null)}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
-              <div
-                style={{
-                  width: '38px',
-                  height: '38px',
-                  borderRadius: '50%',
-                  background:
-                    confirmItem.variant === 'danger'
-                      ? 'var(--color-danger-bg, #FEF2F2)'
-                      : 'var(--color-warning-bg, #FFFBEB)',
-                  color:
-                    confirmItem.variant === 'danger'
-                      ? 'var(--color-danger, #EF4444)'
-                      : 'var(--color-warning, #F59E0B)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '18px',
-                  fontWeight: 800,
-                  flexShrink: 0,
-                }}
-              >
-                {confirmItem.variant === 'danger' ? '⚠️' : '❓'}
+            <div
+              style={{
+                background: 'var(--bg-surface, #FFFFFF)',
+                color: 'var(--text-main, #102B3F)',
+                borderRadius: 'var(--radius-lg, 14px)',
+                padding: '24px',
+                maxWidth: '440px',
+                width: '100%',
+                boxShadow: '0 20px 35px -10px rgba(0,0,0,0.4)',
+                border: '1px solid var(--border-subtle)',
+                animation: 'actionMenuFadeIn 0.2s ease forwards',
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
+                <div
+                  style={{
+                    width: '38px',
+                    height: '38px',
+                    borderRadius: '50%',
+                    background:
+                      confirmItem.variant === 'danger'
+                        ? 'var(--color-danger-bg, #FEF2F2)'
+                        : 'var(--color-warning-bg, #FFFBEB)',
+                    color:
+                      confirmItem.variant === 'danger'
+                        ? 'var(--color-danger, #EF4444)'
+                        : 'var(--color-warning, #F59E0B)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '18px',
+                    fontWeight: 800,
+                    flexShrink: 0,
+                  }}
+                >
+                  {confirmItem.variant === 'danger' ? '⚠️' : '❓'}
+                </div>
+                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>
+                  {confirmItem.variant === 'danger'
+                    ? (locale === 'id' ? 'Konfirmasi Tindakan Hapus' : 'Confirm Delete Action')
+                    : (locale === 'id' ? 'Konfirmasi Tindakan' : 'Confirm Action')}
+                </h3>
               </div>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>
-                {confirmItem.variant === 'danger'
-                  ? (locale === 'id' ? 'Konfirmasi Tindakan Hapus' : 'Confirm Delete Action')
-                  : (locale === 'id' ? 'Konfirmasi Tindakan' : 'Confirm Action')}
-              </h3>
-            </div>
 
-            <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', lineHeight: 1.5, margin: '0 0 20px 0' }}>
-              {confirmItem.confirmMessage || (locale === 'id' ? 'Apakah Anda yakin ingin melanjutkan tindakan ini?' : 'Are you sure you want to proceed with this action?')}
-            </p>
+              <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', lineHeight: 1.5, margin: '0 0 20px 0' }}>
+                {confirmItem.confirmMessage || (locale === 'id' ? 'Apakah Anda yakin ingin melanjutkan tindakan ini?' : 'Are you sure you want to proceed with this action?')}
+              </p>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-              <button
-                type="button"
-                disabled={isConfirming}
-                onClick={() => setConfirmItem(null)}
-                className="btn btn-outline"
-                style={{ padding: '8px 16px', fontSize: '13px' }}
-              >
-                {t('common.cancel')}
-              </button>
-              <button
-                type="button"
-                disabled={isConfirming}
-                onClick={handleConfirmExecute}
-                className={`btn btn-${confirmItem.variant === 'danger' ? 'danger' : 'primary'}`}
-                style={{ padding: '8px 18px', fontSize: '13px', fontWeight: 700 }}
-              >
-                {isConfirming ? t('common.processing') : confirmItem.label || (locale === 'id' ? 'Ya, Lanjutkan' : 'Yes, Proceed')}
-              </button>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                <button
+                  type="button"
+                  disabled={isConfirming}
+                  onClick={() => setConfirmItem(null)}
+                  className="btn btn-outline"
+                  style={{ padding: '8px 16px', fontSize: '13px' }}
+                >
+                  {t('common.cancel')}
+                </button>
+                <button
+                  type="button"
+                  disabled={isConfirming}
+                  onClick={handleConfirmExecute}
+                  className={`btn btn-${confirmItem.variant === 'danger' ? 'danger' : 'primary'}`}
+                  style={{ padding: '8px 18px', fontSize: '13px', fontWeight: 700 }}
+                >
+                  {isConfirming ? t('common.processing') : confirmItem.label || (locale === 'id' ? 'Ya, Lanjutkan' : 'Yes, Proceed')}
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </>
   );
 }

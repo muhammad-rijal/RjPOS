@@ -7,6 +7,7 @@ import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
+import { Pagination } from '@/components/common/Pagination';
 
 interface PoLine {
   id: string;
@@ -71,19 +72,19 @@ interface PurchaseOrder {
   returns?: PoReturn[];
 }
 
-const STATUS_MAP: Record<string, { label: string; badge: string }> = {
-  DRAFT: { label: 'Draft', badge: 'badge-neutral' },
-  SUBMITTED: { label: 'Dikonfirmasi', badge: 'badge-primary' },
-  PARTIALLY_RECEIVED: { label: 'Sebagian Diterima', badge: 'badge-warning' },
-  RECEIVED: { label: 'Diterima Penuh', badge: 'badge-success' },
-  CLOSED: { label: 'Ditutup', badge: 'badge-neutral' },
-  CANCELLED: { label: 'Dibatalkan', badge: 'badge-danger' },
-};
-
 export default function PurchaseOrderDetailPage() {
   const { t, locale } = useI18n();
   const params = useParams();
   const poId = params?.id as string;
+
+  const STATUS_MAP: Record<string, { label: string; badge: string }> = {
+    DRAFT: { label: locale === 'id' ? 'Draft' : 'Draft', badge: 'badge-neutral' },
+    SUBMITTED: { label: locale === 'id' ? 'Dikonfirmasi' : 'Confirmed', badge: 'badge-primary' },
+    PARTIALLY_RECEIVED: { label: locale === 'id' ? 'Sebagian Diterima' : 'Partially Received', badge: 'badge-warning' },
+    RECEIVED: { label: locale === 'id' ? 'Diterima Penuh' : 'Fully Received', badge: 'badge-success' },
+    CLOSED: { label: locale === 'id' ? 'Ditutup' : 'Closed', badge: 'badge-neutral' },
+    CANCELLED: { label: locale === 'id' ? 'Dibatalkan' : 'Cancelled', badge: 'badge-danger' },
+  };
 
   const [po, setPo] = useState<PurchaseOrder | null>(null);
   const [loading, setLoading] = useState(true);
@@ -91,6 +92,8 @@ export default function PurchaseOrderDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [activeTab, setActiveTab] = useState<'items' | 'receipts' | 'returns'>('items');
+  const [linesPage, setLinesPage] = useState(1);
+  const [linesPageSize, setLinesPageSize] = useState(10);
 
   // Close PO Modal
   const [closeModalOpen, setCloseModalOpen] = useState(false);
@@ -109,7 +112,7 @@ export default function PurchaseOrderDetailPage() {
       const res = await api.get<PurchaseOrder>(`/procurement/purchase-orders/${poId}`);
       setPo(res);
     } catch (err: any) {
-      setError(err.message || 'Gagal memuat detail Purchase Order');
+      setError(err.message || (locale === 'id' ? 'Gagal memuat detail Purchase Order' : 'Failed to load Purchase Order details'));
     } finally {
       setLoading(false);
     }
@@ -191,12 +194,12 @@ export default function PurchaseOrderDetailPage() {
     setClosingPo(true);
     try {
       await api.post(`/procurement/purchase-orders/${poId}/close`, { notes: closeNotes });
-      showNotification('success', 'Purchase Order berhasil ditutup (Closed).');
+      showNotification('success', locale === 'id' ? 'Purchase Order berhasil ditutup (Closed).' : 'Purchase Order closed successfully.');
       setCloseModalOpen(false);
       setCloseNotes('');
       await loadPO();
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menutup Purchase Order');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menutup Purchase Order' : 'Failed to close Purchase Order'));
     } finally {
       setClosingPo(false);
     }
@@ -210,7 +213,7 @@ export default function PurchaseOrderDetailPage() {
   if (loading) {
     return (
       <div style={{ textAlign: 'center', padding: '60px', color: 'var(--text-muted)', fontSize: '14px' }}>
-        Memuat data Purchase Order...
+        {locale === 'id' ? 'Memuat data Purchase Order...' : 'Loading Purchase Order details...'}
       </div>
     );
   }
@@ -218,10 +221,10 @@ export default function PurchaseOrderDetailPage() {
   if (error || !po) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '24px' }}>
-        <div className="alert alert-danger">{error || 'Purchase Order tidak ditemukan.'}</div>
+        <div className="alert alert-danger">{error || (locale === 'id' ? 'Purchase Order tidak ditemukan.' : 'Purchase Order not found.')}</div>
         <div>
           <Link href="/procurement/orders" className="btn btn-secondary btn-sm">
-            ← Kembali ke Daftar PO
+            {locale === 'id' ? '← Kembali ke Daftar PO' : '← Back to PO List'}
           </Link>
         </div>
       </div>
@@ -301,7 +304,8 @@ export default function PurchaseOrderDetailPage() {
           </div>
 
           <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            Supplier: <strong style={{ color: 'var(--text-main)' }}>{po.supplier?.name}</strong>{' '}
+            {locale === 'id' ? 'Supplier: ' : 'Supplier: '}
+            <strong style={{ color: 'var(--text-main)' }}>{po.supplier?.name}</strong>{' '}
             <span style={{ fontFamily: 'var(--font-mono)' }}>({po.supplier?.code})</span>
           </div>
         </div>
@@ -316,7 +320,7 @@ export default function PurchaseOrderDetailPage() {
                 disabled={actionLoading}
                 onClick={() => handleAction('approve')}
               >
-                ✅ Setujui PO (Approve)
+                {locale === 'id' ? '✅ Setujui PO (Approve)' : '✅ Approve PO'}
               </button>
               <button
                 type="button"
@@ -324,14 +328,14 @@ export default function PurchaseOrderDetailPage() {
                 disabled={actionLoading}
                 onClick={() => handleAction('cancel')}
               >
-                ❌ Tolak PO (Reject)
+                {locale === 'id' ? '❌ Tolak PO (Reject)' : '❌ Reject PO'}
               </button>
             </>
           ) : (
             <>
               {canReceive && (
                 <Link href={`/procurement/receipts?poId=${po.id}`} className="btn btn-primary btn-sm">
-                  🚚 Terima Barang (GRN)
+                  {locale === 'id' ? '🚚 Terima Barang (GRN)' : '🚚 Receive Goods (GRN)'}
                 </Link>
               )}
               {canBill && (
@@ -339,7 +343,7 @@ export default function PurchaseOrderDetailPage() {
                   href={`/procurement/bills?poId=${po.id}&supplierId=${po.supplier?.id}`}
                   className="btn btn-secondary btn-sm"
                 >
-                  📄 Buat Bill (AP)
+                  {locale === 'id' ? '📄 Buat Bill (AP)' : '📄 Create Bill (AP)'}
                 </Link>
               )}
               {canReturn && (
@@ -351,7 +355,7 @@ export default function PurchaseOrderDetailPage() {
                   }
                   className="btn btn-secondary btn-sm"
                 >
-                  🔄 Retur Barang (GRN)
+                  {locale === 'id' ? '🔄 Retur Barang (GRN)' : '🔄 Return Goods (GRN)'}
                 </Link>
               )}
               {canClose && (
@@ -360,7 +364,7 @@ export default function PurchaseOrderDetailPage() {
                   className="btn btn-secondary btn-sm"
                   onClick={() => setCloseModalOpen(true)}
                 >
-                  Tutup PO
+                  {locale === 'id' ? 'Tutup PO' : 'Close PO'}
                 </button>
               )}
               {canCancel && (
@@ -370,13 +374,13 @@ export default function PurchaseOrderDetailPage() {
                   disabled={actionLoading}
                   onClick={() => handleAction('cancel')}
                 >
-                  Batalkan
+                  {locale === 'id' ? 'Batalkan' : 'Cancel'}
                 </button>
               )}
             </>
           )}
           <Link href="/procurement/orders" className="btn btn-secondary btn-sm">
-            ← Kembali
+            {locale === 'id' ? '← Kembali' : '← Back'}
           </Link>
         </div>
       </div>
@@ -400,10 +404,12 @@ export default function PurchaseOrderDetailPage() {
             <span style={{ fontSize: '20px' }}>🔒</span>
             <div>
               <strong style={{ color: 'var(--text-main)', fontSize: '14px', display: 'block' }}>
-                Purchase Order Berstatus DRAFT (Belum Disetujui)
+                {locale === 'id' ? 'Purchase Order Berstatus DRAFT (Belum Disetujui)' : 'Purchase Order is in DRAFT Status (Pending Approval)'}
               </strong>
               <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                Tindakan penerimaan barang (GRN), pembuatan tagihan vendor (Bill), dan retur terkunci hingga Purchase Order ini disetujui.
+                {locale === 'id'
+                  ? 'Tindakan penerimaan barang (GRN), pembuatan tagihan vendor (Bill), dan retur terkunci hingga Purchase Order ini disetujui.'
+                  : 'Goods receipt (GRN), vendor billing (Bill), and returns are locked until this Purchase Order is approved.'}
               </span>
             </div>
           </div>
@@ -414,7 +420,7 @@ export default function PurchaseOrderDetailPage() {
               disabled={actionLoading}
               onClick={() => handleAction('approve')}
             >
-              ✅ Setujui PO
+              {locale === 'id' ? '✅ Setujui PO' : '✅ Approve PO'}
             </button>
             <button
               type="button"
@@ -422,7 +428,7 @@ export default function PurchaseOrderDetailPage() {
               disabled={actionLoading}
               onClick={() => handleAction('cancel')}
             >
-              ❌ Tolak PO
+              {locale === 'id' ? '❌ Tolak PO' : '❌ Reject PO'}
             </button>
           </div>
         </div>
@@ -438,21 +444,21 @@ export default function PurchaseOrderDetailPage() {
       >
         <div className="card" style={{ padding: '14px 18px' }}>
           <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>
-            Tanggal Order
+            {locale === 'id' ? 'Tanggal Order' : 'Order Date'}
           </div>
           <div style={{ fontSize: '14px', fontWeight: 700 }}>{fmtDate(po.orderDate)}</div>
         </div>
 
         <div className="card" style={{ padding: '14px 18px' }}>
           <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>
-            Estimasi Tiba
+            {locale === 'id' ? 'Estimasi Tiba' : 'Expected Delivery'}
           </div>
           <div style={{ fontSize: '14px', fontWeight: 700 }}>{fmtDate(po.expectedDeliveryDate)}</div>
         </div>
 
         <div className="card" style={{ padding: '14px 18px' }}>
           <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>
-            Total Nilai PO
+            {locale === 'id' ? 'Total Nilai PO' : 'Total PO Amount'}
           </div>
           <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)' }}>
             {fmtCurrency(po.totalAmount)}
@@ -461,7 +467,7 @@ export default function PurchaseOrderDetailPage() {
 
         <div className="card" style={{ padding: '14px 18px' }}>
           <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>
-            Dipesan / Diterima
+            {locale === 'id' ? 'Dipesan / Diterima' : 'Ordered / Received'}
           </div>
           <div style={{ fontSize: '14px', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>
             {totalOrdered.toLocaleString()} / <span style={{ color: 'var(--color-success)' }}>{totalReceived.toLocaleString()}</span>
@@ -470,7 +476,7 @@ export default function PurchaseOrderDetailPage() {
 
         <div className="card" style={{ padding: '14px 18px' }}>
           <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>
-            Diretur (PRET)
+            {locale === 'id' ? 'Diretur (PRET)' : 'Returned (PRET)'}
           </div>
           <div style={{ fontSize: '14px', fontWeight: 700, color: totalReturned > 0 ? 'var(--color-danger)' : 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
             {totalReturned > 0 ? `-${totalReturned.toLocaleString()}` : '0'}
@@ -479,7 +485,7 @@ export default function PurchaseOrderDetailPage() {
 
         <div className="card" style={{ padding: '14px 18px' }}>
           <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>
-            Net Diterima
+            {locale === 'id' ? 'Net Diterima' : 'Net Received'}
           </div>
           <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--color-success)', fontFamily: 'var(--font-mono)' }}>
             {totalNetReceived.toLocaleString()}
@@ -494,21 +500,21 @@ export default function PurchaseOrderDetailPage() {
           className={`btn btn-sm ${activeTab === 'items' ? 'btn-primary' : 'btn-secondary'}`}
           onClick={() => setActiveTab('items')}
         >
-          📋 Item PO ({po.lines.length})
+          {locale === 'id' ? `📋 Item PO (${po.lines.length})` : `📋 PO Items (${po.lines.length})`}
         </button>
         <button
           type="button"
           className={`btn btn-sm ${activeTab === 'receipts' ? 'btn-primary' : 'btn-secondary'}`}
           onClick={() => setActiveTab('receipts')}
         >
-          🚚 Penerimaan GRN ({po.receipts.length})
+          {locale === 'id' ? `🚚 Penerimaan GRN (${po.receipts.length})` : `🚚 Receipts GRN (${po.receipts.length})`}
         </button>
         <button
           type="button"
           className={`btn btn-sm ${activeTab === 'returns' ? 'btn-primary' : 'btn-secondary'}`}
           onClick={() => setActiveTab('returns')}
         >
-          🔄 Riwayat Retur ({po.returns?.length || 0})
+          {locale === 'id' ? `🔄 Riwayat Retur (${po.returns?.length || 0})` : `🔄 Returns History (${po.returns?.length || 0})`}
         </button>
       </div>
 
@@ -517,28 +523,31 @@ export default function PurchaseOrderDetailPage() {
         <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
           <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>{locale === 'id' ? 'Rincian Barang & Rekonsiliasi Penerimaan' : 'Item Details & Receipt Reconciliation'}</h3>
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{po.lines.length} baris barang</span>
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+              {po.lines.length} {locale === 'id' ? 'baris barang' : 'line items'}
+            </span>
           </div>
           <div className="table-responsive">
             <table className="data-table" style={{ width: '100%' }}>
               <thead>
                 <tr>
                   <th style={{ width: '40px' }}>#</th>
-                  <th>Produk</th>
+                  <th>{locale === 'id' ? 'Produk' : 'Product'}</th>
                   <th>SKU</th>
-                  <th>Satuan</th>
-                  <th style={{ textAlign: 'right' }}>Qty Dipesan</th>
-                  <th style={{ textAlign: 'right' }}>Qty Diterima</th>
-                  <th style={{ textAlign: 'right' }}>Qty Diretur</th>
-                  <th style={{ textAlign: 'right' }}>Qty Net</th>
-                  <th style={{ textAlign: 'right' }}>Harga Satuan</th>
-                  <th style={{ textAlign: 'right' }}>Pajak</th>
+                  <th>{locale === 'id' ? 'Satuan' : 'UoM'}</th>
+                  <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Qty Dipesan' : 'Qty Ordered'}</th>
+                  <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Qty Diterima' : 'Qty Received'}</th>
+                  <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Qty Diretur' : 'Qty Returned'}</th>
+                  <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Qty Net' : 'Net Qty'}</th>
+                  <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Harga Satuan' : 'Unit Price'}</th>
+                  <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Pajak' : 'Tax'}</th>
                   <th style={{ textAlign: 'right' }}>Subtotal</th>
                   <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Status Terima' : 'Receipt Status'}</th>
                 </tr>
               </thead>
               <tbody>
-                {po.lines.map((line, idx) => {
+                {po.lines.slice((linesPage - 1) * linesPageSize, linesPage * linesPageSize).map((line, idx) => {
+                  const actualIdx = (linesPage - 1) * linesPageSize + idx;
                   const rcv = line.receiptLines?.reduce((s, r) => s + r.qtyReceived, 0) ?? line.qtyReceived ?? 0;
                   const ret = line.qtyReturned ?? 0;
                   const net = line.qtyNetReceived ?? Math.max(0, rcv - ret);
@@ -549,7 +558,7 @@ export default function PurchaseOrderDetailPage() {
 
                   return (
                     <tr key={line.id}>
-                      <td style={{ color: 'var(--text-muted)' }}>{idx + 1}</td>
+                      <td style={{ color: 'var(--text-muted)' }}>{actualIdx + 1}</td>
                       <td>
                         <strong>{line.product?.name || line.productId}</strong>
                       </td>
@@ -578,11 +587,11 @@ export default function PurchaseOrderDetailPage() {
                       </td>
                       <td style={{ textAlign: 'center' }}>
                         {full ? (
-                          <span className="badge badge-success">✓ Penuh</span>
+                          <span className="badge badge-success">{locale === 'id' ? '✓ Penuh' : '✓ Full'}</span>
                         ) : partial ? (
-                          <span className="badge badge-warning">Sebagian</span>
+                          <span className="badge badge-warning">{locale === 'id' ? 'Sebagian' : 'Partial'}</span>
                         ) : (
-                          <span className="badge badge-neutral">Belum</span>
+                          <span className="badge badge-neutral">{locale === 'id' ? 'Belum' : 'Pending'}</span>
                         )}
                       </td>
                     </tr>
@@ -592,7 +601,7 @@ export default function PurchaseOrderDetailPage() {
               <tfoot>
                 <tr style={{ backgroundColor: 'var(--bg-subtle)', fontWeight: 700 }}>
                   <td colSpan={10} style={{ textAlign: 'right', fontSize: '14px' }}>
-                    Total Nilai PO:
+                    {locale === 'id' ? 'Total Nilai PO:' : 'Total PO Value:'}
                   </td>
                   <td style={{ textAlign: 'right', fontSize: '15px', color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)' }}>
                     {fmtCurrency(po.totalAmount)}
@@ -602,6 +611,16 @@ export default function PurchaseOrderDetailPage() {
               </tfoot>
             </table>
           </div>
+          {po.lines.length > 0 && (
+            <Pagination
+              currentPage={linesPage}
+              totalItems={po.lines.length}
+              pageSize={linesPageSize}
+              onPageChange={setLinesPage}
+              onPageSizeChange={setLinesPageSize}
+              itemLabel={locale === 'id' ? 'item' : 'items'}
+            />
+          )}
         </div>
       )}
 
@@ -611,12 +630,12 @@ export default function PurchaseOrderDetailPage() {
           <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>{locale === 'id' ? 'Surat Penerimaan Barang (GRN) Terkait' : 'Linked Goods Receipt Notes (GRN)'}</h3>
             <Link href={`/procurement/receipts?poId=${po.id}`} className="btn btn-primary btn-sm">
-              + Terima Barang Baru
+              {locale === 'id' ? '+ Terima Barang Baru' : '+ New Goods Receipt'}
             </Link>
           </div>
           {po.receipts.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)', fontSize: '13px' }}>
-              Belum ada surat penerimaan barang (GRN) untuk PO ini.
+              {locale === 'id' ? 'Belum ada surat penerimaan barang (GRN) untuk PO ini.' : 'No goods receipt notes (GRN) recorded for this PO yet.'}
             </div>
           ) : (
             <div className="table-responsive">
@@ -626,8 +645,8 @@ export default function PurchaseOrderDetailPage() {
                     <th>No. GRN</th>
                     <th>{locale === 'id' ? 'Gudang Tujuan' : 'Destination Warehouse'}</th>
                     <th>{locale === 'id' ? 'Tanggal Penerimaan' : 'Received Date'}</th>
-                    <th>Jumlah Baris Item</th>
-                    <th style={{ textAlign: 'right' }}>Aksi</th>
+                    <th>{locale === 'id' ? 'Jumlah Baris Item' : 'Total Items'}</th>
+                    <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Aksi' : 'Action'}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -641,14 +660,14 @@ export default function PurchaseOrderDetailPage() {
                       <td>{r.warehouse ? `${r.warehouse.name} (${r.warehouse.code})` : '-'}</td>
                       <td>{fmtDate(r.receivedDate)}</td>
                       <td>
-                        <span className="badge badge-neutral">{r.lines.length} item</span>
+                        <span className="badge badge-neutral">{r.lines.length} {locale === 'id' ? 'item' : 'items'}</span>
                       </td>
                       <td style={{ textAlign: 'right' }}>
                         <Link
                           href={`/procurement/returns?receiptId=${r.id}`}
                           className="btn btn-secondary btn-xs"
                         >
-                          🔄 Retur dari GRN Ini
+                          {locale === 'id' ? '🔄 Retur dari GRN Ini' : '🔄 Return from this GRN'}
                         </Link>
                       </td>
                     </tr>
@@ -665,30 +684,34 @@ export default function PurchaseOrderDetailPage() {
         <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
           <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>Riwayat Retur Pembelian (Purchase Returns)</h3>
+              <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>
+                {locale === 'id' ? 'Riwayat Retur Pembelian (Purchase Returns)' : 'Purchase Returns History'}
+              </h3>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                Barang yang dikembalikan ke supplier yang tercatat dari GRN pada PO ini.
+                {locale === 'id'
+                  ? 'Barang yang dikembalikan ke supplier yang tercatat dari GRN pada PO ini.'
+                  : 'Items returned to vendor recorded from GRNs on this PO.'}
               </p>
             </div>
             <Link href="/procurement/returns" className="btn btn-secondary btn-sm">
-              Buka Modul Retur ↗
+              {locale === 'id' ? 'Buka Modul Retur ↗' : 'Open Returns Module ↗'}
             </Link>
           </div>
           {!po.returns || po.returns.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)', fontSize: '13px' }}>
-              Tidak ada riwayat retur untuk PO ini.
+              {locale === 'id' ? 'Tidak ada riwayat retur untuk PO ini.' : 'No return history for this PO.'}
             </div>
           ) : (
             <div className="table-responsive">
               <table className="data-table" style={{ width: '100%' }}>
                 <thead>
                   <tr>
-                    <th>No. Dokumen Retur</th>
-                    <th>Tanggal Retur</th>
-                    <th>Gudang Asal</th>
-                    <th>Produk</th>
-                    <th style={{ textAlign: 'right' }}>Qty Diretur</th>
-                    <th>Alasan / Keterangan</th>
+                    <th>{locale === 'id' ? 'No. Dokumen Retur' : 'Return Doc No.'}</th>
+                    <th>{locale === 'id' ? 'Tanggal Retur' : 'Return Date'}</th>
+                    <th>{locale === 'id' ? 'Gudang Asal' : 'Origin Warehouse'}</th>
+                    <th>{locale === 'id' ? 'Produk' : 'Product'}</th>
+                    <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Qty Diretur' : 'Qty Returned'}</th>
+                    <th>{locale === 'id' ? 'Alasan / Keterangan' : 'Reason / Notes'}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -719,7 +742,7 @@ export default function PurchaseOrderDetailPage() {
       {po.notes && (
         <div className="card" style={{ padding: '16px 20px' }}>
           <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>
-            Catatan PO
+            {locale === 'id' ? 'Catatan PO' : 'PO Notes'}
           </div>
           <div style={{ fontSize: '13px', lineHeight: 1.6 }}>{po.notes}</div>
         </div>
@@ -729,9 +752,13 @@ export default function PurchaseOrderDetailPage() {
       {closeModalOpen && (
         <ModalPortal isOpen={closeModalOpen} onClose={() => setCloseModalOpen(false)}>
           <div className="card" style={{ maxWidth: '480px', width: '96vw', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
-            <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '8px' }}>Tutup Purchase Order (Close PO)</h3>
+            <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '8px' }}>
+              {locale === 'id' ? 'Tutup Purchase Order (Close PO)' : 'Close Purchase Order'}
+            </h3>
             <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-              Menutup PO akan mengubah status menjadi <strong>CLOSED</strong>. Digunakan jika barang sudah selesai diterima atau sisa barang tidak akan dikirim lagi oleh supplier.
+              {locale === 'id'
+                ? 'Menutup PO akan mengubah status menjadi CLOSED. Digunakan jika barang sudah selesai diterima atau sisa barang tidak akan dikirim lagi oleh supplier.'
+                : 'Closing this PO will change its status to CLOSED. Used when items are fully received or remaining balance will not be delivered by vendor.'}
             </p>
             <form onSubmit={handleClosePO} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div className="form-group" style={{ margin: 0 }}>

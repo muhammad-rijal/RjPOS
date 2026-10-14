@@ -54,7 +54,7 @@ export default function ProfilePage() {
         setLanguage(res.preferredLanguage || 'id');
       }
     } catch (err: any) {
-      showToast('error', err?.message || 'Gagal memuat profil pengguna');
+      showToast('error', err?.message || (locale === 'id' ? 'Gagal memuat profil pengguna' : 'Failed to load user profile'));
     } finally {
       setLoading(false);
     }
@@ -67,7 +67,7 @@ export default function ProfilePage() {
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!displayName.trim()) {
-      showToast('error', 'Nama lengkap tidak boleh kosong');
+      showToast('error', locale === 'id' ? 'Nama lengkap tidak boleh kosong' : 'Display name cannot be empty');
       return;
     }
 
@@ -78,10 +78,10 @@ export default function ProfilePage() {
         preferredLanguage: language,
       });
       setLocale(language as any);
-      showToast('success', 'Profil pengguna berhasil diperbarui');
+      showToast('success', locale === 'id' ? 'Profil pengguna berhasil diperbarui' : 'User profile updated successfully');
       fetchProfile();
     } catch (err: any) {
-      showToast('error', err?.response?.data?.message || err?.message || 'Gagal memperbarui profil');
+      showToast('error', err?.response?.data?.message || err?.message || (locale === 'id' ? 'Gagal memperbarui profil' : 'Failed to update profile'));
     } finally {
       setSavingProfile(false);
     }
@@ -90,15 +90,15 @@ export default function ProfilePage() {
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!oldPassword) {
-      showToast('error', 'Password saat ini wajib diisi');
+      showToast('error', locale === 'id' ? 'Password saat ini wajib diisi' : 'Current password is required');
       return;
     }
     if (newPassword.length < 8) {
-      showToast('error', 'Password baru minimal harus 8 karakter');
+      showToast('error', locale === 'id' ? 'Password baru minimal harus 8 karakter' : 'New password must be at least 8 characters');
       return;
     }
     if (newPassword !== confirmPassword) {
-      showToast('error', 'Konfirmasi password baru tidak cocok');
+      showToast('error', locale === 'id' ? 'Konfirmasi password baru tidak cocok' : 'New password confirmation does not match');
       return;
     }
 
@@ -108,12 +108,12 @@ export default function ProfilePage() {
         oldPassword,
         newPassword,
       });
-      showToast('success', res?.message || 'Password berhasil diperbarui');
+      showToast('success', res?.message || (locale === 'id' ? 'Password berhasil diperbarui' : 'Password updated successfully'));
       setOldPassword('');
       setNewPassword('');
       setConfirmPassword('');
     } catch (err: any) {
-      showToast('error', err?.response?.data?.message || err?.message || 'Gagal mengubah password');
+      showToast('error', err?.response?.data?.message || err?.message || (locale === 'id' ? 'Gagal mengubah password' : 'Failed to change password'));
     } finally {
       setSavingPassword(false);
     }
@@ -122,11 +122,11 @@ export default function ProfilePage() {
   const handleChangePin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!/^\d{4,6}$/.test(newPin)) {
-      showToast('error', 'PIN baru harus berupa 4 hingga 6 digit angka');
+      showToast('error', locale === 'id' ? 'PIN baru harus berupa 4 hingga 6 digit angka' : 'New PIN must be 4 to 6 numeric digits');
       return;
     }
     if (newPin !== confirmPin) {
-      showToast('error', 'Konfirmasi PIN baru tidak cocok');
+      showToast('error', locale === 'id' ? 'Konfirmasi PIN baru tidak cocok' : 'New PIN confirmation does not match');
       return;
     }
 
@@ -136,13 +136,13 @@ export default function ProfilePage() {
         currentPasswordOrPin: currentPassOrPin || undefined,
         newPin,
       });
-      showToast('success', res?.message || 'PIN otorisasi berhasil diperbarui');
+      showToast('success', res?.message || (locale === 'id' ? 'PIN otorisasi berhasil diperbarui' : 'Authorization PIN updated successfully'));
       setCurrentPassOrPin('');
       setNewPin('');
       setConfirmPin('');
       fetchProfile();
     } catch (err: any) {
-      showToast('error', err?.response?.data?.message || err?.message || 'Gagal mengubah PIN');
+      showToast('error', err?.response?.data?.message || err?.message || (locale === 'id' ? 'Gagal mengubah PIN' : 'Failed to change PIN'));
     } finally {
       setSavingPin(false);
     }
@@ -157,10 +157,10 @@ export default function ProfilePage() {
     if (/[0-9]/.test(pass)) score++;
     if (/[^A-Za-z0-9]/.test(pass)) score++;
 
-    if (score <= 1) return { label: 'Sangat Lemah', color: 'var(--color-danger)', width: '25%' };
-    if (score === 2) return { label: 'Cukup', color: 'var(--color-warning)', width: '50%' };
-    if (score === 3) return { label: 'Kuat', color: 'var(--brand-ocean)', width: '75%' };
-    return { label: 'Sangat Kuat', color: 'var(--color-success)', width: '100%' };
+    if (score <= 1) return { label: locale === 'id' ? 'Sangat Lemah' : 'Very Weak', color: 'var(--color-danger)', width: '25%' };
+    if (score === 2) return { label: locale === 'id' ? 'Cukup' : 'Fair', color: 'var(--color-warning)', width: '50%' };
+    if (score === 3) return { label: locale === 'id' ? 'Kuat' : 'Strong', color: 'var(--brand-ocean)', width: '75%' };
+    return { label: locale === 'id' ? 'Sangat Kuat' : 'Very Strong', color: 'var(--color-success)', width: '100%' };
   };
 
   const passStrength = getPasswordStrength(newPassword);
@@ -168,7 +168,7 @@ export default function ProfilePage() {
   if (loading) {
     return (
       <div className="container" style={{ padding: '40px', textAlign: 'center' }}>
-        <p style={{ color: 'var(--text-muted)' }}>Memuat data profil...</p>
+        <p style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? 'Memuat data profil...' : 'Loading profile data...'}</p>
       </div>
     );
   }
@@ -208,7 +208,7 @@ export default function ProfilePage() {
               {profile?.displayName ? profile.displayName.charAt(0).toUpperCase() : 'U'}
             </div>
             <h3 style={{ fontSize: '18px', fontWeight: 800, margin: '0 0 4px 0', color: 'var(--text-main)' }}>
-              {profile?.displayName || 'Pengguna'}
+              {profile?.displayName || (locale === 'id' ? 'Pengguna' : 'User')}
             </h3>
             <span style={{ fontSize: '12px', color: 'var(--text-muted)', wordBreak: 'break-all' }}>
               {profile?.email}
@@ -218,8 +218,8 @@ export default function ProfilePage() {
                 {profile?.status}
               </span>
               {profile?.hasPin && (
-                <span className="badge badge-primary" title="PIN supervisor aktif">
-                  🔑 PIN Aktif
+                <span className="badge badge-primary" title={locale === 'id' ? 'PIN supervisor aktif' : 'Supervisor PIN active'}>
+                  🔑 {locale === 'id' ? 'PIN Aktif' : 'PIN Active'}
                 </span>
               )}
             </div>
@@ -227,12 +227,12 @@ export default function ProfilePage() {
 
           <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '16px', display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '12px' }}>
             <div>
-              <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '11px' }}>Organisasi / Perusahaan</span>
+              <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '11px' }}>{locale === 'id' ? 'Organisasi / Perusahaan' : 'Organization / Company'}</span>
               <strong style={{ color: 'var(--text-main)' }}>{profile?.organization?.name || '-'}</strong>
             </div>
 
             <div>
-              <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '11px' }}>Peran / Role</span>
+              <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '11px' }}>{locale === 'id' ? 'Peran / Role' : 'Assigned Roles'}</span>
               <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginTop: '4px' }}>
                 {profile?.roles && profile.roles.length > 0 ? (
                   profile.roles.map((r) => (
@@ -241,13 +241,13 @@ export default function ProfilePage() {
                     </span>
                   ))
                 ) : (
-                  <span style={{ color: 'var(--text-muted)' }}>Tidak ada role</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? 'Tidak ada role' : 'No roles assigned'}</span>
                 )}
               </div>
             </div>
 
             <div>
-              <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '11px' }}>Akses Outlet</span>
+              <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '11px' }}>{locale === 'id' ? 'Akses Outlet' : 'Outlet Access'}</span>
               <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginTop: '4px' }}>
                 {profile?.outlets && profile.outlets.length > 0 ? (
                   profile.outlets.map((o) => (
@@ -256,13 +256,13 @@ export default function ProfilePage() {
                     </span>
                   ))
                 ) : (
-                  <span style={{ color: 'var(--text-muted)' }}>Semua Outlet (Admin Global)</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? 'Semua Outlet (Admin Global)' : 'All Outlets (Global Admin)'}</span>
                 )}
               </div>
             </div>
 
             <div>
-              <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '11px' }}>Terdaftar Sejak</span>
+              <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '11px' }}>{locale === 'id' ? 'Terdaftar Sejak' : 'Member Since'}</span>
               <span>{profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US') : '-'}</span>
             </div>
           </div>
@@ -307,14 +307,14 @@ export default function ProfilePage() {
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   className="form-control"
-                  placeholder="Masukkan nama lengkap Anda"
+                  placeholder={locale === 'id' ? 'Masukkan nama lengkap Anda' : 'Enter your full name'}
                   required
                 />
               </div>
 
               <div>
                 <label className="form-label" style={{ fontWeight: 700 }}>
-                  Email Login (Read-only)
+                  {locale === 'id' ? 'Email Login (Hanya-baca)' : 'Login Email (Read-only)'}
                 </label>
                 <input
                   type="email"
@@ -324,7 +324,7 @@ export default function ProfilePage() {
                   style={{ background: 'var(--bg-canvas)', opacity: 0.8 }}
                 />
                 <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                  Perubahan email akun harus melalui administrator sistem.
+                  {locale === 'id' ? 'Perubahan email akun harus melalui administrator sistem.' : 'Email address changes must be handled by system administrator.'}
                 </span>
               </div>
 
@@ -348,7 +348,9 @@ export default function ProfilePage() {
                   disabled={savingProfile}
                   className="btn btn-primary"
                 >
-                  {savingProfile ? '💾 Menyimpan...' : '💾 Simpan Perubahan Profil'}
+                  {savingProfile
+                    ? (locale === 'id' ? '💾 Menyimpan...' : '💾 Saving...')
+                    : (locale === 'id' ? '💾 Simpan Perubahan Profil' : '💾 Save Profile Changes')}
                 </button>
               </div>
             </form>
@@ -366,7 +368,7 @@ export default function ProfilePage() {
                   value={oldPassword}
                   onChange={(e) => setOldPassword(e.target.value)}
                   className="form-control"
-                  placeholder="Masukkan kata sandi lama Anda"
+                  placeholder={locale === 'id' ? 'Masukkan kata sandi lama Anda' : 'Enter your current password'}
                   required
                 />
               </div>
@@ -380,7 +382,7 @@ export default function ProfilePage() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   className="form-control"
-                  placeholder="Masukkan kata sandi baru"
+                  placeholder={locale === 'id' ? 'Masukkan kata sandi baru' : 'Enter new password'}
                   required
                 />
 
@@ -390,7 +392,7 @@ export default function ProfilePage() {
                       <div style={{ height: '100%', width: passStrength.width, background: passStrength.color, transition: 'all 0.3s' }} />
                     </div>
                     <span style={{ fontSize: '11px', color: passStrength.color, fontWeight: 700, marginTop: '4px', display: 'block' }}>
-                      Kekuatan: {passStrength.label}
+                      {locale === 'id' ? 'Kekuatan:' : 'Strength:'} {passStrength.label}
                     </span>
                   </div>
                 )}
@@ -405,7 +407,7 @@ export default function ProfilePage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   className="form-control"
-                  placeholder="Ketik ulang kata sandi baru"
+                  placeholder={locale === 'id' ? 'Ketik ulang kata sandi baru' : 'Re-enter new password'}
                   required
                 />
               </div>
@@ -416,7 +418,9 @@ export default function ProfilePage() {
                   disabled={savingPassword}
                   className="btn btn-primary"
                 >
-                  {savingPassword ? '🔒 Memperbarui...' : '🔒 Perbarui Kata Sandi'}
+                  {savingPassword
+                    ? (locale === 'id' ? '🔒 Memperbarui...' : '🔒 Updating...')
+                    : (locale === 'id' ? '🔒 Perbarui Kata Sandi' : '🔒 Update Password')}
                 </button>
               </div>
             </form>
@@ -426,7 +430,7 @@ export default function ProfilePage() {
           {activeTab === 'pin' && (
             <form onSubmit={handleChangePin} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={{ background: 'rgba(59, 130, 246, 0.08)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '14px', fontSize: '12px', color: 'var(--text-muted)' }}>
-                ℹ️ <strong>PIN Supervisor / Kasir</strong> digunakan untuk otorisasi cepat saat transaksi di layar POS (seperti pembatalan pesanan, diskon manual, void item, atau buka laci kas).
+                ℹ️ <strong>{locale === 'id' ? 'PIN Supervisor / Kasir' : 'Supervisor / Cashier PIN'}</strong> {locale === 'id' ? 'digunakan untuk otorisasi cepat saat transaksi di layar POS (seperti pembatalan pesanan, diskon manual, void item, atau buka laci kas).' : 'is used for quick authorization during POS operations (such as voiding orders, manual discounts, item voids, or opening the cash drawer).'}
               </div>
 
               {profile?.hasPin && (
@@ -439,7 +443,7 @@ export default function ProfilePage() {
                     value={currentPassOrPin}
                     onChange={(e) => setCurrentPassOrPin(e.target.value)}
                     className="form-control"
-                    placeholder="Masukkan PIN lama atau kata sandi login Anda"
+                    placeholder={locale === 'id' ? 'Masukkan PIN lama atau kata sandi login Anda' : 'Enter your old PIN or account password'}
                   />
                 </div>
               )}
@@ -454,7 +458,7 @@ export default function ProfilePage() {
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ''))}
                   className="form-control"
-                  placeholder="Contoh: 123456"
+                  placeholder={locale === 'id' ? 'Contoh: 123456' : 'Example: 123456'}
                   required
                 />
               </div>
@@ -469,7 +473,7 @@ export default function ProfilePage() {
                   value={confirmPin}
                   onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, ''))}
                   className="form-control"
-                  placeholder="Ketik ulang PIN baru"
+                  placeholder={locale === 'id' ? 'Ketik ulang PIN baru' : 'Re-enter new PIN'}
                   required
                 />
               </div>
@@ -480,7 +484,9 @@ export default function ProfilePage() {
                   disabled={savingPin}
                   className="btn btn-primary"
                 >
-                  {savingPin ? '🔑 Menyimpan PIN...' : '🔑 Simpan PIN Otorisasi'}
+                  {savingPin
+                    ? (locale === 'id' ? '🔑 Menyimpan PIN...' : '🔑 Saving PIN...')
+                    : (locale === 'id' ? '🔑 Simpan PIN Otorisasi' : '🔑 Save Authorization PIN')}
                 </button>
               </div>
             </form>

@@ -16,6 +16,8 @@ export default function MarketingInsightsPage() {
   const [selectedRfmSegment, setSelectedRfmSegment] = useState<any | null>(null);
   const [searchCustomerQuery, setSearchCustomerQuery] = useState('');
   const [selectedMatrixQuadrant, setSelectedMatrixQuadrant] = useState<'ALL' | 'STARS' | 'PLOWHORSES' | 'PUZZLES' | 'DOGS'>('ALL');
+  const [rfmModalPage, setRfmModalPage] = useState(1);
+  const RFM_MODAL_PAGE_SIZE = 15;
 
   useEffect(() => {
     const handleOutletChanged = () => {
@@ -54,13 +56,26 @@ export default function MarketingInsightsPage() {
 
   const handleExportCsv = () => {
     if (!marketingData) return;
+    const isId = locale === 'id';
     const rows: (string | number)[][] = [];
-    rows.push(['Kategori Analisis', 'Rekomendasi / Item', 'Detail Target', 'Tindakan Disarankan', 'Proyeksi Hemat / Metrik']);
+    rows.push([
+      isId ? 'Kategori Analisis' : 'Analysis Category',
+      isId ? 'Rekomendasi / Item' : 'Recommendation / Item',
+      isId ? 'Detail Target' : 'Target Detail',
+      isId ? 'Tindakan Disarankan' : 'Recommended Action',
+      isId ? 'Proyeksi Hemat / Metrik' : 'Projected Savings / Metric'
+    ]);
 
     // CSAT Insights Export
     if (csatData && csatData.hasData) {
       (csatData.cashierLeaderboard || []).forEach((c: any) => {
-        rows.push(['CSAT Kasir', c.cashierName, `Skor Rata-rata: ${c.avgCsat}/5 (${c.ratedCount} ulasan)`, `Kekuatan Utama: ${c.topTag}`, `Bintang 5: ${c.fiveStarRate}%`]);
+        rows.push([
+          isId ? 'CSAT Kasir' : 'Cashier CSAT',
+          c.cashierName,
+          isId ? `Skor Rata-rata: ${c.avgCsat}/5 (${c.ratedCount} ulasan)` : `Average Score: ${c.avgCsat}/5 (${c.ratedCount} reviews)`,
+          isId ? `Kekuatan Utama: ${c.topTag}` : `Primary Strength: ${c.topTag}`,
+          isId ? `Bintang 5: ${c.fiveStarRate}%` : `5-Star: ${c.fiveStarRate}%`
+        ]);
       });
     }
 
@@ -68,17 +83,35 @@ export default function MarketingInsightsPage() {
     if (productMatrix && productMatrix.hasData) {
       ['stars', 'plowhorses', 'puzzles', 'dogs'].forEach((quadKey) => {
         (productMatrix[quadKey] || []).forEach((p: any) => {
-          rows.push([`Matriks Produk: ${p.quadrant}`, p.name, `Terjual: ${p.totalQty} pcs (Omset: Rp ${p.totalRevenue.toLocaleString('id-ID')})`, p.strategy, `Margin: ${p.marginPercent}% (Laba: Rp ${p.grossProfit.toLocaleString('id-ID')})`]);
+          rows.push([
+            `${isId ? 'Matriks Produk' : 'Product Matrix'}: ${p.quadrant}`,
+            p.name,
+            isId ? `Terjual: ${p.totalQty} pcs (Omset: Rp ${p.totalRevenue.toLocaleString('id-ID')})` : `Sold: ${p.totalQty} pcs (Revenue: Rp ${p.totalRevenue.toLocaleString('en-US')})`,
+            p.strategy,
+            isId ? `Margin: ${p.marginPercent}% (Laba: Rp ${p.grossProfit.toLocaleString('id-ID')})` : `Margin: ${p.marginPercent}% (Profit: Rp ${p.grossProfit.toLocaleString('en-US')})`
+          ]);
         });
       });
     }
 
     (marketingData.marketBasketRules || []).forEach((m: any) => {
-      rows.push(['Frequently Bought Together', `${m.productAName} + ${m.productBName}`, `Frekuensi dibeli bersama: ${m.pairCount}x`, 'Buat Promo Bundle Hemat', `Estimasi diskon: ${m.estimatedSavingPercent}%`]);
+      rows.push([
+        'Frequently Bought Together',
+        `${m.productAName} + ${m.productBName}`,
+        isId ? `Frekuensi dibeli bersama: ${m.pairCount}x` : `Purchased together: ${m.pairCount}x`,
+        isId ? 'Buat Promo Bundle Hemat' : 'Create Value Bundle Promo',
+        isId ? `Estimasi diskon: ${m.estimatedSavingPercent}%` : `Estimated discount: ${m.estimatedSavingPercent}%`
+      ]);
     });
 
     deadstockItems.forEach((d: any) => {
-      rows.push(['Dead Stock Liquidation', d.productName, `Stok: ${d.stockOnHand} pcs (Modal: Rp ${(d.stalledCapital || 0).toLocaleString('id-ID')})`, d.recommendedAction, `Diskon: ${d.recommendedDiscountPercent}%`]);
+      rows.push([
+        'Dead Stock Liquidation',
+        d.productName,
+        isId ? `Stok: ${d.stockOnHand} pcs (Modal: Rp ${(d.stalledCapital || 0).toLocaleString('id-ID')})` : `Stock: ${d.stockOnHand} pcs (Capital: Rp ${(d.stalledCapital || 0).toLocaleString('en-US')})`,
+        d.recommendedAction,
+        isId ? `Diskon: ${d.recommendedDiscountPercent}%` : `Discount: ${d.recommendedDiscountPercent}%`
+      ]);
     });
 
     (marketingData.rfmSegments || []).forEach((rfm: any) => {
@@ -95,11 +128,11 @@ export default function MarketingInsightsPage() {
 
     staffItems.forEach((s: any) => {
       rows.push([
-        'Kinerja Kasir & Up-Selling',
+        isId ? 'Kinerja Kasir & Up-Selling' : 'Cashier & Up-Selling Performance',
         s.cashierName,
-        `Transaksi: ${s.orderCount}x | Omset: Rp ${s.totalRevenue.toLocaleString('id-ID')}`,
-        `Grade: ${s.performanceGrade} | Rata-rata per Struk: Rp ${s.avgOrderValue.toLocaleString('id-ID')}`,
-        `Produk Top: ${s.topSoldProduct || '-'}`
+        isId ? `Transaksi: ${s.orderCount}x | Omset: Rp ${s.totalRevenue.toLocaleString('id-ID')}` : `Orders: ${s.orderCount}x | Revenue: Rp ${s.totalRevenue.toLocaleString('en-US')}`,
+        isId ? `Grade: ${s.performanceGrade} | Rata-rata per Struk: Rp ${s.avgOrderValue.toLocaleString('id-ID')}` : `Grade: ${s.performanceGrade} | Avg per Receipt: Rp ${s.avgOrderValue.toLocaleString('en-US')}`,
+        isId ? `Produk Top: ${s.topSoldProduct || '-'}` : `Top Product: ${s.topSoldProduct || '-'}`
       ]);
     });
 
@@ -123,6 +156,9 @@ export default function MarketingInsightsPage() {
     );
   });
 
+  const totalModalPages = Math.ceil(filteredCustomers.length / RFM_MODAL_PAGE_SIZE) || 1;
+  const paginatedModalCustomers = filteredCustomers.slice((rfmModalPage - 1) * RFM_MODAL_PAGE_SIZE, rfmModalPage * RFM_MODAL_PAGE_SIZE);
+
   return (
     <div className="container" style={{ paddingBottom: '40px' }}>
       {/* Page Header */}
@@ -132,21 +168,23 @@ export default function MarketingInsightsPage() {
       >
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span>💡</span> Rekomendasi Marketing &amp; Business Insights
+            <span>💡</span> {locale === 'id' ? 'Rekomendasi Marketing & Business Insights' : 'Marketing Recommendations & Business Insights'}
           </h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: '4px' }}>
-            Intelijen bisnis berbasis transaksi: Market Basket Bundling, RFM Pelanggan, Jam Ramai, Kinerja Kasir &amp; ROI Promo
+            {locale === 'id'
+              ? 'Intelijen bisnis berbasis transaksi: Market Basket Bundling, RFM Pelanggan, Jam Ramai, Kinerja Kasir & ROI Promo'
+              : 'Transaction-based business intelligence: Market Basket Bundling, Customer RFM, Peak Hours, Staff Performance & Promo ROI'}
           </p>
         </div>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <button type="button" onClick={loadInsights} className="btn btn-secondary">
-            🔄 Refresh Analisis
+            🔄 {locale === 'id' ? 'Refresh Analisis' : 'Refresh Insights'}
           </button>
           <Link href="/reports" className="btn btn-secondary">
-            📊 Pusat Laporan →
+            📊 {locale === 'id' ? 'Pusat Laporan →' : 'Reports Center →'}
           </Link>
           <button type="button" onClick={handleExportCsv} className="btn btn-primary">
-            📥 Export CSV
+            📥 {locale === 'id' ? 'Export CSV' : 'Export CSV'}
           </button>
         </div>
       </div>
@@ -155,43 +193,57 @@ export default function MarketingInsightsPage() {
       {marketingData?.kpis && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '20px' }}>
           <div className="card" style={{ padding: '16px', borderLeft: '4px solid var(--brand-ocean)' }}>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>Omset Transaksi (90 Hari)</div>
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
+              {locale === 'id' ? 'Omset Transaksi (90 Hari)' : 'Transaction Revenue (90 Days)'}
+            </div>
             <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '4px' }}>
               Rp {(marketingData.kpis.totalRevenue90d || 0).toLocaleString('id-ID')}
             </div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              Dari {marketingData.kpis.totalOrders90d || 0} transaksi berhasil
+              {locale === 'id'
+                ? `Dari ${marketingData.kpis.totalOrders90d || 0} transaksi berhasil`
+                : `From ${marketingData.kpis.totalOrders90d || 0} completed orders`}
             </div>
           </div>
 
           <div className="card" style={{ padding: '16px', borderLeft: '4px solid #10b981' }}>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>Rata-rata Nilai Belanja (AOV)</div>
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
+              {locale === 'id' ? 'Rata-rata Nilai Belanja (AOV)' : 'Average Order Value (AOV)'}
+            </div>
             <div style={{ fontSize: '20px', fontWeight: 800, color: '#10b981', marginTop: '4px' }}>
               Rp {(marketingData.kpis.avgOrderValue || 0).toLocaleString('id-ID')}
             </div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              Basket: ~{marketingData.kpis.avgBasketSize || 0} pcs / keranjang
+              {locale === 'id'
+                ? `Basket: ~${marketingData.kpis.avgBasketSize || 0} pcs / keranjang`
+                : `Basket: ~${marketingData.kpis.avgBasketSize || 0} pcs / cart`}
             </div>
           </div>
 
           <div className="card" style={{ padding: '16px', borderLeft: '4px solid #8b5cf6' }}>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>Tingkat Retensi Pelanggan</div>
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
+              {locale === 'id' ? 'Tingkat Retensi Pelanggan' : 'Customer Retention Rate'}
+            </div>
             <div style={{ fontSize: '20px', fontWeight: 800, color: '#8b5cf6', marginTop: '4px' }}>
               {(marketingData.kpis.retentionRate || 0)}%
             </div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              Pelanggan Loyal &amp; Juara (RFM)
+              {locale === 'id' ? 'Pelanggan Loyal & Juara (RFM)' : 'Loyal & Champion Customers (RFM)'}
             </div>
           </div>
 
           {hourlyCategory?.peakHour && (
             <div className="card" style={{ padding: '16px', borderLeft: '4px solid #f59e0b' }}>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>Jam Puncak Belanja (Peak Hour)</div>
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
+                {locale === 'id' ? 'Jam Puncak Belanja (Peak Hour)' : 'Peak Shopping Hour'}
+              </div>
               <div style={{ fontSize: '20px', fontWeight: 800, color: '#f59e0b', marginTop: '4px' }}>
                 {hourlyCategory.peakHour.hourLabel}
               </div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                {hourlyCategory.peakHour.orderCount} transaksi (Rp {hourlyCategory.peakHour.totalRevenue.toLocaleString('id-ID')})
+                {locale === 'id'
+                  ? `${hourlyCategory.peakHour.orderCount} transaksi (Rp ${hourlyCategory.peakHour.totalRevenue.toLocaleString('id-ID')})`
+                  : `${hourlyCategory.peakHour.orderCount} orders (Rp ${hourlyCategory.peakHour.totalRevenue.toLocaleString('en-US')})`}
               </div>
             </div>
           )}
@@ -201,16 +253,16 @@ export default function MarketingInsightsPage() {
       {/* Navigation Sub-Tabs */}
       <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '12px', marginBottom: '16px' }}>
         {[
-          { key: 'ALL', label: '🌟 Semua Analisis' },
-          { key: 'CSAT_INSIGHTS', label: '⭐ Kepuasan Pelanggan (CSAT)' },
-          { key: 'PRODUCT_MATRIX', label: '📊 Matriks Produk 4-Kuadran' },
-          { key: 'HOURLY', label: '⏰ Jam Ramai & Kategori' },
-          { key: 'STAFF', label: '👨‍💼 Kinerja & Up-Selling Kasir' },
-          { key: 'BUNDLING', label: '🎯 Bundling Produk (Market Basket)' },
-          { key: 'RFM', label: '👥 Segmentasi Pelanggan (RFM)' },
-          { key: 'PAYMENTS', label: '💳 Preferensi Pembayaran' },
-          { key: 'DEADSTOCK', label: '📦 Cuci Gudang Stok Mati' },
-          { key: 'PROMO_ROI', label: '📈 Evaluasi ROI Promo' },
+          { key: 'ALL', label: locale === 'id' ? '🌟 Semua Analisis' : '🌟 All Analyses' },
+          { key: 'CSAT_INSIGHTS', label: locale === 'id' ? '⭐ Kepuasan Pelanggan (CSAT)' : '⭐ Customer Satisfaction (CSAT)' },
+          { key: 'PRODUCT_MATRIX', label: locale === 'id' ? '📊 Matriks Produk 4-Kuadran' : '📊 4-Quadrant Product Matrix' },
+          { key: 'HOURLY', label: locale === 'id' ? '⏰ Jam Ramai & Kategori' : '⏰ Peak Hours & Categories' },
+          { key: 'STAFF', label: locale === 'id' ? '👨‍💼 Kinerja & Up-Selling Kasir' : '👨‍💼 Cashier Performance & Up-Selling' },
+          { key: 'BUNDLING', label: locale === 'id' ? '🎯 Bundling Produk (Market Basket)' : '🎯 Product Bundling (Market Basket)' },
+          { key: 'RFM', label: locale === 'id' ? '👥 Segmentasi Pelanggan (RFM)' : '👥 Customer Segmentation (RFM)' },
+          { key: 'PAYMENTS', label: locale === 'id' ? '💳 Preferensi Pembayaran' : '💳 Payment Preferences' },
+          { key: 'DEADSTOCK', label: locale === 'id' ? '📦 Cuci Gudang Stok Mati' : '📦 Dead Stock Liquidation' },
+          { key: 'PROMO_ROI', label: locale === 'id' ? '📈 Evaluasi ROI Promo' : '📈 Promo ROI Evaluation' },
         ].map((tab) => (
           <button
             key={tab.key}
@@ -228,15 +280,17 @@ export default function MarketingInsightsPage() {
       {loading ? (
         <div className="card" style={{ padding: '64px', textAlign: 'center', color: 'var(--text-muted)' }}>
           <div style={{ fontSize: '36px', marginBottom: '12px' }}>⏳</div>
-          <div style={{ fontWeight: 600 }}>Memuat analisis intelijen transaksi...</div>
-          <div style={{ fontSize: '13px', marginTop: '4px' }}>Algoritma sedang memproses data transaksi Anda</div>
+          <div style={{ fontWeight: 600 }}>{locale === 'id' ? 'Memuat analisis intelijen transaksi...' : 'Loading transaction intelligence...'}</div>
+          <div style={{ fontSize: '13px', marginTop: '4px' }}>{locale === 'id' ? 'Algoritma sedang memproses data transaksi Anda' : 'Algorithm is processing your transaction data'}</div>
         </div>
       ) : !marketingData ? (
         <div className="card" style={{ padding: '64px', textAlign: 'center', color: 'var(--text-muted)' }}>
           <div style={{ fontSize: '36px', marginBottom: '12px' }}>📭</div>
-          <div style={{ fontWeight: 600 }}>Belum ada data transaksi yang cukup</div>
+          <div style={{ fontWeight: 600 }}>{locale === 'id' ? 'Belum ada data transaksi yang cukup' : 'Not enough transaction data yet'}</div>
           <div style={{ fontSize: '13px', marginTop: '4px' }}>
-            Lakukan transaksi di POS kasir untuk melihat rekomendasi &amp; analitik otomatis.
+            {locale === 'id'
+              ? 'Lakukan transaksi di POS kasir untuk melihat rekomendasi & analitik otomatis.'
+              : 'Perform sales in POS cashier to view automated recommendations & analytics.'}
           </div>
         </div>
       ) : (
@@ -247,24 +301,28 @@ export default function MarketingInsightsPage() {
             <div className="card" style={{ padding: '22px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '8px' }}>
                 <h3 style={{ fontSize: '17px', fontWeight: 800, margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>⭐</span> Intelijen Kepuasan Pelanggan &amp; Mutu Pelayanan Kasir (CSAT)
+                  <span>⭐</span> {locale === 'id' ? 'Intelijen Kepuasan Pelanggan & Mutu Pelayanan Kasir (CSAT)' : 'Customer Satisfaction & Cashier Service Intelligence (CSAT)'}
                 </h3>
                 {csatData?.hasData && (
                   <span className="badge badge-warning" style={{ fontSize: '12px', padding: '4px 12px', fontWeight: 800 }}>
-                    ⭐ Skor CSAT: {csatData.averageCsat} / 5.0 ({csatData.totalRatings} ulasan)
+                    ⭐ {locale === 'id' ? `Skor CSAT: ${csatData.averageCsat} / 5.0 (${csatData.totalRatings} ulasan)` : `CSAT Score: ${csatData.averageCsat} / 5.0 (${csatData.totalRatings} reviews)`}
                   </span>
                 )}
               </div>
               <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '18px', lineHeight: 1.5 }}>
-                Analisis kepuasan pelanggan secara per kasir dan sentimen pelayanan, beserta korelasi nilai belanja pelanggan yang puas.
+                {locale === 'id'
+                  ? 'Analisis kepuasan pelanggan secara per kasir dan sentimen pelayanan, beserta korelasi nilai belanja pelanggan yang puas.'
+                  : 'Customer satisfaction analysis per cashier and service sentiment, with basket size correlation for satisfied shoppers.'}
               </p>
 
               {!csatData || !csatData.hasData ? (
                 <div style={{ padding: '32px', textAlign: 'center', background: 'var(--bg-canvas)', borderRadius: 'var(--radius-md)', border: '1px dashed var(--border-subtle)' }}>
                   <div style={{ fontSize: '32px', marginBottom: '8px' }}>⭐</div>
-                  <div style={{ fontWeight: 700, fontSize: '14px' }}>Belum ada data rating kepuasan yang terkumpul</div>
+                  <div style={{ fontWeight: 700, fontSize: '14px' }}>{locale === 'id' ? 'Belum ada data rating kepuasan yang terkumpul' : 'No satisfaction rating data collected yet'}</div>
                   <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0' }}>
-                    Pastikan pengaturan rating outlet diaktifkan dan pelanggan mengisi rating di layar kedua saat pembayaran selesai.
+                    {locale === 'id'
+                      ? 'Pastikan pengaturan rating outlet diaktifkan dan pelanggan mengisi rating di layar kedua saat pembayaran selesai.'
+                      : 'Ensure outlet rating setting is enabled and customers submit ratings on the customer-facing screen after checkout.'}
                   </p>
                 </div>
               ) : (
@@ -272,44 +330,52 @@ export default function MarketingInsightsPage() {
                   {/* CSAT Metric Cards */}
                   <div className="grid-4" style={{ gap: '12px' }}>
                     <div style={{ background: 'rgba(245, 158, 11, 0.08)', border: '1px solid rgba(245, 158, 11, 0.25)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>Rata-rata Skor Bintang</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
+                        {locale === 'id' ? 'Rata-rata Skor Bintang' : 'Average Star Rating'}
+                      </div>
                       <div style={{ fontSize: '24px', fontWeight: 900, color: '#f59e0b', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
                         ⭐ {csatData.averageCsat} <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)' }}>/ 5.0</span>
                       </div>
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                        Dari {csatData.totalRatings} transaksi dinilai
+                        {locale === 'id' ? `Dari ${csatData.totalRatings} transaksi dinilai` : `From ${csatData.totalRatings} rated transactions`}
                       </div>
                     </div>
 
                     <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>Tingkat Bintang 5 (Delight)</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
+                        {locale === 'id' ? 'Tingkat Bintang 5 (Delight)' : '5-Star Rate (Delight)'}
+                      </div>
                       <div style={{ fontSize: '24px', fontWeight: 900, color: 'var(--color-success)', marginTop: '4px' }}>
                         {csatData.fiveStarRate}%
                       </div>
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                        Sangat puas dengan pelayanan
+                        {locale === 'id' ? 'Sangat puas dengan pelayanan' : 'Highly satisfied with service'}
                       </div>
                     </div>
 
                     <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>Belanja Pelanggan Puas</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
+                        {locale === 'id' ? 'Belanja Pelanggan Puas' : 'Satisfied Customer Spending'}
+                      </div>
                       <div style={{ fontSize: '20px', fontWeight: 900, color: 'var(--brand-ocean)', marginTop: '4px' }}>
                         Rp {csatData.basketSizeComparison?.highCsatAvgSpending?.toLocaleString('id-ID') || 0}
                       </div>
                       <div style={{ fontSize: '11px', color: 'var(--color-success)', marginTop: '2px', fontWeight: 600 }}>
                         {csatData.basketSizeComparison?.upliftPercent > 0
-                          ? `+${csatData.basketSizeComparison.upliftPercent}% vs pelanggan netral`
-                          : 'Rata-rata per struk belanja'}
+                          ? `+${csatData.basketSizeComparison.upliftPercent}% ${locale === 'id' ? 'vs pelanggan netral' : 'vs neutral customers'}`
+                          : (locale === 'id' ? 'Rata-rata per struk belanja' : 'Average per receipt')}
                       </div>
                     </div>
 
                     <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>Faktor Paling Disukai</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
+                        {locale === 'id' ? 'Faktor Paling Disukai' : 'Top Satisfaction Factor'}
+                      </div>
                       <div style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text-main)', marginTop: '8px' }}>
-                        {csatData.tagBreakdown?.[0]?.tag || 'Pelayanan Standar'}
+                        {csatData.tagBreakdown?.[0]?.tag || (locale === 'id' ? 'Pelayanan Standar' : 'Standard Service')}
                       </div>
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                        {csatData.tagBreakdown?.[0]?.count || 0} suara ({csatData.tagBreakdown?.[0]?.percent || 0}%)
+                        {csatData.tagBreakdown?.[0]?.count || 0} {locale === 'id' ? 'suara' : 'votes'} ({csatData.tagBreakdown?.[0]?.percent || 0}%)
                       </div>
                     </div>
                   </div>
@@ -319,17 +385,17 @@ export default function MarketingInsightsPage() {
                     {/* Cashier Leaderboard */}
                     <div style={{ background: 'var(--bg-canvas)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
                       <h4 style={{ fontSize: '14px', fontWeight: 700, margin: '0 0 12px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span>🏆</span> Peringkat Kinerja &amp; Kepuasan Staf Kasir:
+                        <span>🏆</span> {locale === 'id' ? 'Peringkat Kinerja & Kepuasan Staf Kasir:' : 'Cashier Performance & CSAT Leaderboard:'}
                       </h4>
-                      <div style={{ overflowX: 'auto' }}>
-                        <table className="data-table" style={{ margin: 0, fontSize: '12px' }}>
+                      <div className="table-responsive" style={{ overflowX: 'auto' }}>
+                        <table className="data-table" style={{ margin: 0, fontSize: '12px', width: '100%' }}>
                           <thead>
                             <tr>
-                              <th>Kasir</th>
-                              <th style={{ textAlign: 'center' }}>Total Rating</th>
-                              <th style={{ textAlign: 'center' }}>Skor CSAT</th>
-                              <th style={{ textAlign: 'center' }}>Bintang 5</th>
-                              <th>Kekuatan Utama</th>
+                              <th>{locale === 'id' ? 'Kasir' : 'Cashier'}</th>
+                              <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Total Rating' : 'Total Ratings'}</th>
+                              <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Skor CSAT' : 'CSAT Score'}</th>
+                              <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Bintang 5' : '5-Star'}</th>
+                              <th>{locale === 'id' ? 'Kekuatan Utama' : 'Key Strength'}</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -337,7 +403,7 @@ export default function MarketingInsightsPage() {
                               <tr key={c.cashierId || cIdx}>
                                 <td>
                                   <strong>{c.cashierName}</strong>
-                                  {cIdx === 0 && <span className="badge badge-warning" style={{ marginLeft: '6px', fontSize: '10px' }}>👑 Juara Pelayanan</span>}
+                                  {cIdx === 0 && <span className="badge badge-warning" style={{ marginLeft: '6px', fontSize: '10px' }}>👑 {locale === 'id' ? 'Juara Pelayanan' : 'Service Champion'}</span>}
                                 </td>
                                 <td style={{ textAlign: 'center', fontWeight: 600 }}>{c.ratedCount}x</td>
                                 <td style={{ textAlign: 'center' }}>
@@ -359,7 +425,7 @@ export default function MarketingInsightsPage() {
                     {/* Sentiment Tag Driver Breakdown */}
                     <div style={{ background: 'var(--bg-canvas)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
                       <h4 style={{ fontSize: '14px', fontWeight: 700, margin: '0 0 12px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span>💬</span> Faktor &amp; Sentimen Pendorong Kepuasan:
+                        <span>💬</span> {locale === 'id' ? 'Faktor & Sentimen Pendorong Kepuasan:' : 'Drivers & Sentiment Breakdown:'}
                       </h4>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                         {csatData.tagBreakdown?.map((tagItem: any, tIdx: number) => (
@@ -389,7 +455,7 @@ export default function MarketingInsightsPage() {
                       {csatData.actionableAdvice && csatData.actionableAdvice.length > 0 && (
                         <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px dashed var(--border-subtle)' }}>
                           <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--brand-ocean)', marginBottom: '6px' }}>
-                            💡 Rekomendasi Peningkatan Mutu:
+                            💡 {locale === 'id' ? 'Rekomendasi Peningkatan Mutu:' : 'Quality Improvement Recommendations:'}
                           </div>
                           {csatData.actionableAdvice.map((adv: string, aIdx: number) => (
                             <div key={aIdx} style={{ fontSize: '12px', color: 'var(--text-main)', marginBottom: '4px', lineHeight: 1.4 }}>
@@ -410,24 +476,30 @@ export default function MarketingInsightsPage() {
             <div className="card" style={{ padding: '22px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '8px' }}>
                 <h3 style={{ fontSize: '17px', fontWeight: 800, margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>📊</span> Matriks Portofolio Produk 4-Kuadran (Product Portfolio Matrix)
+                  <span>📊</span> {locale === 'id' ? 'Matriks Portofolio Produk 4-Kuadran (Product Portfolio Matrix)' : '4-Quadrant Product Portfolio Matrix'}
                 </h3>
                 {productMatrix?.hasData && (
                   <span className="badge badge-primary" style={{ fontSize: '12px', padding: '4px 12px' }}>
-                    Ambang Batas: ~{productMatrix.summary?.avgVolume} pcs / {productMatrix.summary?.avgMargin}% Margin
+                    {locale === 'id'
+                      ? `Ambang Batas: ~${productMatrix.summary?.avgVolume} pcs / ${productMatrix.summary?.avgMargin}% Margin`
+                      : `Threshold: ~${productMatrix.summary?.avgVolume} pcs / ${productMatrix.summary?.avgMargin}% Margin`}
                   </span>
                 )}
               </div>
               <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '18px', lineHeight: 1.5 }}>
-                Klasifikasi produk berdasarkan volume penjualan vs persentase margin keuntungan untuk menentukan strategi pricing, promosi, dan restock.
+                {locale === 'id'
+                  ? 'Klasifikasi produk berdasarkan volume penjualan vs persentase margin keuntungan untuk menentukan strategi pricing, promosi, dan restock.'
+                  : 'Classify products by sales volume vs profit margin percentage to guide pricing, promotions, and restocking strategy.'}
               </p>
 
               {!productMatrix || !productMatrix.hasData ? (
                 <div style={{ padding: '32px', textAlign: 'center', background: 'var(--bg-canvas)', borderRadius: 'var(--radius-md)', border: '1px dashed var(--border-subtle)' }}>
                   <div style={{ fontSize: '32px', marginBottom: '8px' }}>📦</div>
-                  <div style={{ fontWeight: 700, fontSize: '14px' }}>Belum ada data penjualan produk yang memadai</div>
+                  <div style={{ fontWeight: 700, fontSize: '14px' }}>{locale === 'id' ? 'Belum ada data penjualan produk yang memadai' : 'No adequate product sales data yet'}</div>
                   <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0' }}>
-                    Lakukan penjualan barang melalui POS kasir untuk menghitung matriks kuadran produk.
+                    {locale === 'id'
+                      ? 'Lakukan penjualan barang melalui POS kasir untuk menghitung matriks kuadran produk.'
+                      : 'Complete sales via POS cashier to calculate the product quadrant matrix.'}
                   </p>
                 </div>
               ) : (
@@ -448,12 +520,18 @@ export default function MarketingInsightsPage() {
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                         <span style={{ fontSize: '18px' }}>⭐</span>
-                        <span className="badge badge-success" style={{ fontWeight: 800 }}>{productMatrix.summary?.starsCount || 0} Produk</span>
+                        <span className="badge badge-success" style={{ fontWeight: 800 }}>
+                          {productMatrix.summary?.starsCount || 0} {locale === 'id' ? 'Produk' : 'Products'}
+                        </span>
                       </div>
-                      <strong style={{ fontSize: '14px', color: '#22c55e', display: 'block' }}>STARS (Bintang)</strong>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0' }}>Volume Tinggi • Margin Tinggi</div>
+                      <strong style={{ fontSize: '14px', color: '#22c55e', display: 'block' }}>
+                        STARS ({locale === 'id' ? 'Bintang' : 'Stars'})
+                      </strong>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0' }}>
+                        {locale === 'id' ? 'Volume Tinggi • Margin Tinggi' : 'High Volume • High Margin'}
+                      </div>
                       <div style={{ fontSize: '11px', color: 'var(--text-main)', marginTop: '8px', lineHeight: 1.4 }}>
-                        🎯 <em>Produk unggulan: Jaga ketersediaan stok &amp; prioritaskan di rak depan/etalase.</em>
+                        🎯 <em>{locale === 'id' ? 'Produk unggulan: Jaga ketersediaan stok & prioritaskan di rak depan/etalase.' : 'Star products: Maintain stock availability & prioritize in front displays.'}</em>
                       </div>
                     </div>
 
@@ -471,12 +549,18 @@ export default function MarketingInsightsPage() {
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                         <span style={{ fontSize: '18px' }}>🐴</span>
-                        <span className="badge badge-primary" style={{ fontWeight: 800 }}>{productMatrix.summary?.plowhorsesCount || 0} Produk</span>
+                        <span className="badge badge-primary" style={{ fontWeight: 800 }}>
+                          {productMatrix.summary?.plowhorsesCount || 0} {locale === 'id' ? 'Produk' : 'Products'}
+                        </span>
                       </div>
-                      <strong style={{ fontSize: '14px', color: 'var(--brand-ocean)', display: 'block' }}>PLOWHORSES (Penarik Omset)</strong>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0' }}>Volume Tinggi • Margin Tipis</div>
+                      <strong style={{ fontSize: '14px', color: 'var(--brand-ocean)', display: 'block' }}>
+                        PLOWHORSES ({locale === 'id' ? 'Penarik Omset' : 'Revenue Drivers'})
+                      </strong>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0' }}>
+                        {locale === 'id' ? 'Volume Tinggi • Margin Tipis' : 'High Volume • Low Margin'}
+                      </div>
                       <div style={{ fontSize: '11px', color: 'var(--text-main)', marginTop: '8px', lineHeight: 1.4 }}>
-                        🎯 <em>Penarik traffic: Jadikan pemicu bundle atau naikkan harga sedikit secara bertahap.</em>
+                        🎯 <em>{locale === 'id' ? 'Penarik traffic: Jadikan pemicu bundle atau naikkan harga sedikit secara bertahap.' : 'Traffic drivers: Use as bundle anchors or raise prices gradually.'}</em>
                       </div>
                     </div>
 
@@ -494,12 +578,18 @@ export default function MarketingInsightsPage() {
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                         <span style={{ fontSize: '18px' }}>🧩</span>
-                        <span className="badge badge-warning" style={{ fontWeight: 800 }}>{productMatrix.summary?.puzzlesCount || 0} Produk</span>
+                        <span className="badge badge-warning" style={{ fontWeight: 800 }}>
+                          {productMatrix.summary?.puzzlesCount || 0} {locale === 'id' ? 'Produk' : 'Products'}
+                        </span>
                       </div>
-                      <strong style={{ fontSize: '14px', color: '#f59e0b', display: 'block' }}>PUZZLES (Potensial Laba)</strong>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0' }}>Volume Rendah • Margin Tinggi</div>
+                      <strong style={{ fontSize: '14px', color: '#f59e0b', display: 'block' }}>
+                        PUZZLES ({locale === 'id' ? 'Potensial Laba' : 'High Profit Potential'})
+                      </strong>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0' }}>
+                        {locale === 'id' ? 'Volume Rendah • Margin Tinggi' : 'Low Volume • High Margin'}
+                      </div>
                       <div style={{ fontSize: '11px', color: 'var(--text-main)', marginTop: '8px', lineHeight: 1.4 }}>
-                        🎯 <em>Potensi tinggi: Pasang diskon bundling atau upselling kasir untuk genjot volume.</em>
+                        🎯 <em>{locale === 'id' ? 'Potensi tinggi: Pasang diskon bundling atau upselling kasir untuk genjot volume.' : 'High potential: Offer bundle discounts or cashier upselling to boost volume.'}</em>
                       </div>
                     </div>
 
@@ -517,12 +607,18 @@ export default function MarketingInsightsPage() {
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                         <span style={{ fontSize: '18px' }}>🐕</span>
-                        <span className="badge badge-danger" style={{ fontWeight: 800 }}>{productMatrix.summary?.dogsCount || 0} Produk</span>
+                        <span className="badge badge-danger" style={{ fontWeight: 800 }}>
+                          {productMatrix.summary?.dogsCount || 0} {locale === 'id' ? 'Produk' : 'Products'}
+                        </span>
                       </div>
-                      <strong style={{ fontSize: '14px', color: '#ef4444', display: 'block' }}>DOGS (Performa Rendah)</strong>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0' }}>Volume Rendah • Margin Tipis</div>
+                      <strong style={{ fontSize: '14px', color: '#ef4444', display: 'block' }}>
+                        DOGS ({locale === 'id' ? 'Performa Rendah' : 'Underperformers'})
+                      </strong>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0' }}>
+                        {locale === 'id' ? 'Volume Rendah • Margin Tipis' : 'Low Volume • Low Margin'}
+                      </div>
                       <div style={{ fontSize: '11px', color: 'var(--text-main)', marginTop: '8px', lineHeight: 1.4 }}>
-                        🎯 <em>Evaluasi: Lakukan cuci gudang (clearance) dan pertimbangkan stop order SKU ini.</em>
+                        🎯 <em>{locale === 'id' ? 'Evaluasi: Lakukan cuci gudang (clearance) dan pertimbangkan stop order SKU ini.' : 'Evaluate: Run clearance sales and consider discontinuing this SKU.'}</em>
                       </div>
                     </div>
                   </div>
@@ -531,7 +627,7 @@ export default function MarketingInsightsPage() {
                   <div style={{ background: 'var(--bg-canvas)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', padding: '16px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
                       <h4 style={{ fontSize: '14px', fontWeight: 700, margin: 0 }}>
-                        📋 Daftar Produk per Kuadran:
+                        📋 {locale === 'id' ? 'Daftar Produk per Kuadran:' : 'Product List by Quadrant:'}
                       </h4>
                       <div style={{ display: 'flex', gap: '6px' }}>
                         {['ALL', 'STARS', 'PLOWHORSES', 'PUZZLES', 'DOGS'].map((q) => (
@@ -542,23 +638,23 @@ export default function MarketingInsightsPage() {
                             onClick={() => setSelectedMatrixQuadrant(q as any)}
                             style={{ fontWeight: selectedMatrixQuadrant === q ? 700 : 500 }}
                           >
-                            {q === 'ALL' ? 'Semua Kuadran' : q}
+                            {q === 'ALL' ? (locale === 'id' ? 'Semua Kuadran' : 'All Quadrants') : q}
                           </button>
                         ))}
                       </div>
                     </div>
 
-                    <div style={{ overflowX: 'auto' }}>
-                      <table className="data-table" style={{ margin: 0, fontSize: '12px' }}>
+                    <div className="table-responsive" style={{ overflowX: 'auto' }}>
+                      <table className="data-table" style={{ margin: 0, fontSize: '12px', width: '100%' }}>
                         <thead>
                           <tr>
-                            <th>Produk &amp; Kategori</th>
-                            <th>Kuadran</th>
-                            <th style={{ textAlign: 'right' }}>Terjual (Pcs)</th>
-                            <th style={{ textAlign: 'right' }}>Total Omset</th>
-                            <th style={{ textAlign: 'right' }}>Laba Kotor (Rp)</th>
-                            <th style={{ textAlign: 'center' }}>Margin %</th>
-                            <th>Rekomendasi Tindakan</th>
+                            <th>{locale === 'id' ? 'Produk & Kategori' : 'Product & Category'}</th>
+                            <th>{locale === 'id' ? 'Kuadran' : 'Quadrant'}</th>
+                            <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Terjual (Pcs)' : 'Sold (Pcs)'}</th>
+                            <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Total Omset' : 'Total Revenue'}</th>
+                            <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Laba Kotor (Rp)' : 'Gross Profit (Rp)'}</th>
+                            <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Margin %' : 'Margin %'}</th>
+                            <th>{locale === 'id' ? 'Rekomendasi Tindakan' : 'Recommended Strategy'}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -574,7 +670,7 @@ export default function MarketingInsightsPage() {
                               return (
                                 <tr>
                                   <td colSpan={7} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
-                                    Tidak ada produk di kuadran yang dipilih.
+                                    {locale === 'id' ? 'Tidak ada produk di kuadran yang dipilih.' : 'No products found in the selected quadrant.'}
                                   </td>
                                 </tr>
                               );
@@ -627,19 +723,21 @@ export default function MarketingInsightsPage() {
             </div>
           )}
 
-          {/* SECTION 1: HOURLY & CATEGORY TRAFFIC (JAM RAMAI & KATEGORI) */}
+          {/* SECTION 1: HOURLY & CATEGORY TRAFFIC */}
           {(activeTab === 'ALL' || activeTab === 'HOURLY') && hourlyCategory && (
             <div className="card" style={{ padding: '20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '6px' }}>
                 <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>⏰</span> Analisis Jam Ramai &amp; Kategori Produk Paling Diminati
+                  <span>⏰</span> {locale === 'id' ? 'Analisis Jam Ramai & Kategori Produk Paling Diminati' : 'Peak Hours & Top Product Categories Analysis'}
                 </h3>
                 <span className="badge badge-warning" style={{ fontSize: '12px', padding: '4px 10px' }}>
-                  🔥 Puncak Transaksi: {hourlyCategory.peakHour.hourLabel}
+                  🔥 {locale === 'id' ? `Puncak Transaksi: ${hourlyCategory.peakHour.hourLabel}` : `Peak Orders: ${hourlyCategory.peakHour.hourLabel}`}
                 </span>
               </div>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-                Distribusi waktu belanja pelanggan berdasarkan jam dan preferensi kategori per rentang waktu (pagi, siang, sore, malam).
+                {locale === 'id'
+                  ? 'Distribusi waktu belanja pelanggan berdasarkan jam dan preferensi kategori per rentang waktu (pagi, siang, sore, malam).'
+                  : 'Customer shopping distribution by hour and category preferences across time slots (morning, afternoon, evening, night).'}
               </p>
 
               {/* Time Slots Cards */}
@@ -660,17 +758,17 @@ export default function MarketingInsightsPage() {
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <strong style={{ fontSize: '14px', color: 'var(--brand-ocean)' }}>{slot.slotName}</strong>
-                      <span className="badge badge-primary">{slot.revenuePercent}% Omset</span>
+                      <span className="badge badge-primary">{slot.revenuePercent}% {locale === 'id' ? 'Omset' : 'Revenue'}</span>
                     </div>
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', margin: '4px 0' }}>
-                      <span>Total Transaksi: <strong>{slot.orderCount} struk</strong></span>
+                      <span>{locale === 'id' ? 'Total Transaksi:' : 'Total Orders:'} <strong>{slot.orderCount} {locale === 'id' ? 'struk' : 'receipts'}</strong></span>
                       <span style={{ fontWeight: 700, color: 'var(--color-success)' }}>Rp {slot.totalRevenue.toLocaleString('id-ID')}</span>
                     </div>
 
                     <div style={{ borderTop: '1px dashed var(--border-subtle)', paddingTop: '8px' }}>
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '4px' }}>
-                        🏆 Top Kategori Paling Laku:
+                        🏆 {locale === 'id' ? 'Top Kategori Paling Laku:' : 'Top Selling Categories:'}
                       </div>
                       {slot.topCategories && slot.topCategories.length > 0 ? (
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
@@ -681,7 +779,7 @@ export default function MarketingInsightsPage() {
                           ))}
                         </div>
                       ) : (
-                        <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Belum ada data kategori</span>
+                        <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Belum ada data kategori' : 'No category data yet'}</span>
                       )}
                     </div>
                   </div>
@@ -691,7 +789,7 @@ export default function MarketingInsightsPage() {
               {/* Hourly Heatmap Progress Bars */}
               <div>
                 <h4 style={{ fontSize: '13px', fontWeight: 700, marginBottom: '10px' }}>
-                  📊 Grafik Distribusi Transaksi 24 Jam:
+                  📊 {locale === 'id' ? 'Grafik Distribusi Transaksi 24 Jam:' : '24-Hour Transaction Distribution:'}
                 </h4>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '8px' }}>
                   {hourlyCategory.hourlyDistribution?.map((h: any) => {
@@ -714,7 +812,7 @@ export default function MarketingInsightsPage() {
                           {String(h.hour).padStart(2, '0')}:00 {isPeak && '🔥'}
                         </div>
                         <div style={{ fontSize: '13px', fontWeight: 700, margin: '2px 0' }}>
-                          {h.orderCount} order
+                          {h.orderCount} {locale === 'id' ? 'order' : 'orders'}
                         </div>
                         <div style={{ width: '100%', height: '4px', background: 'var(--bg-secondary)', borderRadius: '2px', overflow: 'hidden', margin: '4px 0' }}>
                           <div style={{ width: `${pct}%`, height: '100%', background: isPeak ? '#f59e0b' : 'var(--brand-ocean)' }} />
@@ -746,15 +844,15 @@ export default function MarketingInsightsPage() {
                 >
                   <div>
                     <div style={{ fontSize: '11px', color: '#d97706', fontWeight: 700, textTransform: 'uppercase' }}>
-                      💡 Rekomendasi Promo Jam &amp; Hari Sepi:
+                      💡 {locale === 'id' ? 'Rekomendasi Promo Jam & Hari Sepi:' : 'Slow Hours & Days Promo Recommendation:'}
                     </div>
                     <div style={{ fontSize: '13px', color: 'var(--text-main)', marginTop: '2px', fontWeight: 600 }}>
                       Happy Hour: <strong>{marketingData.trafficBooster.recommendedHappyHour?.suggestedPromoName}</strong> ({marketingData.trafficBooster.recommendedHappyHour?.timeLabel})
-                      &bull; Promo Hari Sepi: <strong>{marketingData.trafficBooster.recommendedSlowDayPromo?.suggestedPromoName}</strong> (Hari {marketingData.trafficBooster.recommendedSlowDayPromo?.dayName})
+                      &bull; {locale === 'id' ? 'Promo Hari Sepi: ' : 'Slow Day Promo: '}<strong>{marketingData.trafficBooster.recommendedSlowDayPromo?.suggestedPromoName}</strong> ({locale === 'id' ? `Hari ${marketingData.trafficBooster.recommendedSlowDayPromo?.dayName}` : marketingData.trafficBooster.recommendedSlowDayPromo?.dayName})
                     </div>
                   </div>
                   <Link href="/promotions" className="btn btn-warning btn-sm">
-                    🏷️ Buat Promo Happy Hour →
+                    🏷️ {locale === 'id' ? 'Buat Promo Happy Hour →' : 'Create Happy Hour Promo →'}
                   </Link>
                 </div>
               )}
@@ -766,33 +864,35 @@ export default function MarketingInsightsPage() {
             <div className="card" style={{ padding: '20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '6px' }}>
                 <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>👨‍💼</span> Kartu Skor Produktivitas &amp; Up-Selling Kasir (Staff Scorecard)
+                  <span>👨‍💼</span> {locale === 'id' ? 'Kartu Skor Produktivitas & Up-Selling Kasir (Staff Scorecard)' : 'Cashier Productivity & Up-Selling Scorecard'}
                 </h3>
                 <span className="badge badge-primary">
-                  {staffItems.length} Karyawan Aktif
+                  {staffItems.length} {locale === 'id' ? 'Karyawan Aktif' : 'Active Staff'}
                 </span>
               </div>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-                Evaluasi kinerja kasir berdasarkan volume transaksi, total omset yang dihasilkan, rata-rata belanja per struk (AOV), dan keberhasilan up-selling.
+                {locale === 'id'
+                  ? 'Evaluasi kinerja kasir berdasarkan volume transaksi, total omset yang dihasilkan, rata-rata belanja per struk (AOV), dan keberhasilan up-selling.'
+                  : 'Evaluate cashier performance based on transaction volume, total revenue generated, average order value (AOV), and up-selling success.'}
               </p>
 
               {staffItems.length === 0 ? (
                 <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', background: 'var(--bg-canvas)', borderRadius: 'var(--radius-md)' }}>
-                  Belum ada data kasir yang tercatat dalam transaksi.
+                  {locale === 'id' ? 'Belum ada data kasir yang tercatat dalam transaksi.' : 'No cashier data recorded in transactions yet.'}
                 </div>
               ) : (
                 <div className="table-responsive" style={{ overflowX: 'auto' }}>
                   <table className="data-table" style={{ width: '100%', fontSize: '13px' }}>
                     <thead>
                       <tr>
-                        <th>Nama Kasir / Karyawan</th>
-                        <th style={{ textAlign: 'center' }}>Grade Kinerja</th>
-                        <th style={{ textAlign: 'right' }}>Total Transaksi</th>
-                        <th style={{ textAlign: 'right' }}>Total Omset Dihasilkan</th>
-                        <th style={{ textAlign: 'right' }}>Rata-rata / Struk (AOV)</th>
-                        <th style={{ textAlign: 'right' }}>Rata-rata Item / Struk</th>
-                        <th>Produk Paling Banyak Dijual</th>
-                        <th style={{ textAlign: 'right' }}>Total Diskon Diberikan</th>
+                        <th>{locale === 'id' ? 'Nama Kasir / Karyawan' : 'Cashier / Staff Name'}</th>
+                        <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Grade Kinerja' : 'Performance Grade'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Total Transaksi' : 'Total Transactions'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Total Omset Dihasilkan' : 'Revenue Generated'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Rata-rata / Struk (AOV)' : 'Avg / Receipt (AOV)'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Rata-rata Item / Struk' : 'Avg Items / Receipt'}</th>
+                        <th>{locale === 'id' ? 'Produk Paling Banyak Dijual' : 'Top Sold Product'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Total Diskon Diberikan' : 'Total Discounts Given'}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -811,7 +911,7 @@ export default function MarketingInsightsPage() {
                                   <strong>{s.cashierName}</strong>
                                   {isTop && (
                                     <span style={{ fontSize: '11px', color: '#10b981', fontWeight: 700, marginLeft: '6px' }}>
-                                      ⭐ Star Up-Seller
+                                      ⭐ {locale === 'id' ? 'Star Up-Seller' : 'Star Up-Seller'}
                                     </span>
                                   )}
                                 </div>
@@ -822,7 +922,7 @@ export default function MarketingInsightsPage() {
                                 Grade {s.performanceGrade}
                               </span>
                             </td>
-                            <td style={{ textAlign: 'right', fontWeight: 600 }}>{s.orderCount}x order</td>
+                            <td style={{ textAlign: 'right', fontWeight: 600 }}>{s.orderCount}x {locale === 'id' ? 'order' : 'orders'}</td>
                             <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                               Rp {s.totalRevenue.toLocaleString('id-ID')}
                             </td>
@@ -851,19 +951,21 @@ export default function MarketingInsightsPage() {
             <div className="card" style={{ padding: '20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '6px' }}>
                 <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>🎯</span> Pasangan Produk Sering Dibeli Bersamaan (Market Basket Analysis)
+                  <span>🎯</span> {locale === 'id' ? 'Pasangan Produk Sering Dibeli Bersamaan (Market Basket Analysis)' : 'Frequently Bought Together Pairs (Market Basket Analysis)'}
                 </h3>
                 <Link href="/promotions" className="btn btn-primary btn-sm">
-                  ➕ Buat Promo Bundling →
+                  ➕ {locale === 'id' ? 'Buat Promo Bundling →' : 'Create Bundling Promo →'}
                 </Link>
               </div>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-                Pelanggan yang membeli Produk A cenderung membeli Produk B secara bersamaan dalam 1 keranjang. Buat paket bundling promo untuk melipatgandakan nilai belanja.
+                {locale === 'id'
+                  ? 'Pelanggan yang membeli Produk A cenderung membeli Produk B secara bersamaan dalam 1 keranjang. Buat paket bundling promo untuk melipatgandakan nilai belanja.'
+                  : 'Customers who buy Product A frequently buy Product B in the same basket. Create bundle promotions to increase basket size.'}
               </p>
 
               {!marketingData.marketBasketRules || marketingData.marketBasketRules.length === 0 ? (
                 <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', background: 'var(--bg-canvas)', borderRadius: 'var(--radius-md)' }}>
-                  Belum ditemukan pola pasangan produk yang signifikan dalam histori transaksi.
+                  {locale === 'id' ? 'Belum ditemukan pola pasangan produk yang signifikan dalam histori transaksi.' : 'No significant product pairing patterns detected in transaction history yet.'}
                 </div>
               ) : (
                 <div className="grid-2" style={{ gap: '14px' }}>
@@ -884,17 +986,17 @@ export default function MarketingInsightsPage() {
                       <div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                           <span className="badge badge-primary" style={{ fontSize: '11px' }}>
-                            Frekuensi: {m.pairCount}x Transaksi
+                            {locale === 'id' ? `Frekuensi: ${m.pairCount}x Transaksi` : `Frequency: ${m.pairCount}x Orders`}
                           </span>
                           <span className="badge badge-success" style={{ fontSize: '11px' }}>
-                            Keyakinan: {m.confidencePercent}%
+                            {locale === 'id' ? `Keyakinan: ${m.confidencePercent}%` : `Confidence: ${m.confidencePercent}%`}
                           </span>
                         </div>
                         <div style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text-main)' }}>
                           📦 {m.productAName} <span style={{ color: 'var(--brand-ocean)' }}>+</span> {m.productBName}
                         </div>
                         <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                          Harga Normal: Rp {((m.productAPrice || 0) + (m.productBPrice || 0)).toLocaleString('id-ID')}
+                          {locale === 'id' ? 'Harga Normal:' : 'Normal Price:'} Rp {((m.productAPrice || 0) + (m.productBPrice || 0)).toLocaleString('id-ID')}
                         </div>
                       </div>
 
@@ -910,14 +1012,18 @@ export default function MarketingInsightsPage() {
                         }}
                       >
                         <div>
-                          <div style={{ fontSize: '11px', color: 'var(--brand-ocean)', fontWeight: 700 }}>Rekomendasi Harga Paket Bundling:</div>
+                          <div style={{ fontSize: '11px', color: 'var(--brand-ocean)', fontWeight: 700 }}>
+                            {locale === 'id' ? 'Rekomendasi Harga Paket Bundling:' : 'Recommended Bundle Price:'}
+                          </div>
                           <div style={{ fontSize: '16px', fontWeight: 800, color: 'var(--color-success)' }}>
                             Rp {(m.recommendedBundlePrice || 0).toLocaleString('id-ID')}{' '}
-                            <span style={{ fontSize: '11px', fontWeight: 400, color: 'var(--text-muted)' }}>(Hemat {m.estimatedSavingPercent}%)</span>
+                            <span style={{ fontSize: '11px', fontWeight: 400, color: 'var(--text-muted)' }}>
+                              ({locale === 'id' ? `Hemat ${m.estimatedSavingPercent}%` : `Save ${m.estimatedSavingPercent}%`})
+                            </span>
                           </div>
                         </div>
                         <Link href={`/promotions?type=BUY_X_GET_Y&code=BUNDLE-${m.productASku || 'PROMO'}`} className="btn btn-secondary btn-xs">
-                          🏷️ Buat Promo
+                          🏷️ {locale === 'id' ? 'Buat Promo' : 'Create Promo'}
                         </Link>
                       </div>
                     </div>
@@ -932,19 +1038,21 @@ export default function MarketingInsightsPage() {
             <div className="card" style={{ padding: '20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '6px' }}>
                 <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>👥</span> Segmentasi Pelanggan RFM &amp; Strategi Voucher Sasaran
+                  <span>👥</span> {locale === 'id' ? 'Segmentasi Pelanggan RFM & Strategi Voucher Sasaran' : 'RFM Customer Segmentation & Targeted Voucher Strategy'}
                 </h3>
                 <span className="badge badge-primary">
-                  {marketingData.kpis?.totalCustomers || 0} Total Pelanggan
+                  {marketingData.kpis?.totalCustomers || 0} {locale === 'id' ? 'Total Pelanggan' : 'Total Customers'}
                 </span>
               </div>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-                Klasifikasi perilaku belanja pelanggan berdasarkan Recency (waktu terakhir), Frequency (jumlah order), dan Monetary (total belanja).
+                {locale === 'id'
+                  ? 'Klasifikasi perilaku belanja pelanggan berdasarkan Recency (waktu terakhir), Frequency (jumlah order), dan Monetary (total belanja).'
+                  : 'Classify customer shopping behaviors based on Recency (last visit), Frequency (order count), and Monetary (total spend).'}
               </p>
 
               {!marketingData.rfmSegments || marketingData.rfmSegments.length === 0 ? (
                 <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', background: 'var(--bg-canvas)', borderRadius: 'var(--radius-md)' }}>
-                  Belum ada data pelanggan untuk dianalisis segmentasi RFM-nya.
+                  {locale === 'id' ? 'Belum ada data pelanggan untuk dianalisis segmentasi RFM-nya.' : 'No customer data available for RFM segmentation analysis yet.'}
                 </div>
               ) : (
                 <div className="grid-3" style={{ gap: '14px' }}>
@@ -970,12 +1078,12 @@ export default function MarketingInsightsPage() {
                             {rfm.title}
                           </strong>
                           <span className={`badge ${isChampion ? 'badge-success' : isAtRisk ? 'badge-danger' : 'badge-primary'}`}>
-                            {rfm.customerCount} Pelanggan
+                            {rfm.customerCount} {locale === 'id' ? 'Pelanggan' : 'Customers'}
                           </span>
                         </div>
                         <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: 0 }}>{rfm.description}</p>
                         <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)', marginTop: '4px' }}>
-                          Rata-rata Belanja: Rp {(rfm.averageSpending || 0).toLocaleString('id-ID')}
+                          {locale === 'id' ? 'Rata-rata Belanja:' : 'Average Spending:'} Rp {(rfm.averageSpending || 0).toLocaleString('id-ID')}
                         </div>
                         <div
                           style={{
@@ -986,11 +1094,13 @@ export default function MarketingInsightsPage() {
                             marginTop: '4px',
                           }}
                         >
-                          <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--brand-ocean)' }}>💡 Rekomendasi Aksi:</div>
+                          <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                            💡 {locale === 'id' ? 'Rekomendasi Aksi:' : 'Recommended Action:'}
+                          </div>
                           <div style={{ fontSize: '12px', color: 'var(--text-main)', marginTop: '2px' }}>{rfm.recommendedAction}</div>
                           {rfm.suggestedVoucherPrefix && (
                             <div style={{ fontSize: '11px', color: 'var(--color-success)', fontWeight: 700, marginTop: '4px' }}>
-                              🎟️ Kode Voucher Disarankan: {rfm.suggestedVoucherPrefix} ({rfm.suggestedDiscountPercent}% OFF)
+                              🎟️ {locale === 'id' ? `Kode Voucher Disarankan: ${rfm.suggestedVoucherPrefix} (${rfm.suggestedDiscountPercent}% OFF)` : `Suggested Voucher Code: ${rfm.suggestedVoucherPrefix} (${rfm.suggestedDiscountPercent}% OFF)`}
                             </div>
                           )}
                         </div>
@@ -1010,6 +1120,7 @@ export default function MarketingInsightsPage() {
                           onClick={() => {
                             setSelectedRfmSegment(rfm);
                             setSearchCustomerQuery('');
+                            setRfmModalPage(1);
                           }}
                         >
                           👥 {locale === 'id' ? `Lihat ${rfm.customerCount} Pelanggan` : `View ${rfm.customerCount} Customers`} →
@@ -1027,16 +1138,18 @@ export default function MarketingInsightsPage() {
             <div className="card" style={{ padding: '20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '6px' }}>
                 <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>💳</span> Analisis Preferensi Metode Pembayaran Pelanggan
+                  <span>💳</span> {locale === 'id' ? 'Analisis Preferensi Metode Pembayaran Pelanggan' : 'Customer Payment Method Preferences Analysis'}
                 </h3>
               </div>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-                Proporsi channel pembayaran (Tunai, QRIS, Transfer, EDC) untuk evaluasi kemitraan perbankan &amp; promosi cashback.
+                {locale === 'id'
+                  ? 'Proporsi channel pembayaran (Tunai, QRIS, Transfer, EDC) untuk evaluasi kemitraan perbankan & promosi cashback.'
+                  : 'Payment channel share (Cash, QRIS, Transfer, EDC) for banking partnerships and cashback promo evaluation.'}
               </p>
 
               {paymentPrefs.length === 0 ? (
                 <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', background: 'var(--bg-canvas)', borderRadius: 'var(--radius-md)' }}>
-                  Belum ada data pembayaran transaksi.
+                  {locale === 'id' ? 'Belum ada data pembayaran transaksi.' : 'No payment transaction data yet.'}
                 </div>
               ) : (
                 <div className="grid-3" style={{ gap: '14px' }}>
@@ -1058,7 +1171,7 @@ export default function MarketingInsightsPage() {
                         Rp {p.totalAmount.toLocaleString('id-ID')}
                       </div>
                       <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                        {p.transactionCount}x transaksi digunakan
+                        {p.transactionCount}x {locale === 'id' ? 'transaksi digunakan' : 'transactions used'}
                       </div>
                       <div style={{ width: '100%', height: '6px', background: 'var(--bg-secondary)', borderRadius: '3px', overflow: 'hidden', marginTop: '8px' }}>
                         <div style={{ width: `${p.percentage}%`, height: '100%', background: 'var(--brand-ocean)' }} />
@@ -1075,16 +1188,19 @@ export default function MarketingInsightsPage() {
             <div className="card" style={{ padding: '20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '6px' }}>
                 <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>📦</span> Rencana Cuci Gudang Stok Mati (Dead Stock Liquidation)
+                  <span>📦</span> {locale === 'id' ? 'Rencana Cuci Gudang Stok Mati (Dead Stock Liquidation)' : 'Dead Stock Liquidation Plan'}
                 </h3>
                 {marketingData.kpis?.totalStalledCapital > 0 && (
                   <span className="badge badge-danger">
-                    Modal Mengendap: Rp {marketingData.kpis.totalStalledCapital.toLocaleString('id-ID')}
+                    {locale === 'id' ? 'Modal Mengendap: Rp ' : 'Tied-Up Capital: Rp '}
+                    {marketingData.kpis.totalStalledCapital.toLocaleString('id-ID')}
                   </span>
                 )}
               </div>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-                Produk dengan stok tinggi namun tidak ada penjualan dalam 30+ hari terakhir. Lakukan tindakan pencairan modal.
+                {locale === 'id'
+                  ? 'Produk dengan stok tinggi namun tidak ada penjualan dalam 30+ hari terakhir. Lakukan tindakan pencairan modal.'
+                  : 'Products with high inventory but zero sales in the last 30+ days. Recommended actions for capital recovery.'}
               </p>
 
               {deadstockItems.length === 0 ? (
@@ -1099,19 +1215,21 @@ export default function MarketingInsightsPage() {
                     fontWeight: 600,
                   }}
                 >
-                  ✓ Luar biasa! Tidak ada stok mati atau barang mengendap di gudang Anda. Semua inventaris bergerak lancar.
+                  ✓ {locale === 'id'
+                    ? 'Luar biasa! Tidak ada stok mati atau barang mengendap di gudang Anda. Semua inventaris bergerak lancar.'
+                    : 'Awesome! No dead stock or stalled inventory found. All items are moving smoothly.'}
                 </div>
               ) : (
                 <div className="table-responsive" style={{ overflowX: 'auto' }}>
                   <table className="data-table" style={{ width: '100%', fontSize: '13px' }}>
                     <thead>
                       <tr>
-                        <th>SKU &amp; Produk Mengendap</th>
-                        <th style={{ textAlign: 'right' }}>Stok Fisik</th>
-                        <th style={{ textAlign: 'right' }}>Modal Mengendap (Rp)</th>
-                        <th style={{ textAlign: 'right' }}>Hari Tanpa Penjualan</th>
-                        <th>Tindakan Disarankan</th>
-                        <th style={{ textAlign: 'right' }}>Diskon Disarankan</th>
+                        <th>{locale === 'id' ? 'SKU & Produk Mengendap' : 'SKU & Stalled Product'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Stok Fisik' : 'Physical Stock'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Modal Mengendap (Rp)' : 'Tied-Up Capital (Rp)'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Hari Tanpa Penjualan' : 'Days Without Sales'}</th>
+                        <th>{locale === 'id' ? 'Tindakan Disarankan' : 'Recommended Action'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Diskon Disarankan' : 'Recommended Discount'}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1125,18 +1243,18 @@ export default function MarketingInsightsPage() {
                           <td style={{ textAlign: 'right', color: '#dc2626', fontWeight: 700 }}>
                             Rp {(d.stalledCapital || 0).toLocaleString('id-ID')}
                           </td>
-                          <td style={{ textAlign: 'right', fontWeight: 600 }}>{d.daysWithoutSales} hari</td>
+                          <td style={{ textAlign: 'right', fontWeight: 600 }}>{d.daysWithoutSales} {locale === 'id' ? 'hari' : 'days'}</td>
                           <td>
                             <span className="badge badge-warning">
                               {d.recommendedAction === 'CLEARANCE_SALE'
-                                ? '🔥 Obral Diskon Khusus'
+                                ? (locale === 'id' ? '🔥 Obral Diskon Khusus' : '🔥 Clearance Discount Sale')
                                 : d.recommendedAction === 'BUY_1_GET_1'
-                                ? '🎁 Promo Beli 1 Gratis 1'
-                                : '🤝 Bundling Item Terlaris'}
+                                ? (locale === 'id' ? '🎁 Promo Beli 1 Gratis 1' : '🎁 Buy 1 Get 1 Free Promo')
+                                : (locale === 'id' ? '🤝 Bundling Item Terlaris' : '🤝 Bundle with Top Seller')}
                             </span>
                             {d.heroProductToPair && (
                               <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                                Pasangkan dengan: {d.heroProductToPair.name}
+                                {locale === 'id' ? `Pasangkan dengan: ${d.heroProductToPair.name}` : `Pair with: ${d.heroProductToPair.name}`}
                               </div>
                             )}
                           </td>
@@ -1157,28 +1275,30 @@ export default function MarketingInsightsPage() {
             <div className="card" style={{ padding: '20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '6px' }}>
                 <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>📊</span> Evaluasi ROI &amp; Efektivitas Promosi Aktif
+                  <span>📊</span> {locale === 'id' ? 'Evaluasi ROI & Efektivitas Promosi Aktif' : 'Active Promotions ROI & Effectiveness Evaluation'}
                 </h3>
               </div>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-                Perbandingan total diskon yang diberikan dengan omzet penjualan yang dihasilkan dari promo tersebut.
+                {locale === 'id'
+                  ? 'Perbandingan total diskon yang diberikan dengan omzet penjualan yang dihasilkan dari promo tersebut.'
+                  : 'Comparison of total discounts granted against generated sales revenue from each promotion.'}
               </p>
 
               {promoRoiItems.length === 0 ? (
                 <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', background: 'var(--bg-canvas)', borderRadius: 'var(--radius-md)' }}>
-                  Belum ada data penggunaan promosi / kupon voucher pada histori transaksi.
+                  {locale === 'id' ? 'Belum ada data penggunaan promosi / kupon voucher pada histori transaksi.' : 'No promo or voucher usage recorded in transaction history yet.'}
                 </div>
               ) : (
                 <div className="table-responsive" style={{ overflowX: 'auto' }}>
                   <table className="data-table" style={{ width: '100%', fontSize: '13px' }}>
                     <thead>
                       <tr>
-                        <th>Kode &amp; Nama Promo</th>
-                        <th style={{ textAlign: 'right' }}>Total Penggunaan</th>
-                        <th style={{ textAlign: 'right' }}>Diskon Diberikan (Rp)</th>
-                        <th style={{ textAlign: 'right' }}>Omzet Dihasilkan (Rp)</th>
-                        <th style={{ textAlign: 'right' }}>ROI Multiplier</th>
-                        <th>Status &amp; Saran Aksi</th>
+                        <th>{locale === 'id' ? 'Kode & Nama Promo' : 'Promo Code & Name'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Total Penggunaan' : 'Total Uses'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Diskon Diberikan (Rp)' : 'Discounts Given (Rp)'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Omzet Dihasilkan (Rp)' : 'Revenue Generated (Rp)'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'ROI Multiplier' : 'ROI Multiplier'}</th>
+                        <th>{locale === 'id' ? 'Status & Saran Aksi' : 'Status & Recommended Action'}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1202,7 +1322,7 @@ export default function MarketingInsightsPage() {
                             </td>
                             <td>
                               <div style={{ fontWeight: 700, color: isScale ? '#16a34a' : isPause ? '#dc2626' : '#ca8a04' }}>
-                                {isScale ? '🚀 Tingkatkan Kuota / Banner' : isPause ? '⚠️ Evaluasi Ulang Syarat' : '⚙️ Berjalan Baik'}
+                                {isScale ? (locale === 'id' ? '🚀 Tingkatkan Kuota / Banner' : '🚀 Scale Up Quota / Banners') : isPause ? (locale === 'id' ? '⚠️ Evaluasi Ulang Syarat' : '⚠️ Revise Terms & Conditions') : (locale === 'id' ? '⚙️ Berjalan Baik' : '⚙️ Performing Well')}
                               </div>
                               <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>{p.advice}</div>
                             </td>
@@ -1263,7 +1383,7 @@ export default function MarketingInsightsPage() {
                 className="btn btn-ghost btn-sm"
                 onClick={() => setSelectedRfmSegment(null)}
                 style={{ fontSize: '18px', padding: '6px 10px', borderRadius: 'var(--radius-md)' }}
-                title="Tutup Popup (Esc)"
+                title={locale === 'id' ? 'Tutup Popup (Esc)' : 'Close Popup (Esc)'}
               >
                 ✕
               </button>
@@ -1287,7 +1407,7 @@ export default function MarketingInsightsPage() {
               >
                 <div>
                   <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--brand-ocean)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                    💡 Rekomendasi Tindakan Strategis:
+                    💡 {locale === 'id' ? 'Rekomendasi Tindakan Strategis:' : 'Strategic Recommended Action:'}
                   </div>
                   <div style={{ fontSize: '13px', color: 'var(--text-main)', marginTop: '3px', fontWeight: 500 }}>
                     {selectedRfmSegment.recommendedAction}
@@ -1299,7 +1419,7 @@ export default function MarketingInsightsPage() {
                     className="btn btn-primary btn-sm"
                     style={{ whiteSpace: 'nowrap' }}
                   >
-                    🎟️ Buat Voucher {selectedRfmSegment.suggestedVoucherPrefix} ({selectedRfmSegment.suggestedDiscountPercent}% OFF)
+                    🎟️ {locale === 'id' ? `Buat Voucher ${selectedRfmSegment.suggestedVoucherPrefix} (${selectedRfmSegment.suggestedDiscountPercent}% OFF)` : `Create Voucher ${selectedRfmSegment.suggestedVoucherPrefix} (${selectedRfmSegment.suggestedDiscountPercent}% OFF)`}
                   </Link>
                 )}
               </div>
@@ -1309,14 +1429,19 @@ export default function MarketingInsightsPage() {
                 <input
                   type="text"
                   className="form-input"
-                  placeholder="🔍 Cari nama, kode, atau no. telepon pelanggan..."
+                  placeholder={locale === 'id' ? '🔍 Cari nama, kode, atau no. telepon pelanggan...' : '🔍 Search customer name, code, or phone number...'}
                   value={searchCustomerQuery}
-                  onChange={(e) => setSearchCustomerQuery(e.target.value)}
+                  onChange={(e) => {
+                    setSearchCustomerQuery(e.target.value);
+                    setRfmModalPage(1);
+                  }}
                   style={{ width: '340px', height: '38px' }}
                   autoFocus
                 />
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 600 }}>
-                  Menampilkan <strong style={{ color: 'var(--text-main)' }}>{filteredCustomers.length}</strong> dari {selectedRfmSegment.customers?.length || 0} pelanggan
+                  {locale === 'id'
+                    ? `Menampilkan ${filteredCustomers.length} dari ${selectedRfmSegment.customers?.length || 0} pelanggan`
+                    : `Showing ${filteredCustomers.length} of ${selectedRfmSegment.customers?.length || 0} customers`}
                 </div>
               </div>
 
@@ -1325,29 +1450,33 @@ export default function MarketingInsightsPage() {
                 <table className="data-table" style={{ fontSize: '13px', width: '100%', margin: 0 }}>
                   <thead>
                     <tr>
-                      <th>Kode &amp; Nama Pelanggan</th>
-                      <th>Kontak / WhatsApp</th>
-                      <th style={{ textAlign: 'right' }}>Total Belanja</th>
-                      <th style={{ textAlign: 'center' }}>Total Order</th>
-                      <th style={{ textAlign: 'right' }}>Terakhir Belanja</th>
-                      <th style={{ textAlign: 'center' }}>Aksi</th>
+                      <th>{locale === 'id' ? 'Kode & Nama Pelanggan' : 'Customer Code & Name'}</th>
+                      <th>{locale === 'id' ? 'Kontak / WhatsApp' : 'Contact / WhatsApp'}</th>
+                      <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Total Belanja' : 'Total Spent'}</th>
+                      <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Total Order' : 'Total Orders'}</th>
+                      <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Terakhir Belanja' : 'Last Purchase'}</th>
+                      <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Aksi' : 'Actions'}</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredCustomers.length === 0 ? (
+                    {paginatedModalCustomers.length === 0 ? (
                       <tr>
                         <td colSpan={6} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                          {searchCustomerQuery ? 'Tidak ada pelanggan yang cocok dengan pencarian.' : 'Belum ada data pelanggan di segmen ini.'}
+                          {searchCustomerQuery
+                            ? (locale === 'id' ? 'Tidak ada pelanggan yang cocok dengan pencarian.' : 'No customers match your search.')
+                            : (locale === 'id' ? 'Belum ada data pelanggan di segmen ini.' : 'No customer data in this segment.')}
                         </td>
                       </tr>
                     ) : (
-                      filteredCustomers.map((c: any) => {
+                      paginatedModalCustomers.map((c: any) => {
                         const cleanPhone = c.phone ? c.phone.replace(/[^0-9]/g, '') : '';
                         const waNumber = cleanPhone.startsWith('0')
                           ? '62' + cleanPhone.slice(1)
                           : cleanPhone;
                         const waMessage = encodeURIComponent(
-                          `Halo Kak ${c.name}, terima kasih telah berbelanja di toko kami! Kami ada penawaran/voucher spesial (${selectedRfmSegment.suggestedVoucherPrefix}) diskon ${selectedRfmSegment.suggestedDiscountPercent}% khusus untuk Anda.`
+                          locale === 'id'
+                            ? `Halo Kak ${c.name}, terima kasih telah berbelanja di toko kami! Kami ada penawaran/voucher spesial (${selectedRfmSegment.suggestedVoucherPrefix}) diskon ${selectedRfmSegment.suggestedDiscountPercent}% khusus untuk Anda.`
+                            : `Hello ${c.name}, thank you for shopping with us! We have a special voucher offer (${selectedRfmSegment.suggestedVoucherPrefix}) with ${selectedRfmSegment.suggestedDiscountPercent}% OFF just for you.`
                         );
 
                         return (
@@ -1368,7 +1497,7 @@ export default function MarketingInsightsPage() {
                                     rel="noopener noreferrer"
                                     className="badge badge-success"
                                     style={{ textDecoration: 'none', fontSize: '11px', padding: '2px 8px', display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}
-                                    title="Hubungi langsung via WhatsApp"
+                                    title={locale === 'id' ? 'Hubungi langsung via WhatsApp' : 'Contact directly via WhatsApp'}
                                   >
                                     💬 WA
                                   </a>
@@ -1385,19 +1514,19 @@ export default function MarketingInsightsPage() {
                             </td>
                             <td style={{ textAlign: 'right' }}>
                               {c.daysSinceLastPurchase === 999
-                                ? 'Belum pernah'
+                                ? (locale === 'id' ? 'Belum pernah' : 'Never')
                                 : c.daysSinceLastPurchase === 0
-                                ? 'Hari ini'
-                                : `${c.daysSinceLastPurchase} hari lalu`}
+                                ? (locale === 'id' ? 'Hari ini' : 'Today')
+                                : (locale === 'id' ? `${c.daysSinceLastPurchase} hari lalu` : `${c.daysSinceLastPurchase} days ago`)}
                             </td>
                             <td style={{ textAlign: 'center' }}>
                               <Link
                                 href={`/contacts/customers?search=${encodeURIComponent(c.name)}`}
                                 className="btn btn-ghost btn-xs"
                                 target="_blank"
-                                title="Lihat profil pelanggan di master data"
+                                title={locale === 'id' ? 'Lihat profil pelanggan di master data' : 'View customer profile in master data'}
                               >
-                                👤 Profil
+                                👤 {locale === 'id' ? 'Profil' : 'Profile'}
                               </Link>
                             </td>
                           </tr>
@@ -1407,6 +1536,33 @@ export default function MarketingInsightsPage() {
                   </tbody>
                 </table>
               </div>
+
+              {/* Modal Pagination */}
+              {totalModalPages > 1 && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>
+                    {locale === 'id' ? `Halaman ${rfmModalPage} dari ${totalModalPages}` : `Page ${rfmModalPage} of ${totalModalPages}`}
+                  </span>
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-xs"
+                      disabled={rfmModalPage <= 1}
+                      onClick={() => setRfmModalPage((p) => Math.max(1, p - 1))}
+                    >
+                      {locale === 'id' ? '← Sebelumnya' : '← Previous'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-xs"
+                      disabled={rfmModalPage >= totalModalPages}
+                      onClick={() => setRfmModalPage((p) => Math.min(totalModalPages, p + 1))}
+                    >
+                      {locale === 'id' ? 'Selanjutnya →' : 'Next →'}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Modal Footer */}
@@ -1416,7 +1572,7 @@ export default function MarketingInsightsPage() {
                 className="btn btn-secondary"
                 onClick={() => setSelectedRfmSegment(null)}
               >
-                Tutup Popup
+                {locale === 'id' ? 'Tutup Popup' : 'Close'}
               </button>
             </div>
           </div>

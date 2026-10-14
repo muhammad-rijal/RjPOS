@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, ReactNode, useEffect } from 'react';
+import { useI18n } from './i18n';
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
 
@@ -154,6 +155,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void }) {
+  let locale = 'en';
+  try {
+    const i18n = useI18n();
+    locale = i18n.locale;
+  } catch {
+    // fallback
+  }
+
   const getIcon = () => {
     switch (item.type) {
       case 'success':
@@ -175,21 +184,21 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
           borderColor: 'var(--color-success, #10B981)',
           iconBg: 'rgba(16, 185, 129, 0.15)',
           iconColor: 'var(--color-success, #10B981)',
-          defaultTitle: 'Berhasil',
+          defaultTitle: locale === 'id' ? 'Berhasil' : 'Success',
         };
       case 'error':
         return {
           borderColor: 'var(--color-danger, #EF4444)',
           iconBg: 'rgba(239, 68, 68, 0.15)',
           iconColor: 'var(--color-danger, #EF4444)',
-          defaultTitle: 'Terjadi Kesalahan',
+          defaultTitle: locale === 'id' ? 'Terjadi Kesalahan' : 'Error Occurred',
         };
       case 'warning':
         return {
           borderColor: 'var(--color-warning, #F59E0B)',
           iconBg: 'rgba(245, 158, 11, 0.15)',
           iconColor: 'var(--color-warning, #F59E0B)',
-          defaultTitle: 'Peringatan',
+          defaultTitle: locale === 'id' ? 'Peringatan' : 'Warning',
         };
       case 'info':
       default:
@@ -197,7 +206,7 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
           borderColor: 'var(--brand-ocean, #258DCB)',
           iconBg: 'rgba(37, 141, 203, 0.15)',
           iconColor: 'var(--brand-ocean, #258DCB)',
-          defaultTitle: 'Informasi',
+          defaultTitle: locale === 'id' ? 'Informasi' : 'Information',
         };
     }
   };
@@ -274,7 +283,7 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
       <button
         type="button"
         onClick={onDismiss}
-        aria-label="Tutup notifikasi"
+        aria-label={locale === 'id' ? 'Tutup notifikasi' : 'Dismiss notification'}
         style={{
           background: 'none',
           border: 'none',
