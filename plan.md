@@ -618,6 +618,7 @@ Fase pembangunan inti (M0 hingga M8) serta peningkatan arsitektur M8.5 telah dis
 - [x] M8.4.1-002 **Retur, Refund & Void Security Flow E2E**: Verifikasi alur retur barang sebagian/penuh, pengembalian uang refund, pembatalan/void pesanan terotorisasi PIN supervisor, serta pemulihan stok otomatis pada kartu stok gudang.
 - [x] M8.4.1-003 **Procurement & AP Settlement Flow E2E**: Verifikasi alur pengadaan barang (Draft PO $\to$ Approval Supervisor $\to$ Penerimaan Barang GRN $\to$ Faktur Tagihan AP $\to$ Alokasi Pembayaran Utang Supplier).
 - [x] M8.4.1-004 **Inventory Movement & Opname Flow E2E**: Verifikasi alur Stock Opname fisik, penyesuaian selisih stok (Adjustment IN/OUT), dan transfer stok antar-gudang/outlet.
+- [x] M8.4.1-005 **Comprehensive UAT Excel Specification Document**: Dokumen skenario UAT resmi enterprise (`UAT_Scenarios_RjPOS.xlsx`) mencakup 121 skenario terstruktur (Normal, Bad Scenarios & Edge Cases) dengan 14 kolom lengkap termasuk Aktor / Pelaku (Role) per proses bisnis (Master Data, Multi-UOM, Promo Engine, Core POS, CFD 70:30, Sales Order TOP Kredit, Penjualan Direct Tunai, Faktur Konsolidasi, Piutang AR Aging, Pengadaan PO 3-Way Matching, Utang AP Aging, Mutasi & Stock Opname Beku, Finansial FIFO, Hardware ESC/POS & Keamanan RBAC).
 
 #### M8.4.2 Keamanan, RBAC Matrix & Kepatuhan UU PDP (Data Privacy)
 - [x] M8.4.2-001 **RBAC Permission Matrix & Scope Isolation**: Audit ketat terhadap 54 permission RBAC dan validasi isolasi akses data antar-outlet (*multi-tenant outlet boundary guard*).
