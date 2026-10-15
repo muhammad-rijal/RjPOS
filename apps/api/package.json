@@ -36,6 +36,7 @@
     "db:seed": "tsx ../../prisma/seed.ts",
     "db:seed:settings": "tsx ../../prisma/seed.ts --only=settings",
     "db:seed:master": "tsx ../../prisma/seed.ts --only=master",
+    "db:seed:clean": "tsx ../../prisma/seed.ts --skip-transactions",
     "db:seed:transactions": "tsx ../../prisma/seed.ts --only=transactions"
   },
   "dependencies": {

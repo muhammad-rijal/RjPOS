@@ -49,6 +49,7 @@ services:
       JWT_ACCESS_EXPIRES: ${JWT_ACCESS_EXPIRES:-30m}
       JWT_REFRESH_EXPIRES: ${JWT_REFRESH_EXPIRES:-7d}
       WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:8080}
+      SEED_TRANSACTIONS: ${SEED_TRANSACTIONS:-false}
     networks:
       rjpos-staging-net:
         aliases:

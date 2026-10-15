@@ -18,6 +18,7 @@
     "db:seed": "npm --workspace apps/api run db:seed",
     "db:seed:settings": "npm --workspace apps/api run db:seed:settings",
     "db:seed:master": "npm --workspace apps/api run db:seed:master",
+    "db:seed:clean": "npm --workspace apps/api run db:seed:clean",
     "db:seed:transactions": "npm --workspace apps/api run db:seed:transactions",
     "generate:marketing-pdf": "node scripts/generate-marketing-pdf.js"
   },

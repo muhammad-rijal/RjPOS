@@ -48,7 +48,7 @@ graph TD
 - **API Swagger:** `http://localhost:8080/api/docs` (Proxied via Nginx Gateway)
 - **MySQL Database:** `rjpos_staging` (Terisolasi dalam jaringan privat Docker)
 - **File Compose:** `docker-compose.staging.yml` | **File Env:** `.env.staging`
-- **Keunggulan:** Memuat data simulasi 20 Outlet, 60+ Produk, & riwayat transaksi kasir 60 hari untuk testing.
+- **Keunggulan:** Fleksibel untuk UAT (bisa database bersih tanpa transaksi dummy dengan `--skip-transactions` atau simulasi riwayat 60 hari dengan `--with-transactions`).
 
 #### 🏭 3. PRODUCTION (Live Retail Toko Fisik)
 - **Web UI:** `http://localhost` (Port 80 / 443 via Nginx Gateway)
@@ -117,14 +117,21 @@ cp .env.staging.example .env.staging
 docker compose -f docker-compose.staging.yml --env-file .env.staging up -d --build
 ```
 
-### Langkah 3: Terapkan Skema Database & Data Dummy
+### Langkah 3: Terapkan Skema Database & Data Awal (Opsional Transaksi)
 ```bash
 # 1. Terapkan tabel Prisma
 docker compose -f docker-compose.staging.yml exec rjpos-staging-api npx prisma db push --schema=/app/prisma/schema.prisma
 
-# 2. Masukkan data simulasi lengkap (20 Outlet, 60+ Produk, & Transaksi Kasir)
-docker compose -f docker-compose.staging.yml exec rjpos-staging-api npx tsx /app/prisma/seed.ts
+# 2. Pilihan Pengisian Data:
+
+# OPSI A: [REKOMENDASI UAT] Master Data Bersih Saja (20 Outlet, 60+ Produk, Pengguna, Tanpa Transaksi Dummy)
+docker compose -f docker-compose.staging.yml exec rjpos-staging-api npx tsx /app/prisma/seed.ts --skip-transactions
+
+# OPSI B: [SIMULASI TESTING] Lengkap dengan Riwayat Transaksi Kasir 60 Hari (>100 tx/hari, Shift, AR/AP, Opname)
+docker compose -f docker-compose.staging.yml exec rjpos-staging-api npx tsx /app/prisma/seed.ts --with-transactions
 ```
+
+> 💡 **Catatan:** Anda juga dapat mengatur `SEED_TRANSACTIONS=false` di `.env.staging` agar seeding default berjalan bersih tanpa data transaksi simulasi.
 
 👉 **Akses Web Staging:** [http://localhost:8080](http://localhost:8080)  
 👉 **Akses API Staging Swagger:** [http://localhost:8080/api/docs](http://localhost:8080/api/docs)  
@@ -347,7 +354,8 @@ npx tsx scripts/restore_database.ts
 | `docker compose ps` | Melihat status container PRODUCTION. |
 | `docker compose -f docker-compose.dev.yml logs -f rjpos-dev-api` | Memantau log real-time API Dev. |
 | `docker compose -f docker-compose.staging.yml logs -f rjpos-staging-api` | Memantau log real-time API Staging. |
-| `docker compose logs -f rjpos-api` | Memantau log real-time API Production. |
+| `docker compose -f docker-compose.staging.yml exec rjpos-staging-api npx tsx /app/prisma/seed.ts --skip-transactions` | Seed Master Data Staging Bersih (Tanpa Transaksi Dummy - Siap UAT). |
+| `docker compose -f docker-compose.staging.yml exec rjpos-staging-api npx tsx /app/prisma/seed.ts --with-transactions` | Seed Lengkap Staging + Simulasi 60 Hari Transaksi Kasir. |
 | `docker compose -f docker-compose.dev.yml down -v` | Reset / Drop stack DEV. |
 | `docker compose -f docker-compose.staging.yml down -v` | Reset / Drop stack STAGING. |
 | `docker compose down -v` | Reset / Drop stack PRODUCTION. |
