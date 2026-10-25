@@ -79,8 +79,6 @@ export class CompanyController {
   }
 
   @Get('outlets')
-  @RequirePermissions('company.view')
-  @UseGuards(PermissionsGuard)
   @ApiOperation({ summary: 'List organization outlets' })
   listOutlets(@Req() request: AuthenticatedRequest) {
     return this.companyService.listOutlets(request.user.sub);
@@ -123,8 +121,6 @@ export class CompanyController {
   }
 
   @Get('warehouses')
-  @RequirePermissions('company.view')
-  @UseGuards(PermissionsGuard)
   @ApiOperation({ summary: 'List organization warehouses' })
   listWarehouses(
     @Req() request: AuthenticatedRequest,
@@ -173,8 +169,6 @@ export class CompanyController {
   }
 
   @Get('registers')
-  @RequirePermissions('company.view')
-  @UseGuards(PermissionsGuard)
   @ApiOperation({ summary: 'List POS registers by outlet' })
   listRegisters(
     @Req() request: AuthenticatedRequest,
@@ -254,6 +248,17 @@ export class CompanyController {
     @Body() dto: GenerateNumberDto,
   ) {
     return this.companyService.generateNextNumber(request.user.sub, dto);
+  }
+
+  @Post('numbering-sequences/init-defaults')
+  @RequirePermissions('numbering.manage')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Initialize missing default document sequences for active outlets' })
+  initDefaultSequences(
+    @Req() request: AuthenticatedRequest,
+    @Query('outletId') outletId?: string,
+  ) {
+    return this.companyService.initDefaultSequences(request.user.sub, outletId);
   }
 
   // =========================================================================
@@ -364,8 +369,6 @@ export class CompanyController {
   // =========================================================================
 
   @Get('payment-methods')
-  @RequirePermissions('payment-method.manage')
-  @UseGuards(PermissionsGuard)
   @ApiOperation({ summary: 'List payment methods' })
   listPaymentMethods(@Req() req: AuthenticatedRequest) {
     return this.contactsService.listPaymentMethods(req.user.organizationId);
@@ -422,8 +425,6 @@ export class CompanyController {
   }
 
   @Get('order-types')
-  @RequirePermissions('sales-channel.manage')
-  @UseGuards(PermissionsGuard)
   @ApiOperation({ summary: 'List order types (alias for sales channels)' })
   listOrderTypes(@Req() req: AuthenticatedRequest) {
     return this.contactsService.listSalesChannels(req.user.organizationId);

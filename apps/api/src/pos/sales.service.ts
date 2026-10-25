@@ -86,6 +86,25 @@ export class SalesService {
         throw new BadRequestException('POS Session is not open');
       }
 
+      if (cart.posSession.cashierUserId !== cashierUserId) {
+        throw new BadRequestException('Sesi POS aktif ini milik pengguna lain dan tidak dapat digunakan untuk menyelesaikan transaksi.');
+      }
+
+      if (!cart.warehouse?.isSalesWarehouse) {
+        throw new BadRequestException('Hanya gudang penjualan (Sales Warehouse) yang dapat digunakan untuk transaksi penjualan.');
+      }
+
+      if (cart.customer?.status === 'BLOCKED') {
+        throw new BadRequestException(
+          `Pelanggan '${cart.customer.name}' sedang DIBLOKIR (BLOCKED). Transaksi kasir tidak dapat diselesaikan.`,
+        );
+      }
+      if (cart.customer?.isArchived) {
+        throw new BadRequestException(
+          `Pelanggan '${cart.customer.name}' telah DIARSIPKAN. Transaksi kasir tidak dapat diselesaikan.`,
+        );
+      }
+
       // 2. Evaluate Promotions and Loyalty Redemption
       let rawSubtotal = 0;
       let manualLineDiscount = 0;
@@ -1747,6 +1766,25 @@ export class SalesService {
 
   async createBackOfficeInvoice(organizationId: string, actorUserId: string, dto: CreateBackOfficeInvoiceDto) {
     return this.db.$transaction(async (tx) => {
+      if (dto.customerId) {
+        const customer = await tx.customer.findFirst({
+          where: { id: dto.customerId, organizationId },
+        });
+        if (!customer) {
+          throw new NotFoundException('Pelanggan tidak ditemukan');
+        }
+        if (customer.status === 'BLOCKED') {
+          throw new BadRequestException(
+            `Pelanggan '${customer.name}' sedang DIBLOKIR (BLOCKED). Transaksi penjualan tidak diizinkan.`,
+          );
+        }
+        if (customer.isArchived) {
+          throw new BadRequestException(
+            `Pelanggan '${customer.name}' telah DIARSIPKAN. Transaksi penjualan tidak diizinkan.`,
+          );
+        }
+      }
+
       // 0. Validate and resolve warehouse
       let resolvedWarehouseId = dto.warehouseId;
       let warehouse = resolvedWarehouseId
@@ -1976,11 +2014,18 @@ export class SalesService {
             }
           }
 
-          // Effective blockNegativeStock setting
-          const blockNegativeStock =
-            product.blockNegativeStock !== null && product.blockNegativeStock !== undefined
-              ? product.blockNegativeStock
-              : (org?.blockNegativeStock ?? true);
+          // Effective blockNegativeStock setting: Outlet policy override > Product policy > Organization policy
+          const outlet = dto.outletId
+            ? await tx.outlet.findUnique({ where: { id: dto.outletId } })
+            : null;
+          let blockNegativeStock = org?.blockNegativeStock ?? true;
+          if (outlet?.allowNegativeStockMode === 'ALLOW') {
+            blockNegativeStock = false;
+          } else if (outlet?.allowNegativeStockMode === 'BLOCK') {
+            blockNegativeStock = true;
+          } else if (product.blockNegativeStock !== null && product.blockNegativeStock !== undefined) {
+            blockNegativeStock = product.blockNegativeStock;
+          }
 
           // Check if product is lot-tracked or has lots in this warehouse
           const lotBalances = await tx.stockBalance.findMany({
@@ -2312,6 +2357,25 @@ export class SalesService {
 
   async createSalesOrder(organizationId: string, actorUserId: string, dto: CreateSalesOrderDto) {
     return this.db.$transaction(async (tx) => {
+      if (dto.customerId) {
+        const customer = await tx.customer.findFirst({
+          where: { id: dto.customerId, organizationId },
+        });
+        if (!customer) {
+          throw new NotFoundException('Pelanggan tidak ditemukan');
+        }
+        if (customer.status === 'BLOCKED') {
+          throw new BadRequestException(
+            `Pelanggan '${customer.name}' sedang DIBLOKIR (BLOCKED). Transaksi Sales Order tidak diizinkan.`,
+          );
+        }
+        if (customer.isArchived) {
+          throw new BadRequestException(
+            `Pelanggan '${customer.name}' telah DIARSIPKAN. Transaksi Sales Order tidak diizinkan.`,
+          );
+        }
+      }
+
       let resolvedWarehouseId = dto.warehouseId;
       let warehouse = resolvedWarehouseId
         ? await tx.warehouse.findFirst({
@@ -2481,6 +2545,16 @@ export class SalesService {
       });
       if (!customer) {
         throw new NotFoundException(`Customer ${dto.customerId} tidak ditemukan`);
+      }
+      if (customer.status === 'BLOCKED') {
+        throw new BadRequestException(
+          `Pelanggan '${customer.name}' sedang DIBLOKIR (BLOCKED). Penerbitan faktur baru tidak diizinkan.`,
+        );
+      }
+      if (customer.isArchived) {
+        throw new BadRequestException(
+          `Pelanggan '${customer.name}' telah DIARSIPKAN. Penerbitan faktur baru tidak diizinkan.`,
+        );
       }
 
       // Fetch all selected orders including returns

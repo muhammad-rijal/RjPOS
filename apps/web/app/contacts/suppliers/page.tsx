@@ -23,6 +23,10 @@ interface SupplierItem {
   phone?: string;
   email?: string;
   address?: string;
+  taxId?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  bankAccountName?: string;
   isArchived: boolean;
   paymentTerm?: PaymentTerm | null;
 }
@@ -36,7 +40,18 @@ export default function SuppliersPage() {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [search, setSearch] = useState('');
+  const [activeTab, setActiveTab] = useState<'ACTIVE' | 'ARCHIVED'>('ACTIVE');
   const [loading, setLoading] = useState(true);
+
+  // Archive Modal State
+  const [archiveModalOpen, setArchiveModalOpen] = useState(false);
+  const [supplierToArchive, setSupplierToArchive] = useState<SupplierItem | null>(null);
+  const [isArchiving, setIsArchiving] = useState(false);
+
+  // Delete Modal State (Hard delete with validation check)
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [supplierToDelete, setSupplierToDelete] = useState<SupplierItem | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Metadata
   const [paymentTerms, setPaymentTerms] = useState<PaymentTerm[]>([]);
@@ -52,6 +67,9 @@ export default function SuppliersPage() {
     email: '',
     address: '',
     paymentTermId: '',
+    bankName: '',
+    bankAccountNumber: '',
+    bankAccountName: '',
   });
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -82,6 +100,9 @@ export default function SuppliersPage() {
         limit: String(limit),
       });
       if (search) params.append('search', search);
+      if (activeTab === 'ARCHIVED') {
+        params.append('archivedOnly', 'true');
+      }
 
       const res = await api.get<any>(`/contacts/suppliers?${params.toString()}`);
       const list = res?.items || res?.data || (Array.isArray(res) ? res : []);
@@ -96,7 +117,7 @@ export default function SuppliersPage() {
 
   useEffect(() => {
     loadSuppliers();
-  }, [page, limit, search]);
+  }, [page, limit, search, activeTab]);
 
   // Open Create Modal
   const openCreateModal = () => {
@@ -109,6 +130,9 @@ export default function SuppliersPage() {
       email: '',
       address: '',
       paymentTermId: paymentTerms[0]?.id || '',
+      bankName: '',
+      bankAccountNumber: '',
+      bankAccountName: '',
     });
     setFormError(null);
     setModalOpen(true);
@@ -125,9 +149,81 @@ export default function SuppliersPage() {
       email: s.email || '',
       address: s.address || '',
       paymentTermId: s.paymentTerm?.id || '',
+      bankName: s.bankName || '',
+      bankAccountNumber: s.bankAccountNumber || '',
+      bankAccountName: s.bankAccountName || '',
     });
     setFormError(null);
     setModalOpen(true);
+  };
+
+  // Archive / Unarchive Handlers
+  const openArchiveModal = (s: SupplierItem) => {
+    setSupplierToArchive(s);
+    setArchiveModalOpen(true);
+  };
+
+  const handleConfirmArchive = async () => {
+    if (!supplierToArchive) return;
+    setIsArchiving(true);
+    try {
+      await api.post(`/contacts/suppliers/${supplierToArchive.id}/archive`, {});
+      showNotification(
+        'success',
+        locale === 'id'
+          ? `Pemasok "${supplierToArchive.name}" berhasil diarsipkan (soft delete).`
+          : `Supplier "${supplierToArchive.name}" has been archived.`,
+      );
+      setArchiveModalOpen(false);
+      setSupplierToArchive(null);
+      loadSuppliers();
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal mengarsipkan supplier');
+    } finally {
+      setIsArchiving(false);
+    }
+  };
+
+  const handleUnarchive = async (s: SupplierItem) => {
+    try {
+      await api.post(`/contacts/suppliers/${s.id}/unarchive`, {});
+      showNotification(
+        'success',
+        locale === 'id'
+          ? `Pemasok "${s.name}" berhasil dipulihkan dari arsip.`
+          : `Supplier "${s.name}" has been restored from archive.`,
+      );
+      loadSuppliers();
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal memulihkan supplier');
+    }
+  };
+
+  // Hard Delete Supplier (with validation check)
+  const openDeleteModal = (s: SupplierItem) => {
+    setSupplierToDelete(s);
+    setDeleteModalOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!supplierToDelete) return;
+    setIsDeleting(true);
+    try {
+      await api.delete(`/contacts/suppliers/${supplierToDelete.id}`);
+      showNotification(
+        'success',
+        locale === 'id'
+          ? `Pemasok "${supplierToDelete.name}" berhasil dihapus permanen.`
+          : `Supplier "${supplierToDelete.name}" has been permanently deleted.`,
+      );
+      setDeleteModalOpen(false);
+      setSupplierToDelete(null);
+      loadSuppliers();
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal menghapus supplier');
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   // Save Supplier
@@ -150,6 +246,9 @@ export default function SuppliersPage() {
         email: formData.email || undefined,
         address: formData.address || undefined,
         paymentTermId: formData.paymentTermId || undefined,
+        bankName: formData.bankName || undefined,
+        bankAccountNumber: formData.bankAccountNumber || undefined,
+        bankAccountName: formData.bankAccountName || undefined,
       };
 
       if (editingId) {
@@ -187,6 +286,56 @@ export default function SuppliersPage() {
             <span>{t('supplier.create')}</span>
           </button>
         </div>
+      </div>
+
+      {/* Navigation Tabs: Aktif vs Diarsipkan */}
+      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
+        <button
+          type="button"
+          onClick={() => { setActiveTab('ACTIVE'); setPage(1); }}
+          style={{
+            padding: '8px 18px',
+            borderRadius: '6px',
+            border: activeTab === 'ACTIVE' ? '1px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
+            background: activeTab === 'ACTIVE' ? 'var(--brand-ocean)' : 'var(--bg-canvas)',
+            color: activeTab === 'ACTIVE' ? '#ffffff' : 'var(--text-main)',
+            fontWeight: activeTab === 'ACTIVE' ? 700 : 500,
+            cursor: 'pointer',
+            fontSize: '13px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            transition: 'all 0.15s ease',
+          }}
+        >
+          <span>🚚 Pemasok Aktif</span>
+          {activeTab === 'ACTIVE' && total > 0 && (
+            <span style={{ fontSize: '11px', background: 'rgba(255,255,255,0.2)', padding: '1px 6px', borderRadius: '10px' }}>{total}</span>
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={() => { setActiveTab('ARCHIVED'); setPage(1); }}
+          style={{
+            padding: '8px 18px',
+            borderRadius: '6px',
+            border: activeTab === 'ARCHIVED' ? '1px solid var(--color-danger)' : '1px solid var(--border-subtle)',
+            background: activeTab === 'ARCHIVED' ? 'var(--color-danger)' : 'var(--bg-canvas)',
+            color: activeTab === 'ARCHIVED' ? '#ffffff' : 'var(--text-muted)',
+            fontWeight: activeTab === 'ARCHIVED' ? 700 : 500,
+            cursor: 'pointer',
+            fontSize: '13px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            transition: 'all 0.15s ease',
+          }}
+        >
+          <span>📦 Diarsipkan (Soft Delete)</span>
+          {activeTab === 'ARCHIVED' && total > 0 && (
+            <span style={{ fontSize: '11px', background: 'rgba(255,255,255,0.25)', padding: '1px 6px', borderRadius: '10px' }}>{total}</span>
+          )}
+        </button>
       </div>
 
       {/* Search Bar */}
@@ -236,7 +385,14 @@ export default function SuppliersPage() {
                     <strong style={{ color: 'var(--brand-ocean)' }}>{s.code}</strong>
                   </td>
                   <td>
-                    <strong style={{ color: 'var(--text-main)', display: 'block' }}>{s.name}</strong>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <strong style={{ color: 'var(--text-main)', display: 'block' }}>{s.name}</strong>
+                      {s.isArchived && (
+                        <span className="badge" style={{ background: '#F1F5F9', color: '#64748B', border: '1px solid #CBD5E1', fontSize: '10px', fontWeight: 700 }}>
+                          📦 DIARSIPKAN
+                        </span>
+                      )}
+                    </div>
                     {s.address && <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{s.address.slice(0, 40)}</span>}
                   </td>
                   <td>
@@ -250,19 +406,64 @@ export default function SuppliersPage() {
                     <span className="badge badge-neutral">
                       💳 {s.paymentTerm?.name || 'Cash'} ({s.paymentTerm?.days || 0} {locale === 'id' ? 'Hari' : 'Days'})
                     </span>
+                    {s.bankAccountNumber && (
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                        🏦 {s.bankName || 'Bank'}: <strong>{s.bankAccountNumber}</strong>
+                        {s.bankAccountName && <span style={{ display: 'block', color: 'var(--text-subtle)' }}>a.n {s.bankAccountName}</span>}
+                      </div>
+                    )}
                   </td>
                   <td style={{ textAlign: 'right' }}>
                     <ActionMenu
                       size="sm"
                       align="right"
                       actions={[
+                        ...(s.isArchived
+                          ? [
+                              {
+                                label: locale === 'id' ? '♻️ Pulihkan Supplier' : '♻️ Restore Supplier',
+                                onClick: () => handleUnarchive(s),
+                                icon: (
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2">
+                                    <polyline points="1 4 1 10 7 10" />
+                                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                                  </svg>
+                                ),
+                              },
+                            ]
+                          : [
+                              {
+                                label: locale === 'id' ? '📦 Arsipkan (Soft Delete)' : '📦 Archive Supplier',
+                                onClick: () => openArchiveModal(s),
+                                icon: (
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2">
+                                    <polyline points="21 8 21 21 3 21 3 8" />
+                                    <rect x="1" y="3" width="22" height="5" />
+                                    <line x1="10" y1="12" x2="14" y2="12" />
+                                  </svg>
+                                ),
+                              },
+                              {
+                                label: t('common.edit'),
+                                onClick: () => openEditModal(s),
+                                icon: (
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                  </svg>
+                                ),
+                              },
+                            ]),
                         {
-                          label: t('common.edit'),
-                          onClick: () => openEditModal(s),
+                          label: locale === 'id' ? '🗑️ Hapus Permanen' : '🗑️ Delete Permanently',
+                          onClick: () => openDeleteModal(s),
+                          variant: 'danger',
                           icon: (
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2">
+                              <polyline points="3 6 5 6 21 6" />
+                              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                              <line x1="10" y1="11" x2="10" y2="17" />
+                              <line x1="14" y1="11" x2="14" y2="17" />
                             </svg>
                           ),
                         },
@@ -407,6 +608,45 @@ export default function SuppliersPage() {
               />
             </div>
 
+            {/* Rekening Bank Pemasok (Pelunasan Utang / AP) */}
+            <div style={{ marginTop: '12px', padding: '14px', borderRadius: '8px', background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)' }}>
+              <div style={{ fontSize: '13px', fontWeight: 700, marginBottom: '10px', color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span>🏦 Rekening Bank Pemasok (Pelunasan Utang / AP)</span>
+              </div>
+              <div className="grid-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px' }}>
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label className="form-label" style={{ fontSize: '11px' }}>Nama Bank</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder="Contoh: BCA / Mandiri"
+                    value={formData.bankName}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, bankName: e.target.value }))}
+                  />
+                </div>
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label className="form-label" style={{ fontSize: '11px' }}>No. Rekening</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder="Contoh: 882019281"
+                    value={formData.bankAccountNumber}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, bankAccountNumber: e.target.value }))}
+                  />
+                </div>
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label className="form-label" style={{ fontSize: '11px' }}>Nama Pemilik (a.n)</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder="Contoh: PT Sumber Pangan"
+                    value={formData.bankAccountName}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, bankAccountName: e.target.value }))}
+                  />
+                </div>
+              </div>
+            </div>
+
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '24px', flexWrap: 'wrap' }}>
               <button
                 type="button"
@@ -422,6 +662,112 @@ export default function SuppliersPage() {
             </div>
           </form>
         </div>
+      </ModalPortal>
+
+      {/* Modal: Confirm Archive Supplier (Soft Delete) */}
+      <ModalPortal isOpen={archiveModalOpen} onClose={() => setArchiveModalOpen(false)}>
+        {supplierToArchive && (
+          <div className="modal-card" style={{ maxWidth: '480px', margin: 'auto' }}>
+            <div className="card-header" style={{ borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontSize: '20px' }}>📦</span>
+                <h2 style={{ fontSize: '18px', margin: 0, color: 'var(--text-main)' }}>
+                  {locale === 'id' ? 'Arsipkan Supplier (Soft Delete)' : 'Archive Supplier'}
+                </h2>
+              </div>
+              <button type="button" onClick={() => setArchiveModalOpen(false)} className="btn btn-ghost btn-sm">
+                ✕
+              </button>
+            </div>
+
+            <div style={{ padding: '12px 14px', background: '#FEF3C7', border: '1px solid #FCD34D', borderRadius: '8px', margin: '16px 0', fontSize: '12.5px', color: '#92400E' }}>
+              <strong>Soft Delete:</strong> Pemasok ini <strong>tidak akan dihapus permanen</strong>. Pemasok akan dipindahkan ke tab arsip dan tidak dapat dipilih dalam pembuatan pesanan pengadaan (Purchase Order) baru. Seluruh data historis pembelian dan pelunasan utang tetap aman dan dapat dipulihkan sewaktu-waktu.
+            </div>
+
+            <div style={{ marginBottom: '20px', padding: '12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '13px' }}>
+              <div><strong>Nama Supplier:</strong> {supplierToArchive.name}</div>
+              <div style={{ color: 'var(--text-muted)', fontSize: '12px', marginTop: '2px' }}><strong>Kode:</strong> {supplierToArchive.code}</div>
+              {supplierToArchive.contactPerson && (
+                <div style={{ color: 'var(--text-muted)', fontSize: '12px', marginTop: '2px' }}><strong>PIC:</strong> {supplierToArchive.contactPerson}</div>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={() => setArchiveModalOpen(false)}
+                className="btn btn-secondary"
+                disabled={isArchiving}
+              >
+                {t('common.cancel')}
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmArchive}
+                className="btn"
+                style={{ backgroundColor: '#D97706', color: '#ffffff', fontWeight: 700 }}
+                disabled={isArchiving}
+              >
+                {isArchiving ? t('common.loading') : (locale === 'id' ? '📦 Ya, Arsipkan Supplier' : 'Confirm Archive')}
+              </button>
+            </div>
+          </div>
+        )}
+      </ModalPortal>
+
+      {/* Modal: Confirm Hard Delete Supplier */}
+      <ModalPortal isOpen={deleteModalOpen} onClose={() => setDeleteModalOpen(false)}>
+        {supplierToDelete && (
+          <div className="modal-card" style={{ maxWidth: '480px', margin: 'auto' }}>
+            <div className="card-header" style={{ borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontSize: '20px' }}>🗑️</span>
+                <h2 style={{ fontSize: '18px', margin: 0, color: '#DC2626' }}>
+                  {locale === 'id' ? 'Hapus Pemasok Permanen' : 'Delete Supplier Permanently'}
+                </h2>
+              </div>
+              <button type="button" onClick={() => setDeleteModalOpen(false)} className="btn btn-ghost btn-sm">
+                ✕
+              </button>
+            </div>
+
+            <div style={{ padding: '12px 14px', background: '#FEE2E2', border: '1px solid #FCA5A5', borderRadius: '8px', margin: '16px 0', fontSize: '12.5px', color: '#991B1B', lineHeight: '1.5' }}>
+              <strong>Perhatian:</strong> Data pemasok akan <strong>dihapus permanen</strong> dari sistem dan tidak dapat dipulihkan.
+              <br />
+              <span style={{ marginTop: '6px', display: 'block' }}>
+                ⚠️ <strong>Syarat:</strong> Pemasok hanya dapat dihapus jika <strong>belum pernah melakukan transaksi apapun</strong> (belum ada Purchase Order, Penerimaan Barang / GRN, Faktur Tagihan, Hutang, atau Lot Produk). Jika sudah pernah bertransaksi, silakan gunakan opsi <strong>Arsipkan (Soft Delete)</strong>.
+              </span>
+            </div>
+
+            <div style={{ marginBottom: '20px', padding: '12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '13px' }}>
+              <div><strong>Nama Pemasok:</strong> {supplierToDelete.name}</div>
+              <div style={{ color: 'var(--text-muted)', fontSize: '12px', marginTop: '2px' }}><strong>Kode:</strong> {supplierToDelete.code}</div>
+              {supplierToDelete.contactPerson && (
+                <div style={{ color: 'var(--text-muted)', fontSize: '12px', marginTop: '2px' }}><strong>PIC:</strong> {supplierToDelete.contactPerson}</div>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={() => setDeleteModalOpen(false)}
+                className="btn btn-secondary"
+                disabled={isDeleting}
+              >
+                {t('common.cancel')}
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDelete}
+                className="btn"
+                style={{ backgroundColor: '#DC2626', color: '#ffffff', fontWeight: 700 }}
+                disabled={isDeleting}
+              >
+                {isDeleting ? t('common.loading') : (locale === 'id' ? '🗑️ Ya, Hapus Permanen' : 'Delete Permanently')}
+              </button>
+            </div>
+          </div>
+        )}
       </ModalPortal>
     </div>
   );

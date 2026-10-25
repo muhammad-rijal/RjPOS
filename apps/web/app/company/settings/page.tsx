@@ -53,6 +53,26 @@ interface OrderTypeItem {
   markupAmount: number;
 }
 
+export interface DocumentSequenceItem {
+  id: string;
+  organizationId: string;
+  outletId?: string | null;
+  docType: string;
+  prefix: string;
+  suffix?: string | null;
+  currentSeq: number;
+  seqLength: number;
+  resetCycle: 'DAILY' | 'MONTHLY' | 'YEARLY' | 'NEVER';
+  lastResetAt?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  outlet?: {
+    id: string;
+    code: string;
+    name: string;
+  } | null;
+}
+
 const DEFAULT_ROLES = [
   { code: 'OWNER', name: 'Owner / Direktur' },
   { code: 'SUPER_ADMIN', name: 'Super Admin' },
@@ -178,8 +198,32 @@ function sanitizeApprovalSettings(raw: any, fallback = DEFAULT_APPROVAL_SETTINGS
 export default function SettingsPage() {
   const { t, locale } = useI18n();
 
-  const [activeTab, setActiveTab] = useState<'taxes' | 'payments' | 'terms' | 'channels' | 'approvals' | 'security'>('taxes');
+  const [activeTab, setActiveTab] = useState<'profile' | 'taxes' | 'payments' | 'terms' | 'channels' | 'approvals' | 'security' | 'sequences'>('profile');
   const [loading, setLoading] = useState(true);
+
+  // Company Profile & Global Policies State (Inherit Global Company Policy)
+  const [companyProfile, setCompanyProfile] = useState<{
+    id: string;
+    code: string;
+    name: string;
+    currency: string;
+    timezone: string;
+    address: string;
+    phone: string;
+    blockNegativeStock: boolean;
+    allocationPolicy: 'FIFO' | 'FEFO' | 'LIFO';
+  }>({
+    id: '',
+    code: '',
+    name: '',
+    currency: 'IDR',
+    timezone: 'Asia/Jakarta',
+    address: '',
+    phone: '',
+    blockNegativeStock: true,
+    allocationPolicy: 'FIFO',
+  });
+  const [isSavingCompanyProfile, setIsSavingCompanyProfile] = useState(false);
 
   // SMTP & 2FA Security State
   const [smtpForm, setSmtpForm] = useState({
@@ -214,6 +258,7 @@ export default function SettingsPage() {
   const [paymentTerms, setPaymentTerms] = useState<PaymentTermItem[]>([]);
   const [orderTypes, setOrderTypes] = useState<OrderTypeItem[]>([]);
   const [coaAccounts, setCoaAccounts] = useState<Array<{ id: string; accountNumber: string; name: string; type: string; category?: string; isActive: boolean }>>([]);
+  const [sequences, setSequences] = useState<DocumentSequenceItem[]>([]);
 
   // Pagination states for settings tables
   const [taxesPage, setTaxesPage] = useState(1);
@@ -224,6 +269,30 @@ export default function SettingsPage() {
   const [paymentTermsPageSize, setPaymentTermsPageSize] = useState(10);
   const [channelsPage, setChannelsPage] = useState(1);
   const [channelsPageSize, setChannelsPageSize] = useState(10);
+  const [sequencesPage, setSequencesPage] = useState(1);
+  const [sequencesPageSize, setSequencesPageSize] = useState(10);
+
+  // Sequence Filter & Editing states (UAT-MD-006)
+  const [sequenceFilterOutlet, setSequenceFilterOutlet] = useState<string>('ALL');
+  const [sequenceFilterDocType, setSequenceFilterDocType] = useState<string>('ALL');
+  const [sequenceSearch, setSequenceSearch] = useState<string>('');
+  const [editingSequence, setEditingSequence] = useState<DocumentSequenceItem | null>(null);
+  const [sequenceModalOpen, setSequenceModalOpen] = useState(false);
+  const [isSavingSequence, setIsSavingSequence] = useState(false);
+  const [isInitializingSequences, setIsInitializingSequences] = useState(false);
+  const [sequenceForm, setSequenceForm] = useState<{
+    prefix: string;
+    suffix: string;
+    seqLength: number;
+    resetCycle: 'DAILY' | 'MONTHLY' | 'YEARLY' | 'NEVER';
+    currentSeq: number;
+  }>({
+    prefix: '',
+    suffix: '',
+    seqLength: 5,
+    resetCycle: 'MONTHLY',
+    currentSeq: 0,
+  });
 
   // Editing Item IDs
   const [editingTaxId, setEditingTaxId] = useState<string | null>(null);
@@ -297,7 +366,7 @@ export default function SettingsPage() {
   const loadAllSettings = async () => {
     setLoading(true);
     try {
-      const [taxRes, pmRes, termRes, otRes, rolesRes, appRes, smtpRes, outRes, coaRes] = await Promise.all([
+      const [taxRes, pmRes, termRes, otRes, rolesRes, appRes, smtpRes, outRes, coaRes, seqRes, profileRes] = await Promise.all([
         api.get<TaxItem[]>('/company/taxes'),
         api.get<PaymentMethodItem[]>('/company/payment-methods'),
         api.get<PaymentTermItem[]>('/company/payment-terms'),
@@ -307,6 +376,8 @@ export default function SettingsPage() {
         api.get<any>('/company/smtp-config').catch(() => null),
         api.get<any[]>('/company/outlets').catch(() => []),
         api.get<any[]>('/finance/accounts').catch(() => []),
+        api.get<DocumentSequenceItem[]>('/company/numbering-sequences').catch(() => []),
+        api.get<any>('/company/profile').catch(() => null),
       ]);
       setTaxes(taxRes || []);
       setPaymentMethods(pmRes || []);
@@ -314,10 +385,21 @@ export default function SettingsPage() {
       setOrderTypes(otRes || []);
       setOutlets(outRes || []);
       setCoaAccounts(Array.isArray(coaRes) ? coaRes : (coaRes as any)?.data || []);
-      setPaymentMethods(pmRes || []);
-      setPaymentTerms(termRes || []);
-      setOrderTypes(otRes || []);
-      setOutlets(outRes || []);
+      setSequences(seqRes || []);
+
+      if (profileRes) {
+        setCompanyProfile({
+          id: profileRes.id || '',
+          code: profileRes.code || '',
+          name: profileRes.name || '',
+          currency: profileRes.currency || 'IDR',
+          timezone: profileRes.timezone || 'Asia/Jakarta',
+          address: profileRes.address || '',
+          phone: profileRes.phone || '',
+          blockNegativeStock: profileRes.blockNegativeStock ?? true,
+          allocationPolicy: profileRes.allocationPolicy || 'FIFO',
+        });
+      }
 
       if (smtpRes) {
         setSmtpForm({
@@ -384,6 +466,27 @@ export default function SettingsPage() {
     }
   };
 
+  const handleSaveCompanyProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSavingCompanyProfile(true);
+    try {
+      await api.put('/company/profile', {
+        name: companyProfile.name,
+        currency: companyProfile.currency,
+        timezone: companyProfile.timezone,
+        address: companyProfile.address,
+        phone: companyProfile.phone,
+        blockNegativeStock: companyProfile.blockNegativeStock,
+        allocationPolicy: companyProfile.allocationPolicy,
+      });
+      showNotification('success', locale === 'id' ? 'Profil & Kebijakan Perusahaan berhasil disimpan!' : 'Company profile & global policies saved successfully!');
+    } catch (err: any) {
+      showNotification('error', err?.message || (locale === 'id' ? 'Gagal menyimpan profil perusahaan' : 'Failed to save company profile'));
+    } finally {
+      setIsSavingCompanyProfile(false);
+    }
+  };
+
   const handleSaveSmtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSavingSmtp(true);
@@ -417,6 +520,167 @@ export default function SettingsPage() {
   useEffect(() => {
     loadAllSettings();
   }, []);
+
+  // Document Sequence Helpers & Handlers (UAT-MD-006)
+  const getDocTypeInfo = (docType: string) => {
+    switch (docType) {
+      case 'SALES_INVOICE':
+        return {
+          label: locale === 'id' ? 'Faktur Penjualan (INV)' : 'Sales Invoice (INV)',
+          icon: '🧾',
+          desc: locale === 'id' ? 'Penomoran transaksi kasir POS dan faktur penjualan' : 'POS sales and invoice numbering',
+        };
+      case 'PURCHASE_ORDER':
+        return {
+          label: locale === 'id' ? 'Pesanan Pembelian (PO)' : 'Purchase Order (PO)',
+          icon: '📦',
+          desc: locale === 'id' ? 'Penomoran pesanan pengadaan barang ke supplier' : 'Supplier procurement purchase order numbering',
+        };
+      case 'STOCK_TRANSFER':
+        return {
+          label: locale === 'id' ? 'Transfer Antar-Outlet / Gudang' : 'Stock Transfer',
+          icon: '🔄',
+          desc: locale === 'id' ? 'Surat jalan mutasi barang antar cabang' : 'Inter-branch stock transfer note numbering',
+        };
+      case 'STOCK_ADJUSTMENT':
+        return {
+          label: locale === 'id' ? 'Penyesuaian Stok (Adjustment)' : 'Stock Adjustment',
+          icon: '⚖️',
+          desc: locale === 'id' ? 'Berita acara penyesuaian selisih/kerusakan barang' : 'Stock variance and damage adjustment numbering',
+        };
+      case 'STOCK_OPNAME':
+        return {
+          label: locale === 'id' ? 'Stock Opname Fisik' : 'Stock Opname',
+          icon: '📋',
+          desc: locale === 'id' ? 'Dokumen perhitungan fisik berkala inventori' : 'Periodic physical inventory count numbering',
+        };
+      case 'STOCK_RECEIPT':
+        return {
+          label: locale === 'id' ? 'Penerimaan Barang (GRN)' : 'Goods Receipt (GRN)',
+          icon: '📥',
+          desc: locale === 'id' ? 'Bukti penerimaan barang masuk dari supplier' : 'Supplier goods receipt note numbering',
+        };
+      case 'CREDIT_NOTE':
+        return {
+          label: locale === 'id' ? 'Nota Kredit Retur (CN)' : 'Credit Note (CN)',
+          icon: '💳',
+          desc: locale === 'id' ? 'Dokumen pengembalian dana/kredit piutang pelanggan' : 'Customer refund and credit memo numbering',
+        };
+      case 'SALES_RETURN':
+        return {
+          label: locale === 'id' ? 'Retur Penjualan Kasir' : 'Sales Return',
+          icon: '↩️',
+          desc: locale === 'id' ? 'Bukti pengembalian barang dari kasir' : 'Cashier sales item return document',
+        };
+      default:
+        return {
+          label: docType,
+          icon: '📄',
+          desc: locale === 'id' ? 'Dokumen transaksi internal' : 'Internal transaction document',
+        };
+    }
+  };
+
+  const getResetCycleLabel = (cycle: string) => {
+    switch (cycle) {
+      case 'MONTHLY':
+        return {
+          label: locale === 'id' ? '🗓️ Bulanan (Tiap Tgl 1)' : '🗓️ Monthly (Every 1st)',
+          desc: locale === 'id' ? 'Nomor kembali ke 1 setiap awal bulan baru' : 'Resets to 1 every new month',
+          badgeClass: 'badge-primary',
+        };
+      case 'YEARLY':
+        return {
+          label: locale === 'id' ? '📅 Tahunan (Tiap 1 Jan)' : '📅 Yearly (Every Jan 1st)',
+          desc: locale === 'id' ? 'Nomor kembali ke 1 setiap awal tahun baru' : 'Resets to 1 every new year',
+          badgeClass: 'badge-success',
+        };
+      case 'DAILY':
+        return {
+          label: locale === 'id' ? '⏰ Harian (Tiap Hari)' : '⏰ Daily (Every Day)',
+          desc: locale === 'id' ? 'Nomor kembali ke 1 setiap pergantian hari' : 'Resets to 1 every midnight',
+          badgeClass: 'badge-warning',
+        };
+      case 'NEVER':
+      default:
+        return {
+          label: locale === 'id' ? '♾️ Tidak Pernah Reset' : '♾️ Never Reset',
+          desc: locale === 'id' ? 'Nomor terus berlanjut tanpa batas waktu' : 'Continuous sequential numbers',
+          badgeClass: 'badge-neutral',
+        };
+    }
+  };
+
+  const calculatePreviewNumber = (prefix: string, suffix: string, seqLength: number, seqNum: number, outletCode: string, docType: string) => {
+    const now = new Date();
+    const year = now.getFullYear().toString();
+    const yy = year.slice(-2);
+    const month = (now.getMonth() + 1).toString().padStart(2, '0');
+    const day = now.getDate().toString().padStart(2, '0');
+    const padded = (seqNum || 1).toString().padStart(Math.max(1, Math.min(10, seqLength || 5)), '0');
+
+    let result = (prefix || '')
+      .replace(/\{YYYY\}/g, year)
+      .replace(/\{YY\}/g, yy)
+      .replace(/\{MM\}/g, month)
+      .replace(/\{DD\}/g, day)
+      .replace(/\{outletCode\}/g, outletCode || 'STORE')
+      .replace(/\{docType\}/g, docType || 'DOC');
+
+    return result + padded + (suffix || '');
+  };
+
+  const handleEditSequence = (seq: DocumentSequenceItem) => {
+    setEditingSequence(seq);
+    setSequenceForm({
+      prefix: seq.prefix,
+      suffix: seq.suffix || '',
+      seqLength: seq.seqLength || 5,
+      resetCycle: seq.resetCycle || 'MONTHLY',
+      currentSeq: seq.currentSeq || 0,
+    });
+    setSequenceModalOpen(true);
+  };
+
+  const handleSaveSequence = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingSequence) return;
+    setIsSavingSequence(true);
+    try {
+      await api.put(`/company/numbering-sequences/${editingSequence.id}`, {
+        prefix: sequenceForm.prefix,
+        suffix: sequenceForm.suffix || null,
+        seqLength: Number(sequenceForm.seqLength),
+        resetCycle: sequenceForm.resetCycle,
+        currentSeq: Number(sequenceForm.currentSeq),
+      });
+      showNotification('success', locale === 'id' ? 'Pola penomoran dokumen berhasil diperbarui!' : 'Document sequence updated successfully!');
+      setSequenceModalOpen(false);
+      setEditingSequence(null);
+      const res = await api.get<DocumentSequenceItem[]>('/company/numbering-sequences');
+      setSequences(res || []);
+    } catch (err: any) {
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menyimpan penomoran dokumen' : 'Failed to save document sequence'));
+    } finally {
+      setIsSavingSequence(false);
+    }
+  };
+
+  const handleInitDefaultSequences = async () => {
+    setIsInitializingSequences(true);
+    try {
+      const url = sequenceFilterOutlet !== 'ALL'
+        ? `/company/numbering-sequences/init-defaults?outletId=${sequenceFilterOutlet}`
+        : '/company/numbering-sequences/init-defaults';
+      const res = await api.post<DocumentSequenceItem[]>(url);
+      setSequences(res || []);
+      showNotification('success', locale === 'id' ? 'Format penomoran dokumen default berhasil dibuat!' : 'Default document sequence formats initialized!');
+    } catch (err: any) {
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal membuat penomoran default' : 'Failed to initialize default sequences'));
+    } finally {
+      setIsInitializingSequences(false);
+    }
+  };
 
   // Tax Handlers (Add, Edit, Delete)
   const handleEditTax = (tx: TaxItem) => {
@@ -692,6 +956,13 @@ export default function SettingsPage() {
       <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '8px', overflowX: 'auto', WebkitOverflowScrolling: 'touch', whiteSpace: 'nowrap' }}>
         <button
           type="button"
+          onClick={() => setActiveTab('profile')}
+          className={`btn ${activeTab === 'profile' ? 'btn-primary' : 'btn-ghost'}`}
+        >
+          🏢 {locale === 'id' ? 'Profil & Kebijakan Global' : 'Profile & Global Policies'}
+        </button>
+        <button
+          type="button"
           onClick={() => setActiveTab('taxes')}
           className={`btn ${activeTab === 'taxes' ? 'btn-primary' : 'btn-ghost'}`}
         >
@@ -732,11 +1003,311 @@ export default function SettingsPage() {
         >
           {locale === 'id' ? '🔒 Keamanan & Email SMTP' : '🔒 Security & SMTP Email'}
         </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('sequences')}
+          className={`btn ${activeTab === 'sequences' ? 'btn-primary' : 'btn-ghost'}`}
+        >
+          🔢 {locale === 'id' ? 'Penomoran Dokumen' : 'Document Sequences'}
+        </button>
       </div>
 
       {loading && (
         <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)' }}>
           {t('common.loading')}
+        </div>
+      )}
+
+      {/* TAB 0: COMPANY PROFILE & GLOBAL POLICIES */}
+      {!loading && activeTab === 'profile' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          {/* Header Explanation Banner */}
+          <div
+            style={{
+              padding: '16px 20px',
+              borderRadius: 'var(--radius-md)',
+              background: 'linear-gradient(135deg, rgba(37, 99, 235, 0.08) 0%, rgba(14, 165, 233, 0.08) 100%)',
+              border: '1.5px solid rgba(37, 99, 235, 0.25)',
+              display: 'flex',
+              gap: '14px',
+              alignItems: 'flex-start',
+            }}
+          >
+            <span style={{ fontSize: '28px', lineHeight: 1 }}>🌐</span>
+            <div>
+              <h3 style={{ fontSize: '16px', fontWeight: 700, margin: '0 0 6px 0', color: 'var(--text-main)' }}>
+                {locale === 'id'
+                  ? 'Kebijakan Standar Perusahaan (Inherit Global Company Policy)'
+                  : 'Global Company Policies & Profile'}
+              </h3>
+              <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0, lineHeight: 1.5 }}>
+                {locale === 'id'
+                  ? 'Pengaturan di bawah ini menjadi acuan dasar bagi seluruh cabang/outlet dan produk yang menggunakan opsi "Ikuti Kebijakan Global Perusahaan" (Inherit Global Company Policy). Jika suatu outlet atau produk diatur khusus (Override), maka aturan khusus tersebut yang akan berlaku.'
+                  : 'The settings below serve as the master policy inherited by all outlets and catalog items set to "Inherit Global Company Policy". Specific outlet or product overrides take precedence.'}
+              </p>
+              
+              {/* Visual 3-Tier Hierarchy pill cards */}
+              <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+                <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-primary)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  {locale === 'id' ? 'Hirarki Evaluasi Stok Minus:' : 'Evaluation Order:'}
+                </span>
+                <span className="badge badge-neutral" style={{ fontSize: '11px', padding: '4px 8px' }}>
+                  1️⃣ Outlet Policy (Override)
+                </span>
+                <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>➔</span>
+                <span className="badge badge-neutral" style={{ fontSize: '11px', padding: '4px 8px' }}>
+                  2️⃣ Product Policy (Override)
+                </span>
+                <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>➔</span>
+                <span className="badge badge-primary" style={{ fontSize: '11px', padding: '4px 8px', fontWeight: 700 }}>
+                  3️⃣ Global Company Policy (Setting Ini)
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <form onSubmit={handleSaveCompanyProfile}>
+            <div className="grid-2" style={{ gap: '20px', marginBottom: '20px' }}>
+              {/* Card 1: Company Profile Identity */}
+              <div className="card" style={{ height: '100%', margin: 0 }}>
+                <div className="card-header" style={{ paddingBottom: '12px', borderBottom: '1px solid var(--border-subtle)' }}>
+                  <div>
+                    <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>
+                      🏢 {locale === 'id' ? 'Identitas & Profil Organisasi' : 'Organization Profile'}
+                    </h3>
+                    <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
+                      {locale === 'id' ? 'Informasi legalitas dan identitas utama perusahaan' : 'Main company identity and locale'}
+                    </p>
+                  </div>
+                  <span className="badge badge-primary" style={{ fontFamily: 'monospace' }}>
+                    {companyProfile.code || 'ORG'}
+                  </span>
+                </div>
+
+                <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  <div className="form-group">
+                    <label className="form-label" style={{ fontWeight: 600 }}>
+                      {locale === 'id' ? 'Nama Perusahaan / Organisasi' : 'Company Name'} <span style={{ color: 'var(--color-danger)' }}>*</span>
+                    </label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={companyProfile.name}
+                      onChange={(e) => setCompanyProfile((p) => ({ ...p, name: e.target.value }))}
+                      required
+                    />
+                  </div>
+
+                  <div className="grid-2" style={{ gap: '12px' }}>
+                    <div className="form-group">
+                      <label className="form-label" style={{ fontWeight: 600 }}>
+                        {locale === 'id' ? 'Mata Uang Utama' : 'Base Currency'}
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={companyProfile.currency}
+                        onChange={(e) => setCompanyProfile((p) => ({ ...p, currency: e.target.value }))}
+                        placeholder="IDR"
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label className="form-label" style={{ fontWeight: 600 }}>
+                        {locale === 'id' ? 'Zona Waktu' : 'Default Timezone'}
+                      </label>
+                      <select
+                        className="form-select"
+                        value={companyProfile.timezone}
+                        onChange={(e) => setCompanyProfile((p) => ({ ...p, timezone: e.target.value }))}
+                      >
+                        <option value="Asia/Jakarta">Asia/Jakarta (WIB - UTC+7)</option>
+                        <option value="Asia/Makassar">Asia/Makassar (WITA - UTC+8)</option>
+                        <option value="Asia/Jayapura">Asia/Jayapura (WIT - UTC+9)</option>
+                        <option value="UTC">UTC (Universal Time)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label" style={{ fontWeight: 600 }}>
+                      {locale === 'id' ? 'Nomor Telepon Kantor' : 'Office Phone'}
+                    </label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={companyProfile.phone}
+                      onChange={(e) => setCompanyProfile((p) => ({ ...p, phone: e.target.value }))}
+                      placeholder="021-..."
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label" style={{ fontWeight: 600 }}>
+                      {locale === 'id' ? 'Alamat Kantor Pusat' : 'Headquarters Address'}
+                    </label>
+                    <textarea
+                      className="form-control"
+                      rows={3}
+                      value={companyProfile.address}
+                      onChange={(e) => setCompanyProfile((p) => ({ ...p, address: e.target.value }))}
+                      placeholder="Alamat kantor pusat..."
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 2: Global Policies (Negative Stock & Allocation) */}
+              <div className="card" style={{ height: '100%', margin: 0 }}>
+                <div className="card-header" style={{ paddingBottom: '12px', borderBottom: '1px solid var(--border-subtle)' }}>
+                  <div>
+                    <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>
+                      ⚙️ {locale === 'id' ? 'Kebijakan Operasional & Inventaris' : 'Inventory & Sales Policies'}
+                    </h3>
+                    <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
+                      {locale === 'id'
+                        ? 'Pengaturan default yang diwarisi seluruh cabang (Inherited Defaults)'
+                        : 'Default policies inherited across all branches'}
+                    </p>
+                  </div>
+                </div>
+
+                <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                  {/* Negative Stock Policy */}
+                  <div
+                    style={{
+                      padding: '14px 16px',
+                      borderRadius: '8px',
+                      border: companyProfile.blockNegativeStock
+                        ? '1.5px solid rgba(16, 185, 129, 0.4)'
+                        : '1.5px solid rgba(245, 158, 11, 0.4)',
+                      background: companyProfile.blockNegativeStock
+                        ? 'rgba(16, 185, 129, 0.05)'
+                        : 'rgba(245, 158, 11, 0.05)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                      <label style={{ fontWeight: 700, fontSize: '14px', margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span>{companyProfile.blockNegativeStock ? '🛡️' : '⚠️'}</span>
+                        {locale === 'id' ? 'Kebijakan Stok Minus Global (Negative Stock)' : 'Global Negative Stock Policy'}
+                      </label>
+                      <span
+                        className={`badge ${companyProfile.blockNegativeStock ? 'badge-success' : 'badge-warning'}`}
+                        style={{ fontSize: '11px', fontWeight: 700 }}
+                      >
+                        {companyProfile.blockNegativeStock
+                          ? (locale === 'id' ? 'BLOKIR (BLOCK)' : 'BLOCK NEGATIVE')
+                          : (locale === 'id' ? 'IZINKAN (ALLOW)' : 'ALLOW NEGATIVE')}
+                      </span>
+                    </div>
+
+                    <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px', lineHeight: 1.4 }}>
+                      {locale === 'id'
+                        ? 'Tentukan perlakuan transaksi saat sisa stok fisik di sistem 0 atau tidak mencukupi untuk semua outlet & produk yang menggunakan mode "Inherit Global Company Policy".'
+                        : 'Define whether transactions are blocked or permitted when on-hand stock is insufficient for inherited entities.'}
+                    </p>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <label
+                        style={{
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          gap: '10px',
+                          cursor: 'pointer',
+                          padding: '10px 12px',
+                          borderRadius: '6px',
+                          background: companyProfile.blockNegativeStock ? 'rgba(16, 185, 129, 0.12)' : 'var(--bg-canvas)',
+                          border: companyProfile.blockNegativeStock ? '1px solid var(--color-success)' : '1px solid var(--border-subtle)',
+                        }}
+                      >
+                        <input
+                          type="radio"
+                          name="blockNegativeStock"
+                          checked={companyProfile.blockNegativeStock === true}
+                          onChange={() => setCompanyProfile((p) => ({ ...p, blockNegativeStock: true }))}
+                          style={{ marginTop: '3px' }}
+                        />
+                        <div>
+                          <strong style={{ fontSize: '13px', display: 'block', color: 'var(--text-main)' }}>
+                            {locale === 'id' ? '🛡️ Blokir Transaksi jika Stok 0 / Tidak Mencukupi (Default Aman & Rekomendasi)' : '🛡️ Block Transactions on Insufficient Stock (Recommended)'}
+                          </strong>
+                          <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                            {locale === 'id'
+                              ? 'Kasir POS dan transaksi pengeluaran barang akan ditolak jika stok fisik kosong. Melindungi akurasi data HPP dan saldo gudang.'
+                              : 'POS sales and stock issues will be halted if available stock is zero, preserving inventory valuation accuracy.'}
+                          </span>
+                        </div>
+                      </label>
+
+                      <label
+                        style={{
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          gap: '10px',
+                          cursor: 'pointer',
+                          padding: '10px 12px',
+                          borderRadius: '6px',
+                          background: !companyProfile.blockNegativeStock ? 'rgba(245, 158, 11, 0.12)' : 'var(--bg-canvas)',
+                          border: !companyProfile.blockNegativeStock ? '1px solid var(--color-warning)' : '1px solid var(--border-subtle)',
+                        }}
+                      >
+                        <input
+                          type="radio"
+                          name="blockNegativeStock"
+                          checked={companyProfile.blockNegativeStock === false}
+                          onChange={() => setCompanyProfile((p) => ({ ...p, blockNegativeStock: false }))}
+                          style={{ marginTop: '3px' }}
+                        />
+                        <div>
+                          <strong style={{ fontSize: '13px', display: 'block', color: 'var(--text-main)' }}>
+                            {locale === 'id' ? '⚠️ Izinkan Transaksi Saat Stok Kosong / Minus' : '⚠️ Allow Transactions on Insufficient Stock'}
+                          </strong>
+                          <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                            {locale === 'id'
+                              ? 'Kasir POS tetap dapat menjual barang meskipun stok di sistem 0. Saldo stok akan menjadi minus hingga stok masuk atau opname dicatat.'
+                              : 'POS cashiers may continue selling goods even if on-hand count is 0. Stock balance turns negative until restocked.'}
+                          </span>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Stock Allocation Policy */}
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label className="form-label" style={{ fontWeight: 600 }}>
+                      📦 {locale === 'id' ? 'Metode Alokasi Lot Stok Default' : 'Default Lot Allocation Policy'}
+                    </label>
+                    <select
+                      className="form-select"
+                      value={companyProfile.allocationPolicy}
+                      onChange={(e) => setCompanyProfile((p) => ({ ...p, allocationPolicy: e.target.value as any }))}
+                    >
+                      <option value="FIFO">FIFO (First In First Out - Masuk Pertama Keluar Pertama)</option>
+                      <option value="FEFO">FEFO (First Expired First Out - Kedaluwarsa Terdekat Keluar Pertama)</option>
+                      <option value="LIFO">LIFO (Last In First Out - Masuk Terakhir Keluar Pertama)</option>
+                    </select>
+                    <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
+                      {locale === 'id'
+                        ? 'Digunakan saat mengalokasikan batch/lot barang pada penjualan dan pengeluaran gudang.'
+                        : 'Applied when automatically issuing lots/batches in sales and inventory movements.'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={isSavingCompanyProfile}
+                style={{ minWidth: '180px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+              >
+                <span>💾</span>
+                <span>{isSavingCompanyProfile ? (locale === 'id' ? 'Menyimpan...' : 'Saving...') : (locale === 'id' ? 'Simpan Profil & Kebijakan' : 'Save Profile & Policies')}</span>
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
@@ -2384,6 +2955,275 @@ export default function SettingsPage() {
         </div>
       )}
 
+      {/* TAB 7: DOCUMENT NUMBERING SEQUENCES (UAT-MD-006) */}
+      {!loading && activeTab === 'sequences' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div className="card">
+            <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+              <div>
+                <h2 style={{ fontSize: '18px', margin: 0 }}>
+                  🔢 {locale === 'id' ? 'Format Penomoran Dokumen Transaksi' : 'Transaction Document Numbering Sequences'}
+                </h2>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                  {locale === 'id'
+                    ? 'Atur pola prefix, padding digit, dan siklus reset penomoran otomatis (Bulanan/Tahunan) per outlet untuk faktur kasir, pesanan pembelian, transfer stok, dan nota kredit.'
+                    : 'Configure prefix format, padding digits, and automated reset cycles (Monthly/Yearly) per outlet for invoices, POs, and stock transfers.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={handleInitDefaultSequences}
+                disabled={isInitializingSequences}
+              >
+                {isInitializingSequences ? t('common.loading') : (locale === 'id' ? '🔄 Sinkronkan Format Default' : '🔄 Sync Default Sequences')}
+              </button>
+            </div>
+
+            {/* Variable Tokens Helper Banner */}
+            <div style={{ padding: '12px 16px', background: 'var(--bg-subtle)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', margin: '14px 0', fontSize: '12px' }}>
+              <span style={{ fontWeight: 700, color: 'var(--brand-ocean)', display: 'block', marginBottom: '6px' }}>
+                💡 {locale === 'id' ? 'Variabel Dinamis yang Dapat Digunakan dalam Prefix:' : 'Dynamic Tokens Available in Prefix:'}
+              </span>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                <code style={{ background: 'var(--bg-card)', padding: '2px 8px', borderRadius: '4px', border: '1px solid var(--border-subtle)', fontWeight: 600 }}>{`{YYYY}`} = {locale === 'id' ? 'Tahun 4-digit (2026)' : '4-digit year (2026)'}</code>
+                <code style={{ background: 'var(--bg-card)', padding: '2px 8px', borderRadius: '4px', border: '1px solid var(--border-subtle)', fontWeight: 600 }}>{`{YY}`} = {locale === 'id' ? 'Tahun 2-digit (26)' : '2-digit year (26)'}</code>
+                <code style={{ background: 'var(--bg-card)', padding: '2px 8px', borderRadius: '4px', border: '1px solid var(--border-subtle)', fontWeight: 600 }}>{`{MM}`} = {locale === 'id' ? 'Bulan 2-digit (01-12)' : '2-digit month (01-12)'}</code>
+                <code style={{ background: 'var(--bg-card)', padding: '2px 8px', borderRadius: '4px', border: '1px solid var(--border-subtle)', fontWeight: 600 }}>{`{DD}`} = {locale === 'id' ? 'Tanggal 2-digit (01-31)' : '2-digit day (01-31)'}</code>
+                <code style={{ background: 'var(--bg-card)', padding: '2px 8px', borderRadius: '4px', border: '1px solid var(--border-subtle)', fontWeight: 600 }}>{`{outletCode}`} = {locale === 'id' ? 'Kode Outlet Cabang' : 'Outlet Code'}</code>
+                <code style={{ background: 'var(--bg-card)', padding: '2px 8px', borderRadius: '4px', border: '1px solid var(--border-subtle)', fontWeight: 600 }}>{`{docType}`} = {locale === 'id' ? 'Tipe Dokumen' : 'Document Type'}</code>
+              </div>
+            </div>
+
+            {/* Filter and Search Controls */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', marginBottom: '16px', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
+                {/* Outlet Filter */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>
+                    {locale === 'id' ? 'Outlet:' : 'Outlet:'}
+                  </label>
+                  <select
+                    className="form-select form-select-sm"
+                    style={{ minWidth: '180px', fontSize: '12px' }}
+                    value={sequenceFilterOutlet}
+                    onChange={(e) => {
+                      setSequenceFilterOutlet(e.target.value);
+                      setSequencesPage(1);
+                    }}
+                  >
+                    <option value="ALL">{locale === 'id' ? '🏢 Semua Outlet' : '🏢 All Outlets'}</option>
+                    {outlets.map((ot) => (
+                      <option key={ot.id} value={ot.id}>
+                        {ot.name} ({ot.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Doc Type Filter */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>
+                    {locale === 'id' ? 'Tipe Dokumen:' : 'Doc Type:'}
+                  </label>
+                  <select
+                    className="form-select form-select-sm"
+                    style={{ minWidth: '180px', fontSize: '12px' }}
+                    value={sequenceFilterDocType}
+                    onChange={(e) => {
+                      setSequenceFilterDocType(e.target.value);
+                      setSequencesPage(1);
+                    }}
+                  >
+                    <option value="ALL">{locale === 'id' ? '📄 Semua Tipe Dokumen' : '📄 All Document Types'}</option>
+                    <option value="SALES_INVOICE">🧾 Faktur Penjualan (INV)</option>
+                    <option value="PURCHASE_ORDER">📦 Pesanan Pembelian (PO)</option>
+                    <option value="STOCK_TRANSFER">🔄 Transfer Stok (TRF)</option>
+                    <option value="STOCK_ADJUSTMENT">⚖️ Penyesuaian Stok (ADJ)</option>
+                    <option value="STOCK_OPNAME">📋 Stock Opname (OPN)</option>
+                    <option value="STOCK_RECEIPT">📥 Penerimaan Barang (GRN)</option>
+                    <option value="CREDIT_NOTE">💳 Nota Kredit (CRN)</option>
+                    <option value="SALES_RETURN">↩️ Retur Penjualan (RET)</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Search */}
+              <div style={{ minWidth: '220px', maxWidth: '300px' }}>
+                <input
+                  type="text"
+                  className="form-input form-input-sm"
+                  placeholder={locale === 'id' ? 'Cari pola prefix atau dokumen...' : 'Search prefix pattern...'}
+                  value={sequenceSearch}
+                  onChange={(e) => {
+                    setSequenceSearch(e.target.value);
+                    setSequencesPage(1);
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Table */}
+            <div className="table-container">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>{locale === 'id' ? 'Dokumen & Outlet' : 'Document & Outlet'}</th>
+                    <th>{locale === 'id' ? 'Pola Format Prefix' : 'Prefix Format'}</th>
+                    <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Panjang Digit' : 'Digits'}</th>
+                    <th>{locale === 'id' ? 'Siklus Reset' : 'Reset Cycle'}</th>
+                    <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Nomor Berjalan' : 'Current Seq'}</th>
+                    <th>{locale === 'id' ? 'Pratinjau Nomor (Live Preview)' : 'Next Number Preview'}</th>
+                    <th style={{ width: '130px', textAlign: 'center' }}>{locale === 'id' ? 'Aksi' : 'Actions'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(() => {
+                    const filtered = sequences.filter((s) => {
+                      const matchesOutlet = sequenceFilterOutlet === 'ALL' || s.outletId === sequenceFilterOutlet || (!s.outletId && sequenceFilterOutlet === 'GLOBAL');
+                      const matchesDocType = sequenceFilterDocType === 'ALL' || s.docType === sequenceFilterDocType;
+                      const matchesSearch =
+                        !sequenceSearch.trim() ||
+                        s.docType.toLowerCase().includes(sequenceSearch.toLowerCase()) ||
+                        s.prefix.toLowerCase().includes(sequenceSearch.toLowerCase()) ||
+                        (s.outlet?.name && s.outlet.name.toLowerCase().includes(sequenceSearch.toLowerCase())) ||
+                        (s.outlet?.code && s.outlet.code.toLowerCase().includes(sequenceSearch.toLowerCase()));
+                      return matchesOutlet && matchesDocType && matchesSearch;
+                    });
+
+                    if (filtered.length === 0) {
+                      return (
+                        <tr>
+                          <td colSpan={7} style={{ textAlign: 'center', padding: '36px 20px', color: 'var(--text-muted)' }}>
+                            <div style={{ fontSize: '28px', marginBottom: '8px' }}>📑</div>
+                            <div style={{ fontWeight: 600, fontSize: '14px', marginBottom: '6px' }}>
+                              {locale === 'id' ? 'Format Penomoran Belum Tersedia' : 'No document sequences found'}
+                            </div>
+                            <p style={{ fontSize: '12px', color: 'var(--text-muted)', maxWidth: '420px', margin: '0 auto 16px' }}>
+                              {locale === 'id'
+                                ? 'Outlet ini belum memiliki konfigurasi pola penomoran dokumen otomatis. Klik tombol di bawah untuk membuat 8 format penomoran standar.'
+                                : 'This outlet does not have automated sequence formats yet. Click below to generate 8 standard sequence formats.'}
+                            </p>
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              onClick={handleInitDefaultSequences}
+                              disabled={isInitializingSequences}
+                            >
+                              {isInitializingSequences ? t('common.loading') : (locale === 'id' ? '✨ Buat Format Penomoran Default Otomatis' : '✨ Generate Default Sequences')}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    }
+
+                    return filtered
+                      .slice((sequencesPage - 1) * sequencesPageSize, sequencesPage * sequencesPageSize)
+                      .map((seq) => {
+                        const dtInfo = getDocTypeInfo(seq.docType);
+                        const rcInfo = getResetCycleLabel(seq.resetCycle);
+                        const outletCode = seq.outlet?.code || 'HQ';
+                        const previewNum = calculatePreviewNumber(seq.prefix, seq.suffix || '', seq.seqLength, (seq.currentSeq || 0) + 1, outletCode, seq.docType);
+
+                        return (
+                          <tr key={seq.id}>
+                            <td>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                                <span style={{ fontWeight: 700, fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                  <span>{dtInfo.icon}</span>
+                                  <span>{dtInfo.label}</span>
+                                </span>
+                                <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                                  🏢 {seq.outlet ? `${seq.outlet.name} (${seq.outlet.code})` : (locale === 'id' ? 'Global Organisasi' : 'Global Organization')}
+                                </span>
+                              </div>
+                            </td>
+                            <td>
+                              <code style={{ background: 'var(--bg-subtle)', padding: '3px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 600, color: 'var(--text-main)', border: '1px solid var(--border-subtle)' }}>
+                                {seq.prefix}
+                              </code>
+                              {seq.suffix && (
+                                <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginLeft: '4px' }}>
+                                  + Suffix: <code>{seq.suffix}</code>
+                                </span>
+                              )}
+                            </td>
+                            <td style={{ textAlign: 'center' }}>
+                              <span className="badge badge-neutral" style={{ fontWeight: 700 }}>
+                                {seq.seqLength} {locale === 'id' ? 'digit' : 'digits'}
+                              </span>
+                            </td>
+                            <td>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                                <span className={`badge ${rcInfo.badgeClass}`} style={{ width: 'fit-content', fontSize: '11px', fontWeight: 700 }}>
+                                  {rcInfo.label}
+                                </span>
+                                <span style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>{rcInfo.desc}</span>
+                              </div>
+                            </td>
+                            <td style={{ textAlign: 'center', fontWeight: 700, fontSize: '13px' }}>
+                              #{seq.currentSeq}
+                            </td>
+                            <td>
+                              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 10px', background: 'rgba(56, 189, 248, 0.08)', borderRadius: '6px', border: '1px solid rgba(56, 189, 248, 0.25)' }}>
+                                <span style={{ fontSize: '12px', fontFamily: 'monospace', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                                  {previewNum}
+                                </span>
+                              </div>
+                            </td>
+                            <td style={{ textAlign: 'center' }}>
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-xs"
+                                style={{ padding: '5px 10px', fontSize: '11.5px', fontWeight: 700 }}
+                                onClick={() => handleEditSequence(seq)}
+                              >
+                                ✏️ {locale === 'id' ? 'Atur Format' : 'Configure'}
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      });
+                  })()}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination */}
+            {(() => {
+              const filteredCount = sequences.filter((s) => {
+                const matchesOutlet = sequenceFilterOutlet === 'ALL' || s.outletId === sequenceFilterOutlet || (!s.outletId && sequenceFilterOutlet === 'GLOBAL');
+                const matchesDocType = sequenceFilterDocType === 'ALL' || s.docType === sequenceFilterDocType;
+                const matchesSearch =
+                  !sequenceSearch.trim() ||
+                  s.docType.toLowerCase().includes(sequenceSearch.toLowerCase()) ||
+                  s.prefix.toLowerCase().includes(sequenceSearch.toLowerCase()) ||
+                  (s.outlet?.name && s.outlet.name.toLowerCase().includes(sequenceSearch.toLowerCase())) ||
+                  (s.outlet?.code && s.outlet.code.toLowerCase().includes(sequenceSearch.toLowerCase()));
+                return matchesOutlet && matchesDocType && matchesSearch;
+              }).length;
+
+              if (filteredCount <= sequencesPageSize) return null;
+
+              return (
+                <div style={{ marginTop: '16px' }}>
+                  <Pagination
+                    currentPage={sequencesPage}
+                    pageSize={sequencesPageSize}
+                    totalItems={filteredCount}
+                    onPageChange={setSequencesPage}
+                    onPageSizeChange={(sz) => {
+                      setSequencesPageSize(sz);
+                      setSequencesPage(1);
+                    }}
+                  />
+                </div>
+              );
+            })()}
+          </div>
+        </div>
+      )}
+
       {/* Modal: Add/Edit Tax */}
       <ModalPortal isOpen={taxModalOpen} onClose={() => { setTaxModalOpen(false); setEditingTaxId(null); }}>
         <div className="modal-card" style={{ maxWidth: '440px', margin: 'auto' }}>
@@ -2662,6 +3502,161 @@ export default function SettingsPage() {
               <button type="submit" className="btn btn-primary">{editingChannelId ? (locale === 'id' ? 'Perbarui Channel' : 'Update Channel') : t('common.save')}</button>
             </div>
           </form>
+        </div>
+      </ModalPortal>
+
+      {/* Modal: Edit Document Sequence (UAT-MD-006) */}
+      <ModalPortal isOpen={sequenceModalOpen} onClose={() => { setSequenceModalOpen(false); setEditingSequence(null); }}>
+        <div className="modal-card" style={{ maxWidth: '520px', margin: 'auto' }}>
+          <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <h2 style={{ fontSize: '18px', margin: 0 }}>
+                ⚙️ {locale === 'id' ? 'Konfigurasi Format Penomoran' : 'Configure Document Numbering'}
+              </h2>
+              {editingSequence && (
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                  {getDocTypeInfo(editingSequence.docType).label} • {editingSequence.outlet ? `${editingSequence.outlet.name} (${editingSequence.outlet.code})` : (locale === 'id' ? 'Global Organisasi' : 'Global')}
+                </p>
+              )}
+            </div>
+            <button type="button" onClick={() => { setSequenceModalOpen(false); setEditingSequence(null); }} className="btn btn-ghost btn-sm">✕</button>
+          </div>
+
+          {editingSequence && (
+            <form onSubmit={handleSaveSequence}>
+              {/* Live Preview Box at Top of Form */}
+              <div style={{ padding: '14px', borderRadius: '8px', background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)', marginBottom: '16px' }}>
+                <span style={{ fontSize: '11px', textTransform: 'uppercase', fontWeight: 800, color: 'var(--text-muted)', letterSpacing: '0.5px' }}>
+                  👀 {locale === 'id' ? 'Pratinjau Nomor Terbit Berikutnya (Live Preview):' : 'Next Generated Number Preview:'}
+                </span>
+                <div style={{ fontSize: '16px', fontWeight: 900, fontFamily: 'monospace', color: 'var(--brand-ocean)', marginTop: '6px', letterSpacing: '0.5px' }}>
+                  {calculatePreviewNumber(
+                    sequenceForm.prefix,
+                    sequenceForm.suffix,
+                    sequenceForm.seqLength,
+                    (sequenceForm.currentSeq || 0) + 1,
+                    editingSequence.outlet?.code || 'STORE',
+                    editingSequence.docType
+                  )}
+                </div>
+              </div>
+
+              {/* Format Prefix Input */}
+              <div className="form-group" style={{ marginBottom: '14px' }}>
+                <label className="form-label" style={{ fontWeight: 700 }}>
+                  {locale === 'id' ? 'Pola Format Prefix *' : 'Prefix Format *'}
+                </label>
+                <input
+                  type="text"
+                  className="form-input"
+                  style={{ fontFamily: 'monospace', fontWeight: 600 }}
+                  value={sequenceForm.prefix}
+                  onChange={(e) => setSequenceForm((p) => ({ ...p, prefix: e.target.value }))}
+                  required
+                />
+                {/* Clickable Token Pills */}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '6px' }}>
+                  <span style={{ fontSize: '10px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center' }}>
+                    {locale === 'id' ? 'Sisipkan Token:' : 'Insert Token:'}
+                  </span>
+                  {['{YYYY}', '{YY}', '{MM}', '{DD}', '{outletCode}', '{docType}'].map((token) => (
+                    <button
+                      key={token}
+                      type="button"
+                      className="btn btn-ghost btn-xs"
+                      style={{ fontSize: '10.5px', padding: '1px 6px', background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)' }}
+                      onClick={() => setSequenceForm((p) => ({ ...p, prefix: p.prefix + token }))}
+                    >
+                      +{token}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Reset Cycle Selector */}
+              <div className="form-group" style={{ marginBottom: '14px' }}>
+                <label className="form-label" style={{ fontWeight: 700 }}>
+                  {locale === 'id' ? 'Siklus Reset Penomoran (Reset Cycle) *' : 'Reset Cycle *'}
+                </label>
+                <select
+                  className="form-select"
+                  value={sequenceForm.resetCycle}
+                  onChange={(e) => setSequenceForm((p) => ({ ...p, resetCycle: e.target.value as any }))}
+                >
+                  <option value="MONTHLY">{locale === 'id' ? '🗓️ MONTHLY - Reset ke 1 setiap awal bulan baru (Format: /YYYY/MM/)' : '🗓️ MONTHLY - Resets to 1 each month'}</option>
+                  <option value="YEARLY">{locale === 'id' ? '📅 YEARLY - Reset ke 1 setiap awal tahun baru (Format: /YYYY/)' : '📅 YEARLY - Resets to 1 each year'}</option>
+                  <option value="DAILY">{locale === 'id' ? '⏰ DAILY - Reset ke 1 setiap hari baru' : '⏰ DAILY - Resets to 1 each day'}</option>
+                  <option value="NEVER">{locale === 'id' ? '♾️ NEVER - Terus bertambah tanpa reset' : '♾️ NEVER - Continuous'}</option>
+                </select>
+              </div>
+
+              {/* Digits Padding Length */}
+              <div className="grid-2" style={{ marginBottom: '14px' }}>
+                <div className="form-group">
+                  <label className="form-label" style={{ fontWeight: 700 }}>
+                    {locale === 'id' ? 'Panjang Digit (Padding)' : 'Padding Digits'}
+                  </label>
+                  <select
+                    className="form-select"
+                    value={sequenceForm.seqLength}
+                    onChange={(e) => setSequenceForm((p) => ({ ...p, seqLength: Number(e.target.value) }))}
+                  >
+                    <option value={3}>3 Digit (001 - 999)</option>
+                    <option value={4}>4 Digit (0001 - 9999)</option>
+                    <option value={5}>5 Digit (00001 - 99999)</option>
+                    <option value={6}>6 Digit (000001 - 999999)</option>
+                    <option value={7}>7 Digit (0000001 - 9999999)</option>
+                    <option value={8}>8 Digit (00000001 - 99999999)</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label" style={{ fontWeight: 700 }}>
+                    {locale === 'id' ? 'Nomor Terakhir (Seq Terkini)' : 'Current Sequence'}
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    className="form-input"
+                    value={sequenceForm.currentSeq}
+                    onChange={(e) => setSequenceForm((p) => ({ ...p, currentSeq: parseInt(e.target.value) || 0 }))}
+                  />
+                </div>
+              </div>
+
+              {/* Suffix Input (Optional) */}
+              <div className="form-group" style={{ marginBottom: '20px' }}>
+                <label className="form-label">
+                  {locale === 'id' ? 'Format Akhiran / Suffix (Opsional)' : 'Suffix Format (Optional)'}
+                </label>
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="Contoh: -ID / -STORE"
+                  value={sequenceForm.suffix}
+                  onChange={(e) => setSequenceForm((p) => ({ ...p, suffix: e.target.value }))}
+                />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => { setSequenceModalOpen(false); setEditingSequence(null); }}
+                  className="btn btn-secondary"
+                  disabled={isSavingSequence}
+                >
+                  {t('common.cancel')}
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={isSavingSequence}
+                >
+                  {isSavingSequence ? t('common.loading') : (locale === 'id' ? 'Simpan Pola Penomoran' : 'Save Sequence Format')}
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </ModalPortal>
 

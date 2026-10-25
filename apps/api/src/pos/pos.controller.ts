@@ -40,6 +40,7 @@ import {
   RedeemCartPointsDto,
   ReprintReceiptDto,
   ReturnSaleDto,
+  SwitchSessionWarehouseDto,
   UpdateCartLineDto,
   VoidInvoiceDto,
   VoidPaymentDto,
@@ -150,6 +151,22 @@ export class PosController {
   @ApiOperation({ summary: 'Get details of a specific POS session' })
   getSessionById(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
     return this.sessionService.getSessionById(req.user.organizationId, id);
+  }
+
+  @Put('sessions/:id/warehouse')
+  @RequirePermissions('pos.session.open')
+  @ApiOperation({ summary: 'Switch active warehouse for a POS session & its cart' })
+  switchSessionWarehouse(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: SwitchSessionWarehouseDto,
+  ) {
+    return this.sessionService.switchSessionWarehouse(
+      req.user.organizationId,
+      req.user.sub,
+      id,
+      dto.warehouseId,
+    );
   }
 
   @Get('sessions/:id/summary')

@@ -8,6 +8,7 @@ import { ModalPortal } from '@/components/common/Modal';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { Pagination } from '@/components/common/Pagination';
 import { useToast } from '@/lib/toast-context';
+import { exportReportToExcel, exportReportToCsv } from '@/lib/report-export';
 
 
 interface ProductLotDetail {
@@ -124,7 +125,7 @@ interface WarehouseItem {
 
 export default function StockOverviewPage() {
   const { t, locale } = useI18n();
-  const { selectedOutletIds } = useAuth();
+  const { activeOutlet, selectedOutletIds } = useAuth();
   const { showToast } = useToast();
 
   const [warehouses, setWarehouses] = useState<WarehouseItem[]>([]);
@@ -138,6 +139,10 @@ export default function StockOverviewPage() {
   const [stockList, setStockList] = useState<StockProductSummary[]>([]);
   const [expandedProductIds, setExpandedProductIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
+
+  // Export State
+  const [exportDropdownOpen, setExportDropdownOpen] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -162,6 +167,131 @@ export default function StockOverviewPage() {
       showToast('error', err.message || 'Gagal memuat rincian reservasi stok');
     } finally {
       setLoadingReservations(false);
+    }
+  };
+
+  // Export Stock Handler
+  const handleExportStock = (format: 'xlsx' | 'csv') => {
+    try {
+      setIsExporting(true);
+      setExportDropdownOpen(false);
+
+      if (stockList.length === 0) {
+        showToast('error', 'Tidak ada data stok untuk di-export.');
+        return;
+      }
+
+      const headers = [
+        'No',
+        'SKU',
+        'Barcode',
+        'Nama Produk',
+        'Kategori',
+        'Satuan',
+        'Stok Awal',
+        'Total Masuk (+)',
+        'Total Keluar (-)',
+        'Penyesuaian (Adj)',
+        'Stok Fisik (On-Hand)',
+        'Stok Reserved (Kasir)',
+        'Stok Tersedia (Available)',
+        'HPP Satuan (Rp)',
+        'Total Valuasi (Rp)',
+        'Rincian Lot & Kedaluwarsa',
+      ];
+
+      let grandTotalOnHand = 0;
+      let grandTotalReserved = 0;
+      let grandTotalAvailable = 0;
+      let grandTotalValuation = 0;
+
+      const rows = stockList.map((item, idx) => {
+        grandTotalOnHand += item.currentOnHand || 0;
+        grandTotalReserved += item.currentReserved || 0;
+        grandTotalAvailable += item.currentAvailable || 0;
+        grandTotalValuation += item.totalValuation || 0;
+
+        const lotsStr = item.lots && item.lots.length > 0
+          ? item.lots.map((l) => `${l.lotNumber} (${l.qtyOnHand} pcs${l.expiryDate ? `, Exp: ${new Date(l.expiryDate).toLocaleDateString(currencyLocale)}` : ''})`).join('; ')
+          : '-';
+
+        return [
+          idx + 1,
+          item.sku,
+          item.barcode || '-',
+          item.name,
+          item.categoryName || '-',
+          item.uomName || 'PCS',
+          item.beginningStock,
+          item.totalIn,
+          item.totalOut,
+          item.totalAdjustment,
+          item.currentOnHand,
+          item.currentReserved,
+          item.currentAvailable,
+          Math.round(item.avgCost || 0),
+          Math.round(item.totalValuation || 0),
+          lotsStr,
+        ];
+      });
+
+      const totalsRow = [
+        'TOTAL',
+        '',
+        '',
+        `${stockList.length} Produk`,
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        grandTotalOnHand,
+        grandTotalReserved,
+        grandTotalAvailable,
+        '',
+        grandTotalValuation,
+        '',
+      ];
+
+      const currentWhName = selectedWarehouseId
+        ? warehouses.find((w) => w.id === selectedWarehouseId)?.name || 'Semua Gudang'
+        : 'Semua Gudang';
+
+      const meta = {
+        reportTitle: 'LAPORAN SALDO & VALUASI STOK (STOCK VALUATION OVERVIEW)',
+        outletName: activeOutlet?.name || 'Semua Outlet',
+        periodLabel: `Gudang: ${currentWhName}`,
+        printedBy: 'Staff',
+      };
+
+      const dateTag = new Date().toISOString().slice(0, 10);
+      const filename = `Saldo_Stok_${currentWhName.replace(/\s+/g, '_')}_${dateTag}`;
+
+      if (format === 'xlsx') {
+        exportReportToExcel(
+          filename,
+          [
+            {
+              name: 'Saldo Stok',
+              title: 'RINGKASAN SALDO & VALUASI STOK',
+              subtitle: `Gudang: ${currentWhName}`,
+              headers,
+              rows,
+              totals: totalsRow,
+            },
+          ],
+          meta
+        );
+      } else {
+        exportReportToCsv(filename, headers, [...rows, totalsRow], meta);
+      }
+
+      showToast('success', `Export ${format.toUpperCase()} berhasil diunduh (${stockList.length} produk).`);
+    } catch (err: any) {
+      showToast('error', `Gagal export data: ${err.message || 'Terjadi kesalahan'}`);
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -395,7 +525,109 @@ export default function StockOverviewPage() {
           </p>
         </div>
 
-        <div className="page-header-actions" style={{ display: 'flex', gap: '8px' }}>
+        <div className="page-header-actions" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          <a
+            href="/inventory/movements?action=adjust"
+            className="btn btn-success"
+            title="Catat Penyesuaian Stok (Stock Adjustment) Manual"
+          >
+            <span>+ Catat Penyesuaian Stok</span>
+          </a>
+          <a
+            href="/inventory/opname?action=import"
+            className="btn btn-secondary"
+            title="Import Penyesuaian Stok Massal melalui Stock Opname (Status IN_PROGRESS)"
+          >
+            <span>📤 Import Penyesuaian (Opname)</span>
+          </a>
+
+          {/* Export Dropdown */}
+          <div style={{ position: 'relative' }}>
+            <button
+              type="button"
+              onClick={() => setExportDropdownOpen((prev) => !prev)}
+              disabled={isExporting}
+              className="btn btn-secondary"
+              title="Export saldo dan valuasi stok ke Excel / CSV"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>{isExporting ? 'Mengexport...' : '📥 Export Saldo'}</span>
+              <span style={{ fontSize: '10px', marginLeft: '2px' }}>▼</span>
+            </button>
+
+            {exportDropdownOpen && (
+              <>
+                <div
+                  style={{ position: 'fixed', inset: 0, zIndex: 100 }}
+                  onClick={() => setExportDropdownOpen(false)}
+                />
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: '100%',
+                    right: 0,
+                    marginTop: '4px',
+                    background: 'var(--bg-card)',
+                    border: '1px solid var(--border-subtle)',
+                    borderRadius: 'var(--radius-md)',
+                    boxShadow: 'var(--shadow-lg)',
+                    minWidth: '180px',
+                    zIndex: 101,
+                    padding: '4px 0',
+                    display: 'flex',
+                    flexDirection: 'column',
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleExportStock('xlsx')}
+                    style={{
+                      padding: '8px 14px',
+                      textAlign: 'left',
+                      background: 'none',
+                      border: 'none',
+                      cursor: 'pointer',
+                      fontSize: '13px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      color: 'var(--text-main)',
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--bg-subtle)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
+                  >
+                    <span>📊</span>
+                    <span>Export Excel (.xlsx)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleExportStock('csv')}
+                    style={{
+                      padding: '8px 14px',
+                      textAlign: 'left',
+                      background: 'none',
+                      border: 'none',
+                      cursor: 'pointer',
+                      fontSize: '13px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      color: 'var(--text-main)',
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--bg-subtle)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
+                  >
+                    <span>📄</span>
+                    <span>Export CSV (.csv)</span>
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
           <button
             type="button"
             onClick={() => openReservationModal()}

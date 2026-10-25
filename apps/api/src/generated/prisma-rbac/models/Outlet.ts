@@ -53,6 +53,7 @@ export type OutletMinAggregateOutputType = {
   receiptFooter: string | null
   isDefault: boolean | null
   allocationPolicy: $Enums.AllocationPolicy | null
+  allowNegativeStockMode: string | null
   enableCustomerRating: boolean | null
   customerRatingTimeoutSeconds: number | null
   createdAt: Date | null
@@ -79,6 +80,7 @@ export type OutletMaxAggregateOutputType = {
   receiptFooter: string | null
   isDefault: boolean | null
   allocationPolicy: $Enums.AllocationPolicy | null
+  allowNegativeStockMode: string | null
   enableCustomerRating: boolean | null
   customerRatingTimeoutSeconds: number | null
   createdAt: Date | null
@@ -105,6 +107,7 @@ export type OutletCountAggregateOutputType = {
   receiptFooter: number
   isDefault: number
   allocationPolicy: number
+  allowNegativeStockMode: number
   enableCustomerRating: number
   customerRatingTimeoutSeconds: number
   createdAt: number
@@ -141,6 +144,7 @@ export type OutletMinAggregateInputType = {
   receiptFooter?: true
   isDefault?: true
   allocationPolicy?: true
+  allowNegativeStockMode?: true
   enableCustomerRating?: true
   customerRatingTimeoutSeconds?: true
   createdAt?: true
@@ -167,6 +171,7 @@ export type OutletMaxAggregateInputType = {
   receiptFooter?: true
   isDefault?: true
   allocationPolicy?: true
+  allowNegativeStockMode?: true
   enableCustomerRating?: true
   customerRatingTimeoutSeconds?: true
   createdAt?: true
@@ -193,6 +198,7 @@ export type OutletCountAggregateInputType = {
   receiptFooter?: true
   isDefault?: true
   allocationPolicy?: true
+  allowNegativeStockMode?: true
   enableCustomerRating?: true
   customerRatingTimeoutSeconds?: true
   createdAt?: true
@@ -306,6 +312,7 @@ export type OutletGroupByOutputType = {
   receiptFooter: string | null
   isDefault: boolean
   allocationPolicy: $Enums.AllocationPolicy | null
+  allowNegativeStockMode: string | null
   enableCustomerRating: boolean
   customerRatingTimeoutSeconds: number
   createdAt: Date
@@ -355,6 +362,7 @@ export type OutletWhereInput = {
   receiptFooter?: Prisma.StringNullableFilter<"Outlet"> | string | null
   isDefault?: Prisma.BoolFilter<"Outlet"> | boolean
   allocationPolicy?: Prisma.EnumAllocationPolicyNullableFilter<"Outlet"> | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.StringNullableFilter<"Outlet"> | string | null
   enableCustomerRating?: Prisma.BoolFilter<"Outlet"> | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFilter<"Outlet"> | number
   createdAt?: Prisma.DateTimeFilter<"Outlet"> | Date | string
@@ -398,6 +406,7 @@ export type OutletOrderByWithRelationInput = {
   receiptFooter?: Prisma.SortOrderInput | Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   allocationPolicy?: Prisma.SortOrderInput | Prisma.SortOrder
+  allowNegativeStockMode?: Prisma.SortOrderInput | Prisma.SortOrder
   enableCustomerRating?: Prisma.SortOrder
   customerRatingTimeoutSeconds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -446,6 +455,7 @@ export type OutletWhereUniqueInput = Prisma.AtLeast<{
   receiptFooter?: Prisma.StringNullableFilter<"Outlet"> | string | null
   isDefault?: Prisma.BoolFilter<"Outlet"> | boolean
   allocationPolicy?: Prisma.EnumAllocationPolicyNullableFilter<"Outlet"> | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.StringNullableFilter<"Outlet"> | string | null
   enableCustomerRating?: Prisma.BoolFilter<"Outlet"> | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFilter<"Outlet"> | number
   createdAt?: Prisma.DateTimeFilter<"Outlet"> | Date | string
@@ -489,6 +499,7 @@ export type OutletOrderByWithAggregationInput = {
   receiptFooter?: Prisma.SortOrderInput | Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   allocationPolicy?: Prisma.SortOrderInput | Prisma.SortOrder
+  allowNegativeStockMode?: Prisma.SortOrderInput | Prisma.SortOrder
   enableCustomerRating?: Prisma.SortOrder
   customerRatingTimeoutSeconds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -523,6 +534,7 @@ export type OutletScalarWhereWithAggregatesInput = {
   receiptFooter?: Prisma.StringNullableWithAggregatesFilter<"Outlet"> | string | null
   isDefault?: Prisma.BoolWithAggregatesFilter<"Outlet"> | boolean
   allocationPolicy?: Prisma.EnumAllocationPolicyNullableWithAggregatesFilter<"Outlet"> | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.StringNullableWithAggregatesFilter<"Outlet"> | string | null
   enableCustomerRating?: Prisma.BoolWithAggregatesFilter<"Outlet"> | boolean
   customerRatingTimeoutSeconds?: Prisma.IntWithAggregatesFilter<"Outlet"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Outlet"> | Date | string
@@ -548,6 +560,7 @@ export type OutletCreateInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -591,6 +604,7 @@ export type OutletUncheckedCreateInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -632,6 +646,7 @@ export type OutletUpdateInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -675,6 +690,7 @@ export type OutletUncheckedUpdateInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -717,6 +733,7 @@ export type OutletCreateManyInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -742,6 +759,7 @@ export type OutletUpdateManyMutationInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -768,6 +786,7 @@ export type OutletUncheckedUpdateManyInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -815,6 +834,7 @@ export type OutletCountOrderByAggregateInput = {
   receiptFooter?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   allocationPolicy?: Prisma.SortOrder
+  allowNegativeStockMode?: Prisma.SortOrder
   enableCustomerRating?: Prisma.SortOrder
   customerRatingTimeoutSeconds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -845,6 +865,7 @@ export type OutletMaxOrderByAggregateInput = {
   receiptFooter?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   allocationPolicy?: Prisma.SortOrder
+  allowNegativeStockMode?: Prisma.SortOrder
   enableCustomerRating?: Prisma.SortOrder
   customerRatingTimeoutSeconds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -871,6 +892,7 @@ export type OutletMinOrderByAggregateInput = {
   receiptFooter?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   allocationPolicy?: Prisma.SortOrder
+  allowNegativeStockMode?: Prisma.SortOrder
   enableCustomerRating?: Prisma.SortOrder
   customerRatingTimeoutSeconds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -1192,6 +1214,7 @@ export type OutletCreateWithoutOrganizationInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -1233,6 +1256,7 @@ export type OutletUncheckedCreateWithoutOrganizationInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -1304,6 +1328,7 @@ export type OutletScalarWhereInput = {
   receiptFooter?: Prisma.StringNullableFilter<"Outlet"> | string | null
   isDefault?: Prisma.BoolFilter<"Outlet"> | boolean
   allocationPolicy?: Prisma.EnumAllocationPolicyNullableFilter<"Outlet"> | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.StringNullableFilter<"Outlet"> | string | null
   enableCustomerRating?: Prisma.BoolFilter<"Outlet"> | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFilter<"Outlet"> | number
   createdAt?: Prisma.DateTimeFilter<"Outlet"> | Date | string
@@ -1329,6 +1354,7 @@ export type OutletCreateWithoutWarehousesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -1371,6 +1397,7 @@ export type OutletUncheckedCreateWithoutWarehousesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -1427,6 +1454,7 @@ export type OutletUpdateWithoutWarehousesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1469,6 +1497,7 @@ export type OutletUncheckedUpdateWithoutWarehousesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1509,6 +1538,7 @@ export type OutletCreateWithoutRegistersInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -1551,6 +1581,7 @@ export type OutletUncheckedCreateWithoutRegistersInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -1607,6 +1638,7 @@ export type OutletUpdateWithoutRegistersInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1649,6 +1681,7 @@ export type OutletUncheckedUpdateWithoutRegistersInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1689,6 +1722,7 @@ export type OutletCreateWithoutDocumentSequencesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -1731,6 +1765,7 @@ export type OutletUncheckedCreateWithoutDocumentSequencesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -1787,6 +1822,7 @@ export type OutletUpdateWithoutDocumentSequencesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1829,6 +1865,7 @@ export type OutletUncheckedUpdateWithoutDocumentSequencesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1869,6 +1906,7 @@ export type OutletCreateWithoutProductPricesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -1911,6 +1949,7 @@ export type OutletUncheckedCreateWithoutProductPricesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -1967,6 +2006,7 @@ export type OutletUpdateWithoutProductPricesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2009,6 +2049,7 @@ export type OutletUncheckedUpdateWithoutProductPricesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2049,6 +2090,7 @@ export type OutletCreateWithoutUserAccessInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -2091,6 +2133,7 @@ export type OutletUncheckedCreateWithoutUserAccessInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -2147,6 +2190,7 @@ export type OutletUpdateWithoutUserAccessInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2189,6 +2233,7 @@ export type OutletUncheckedUpdateWithoutUserAccessInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2229,6 +2274,7 @@ export type OutletCreateWithoutPurchaseOrdersInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -2271,6 +2317,7 @@ export type OutletUncheckedCreateWithoutPurchaseOrdersInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -2327,6 +2374,7 @@ export type OutletUpdateWithoutPurchaseOrdersInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2369,6 +2417,7 @@ export type OutletUncheckedUpdateWithoutPurchaseOrdersInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2409,6 +2458,7 @@ export type OutletCreateWithoutPurchaseInvoicesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -2451,6 +2501,7 @@ export type OutletUncheckedCreateWithoutPurchaseInvoicesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -2507,6 +2558,7 @@ export type OutletUpdateWithoutPurchaseInvoicesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2549,6 +2601,7 @@ export type OutletUncheckedUpdateWithoutPurchaseInvoicesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2589,6 +2642,7 @@ export type OutletCreateWithoutPosSessionsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -2631,6 +2685,7 @@ export type OutletUncheckedCreateWithoutPosSessionsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -2687,6 +2742,7 @@ export type OutletUpdateWithoutPosSessionsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2729,6 +2785,7 @@ export type OutletUncheckedUpdateWithoutPosSessionsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2769,6 +2826,7 @@ export type OutletCreateWithoutPosCartsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -2811,6 +2869,7 @@ export type OutletUncheckedCreateWithoutPosCartsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -2867,6 +2926,7 @@ export type OutletUpdateWithoutPosCartsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2909,6 +2969,7 @@ export type OutletUncheckedUpdateWithoutPosCartsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2949,6 +3010,7 @@ export type OutletCreateWithoutSalesOrdersInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -2991,6 +3053,7 @@ export type OutletUncheckedCreateWithoutSalesOrdersInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -3047,6 +3110,7 @@ export type OutletUpdateWithoutSalesOrdersInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3089,6 +3153,7 @@ export type OutletUncheckedUpdateWithoutSalesOrdersInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3129,6 +3194,7 @@ export type OutletCreateWithoutSalesInvoicesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -3171,6 +3237,7 @@ export type OutletUncheckedCreateWithoutSalesInvoicesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -3227,6 +3294,7 @@ export type OutletUpdateWithoutSalesInvoicesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3269,6 +3337,7 @@ export type OutletUncheckedUpdateWithoutSalesInvoicesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3309,6 +3378,7 @@ export type OutletCreateWithoutSalesPaymentsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -3351,6 +3421,7 @@ export type OutletUncheckedCreateWithoutSalesPaymentsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -3407,6 +3478,7 @@ export type OutletUpdateWithoutSalesPaymentsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3449,6 +3521,7 @@ export type OutletUncheckedUpdateWithoutSalesPaymentsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3489,6 +3562,7 @@ export type OutletCreateWithoutSalesReturnsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -3531,6 +3605,7 @@ export type OutletUncheckedCreateWithoutSalesReturnsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -3587,6 +3662,7 @@ export type OutletUpdateWithoutSalesReturnsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3629,6 +3705,7 @@ export type OutletUncheckedUpdateWithoutSalesReturnsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3669,6 +3746,7 @@ export type OutletCreateWithoutCreditNotesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -3711,6 +3789,7 @@ export type OutletUncheckedCreateWithoutCreditNotesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -3767,6 +3846,7 @@ export type OutletUpdateWithoutCreditNotesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3809,6 +3889,7 @@ export type OutletUncheckedUpdateWithoutCreditNotesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3849,6 +3930,7 @@ export type OutletCreateWithoutConsolidatedBillingsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -3891,6 +3973,7 @@ export type OutletUncheckedCreateWithoutConsolidatedBillingsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -3947,6 +4030,7 @@ export type OutletUpdateWithoutConsolidatedBillingsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3989,6 +4073,7 @@ export type OutletUncheckedUpdateWithoutConsolidatedBillingsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4029,6 +4114,7 @@ export type OutletCreateWithoutPromotionScopesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -4071,6 +4157,7 @@ export type OutletUncheckedCreateWithoutPromotionScopesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -4127,6 +4214,7 @@ export type OutletUpdateWithoutPromotionScopesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4169,6 +4257,7 @@ export type OutletUncheckedUpdateWithoutPromotionScopesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4209,6 +4298,7 @@ export type OutletCreateManyOrganizationInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
@@ -4234,6 +4324,7 @@ export type OutletUpdateWithoutOrganizationInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4275,6 +4366,7 @@ export type OutletUncheckedUpdateWithoutOrganizationInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4316,6 +4408,7 @@ export type OutletUncheckedUpdateManyWithoutOrganizationInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4508,6 +4601,7 @@ export type OutletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   receiptFooter?: boolean
   isDefault?: boolean
   allocationPolicy?: boolean
+  allowNegativeStockMode?: boolean
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: boolean
   createdAt?: boolean
@@ -4554,13 +4648,14 @@ export type OutletSelectScalar = {
   receiptFooter?: boolean
   isDefault?: boolean
   allocationPolicy?: boolean
+  allowNegativeStockMode?: boolean
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OutletOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "status" | "timezone" | "logoUrl" | "promoMediaUrl" | "promoMediaType" | "promoBannerText" | "address" | "phone" | "email" | "website" | "socialMedia" | "receiptHeaderNotes" | "receiptFooter" | "isDefault" | "allocationPolicy" | "enableCustomerRating" | "customerRatingTimeoutSeconds" | "createdAt" | "updatedAt", ExtArgs["result"]["outlet"]>
+export type OutletOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "status" | "timezone" | "logoUrl" | "promoMediaUrl" | "promoMediaType" | "promoBannerText" | "address" | "phone" | "email" | "website" | "socialMedia" | "receiptHeaderNotes" | "receiptFooter" | "isDefault" | "allocationPolicy" | "allowNegativeStockMode" | "enableCustomerRating" | "customerRatingTimeoutSeconds" | "createdAt" | "updatedAt", ExtArgs["result"]["outlet"]>
 export type OutletInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   userAccess?: boolean | Prisma.Outlet$userAccessArgs<ExtArgs>
@@ -4623,6 +4718,7 @@ export type $OutletPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     receiptFooter: string | null
     isDefault: boolean
     allocationPolicy: $Enums.AllocationPolicy | null
+    allowNegativeStockMode: string | null
     enableCustomerRating: boolean
     customerRatingTimeoutSeconds: number
     createdAt: Date
@@ -5032,6 +5128,7 @@ export interface OutletFieldRefs {
   readonly receiptFooter: Prisma.FieldRef<"Outlet", 'String'>
   readonly isDefault: Prisma.FieldRef<"Outlet", 'Boolean'>
   readonly allocationPolicy: Prisma.FieldRef<"Outlet", 'AllocationPolicy'>
+  readonly allowNegativeStockMode: Prisma.FieldRef<"Outlet", 'String'>
   readonly enableCustomerRating: Prisma.FieldRef<"Outlet", 'Boolean'>
   readonly customerRatingTimeoutSeconds: Prisma.FieldRef<"Outlet", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Outlet", 'DateTime'>

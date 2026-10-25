@@ -184,6 +184,7 @@ export class CatalogController {
   listProducts(@Req() request: AuthenticatedRequest, @Query() query: ProductQueryDto) {
     return this.catalogService.listProducts(request.user.sub, {
       ...query,
+      warehouseId: query.warehouseId || request.user.activeWarehouseId || undefined,
       outletId: query.outletId || request.user.activeOutletId || undefined,
       effectiveOutletIds: request.user.effectiveOutletIds,
     } as any);
@@ -193,8 +194,18 @@ export class CatalogController {
   @RequirePermissions('product.view')
   @UseGuards(PermissionsGuard)
   @ApiOperation({ summary: 'Lookup product by barcode scan' })
-  getProductByBarcode(@Req() request: AuthenticatedRequest, @Param('barcode') barcode: string) {
-    return this.catalogService.getProductByBarcode(request.user.sub, barcode);
+  getProductByBarcode(
+    @Req() request: AuthenticatedRequest,
+    @Param('barcode') barcode: string,
+    @Query('warehouseId') warehouseId?: string,
+    @Query('outletId') outletId?: string,
+  ) {
+    return this.catalogService.getProductByBarcode(
+      request.user.sub,
+      barcode,
+      warehouseId || request.user.activeWarehouseId,
+      outletId || request.user.activeOutletId,
+    );
   }
 
   @Get('products/:id')

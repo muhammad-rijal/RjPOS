@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
   IsBoolean,
   IsEnum,
@@ -220,6 +221,11 @@ export class UpdateCustomerDto {
   @IsEnum(['ACTIVE', 'INACTIVE', 'BLOCKED'])
   @IsOptional()
   status?: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
+
+  @ApiPropertyOptional({ type: String, description: 'Alasan atau catatan pemblokiran/perubahan status' })
+  @IsString()
+  @IsOptional()
+  reason?: string;
 }
 
 export class CustomerQueryDto {
@@ -241,7 +247,14 @@ export class CustomerQueryDto {
   @ApiPropertyOptional({ type: Boolean, default: false })
   @IsBoolean()
   @IsOptional()
+  @Transform(({ value }) => value === 'true' || value === true || value === '1' || value === 1)
   includeArchived?: boolean;
+
+  @ApiPropertyOptional({ type: Boolean, default: false, description: 'Only show archived records' })
+  @IsBoolean()
+  @IsOptional()
+  @Transform(({ value }) => value === 'true' || value === true || value === '1' || value === 1)
+  archivedOnly?: boolean;
 
   @ApiPropertyOptional({ type: Boolean, description: 'Filter by TOP/Credit allowed flag' })
   @IsOptional()
@@ -283,6 +296,11 @@ export class CreateSupplierDto {
   @IsNotEmpty()
   name!: string;
 
+  @ApiPropertyOptional({ type: String, example: 'Budi Santoso', description: 'Contact Person / PIC' })
+  @IsString()
+  @IsOptional()
+  contactPerson?: string;
+
   @ApiPropertyOptional({ type: String, example: '02112345678' })
   @IsString()
   @IsOptional()
@@ -308,6 +326,21 @@ export class CreateSupplierDto {
   @IsOptional()
   paymentTermId?: string;
 
+  @ApiPropertyOptional({ type: String, example: 'BCA', description: 'Bank Name' })
+  @IsString()
+  @IsOptional()
+  bankName?: string;
+
+  @ApiPropertyOptional({ type: String, example: '882019281', description: 'Bank Account Number' })
+  @IsString()
+  @IsOptional()
+  bankAccountNumber?: string;
+
+  @ApiPropertyOptional({ type: String, example: 'PT Sumber Pangan Sejahtera', description: 'Bank Account Holder Name' })
+  @IsString()
+  @IsOptional()
+  bankAccountName?: string;
+
   @ApiPropertyOptional({ enum: ['ACTIVE', 'INACTIVE'], default: 'ACTIVE' })
   @IsEnum(['ACTIVE', 'INACTIVE'])
   @IsOptional()
@@ -319,6 +352,11 @@ export class UpdateSupplierDto {
   @IsString()
   @IsOptional()
   name?: string;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  contactPerson?: string;
 
   @ApiPropertyOptional({ type: String })
   @IsString()
@@ -345,6 +383,21 @@ export class UpdateSupplierDto {
   @IsOptional()
   paymentTermId?: string | null;
 
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  bankName?: string;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  bankAccountNumber?: string;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  bankAccountName?: string;
+
   @ApiPropertyOptional({ enum: ['ACTIVE', 'INACTIVE'] })
   @IsEnum(['ACTIVE', 'INACTIVE'])
   @IsOptional()
@@ -365,7 +418,14 @@ export class SupplierQueryDto {
   @ApiPropertyOptional({ type: Boolean, default: false })
   @IsBoolean()
   @IsOptional()
+  @Transform(({ value }) => value === 'true' || value === true || value === '1' || value === 1)
   includeArchived?: boolean;
+
+  @ApiPropertyOptional({ type: Boolean, default: false, description: 'Only show archived records' })
+  @IsBoolean()
+  @IsOptional()
+  @Transform(({ value }) => value === 'true' || value === true || value === '1' || value === 1)
+  archivedOnly?: boolean;
 
   @ApiPropertyOptional({ type: Number, example: 1, default: 1 })
   @IsInt()

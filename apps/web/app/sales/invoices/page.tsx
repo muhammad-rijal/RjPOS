@@ -19,6 +19,7 @@ interface CustomerItem {
   email?: string;
   creditLimit: number;
   allowTop: boolean;
+  status?: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
   paymentTerm?: { name: string; dueDays: number };
 }
 
@@ -345,6 +346,11 @@ function SalesInvoicesContent() {
     e.preventDefault();
     if (!consolidateCustomerId) {
       showNotification('error', 'Pilih Pelanggan terlebih dahulu');
+      return;
+    }
+    const cust = customers.find((c) => c.id === consolidateCustomerId);
+    if (cust?.status === 'BLOCKED') {
+      showNotification('error', `Pelanggan "${cust.name}" sedang DIBLOKIR (BLOCKED). Tidak dapat menerbitkan faktur baru.`);
       return;
     }
     if (selectedOrderIds.length === 0) {
@@ -1365,16 +1371,30 @@ function SalesInvoicesContent() {
                 Pilih Pelanggan TOP <span style={{ color: 'var(--color-danger)' }}>*</span>
               </label>
               <SearchableSelect
-                options={customers.filter((c) => c.allowTop).map((c) => ({
-                  value: c.id,
-                  label: `👤 ${c.name}`,
-                  subLabel: `${c.phone ? `📞 ${c.phone}` : ''} • ✓ TOP Aktif${c.paymentTerm ? ` • ${c.paymentTerm.name}` : ''}`,
-                }))}
+                options={customers
+                  .filter((c) => c.allowTop)
+                  .map((c) => {
+                    const isBlocked = c.status === 'BLOCKED';
+                    return {
+                      value: c.id,
+                      label: `${isBlocked ? '🚫 [DIBLOKIR] ' : '👤 '}${c.name}`,
+                      subLabel: isBlocked
+                        ? '🚫 AKUN DIBLOKIR / DITANGGUHKAN'
+                        : `${c.phone ? `📞 ${c.phone}` : ''} • ✓ TOP Aktif${c.paymentTerm ? ` • ${c.paymentTerm.name}` : ''}`,
+                      badge: isBlocked ? '🚫 BLOCKED' : undefined,
+                      badgeColor: isBlocked ? 'var(--color-danger)' : undefined,
+                      disabled: isBlocked,
+                    };
+                  })}
                 value={consolidateCustomerId}
                 onChange={(val) => {
+                  const cust = customers.find((c) => c.id === val);
+                  if (cust?.status === 'BLOCKED') {
+                    showNotification('error', `Pelanggan "${cust.name}" sedang DIBLOKIR (BLOCKED). Penerbitan faktur tidak diizinkan.`);
+                    return;
+                  }
                   setConsolidateCustomerId(val);
                   loadUninvoicedOrdersForCustomer(val);
-                  const cust = customers.find((c) => c.id === val);
                   if (cust?.paymentTerm?.name) {
                     if (cust.paymentTerm.dueDays === 7) setConsolidateTerms('NET_7');
                     else if (cust.paymentTerm.dueDays === 14) setConsolidateTerms('NET_14');

@@ -32,6 +32,9 @@ export type StockOpnameMinAggregateOutputType = {
   status: $Enums.OpnameStatus | null
   notes: string | null
   createdById: string | null
+  reconciledById: string | null
+  reconciledBySupervisor: string | null
+  reconciledAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -45,6 +48,9 @@ export type StockOpnameMaxAggregateOutputType = {
   status: $Enums.OpnameStatus | null
   notes: string | null
   createdById: string | null
+  reconciledById: string | null
+  reconciledBySupervisor: string | null
+  reconciledAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -58,6 +64,9 @@ export type StockOpnameCountAggregateOutputType = {
   status: number
   notes: number
   createdById: number
+  reconciledById: number
+  reconciledBySupervisor: number
+  reconciledAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -73,6 +82,9 @@ export type StockOpnameMinAggregateInputType = {
   status?: true
   notes?: true
   createdById?: true
+  reconciledById?: true
+  reconciledBySupervisor?: true
+  reconciledAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -86,6 +98,9 @@ export type StockOpnameMaxAggregateInputType = {
   status?: true
   notes?: true
   createdById?: true
+  reconciledById?: true
+  reconciledBySupervisor?: true
+  reconciledAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -99,6 +114,9 @@ export type StockOpnameCountAggregateInputType = {
   status?: true
   notes?: true
   createdById?: true
+  reconciledById?: true
+  reconciledBySupervisor?: true
+  reconciledAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -185,6 +203,9 @@ export type StockOpnameGroupByOutputType = {
   status: $Enums.OpnameStatus
   notes: string | null
   createdById: string
+  reconciledById: string | null
+  reconciledBySupervisor: string | null
+  reconciledAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: StockOpnameCountAggregateOutputType | null
@@ -219,6 +240,9 @@ export type StockOpnameWhereInput = {
   status?: Prisma.EnumOpnameStatusFilter<"StockOpname"> | $Enums.OpnameStatus
   notes?: Prisma.StringNullableFilter<"StockOpname"> | string | null
   createdById?: Prisma.StringFilter<"StockOpname"> | string
+  reconciledById?: Prisma.StringNullableFilter<"StockOpname"> | string | null
+  reconciledBySupervisor?: Prisma.StringNullableFilter<"StockOpname"> | string | null
+  reconciledAt?: Prisma.DateTimeNullableFilter<"StockOpname"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"StockOpname"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StockOpname"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -236,6 +260,9 @@ export type StockOpnameOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  reconciledById?: Prisma.SortOrderInput | Prisma.SortOrder
+  reconciledBySupervisor?: Prisma.SortOrderInput | Prisma.SortOrder
+  reconciledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
@@ -258,6 +285,9 @@ export type StockOpnameWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumOpnameStatusFilter<"StockOpname"> | $Enums.OpnameStatus
   notes?: Prisma.StringNullableFilter<"StockOpname"> | string | null
   createdById?: Prisma.StringFilter<"StockOpname"> | string
+  reconciledById?: Prisma.StringNullableFilter<"StockOpname"> | string | null
+  reconciledBySupervisor?: Prisma.StringNullableFilter<"StockOpname"> | string | null
+  reconciledAt?: Prisma.DateTimeNullableFilter<"StockOpname"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"StockOpname"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StockOpname"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -275,6 +305,9 @@ export type StockOpnameOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  reconciledById?: Prisma.SortOrderInput | Prisma.SortOrder
+  reconciledBySupervisor?: Prisma.SortOrderInput | Prisma.SortOrder
+  reconciledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.StockOpnameCountOrderByAggregateInput
@@ -294,6 +327,9 @@ export type StockOpnameScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumOpnameStatusWithAggregatesFilter<"StockOpname"> | $Enums.OpnameStatus
   notes?: Prisma.StringNullableWithAggregatesFilter<"StockOpname"> | string | null
   createdById?: Prisma.StringWithAggregatesFilter<"StockOpname"> | string
+  reconciledById?: Prisma.StringNullableWithAggregatesFilter<"StockOpname"> | string | null
+  reconciledBySupervisor?: Prisma.StringNullableWithAggregatesFilter<"StockOpname"> | string | null
+  reconciledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"StockOpname"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"StockOpname"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"StockOpname"> | Date | string
 }
@@ -304,6 +340,9 @@ export type StockOpnameCreateInput = {
   opnameDate: Date | string
   status?: $Enums.OpnameStatus
   notes?: string | null
+  reconciledById?: string | null
+  reconciledBySupervisor?: string | null
+  reconciledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutStockOpnamesInput
@@ -321,6 +360,9 @@ export type StockOpnameUncheckedCreateInput = {
   status?: $Enums.OpnameStatus
   notes?: string | null
   createdById: string
+  reconciledById?: string | null
+  reconciledBySupervisor?: string | null
+  reconciledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.StockOpnameLineUncheckedCreateNestedManyWithoutStockOpnameInput
@@ -332,6 +374,9 @@ export type StockOpnameUpdateInput = {
   opnameDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumOpnameStatusFieldUpdateOperationsInput | $Enums.OpnameStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledBySupervisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockOpnamesNestedInput
@@ -349,6 +394,9 @@ export type StockOpnameUncheckedUpdateInput = {
   status?: Prisma.EnumOpnameStatusFieldUpdateOperationsInput | $Enums.OpnameStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  reconciledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledBySupervisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.StockOpnameLineUncheckedUpdateManyWithoutStockOpnameNestedInput
@@ -363,6 +411,9 @@ export type StockOpnameCreateManyInput = {
   status?: $Enums.OpnameStatus
   notes?: string | null
   createdById: string
+  reconciledById?: string | null
+  reconciledBySupervisor?: string | null
+  reconciledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -373,6 +424,9 @@ export type StockOpnameUpdateManyMutationInput = {
   opnameDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumOpnameStatusFieldUpdateOperationsInput | $Enums.OpnameStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledBySupervisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -386,6 +440,9 @@ export type StockOpnameUncheckedUpdateManyInput = {
   status?: Prisma.EnumOpnameStatusFieldUpdateOperationsInput | $Enums.OpnameStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  reconciledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledBySupervisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -420,6 +477,9 @@ export type StockOpnameCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  reconciledById?: Prisma.SortOrder
+  reconciledBySupervisor?: Prisma.SortOrder
+  reconciledAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -433,6 +493,9 @@ export type StockOpnameMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  reconciledById?: Prisma.SortOrder
+  reconciledBySupervisor?: Prisma.SortOrder
+  reconciledAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -446,6 +509,9 @@ export type StockOpnameMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  reconciledById?: Prisma.SortOrder
+  reconciledBySupervisor?: Prisma.SortOrder
+  reconciledAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -605,6 +671,9 @@ export type StockOpnameCreateWithoutOrganizationInput = {
   opnameDate: Date | string
   status?: $Enums.OpnameStatus
   notes?: string | null
+  reconciledById?: string | null
+  reconciledBySupervisor?: string | null
+  reconciledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   warehouse: Prisma.WarehouseCreateNestedOneWithoutStockOpnamesInput
@@ -620,6 +689,9 @@ export type StockOpnameUncheckedCreateWithoutOrganizationInput = {
   status?: $Enums.OpnameStatus
   notes?: string | null
   createdById: string
+  reconciledById?: string | null
+  reconciledBySupervisor?: string | null
+  reconciledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.StockOpnameLineUncheckedCreateNestedManyWithoutStockOpnameInput
@@ -663,6 +735,9 @@ export type StockOpnameScalarWhereInput = {
   status?: Prisma.EnumOpnameStatusFilter<"StockOpname"> | $Enums.OpnameStatus
   notes?: Prisma.StringNullableFilter<"StockOpname"> | string | null
   createdById?: Prisma.StringFilter<"StockOpname"> | string
+  reconciledById?: Prisma.StringNullableFilter<"StockOpname"> | string | null
+  reconciledBySupervisor?: Prisma.StringNullableFilter<"StockOpname"> | string | null
+  reconciledAt?: Prisma.DateTimeNullableFilter<"StockOpname"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"StockOpname"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StockOpname"> | Date | string
 }
@@ -673,6 +748,9 @@ export type StockOpnameCreateWithoutCreatedByInput = {
   opnameDate: Date | string
   status?: $Enums.OpnameStatus
   notes?: string | null
+  reconciledById?: string | null
+  reconciledBySupervisor?: string | null
+  reconciledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutStockOpnamesInput
@@ -688,6 +766,9 @@ export type StockOpnameUncheckedCreateWithoutCreatedByInput = {
   opnameDate: Date | string
   status?: $Enums.OpnameStatus
   notes?: string | null
+  reconciledById?: string | null
+  reconciledBySupervisor?: string | null
+  reconciledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.StockOpnameLineUncheckedCreateNestedManyWithoutStockOpnameInput
@@ -725,6 +806,9 @@ export type StockOpnameCreateWithoutWarehouseInput = {
   opnameDate: Date | string
   status?: $Enums.OpnameStatus
   notes?: string | null
+  reconciledById?: string | null
+  reconciledBySupervisor?: string | null
+  reconciledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutStockOpnamesInput
@@ -740,6 +824,9 @@ export type StockOpnameUncheckedCreateWithoutWarehouseInput = {
   status?: $Enums.OpnameStatus
   notes?: string | null
   createdById: string
+  reconciledById?: string | null
+  reconciledBySupervisor?: string | null
+  reconciledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lines?: Prisma.StockOpnameLineUncheckedCreateNestedManyWithoutStockOpnameInput
@@ -777,6 +864,9 @@ export type StockOpnameCreateWithoutLinesInput = {
   opnameDate: Date | string
   status?: $Enums.OpnameStatus
   notes?: string | null
+  reconciledById?: string | null
+  reconciledBySupervisor?: string | null
+  reconciledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutStockOpnamesInput
@@ -793,6 +883,9 @@ export type StockOpnameUncheckedCreateWithoutLinesInput = {
   status?: $Enums.OpnameStatus
   notes?: string | null
   createdById: string
+  reconciledById?: string | null
+  reconciledBySupervisor?: string | null
+  reconciledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -819,6 +912,9 @@ export type StockOpnameUpdateWithoutLinesInput = {
   opnameDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumOpnameStatusFieldUpdateOperationsInput | $Enums.OpnameStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledBySupervisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockOpnamesNestedInput
@@ -835,6 +931,9 @@ export type StockOpnameUncheckedUpdateWithoutLinesInput = {
   status?: Prisma.EnumOpnameStatusFieldUpdateOperationsInput | $Enums.OpnameStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  reconciledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledBySupervisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -847,6 +946,9 @@ export type StockOpnameCreateManyOrganizationInput = {
   status?: $Enums.OpnameStatus
   notes?: string | null
   createdById: string
+  reconciledById?: string | null
+  reconciledBySupervisor?: string | null
+  reconciledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -857,6 +959,9 @@ export type StockOpnameUpdateWithoutOrganizationInput = {
   opnameDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumOpnameStatusFieldUpdateOperationsInput | $Enums.OpnameStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledBySupervisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutStockOpnamesNestedInput
@@ -872,6 +977,9 @@ export type StockOpnameUncheckedUpdateWithoutOrganizationInput = {
   status?: Prisma.EnumOpnameStatusFieldUpdateOperationsInput | $Enums.OpnameStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  reconciledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledBySupervisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.StockOpnameLineUncheckedUpdateManyWithoutStockOpnameNestedInput
@@ -885,6 +993,9 @@ export type StockOpnameUncheckedUpdateManyWithoutOrganizationInput = {
   status?: Prisma.EnumOpnameStatusFieldUpdateOperationsInput | $Enums.OpnameStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  reconciledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledBySupervisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -897,6 +1008,9 @@ export type StockOpnameCreateManyCreatedByInput = {
   opnameDate: Date | string
   status?: $Enums.OpnameStatus
   notes?: string | null
+  reconciledById?: string | null
+  reconciledBySupervisor?: string | null
+  reconciledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -907,6 +1021,9 @@ export type StockOpnameUpdateWithoutCreatedByInput = {
   opnameDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumOpnameStatusFieldUpdateOperationsInput | $Enums.OpnameStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledBySupervisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockOpnamesNestedInput
@@ -922,6 +1039,9 @@ export type StockOpnameUncheckedUpdateWithoutCreatedByInput = {
   opnameDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumOpnameStatusFieldUpdateOperationsInput | $Enums.OpnameStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledBySupervisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.StockOpnameLineUncheckedUpdateManyWithoutStockOpnameNestedInput
@@ -935,6 +1055,9 @@ export type StockOpnameUncheckedUpdateManyWithoutCreatedByInput = {
   opnameDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumOpnameStatusFieldUpdateOperationsInput | $Enums.OpnameStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledBySupervisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -947,6 +1070,9 @@ export type StockOpnameCreateManyWarehouseInput = {
   status?: $Enums.OpnameStatus
   notes?: string | null
   createdById: string
+  reconciledById?: string | null
+  reconciledBySupervisor?: string | null
+  reconciledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -957,6 +1083,9 @@ export type StockOpnameUpdateWithoutWarehouseInput = {
   opnameDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumOpnameStatusFieldUpdateOperationsInput | $Enums.OpnameStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledBySupervisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockOpnamesNestedInput
@@ -972,6 +1101,9 @@ export type StockOpnameUncheckedUpdateWithoutWarehouseInput = {
   status?: Prisma.EnumOpnameStatusFieldUpdateOperationsInput | $Enums.OpnameStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  reconciledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledBySupervisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lines?: Prisma.StockOpnameLineUncheckedUpdateManyWithoutStockOpnameNestedInput
@@ -985,6 +1117,9 @@ export type StockOpnameUncheckedUpdateManyWithoutWarehouseInput = {
   status?: Prisma.EnumOpnameStatusFieldUpdateOperationsInput | $Enums.OpnameStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  reconciledById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledBySupervisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reconciledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1029,6 +1164,9 @@ export type StockOpnameSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   status?: boolean
   notes?: boolean
   createdById?: boolean
+  reconciledById?: boolean
+  reconciledBySupervisor?: boolean
+  reconciledAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1049,11 +1187,14 @@ export type StockOpnameSelectScalar = {
   status?: boolean
   notes?: boolean
   createdById?: boolean
+  reconciledById?: boolean
+  reconciledBySupervisor?: boolean
+  reconciledAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type StockOpnameOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "opnameNumber" | "warehouseId" | "opnameDate" | "status" | "notes" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["stockOpname"]>
+export type StockOpnameOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "opnameNumber" | "warehouseId" | "opnameDate" | "status" | "notes" | "createdById" | "reconciledById" | "reconciledBySupervisor" | "reconciledAt" | "createdAt" | "updatedAt", ExtArgs["result"]["stockOpname"]>
 export type StockOpnameInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
@@ -1079,6 +1220,9 @@ export type $StockOpnamePayload<ExtArgs extends runtime.Types.Extensions.Interna
     status: $Enums.OpnameStatus
     notes: string | null
     createdById: string
+    reconciledById: string | null
+    reconciledBySupervisor: string | null
+    reconciledAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["stockOpname"]>
@@ -1462,6 +1606,9 @@ export interface StockOpnameFieldRefs {
   readonly status: Prisma.FieldRef<"StockOpname", 'OpnameStatus'>
   readonly notes: Prisma.FieldRef<"StockOpname", 'String'>
   readonly createdById: Prisma.FieldRef<"StockOpname", 'String'>
+  readonly reconciledById: Prisma.FieldRef<"StockOpname", 'String'>
+  readonly reconciledBySupervisor: Prisma.FieldRef<"StockOpname", 'String'>
+  readonly reconciledAt: Prisma.FieldRef<"StockOpname", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"StockOpname", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"StockOpname", 'DateTime'>
 }

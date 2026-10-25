@@ -14,9 +14,11 @@ export interface ConfirmationModalProps {
   description?: React.ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
+  hideCancel?: boolean;
   variant?: 'danger' | 'warning' | 'primary' | 'success';
   icon?: React.ReactNode;
   isLoading?: boolean;
+  zIndex?: number;
 }
 
 export function ConfirmationModal({
@@ -29,9 +31,11 @@ export function ConfirmationModal({
   description,
   confirmLabel,
   cancelLabel,
+  hideCancel = false,
   variant = 'danger',
   icon,
   isLoading = false,
+  zIndex = 100001,
 }: ConfirmationModalProps) {
   const { t } = useI18n();
   const handleClose = onCancel || onClose || (() => {});
@@ -98,7 +102,7 @@ export function ConfirmationModal({
   const vStyle = getVariantStyles();
 
   return (
-    <ModalPortal isOpen={isOpen} onClose={isLoading ? undefined : handleClose}>
+    <ModalPortal isOpen={isOpen} onClose={isLoading ? undefined : handleClose} zIndex={zIndex}>
       <div
         className="modal-card"
         style={{
@@ -166,15 +170,17 @@ export function ConfirmationModal({
             borderTop: '1px solid var(--border-subtle)',
           }}
         >
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={handleClose}
-            disabled={isLoading}
-            style={{ minWidth: '90px' }}
-          >
-            {cancelLabel || t('common.cancel')}
-          </button>
+          {!hideCancel && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={handleClose}
+              disabled={isLoading}
+              style={{ minWidth: '90px' }}
+            >
+              {cancelLabel || t('common.cancel')}
+            </button>
+          )}
           <button
             type="button"
             className={vStyle.btnClass}

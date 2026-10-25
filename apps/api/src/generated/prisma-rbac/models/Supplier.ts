@@ -28,11 +28,15 @@ export type SupplierMinAggregateOutputType = {
   organizationId: string | null
   code: string | null
   name: string | null
+  contactPerson: string | null
   phone: string | null
   email: string | null
   address: string | null
   taxId: string | null
   paymentTermId: string | null
+  bankName: string | null
+  bankAccountNumber: string | null
+  bankAccountName: string | null
   status: $Enums.SupplierStatus | null
   isArchived: boolean | null
   archivedAt: Date | null
@@ -45,11 +49,15 @@ export type SupplierMaxAggregateOutputType = {
   organizationId: string | null
   code: string | null
   name: string | null
+  contactPerson: string | null
   phone: string | null
   email: string | null
   address: string | null
   taxId: string | null
   paymentTermId: string | null
+  bankName: string | null
+  bankAccountNumber: string | null
+  bankAccountName: string | null
   status: $Enums.SupplierStatus | null
   isArchived: boolean | null
   archivedAt: Date | null
@@ -62,11 +70,15 @@ export type SupplierCountAggregateOutputType = {
   organizationId: number
   code: number
   name: number
+  contactPerson: number
   phone: number
   email: number
   address: number
   taxId: number
   paymentTermId: number
+  bankName: number
+  bankAccountNumber: number
+  bankAccountName: number
   status: number
   isArchived: number
   archivedAt: number
@@ -81,11 +93,15 @@ export type SupplierMinAggregateInputType = {
   organizationId?: true
   code?: true
   name?: true
+  contactPerson?: true
   phone?: true
   email?: true
   address?: true
   taxId?: true
   paymentTermId?: true
+  bankName?: true
+  bankAccountNumber?: true
+  bankAccountName?: true
   status?: true
   isArchived?: true
   archivedAt?: true
@@ -98,11 +114,15 @@ export type SupplierMaxAggregateInputType = {
   organizationId?: true
   code?: true
   name?: true
+  contactPerson?: true
   phone?: true
   email?: true
   address?: true
   taxId?: true
   paymentTermId?: true
+  bankName?: true
+  bankAccountNumber?: true
+  bankAccountName?: true
   status?: true
   isArchived?: true
   archivedAt?: true
@@ -115,11 +135,15 @@ export type SupplierCountAggregateInputType = {
   organizationId?: true
   code?: true
   name?: true
+  contactPerson?: true
   phone?: true
   email?: true
   address?: true
   taxId?: true
   paymentTermId?: true
+  bankName?: true
+  bankAccountNumber?: true
+  bankAccountName?: true
   status?: true
   isArchived?: true
   archivedAt?: true
@@ -205,11 +229,15 @@ export type SupplierGroupByOutputType = {
   organizationId: string
   code: string
   name: string
+  contactPerson: string | null
   phone: string | null
   email: string | null
   address: string | null
   taxId: string | null
   paymentTermId: string | null
+  bankName: string | null
+  bankAccountNumber: string | null
+  bankAccountName: string | null
   status: $Enums.SupplierStatus
   isArchived: boolean
   archivedAt: Date | null
@@ -243,11 +271,15 @@ export type SupplierWhereInput = {
   organizationId?: Prisma.StringFilter<"Supplier"> | string
   code?: Prisma.StringFilter<"Supplier"> | string
   name?: Prisma.StringFilter<"Supplier"> | string
+  contactPerson?: Prisma.StringNullableFilter<"Supplier"> | string | null
   phone?: Prisma.StringNullableFilter<"Supplier"> | string | null
   email?: Prisma.StringNullableFilter<"Supplier"> | string | null
   address?: Prisma.StringNullableFilter<"Supplier"> | string | null
   taxId?: Prisma.StringNullableFilter<"Supplier"> | string | null
   paymentTermId?: Prisma.StringNullableFilter<"Supplier"> | string | null
+  bankName?: Prisma.StringNullableFilter<"Supplier"> | string | null
+  bankAccountNumber?: Prisma.StringNullableFilter<"Supplier"> | string | null
+  bankAccountName?: Prisma.StringNullableFilter<"Supplier"> | string | null
   status?: Prisma.EnumSupplierStatusFilter<"Supplier"> | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFilter<"Supplier"> | boolean
   archivedAt?: Prisma.DateTimeNullableFilter<"Supplier"> | Date | string | null
@@ -267,11 +299,15 @@ export type SupplierOrderByWithRelationInput = {
   organizationId?: Prisma.SortOrder
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  contactPerson?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   taxId?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentTermId?: Prisma.SortOrderInput | Prisma.SortOrder
+  bankName?: Prisma.SortOrderInput | Prisma.SortOrder
+  bankAccountNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  bankAccountName?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   isArchived?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -296,11 +332,15 @@ export type SupplierWhereUniqueInput = Prisma.AtLeast<{
   organizationId?: Prisma.StringFilter<"Supplier"> | string
   code?: Prisma.StringFilter<"Supplier"> | string
   name?: Prisma.StringFilter<"Supplier"> | string
+  contactPerson?: Prisma.StringNullableFilter<"Supplier"> | string | null
   phone?: Prisma.StringNullableFilter<"Supplier"> | string | null
   email?: Prisma.StringNullableFilter<"Supplier"> | string | null
   address?: Prisma.StringNullableFilter<"Supplier"> | string | null
   taxId?: Prisma.StringNullableFilter<"Supplier"> | string | null
   paymentTermId?: Prisma.StringNullableFilter<"Supplier"> | string | null
+  bankName?: Prisma.StringNullableFilter<"Supplier"> | string | null
+  bankAccountNumber?: Prisma.StringNullableFilter<"Supplier"> | string | null
+  bankAccountName?: Prisma.StringNullableFilter<"Supplier"> | string | null
   status?: Prisma.EnumSupplierStatusFilter<"Supplier"> | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFilter<"Supplier"> | boolean
   archivedAt?: Prisma.DateTimeNullableFilter<"Supplier"> | Date | string | null
@@ -320,11 +360,15 @@ export type SupplierOrderByWithAggregationInput = {
   organizationId?: Prisma.SortOrder
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  contactPerson?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   taxId?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentTermId?: Prisma.SortOrderInput | Prisma.SortOrder
+  bankName?: Prisma.SortOrderInput | Prisma.SortOrder
+  bankAccountNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  bankAccountName?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   isArchived?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -343,11 +387,15 @@ export type SupplierScalarWhereWithAggregatesInput = {
   organizationId?: Prisma.StringWithAggregatesFilter<"Supplier"> | string
   code?: Prisma.StringWithAggregatesFilter<"Supplier"> | string
   name?: Prisma.StringWithAggregatesFilter<"Supplier"> | string
+  contactPerson?: Prisma.StringNullableWithAggregatesFilter<"Supplier"> | string | null
   phone?: Prisma.StringNullableWithAggregatesFilter<"Supplier"> | string | null
   email?: Prisma.StringNullableWithAggregatesFilter<"Supplier"> | string | null
   address?: Prisma.StringNullableWithAggregatesFilter<"Supplier"> | string | null
   taxId?: Prisma.StringNullableWithAggregatesFilter<"Supplier"> | string | null
   paymentTermId?: Prisma.StringNullableWithAggregatesFilter<"Supplier"> | string | null
+  bankName?: Prisma.StringNullableWithAggregatesFilter<"Supplier"> | string | null
+  bankAccountNumber?: Prisma.StringNullableWithAggregatesFilter<"Supplier"> | string | null
+  bankAccountName?: Prisma.StringNullableWithAggregatesFilter<"Supplier"> | string | null
   status?: Prisma.EnumSupplierStatusWithAggregatesFilter<"Supplier"> | $Enums.SupplierStatus
   isArchived?: Prisma.BoolWithAggregatesFilter<"Supplier"> | boolean
   archivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Supplier"> | Date | string | null
@@ -359,10 +407,14 @@ export type SupplierCreateInput = {
   id?: string
   code: string
   name: string
+  contactPerson?: string | null
   phone?: string | null
   email?: string | null
   address?: string | null
   taxId?: string | null
+  bankName?: string | null
+  bankAccountNumber?: string | null
+  bankAccountName?: string | null
   status?: $Enums.SupplierStatus
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -382,11 +434,15 @@ export type SupplierUncheckedCreateInput = {
   organizationId: string
   code: string
   name: string
+  contactPerson?: string | null
   phone?: string | null
   email?: string | null
   address?: string | null
   taxId?: string | null
   paymentTermId?: string | null
+  bankName?: string | null
+  bankAccountNumber?: string | null
+  bankAccountName?: string | null
   status?: $Enums.SupplierStatus
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -403,10 +459,14 @@ export type SupplierUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSupplierStatusFieldUpdateOperationsInput | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -426,11 +486,15 @@ export type SupplierUncheckedUpdateInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentTermId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSupplierStatusFieldUpdateOperationsInput | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -448,11 +512,15 @@ export type SupplierCreateManyInput = {
   organizationId: string
   code: string
   name: string
+  contactPerson?: string | null
   phone?: string | null
   email?: string | null
   address?: string | null
   taxId?: string | null
   paymentTermId?: string | null
+  bankName?: string | null
+  bankAccountNumber?: string | null
+  bankAccountName?: string | null
   status?: $Enums.SupplierStatus
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -464,10 +532,14 @@ export type SupplierUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSupplierStatusFieldUpdateOperationsInput | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -480,11 +552,15 @@ export type SupplierUncheckedUpdateManyInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentTermId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSupplierStatusFieldUpdateOperationsInput | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -518,11 +594,15 @@ export type SupplierCountOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  contactPerson?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   email?: Prisma.SortOrder
   address?: Prisma.SortOrder
   taxId?: Prisma.SortOrder
   paymentTermId?: Prisma.SortOrder
+  bankName?: Prisma.SortOrder
+  bankAccountNumber?: Prisma.SortOrder
+  bankAccountName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isArchived?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
@@ -535,11 +615,15 @@ export type SupplierMaxOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  contactPerson?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   email?: Prisma.SortOrder
   address?: Prisma.SortOrder
   taxId?: Prisma.SortOrder
   paymentTermId?: Prisma.SortOrder
+  bankName?: Prisma.SortOrder
+  bankAccountNumber?: Prisma.SortOrder
+  bankAccountName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isArchived?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
@@ -552,11 +636,15 @@ export type SupplierMinOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  contactPerson?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   email?: Prisma.SortOrder
   address?: Prisma.SortOrder
   taxId?: Prisma.SortOrder
   paymentTermId?: Prisma.SortOrder
+  bankName?: Prisma.SortOrder
+  bankAccountNumber?: Prisma.SortOrder
+  bankAccountName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   isArchived?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
@@ -738,10 +826,14 @@ export type SupplierCreateWithoutOrganizationInput = {
   id?: string
   code: string
   name: string
+  contactPerson?: string | null
   phone?: string | null
   email?: string | null
   address?: string | null
   taxId?: string | null
+  bankName?: string | null
+  bankAccountNumber?: string | null
+  bankAccountName?: string | null
   status?: $Enums.SupplierStatus
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -759,11 +851,15 @@ export type SupplierUncheckedCreateWithoutOrganizationInput = {
   id?: string
   code: string
   name: string
+  contactPerson?: string | null
   phone?: string | null
   email?: string | null
   address?: string | null
   taxId?: string | null
   paymentTermId?: string | null
+  bankName?: string | null
+  bankAccountNumber?: string | null
+  bankAccountName?: string | null
   status?: $Enums.SupplierStatus
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -810,11 +906,15 @@ export type SupplierScalarWhereInput = {
   organizationId?: Prisma.StringFilter<"Supplier"> | string
   code?: Prisma.StringFilter<"Supplier"> | string
   name?: Prisma.StringFilter<"Supplier"> | string
+  contactPerson?: Prisma.StringNullableFilter<"Supplier"> | string | null
   phone?: Prisma.StringNullableFilter<"Supplier"> | string | null
   email?: Prisma.StringNullableFilter<"Supplier"> | string | null
   address?: Prisma.StringNullableFilter<"Supplier"> | string | null
   taxId?: Prisma.StringNullableFilter<"Supplier"> | string | null
   paymentTermId?: Prisma.StringNullableFilter<"Supplier"> | string | null
+  bankName?: Prisma.StringNullableFilter<"Supplier"> | string | null
+  bankAccountNumber?: Prisma.StringNullableFilter<"Supplier"> | string | null
+  bankAccountName?: Prisma.StringNullableFilter<"Supplier"> | string | null
   status?: Prisma.EnumSupplierStatusFilter<"Supplier"> | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFilter<"Supplier"> | boolean
   archivedAt?: Prisma.DateTimeNullableFilter<"Supplier"> | Date | string | null
@@ -826,10 +926,14 @@ export type SupplierCreateWithoutPaymentTermInput = {
   id?: string
   code: string
   name: string
+  contactPerson?: string | null
   phone?: string | null
   email?: string | null
   address?: string | null
   taxId?: string | null
+  bankName?: string | null
+  bankAccountNumber?: string | null
+  bankAccountName?: string | null
   status?: $Enums.SupplierStatus
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -848,10 +952,14 @@ export type SupplierUncheckedCreateWithoutPaymentTermInput = {
   organizationId: string
   code: string
   name: string
+  contactPerson?: string | null
   phone?: string | null
   email?: string | null
   address?: string | null
   taxId?: string | null
+  bankName?: string | null
+  bankAccountNumber?: string | null
+  bankAccountName?: string | null
   status?: $Enums.SupplierStatus
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -894,10 +1002,14 @@ export type SupplierCreateWithoutProductLotsInput = {
   id?: string
   code: string
   name: string
+  contactPerson?: string | null
   phone?: string | null
   email?: string | null
   address?: string | null
   taxId?: string | null
+  bankName?: string | null
+  bankAccountNumber?: string | null
+  bankAccountName?: string | null
   status?: $Enums.SupplierStatus
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -916,11 +1028,15 @@ export type SupplierUncheckedCreateWithoutProductLotsInput = {
   organizationId: string
   code: string
   name: string
+  contactPerson?: string | null
   phone?: string | null
   email?: string | null
   address?: string | null
   taxId?: string | null
   paymentTermId?: string | null
+  bankName?: string | null
+  bankAccountNumber?: string | null
+  bankAccountName?: string | null
   status?: $Enums.SupplierStatus
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -952,10 +1068,14 @@ export type SupplierUpdateWithoutProductLotsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSupplierStatusFieldUpdateOperationsInput | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -974,11 +1094,15 @@ export type SupplierUncheckedUpdateWithoutProductLotsInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentTermId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSupplierStatusFieldUpdateOperationsInput | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -994,10 +1118,14 @@ export type SupplierCreateWithoutPurchaseOrdersInput = {
   id?: string
   code: string
   name: string
+  contactPerson?: string | null
   phone?: string | null
   email?: string | null
   address?: string | null
   taxId?: string | null
+  bankName?: string | null
+  bankAccountNumber?: string | null
+  bankAccountName?: string | null
   status?: $Enums.SupplierStatus
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -1016,11 +1144,15 @@ export type SupplierUncheckedCreateWithoutPurchaseOrdersInput = {
   organizationId: string
   code: string
   name: string
+  contactPerson?: string | null
   phone?: string | null
   email?: string | null
   address?: string | null
   taxId?: string | null
   paymentTermId?: string | null
+  bankName?: string | null
+  bankAccountNumber?: string | null
+  bankAccountName?: string | null
   status?: $Enums.SupplierStatus
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -1052,10 +1184,14 @@ export type SupplierUpdateWithoutPurchaseOrdersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSupplierStatusFieldUpdateOperationsInput | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1074,11 +1210,15 @@ export type SupplierUncheckedUpdateWithoutPurchaseOrdersInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentTermId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSupplierStatusFieldUpdateOperationsInput | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1094,10 +1234,14 @@ export type SupplierCreateWithoutPurchaseReceiptsInput = {
   id?: string
   code: string
   name: string
+  contactPerson?: string | null
   phone?: string | null
   email?: string | null
   address?: string | null
   taxId?: string | null
+  bankName?: string | null
+  bankAccountNumber?: string | null
+  bankAccountName?: string | null
   status?: $Enums.SupplierStatus
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -1116,11 +1260,15 @@ export type SupplierUncheckedCreateWithoutPurchaseReceiptsInput = {
   organizationId: string
   code: string
   name: string
+  contactPerson?: string | null
   phone?: string | null
   email?: string | null
   address?: string | null
   taxId?: string | null
   paymentTermId?: string | null
+  bankName?: string | null
+  bankAccountNumber?: string | null
+  bankAccountName?: string | null
   status?: $Enums.SupplierStatus
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -1152,10 +1300,14 @@ export type SupplierUpdateWithoutPurchaseReceiptsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSupplierStatusFieldUpdateOperationsInput | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1174,11 +1326,15 @@ export type SupplierUncheckedUpdateWithoutPurchaseReceiptsInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentTermId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSupplierStatusFieldUpdateOperationsInput | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1194,10 +1350,14 @@ export type SupplierCreateWithoutPurchaseInvoicesInput = {
   id?: string
   code: string
   name: string
+  contactPerson?: string | null
   phone?: string | null
   email?: string | null
   address?: string | null
   taxId?: string | null
+  bankName?: string | null
+  bankAccountNumber?: string | null
+  bankAccountName?: string | null
   status?: $Enums.SupplierStatus
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -1216,11 +1376,15 @@ export type SupplierUncheckedCreateWithoutPurchaseInvoicesInput = {
   organizationId: string
   code: string
   name: string
+  contactPerson?: string | null
   phone?: string | null
   email?: string | null
   address?: string | null
   taxId?: string | null
   paymentTermId?: string | null
+  bankName?: string | null
+  bankAccountNumber?: string | null
+  bankAccountName?: string | null
   status?: $Enums.SupplierStatus
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -1252,10 +1416,14 @@ export type SupplierUpdateWithoutPurchaseInvoicesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSupplierStatusFieldUpdateOperationsInput | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1274,11 +1442,15 @@ export type SupplierUncheckedUpdateWithoutPurchaseInvoicesInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentTermId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSupplierStatusFieldUpdateOperationsInput | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1294,10 +1466,14 @@ export type SupplierCreateWithoutSupplierDebtsInput = {
   id?: string
   code: string
   name: string
+  contactPerson?: string | null
   phone?: string | null
   email?: string | null
   address?: string | null
   taxId?: string | null
+  bankName?: string | null
+  bankAccountNumber?: string | null
+  bankAccountName?: string | null
   status?: $Enums.SupplierStatus
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -1316,11 +1492,15 @@ export type SupplierUncheckedCreateWithoutSupplierDebtsInput = {
   organizationId: string
   code: string
   name: string
+  contactPerson?: string | null
   phone?: string | null
   email?: string | null
   address?: string | null
   taxId?: string | null
   paymentTermId?: string | null
+  bankName?: string | null
+  bankAccountNumber?: string | null
+  bankAccountName?: string | null
   status?: $Enums.SupplierStatus
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -1352,10 +1532,14 @@ export type SupplierUpdateWithoutSupplierDebtsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSupplierStatusFieldUpdateOperationsInput | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1374,11 +1558,15 @@ export type SupplierUncheckedUpdateWithoutSupplierDebtsInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentTermId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSupplierStatusFieldUpdateOperationsInput | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1394,11 +1582,15 @@ export type SupplierCreateManyOrganizationInput = {
   id?: string
   code: string
   name: string
+  contactPerson?: string | null
   phone?: string | null
   email?: string | null
   address?: string | null
   taxId?: string | null
   paymentTermId?: string | null
+  bankName?: string | null
+  bankAccountNumber?: string | null
+  bankAccountName?: string | null
   status?: $Enums.SupplierStatus
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -1410,10 +1602,14 @@ export type SupplierUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSupplierStatusFieldUpdateOperationsInput | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1431,11 +1627,15 @@ export type SupplierUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentTermId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSupplierStatusFieldUpdateOperationsInput | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1452,11 +1652,15 @@ export type SupplierUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentTermId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSupplierStatusFieldUpdateOperationsInput | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1469,10 +1673,14 @@ export type SupplierCreateManyPaymentTermInput = {
   organizationId: string
   code: string
   name: string
+  contactPerson?: string | null
   phone?: string | null
   email?: string | null
   address?: string | null
   taxId?: string | null
+  bankName?: string | null
+  bankAccountNumber?: string | null
+  bankAccountName?: string | null
   status?: $Enums.SupplierStatus
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -1484,10 +1692,14 @@ export type SupplierUpdateWithoutPaymentTermInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSupplierStatusFieldUpdateOperationsInput | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1506,10 +1718,14 @@ export type SupplierUncheckedUpdateWithoutPaymentTermInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSupplierStatusFieldUpdateOperationsInput | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1527,10 +1743,14 @@ export type SupplierUncheckedUpdateManyWithoutPaymentTermInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumSupplierStatusFieldUpdateOperationsInput | $Enums.SupplierStatus
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1610,11 +1830,15 @@ export type SupplierSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   organizationId?: boolean
   code?: boolean
   name?: boolean
+  contactPerson?: boolean
   phone?: boolean
   email?: boolean
   address?: boolean
   taxId?: boolean
   paymentTermId?: boolean
+  bankName?: boolean
+  bankAccountNumber?: boolean
+  bankAccountName?: boolean
   status?: boolean
   isArchived?: boolean
   archivedAt?: boolean
@@ -1637,11 +1861,15 @@ export type SupplierSelectScalar = {
   organizationId?: boolean
   code?: boolean
   name?: boolean
+  contactPerson?: boolean
   phone?: boolean
   email?: boolean
   address?: boolean
   taxId?: boolean
   paymentTermId?: boolean
+  bankName?: boolean
+  bankAccountNumber?: boolean
+  bankAccountName?: boolean
   status?: boolean
   isArchived?: boolean
   archivedAt?: boolean
@@ -1649,7 +1877,7 @@ export type SupplierSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SupplierOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "phone" | "email" | "address" | "taxId" | "paymentTermId" | "status" | "isArchived" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["supplier"]>
+export type SupplierOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "contactPerson" | "phone" | "email" | "address" | "taxId" | "paymentTermId" | "bankName" | "bankAccountNumber" | "bankAccountName" | "status" | "isArchived" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["supplier"]>
 export type SupplierInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   paymentTerm?: boolean | Prisma.Supplier$paymentTermArgs<ExtArgs>
@@ -1677,11 +1905,15 @@ export type $SupplierPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     organizationId: string
     code: string
     name: string
+    contactPerson: string | null
     phone: string | null
     email: string | null
     address: string | null
     taxId: string | null
     paymentTermId: string | null
+    bankName: string | null
+    bankAccountNumber: string | null
+    bankAccountName: string | null
     status: $Enums.SupplierStatus
     isArchived: boolean
     archivedAt: Date | null
@@ -2067,11 +2299,15 @@ export interface SupplierFieldRefs {
   readonly organizationId: Prisma.FieldRef<"Supplier", 'String'>
   readonly code: Prisma.FieldRef<"Supplier", 'String'>
   readonly name: Prisma.FieldRef<"Supplier", 'String'>
+  readonly contactPerson: Prisma.FieldRef<"Supplier", 'String'>
   readonly phone: Prisma.FieldRef<"Supplier", 'String'>
   readonly email: Prisma.FieldRef<"Supplier", 'String'>
   readonly address: Prisma.FieldRef<"Supplier", 'String'>
   readonly taxId: Prisma.FieldRef<"Supplier", 'String'>
   readonly paymentTermId: Prisma.FieldRef<"Supplier", 'String'>
+  readonly bankName: Prisma.FieldRef<"Supplier", 'String'>
+  readonly bankAccountNumber: Prisma.FieldRef<"Supplier", 'String'>
+  readonly bankAccountName: Prisma.FieldRef<"Supplier", 'String'>
   readonly status: Prisma.FieldRef<"Supplier", 'SupplierStatus'>
   readonly isArchived: Prisma.FieldRef<"Supplier", 'Boolean'>
   readonly archivedAt: Prisma.FieldRef<"Supplier", 'DateTime'>

@@ -210,33 +210,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const outletsData = await api.get<UserOutlet[]>('/company/outlets');
       if (Array.isArray(outletsData)) {
         setOutlets(outletsData);
-        if (outletsData.length > 0 && !activeOutlet) {
-          const defaultOutlet = outletsData[0] || null;
-          if (defaultOutlet) {
-            setActiveOutletState(defaultOutlet);
+        setActiveOutletState((prev) => {
+          const isValid = prev && outletsData.some((o) => o.id === prev.id);
+          if (!isValid && outletsData.length > 0) {
+            const defaultOutlet = outletsData[0] || null;
             safeLocalStorage.setItem('rjpos_active_outlet', JSON.stringify(sanitizeOutletForStorage(defaultOutlet)));
+            return defaultOutlet;
           }
-        }
-        // Initialize selectedOutletIds if empty
-        const storedSelected = safeLocalStorage.getItem('rjpos_selected_outlet_ids');
-        if (!storedSelected && outletsData.length > 0) {
+          return prev;
+        });
+
+        // Initialize selectedOutletIds if empty or invalid
+        setSelectedOutletIdsState((prev) => {
+          const validSelected = (prev || []).filter((id) => outletsData.some((o) => o.id === id));
+          if (validSelected.length > 0) return validSelected;
           const initialIds = outletsData.map((o) => o.id);
-          setSelectedOutletIdsState(initialIds);
           safeLocalStorage.setItem('rjpos_selected_outlet_ids', JSON.stringify(initialIds));
-        }
+          return initialIds;
+        });
       }
 
       // Fetch warehouses
       const warehousesData = await api.get<UserWarehouse[]>('/company/warehouses');
       if (Array.isArray(warehousesData)) {
         setWarehouses(warehousesData);
-        if (warehousesData.length > 0 && !activeWarehouse) {
-          const defaultWh = warehousesData[0] || null;
-          if (defaultWh) {
-            setActiveWarehouseState(defaultWh);
+        setActiveWarehouseState((prev) => {
+          const isValid = prev && warehousesData.some((w) => w.id === prev.id);
+          if (!isValid && warehousesData.length > 0) {
+            const defaultWh = warehousesData[0] || null;
             safeLocalStorage.setItem('rjpos_active_warehouse', JSON.stringify(sanitizeWarehouseForStorage(defaultWh)));
+            return defaultWh;
           }
-        }
+          return prev;
+        });
       }
     } catch (err) {
       console.warn('Could not pre-fetch outlets/warehouses on init:', err);

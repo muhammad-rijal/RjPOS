@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsArray,
+  IsBoolean,
   IsEnum,
   IsInt,
   IsNotEmpty,
@@ -114,6 +115,16 @@ export class RecordStockMovementDto {
   @IsString()
   @IsOptional()
   lotId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'New Lot Number if creating a new lot during adjustment' })
+  @IsString()
+  @IsOptional()
+  lotNumber?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Expiry date for new lot (ISO string YYYY-MM-DD)' })
+  @IsString()
+  @IsOptional()
+  expiryDate?: string;
 
   @ApiProperty({ enum: StockMovementTypeEnum, description: 'Movement type' })
   @IsEnum(StockMovementTypeEnum)
@@ -603,8 +614,98 @@ export class CreateStockAdjustmentDto {
   lines!: StockAdjustmentLineDto[];
 }
 
+export class BulkStockAdjustmentItemDto {
+  @ApiPropertyOptional({ type: String, description: 'Warehouse ID (optional if warehouseCode provided)' })
+  @IsString()
+  @IsOptional()
+  warehouseId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Warehouse Code' })
+  @IsString()
+  @IsOptional()
+  warehouseCode?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Product ID (optional if sku or barcode provided)' })
+  @IsString()
+  @IsOptional()
+  productId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Product SKU' })
+  @IsString()
+  @IsOptional()
+  sku?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Product Barcode' })
+  @IsString()
+  @IsOptional()
+  barcode?: string;
+
+  @ApiProperty({ enum: StockMovementTypeEnum, description: 'Movement type: ADJUSTMENT_IN or ADJUSTMENT_OUT' })
+  @IsEnum(StockMovementTypeEnum)
+  movementType!: StockMovementTypeEnum;
+
+  @ApiProperty({ type: Number, example: 5, description: 'Quantity (must be positive)' })
+  @IsNumber()
+  @Min(0.0001)
+  quantity!: number;
+
+  @ApiPropertyOptional({ type: Number, example: 25000, description: 'Unit cost' })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  unitCost?: number;
+
+  @ApiPropertyOptional({ type: String, description: 'Lot ID (if existing lot selected)' })
+  @IsString()
+  @IsOptional()
+  lotId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Lot Number' })
+  @IsString()
+  @IsOptional()
+  lotNumber?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Lot Expiry Date (YYYY-MM-DD)' })
+  @IsString()
+  @IsOptional()
+  expiryDate?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Reference ID / Document No' })
+  @IsString()
+  @IsOptional()
+  referenceId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Notes / Reason for adjustment' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+}
+
+export class BulkStockAdjustmentDto {
+  @ApiProperty({ type: [BulkStockAdjustmentItemDto], description: 'Adjustment items' })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => BulkStockAdjustmentItemDto)
+  items!: BulkStockAdjustmentItemDto[];
+
+  @ApiPropertyOptional({ type: String, description: 'Supervisor User ID for authorization' })
+  @IsString()
+  @IsOptional()
+  supervisorUserId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Supervisor PIN for authorization' })
+  @IsString()
+  @IsOptional()
+  supervisorPin?: string;
+}
+
 // ----- Stock Opname -----
 export class StockOpnameLineDto {
+  @ApiPropertyOptional({ type: String, description: 'Line ID' })
+  @IsString()
+  @IsOptional()
+  id?: string;
+
   @ApiProperty({ type: String, description: 'Product ID' })
   @IsString()
   @IsNotEmpty()
@@ -615,10 +716,30 @@ export class StockOpnameLineDto {
   @IsOptional()
   lotId?: string;
 
+  @ApiPropertyOptional({ type: String, description: 'Lot Number' })
+  @IsString()
+  @IsOptional()
+  lotNumber?: string;
+
+  @ApiPropertyOptional({ type: Number, description: 'Expected stock in system' })
+  @IsNumber()
+  @IsOptional()
+  expectedQty?: number;
+
   @ApiProperty({ type: Number, example: 48, description: 'Actual counted quantity' })
   @IsNumber()
   @Min(0)
   actualQty!: number;
+
+  @ApiPropertyOptional({ type: Number, description: 'Unit cost' })
+  @IsNumber()
+  @IsOptional()
+  unitCost?: number;
+
+  @ApiPropertyOptional({ type: String, description: 'Line notes' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
 }
 
 export class CreateStockOpnameDto {
@@ -632,11 +753,163 @@ export class CreateStockOpnameDto {
   @IsOptional()
   notes?: string;
 
+  @ApiPropertyOptional({ enum: OpnameStatusEnum, default: OpnameStatusEnum.DRAFT })
+  @IsEnum(OpnameStatusEnum)
+  @IsOptional()
+  status?: OpnameStatusEnum;
+
+  @ApiPropertyOptional({ type: Boolean, default: false })
+  @IsBoolean()
+  @IsOptional()
+  asReconciled?: boolean;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  supervisorUserId?: string;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  supervisorPin?: string;
+
   @ApiProperty({ type: [StockOpnameLineDto], description: 'Opname counted lines' })
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => StockOpnameLineDto)
   lines!: StockOpnameLineDto[];
+}
+
+export class UpdateStockOpnameDto {
+  @ApiPropertyOptional({ type: String, description: 'Notes' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+
+  @ApiPropertyOptional({ enum: OpnameStatusEnum })
+  @IsEnum(OpnameStatusEnum)
+  @IsOptional()
+  status?: OpnameStatusEnum;
+
+  @ApiPropertyOptional({ type: Boolean, default: false })
+  @IsBoolean()
+  @IsOptional()
+  asReconciled?: boolean;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  supervisorUserId?: string;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  supervisorPin?: string;
+
+  @ApiPropertyOptional({ type: [StockOpnameLineDto], description: 'Updated opname counted lines' })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => StockOpnameLineDto)
+  @IsOptional()
+  lines?: StockOpnameLineDto[];
+}
+
+export class ReconcileStockOpnameDto {
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  supervisorUserId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Supervisor PIN for authorization (required when discrepancy exists)' })
+  @IsString()
+  @IsOptional()
+  supervisorPin?: string;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+
+  @ApiPropertyOptional({ type: [StockOpnameLineDto], description: 'Optional updated opname counted lines' })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => StockOpnameLineDto)
+  @IsOptional()
+  lines?: StockOpnameLineDto[];
+}
+
+export class ImportStockOpnameItemDto {
+  @ApiProperty({ type: String, description: 'Product SKU or Barcode' })
+  @IsString()
+  @IsNotEmpty()
+  sku!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Product Barcode' })
+  @IsString()
+  @IsOptional()
+  barcode?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Product Name' })
+  @IsString()
+  @IsOptional()
+  productName?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Warehouse Code or ID override' })
+  @IsString()
+  @IsOptional()
+  warehouse?: string;
+
+  @ApiProperty({ type: Number, description: 'Counted actual quantity or adjustment quantity' })
+  @IsNumber()
+  quantity!: number;
+
+  @ApiPropertyOptional({ type: String, description: 'Count mode: ACTUAL_QTY or ADJUSTMENT_QTY' })
+  @IsString()
+  @IsOptional()
+  countMode?: 'ACTUAL_QTY' | 'ADJUSTMENT_QTY';
+
+  @ApiPropertyOptional({ type: String, description: 'Adjustment type if ADJUSTMENT_QTY: ADJUSTMENT_IN or ADJUSTMENT_OUT' })
+  @IsString()
+  @IsOptional()
+  adjustmentType?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Lot / Batch Number' })
+  @IsString()
+  @IsOptional()
+  lotNumber?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Expiry Date (YYYY-MM-DD)' })
+  @IsString()
+  @IsOptional()
+  expiryDate?: string;
+
+  @ApiPropertyOptional({ type: Number, description: 'Unit cost override' })
+  @IsNumber()
+  @IsOptional()
+  unitCost?: number;
+
+  @ApiPropertyOptional({ type: String, description: 'Notes' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+}
+
+export class ImportStockOpnameDto {
+  @ApiProperty({ type: String, description: 'Target Warehouse ID' })
+  @IsString()
+  @IsNotEmpty()
+  warehouseId!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Opname Session Notes' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+
+  @ApiProperty({ type: [ImportStockOpnameItemDto], description: 'Imported items' })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ImportStockOpnameItemDto)
+  items!: ImportStockOpnameItemDto[];
 }
 
 // ----- Stock Transfer -----

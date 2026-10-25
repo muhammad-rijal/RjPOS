@@ -5460,6 +5460,7 @@ export const OutletScalarFieldEnum = {
   receiptFooter: 'receiptFooter',
   isDefault: 'isDefault',
   allocationPolicy: 'allocationPolicy',
+  allowNegativeStockMode: 'allowNegativeStockMode',
   enableCustomerRating: 'enableCustomerRating',
   customerRatingTimeoutSeconds: 'customerRatingTimeoutSeconds',
   createdAt: 'createdAt',
@@ -5792,11 +5793,15 @@ export const SupplierScalarFieldEnum = {
   organizationId: 'organizationId',
   code: 'code',
   name: 'name',
+  contactPerson: 'contactPerson',
   phone: 'phone',
   email: 'email',
   address: 'address',
   taxId: 'taxId',
   paymentTermId: 'paymentTermId',
+  bankName: 'bankName',
+  bankAccountNumber: 'bankAccountNumber',
+  bankAccountName: 'bankAccountName',
   status: 'status',
   isArchived: 'isArchived',
   archivedAt: 'archivedAt',
@@ -6069,6 +6074,9 @@ export const StockOpnameScalarFieldEnum = {
   status: 'status',
   notes: 'notes',
   createdById: 'createdById',
+  reconciledById: 'reconciledById',
+  reconciledBySupervisor: 'reconciledBySupervisor',
+  reconciledAt: 'reconciledAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -6084,7 +6092,8 @@ export const StockOpnameLineScalarFieldEnum = {
   expectedQty: 'expectedQty',
   actualQty: 'actualQty',
   varianceQty: 'varianceQty',
-  unitCost: 'unitCost'
+  unitCost: 'unitCost',
+  notes: 'notes'
 } as const
 
 export type StockOpnameLineScalarFieldEnum = (typeof StockOpnameLineScalarFieldEnum)[keyof typeof StockOpnameLineScalarFieldEnum]
@@ -6749,7 +6758,8 @@ export const OutletOrderByRelevanceFieldEnum = {
   website: 'website',
   socialMedia: 'socialMedia',
   receiptHeaderNotes: 'receiptHeaderNotes',
-  receiptFooter: 'receiptFooter'
+  receiptFooter: 'receiptFooter',
+  allowNegativeStockMode: 'allowNegativeStockMode'
 } as const
 
 export type OutletOrderByRelevanceFieldEnum = (typeof OutletOrderByRelevanceFieldEnum)[keyof typeof OutletOrderByRelevanceFieldEnum]
@@ -6999,11 +7009,15 @@ export const SupplierOrderByRelevanceFieldEnum = {
   organizationId: 'organizationId',
   code: 'code',
   name: 'name',
+  contactPerson: 'contactPerson',
   phone: 'phone',
   email: 'email',
   address: 'address',
   taxId: 'taxId',
-  paymentTermId: 'paymentTermId'
+  paymentTermId: 'paymentTermId',
+  bankName: 'bankName',
+  bankAccountNumber: 'bankAccountNumber',
+  bankAccountName: 'bankAccountName'
 } as const
 
 export type SupplierOrderByRelevanceFieldEnum = (typeof SupplierOrderByRelevanceFieldEnum)[keyof typeof SupplierOrderByRelevanceFieldEnum]
@@ -7192,7 +7206,9 @@ export const StockOpnameOrderByRelevanceFieldEnum = {
   opnameNumber: 'opnameNumber',
   warehouseId: 'warehouseId',
   notes: 'notes',
-  createdById: 'createdById'
+  createdById: 'createdById',
+  reconciledById: 'reconciledById',
+  reconciledBySupervisor: 'reconciledBySupervisor'
 } as const
 
 export type StockOpnameOrderByRelevanceFieldEnum = (typeof StockOpnameOrderByRelevanceFieldEnum)[keyof typeof StockOpnameOrderByRelevanceFieldEnum]
@@ -7202,7 +7218,8 @@ export const StockOpnameLineOrderByRelevanceFieldEnum = {
   id: 'id',
   opnameId: 'opnameId',
   productId: 'productId',
-  lotId: 'lotId'
+  lotId: 'lotId',
+  notes: 'notes'
 } as const
 
 export type StockOpnameLineOrderByRelevanceFieldEnum = (typeof StockOpnameLineOrderByRelevanceFieldEnum)[keyof typeof StockOpnameLineOrderByRelevanceFieldEnum]

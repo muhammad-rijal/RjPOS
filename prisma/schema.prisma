@@ -465,6 +465,7 @@ model Outlet {
   receiptFooter     String?            @db.Text
   isDefault         Boolean            @default(false)
   allocationPolicy  AllocationPolicy?
+  allowNegativeStockMode String?       @default("INHERIT") @db.VarChar(20)
   enableCustomerRating Boolean           @default(true)
   customerRatingTimeoutSeconds Int       @default(10)
   createdAt         DateTime           @default(now())
@@ -915,19 +916,23 @@ model PaymentTerm {
 }
 
 model Supplier {
-  id             String         @id @default(cuid())
-  organizationId String
-  code           String         @db.VarChar(50)
-  name           String         @db.VarChar(150)
-  phone          String?        @db.VarChar(50)
-  email          String?        @db.VarChar(191)
-  address        String?        @db.Text
-  taxId          String?        @db.VarChar(50)
-  paymentTermId  String?
-  status         SupplierStatus @default(ACTIVE)
-  isArchived     Boolean        @default(false)
-  archivedAt     DateTime?
-  createdAt      DateTime       @default(now())
+  id                String         @id @default(cuid())
+  organizationId    String
+  code              String         @db.VarChar(50)
+  name              String         @db.VarChar(150)
+  contactPerson     String?        @db.VarChar(150)
+  phone             String?        @db.VarChar(50)
+  email             String?        @db.VarChar(191)
+  address           String?        @db.Text
+  taxId             String?        @db.VarChar(50)
+  paymentTermId     String?
+  bankName          String?        @db.VarChar(100)
+  bankAccountNumber String?        @db.VarChar(100)
+  bankAccountName   String?        @db.VarChar(150)
+  status            SupplierStatus @default(ACTIVE)
+  isArchived        Boolean        @default(false)
+  archivedAt        DateTime?
+  createdAt         DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   paymentTerm    PaymentTerm?   @relation(fields: [paymentTermId], references: [id], onDelete: Restrict)
@@ -1286,6 +1291,9 @@ model StockOpname {
   status         OpnameStatus      @default(DRAFT)
   notes          String?           @db.Text
   createdById    String
+  reconciledById String?
+  reconciledBySupervisor String?         @db.VarChar(150)
+  reconciledAt   DateTime?
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
   organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
@@ -1306,7 +1314,8 @@ model StockOpnameLine {
   actualQty    Float
   varianceQty  Float
   unitCost     Float       @default(0)
-  stockOpname  StockOpname @relation(fields: [opnameId], references: [id], onDelete: Restrict)
+  notes        String?     @db.VarChar(255)
+  stockOpname  StockOpname @relation(fields: [opnameId], references: [id], onDelete: Cascade)
   product      Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
   lot          ProductLot? @relation(fields: [lotId], references: [id], onDelete: Restrict)
 

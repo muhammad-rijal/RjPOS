@@ -170,7 +170,11 @@ export class ContactsService {
     const skip = (page - 1) * limit;
 
     const where: any = { organizationId };
-    if (!query.includeArchived) where.isArchived = false;
+    if (String(query.archivedOnly) === 'true' || query.archivedOnly === true) {
+      where.isArchived = true;
+    } else if (!query.includeArchived || String(query.includeArchived) === 'false') {
+      where.isArchived = false;
+    }
     if (query.status) where.status = query.status;
     if (query.memberLevelId) where.memberLevelId = query.memberLevelId;
     if (query.allowTop !== undefined) {
@@ -420,6 +424,47 @@ export class ContactsService {
 
   async deleteCustomer(organizationId: string, actorUserId: string, id: string) {
     const customer = await this.getCustomer(organizationId, id);
+
+    const customerWithCounts = await this.prisma.customer.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        _count: {
+          select: {
+            posCarts: true,
+            salesOrders: true,
+            salesInvoices: true,
+            customerDebts: true,
+            creditNotes: true,
+            consolidatedBillings: true,
+            promotionUsages: true,
+            loyaltyLedgers: true,
+          },
+        },
+      },
+    });
+
+    const counts = customerWithCounts?._count;
+    if (counts) {
+      const relatedItems: string[] = [];
+      if (counts.salesInvoices > 0) relatedItems.push(`Faktur Penjualan (${counts.salesInvoices})`);
+      if (counts.salesOrders > 0) relatedItems.push(`Pesanan Penjualan (${counts.salesOrders})`);
+      if (counts.posCarts > 0) relatedItems.push(`Keranjang POS (${counts.posCarts})`);
+      if (counts.customerDebts > 0) relatedItems.push(`Piutang (${counts.customerDebts})`);
+      if (counts.creditNotes > 0) relatedItems.push(`Nota Kredit (${counts.creditNotes})`);
+      if (counts.consolidatedBillings > 0) relatedItems.push(`Billing Tagihan (${counts.consolidatedBillings})`);
+      if (counts.promotionUsages > 0) relatedItems.push(`Riwayat Promo (${counts.promotionUsages})`);
+      if (counts.loyaltyLedgers > 0) relatedItems.push(`Buku Besar Poin Loyalty (${counts.loyaltyLedgers})`);
+
+      if (relatedItems.length > 0) {
+        throw new BadRequestException(
+          `Pelanggan "${customer.name}" (${customer.code}) tidak dapat dihapus permanen karena memiliki relasi transaksi: ${relatedItems.join(', ')}. Silakan gunakan fitur 'Arsipkan (Soft Delete)' agar riwayat data masa lalu tetap terjaga.`,
+        );
+      }
+    }
+
     await this.prisma.customer.delete({ where: { id } });
 
     await this.audit.record({
@@ -613,12 +658,17 @@ export class ContactsService {
     const skip = (page - 1) * limit;
 
     const where: any = { organizationId };
-    if (!query.includeArchived) where.isArchived = false;
+    if (String(query.archivedOnly) === 'true' || query.archivedOnly === true) {
+      where.isArchived = true;
+    } else if (!query.includeArchived || String(query.includeArchived) === 'false') {
+      where.isArchived = false;
+    }
     if (query.status) where.status = query.status;
     if (query.search) {
       where.OR = [
         { code: { contains: query.search } },
         { name: { contains: query.search } },
+        { contactPerson: { contains: query.search } },
         { phone: { contains: query.search } },
         { email: { contains: query.search } },
       ];
@@ -669,11 +719,15 @@ export class ContactsService {
         organizationId,
         code: dto.code,
         name: dto.name,
+        contactPerson: dto.contactPerson,
         phone: dto.phone,
         email: dto.email,
         address: dto.address,
         taxId: dto.taxId,
         paymentTermId: dto.paymentTermId,
+        bankName: dto.bankName,
+        bankAccountNumber: dto.bankAccountNumber,
+        bankAccountName: dto.bankAccountName,
         status: dto.status ?? 'ACTIVE',
       },
     });
@@ -709,11 +763,15 @@ export class ContactsService {
       where: { id },
       data: {
         ...(dto.name !== undefined && { name: dto.name }),
+        ...(dto.contactPerson !== undefined && { contactPerson: dto.contactPerson }),
         ...(dto.phone !== undefined && { phone: dto.phone }),
         ...(dto.email !== undefined && { email: dto.email }),
         ...(dto.address !== undefined && { address: dto.address }),
         ...(dto.taxId !== undefined && { taxId: dto.taxId }),
         ...(dto.paymentTermId !== undefined && { paymentTermId: dto.paymentTermId }),
+        ...(dto.bankName !== undefined && { bankName: dto.bankName }),
+        ...(dto.bankAccountNumber !== undefined && { bankAccountNumber: dto.bankAccountNumber }),
+        ...(dto.bankAccountName !== undefined && { bankAccountName: dto.bankAccountName }),
         ...(dto.status !== undefined && { status: dto.status }),
       },
     });
@@ -732,6 +790,41 @@ export class ContactsService {
 
   async deleteSupplier(organizationId: string, actorUserId: string, id: string) {
     const supplier = await this.getSupplier(organizationId, id);
+
+    const supplierWithCounts = await this.prisma.supplier.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        _count: {
+          select: {
+            productLots: true,
+            purchaseOrders: true,
+            purchaseReceipts: true,
+            purchaseInvoices: true,
+            supplierDebts: true,
+          },
+        },
+      },
+    });
+
+    const counts = supplierWithCounts?._count;
+    if (counts) {
+      const relatedItems: string[] = [];
+      if (counts.purchaseOrders > 0) relatedItems.push(`Pesanan Pembelian / PO (${counts.purchaseOrders})`);
+      if (counts.purchaseReceipts > 0) relatedItems.push(`Penerimaan Barang / GRN (${counts.purchaseReceipts})`);
+      if (counts.purchaseInvoices > 0) relatedItems.push(`Faktur Tagihan Pemasok (${counts.purchaseInvoices})`);
+      if (counts.supplierDebts > 0) relatedItems.push(`Hutang Usaha (${counts.supplierDebts})`);
+      if (counts.productLots > 0) relatedItems.push(`Lot Produk (${counts.productLots})`);
+
+      if (relatedItems.length > 0) {
+        throw new BadRequestException(
+          `Pemasok "${supplier.name}" (${supplier.code}) tidak dapat dihapus permanen karena memiliki relasi transaksi pengadaan: ${relatedItems.join(', ')}. Silakan gunakan fitur 'Arsipkan (Soft Delete)' agar riwayat data masa lalu tetap terjaga.`,
+        );
+      }
+    }
+
     await this.prisma.supplier.delete({ where: { id } });
 
     await this.audit.record({

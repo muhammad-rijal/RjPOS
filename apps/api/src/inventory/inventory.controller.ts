@@ -1,10 +1,12 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Inject,
   Param,
   Post,
+  Put,
   Query,
   Req,
   UseGuards,
@@ -17,12 +19,17 @@ import { PermissionsGuard } from '../auth/permissions.guard';
 import { RequirePermissions } from '../auth/require-permissions.decorator';
 import { OutletAccessService } from '../auth/outlet-access.guard';
 import {
+  BulkStockAdjustmentDto,
   ClosePurchaseOrderDto,
   CreateProductLotDto,
   CreatePurchaseInvoiceDto,
   CreatePurchaseOrderDto,
   CreatePurchaseReceiptDto,
   CreatePurchaseReturnDto,
+  CreateStockOpnameDto,
+  ImportStockOpnameDto,
+  UpdateStockOpnameDto,
+  ReconcileStockOpnameDto,
   PayPurchaseInvoiceDto,
   RecordStockMovementDto,
   ReleaseReservationDto,
@@ -146,6 +153,14 @@ export class InventoryController {
     return this.inventoryService.recordMovement(req.user.organizationId, req.user.sub, dto);
   }
 
+  @Post('inventory/movements/import')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Bulk import stock adjustments to ledger' })
+  @ApiBody({ type: BulkStockAdjustmentDto })
+  importMovements(@Req() req: AuthenticatedRequest, @Body() dto: BulkStockAdjustmentDto) {
+    return this.inventoryService.bulkAdjustMovements(req.user.organizationId, req.user.sub, dto);
+  }
+
   @Post('inventory/recalculate')
   @RequirePermissions('inventory.manage')
   @ApiOperation({ summary: 'Recalculate stock balance from immutable ledger' })
@@ -236,8 +251,12 @@ export class InventoryController {
   @Get('inventory/products/:productId/lots')
   @RequirePermissions('inventory.view')
   @ApiOperation({ summary: 'List lots for a product' })
-  listLots(@Req() req: AuthenticatedRequest, @Param('productId') productId: string) {
-    return this.inventoryService.listLots(req.user.organizationId, productId);
+  listLots(
+    @Req() req: AuthenticatedRequest,
+    @Param('productId') productId: string,
+    @Query('warehouseId') warehouseId?: string,
+  ) {
+    return this.inventoryService.listLots(req.user.organizationId, productId, warehouseId);
   }
 
   @Post('inventory/lots')
@@ -474,6 +493,85 @@ export class InventoryController {
       id,
       dto,
     );
+  }
+
+  // =========================================================================
+  // STOCK OPNAME & PHYSICAL COUNT
+  // =========================================================================
+
+  @Get('inventory/opnames')
+  @RequirePermissions('inventory.view')
+  @ApiOperation({ summary: 'List stock opname sessions' })
+  listStockOpnames(
+    @Req() req: AuthenticatedRequest,
+    @Query('warehouseId') warehouseId?: string,
+    @Query('status') status?: string,
+    @Query('search') search?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.inventoryService.listStockOpnames(req.user.organizationId, {
+      warehouseId,
+      status,
+      search,
+      page: page ? Number(page) : 1,
+      limit: limit ? Number(limit) : 20,
+      allowedOutletIds: req.user.effectiveOutletIds,
+    });
+  }
+
+  @Get('inventory/opnames/:id')
+  @RequirePermissions('inventory.view')
+  @ApiOperation({ summary: 'Get stock opname session by ID' })
+  getStockOpname(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.inventoryService.getStockOpname(req.user.organizationId, id);
+  }
+
+  @Post('inventory/opnames')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Create stock opname session (Draft, In-Progress, or Reconciled)' })
+  @ApiBody({ type: CreateStockOpnameDto })
+  createStockOpname(@Req() req: AuthenticatedRequest, @Body() dto: CreateStockOpnameDto) {
+    return this.inventoryService.createStockOpname(req.user.organizationId, req.user.sub, dto);
+  }
+
+  @Post('inventory/opnames/import')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Import stock adjustment items directly as IN_PROGRESS Stock Opname session' })
+  @ApiBody({ type: ImportStockOpnameDto })
+  importStockOpname(@Req() req: AuthenticatedRequest, @Body() dto: ImportStockOpnameDto) {
+    return this.inventoryService.importStockOpname(req.user.organizationId, req.user.sub, dto);
+  }
+
+  @Put('inventory/opnames/:id')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Update stock opname session (update physical counts or reconcile)' })
+  @ApiBody({ type: UpdateStockOpnameDto })
+  updateStockOpname(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: UpdateStockOpnameDto,
+  ) {
+    return this.inventoryService.updateStockOpname(req.user.organizationId, req.user.sub, id, dto);
+  }
+
+  @Post('inventory/opnames/:id/reconcile')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Reconcile stock opname session with supervisor PIN authorization' })
+  @ApiBody({ type: ReconcileStockOpnameDto })
+  reconcileStockOpname(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: ReconcileStockOpnameDto,
+  ) {
+    return this.inventoryService.reconcileStockOpname(req.user.organizationId, req.user.sub, id, dto);
+  }
+
+  @Delete('inventory/opnames/:id')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Delete or cancel uncompleted stock opname session' })
+  deleteStockOpname(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.inventoryService.deleteStockOpname(req.user.organizationId, req.user.sub, id);
   }
 }
 

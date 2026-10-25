@@ -54,6 +54,9 @@ export class PosSessionService {
     if (!warehouse) {
       throw new NotFoundException('Active warehouse not found');
     }
+    if (!warehouse.isSalesWarehouse) {
+      throw new BadRequestException('Hanya gudang penjualan (Sales Warehouse) yang dapat digunakan untuk transaksi POS');
+    }
 
     const register = await this.db.register.findFirst({
       where: { id: dto.registerId, outletId: dto.outletId },
@@ -64,8 +67,8 @@ export class PosSessionService {
 
     // 1b. Check POS Open Session Authorization Policy
     const policy = this.companyService.getPosAuthorizationPolicy(organizationId);
-    if (policy.openSession?.required || dto.supervisorPin) {
-      const allowedRoles = policy.openSession?.allowedRoleCodes || ['ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
+    if (policy?.openSession?.required || dto.supervisorPin) {
+      const allowedRoles = policy?.openSession?.allowedRoleCodes || ['ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
       const supervisorAuth = await this.verifySupervisor(
         organizationId,
         dto.supervisorPin,
@@ -90,7 +93,24 @@ export class PosSessionService {
     });
     if (existingCashierSession) {
       throw new BadRequestException(
-        `Cashier already has an active session (${existingCashierSession.sessionNumber}) on register ${existingCashierSession.register.name}`,
+        `Kasir sudah memiliki sesi aktif (${existingCashierSession.sessionNumber}) pada register "${existingCashierSession.register?.name || '-'}" di outlet ${existingCashierSession.outlet?.name || '-'}. Satu kasir hanya dapat membuka satu sesi aktif.`,
+      );
+    }
+
+    // 2b. Check if the register is already in use by another cashier in an OPEN session
+    const existingRegisterSession = await this.db.posSession.findFirst({
+      where: {
+        organizationId,
+        registerId: dto.registerId,
+        status: 'OPEN',
+      },
+      include: { register: true, cashier: true },
+    });
+    if (existingRegisterSession) {
+      const occupiedBy = existingRegisterSession.cashier?.displayName || existingRegisterSession.cashier?.email || 'Kasir lain';
+      const registerName = existingRegisterSession.register?.name || 'Register';
+      throw new BadRequestException(
+        `Register "${registerName}" sedang digunakan oleh kasir ${occupiedBy} (Sesi: ${existingRegisterSession.sessionNumber}). Satu register tidak dapat digunakan bersamaan oleh kasir lain.`,
       );
     }
 
@@ -116,7 +136,7 @@ export class PosSessionService {
         cashierUserId,
         sessionNumber,
         status: 'OPEN',
-        openingCashFloat: dto.openingCashFloat,
+        openingCashFloat: dto.openingCashFloat ?? dto.openingBalance ?? 0,
         openedAt: new Date(),
       },
       include: {
@@ -300,6 +320,77 @@ export class PosSessionService {
     });
 
     return session || null;
+  }
+
+  async switchSessionWarehouse(
+    organizationId: string,
+    cashierUserId: string,
+    sessionId: string,
+    newWarehouseId: string,
+  ) {
+    const session = await this.db.posSession.findFirst({
+      where: { id: sessionId, organizationId },
+    });
+    if (!session) {
+      throw new NotFoundException('Session not found');
+    }
+    if (session.cashierUserId !== cashierUserId) {
+      throw new ForbiddenException('Cannot modify session belonging to another user');
+    }
+    if (session.status !== 'OPEN') {
+      throw new BadRequestException('Session is not open');
+    }
+
+    // Verify warehouse belongs to session outlet and is a sales warehouse
+    const warehouse = await this.db.warehouse.findFirst({
+      where: { id: newWarehouseId, organizationId, status: 'ACTIVE', outletId: session.outletId },
+    });
+    if (!warehouse) {
+      throw new BadRequestException('Gudang tidak ditemukan atau bukan milik cabang outlet sesi aktif ini');
+    }
+    if (!warehouse.isSalesWarehouse) {
+      throw new BadRequestException('Hanya gudang penjualan (Sales Warehouse) yang dapat dipilih untuk sesi kasir POS');
+    }
+
+    // Check active cart
+    const activeCart = await this.db.posCart.findFirst({
+      where: { posSessionId: sessionId, status: 'ACTIVE' },
+      include: { lines: true },
+    });
+
+    if (activeCart && activeCart.lines.length > 0) {
+      // Clear reservations from old warehouse and cart lines
+      await this.db.stockReservation.deleteMany({ where: { cartId: activeCart.id } });
+      await this.db.posCartLine.deleteMany({ where: { cartId: activeCart.id } });
+      await this.db.posCart.update({
+        where: { id: activeCart.id },
+        data: {
+          warehouseId: newWarehouseId,
+          voucherCode: null,
+          loyaltyPointsRedeemed: 0,
+          loyaltyDiscountAmount: 0,
+        },
+      });
+    } else if (activeCart) {
+      await this.db.posCart.update({
+        where: { id: activeCart.id },
+        data: { warehouseId: newWarehouseId },
+      });
+    }
+
+    // Update session warehouse
+    const updated = await this.db.posSession.update({
+      where: { id: sessionId },
+      data: { warehouseId: newWarehouseId },
+      include: {
+        outlet: { select: { id: true, name: true, code: true, logoUrl: true, address: true, phone: true } },
+        warehouse: { select: { id: true, name: true, code: true, isSalesWarehouse: true, isDefault: true } },
+        register: { select: { id: true, name: true, code: true, status: true } },
+        cashier: { select: { id: true, displayName: true, email: true } },
+      },
+    });
+
+    return updated;
   }
 
 

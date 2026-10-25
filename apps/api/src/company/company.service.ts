@@ -139,10 +139,14 @@ export class CompanyService {
         receiptFooter: dto.receiptFooter,
         isDefault: dto.isDefault ?? false,
         allocationPolicy: dto.allocationPolicy as any,
+        allowNegativeStockMode: dto.allowNegativeStockMode ?? 'INHERIT',
         enableCustomerRating: dto.enableCustomerRating ?? true,
         customerRatingTimeoutSeconds: dto.customerRatingTimeoutSeconds ?? 10,
       },
     });
+
+    // Auto-create default document sequences for this new outlet
+    await this.ensureOutletDocumentSequences(actor.organizationId, outlet.id, outlet.code);
 
     await this.auditService.record({
       organizationId: actor.organizationId,
@@ -202,6 +206,7 @@ export class CompanyService {
         receiptFooter: dto.receiptFooter,
         isDefault: dto.isDefault,
         allocationPolicy: dto.allocationPolicy as any,
+        allowNegativeStockMode: dto.allowNegativeStockMode,
         enableCustomerRating: dto.enableCustomerRating,
         customerRatingTimeoutSeconds: dto.customerRatingTimeoutSeconds,
       },
@@ -615,12 +620,80 @@ export class CompanyService {
     return { message: `Register ${existing.code} deleted successfully` };
   }
 
+  async ensureOutletDocumentSequences(organizationId: string, outletId: string, outletCode: string) {
+    const defaultSequences = [
+      { docType: 'SALES_INVOICE', prefix: `INV/${outletCode}/{YYYY}{MM}/`, seqLength: 5, resetCycle: 'MONTHLY' as const },
+      { docType: 'PURCHASE_ORDER', prefix: `PO/${outletCode}/{YYYY}{MM}/`, seqLength: 5, resetCycle: 'MONTHLY' as const },
+      { docType: 'STOCK_TRANSFER', prefix: `TRF/${outletCode}/{YYYY}{MM}/`, seqLength: 5, resetCycle: 'MONTHLY' as const },
+      { docType: 'STOCK_ADJUSTMENT', prefix: `ADJ/${outletCode}/{YYYY}{MM}/`, seqLength: 5, resetCycle: 'MONTHLY' as const },
+      { docType: 'STOCK_RECEIPT', prefix: `GRN/${outletCode}/{YYYY}{MM}/`, seqLength: 5, resetCycle: 'MONTHLY' as const },
+      { docType: 'CREDIT_NOTE', prefix: `CRN/${outletCode}/{YYYY}{MM}/`, seqLength: 5, resetCycle: 'MONTHLY' as const },
+      { docType: 'STOCK_OPNAME', prefix: `OPN/${outletCode}/{YYYY}{MM}/`, seqLength: 5, resetCycle: 'MONTHLY' as const },
+      { docType: 'SALES_RETURN', prefix: `RET/${outletCode}/{YYYY}{MM}/`, seqLength: 5, resetCycle: 'MONTHLY' as const },
+    ];
+
+    for (const def of defaultSequences) {
+      await this.prisma.documentSequence.upsert({
+        where: {
+          organizationId_outletId_docType: {
+            organizationId,
+            outletId,
+            docType: def.docType,
+          },
+        },
+        update: {},
+        create: {
+          organizationId,
+          outletId,
+          docType: def.docType,
+          prefix: def.prefix,
+          currentSeq: 0,
+          seqLength: def.seqLength,
+          resetCycle: def.resetCycle,
+          lastResetAt: new Date(),
+        },
+      });
+    }
+  }
+
+  async initDefaultSequences(actorUserId: string, targetOutletId?: string) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+
+    const outlets = await this.prisma.outlet.findMany({
+      where: {
+        organizationId: actor.organizationId,
+        ...(targetOutletId && targetOutletId !== 'ALL' ? { id: targetOutletId } : {}),
+      },
+      select: { id: true, code: true },
+    });
+
+    for (const ot of outlets) {
+      await this.ensureOutletDocumentSequences(actor.organizationId, ot.id, ot.code);
+    }
+
+    return this.listDocumentSequences(actorUserId);
+  }
+
   async listDocumentSequences(actorUserId: string) {
     const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+
+    // Auto-heal: Ensure every active outlet in this organization has default document sequences
+    const outlets = await this.prisma.outlet.findMany({
+      where: { organizationId: actor.organizationId },
+      select: { id: true, code: true },
+    });
+
+    for (const ot of outlets) {
+      await this.ensureOutletDocumentSequences(actor.organizationId, ot.id, ot.code);
+    }
+
     return this.prisma.documentSequence.findMany({
       where: { organizationId: actor.organizationId },
       include: { outlet: true },
-      orderBy: { docType: 'asc' },
+      orderBy: [
+        { outlet: { code: 'asc' } },
+        { docType: 'asc' },
+      ],
     });
   }
 

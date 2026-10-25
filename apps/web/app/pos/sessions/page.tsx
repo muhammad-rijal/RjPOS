@@ -42,7 +42,7 @@ interface PosSessionSummary {
 }
 
 export default function PosSessionsPage() {
-  const { activeOutlet } = useAuth();
+  const { user, activeOutlet, warehouses } = useAuth();
   const { locale, t } = useI18n();
   const { showToast } = useToast();
 
@@ -251,10 +251,13 @@ export default function PosSessionsPage() {
     if (!regs.some((r: any) => r.id === regId)) regId = regs[0]?.id || outletObj.registers?.[0]?.id || '';
     if (!regId) { showToast('error', `${outletObj.name}: ${locale === 'id' ? 'Tidak ada register POS aktif' : 'No active POS register'}`); return; }
 
-    const whs = outletObj.warehouses || [];
+    const whs = (outletObj.warehouses && outletObj.warehouses.length > 0)
+      ? outletObj.warehouses
+      : (warehouses || []).filter((w: any) => w.outletId === outletObj.id);
+    const salesWhs = whs.filter((w: any) => w.isSalesWarehouse);
     let whId = openForm.warehouseId;
-    if (!whs.some((w: any) => w.id === whId)) { const sw = whs.find((w: any) => w.isSalesWarehouse) || whs[0]; whId = sw?.id || ''; }
-    if (!whId) { showToast('error', `${outletObj.name}: ${locale === 'id' ? 'Tidak ada gudang aktif' : 'No active warehouse'}`); return; }
+    if (!salesWhs.some((w: any) => w.id === whId)) { const sw = salesWhs[0]; whId = sw?.id || ''; }
+    if (!whId) { showToast('error', `${outletObj.name}: ${locale === 'id' ? 'Tidak ada gudang penjualan (Sales Warehouse) aktif' : 'No active sales warehouse'}`); return; }
 
     setOpeningInProgress(true);
     try {
@@ -698,7 +701,9 @@ export default function PosSessionsPage() {
                   <td><span className="badge badge-success" style={{ fontSize: '11px' }}>🟢 {locale === 'id' ? 'AKTIF' : 'ACTIVE'}</span></td>
                   <td style={{ textAlign: 'right' }}>
                     <div style={{ display: 'flex', gap: '5px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-                      <Link href="/pos" className="btn btn-primary btn-xs">POS</Link>
+                      {(s.cashierUserId === user?.id || s.cashier?.email === user?.email) && (
+                        <Link href="/pos" className="btn btn-primary btn-xs">POS</Link>
+                      )}
                       <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleOpenOrderDetails(s)}>📦 {locale === 'id' ? 'Detail Order' : 'Orders'}</button>
                       <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleOpenCashAdjustModal(s)}>{locale === 'id' ? 'Kas In/Out' : 'Cash Adjust'}</button>
                       <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleOpenReportModal(s, 'X_REPORT')}>📊 X-Report</button>
@@ -1701,8 +1706,7 @@ export default function PosSessionsPage() {
             {(() => {
               const curOutlet = outletsData.find((o) => o.id === (activeOutlet?.id && activeOutlet.id !== 'ALL' ? activeOutlet.id : openForm.outletId)) || outletsData[0];
               const whs = curOutlet?.warehouses || [];
-              const salesWhs = whs.filter((w: any) => w.isSalesWarehouse);
-              const selWhs = salesWhs.length > 0 ? salesWhs : whs;
+              const selWhs = whs.filter((w: any) => w.isSalesWarehouse);
               const selRegs = (curOutlet?.registers || []).filter((r: any) => r.status === 'ACTIVE' || !r.status);
               const isOutletNonActive = curOutlet?.status && curOutlet?.status !== 'ACTIVE';
 
@@ -1766,7 +1770,16 @@ export default function PosSessionsPage() {
                       <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', marginBottom: '6px' }}>{locale === 'id' ? 'Pilih Mesin Register' : 'Select Register'} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
                       <select className="form-select" value={openForm.registerId} onChange={(e) => setOpenForm({ ...openForm, registerId: e.target.value })} required disabled={isOutletNonActive} style={{ height: '40px' }}>
                         <option value="">-- {locale === 'id' ? 'Pilih Register' : 'Select Register'} --</option>
-                        {selRegs.map((r: any) => <option key={r.id} value={r.id}>🖥️ {r.name} ({r.code})</option>)}
+                        {selRegs.map((r: any) => {
+                          const activeSess = activeSessions.find((s) => s.registerId === r.id);
+                          const isOccupied = !!activeSess;
+                          const occupiedName = activeSess?.cashier?.displayName || activeSess?.cashier?.email || (locale === 'id' ? 'Kasir Lain' : 'Other Cashier');
+                          return (
+                            <option key={r.id} value={r.id} disabled={isOccupied}>
+                              🖥️ {r.name} ({r.code}) {isOccupied ? `— ⚠️ Sedang Digunakan (${occupiedName})` : `— ✅ ${locale === 'id' ? 'Tersedia' : 'Available'}`}
+                            </option>
+                          );
+                        })}
                       </select>
                     </div>
                     <div className="form-group" style={{ margin: 0 }}>

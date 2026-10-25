@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
@@ -9,6 +10,7 @@ import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { Pagination } from '@/components/common/Pagination';
 import { QuantityWithUomInput } from '@/components/common/QuantityWithUomInput';
 import { useToast } from '@/lib/toast-context';
+import { exportReportToExcel, exportReportToCsv } from '@/lib/report-export';
 
 interface WarehouseOption {
   id: string;
@@ -31,6 +33,17 @@ interface ProductOption {
   basePurchasePrice?: number;
   baseUomId?: string;
   isLotTracked?: boolean;
+  isExpiryTracked?: boolean;
+}
+
+interface LotOption {
+  id: string;
+  lotNumber: string;
+  expiryDate?: string;
+  manufactureDate?: string;
+  qtyOnHand: number;
+  qtyAvailable: number;
+  qtyReserved: number;
 }
 
 interface MovementItem {
@@ -94,9 +107,20 @@ export default function StockMovementsPage() {
     notes: '',
     supervisorUserId: '',
     supervisorPin: '',
+    lotId: '',
+    newLotNumber: '',
+    newLotExpiryDate: '',
   });
+  const [productLots, setProductLots] = useState<LotOption[]>([]);
+  const [loadingLots, setLoadingLots] = useState(false);
+  const [lotSelectionMode, setLotSelectionMode] = useState<'EXISTING' | 'NEW'>('EXISTING');
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Export State
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportDropdownOpen, setExportDropdownOpen] = useState(false);
+
 
   const showNotification = (type: 'success' | 'error', message: string) => {
     if (type === 'success') toast.success(message);
@@ -168,6 +192,201 @@ export default function StockMovementsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, limit, selectedWarehouseId, selectedProductId, selectedType, startDate, endDate, selectedOutletIds]);
 
+  // Load lots for product in warehouse
+  const fetchLots = async (productId: string, warehouseId?: string) => {
+    if (!productId) {
+      setProductLots([]);
+      return;
+    }
+    try {
+      setLoadingLots(true);
+      const url = warehouseId
+        ? `/inventory/products/${productId}/lots?warehouseId=${warehouseId}`
+        : `/inventory/products/${productId}/lots`;
+      const res = await api.get<LotOption[]>(url);
+      const loaded = res || [];
+      setProductLots(loaded);
+      if (loaded.length === 0) {
+        setLotSelectionMode('NEW');
+      } else {
+        setLotSelectionMode('EXISTING');
+      }
+    } catch (err) {
+      console.warn('Could not load lots for product:', err);
+      setProductLots([]);
+    } finally {
+      setLoadingLots(false);
+    }
+  };
+
+  // Check URL parameter for auto opening modal
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('action') === 'adjust' && !modalOpen && outlets.length > 0) {
+        openRecordModal();
+      } else if (params.get('action') === 'import') {
+        window.location.replace('/inventory/opname?action=import');
+      }
+    }
+  }, [outlets, warehouses]);
+
+  // Export Movements to Excel / CSV
+  const handleExport = async (format: 'xlsx' | 'csv') => {
+    try {
+      setIsExporting(true);
+      setExportDropdownOpen(false);
+
+      const params = new URLSearchParams({
+        page: '1',
+        limit: '2000',
+      });
+      if (selectedWarehouseId) params.append('warehouseId', selectedWarehouseId);
+      if (selectedProductId) params.append('productId', selectedProductId);
+      if (selectedType) params.append('movementType', selectedType);
+      if (startDate) params.append('startDate', startDate);
+      if (endDate) params.append('endDate', endDate);
+
+      const res = await api.get<{ items: MovementItem[]; total: number }>(
+        `/inventory/movements?${params.toString()}`
+      );
+      const itemsToExport = res.items || [];
+
+      if (itemsToExport.length === 0) {
+        showNotification('error', 'Tidak ada data mutasi/penyesuaian untuk di-export.');
+        return;
+      }
+
+      const headers = [
+        'No',
+        'Tanggal & Waktu',
+        'No. Referensi / Dokumen',
+        'Jenis Mutasi',
+        'Gudang',
+        'Kode Gudang',
+        'SKU Produk',
+        'Nama Produk',
+        'Nomor Lot / Batch',
+        'Tanggal Kedaluwarsa',
+        'Qty Masuk (+)',
+        'Qty Keluar (-)',
+        'Qty Mutasi Bersih',
+        'Satuan (UOM)',
+        'HPP / Biaya Satuan (Rp)',
+        'Total Nilai (Rp)',
+        'Alasan / Catatan Penyesuaian',
+        'Petugas / Actor',
+      ];
+
+      let totalQtyIn = 0;
+      let totalQtyOut = 0;
+      let totalNetQty = 0;
+      let grandTotalCost = 0;
+
+      const rows = itemsToExport.map((m, idx) => {
+        const qtyIn = m.quantity > 0 ? m.quantity : 0;
+        const qtyOut = m.quantity < 0 ? Math.abs(m.quantity) : 0;
+        totalQtyIn += qtyIn;
+        totalQtyOut += qtyOut;
+        totalNetQty += m.quantity;
+        grandTotalCost += m.totalCost || 0;
+
+        const dateStr = new Date(m.createdAt).toLocaleString(currencyLocale, {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        });
+        const expStr = m.lot?.expiryDate
+          ? new Date(m.lot.expiryDate).toLocaleDateString(currencyLocale)
+          : '-';
+
+        return [
+          idx + 1,
+          dateStr,
+          formatDocumentRef(m.referenceId, m.notes),
+          m.movementType,
+          m.warehouse?.name || '-',
+          m.warehouse?.code || '-',
+          m.product?.sku || '-',
+          m.product?.name || '-',
+          m.lot?.lotNumber || '-',
+          expStr,
+          qtyIn,
+          qtyOut,
+          m.quantity,
+          m.product?.baseUom?.code || 'PCS',
+          Math.round(m.unitCost || 0),
+          Math.round(m.totalCost || 0),
+          m.notes || '-',
+          m.actor || 'System',
+        ];
+      });
+
+      const totalsRow = [
+        'TOTAL',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        `${itemsToExport.length} Transaksi`,
+        '',
+        '',
+        totalQtyIn,
+        totalQtyOut,
+        totalNetQty,
+        '',
+        '',
+        grandTotalCost,
+        '',
+        '',
+      ];
+
+      const currentWhName = selectedWarehouseId
+        ? warehouses.find((w) => w.id === selectedWarehouseId)?.name || 'Semua Gudang'
+        : 'Semua Gudang';
+
+      const meta = {
+        reportTitle: 'LAPORAN MUTASI & PENYESUAIAN STOK (INVENTORY ADJUSTMENT)',
+        outletName: activeOutlet?.name || 'Semua Outlet',
+        periodLabel: `${startDate || 'Awal'} s/d ${endDate || 'Hari Ini'} (Gudang: ${currentWhName})`,
+        printedBy: users.find((u) => u.email === 'admin@rjpos.local')?.displayName || 'Staff',
+      };
+
+      const dateTag = new Date().toISOString().slice(0, 10);
+      const filename = `Mutasi_Penyesuaian_Stok_${dateTag}`;
+
+      if (format === 'xlsx') {
+        exportReportToExcel(
+          filename,
+          [
+            {
+              name: 'Mutasi & Penyesuaian',
+              title: 'LAPORAN MUTASI & PENYESUAIAN STOK',
+              subtitle: `Gudang: ${currentWhName} | Filter: ${selectedType || 'Semua Tipe'}`,
+              headers,
+              rows,
+              totals: totalsRow,
+            },
+          ],
+          meta
+        );
+      } else {
+        exportReportToCsv(filename, headers, [...rows, totalsRow], meta);
+      }
+
+      showNotification('success', `Export ${format.toUpperCase()} berhasil diunduh (${itemsToExport.length} baris data).`);
+    } catch (err: any) {
+      showNotification('error', `Gagal export data: ${err.message || 'Terjadi kesalahan'}`);
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   // Open Record Modal
   const openRecordModal = () => {
     if (activeOutlet && activeOutlet.id === 'ALL') {
@@ -189,9 +408,26 @@ export default function StockMovementsPage() {
       notes: '',
       supervisorUserId: '',
       supervisorPin: '',
+      lotId: '',
+      newLotNumber: '',
+      newLotExpiryDate: '',
     });
+    setProductLots([]);
+    setLotSelectionMode('EXISTING');
     setFormError(null);
     setModalOpen(true);
+  };
+
+  // Handle Warehouse Selection in Modal
+  const handleSelectWarehouse = (whId: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      warehouseId: whId,
+      lotId: '',
+    }));
+    if (formData.productId) {
+      fetchLots(formData.productId, whId);
+    }
   };
 
   // Handle Product Selection in Modal
@@ -201,7 +437,11 @@ export default function StockMovementsPage() {
       ...prev,
       productId: prdId,
       unitCost: selected?.basePurchasePrice || prev.unitCost,
+      lotId: '',
+      newLotNumber: '',
+      newLotExpiryDate: '',
     }));
+    fetchLots(prdId, formData.warehouseId);
   };
 
   // Submit Stock Movement
@@ -209,6 +449,25 @@ export default function StockMovementsPage() {
     e.preventDefault();
     if (!formData.warehouseId || !formData.productId || !formData.quantity) {
       setFormError('Harap lengkapi gudang, produk, dan jumlah unit mutasi.');
+      return;
+    }
+
+    const selectedProduct = products.find((p) => p.id === formData.productId);
+
+    // Lot validation
+    if (selectedProduct?.isLotTracked) {
+      if (lotSelectionMode === 'EXISTING' && !formData.lotId) {
+        setFormError('Harap pilih lot yang ada atau buat lot baru untuk produk yang memiliki pelacakan lot.');
+        return;
+      }
+      if (lotSelectionMode === 'NEW' && !formData.newLotNumber.trim()) {
+        setFormError('Nomor lot baru wajib diisi untuk produk ini.');
+        return;
+      }
+    }
+
+    if (selectedProduct?.isExpiryTracked && lotSelectionMode === 'NEW' && !formData.newLotExpiryDate) {
+      setFormError('Tanggal kedaluwarsa (Expired Date) wajib diisi untuk produk ini.');
       return;
     }
 
@@ -228,7 +487,6 @@ export default function StockMovementsPage() {
     setFormError(null);
 
     try {
-      const selectedProduct = products.find((p) => p.id === formData.productId);
       const ratio = Number((formData as any).uomRatio) || 1;
       const rawQty = Number(formData.quantity);
       const baseQty = rawQty * ratio;
@@ -243,7 +501,7 @@ export default function StockMovementsPage() {
         ? `${formData.notes || 'Penyesuaian Manual'} (Otorisasi: ${supervisorName})`
         : (formData.notes || 'Penyesuaian Manual');
 
-      const payload = {
+      const payload: any = {
         warehouseId: formData.warehouseId,
         productId: formData.productId,
         uomId: selectedProduct?.baseUomId || formData.uomId || undefined,
@@ -256,6 +514,15 @@ export default function StockMovementsPage() {
         supervisorUserId: formData.supervisorUserId || undefined,
         supervisorPin: formData.supervisorPin || undefined,
       };
+
+      if (lotSelectionMode === 'NEW' && formData.newLotNumber.trim()) {
+        payload.lotNumber = formData.newLotNumber.trim();
+        if (formData.newLotExpiryDate) {
+          payload.expiryDate = formData.newLotExpiryDate;
+        }
+      } else if (lotSelectionMode === 'EXISTING' && formData.lotId) {
+        payload.lotId = formData.lotId;
+      }
 
       await api.post('/inventory/movements', payload);
       showNotification('success', 'Mutasi stok berhasil dicatat ke buku besar inventori!');
@@ -302,7 +569,111 @@ export default function StockMovementsPage() {
           </p>
         </div>
 
-        <div className="page-header-actions">
+        <div className="page-header-actions" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          {/* Export Dropdown */}
+          <div style={{ position: 'relative' }}>
+            <button
+              type="button"
+              onClick={() => setExportDropdownOpen((prev) => !prev)}
+              disabled={isExporting}
+              className="btn btn-secondary"
+              title="Export riwayat mutasi & penyesuaian stok ke Excel / CSV"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>{isExporting ? 'Mengexport...' : '📥 Export Data'}</span>
+              <span style={{ fontSize: '10px', marginLeft: '2px' }}>▼</span>
+            </button>
+
+            {exportDropdownOpen && (
+              <>
+                <div
+                  style={{ position: 'fixed', inset: 0, zIndex: 100 }}
+                  onClick={() => setExportDropdownOpen(false)}
+                />
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: '100%',
+                    right: 0,
+                    marginTop: '4px',
+                    background: 'var(--bg-card)',
+                    border: '1px solid var(--border-subtle)',
+                    borderRadius: 'var(--radius-md)',
+                    boxShadow: 'var(--shadow-lg)',
+                    minWidth: '180px',
+                    zIndex: 101,
+                    padding: '4px 0',
+                    display: 'flex',
+                    flexDirection: 'column',
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleExport('xlsx')}
+                    style={{
+                      padding: '8px 14px',
+                      textAlign: 'left',
+                      background: 'none',
+                      border: 'none',
+                      cursor: 'pointer',
+                      fontSize: '13px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      color: 'var(--text-main)',
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--bg-subtle)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
+                  >
+                    <span>📊</span>
+                    <span>Export Excel (.xlsx)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleExport('csv')}
+                    style={{
+                      padding: '8px 14px',
+                      textAlign: 'left',
+                      background: 'none',
+                      border: 'none',
+                      cursor: 'pointer',
+                      fontSize: '13px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      color: 'var(--text-main)',
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--bg-subtle)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
+                  >
+                    <span>📄</span>
+                    <span>Export CSV (.csv)</span>
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Import via Stock Opname Button */}
+          <Link
+            href="/inventory/opname?action=import"
+            className="btn btn-secondary"
+            title="Import data penyesuaian stok massal melalui Stock Opname (Status IN_PROGRESS)"
+            style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '6px' }}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>{locale === 'id' ? '📤 Import Penyesuaian (Opname)' : '📤 Import Adjustments (Opname)'}</span>
+          </Link>
+
+          {/* Record Adjustment Button */}
           <button type="button" onClick={openRecordModal} className="btn btn-primary">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="12" y1="5" x2="12" y2="19" />
@@ -493,9 +864,16 @@ export default function StockMovementsPage() {
                     </td>
                     <td>
                       {m.lot?.lotNumber ? (
-                        <span className="badge badge-neutral" style={{ fontFamily: 'var(--font-mono)' }}>
-                          {m.lot.lotNumber}
-                        </span>
+                        <div>
+                          <span className="badge badge-neutral" style={{ fontFamily: 'var(--font-mono)' }}>
+                            {m.lot.lotNumber}
+                          </span>
+                          {m.lot.expiryDate && (
+                            <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                              Exp: {new Date(m.lot.expiryDate).toLocaleDateString(currencyLocale)}
+                            </div>
+                          )}
+                        </div>
                       ) : (
                         <span style={{ color: 'var(--text-muted)' }}>-</span>
                       )}
@@ -573,7 +951,7 @@ export default function StockMovementsPage() {
                   subLabel: w.code,
                 }))}
                 value={formData.warehouseId}
-                onChange={(whId) => setFormData((prev) => ({ ...prev, warehouseId: whId }))}
+                onChange={(whId) => handleSelectWarehouse(whId)}
                 placeholder={locale === 'id' ? '-- Pilih Gudang --' : '-- Select Warehouse --'}
                 searchPlaceholder="Cari gudang..."
               />
@@ -585,7 +963,7 @@ export default function StockMovementsPage() {
                 options={products.map((p) => ({
                   value: p.id,
                   label: p.name,
-                  subLabel: `SKU: ${p.sku} | HPP: Rp ${(p.basePurchasePrice || 0).toLocaleString(currencyLocale)}`,
+                  subLabel: `SKU: ${p.sku} | HPP: Rp ${(p.basePurchasePrice || 0).toLocaleString(currencyLocale)}${p.isLotTracked ? ' | 🏷️ Lot Tracked' : ''}`,
                 }))}
                 value={formData.productId}
                 onChange={(pId) => handleSelectProduct(pId)}
@@ -593,6 +971,178 @@ export default function StockMovementsPage() {
                 searchPlaceholder="Cari produk / SKU..."
               />
             </div>
+
+            {/* Lot / Batch & Expiry Date Section */}
+            {(() => {
+              const selectedProduct = products.find((p) => p.id === formData.productId);
+              if (!selectedProduct) return null;
+
+              return (
+                <div
+                  style={{
+                    marginBottom: '16px',
+                    padding: '14px',
+                    borderRadius: 'var(--radius-md)',
+                    background: 'var(--bg-canvas)',
+                    border: '1px solid var(--border-subtle)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+                    <label className="form-label" style={{ fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span>🏷️ Informasi Lot / Batch & Kedaluwarsa</span>
+                      {selectedProduct.isLotTracked && (
+                        <span className="badge badge-warning" style={{ fontSize: '10px', padding: '2px 6px' }}>
+                          Wajib Lot
+                        </span>
+                      )}
+                      {selectedProduct.isExpiryTracked && (
+                        <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>
+                          Wajib Expired
+                        </span>
+                      )}
+                    </label>
+                    {loadingLots && <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Memuat lot...</span>}
+                  </div>
+
+                  {/* Mode Selector: Existing Lot vs New Lot */}
+                  <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+                    <button
+                      type="button"
+                      onClick={() => setLotSelectionMode('EXISTING')}
+                      className={`btn btn-sm ${lotSelectionMode === 'EXISTING' ? 'btn-primary' : 'btn-secondary'}`}
+                      style={{ flex: 1, justifyContent: 'center' }}
+                    >
+                      <span>🔘 Pilih Lot yang Ada ({productLots.length})</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLotSelectionMode('NEW')}
+                      className={`btn btn-sm ${lotSelectionMode === 'NEW' ? 'btn-primary' : 'btn-secondary'}`}
+                      style={{ flex: 1, justifyContent: 'center' }}
+                    >
+                      <span>➕ Tambah Lot Baru</span>
+                    </button>
+                  </div>
+
+                  {lotSelectionMode === 'EXISTING' ? (
+                    <div>
+                      {productLots.length === 0 ? (
+                        <div style={{ padding: '12px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
+                          Belum ada lot terdaftar untuk produk ini di gudang terpilih.
+                          <div style={{ marginTop: '8px' }}>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-primary"
+                              onClick={() => setLotSelectionMode('NEW')}
+                            >
+                              + Buat Lot Baru Sekarang
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div>
+                          <label className="form-label" style={{ fontSize: '12px' }}>
+                            Pilih Nomor Lot / Batch {selectedProduct.isLotTracked ? '*' : '(Opsional)'}
+                          </label>
+                          <select
+                            className="form-select"
+                            value={formData.lotId}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, lotId: e.target.value }))}
+                            required={selectedProduct.isLotTracked}
+                          >
+                            <option value="">{selectedProduct.isLotTracked ? '-- Pilih Nomor Lot (Wajib) --' : '-- Pilih Lot (Opsional) --'}</option>
+                            {productLots.map((lot) => {
+                              const expStr = lot.expiryDate
+                                ? ` | Exp: ${new Date(lot.expiryDate).toLocaleDateString(currencyLocale)}`
+                                : ' | No Exp';
+                              return (
+                                <option key={lot.id} value={lot.id}>
+                                  {`${lot.lotNumber}${expStr} | Saldo: ${lot.qtyOnHand} unit`}
+                                </option>
+                              );
+                            })}
+                          </select>
+
+                          {formData.lotId && (
+                            <div
+                              style={{
+                                marginTop: '10px',
+                                padding: '10px 12px',
+                                background: 'var(--bg-card)',
+                                borderRadius: 'var(--radius-sm)',
+                                border: '1px solid var(--border-subtle)',
+                                fontSize: '12px',
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                              }}
+                            >
+                              {(() => {
+                                const selLot = productLots.find((l) => l.id === formData.lotId);
+                                if (!selLot) return null;
+                                const isExpired = selLot.expiryDate && new Date(selLot.expiryDate) < new Date();
+                                return (
+                                  <>
+                                    <div>
+                                      <div><strong>No. Lot:</strong> <code style={{ color: 'var(--brand-ocean)' }}>{selLot.lotNumber}</code></div>
+                                      <div style={{ color: 'var(--text-muted)', marginTop: '2px' }}>
+                                        <strong>Expired:</strong> {selLot.expiryDate ? new Date(selLot.expiryDate).toLocaleDateString(currencyLocale) : 'Tidak ada'}
+                                        {isExpired && <span className="badge badge-danger" style={{ marginLeft: '6px' }}>KEDALUWARSA</span>}
+                                      </div>
+                                    </div>
+                                    <div style={{ textAlign: 'right' }}>
+                                      <div style={{ color: 'var(--text-muted)' }}>Stok Saat Ini:</div>
+                                      <strong style={{ fontSize: '14px', color: selLot.qtyOnHand > 0 ? 'var(--color-success)' : 'var(--text-muted)' }}>
+                                        {selLot.qtyOnHand}
+                                      </strong>
+                                    </div>
+                                  </>
+                                );
+                              })()}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    /* Form Tambah Lot Baru */
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                      <div className="grid-2" style={{ gap: '12px' }}>
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <label className="form-label" style={{ fontSize: '12px' }}>
+                            Nomor Lot / Batch Baru {selectedProduct.isLotTracked ? '*' : ''}
+                          </label>
+                          <input
+                            type="text"
+                            className="form-input"
+                            placeholder="Contoh: LOT-2026-X1"
+                            value={formData.newLotNumber}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, newLotNumber: e.target.value }))}
+                            required={selectedProduct.isLotTracked}
+                          />
+                        </div>
+
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <label className="form-label" style={{ fontSize: '12px' }}>
+                            Tanggal Kedaluwarsa (Expired Date) {selectedProduct.isExpiryTracked ? '*' : ''}
+                          </label>
+                          <input
+                            type="date"
+                            className="form-input"
+                            value={formData.newLotExpiryDate}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, newLotExpiryDate: e.target.value }))}
+                            required={selectedProduct.isExpiryTracked}
+                          />
+                        </div>
+                      </div>
+                      <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                        Lot baru ini akan otomatis dibuat di sistem dan dicatat pada buku besar mutasi inventori.
+                      </span>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             <div className="grid-2" style={{ gap: '14px', marginBottom: '14px' }}>
               <div className="form-group">

@@ -9,6 +9,7 @@ import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { useToast } from '@/lib/toast-context';
+import * as XLSX from 'xlsx';
 
 interface OpnameLine {
   id: string;
@@ -30,7 +31,7 @@ interface StockOpnameSession {
   opnameNumber: string;
   warehouseId: string;
   warehouseName: string;
-  status: 'DRAFT' | 'IN_PROGRESS' | 'RECONCILED';
+  status: 'DRAFT' | 'IN_PROGRESS' | 'RECONCILED' | 'COMPLETED' | 'CANCELLED';
   createdAt: string;
   reconciledAt?: string;
   reconciledBy?: string;
@@ -61,6 +62,8 @@ export default function StockOpnamePage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [activeSession, setActiveSession] = useState<StockOpnameSession | null>(null);
+  const [editingOpnameId, setEditingOpnameId] = useState<string | null>(null);
+  const [editingOpnameNumber, setEditingOpnameNumber] = useState<string>('');
   
   // Form State for new/active opname (Outlet -> Warehouse Hierarchy)
   const [targetOutletId, setTargetOutletId] = useState('');
@@ -72,6 +75,17 @@ export default function StockOpnamePage() {
   const [supervisorPin, setSupervisorPin] = useState('');
   const [users, setUsers] = useState<any[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Export & Import Opname States
+  const [isExportDropdownOpen, setIsExportDropdownOpen] = useState(false);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [importWarehouseId, setImportWarehouseId] = useState('');
+  const [importNotes, setImportNotes] = useState('');
+  const [importFile, setImportFile] = useState<File | null>(null);
+  const [importParsedLines, setImportParsedLines] = useState<any[]>([]);
+  const [importErrors, setImportErrors] = useState<string[]>([]);
+  const [isImporting, setIsImporting] = useState(false);
+  const [catalogProducts, setCatalogProducts] = useState<any[]>([]);
 
   // Load user accessible outlets & warehouses
   useEffect(() => {
@@ -92,6 +106,7 @@ export default function StockOpnamePage() {
         const initWhs = loadedOutlets.find((o: any) => o.id === initOutletId)?.warehouses || warehouses;
         if (initWhs && initWhs.length > 0) {
           setTargetWarehouseId(initWhs[0].id);
+          setImportWarehouseId(initWhs[0].id);
         }
       } catch (err) {
         console.warn('Could not load outlets for opname:', err);
@@ -99,6 +114,32 @@ export default function StockOpnamePage() {
     }
     loadOutlets();
   }, [activeOutlet]);
+
+  // Load catalog products for client-side SKU validation
+  useEffect(() => {
+    async function loadCatalog() {
+      try {
+        const res = await api.get<any>('/catalog/products?limit=500');
+        const items = res?.items || (Array.isArray(res) ? res : []);
+        setCatalogProducts(items);
+      } catch (err) {
+        console.warn('Failed to load catalog products for opname import:', err);
+      }
+    }
+    loadCatalog();
+  }, []);
+
+  // Check URL query parameters for auto-opening import modal
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('action') === 'import' || urlParams.get('import') === 'true') {
+        const defWh = selectedWarehouseId || targetWarehouseId || (warehouses[0]?.id || '');
+        setImportWarehouseId(defWh);
+        setIsImportModalOpen(true);
+      }
+    }
+  }, [warehouses, selectedWarehouseId, targetWarehouseId]);
 
   // Filter available warehouses based on selected outlet in main filter
   const currentFilteredWarehouses = selectedOutletId
@@ -142,92 +183,21 @@ export default function StockOpnamePage() {
   const fetchOpnameData = async () => {
     setLoading(true);
     try {
-      const defaultWarehouse = warehouses.find((w) => w.id === selectedWarehouseId) || warehouses[0];
-      const whName = defaultWarehouse ? defaultWarehouse.name : 'Gudang Grand Indonesia';
+      const params = new URLSearchParams();
+      if (selectedWarehouseId) params.append('warehouseId', selectedWarehouseId);
+      if (statusFilter !== 'ALL') {
+        params.append('status', statusFilter === 'RECONCILED' ? 'COMPLETED' : statusFilter);
+      }
+      if (searchQuery.trim()) params.append('search', searchQuery.trim());
+      params.append('limit', '50');
 
-      // Build structured mock opname sessions for demonstrable completeness
-      const mockSessions: StockOpnameSession[] = [
-        {
-          id: 'opn-001',
-          opnameNumber: 'OPN-202609-001',
-          warehouseId: selectedWarehouseId || warehouses[0]?.id || 'wh-1',
-          warehouseName: whName,
-          status: 'RECONCILED',
-          createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
-          reconciledAt: new Date(Date.now() - 86400000).toISOString(),
-          reconciledBy: 'Supervisor Kosmetik (PIN Verified)',
-          totalItems: 3,
-          totalVarianceQty: -2,
-          totalVarianceValue: -40000,
-          lines: [
-            {
-              id: 'line-1',
-              productId: 'p-1',
-              sku: 'SKT-CERAMIDE-30G',
-              productName: 'Skintific 5X Ceramide Barrier Moisture Gel 30g',
-              expectedQty: 35,
-              actualQty: 34,
-              unitCost: 85000,
-              notes: 'Selisih 1 jar sample promosi',
-            },
-            {
-              id: 'line-2',
-              productId: 'p-2',
-              sku: 'SMT-NIACIN-20ML',
-              productName: 'Somethinc 5% Niacinamide + Sabi Beet Serum 20ml',
-              expectedQty: 25,
-              actualQty: 25,
-              unitCost: 72000,
-              notes: 'Hitungan fisik cocok',
-            },
-            {
-              id: 'line-3',
-              productId: 'p-3',
-              sku: 'AVO-TONER-100',
-              productName: 'Avoskin Miraculous Refining Toner 100ml',
-              expectedQty: 25,
-              actualQty: 24,
-              unitCost: 115000,
-              notes: 'Botol pecah di display toko',
-            },
-          ],
-        },
-        {
-          id: 'opn-002',
-          opnameNumber: 'OPN-202609-002',
-          warehouseId: selectedWarehouseId || warehouses[0]?.id || 'wh-1',
-          warehouseName: whName,
-          status: 'IN_PROGRESS',
-          createdAt: new Date().toISOString(),
-          totalItems: 2,
-          totalVarianceQty: 1,
-          totalVarianceValue: 25000,
-          lines: [
-            {
-              id: 'line-4',
-              productId: 'p-4',
-              sku: 'SKT-SUNSCREEN-30',
-              productName: 'Skintific All Day Light Sunscreen Mist SPF 50',
-              expectedQty: 30,
-              actualQty: 31,
-              unitCost: 70000,
-              notes: 'Ditemukan lebih 1 pcs di etalase bawah',
-            },
-            {
-              id: 'line-5',
-              productId: 'p-5',
-              sku: 'WRD-LIP-01',
-              productName: 'Wardah Colorfit Velvet Matte Lip Mousse 01',
-              expectedQty: 60,
-              actualQty: 60,
-              unitCost: 45000,
-              notes: 'Sesuai stok sistem',
-            },
-          ],
-        },
-      ];
-
-      setSessions(mockSessions);
+      const res = await api.get<any>(`/inventory/opnames?${params.toString()}`);
+      const rawList = res?.items || (Array.isArray(res) ? res : []);
+      const mapped = rawList.map((item: any) => ({
+        ...item,
+        status: item.status === 'COMPLETED' ? 'RECONCILED' : item.status,
+      }));
+      setSessions(mapped);
     } catch (err: any) {
       showToast('error', err.message || 'Failed to fetch stock opname sessions');
     } finally {
@@ -286,7 +256,48 @@ export default function StockOpnamePage() {
   };
 
 
+  const handleResumeOpname = async (session: StockOpnameSession) => {
+    try {
+      setLoading(true);
+      const detail = await api.get<any>(`/inventory/opnames/${session.id}`);
+      if (!detail) throw new Error('Data opname tidak ditemukan');
+
+      setEditingOpnameId(detail.id);
+      setEditingOpnameNumber(detail.opnameNumber);
+      setTargetOutletId(detail.outletId || '');
+      setTargetWarehouseId(detail.warehouseId);
+      setOpnameNotes(detail.notes || '');
+      setSupervisorUserId('');
+      setSupervisorPin('');
+      setOpnameProductSearch('');
+
+      const lines: OpnameLine[] = (detail.lines || []).map((l: any) => ({
+        id: l.id,
+        productId: l.productId,
+        lotId: l.lotId,
+        lotNumber: l.lotNumber,
+        expiryDate: l.expiryDate,
+        sku: l.sku,
+        productName: l.productName,
+        expectedQty: Number(l.expectedQty) || 0,
+        actualQty: Number(l.actualQty) || 0,
+        unitCost: Number(l.unitCost) || 0,
+        notes: l.notes || '',
+      }));
+      setOpnameLines(lines);
+
+      setIsDetailModalOpen(false);
+      setIsModalOpen(true);
+    } catch (err: any) {
+      showToast('error', err.message || 'Gagal memuat sesi opname');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleStartNewOpname = async () => {
+    setEditingOpnameId(null);
+    setEditingOpnameNumber('');
     if (activeOutlet && activeOutlet.id === 'ALL') {
       showToast('error', locale === 'id' ? 'Silakan pilih spesifik cabang outlet pada header (bukan Semua Outlet) sebelum memulai Stock Opname.' : 'Please select a specific outlet in the header before starting Stock Opname.');
       return;
@@ -325,77 +336,398 @@ export default function StockOpnamePage() {
 
   const handlePostReconciliation = async (asReconciled: boolean) => {
     if (asReconciled) {
-      if (!supervisorUserId) {
-        showToast('error', 'Pilih Supervisor / Manager yang memberikan otorisasi rekonsiliasi.');
-        return;
+      const hasDiscrepancy = opnameLines.some((l) => l.actualQty !== l.expectedQty);
+      if (hasDiscrepancy) {
+        if (!supervisorUserId) {
+          showToast('error', 'Pilih Supervisor / Manager yang memberikan otorisasi rekonsiliasi.');
+          return;
+        }
+        if (!supervisorPin.trim()) {
+          showToast('error', 'PIN Supervisor wajib diisi untuk otorisasi rekonsiliasi opname (BR-009).');
+          return;
+        }
       }
-      if (!supervisorPin.trim()) {
-        showToast('error', 'PIN Supervisor wajib diisi untuk otorisasi rekonsiliasi opname (BR-009).');
-        return;
-      }
+    }
+
+    if (!targetWarehouseId) {
+      showToast('error', 'Gudang target belum dipilih.');
+      return;
+    }
+
+    if (opnameLines.length === 0) {
+      showToast('error', 'Tidak ada item produk untuk dihitung pada gudang ini.');
+      return;
     }
 
     setIsSubmitting(true);
     try {
-      const wh = warehouses.find((w) => w.id === targetWarehouseId) || warehouses[0];
-      const whName = wh ? wh.name : 'Store Warehouse';
-      const supervisor = users.find((u) => u.id === supervisorUserId);
-      const supervisorName = supervisor ? supervisor.displayName : 'Supervisor';
-
-      let totalVarianceQty = 0;
-      let totalVarianceValue = 0;
-
-      for (const line of opnameLines) {
-        const variance = line.actualQty - line.expectedQty;
-        totalVarianceQty += variance;
-        totalVarianceValue += variance * line.unitCost;
-
-        // If reconciled and there's a discrepancy, record immutable movement per lot
-        if (asReconciled && variance !== 0) {
-          await api.post('/inventory/movements', {
-            warehouseId: targetWarehouseId,
-            productId: line.productId,
-            lotId: line.lotId || undefined,
-            movementType: variance > 0 ? 'ADJUSTMENT_IN' : 'ADJUSTMENT_OUT',
-            quantity: Math.abs(variance),
-            unitCost: line.unitCost,
-            referenceType: 'STOCK_OPNAME',
-            referenceId: `OPN-${Date.now().toString().slice(-6)}`,
-            notes: `Stock opname adjustment ${line.lotNumber ? `(Lot: ${line.lotNumber})` : ''}: ${variance > 0 ? '+' : ''}${variance} units. (Otorisasi: ${supervisorName}) ${opnameNotes}`,
-            supervisorUserId: supervisorUserId || undefined,
-            supervisorPin: supervisorPin || undefined,
-          }).catch(() => {});
-        }
-
-      }
-
-      const newSession: StockOpnameSession = {
-        id: `opn-${Date.now()}`,
-        opnameNumber: `OPN-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(100 + Math.random() * 900)}`,
+      const payload = {
         warehouseId: targetWarehouseId,
-        warehouseName: whName,
-        status: asReconciled ? 'RECONCILED' : 'IN_PROGRESS',
-        createdAt: new Date().toISOString(),
-        reconciledAt: asReconciled ? new Date().toISOString() : undefined,
-        reconciledBy: asReconciled ? `${supervisorName} (PIN Verified)` : undefined,
-        totalItems: opnameLines.length,
-        totalVarianceQty,
-        totalVarianceValue,
-        lines: opnameLines,
+        notes: opnameNotes || undefined,
+        status: asReconciled ? 'COMPLETED' : 'IN_PROGRESS',
+        asReconciled,
+        supervisorUserId: asReconciled ? (supervisorUserId || undefined) : undefined,
+        supervisorPin: asReconciled ? supervisorPin : undefined,
+        lines: opnameLines.map((line) => ({
+          id: line.id && !line.id.startsWith('line-') ? line.id : undefined,
+          productId: line.productId,
+          lotId: line.lotId || undefined,
+          lotNumber: line.lotNumber || undefined,
+          expectedQty: Number(line.expectedQty) || 0,
+          actualQty: Number(line.actualQty) || 0,
+          unitCost: Number(line.unitCost) || 0,
+          notes: line.notes || undefined,
+        })),
       };
 
-      setSessions((prev) => [newSession, ...prev]);
+      if (editingOpnameId) {
+        await api.put(`/inventory/opnames/${editingOpnameId}`, payload);
+      } else {
+        await api.post('/inventory/opnames', payload);
+      }
+
       setIsModalOpen(false);
+      setEditingOpnameId(null);
+      setEditingOpnameNumber('');
       showToast(
         'success',
         asReconciled
-          ? 'Stock Opname posted and ledger balances reconciled successfully!'
-          : 'Stock Opname draft saved in progress.',
+          ? (locale === 'id' ? 'Stock Opname berhasil dibukukan dan mutasi penyesuaian stok dicatat!' : 'Stock Opname posted and ledger balances reconciled successfully!')
+          : (locale === 'id' ? 'Draft Stock Opname berhasil disimpan (In-Progress).' : 'Stock Opname draft saved in progress.'),
       );
+      await fetchOpnameData();
     } catch (err: any) {
       showToast('error', err.message || 'Failed to save stock opname');
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  // Export Opnames to Excel / CSV
+  const handleExportOpnames = (format: 'xlsx' | 'csv') => {
+    try {
+      if (sessions.length === 0) {
+        showToast('error', 'Tidak ada data sesi opname untuk diekspor.');
+        return;
+      }
+      const rows = sessions.map((s, idx) => ({
+        'No': idx + 1,
+        'Nomor Opname': s.opnameNumber,
+        'Gudang': s.warehouseName,
+        'Status': s.status,
+        'Tanggal Sesi': new Date(s.createdAt).toLocaleDateString('id-ID'),
+        'Tanggal Rekonsiliasi': s.reconciledAt ? new Date(s.reconciledAt).toLocaleDateString('id-ID') : '-',
+        'Diotorisasi Oleh': s.reconciledBy || '-',
+        'Total Produk': s.totalItems,
+        'Selisih Unit (Qty)': s.totalVarianceQty > 0 ? `+${s.totalVarianceQty}` : s.totalVarianceQty,
+        'Nilai Selisih (Rp)': s.totalVarianceValue,
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws['!cols'] = [
+        { wch: 6 },
+        { wch: 22 },
+        { wch: 20 },
+        { wch: 14 },
+        { wch: 14 },
+        { wch: 18 },
+        { wch: 24 },
+        { wch: 14 },
+        { wch: 18 },
+        { wch: 20 },
+      ];
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Stock Opname');
+
+      const dateStr = new Date().toISOString().slice(0, 10);
+      if (format === 'xlsx') {
+        XLSX.writeFile(wb, `Laporan_Stock_Opname_${dateStr}.xlsx`);
+      } else {
+        XLSX.writeFile(wb, `Laporan_Stock_Opname_${dateStr}.csv`, { bookType: 'csv' });
+      }
+      setIsExportDropdownOpen(false);
+      showToast('success', `Laporan Stock Opname berhasil diekspor (${format.toUpperCase()})`);
+    } catch (err: any) {
+      showToast('error', `Gagal mengekspor data: ${err.message}`);
+    }
+  };
+
+  // Download official Template for Opname / Stock Adjustment Import
+  const downloadOpnameTemplate = (format: 'xlsx' | 'csv') => {
+    try {
+      const targetWh = warehouses.find((w) => w.id === importWarehouseId) || warehouses[0];
+      const sampleProd1 = catalogProducts[0] || { sku: 'SKU-SAMPLE-01', name: 'Contoh Produk A' };
+      const sampleProd2 = catalogProducts[1] || { sku: 'SKU-SAMPLE-02', name: 'Contoh Produk B' };
+
+      const templateData = [
+        {
+          'Gudang': targetWh?.code || 'GUDANG-PUSAT',
+          'SKU Produk': sampleProd1.sku,
+          'Nama Produk': sampleProd1.name,
+          'Jumlah Fisik': 50,
+          'Tipe Mode': 'FISIK',
+          'Nomor Lot': 'LOT-2026-X1',
+          'Expired Date': '2028-12-31',
+          'Catatan': 'Hasil hitung fisik rak utama',
+        },
+        {
+          'Gudang': targetWh?.code || 'GUDANG-PUSAT',
+          'SKU Produk': sampleProd2.sku,
+          'Nama Produk': sampleProd2.name,
+          'Jumlah Fisik': 25,
+          'Tipe Mode': 'FISIK',
+          'Nomor Lot': '',
+          'Expired Date': '',
+          'Catatan': 'Hasil hitung fisik rak display',
+        },
+      ];
+
+      const ws = XLSX.utils.json_to_sheet(templateData);
+      ws['!cols'] = [
+        { wch: 16 },
+        { wch: 18 },
+        { wch: 28 },
+        { wch: 14 },
+        { wch: 12 },
+        { wch: 16 },
+        { wch: 14 },
+        { wch: 24 },
+      ];
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Template Opname');
+
+      if (format === 'xlsx') {
+        XLSX.writeFile(wb, 'Template_Import_Stock_Opname.xlsx');
+      } else {
+        XLSX.writeFile(wb, 'Template_Import_Stock_Opname.csv', { bookType: 'csv' });
+      }
+      showToast('success', `Template Stock Opname (${format.toUpperCase()}) berhasil diunduh.`);
+    } catch (err: any) {
+      showToast('error', `Gagal mengunduh template: ${err.message}`);
+    }
+  };
+
+  // Parse uploaded Excel / CSV file
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setImportFile(file);
+    setImportErrors([]);
+    setImportParsedLines([]);
+
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      try {
+        const data = evt.target?.result;
+        const workbook = XLSX.read(data, { type: 'binary', cellDates: true });
+        const sheetName = workbook.SheetNames[0];
+        if (!sheetName) {
+          setImportErrors(['Sheet dalam file Excel tidak ditemukan.']);
+          return;
+        }
+
+        const sheet = workbook.Sheets[sheetName];
+        if (!sheet) {
+          setImportErrors(['Sheet dalam file Excel kosong.']);
+          return;
+        }
+        const rawJson: any[] = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, dateNF: 'YYYY-MM-DD' });
+
+        if (rawJson.length < 2) {
+          setImportErrors(['File kosong atau tidak memiliki baris data.']);
+          return;
+        }
+
+        let headerRowIndex = -1;
+        const colIndices: Record<string, number> = {};
+
+        for (let r = 0; r < Math.min(rawJson.length, 5); r++) {
+          const row = (rawJson[r] || []).map((c: any) => String(c || '').toLowerCase().trim());
+          if (row.some((cell: string) => cell.includes('sku') || cell.includes('produk') || cell.includes('fisik') || cell.includes('qty'))) {
+            headerRowIndex = r;
+            row.forEach((cell: string, idx: number) => {
+              if (cell.includes('gudang')) colIndices.warehouse = idx;
+              else if (cell.includes('sku')) colIndices.sku = idx;
+              else if (cell.includes('barcode')) colIndices.barcode = idx;
+              else if (cell.includes('nama')) colIndices.name = idx;
+              else if (cell.includes('fisik') || cell.includes('jumlah') || cell.includes('qty') || cell.includes('aktual') || cell.includes('count')) colIndices.qty = idx;
+              else if (cell.includes('tipe') || cell.includes('mode') || cell.includes('jenis')) colIndices.type = idx;
+              else if (cell.includes('lot') || cell.includes('batch')) colIndices.lot = idx;
+              else if (cell.includes('exp') || cell.includes('kedaluwarsa') || cell.includes('kadaluarsa')) colIndices.expiry = idx;
+              else if (cell.includes('catatan') || cell.includes('note') || cell.includes('alasan') || cell.includes('keterangan')) colIndices.notes = idx;
+            });
+            break;
+          }
+        }
+
+        if (headerRowIndex === -1 || (colIndices.sku === undefined && colIndices.barcode === undefined)) {
+          setImportErrors(['Format header file tidak dikenali. Pastikan terdapat kolom SKU Produk dan Jumlah / Qty Fisik. Silakan gunakan template resmi.']);
+          return;
+        }
+
+        const parsed: any[] = [];
+        const errList: string[] = [];
+
+        for (let r = headerRowIndex + 1; r < rawJson.length; r++) {
+          const row = rawJson[r] || [];
+          if (!row || row.every((val: any) => val === null || val === undefined || String(val).trim() === '')) {
+            continue;
+          }
+
+          const rowNum = r + 1;
+          const sku = colIndices.sku !== undefined ? String(row[colIndices.sku] || '').trim() : '';
+          const barcode = colIndices.barcode !== undefined ? String(row[colIndices.barcode] || '').trim() : '';
+          const name = colIndices.name !== undefined ? String(row[colIndices.name] || '').trim() : '';
+          const qtyRaw = colIndices.qty !== undefined ? String(row[colIndices.qty] || '0').replace(/[^0-9.-]/g, '') : '0';
+          const typeRaw = colIndices.type !== undefined ? String(row[colIndices.type] || '').trim().toUpperCase() : 'FISIK';
+          const lotNum = colIndices.lot !== undefined ? String(row[colIndices.lot] || '').trim() : '';
+          let expDate = colIndices.expiry !== undefined ? String(row[colIndices.expiry] || '').trim() : '';
+          const notes = colIndices.notes !== undefined ? String(row[colIndices.notes] || '').trim() : '';
+
+          const qty = parseFloat(qtyRaw);
+
+          if (expDate && expDate.includes('/')) {
+            const parts = expDate.split('/');
+            const p0 = parts[0];
+            const p1 = parts[1];
+            const p2 = parts[2];
+            if (parts.length === 3 && p0 && p1 && p2 && p2.length === 4) {
+              expDate = `${p2}-${p1.padStart(2, '0')}-${p0.padStart(2, '0')}`;
+            }
+          }
+
+          const rowErrors: string[] = [];
+          if (!sku && !barcode) rowErrors.push('SKU / Barcode kosong');
+
+          const matchedProduct = catalogProducts.find((p) =>
+            (sku && p.sku?.toLowerCase() === sku.toLowerCase()) ||
+            (barcode && p.code?.toLowerCase() === barcode.toLowerCase()) ||
+            (barcode && p.barcode?.toLowerCase() === barcode.toLowerCase())
+          );
+
+          if (!matchedProduct) {
+            rowErrors.push(`Produk dengan SKU '${sku}' tidak ditemukan di katalog`);
+          }
+
+          if (isNaN(qty) || qty < 0) {
+            rowErrors.push('Jumlah fisik harus angka >= 0');
+          }
+
+          if (matchedProduct?.isLotTracked && !lotNum) {
+            rowErrors.push(`Produk '${matchedProduct.name}' wajib nomor Lot`);
+          }
+
+          if (matchedProduct?.isExpiryTracked && lotNum && !expDate) {
+            rowErrors.push(`Produk '${matchedProduct.name}' wajib expired date`);
+          }
+
+          const isValid = rowErrors.length === 0;
+          if (!isValid) errList.push(`Baris ${rowNum}: ${rowErrors.join(', ')}`);
+
+          let countMode = 'ACTUAL_QTY';
+          let adjustmentType: string | undefined = undefined;
+          if (typeRaw.includes('OUT') || typeRaw.includes('KELUAR') || typeRaw.includes('KURANG') || '-' === typeRaw) {
+            countMode = 'ADJUSTMENT_QTY';
+            adjustmentType = 'ADJUSTMENT_OUT';
+          } else if (typeRaw.includes('IN') || typeRaw.includes('MASUK') || typeRaw.includes('TAMBAH') || '+' === typeRaw) {
+            countMode = 'ADJUSTMENT_QTY';
+            adjustmentType = 'ADJUSTMENT_IN';
+          }
+
+          parsed.push({
+            rowNum,
+            isValid,
+            errors: rowErrors,
+            sku: matchedProduct?.sku || sku,
+            barcode: matchedProduct?.barcode || barcode,
+            productName: matchedProduct?.name || name || 'Produk Tidak Ditemukan',
+            productId: matchedProduct?.id || '',
+            quantity: qty,
+            countMode,
+            adjustmentType,
+            lotNumber: lotNum || undefined,
+            expiryDate: expDate || undefined,
+            notes: notes || 'Import Hasil Hitung Fisik Opname',
+          });
+        }
+
+        setImportParsedLines(parsed);
+        setImportErrors(errList);
+      } catch (err: any) {
+        setImportErrors([`Gagal membaca file: ${err.message || 'Format tidak valid'}`]);
+        setImportParsedLines([]);
+      }
+    };
+    reader.readAsBinaryString(file);
+  };
+
+  // Submit and create IN_PROGRESS Stock Opname session from import
+  const handleExecuteImport = async () => {
+    const validLines = importParsedLines.filter((l) => l.isValid);
+    if (validLines.length === 0) {
+      showToast('error', 'Tidak ada baris data valid untuk di-import.');
+      return;
+    }
+
+    if (!importWarehouseId) {
+      showToast('error', 'Silakan pilih gudang target.');
+      return;
+    }
+
+    setIsImporting(true);
+    try {
+      const payload = {
+        warehouseId: importWarehouseId,
+        notes: importNotes.trim() || 'Import Hasil Hitung Fisik / Penyesuaian Stok',
+        items: validLines.map((l) => ({
+          sku: l.sku,
+          barcode: l.barcode,
+          productName: l.productName,
+          quantity: l.quantity,
+          countMode: l.countMode,
+          adjustmentType: l.adjustmentType,
+          lotNumber: l.lotNumber,
+          expiryDate: l.expiryDate,
+          notes: l.notes,
+        })),
+      };
+
+      const res = await api.post<any>('/inventory/opnames/import', payload);
+      showToast(
+        'success',
+        `✓ Berhasil import ${validLines.length} produk! Sesi Stock Opname #${res.opnameNumber} dibuat dengan status IN_PROGRESS.`,
+      );
+
+      setIsImportModalOpen(false);
+      setImportFile(null);
+      setImportParsedLines([]);
+      setImportErrors([]);
+      setImportNotes('');
+
+      await fetchOpnameData();
+
+      if (res && res.id) {
+        setActiveSession({
+          id: res.id,
+          opnameNumber: res.opnameNumber,
+          warehouseId: res.warehouseId,
+          warehouseName: res.warehouseName,
+          status: 'IN_PROGRESS',
+          createdAt: res.createdAt,
+          totalItems: res.totalItems,
+          totalVarianceQty: res.totalVarianceQty,
+          totalVarianceValue: res.totalVarianceValue,
+          lines: res.lines,
+        });
+        setIsDetailModalOpen(true);
+      }
+    } catch (err: any) {
+      showToast('error', err.message || 'Gagal mengimpor data ke sesi stock opname.');
+    } finally {
+      setIsImporting(false);
     }
   };
 
@@ -440,7 +772,97 @@ export default function StockOpnamePage() {
           </p>
         </div>
 
-        <div className="page-header-actions">
+        <div className="page-header-actions" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          {/* Export Dropdown */}
+          <div style={{ position: 'relative' }}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setIsExportDropdownOpen(!isExportDropdownOpen)}
+              style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+            >
+              <span>📥</span>
+              <span>Export Opname ▾</span>
+            </button>
+            {isExportDropdownOpen && (
+              <div
+                style={{
+                  position: 'absolute',
+                  right: 0,
+                  top: '100%',
+                  marginTop: '4px',
+                  background: 'var(--bg-surface)',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: 'var(--radius-md)',
+                  boxShadow: 'var(--shadow-lg)',
+                  zIndex: 20,
+                  minWidth: '180px',
+                  overflow: 'hidden',
+                }}
+              >
+                <button
+                  type="button"
+                  style={{
+                    width: '100%',
+                    textAlign: 'left',
+                    padding: '10px 14px',
+                    background: 'transparent',
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '13px',
+                    color: 'var(--text-main)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--bg-hover)')}
+                  onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                  onClick={() => handleExportOpnames('xlsx')}
+                >
+                  📊 Export Excel (.xlsx)
+                </button>
+                <button
+                  type="button"
+                  style={{
+                    width: '100%',
+                    textAlign: 'left',
+                    padding: '10px 14px',
+                    background: 'transparent',
+                    border: 'none',
+                    borderTop: '1px solid var(--border-subtle)',
+                    cursor: 'pointer',
+                    fontSize: '13px',
+                    color: 'var(--text-main)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--bg-hover)')}
+                  onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                  onClick={() => handleExportOpnames('csv')}
+                >
+                  📄 Export CSV (.csv)
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Import Penyesuaian (Stock Opname) */}
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              const defWh = selectedWarehouseId || targetWarehouseId || (warehouses[0]?.id || '');
+              setImportWarehouseId(defWh);
+              setIsImportModalOpen(true);
+            }}
+            style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+          >
+            <span>📤</span>
+            <span>Import Penyesuaian (Opname)</span>
+          </button>
+
+          {/* Mulai Stock Opname */}
           <button
             type="button"
             className="btn btn-primary"
@@ -631,6 +1053,15 @@ export default function StockOpnamePage() {
                   <td style={{ textAlign: 'center' }}>
                     <ActionMenu
                       items={[
+                        ...(session.status === 'IN_PROGRESS' || session.status === 'DRAFT'
+                          ? [
+                              {
+                                label: locale === 'id' ? '⚡ Proses / Lanjutkan Opname' : '⚡ Resume / Process Opname',
+                                icon: '⚡',
+                                onClick: () => handleResumeOpname(session),
+                              },
+                            ]
+                          : []),
                         {
                           label: locale === 'id' ? 'Lihat Detail Opname' : 'View Opname Details',
                           icon: '🔍',
@@ -639,6 +1070,25 @@ export default function StockOpnamePage() {
                             setIsDetailModalOpen(true);
                           },
                         },
+                        ...(session.status !== 'RECONCILED' && session.status !== 'COMPLETED'
+                          ? [
+                              {
+                                label: locale === 'id' ? '🗑️ Batalkan Sesi Opname' : '🗑️ Cancel Opname Session',
+                                icon: '🗑️',
+                                onClick: async () => {
+                                  if (confirm(locale === 'id' ? `Yakin ingin membatalkan sesi opname ${session.opnameNumber}?` : `Delete opname session ${session.opnameNumber}?`)) {
+                                    try {
+                                      await api.delete(`/inventory/opnames/${session.id}`);
+                                      showToast('success', locale === 'id' ? 'Sesi opname berhasil dihapus' : 'Opname session deleted');
+                                      fetchOpnameData();
+                                    } catch (err: any) {
+                                      showToast('error', err.message || 'Gagal menghapus sesi opname');
+                                    }
+                                  }
+                                },
+                              },
+                            ]
+                          : []),
                       ]}
                     />
                   </td>
@@ -658,8 +1108,14 @@ export default function StockOpnamePage() {
         />
       </div>
 
-      {/* NEW STOCK OPNAME MODAL */}
-      <ModalPortal isOpen={isModalOpen} onClose={() => !isSubmitting && setIsModalOpen(false)}>
+      {/* NEW / EDIT STOCK OPNAME MODAL */}
+      <ModalPortal isOpen={isModalOpen} onClose={() => {
+        if (!isSubmitting) {
+          setIsModalOpen(false);
+          setEditingOpnameId(null);
+          setEditingOpnameNumber('');
+        }
+      }}>
         <div
           className="modal-card"
           style={{ maxWidth: '850px', width: '100%' }}
@@ -667,16 +1123,28 @@ export default function StockOpnamePage() {
           <div className="card-header">
             <div>
               <h3 style={{ fontSize: '18px', fontWeight: 800 }}>
-                📋 Pelaksanaan Stock Opname Fisik
+                {editingOpnameId
+                  ? `📋 Lanjutkan Stock Opname #${editingOpnameNumber}`
+                  : '📋 Pelaksanaan Stock Opname Fisik'}
               </h3>
               <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-                Pilih outlet & gudang, lalu isi hasil hitung fisik (Physical Count default = System Qty).
+                {editingOpnameId
+                  ? (locale === 'id'
+                      ? 'Perbarui hasil hitung fisik (Physical Count). Anda dapat menyimpan progres kembali atau langsung membukukan rekonsiliasi.'
+                      : 'Update physical counts. You can save progress again or post reconciliation.')
+                  : (locale === 'id'
+                      ? 'Pilih outlet & gudang, lalu isi hasil hitung fisik (Physical Count default = System Qty).'
+                      : 'Select outlet & warehouse, then enter physical counts.')}
               </p>
             </div>
             <button
               type="button"
               className="btn btn-ghost btn-sm"
-              onClick={() => setIsModalOpen(false)}
+              onClick={() => {
+                setIsModalOpen(false);
+                setEditingOpnameId(null);
+                setEditingOpnameNumber('');
+              }}
               disabled={isSubmitting}
             >
               ✕
@@ -708,19 +1176,39 @@ export default function StockOpnamePage() {
 
             <div className="form-group">
               <label className="form-label">2. Gudang Opname *</label>
-              <SearchableSelect
-                options={modalTargetWarehouses.map((w) => ({
-                  value: w.id,
-                  label: `📦 ${w.name}`,
-                  subLabel: w.code,
-                }))}
-                value={targetWarehouseId}
-                onChange={(val) => handleTargetWarehouseChange(val)}
-                disabled={isSubmitting}
-                placeholder="-- Pilih Gudang --"
-                searchPlaceholder="Cari gudang..."
-                required
-              />
+              {editingOpnameId ? (
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '8px 12px',
+                    background: 'var(--bg-canvas)',
+                    border: '1px solid var(--border-subtle)',
+                    borderRadius: 'var(--radius-md)',
+                    minHeight: '38px',
+                  }}
+                >
+                  <span style={{ fontWeight: 700, fontSize: '13px' }}>
+                    📦 {warehouses.find((w) => w.id === targetWarehouseId)?.name || targetWarehouseId}
+                  </span>
+                  <span className="badge badge-neutral" style={{ fontSize: '10px', padding: '2px 6px' }}>🔒 Terkunci</span>
+                </div>
+              ) : (
+                <SearchableSelect
+                  options={modalTargetWarehouses.map((w) => ({
+                    value: w.id,
+                    label: `📦 ${w.name}`,
+                    subLabel: w.code,
+                  }))}
+                  value={targetWarehouseId}
+                  onChange={(val) => handleTargetWarehouseChange(val)}
+                  disabled={isSubmitting}
+                  placeholder="-- Pilih Gudang --"
+                  searchPlaceholder="Cari gudang..."
+                  required
+                />
+              )}
             </div>
 
             <div className="form-group">
@@ -901,7 +1389,11 @@ export default function StockOpnamePage() {
             <button
               type="button"
               className="btn btn-secondary"
-              onClick={() => setIsModalOpen(false)}
+              onClick={() => {
+                setIsModalOpen(false);
+                setEditingOpnameId(null);
+                setEditingOpnameNumber('');
+              }}
               disabled={isSubmitting}
             >
               {t('common.cancel')}
@@ -1008,17 +1500,316 @@ export default function StockOpnamePage() {
               </table>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
               <button
                 type="button"
                 className="btn btn-secondary"
                 onClick={() => setIsDetailModalOpen(false)}
               >
-                Close
+                {t('common.close') || 'Tutup'}
               </button>
+              {(activeSession.status === 'IN_PROGRESS' || activeSession.status === 'DRAFT') && (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => handleResumeOpname(activeSession)}
+                  style={{ fontWeight: 700 }}
+                >
+                  ⚡ {locale === 'id' ? 'Proses / Lanjutkan Opname Ini' : 'Process / Resume This Opname'}
+                </button>
+              )}
             </div>
           </div>
         )}
+      </ModalPortal>
+
+      {/* MODAL IMPORT PENYESUAIAN STOCK OPNAME */}
+      <ModalPortal isOpen={isImportModalOpen} onClose={() => {
+        if (!isImporting) {
+          setIsImportModalOpen(false);
+          setImportFile(null);
+          setImportParsedLines([]);
+          setImportErrors([]);
+        }
+      }}>
+        <div className="modal-card" style={{ maxWidth: '840px', width: '100%' }}>
+          <div className="card-header">
+            <div>
+              <h3 style={{ fontSize: '18px', fontWeight: 800 }}>
+                📤 Import Penyesuaian Stok ke Stock Opname
+              </h3>
+              <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
+                File yang di-import akan otomatis membuat sesi Stock Opname baru dengan status <strong>IN_PROGRESS</strong>.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                if (!isImporting) {
+                  setIsImportModalOpen(false);
+                  setImportFile(null);
+                  setImportParsedLines([]);
+                  setImportErrors([]);
+                }
+              }}
+              disabled={isImporting}
+            >
+              ✕
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '16px' }}>
+            {/* Info Banner */}
+            <div
+              style={{
+                background: 'rgba(59, 130, 246, 0.08)',
+                border: '1px solid rgba(59, 130, 246, 0.3)',
+                borderRadius: 'var(--radius-sm)',
+                padding: '12px 14px',
+                fontSize: '12px',
+                lineHeight: '1.5',
+                color: 'var(--text-main)',
+              }}
+            >
+              ℹ️ <strong>Status Sesi IN-PROGRESS:</strong> Penyesuaian stok dari file Excel/CSV tidak langsung memotong atau menambah ledger mutasi stok secara instan. Hasil import akan dimasukkan ke sesi <strong>Stock Opname</strong> berstatus <strong>IN_PROGRESS</strong> agar selisih stok (variance) dapat ditinjau terlebih dahulu dan disetujui (rekonsiliasi) oleh Supervisor.
+            </div>
+
+            {/* Warehouse selection & Notes */}
+            <div className="grid-2" style={{ gap: '14px' }}>
+              <div>
+                <label className="form-label" style={{ fontSize: '12px' }}>
+                  Gudang Target *
+                </label>
+                <select
+                  className="form-input"
+                  value={importWarehouseId}
+                  onChange={(e) => setImportWarehouseId(e.target.value)}
+                  disabled={isImporting}
+                >
+                  <option value="">-- Pilih Gudang Target --</option>
+                  {warehouses.map((w) => (
+                    <option key={w.id} value={w.id}>
+                      {w.code} - {w.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="form-label" style={{ fontSize: '12px' }}>
+                  Catatan Sesi Opname
+                </label>
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="Contoh: Hasil Opname Fisik Akhir Bulan / Penyesuaian Stok"
+                  value={importNotes}
+                  onChange={(e) => setImportNotes(e.target.value)}
+                  disabled={isImporting}
+                />
+              </div>
+            </div>
+
+            {/* Template Download Section */}
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                background: 'var(--bg-canvas)',
+                padding: '10px 14px',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px dashed var(--border-subtle)',
+              }}
+            >
+              <div>
+                <strong style={{ fontSize: '12px', display: 'block' }}>Format Template Resmi:</strong>
+                <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                  Kolom: Gudang, SKU Produk*, Nama Produk, Jumlah Fisik*, Tipe (FISIK/ADJUSTMENT_IN/ADJUSTMENT_OUT), Nomor Lot, Expired Date (YYYY-MM-DD), Catatan.
+                </span>
+              </div>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  type="button"
+                  onClick={() => downloadOpnameTemplate('xlsx')}
+                  className="btn btn-secondary btn-sm"
+                  style={{ fontSize: '11px' }}
+                >
+                  📥 Template Excel (.xlsx)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => downloadOpnameTemplate('csv')}
+                  className="btn btn-secondary btn-sm"
+                  style={{ fontSize: '11px' }}
+                >
+                  📥 Template CSV (.csv)
+                </button>
+              </div>
+            </div>
+
+            {/* File Upload Input */}
+            <div>
+              <label className="form-label" style={{ fontSize: '12px' }}>
+                Pilih File Penyesuaian / Hasil Opname (.xlsx, .xls, .csv) *
+              </label>
+              <input
+                type="file"
+                accept=".xlsx, .xls, .csv"
+                onChange={handleFileChange}
+                className="form-input"
+                style={{ padding: '6px' }}
+                disabled={isImporting}
+              />
+              {importFile && (
+                <div style={{ marginTop: '4px', fontSize: '11px', color: 'var(--brand-ocean)' }}>
+                  📄 {importFile.name} ({(importFile.size / 1024).toFixed(1)} KB)
+                </div>
+              )}
+            </div>
+
+            {/* Error alerts if any */}
+            {importErrors.length > 0 && (
+              <div
+                style={{
+                  background: 'rgba(239, 68, 68, 0.08)',
+                  border: '1px solid rgba(239, 68, 68, 0.3)',
+                  borderRadius: 'var(--radius-sm)',
+                  padding: '10px 14px',
+                  maxHeight: '120px',
+                  overflowY: 'auto',
+                }}
+              >
+                <strong style={{ fontSize: '12px', color: 'var(--color-danger)', display: 'block', marginBottom: '4px' }}>
+                  ⚠️ Ditemukan {importErrors.length} kendala dalam file:
+                </strong>
+                <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '11px', color: 'var(--color-danger)' }}>
+                  {importErrors.slice(0, 10).map((err, idx) => (
+                    <li key={idx}>{err}</li>
+                  ))}
+                  {importErrors.length > 10 && <li>...dan {importErrors.length - 10} baris error lainnya.</li>}
+                </ul>
+              </div>
+            )}
+
+            {/* Preview Table */}
+            {importParsedLines.length > 0 && (
+              <div style={{ marginTop: '4px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <strong style={{ fontSize: '13px' }}>
+                    Preview Pembacaan File ({importParsedLines.length} baris):
+                  </strong>
+                  <div style={{ display: 'flex', gap: '8px', fontSize: '12px' }}>
+                    <span className="badge badge-success">
+                      ✓ {importParsedLines.filter((l) => l.isValid).length} Baris Valid
+                    </span>
+                    {importParsedLines.filter((l) => !l.isValid).length > 0 && (
+                      <span className="badge badge-danger">
+                        ⚠️ {importParsedLines.filter((l) => !l.isValid).length} Baris Error
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div style={{ maxHeight: '240px', overflowY: 'auto', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)' }}>
+                  <table className="table" style={{ fontSize: '12px', margin: 0 }}>
+                    <thead style={{ position: 'sticky', top: 0, background: 'var(--bg-canvas)', zIndex: 1 }}>
+                      <tr>
+                        <th style={{ width: '40px' }}>#</th>
+                        <th style={{ width: '80px' }}>Status</th>
+                        <th>SKU / Produk</th>
+                        <th style={{ textAlign: 'right' }}>Jumlah Fisik</th>
+                        <th>Tipe / Mode</th>
+                        <th>Nomor Lot / Exp</th>
+                        <th>Catatan</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {importParsedLines.map((line, idx) => (
+                        <tr key={idx} style={{ background: line.isValid ? 'transparent' : 'rgba(239, 68, 68, 0.08)' }}>
+                          <td>{line.rowNum}</td>
+                          <td>
+                            {line.isValid ? (
+                              <span className="badge badge-success" style={{ fontSize: '10px' }}>✓ Siap</span>
+                            ) : (
+                              <span className="badge badge-danger" style={{ fontSize: '10px' }} title={line.errors?.join(', ')}>⚠️ Error</span>
+                            )}
+                          </td>
+                          <td>
+                            <strong style={{ display: 'block' }}>{line.productName}</strong>
+                            <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                              {line.sku}
+                            </span>
+                            {!line.isValid && line.errors?.length > 0 && (
+                              <div style={{ color: 'var(--color-danger)', fontSize: '10px', marginTop: '2px' }}>
+                                {line.errors.join(' | ')}
+                              </div>
+                            )}
+                          </td>
+                          <td style={{ textAlign: 'right', fontWeight: 700 }}>
+                            {line.quantity}
+                          </td>
+                          <td>
+                            <span className="badge badge-neutral" style={{ fontSize: '10px' }}>
+                              {line.countMode === 'ADJUSTMENT_QTY' ? (line.adjustmentType || 'ADJUSTMENT') : 'FISIK'}
+                            </span>
+                          </td>
+                          <td>
+                            {line.lotNumber ? (
+                              <div>
+                                <code style={{ fontSize: '11px' }}>{line.lotNumber}</code>
+                                {line.expiryDate && (
+                                  <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
+                                    Exp: {line.expiryDate}
+                                  </div>
+                                )}
+                              </div>
+                            ) : (
+                              <span style={{ color: 'var(--text-muted)' }}>-</span>
+                            )}
+                          </td>
+                          <td>
+                            <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                              {line.notes || '-'}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* Modal Footer */}
+            <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '8px' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsImportModalOpen(false);
+                  setImportFile(null);
+                  setImportParsedLines([]);
+                  setImportErrors([]);
+                }}
+                className="btn btn-secondary"
+                disabled={isImporting}
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={handleExecuteImport}
+                className="btn btn-primary"
+                disabled={isImporting || importParsedLines.filter((l) => l.isValid).length === 0 || !importWarehouseId}
+              >
+                {isImporting
+                  ? 'Menyimpan Opname In-Progress...'
+                  : `✓ Simpan Sebagai Opname In-Progress (${importParsedLines.filter((l) => l.isValid).length} Baris Valid)`}
+              </button>
+            </div>
+          </div>
+        </div>
       </ModalPortal>
     </div>
   );

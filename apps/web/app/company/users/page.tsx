@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
+import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { useToast } from '@/lib/toast-context';
 
 interface RoleOption {
@@ -33,7 +34,7 @@ interface UserItem {
 
 export default function UsersPage() {
   const { locale, t } = useI18n();
-  const { showToast } = useToast();
+  const { toast } = useToast();
   const [users, setUsers] = useState<UserItem[]>([]);
   const [roles, setRoles] = useState<RoleOption[]>([]);
   const [outlets, setOutlets] = useState<OutletOption[]>([]);
@@ -75,8 +76,51 @@ export default function UsersPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  const showNotification = (type: 'success' | 'error', message: string) => {
-    showToast(type, message);
+  // Standardized Notification Modal (UAT-MD-011)
+  const [notificationModal, setNotificationModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: React.ReactNode;
+    description?: React.ReactNode;
+    variant: 'success' | 'danger' | 'warning' | 'primary';
+    confirmLabel?: string;
+  }>({
+    isOpen: false,
+    title: '',
+    message: null,
+    description: null,
+    variant: 'success',
+    confirmLabel: 'Tutup',
+  });
+
+  // Standardized Confirmation Modal (Status Toggle / Delete)
+  const [confirmModal, setConfirmModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: React.ReactNode;
+    confirmLabel: string;
+    cancelLabel?: string;
+    variant: 'danger' | 'warning' | 'primary';
+    onConfirm: () => Promise<void>;
+  }>({
+    isOpen: false,
+    title: '',
+    message: null,
+    confirmLabel: 'Konfirmasi',
+    cancelLabel: 'Batal',
+    variant: 'warning',
+    onConfirm: async () => {},
+  });
+  const [isConfirmLoading, setIsConfirmLoading] = useState(false);
+
+  const showNotification = (type: 'success' | 'error' | 'warning', message: string, title?: string) => {
+    if (type === 'success') {
+      toast.success(message, title || (locale === 'id' ? 'Berhasil' : 'Success'));
+    } else if (type === 'warning') {
+      toast.warning(message, title || (locale === 'id' ? 'Peringatan' : 'Warning'));
+    } else {
+      toast.error(message, title || (locale === 'id' ? 'Terjadi Kesalahan' : 'Error Occurred'));
+    }
   };
 
   // Load Data
@@ -144,17 +188,30 @@ export default function UsersPage() {
   const handleSaveUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.displayName.trim() || !formData.email.trim()) {
-      setFormError(locale === 'id' ? 'Mohon lengkapi Nama Pengguna dan Email' : 'Please fill in Name and Email');
+      const msg = locale === 'id' ? 'Mohon lengkapi Nama Pengguna dan Email' : 'Please fill in Name and Email';
+      setFormError(msg);
+      showNotification('error', msg);
       return;
     }
 
     if (!editingId && (!formData.password || formData.password.length < 6)) {
-      setFormError(locale === 'id' ? 'Password awal minimal 6 karakter' : 'Initial password must be at least 6 characters');
+      const msg = locale === 'id' ? 'Password awal minimal 6 karakter' : 'Initial password must be at least 6 characters';
+      setFormError(msg);
+      showNotification('error', msg);
+      return;
+    }
+
+    if (formData.pin && formData.pin.length > 0 && formData.pin.length < 4) {
+      const msg = locale === 'id' ? 'PIN Otorisasi Kasir / Supervisor wajib 4 hingga 6 digit angka' : 'Cashier / Supervisor PIN must be 4 to 6 digits';
+      setFormError(msg);
+      showNotification('error', msg);
       return;
     }
 
     if (formData.roleIds.length === 0) {
-      setFormError(locale === 'id' ? 'Pengguna wajib memiliki setidaknya 1 Role' : 'User must have at least 1 role assigned');
+      const msg = locale === 'id' ? 'Pengguna wajib memiliki setidaknya 1 Role' : 'User must have at least 1 role assigned';
+      setFormError(msg);
+      showNotification('error', msg);
       return;
     }
 
@@ -178,7 +235,10 @@ export default function UsersPage() {
           payload.pin = formData.pin;
         }
         await api.put(`/access/users/${editingId}`, payload);
-        showNotification('success', locale === 'id' ? `Pengguna ${formData.displayName} berhasil diperbarui` : `User ${formData.displayName} updated successfully`);
+        showNotification(
+          'success',
+          locale === 'id' ? `Data pengguna "${formData.displayName}" berhasil diperbarui!` : `User data for "${formData.displayName}" updated successfully!`,
+        );
       } else {
         await api.post('/access/users', {
           displayName: formData.displayName.trim(),
@@ -190,27 +250,179 @@ export default function UsersPage() {
           roleIds: formData.roleIds,
           outletIds: formData.outletIds,
         });
-        showNotification('success', locale === 'id' ? `Pengguna ${formData.displayName} berhasil didaftarkan` : `User ${formData.displayName} registered successfully`);
+
+        // Trigger Standard Success Notification Toast
+        showNotification(
+          'success',
+          locale === 'id'
+            ? `Pengguna kasir baru "${formData.displayName}" berhasil didaftarkan!`
+            : `New user "${formData.displayName}" registered successfully!`,
+        );
+
+        // Trigger Standard Notification Modal (UAT-MD-011)
+        const assignedRoleNames = formData.roleIds
+          .map((id) => roles.find((r) => r.id === id)?.name || id)
+          .join(', ');
+        const assignedOutletNames =
+          formData.outletIds.length === outlets.length
+            ? (locale === 'id' ? 'Seluruh Outlet' : 'All Outlets')
+            : formData.outletIds.map((id) => outlets.find((o) => o.id === id)?.name || id).join(', ');
+
+        setNotificationModal({
+          isOpen: true,
+          variant: 'success',
+          title: locale === 'id' ? 'Pengguna Kasir Berhasil Didaftarkan' : 'Cashier User Registered Successfully',
+          confirmLabel: locale === 'id' ? 'Selesai & Tutup' : 'Done & Close',
+          message: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <p style={{ margin: 0, fontWeight: 700, fontSize: '14px', color: 'var(--text-main)' }}>
+                {locale === 'id'
+                  ? `Akun kasir "${formData.displayName}" telah berhasil didaftarkan dan aktif di sistem.`
+                  : `Cashier account "${formData.displayName}" has been successfully created and activated.`}
+              </p>
+              <div
+                style={{
+                  padding: '12px 14px',
+                  background: 'var(--bg-canvas)',
+                  borderRadius: '8px',
+                  border: '1px solid var(--border-subtle)',
+                  fontSize: '12.5px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '6px',
+                }}
+              >
+                <div><strong>Email (Login ID):</strong> {formData.email}</div>
+                <div><strong>Peran (Role):</strong> {assignedRoleNames || 'Kasir'}</div>
+                <div><strong>Penugasan Cabang:</strong> {assignedOutletNames || 'Outlet Terpilih'}</div>
+                {formData.pin && (
+                  <div>
+                    <strong>PIN Otorisasi Kasir:</strong> •••••• ({formData.pin.length} Digit - Aktif)
+                  </div>
+                )}
+                <div>
+                  <strong>Status Akun:</strong> <span className="badge badge-success">🟢 AKTIF</span>
+                </div>
+              </div>
+              <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.4 }}>
+                {locale === 'id'
+                  ? 'Saat staf kasir login, operasional kasir dan transaksi POS hanya dapat diakses pada cabang outlet yang ditugaskan.'
+                  : 'Staff access is strictly scoped to the assigned outlet during login and POS checkout sessions.'}
+              </p>
+            </div>
+          ),
+        });
       }
       setModalOpen(false);
       loadData();
     } catch (err: any) {
-      setFormError(err.message || (locale === 'id' ? 'Gagal menyimpan data pengguna' : 'Failed to save user data'));
+      const rawMsg = err.message || '';
+      let errMsg = rawMsg || (locale === 'id' ? 'Gagal menyimpan data pengguna' : 'Failed to save user data');
+      if (rawMsg.toLowerCase().includes('already exists') || rawMsg.toLowerCase().includes('sudah digunakan') || rawMsg.toLowerCase().includes('already in use')) {
+        errMsg = locale === 'id'
+          ? `Email "${formData.email}" sudah terdaftar pada sistem, gunakan email lain.`
+          : `Email "${formData.email}" is already registered, please use another email.`;
+      }
+      setFormError(errMsg);
+      showNotification('error', errMsg);
     } finally {
       setIsSaving(false);
     }
   };
 
-  // Toggle User Status / Deactivate
-  const handleToggleStatus = async (u: UserItem) => {
+  // Toggle User Status / Deactivate with Standard Confirmation Modal
+  const handleToggleStatus = (u: UserItem) => {
     const nextStatus = u.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
-    try {
-      await api.put(`/access/users/${u.id}`, { status: nextStatus });
-      showNotification('success', locale === 'id' ? `Status pengguna ${u.displayName} diubah menjadi ${nextStatus}` : `Status for user ${u.displayName} updated to ${nextStatus}`);
-      loadData();
-    } catch (err: any) {
-      showNotification('error', err.message || (locale === 'id' ? 'Gagal mengubah status pengguna' : 'Failed to change user status'));
-    }
+    const isDeactivating = u.status === 'ACTIVE';
+
+    setConfirmModal({
+      isOpen: true,
+      variant: isDeactivating ? 'warning' : 'primary',
+      title: isDeactivating
+        ? (locale === 'id' ? 'Konfirmasi Nonaktifkan Pengguna' : 'Confirm Deactivate User')
+        : (locale === 'id' ? 'Konfirmasi Aktifkan Pengguna' : 'Confirm Activate User'),
+      confirmLabel: isDeactivating
+        ? (locale === 'id' ? 'Ya, Nonaktifkan' : 'Yes, Deactivate')
+        : (locale === 'id' ? 'Ya, Aktifkan' : 'Yes, Activate'),
+      cancelLabel: locale === 'id' ? 'Batal' : 'Cancel',
+      message: (
+        <div>
+          <p style={{ margin: '0 0 8px 0', fontSize: '14px', color: 'var(--text-main)' }}>
+            {locale === 'id'
+              ? `Apakah Anda yakin ingin ${isDeactivating ? 'menonaktifkan' : 'mengaktifkan kembali'} akses akun "${u.displayName}" (${u.email})?`
+              : `Are you sure you want to ${isDeactivating ? 'deactivate' : 'reactivate'} user account "${u.displayName}" (${u.email})?`}
+          </p>
+          {isDeactivating && (
+            <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>
+              {locale === 'id'
+                ? 'Pengguna tidak akan dapat login atau melakukan transaksi POS selama status nonaktif.'
+                : 'User will not be able to log in or transact in POS while inactive.'}
+            </p>
+          )}
+        </div>
+      ),
+      onConfirm: async () => {
+        setIsConfirmLoading(true);
+        try {
+          await api.put(`/access/users/${u.id}`, { status: nextStatus });
+          showNotification(
+            'success',
+            locale === 'id'
+              ? `Status akun pengguna "${u.displayName}" berhasil diubah menjadi ${nextStatus === 'ACTIVE' ? 'Aktif' : 'Non-Aktif'}.`
+              : `Account status for "${u.displayName}" changed to ${nextStatus}.`,
+          );
+          setConfirmModal((prev) => ({ ...prev, isOpen: false }));
+          loadData();
+        } catch (err: any) {
+          showNotification('error', err.message || (locale === 'id' ? 'Gagal mengubah status pengguna' : 'Failed to change user status'));
+        } finally {
+          setIsConfirmLoading(false);
+        }
+      },
+    });
+  };
+
+  // Delete User with Standard Confirmation Modal
+  const handleDeleteUser = (u: UserItem) => {
+    setConfirmModal({
+      isOpen: true,
+      variant: 'danger',
+      title: locale === 'id' ? 'Hapus Akun Pengguna' : 'Delete User Account',
+      confirmLabel: locale === 'id' ? 'Ya, Hapus Pengguna' : 'Yes, Delete User',
+      cancelLabel: locale === 'id' ? 'Batal' : 'Cancel',
+      message: (
+        <div>
+          <p style={{ margin: '0 0 8px 0', fontSize: '14px', color: 'var(--text-main)' }}>
+            {locale === 'id'
+              ? `Apakah Anda yakin ingin menghapus akun pengguna "${u.displayName}" (${u.email})?`
+              : `Are you sure you want to delete user account "${u.displayName}" (${u.email})?`}
+          </p>
+          <p style={{ margin: 0, fontSize: '12px', color: 'var(--color-danger)' }}>
+            {locale === 'id'
+              ? 'Syarat: Pengguna hanya dapat dihapus jika belum pernah melakukan transaksi apa pun. Jika sudah ada transaksi/aktivitas operasional, akun hanya dapat dinonaktifkan.'
+              : 'Requirement: User can only be deleted if they have never performed any transactions. If transaction history exists, the account must be deactivated instead.'}
+          </p>
+        </div>
+      ),
+      onConfirm: async () => {
+        setIsConfirmLoading(true);
+        try {
+          const res = await api.delete<any>(`/access/users/${u.id}`);
+          showNotification(
+            'success',
+            res?.message || (locale === 'id'
+              ? `Pengguna "${u.displayName}" berhasil dihapus permanen dari sistem.`
+              : `User "${u.displayName}" deleted successfully.`),
+          );
+          setConfirmModal((prev) => ({ ...prev, isOpen: false }));
+          loadData();
+        } catch (err: any) {
+          showNotification('error', err.message || (locale === 'id' ? 'Gagal menghapus pengguna' : 'Failed to delete user'));
+        } finally {
+          setIsConfirmLoading(false);
+        }
+      },
+    });
   };
 
   // Filtered Users
@@ -486,7 +698,7 @@ export default function UsersPage() {
                         },
                         {
                           label: u.status === 'ACTIVE' ? (locale === 'id' ? 'Nonaktifkan Akun' : 'Deactivate User') : (locale === 'id' ? 'Aktifkan Akun' : 'Activate User'),
-                          variant: u.status === 'ACTIVE' ? 'danger' : 'default',
+                          variant: u.status === 'ACTIVE' ? 'warning' : 'default',
                           icon: (
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                               <circle cx="12" cy="12" r="10" />
@@ -494,6 +706,17 @@ export default function UsersPage() {
                             </svg>
                           ),
                           onClick: () => handleToggleStatus(u),
+                        },
+                        {
+                          label: locale === 'id' ? 'Hapus Pengguna' : 'Delete User',
+                          variant: 'danger',
+                          icon: (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <polyline points="3 6 5 6 21 6" />
+                              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                            </svg>
+                          ),
+                          onClick: () => handleDeleteUser(u),
                         },
                       ]}
                     />
@@ -599,11 +822,11 @@ export default function UsersPage() {
                 />
               </div>
 
-              {/* Security PIN for Supervisor / Manager */}
+              {/* Security PIN for Cashier / Supervisor */}
               <div className="form-group" style={{ marginBottom: '16px', background: 'var(--bg-canvas)', padding: '12px 14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
                 <label className="form-label" style={{ fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span>🔒 {locale === 'id' ? 'PIN Otorisasi Supervisor (4-6 Digit Angka)' : 'Supervisor Authorization PIN (4-6 Digits)'}</span>
-                  <span style={{ fontSize: '11px', color: 'var(--color-primary)', fontWeight: 'normal' }}>{locale === 'id' ? 'Untuk Supervisor / Manager' : 'For Supervisors / Managers'}</span>
+                  <span>🔒 {locale === 'id' ? 'PIN Kasir / Supervisor (4-6 Digit Angka)' : 'Cashier / Supervisor PIN (4-6 Digits)'}</span>
+                  <span style={{ fontSize: '11px', color: 'var(--color-primary)', fontWeight: 'normal' }}>{locale === 'id' ? 'Untuk Kasir & Supervisor' : 'For Cashiers & Supervisors'}</span>
                 </label>
                 <input
                   type="password"
@@ -615,7 +838,7 @@ export default function UsersPage() {
                   onChange={(e) => setFormData((prev) => ({ ...prev, pin: e.target.value.replace(/\D/g, '').slice(0, 6) }))}
                 />
                 <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                  {locale === 'id' ? 'PIN ini digunakan saat mengotorisasi aksi penyesuaian stok, void kasir, diskon khusus, dan penutupan shift.' : 'This PIN is required for stock adjustments, cashier voids, supervisor discounts, and shift closings.'}
+                  {locale === 'id' ? 'PIN ini digunakan saat login kasir POS, otorisasi transaksi kasir, diskon khusus, dan approval supervisor.' : 'This PIN is required for POS cashier login, supervisor approvals, voids, and discounts.'}
                 </span>
               </div>
 
@@ -863,6 +1086,33 @@ export default function UsersPage() {
             </form>
           </div>
       </ModalPortal>
+
+      {/* Standardized Notification Modal (UAT-MD-011) */}
+      <ConfirmationModal
+        isOpen={notificationModal.isOpen}
+        title={notificationModal.title}
+        message={notificationModal.message}
+        description={notificationModal.description}
+        confirmLabel={notificationModal.confirmLabel || (locale === 'id' ? 'Tutup' : 'Close')}
+        hideCancel={true}
+        variant={notificationModal.variant}
+        onConfirm={() => setNotificationModal((prev) => ({ ...prev, isOpen: false }))}
+        onCancel={() => setNotificationModal((prev) => ({ ...prev, isOpen: false }))}
+      />
+
+      {/* Standardized Confirmation Modal (Status Toggle / Delete User) */}
+      <ConfirmationModal
+        isOpen={confirmModal.isOpen}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        confirmLabel={confirmModal.confirmLabel}
+        cancelLabel={confirmModal.cancelLabel || (locale === 'id' ? 'Batal' : 'Cancel')}
+        hideCancel={false}
+        variant={confirmModal.variant}
+        isLoading={isConfirmLoading}
+        onConfirm={confirmModal.onConfirm}
+        onCancel={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
+      />
     </div>
   );
 }

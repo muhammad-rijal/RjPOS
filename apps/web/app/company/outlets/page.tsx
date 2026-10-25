@@ -274,7 +274,9 @@ export default function OutletsPage() {
       const file = files[0];
       if (!file) return;
       if (file.size > 25 * 1024 * 1024) {
-        setFormError(locale === 'id' ? 'Ukuran file video promosi maksimal 25MB' : 'Promo video file size must be under 25MB');
+        const msg = locale === 'id' ? 'Ukuran file video promosi maksimal 25MB' : 'Promo video file size must be under 25MB';
+        setFormError(msg);
+        showNotification('error', msg);
         return;
       }
       const reader = new FileReader();
@@ -291,7 +293,9 @@ export default function OutletsPage() {
       const fileArr = Array.from(files);
       const validFiles = fileArr.filter((file) => {
         if (file.size > 10 * 1024 * 1024) {
-          setFormError(locale === 'id' ? `Ukuran gambar ${file.name} melebihi 10MB` : `Image ${file.name} exceeds 10MB`);
+          const msg = locale === 'id' ? `Ukuran gambar ${file.name} melebihi 10MB` : `Image ${file.name} exceeds 10MB`;
+          setFormError(msg);
+          showNotification('error', msg);
           return false;
         }
         return true;
@@ -364,7 +368,9 @@ export default function OutletsPage() {
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 5 * 1024 * 1024) {
-        setFormError(locale === 'id' ? 'Ukuran logo maksimal 5MB' : 'Logo image size must be under 5MB');
+        const msg = locale === 'id' ? 'Ukuran logo maksimal 5MB' : 'Logo image size must be under 5MB';
+        setFormError(msg);
+        showNotification('error', msg);
         return;
       }
       const reader = new FileReader();
@@ -547,7 +553,9 @@ export default function OutletsPage() {
   const handleSaveOutlet = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!outletForm.name || !outletForm.code) {
-      setFormError(locale === 'id' ? 'Kode dan Nama Outlet wajib diisi' : 'Outlet code and name are required');
+      const msg = locale === 'id' ? 'Kode dan Nama Outlet wajib diisi' : 'Outlet code and name are required';
+      setFormError(msg);
+      showNotification('error', msg);
       return;
     }
 
@@ -611,7 +619,15 @@ export default function OutletsPage() {
       setOutletModalOpen(false);
       loadOutlets();
     } catch (err: any) {
-      setFormError(err.message || (locale === 'id' ? 'Gagal menyimpan outlet' : 'Failed to save outlet'));
+      const rawMsg = err.message || '';
+      let errMsg = rawMsg || (locale === 'id' ? 'Gagal menyimpan outlet' : 'Failed to save outlet');
+      if (rawMsg.toLowerCase().includes('already exists') || rawMsg.toLowerCase().includes('sudah digunakan')) {
+        errMsg = locale === 'id'
+          ? `Kode outlet "${outletForm.code}" sudah digunakan oleh outlet lain, silakan gunakan kode lain.`
+          : `Outlet code "${outletForm.code}" already exists, please use a different code.`;
+      }
+      setFormError(errMsg);
+      showNotification('error', errMsg);
     } finally {
       setIsSaving(false);
     }

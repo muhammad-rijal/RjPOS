@@ -72,6 +72,11 @@ export class UpdateCompanyDto {
   @IsBoolean()
   @IsOptional()
   blockNegativeStock?: boolean;
+
+  @ApiPropertyOptional({ enum: AllocationPolicyEnum, default: AllocationPolicyEnum.FIFO, description: 'Default global inventory allocation policy' })
+  @IsEnum(AllocationPolicyEnum)
+  @IsOptional()
+  allocationPolicy?: AllocationPolicyEnum;
 }
 
 export class CreateOutletDto {
@@ -159,6 +164,11 @@ export class CreateOutletDto {
   @IsEnum(AllocationPolicyEnum)
   @IsOptional()
   allocationPolicy?: AllocationPolicyEnum;
+
+  @ApiPropertyOptional({ type: String, example: 'INHERIT', enum: ['INHERIT', 'ALLOW', 'BLOCK'], description: 'Negative stock policy override for this outlet' })
+  @IsString()
+  @IsOptional()
+  allowNegativeStockMode?: string;
 
   @ApiPropertyOptional({ type: Boolean, default: true, description: 'Enable customer rating prompt on customer screen' })
   @IsBoolean()
@@ -251,6 +261,11 @@ export class UpdateOutletDto {
   @IsEnum(AllocationPolicyEnum)
   @IsOptional()
   allocationPolicy?: AllocationPolicyEnum;
+
+  @ApiPropertyOptional({ type: String, example: 'INHERIT', enum: ['INHERIT', 'ALLOW', 'BLOCK'], description: 'Negative stock policy override for this outlet' })
+  @IsString()
+  @IsOptional()
+  allowNegativeStockMode?: string;
 
   @ApiPropertyOptional({ type: Boolean, description: 'Enable customer rating prompt on customer screen' })
   @IsBoolean()

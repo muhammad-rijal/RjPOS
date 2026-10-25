@@ -370,7 +370,7 @@ export class CatalogService {
     if (query?.warehouseId) {
       stockBalancesWhere = { warehouseId: query.warehouseId };
     } else if (targetOutletScope && targetOutletScope.length > 0) {
-      stockBalancesWhere = { warehouse: { outletId: { in: targetOutletScope } } };
+      stockBalancesWhere = { warehouse: { outletId: { in: targetOutletScope }, isSalesWarehouse: true } };
     }
 
     const [items, total] = await Promise.all([
@@ -536,8 +536,15 @@ export class CatalogService {
     };
   }
 
-  async getProductByBarcode(actorUserId: string, barcode: string) {
+  async getProductByBarcode(actorUserId: string, barcode: string, warehouseId?: string, outletId?: string) {
     const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    let stockBalancesWhere: any = undefined;
+    if (warehouseId) {
+      stockBalancesWhere = { warehouseId };
+    } else if (outletId) {
+      stockBalancesWhere = { warehouse: { outletId, isSalesWarehouse: true } };
+    }
+
     const product = await this.prisma.product.findFirst({
       where: {
         organizationId: actor.organizationId,
@@ -559,13 +566,13 @@ export class CatalogService {
           include: { outlet: true },
         },
         uomConversions: { include: { fromUom: true, toUom: true } },
-        stockBalances: true,
+        stockBalances: stockBalancesWhere ? { where: stockBalancesWhere } : true,
         comboItems: {
           include: {
             componentProduct: {
               include: {
                 baseUom: true,
-                stockBalances: true,
+                stockBalances: stockBalancesWhere ? { where: stockBalancesWhere } : true,
               },
             },
           },
@@ -573,6 +580,11 @@ export class CatalogService {
       },
     });
     if (!product) throw new NotFoundException(`Product with barcode ${barcode} not found`);
+
+    const outletPrice = outletId
+      ? product.outletPrices?.find((op) => op.outletId === outletId)?.sellingPrice
+      : undefined;
+    const effectivePrice = outletPrice ?? product.baseSellingPrice ?? 0;
 
     let availableStock = 0;
     let quantityOnHand = 0;
@@ -608,7 +620,7 @@ export class CatalogService {
 
     return {
       ...product,
-      price: product.baseSellingPrice ?? 0,
+      price: effectivePrice,
       baseSellingPrice: product.baseSellingPrice,
       availableStock,
       quantityOnHand,

@@ -307,7 +307,12 @@ export function SearchableSelect({
                       borderRadius: '4px',
                       fontSize: '12px',
                       cursor: opt.disabled ? 'not-allowed' : 'pointer',
-                      backgroundColor: isSelected ? 'rgba(37, 141, 203, 0.12)' : 'transparent',
+                      opacity: opt.disabled ? 0.6 : 1,
+                      backgroundColor: opt.disabled
+                        ? 'rgba(239, 68, 68, 0.05)'
+                        : isSelected
+                        ? 'rgba(37, 141, 203, 0.12)'
+                        : 'transparent',
                       color: isSelected ? 'var(--brand-ocean)' : opt.disabled ? 'var(--text-subtle)' : 'var(--text-main)',
                       fontWeight: isSelected ? 700 : 400,
                       transition: 'background-color 0.1s',
@@ -324,7 +329,7 @@ export function SearchableSelect({
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden', minWidth: 0, flex: '1 1 auto' }}>
-                      <span style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', minWidth: 0, flexShrink: 1 }}>
+                      <span style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', minWidth: 0, flexShrink: 1, textDecoration: opt.disabled ? 'line-through' : 'none' }}>
                         {opt.label}
                       </span>
                       {opt.subLabel && (
@@ -346,7 +351,17 @@ export function SearchableSelect({
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
                       {opt.badge && (
-                        <span className="badge badge-neutral" style={{ fontSize: '10px', padding: '1px 5px' }}>
+                        <span
+                          className="badge"
+                          style={{
+                            fontSize: '10px',
+                            padding: '1px 6px',
+                            backgroundColor: opt.badgeColor || 'var(--bg-subtle)',
+                            color: opt.badgeColor ? '#fff' : 'inherit',
+                            fontWeight: 700,
+                            borderRadius: '4px',
+                          }}
+                        >
                           {opt.badge}
                         </span>
                       )}

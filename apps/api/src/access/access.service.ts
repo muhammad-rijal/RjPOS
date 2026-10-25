@@ -217,7 +217,22 @@ export class AccessService {
 
     const updateData: any = {};
     if (dto.displayName !== undefined) updateData.displayName = dto.displayName;
-    if (dto.status !== undefined) updateData.status = dto.status;
+    if (dto.status !== undefined) {
+      if (dto.status === 'INACTIVE') {
+        const activeSession = await this.prisma.posSession.findFirst({
+          where: {
+            cashierUserId: targetUserId,
+            status: { in: ['OPEN', 'ACTIVE'] },
+          },
+        });
+        if (activeSession) {
+          throw new BadRequestException(
+            `Gagal menonaktifkan pengguna: Staf kasir sedang membuka sesi kasir aktif (${activeSession.sessionNumber}). Kasir wajib melakukan closing shift kasir terlebih dahulu.`,
+          );
+        }
+      }
+      updateData.status = dto.status;
+    }
     if (dto.twoFactorEnabled !== undefined) updateData.twoFactorEnabled = dto.twoFactorEnabled;
     if (dto.email !== undefined && dto.email !== targetUser.email) {
       const emailTaken = await this.prisma.user.findUnique({ where: { email: dto.email } });
@@ -280,7 +295,7 @@ export class AccessService {
 
   async deleteUser(actorUserId: string, targetUserId: string) {
     if (actorUserId === targetUserId) {
-      throw new BadRequestException('Cannot delete or deactivate your own active user account');
+      throw new BadRequestException('Tidak dapat menghapus akun pengguna Anda sendiri yang sedang aktif');
     }
 
     const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
@@ -292,22 +307,116 @@ export class AccessService {
       throw new NotFoundException(`User with ID ${targetUserId} not found`);
     }
 
-    // Remove role assignments and set user to INACTIVE status as safe soft-delete
-    await this.prisma.userRole.deleteMany({ where: { userId: targetUserId } });
-    const updated = await this.prisma.user.update({
+    // 1. Cek apakah pengguna sedang menjalankan sesi kasir aktif
+    const activeSession = await this.prisma.posSession.findFirst({
+      where: {
+        cashierUserId: targetUserId,
+        status: { in: ['OPEN', 'ACTIVE'] },
+      },
+    });
+    if (activeSession) {
+      throw new BadRequestException(
+        `Gagal menghapus pengguna: Staf kasir sedang membuka sesi kasir aktif (${activeSession.sessionNumber}). Kasir wajib melakukan closing shift kasir terlebih dahulu.`,
+      );
+    }
+
+    // 2. Syarat mutlak: Tidak boleh ada yang berelasi dengannya (belum pernah lakukan transaksi)
+    const [
+      posSessionCount,
+      salesOrderCount,
+      salesPaymentCount,
+      salesReturnCount,
+      stockMovementCount,
+      poCreatedCount,
+      poApprovedCount,
+      receiptCount,
+      adjCreatedCount,
+      adjApprovedCount,
+      opnameCount,
+      transferCount,
+    ] = await Promise.all([
+      this.prisma.posSession.count({ where: { cashierUserId: targetUserId } }),
+      this.prisma.salesOrder.count({ where: { cashierUserId: targetUserId } }),
+      this.prisma.salesPayment.count({ where: { cashierUserId: targetUserId } }),
+      this.prisma.salesReturn.count({ where: { cashierUserId: targetUserId } }),
+      this.prisma.stockMovement.count({ where: { actorUserId: targetUserId } }),
+      this.prisma.purchaseOrder.count({ where: { createdById: targetUserId } }),
+      this.prisma.purchaseOrder.count({ where: { approvedById: targetUserId } }),
+      this.prisma.purchaseReceipt.count({ where: { receivedById: targetUserId } }),
+      this.prisma.stockAdjustment.count({ where: { createdById: targetUserId } }),
+      this.prisma.stockAdjustment.count({ where: { approvedById: targetUserId } }),
+      this.prisma.stockOpname.count({ where: { createdById: targetUserId } }),
+      this.prisma.stockTransfer.count({ where: { createdById: targetUserId } }),
+    ]);
+
+    const totalTransactions =
+      posSessionCount +
+      salesOrderCount +
+      salesPaymentCount +
+      salesReturnCount +
+      stockMovementCount +
+      poCreatedCount +
+      poApprovedCount +
+      receiptCount +
+      adjCreatedCount +
+      adjApprovedCount +
+      opnameCount +
+      transferCount;
+
+    if (totalTransactions > 0) {
+      throw new BadRequestException(
+        `Pengguna "${targetUser.displayName}" tidak dapat dihapus karena telah berelasi dengan data riwayat transaksi (${totalTransactions} transaksi terkait). Sebagai gantinya, silakan nonaktifkan akun pengguna ini.`,
+      );
+    }
+
+    // 3. Pengguna belum pernah melakukan transaksi sama sekali -> Aman dihapus permanen
+    // Lepaskan referensi pada audit_logs jika ada audit record terdahulu
+    await this.prisma.auditLog.updateMany({
+      where: { actorUserId: targetUserId },
+      data: { actorUserId: null },
+    });
+
+    // Hapus child/junction records yang berelasi langsung dengan akun pengguna
+    await this.prisma.posCartLine.deleteMany({
+      where: { cart: { cashierUserId: targetUserId } },
+    });
+    await this.prisma.posCart.deleteMany({
+      where: { cashierUserId: targetUserId },
+    });
+    await this.prisma.userRole.deleteMany({
+      where: { userId: targetUserId },
+    });
+    await this.prisma.userOutletAccess.deleteMany({
+      where: { userId: targetUserId },
+    });
+    await this.prisma.userSession.deleteMany({
+      where: { userId: targetUserId },
+    });
+    await this.prisma.userOtp.deleteMany({
+      where: { userId: targetUserId },
+    });
+    await this.prisma.trustedDevice.deleteMany({
+      where: { userId: targetUserId },
+    });
+
+    // Hapus record User dari database
+    await this.prisma.user.delete({
       where: { id: targetUserId },
-      data: { status: 'INACTIVE' },
     });
 
     await this.auditService.record({
       organizationId: actor.organizationId,
       actorUserId,
-      action: 'access.user.deactivate',
+      action: 'access.user.delete',
       entityType: 'User',
       entityId: targetUserId,
+      metadata: { email: targetUser.email, displayName: targetUser.displayName },
     });
 
-    return { message: `User ${updated.displayName} has been deactivated`, user: updated };
+    return {
+      message: `Pengguna "${targetUser.displayName}" (${targetUser.email}) berhasil dihapus permanen dari sistem.`,
+      success: true,
+    };
   }
 
   async listPermissions(actorUserId: string) {

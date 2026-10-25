@@ -112,6 +112,7 @@ interface Customer {
   name: string;
   phone?: string;
   email?: string;
+  status?: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
   memberLevel?: { id: string; name: string; discountPct?: number };
   redeemablePoints?: number;
 }
@@ -198,7 +199,7 @@ interface ReceiptData {
 
 
 export default function PosPage() {
-  const { user, activeOutlet, activeWarehouse, setActiveOutlet } = useAuth();
+  const { user, activeOutlet, activeWarehouse, setActiveOutlet, warehouses } = useAuth();
   const { locale } = useI18n();
   const { showToast } = useToast();
 
@@ -216,6 +217,8 @@ export default function PosPage() {
   const [openFloatInput, setOpenFloatInput] = useState('100000');
   const [selectedRegisterId, setSelectedRegisterId] = useState('');
   const [openingInProgress, setOpeningInProgress] = useState(false);
+  const [outletActiveSessions, setOutletActiveSessions] = useState<any[]>([]);
+  const loadRequestIdRef = useRef<number>(0);
 
   // Product & Catalog State
   const [products, setProducts] = useState<PosProduct[]>([]);
@@ -631,6 +634,7 @@ export default function PosPage() {
       const outList = Array.isArray(outletsRes) ? outletsRes : (outletsRes as any)?.data || [];
 
       setRegisters(regList);
+      setOutletActiveSessions(sessionsList);
       setCategories(catList);
       const validPMs = pmList.filter((p: any) => p.type);
       setPaymentMethods(validPMs);
@@ -645,23 +649,24 @@ export default function PosPage() {
       if (outList.length > 0) {
         const targetOutletObj = (targetOutletId ? outList.find((o: any) => o.id === targetOutletId) : null) || outList[0];
         setOpenOutletId(targetOutletObj.id);
-        const salesWh = targetOutletObj.warehouses?.filter((w: any) => w.isSalesWarehouse);
-        const chosenWh = (salesWh && salesWh.length > 0) ? salesWh[0] : targetOutletObj.warehouses?.[0];
+        const outletWhs = (targetOutletObj.warehouses && targetOutletObj.warehouses.length > 0) ? targetOutletObj.warehouses : warehouses;
+        const salesWh = outletWhs?.filter((w: any) => w.isSalesWarehouse);
+        const chosenWh = (salesWh && salesWh.length > 0) ? salesWh[0] : outletWhs?.[0];
         setOpenWarehouseId(chosenWh?.id || '');
-        const activeRegs = targetOutletObj.registers?.filter((r: any) => r.status === 'ACTIVE' || !r.status) || targetOutletObj.registers || [];
-        setSelectedRegisterId(activeRegs[0]?.id || targetOutletObj.registers?.[0]?.id || '');
+        const outletRegs = (targetOutletObj.registers && targetOutletObj.registers.length > 0) ? targetOutletObj.registers : regList;
+        const activeRegs = outletRegs?.filter((r: any) => r.status === 'ACTIVE' || !r.status) || [];
+        // Prioritize register that is NOT currently occupied by any cashier in sessionsList
+        const availableReg = activeRegs.find((r: any) => !sessionsList.some((s: any) => s.registerId === r.id));
+        setSelectedRegisterId(availableReg?.id || activeRegs[0]?.id || outletRegs?.[0]?.id || '');
       }
 
-      // Check if there is an active session specifically in the active header outlet:
+      // STRICT BR: A cashier's active session is strictly THEIR OWN session (currSessionRes).
+      // Sessions belonging to other users can NEVER be auto-selected, inherited, or used.
       let matchingSession: PosSession | null = null;
-      if (targetOutletId) {
-        if (currSessionRes && currSessionRes.outletId === targetOutletId) {
+      if (currSessionRes) {
+        if (!targetOutletId || currSessionRes.outletId === targetOutletId) {
           matchingSession = currSessionRes;
-        } else {
-          matchingSession = sessionsList.find((s: any) => s.outletId === targetOutletId) || null;
         }
-      } else {
-        matchingSession = currSessionRes || (sessionsList.length > 0 ? sessionsList[0] : null);
       }
 
       // Check if cashier has an open session in a DIFFERENT outlet:
@@ -675,8 +680,12 @@ export default function PosPage() {
       } else {
         setActiveSession(null);
         setCart(null);
-        // Do not auto-open modal if cashier has an open shift in another outlet to avoid confusion
-        setOpenSessionModal(false);
+        // Cashier MUST open a session! Auto-open modal unless they have an active shift in another outlet
+        if (!otherSession) {
+          setOpenSessionModal(true);
+        } else {
+          setOpenSessionModal(false);
+        }
       }
     } catch (err: any) {
       showNotification('error', err.message || 'Gagal memuat sesi kasir');
@@ -699,17 +708,20 @@ export default function PosPage() {
   // Auto-sync open session form fields whenever activeOutlet or outletsData updates
   useEffect(() => {
     const targetOutletId = (activeOutlet && activeOutlet.id !== 'ALL') ? activeOutlet.id : openOutletId;
-    if (outletsData.length > 0 && targetOutletId) {
-      const targetOutletObj = outletsData.find((o: any) => o.id === targetOutletId) || outletsData[0];
+    if (outletsData.length > 0) {
+      const targetOutletObj = (targetOutletId ? outletsData.find((o: any) => o.id === targetOutletId) : null) || outletsData[0];
       if (targetOutletObj) {
         setOpenOutletId(targetOutletObj.id);
-        const salesWh = targetOutletObj.warehouses?.find((w: any) => w.isSalesWarehouse) || targetOutletObj.warehouses?.[0];
+        const outletWhs = (targetOutletObj.warehouses && targetOutletObj.warehouses.length > 0) ? targetOutletObj.warehouses : warehouses;
+        const salesWh = outletWhs?.find((w: any) => w.isSalesWarehouse) || outletWhs?.[0];
         setOpenWarehouseId(salesWh?.id || '');
-        const activeRegs = targetOutletObj.registers?.filter((r: any) => r.status === 'ACTIVE' || !r.status) || targetOutletObj.registers || [];
-        setSelectedRegisterId(activeRegs[0]?.id || targetOutletObj.registers?.[0]?.id || '');
+        const outletRegs = (targetOutletObj.registers && targetOutletObj.registers.length > 0) ? targetOutletObj.registers : registers;
+        const activeRegs = outletRegs?.filter((r: any) => r.status === 'ACTIVE' || !r.status) || [];
+        const availableReg = activeRegs.find((r: any) => !outletActiveSessions.some((s: any) => s.registerId === r.id));
+        setSelectedRegisterId(availableReg?.id || activeRegs[0]?.id || outletRegs?.[0]?.id || '');
       }
     }
-  }, [activeOutlet?.id, openOutletId, outletsData]);
+  }, [activeOutlet?.id, openOutletId, outletsData, warehouses, registers, outletActiveSessions]);
 
   // Helper to resolve warehouse name from session or context
   const getSessionWarehouseName = (session: PosSession | null) => {
@@ -756,13 +768,16 @@ export default function PosPage() {
   }, []);
 
   // Load Products Catalog with Pagination & Infinite Scroll
-  const loadProducts = async (reset: boolean = true) => {
+  const loadProducts = async (reset: boolean = true, overrideWhId?: string) => {
+    const requestId = ++loadRequestIdRef.current;
     // POS transactions and stock checks MUST use the active session's outlet & warehouse
     const targetOutletId = activeSession?.outletId || activeOutlet?.id || '';
     const targetWhId =
+      overrideWhId ||
       activeSession?.warehouseId ||
       openWarehouseId ||
       activeWarehouse?.id ||
+      (targetOutletId ? warehouses?.find((w: any) => w.outletId === targetOutletId && w.isSalesWarehouse)?.id : '') ||
       '';
 
     const targetPage = reset ? 1 : productPage + 1;
@@ -792,6 +807,8 @@ export default function PosPage() {
         params.append('search', searchQuery.trim());
       }
       const res = await api.get<any>(`/catalog/products?${params.toString()}`);
+      if (requestId !== loadRequestIdRef.current) return;
+
       const newItems = Array.isArray(res) ? res : (res as any)?.items || (res as any)?.data || [];
       const total = typeof (res as any)?.total === 'number' ? (res as any).total : newItems.length;
       setTotalProductsCount(total);
@@ -814,10 +831,14 @@ export default function PosPage() {
         setHasMoreProducts(true);
       }
     } catch (err: any) {
-      console.warn('Could not load products:', err);
+      if (requestId === loadRequestIdRef.current) {
+        console.warn('Could not load products:', err);
+      }
     } finally {
-      setLoadingProducts(false);
-      setLoadingMoreProducts(false);
+      if (requestId === loadRequestIdRef.current) {
+        setLoadingProducts(false);
+        setLoadingMoreProducts(false);
+      }
     }
   };
 
@@ -896,15 +917,17 @@ export default function PosPage() {
       return;
     }
 
-    // Strictly resolve warehouse belonging to target outlet
-    const outletWhs = targetOutletObj.warehouses || [];
+    // Strictly resolve warehouse belonging to target outlet (must be sales warehouse)
+    const outletWhs = (targetOutletObj.warehouses && targetOutletObj.warehouses.length > 0)
+      ? targetOutletObj.warehouses
+      : (warehouses || []).filter((w: any) => w.outletId === targetOutletObj.id);
+    const salesWhs = outletWhs.filter((w: any) => w.isSalesWarehouse);
     let whId = openWarehouseId;
-    if (!outletWhs.some((w: any) => w.id === whId)) {
-      const salesWh = outletWhs.find((w: any) => w.isSalesWarehouse) || outletWhs[0];
-      whId = salesWh?.id || '';
+    if (!salesWhs.some((w: any) => w.id === whId)) {
+      whId = salesWhs[0]?.id || '';
     }
     if (!whId) {
-      showNotification('error', `Outlet ${targetOutletObj.name} belum memiliki gudang aktif.`);
+      showNotification('error', `Outlet ${targetOutletObj.name} belum memiliki gudang penjualan (Sales Warehouse) yang aktif.`);
       return;
     }
 
@@ -914,6 +937,7 @@ export default function PosPage() {
         outletId: targetOutletObj.id,
         warehouseId: whId,
         registerId: regId,
+        openingCashFloat: parseFloat(openFloatInput) || 0,
         openingBalance: parseFloat(openFloatInput) || 0,
       };
       const res = await api.post<PosSession>('/pos/sessions/open', payload);
@@ -931,6 +955,54 @@ export default function PosPage() {
       }
     } finally {
       setOpeningInProgress(false);
+    }
+  };
+
+  // Available warehouses in active session's outlet (Strictly sales warehouses for POS)
+  const availableSessionWarehouses = useMemo(() => {
+    if (!activeSession) return [];
+    const sessOutletId = activeSession.outletId || activeOutlet?.id;
+    const outObj = outletsData.find((o) => o.id === sessOutletId);
+    const whList = (outObj?.warehouses && outObj.warehouses.length > 0)
+      ? outObj.warehouses
+      : (warehouses || []).filter((w: any) => !sessOutletId || w.outletId === sessOutletId);
+    return whList.filter((w: any) => w.isSalesWarehouse);
+  }, [activeSession, activeOutlet?.id, outletsData, warehouses]);
+
+  const [switchingWarehouse, setSwitchingWarehouse] = useState(false);
+
+  const handleSwitchWarehouse = async (newWhId: string) => {
+    if (!activeSession || !newWhId || newWhId === activeSession.warehouseId || switchingWarehouse) return;
+
+    if (cart && cart.lines && cart.lines.length > 0) {
+      const confirmed = window.confirm(
+        locale === 'id'
+          ? 'Mengganti gudang aktif akan mengosongkan keranjang belanja yang sedang berjalan. Lanjutkan?'
+          : 'Switching active warehouse will reset the current cart. Proceed?'
+      );
+      if (!confirmed) return;
+    }
+
+    setSwitchingWarehouse(true);
+    try {
+      const updatedSession = await api.put<any>(`/pos/sessions/${activeSession.id}/warehouse`, { warehouseId: newWhId });
+      setActiveSession((prev) => {
+        if (!prev) return updatedSession;
+        return {
+          ...prev,
+          warehouseId: updatedSession.warehouseId || newWhId,
+          warehouse: updatedSession.warehouse || prev.warehouse,
+        };
+      });
+      if (cart) {
+        setCart({ ...cart, lines: [], subtotal: 0, taxTotal: 0, discountTotal: 0, grandTotal: 0 });
+      }
+      showNotification('success', locale === 'id' ? 'Gudang sesi kasir berhasil dialihkan' : 'Cashier warehouse switched successfully');
+      loadProducts(true, newWhId);
+    } catch (err: any) {
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal mengganti gudang sesi' : 'Failed to switch session warehouse'));
+    } finally {
+      setSwitchingWarehouse(false);
     }
   };
 
@@ -1064,6 +1136,10 @@ export default function PosPage() {
   // Assign Customer
   const handleAssignCustomer = async (cust?: Customer) => {
     if (!cart) return;
+    if (cust && cust.status === 'BLOCKED') {
+      showNotification('error', `Pelanggan "${cust.name}" sedang DIBLOKIR (BLOCKED). Transaksi kasir tidak diizinkan.`);
+      return;
+    }
     try {
       const res = await api.put<PosCart>(`/pos/carts/${cart.id}/customer`, {
         customerId: cust ? cust.id : null,
@@ -1690,23 +1766,54 @@ export default function PosPage() {
                   </span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, fontSize: '11px', color: 'var(--text-muted)' }}>
-                  <span
-                    style={{
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                      maxWidth: '160px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '3px',
-                      color: 'var(--brand-ocean, #0284c7)',
-                      fontWeight: 500,
-                    }}
-                    title={`Gudang: ${getSessionWarehouseName(activeSession)}`}
-                  >
-                    <span>📦</span>
-                    <span>{getSessionWarehouseName(activeSession)}</span>
-                  </span>
+                  {availableSessionWarehouses.length > 1 ? (
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                      <span title={locale === 'id' ? 'Gudang Sumber Stok' : 'Stock Source Warehouse'}>📦</span>
+                      <select
+                        aria-label="Pilih Gudang Sesi Kasir"
+                        value={activeSession.warehouseId || activeSession.warehouse?.id || ''}
+                        disabled={switchingWarehouse}
+                        onChange={(e) => handleSwitchWarehouse(e.target.value)}
+                        style={{
+                          background: 'rgba(2, 132, 199, 0.08)',
+                          border: '1px solid rgba(2, 132, 199, 0.3)',
+                          borderRadius: '6px',
+                          padding: '2px 6px',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          color: 'var(--brand-ocean, #0284c7)',
+                          cursor: 'pointer',
+                          outline: 'none',
+                          maxWidth: '160px',
+                        }}
+                        title={locale === 'id' ? 'Klik untuk mengganti gudang aktif shift kasir' : 'Click to switch active cashier warehouse'}
+                      >
+                        {availableSessionWarehouses.map((w: any) => (
+                          <option key={w.id} value={w.id}>
+                            {w.name} {w.isSalesWarehouse ? '✓' : ''}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : (
+                    <span
+                      style={{
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                        maxWidth: '160px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '3px',
+                        color: 'var(--brand-ocean, #0284c7)',
+                        fontWeight: 500,
+                      }}
+                      title={`Gudang: ${getSessionWarehouseName(activeSession)}`}
+                    >
+                      <span>📦</span>
+                      <span>{getSessionWarehouseName(activeSession)}</span>
+                    </span>
+                  )}
                   <span style={{ color: 'var(--border-color, #cbd5e1)', fontSize: '9px' }}>•</span>
                   <span
                     style={{
@@ -2000,7 +2107,8 @@ export default function PosPage() {
                   e.preventDefault();
                   const q = searchQuery.trim();
                   try {
-                    const prod = await api.get<any>(`/catalog/products/by-barcode/${encodeURIComponent(q)}`);
+                    const targetWhId = activeSession?.warehouseId || openWarehouseId || activeWarehouse?.id || '';
+                    const prod = await api.get<any>(`/catalog/products/by-barcode/${encodeURIComponent(q)}${targetWhId ? `?warehouseId=${targetWhId}` : ''}`);
                     if (prod && prod.id) {
                       handleAddToCart(prod);
                       setSearchQuery('');
@@ -3903,10 +4011,17 @@ export default function PosPage() {
                 (c.phone && c.phone.includes(customerSearch))
               )
               .map((c) => {
+                const isBlocked = c.status === 'BLOCKED';
                 const tierName = c.memberLevel?.name || 'Member';
-                const tierColor = tierName.toLowerCase().includes('diamond') ? 'badge-info' :
-                                  tierName.toLowerCase().includes('gold') ? 'badge-warning' :
-                                  tierName.toLowerCase().includes('platinum') ? 'badge-primary' : 'badge-subtle';
+                const tierColor = isBlocked
+                  ? 'badge-danger'
+                  : tierName.toLowerCase().includes('diamond')
+                  ? 'badge-info'
+                  : tierName.toLowerCase().includes('gold')
+                  ? 'badge-warning'
+                  : tierName.toLowerCase().includes('platinum')
+                  ? 'badge-primary'
+                  : 'badge-subtle';
                 const isSelected = cart?.customerId === c.id;
 
                 return (
@@ -3920,29 +4035,105 @@ export default function PosPage() {
                       width: '100%',
                       padding: '12px 16px',
                       borderRadius: '8px',
-                      border: isSelected ? '2px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
-                      background: isSelected ? 'rgba(37, 141, 203, 0.14)' : 'var(--bg-canvas)',
-                      color: 'var(--text-main)',
-                      cursor: 'pointer',
+                      border: isBlocked
+                        ? '1px solid var(--color-danger)'
+                        : isSelected
+                        ? '2px solid var(--brand-ocean)'
+                        : '1px solid var(--border-subtle)',
+                      background: isBlocked
+                        ? 'rgba(239, 68, 68, 0.08)'
+                        : isSelected
+                        ? 'rgba(37, 141, 203, 0.14)'
+                        : 'var(--bg-canvas)',
+                      color: isBlocked ? 'var(--text-muted)' : 'var(--text-main)',
+                      cursor: isBlocked ? 'not-allowed' : 'pointer',
                       textAlign: 'left',
                       transition: 'all 0.15s ease',
+                      opacity: isBlocked ? 0.75 : 1,
                     }}
-                    onClick={() => handleAssignCustomer(c)}
+                    onClick={() => {
+                      if (isBlocked) {
+                        showNotification(
+                          'error',
+                          `Pelanggan "${c.name}" sedang DIBLOKIR (BLOCKED). Transaksi kasir tidak diizinkan.`,
+                        );
+                        return;
+                      }
+                      handleAssignCustomer(c);
+                    }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      <div style={{ fontSize: '20px', background: 'rgba(255,255,255,0.06)', padding: '8px', borderRadius: '8px' }}>👤</div>
+                      <div
+                        style={{
+                          fontSize: '20px',
+                          background: isBlocked ? 'rgba(239, 68, 68, 0.15)' : 'rgba(255,255,255,0.06)',
+                          padding: '8px',
+                          borderRadius: '8px',
+                        }}
+                      >
+                        {isBlocked ? '🚫' : '👤'}
+                      </div>
                       <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text-main)' }}>{c.name}</span>
-                          <span className={`badge ${tierColor}`} style={{ fontSize: '11px' }}>{tierName}</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <span
+                            style={{
+                              fontWeight: 700,
+                              fontSize: '14px',
+                              color: isBlocked ? 'var(--color-danger)' : 'var(--text-main)',
+                              textDecoration: isBlocked ? 'line-through' : 'none',
+                            }}
+                          >
+                            {c.name}
+                          </span>
+                          {isBlocked ? (
+                            <span
+                              className="badge"
+                              style={{
+                                fontSize: '11px',
+                                background: 'var(--color-danger)',
+                                color: '#fff',
+                                fontWeight: 700,
+                              }}
+                            >
+                              🚫 DIBLOKIR / BLOCKED
+                            </span>
+                          ) : (
+                            <span className={`badge ${tierColor}`} style={{ fontSize: '11px' }}>
+                              {tierName}
+                            </span>
+                          )}
                         </div>
                         <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                          📱 {c.phone || '-'} • 🪙 <strong style={{ color: 'var(--color-warning)' }}>{c.redeemablePoints || 0} pts</strong>
+                          {isBlocked ? (
+                            <span style={{ color: 'var(--color-danger)', fontWeight: 600 }}>
+                              ⚠️ Akun pelanggan ditangguhkan (Kredit macet/masalah). Tidak dapat bertransaksi.
+                            </span>
+                          ) : (
+                            <>📱 {c.phone || '-'} • 🪙 <strong style={{ color: 'var(--color-warning)' }}>{c.redeemablePoints || 0} pts</strong></>
+                          )}
                         </div>
                       </div>
                     </div>
-                    <div style={{ textAlign: 'right' }}>
-                      <span style={{ fontSize: '12px', color: 'var(--brand-ocean)', fontWeight: 600 }}>Pilih →</span>
+                    <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                      {isBlocked ? (
+                        <span
+                          style={{
+                            fontSize: '11px',
+                            color: 'var(--color-danger)',
+                            fontWeight: 700,
+                            border: '1px solid var(--color-danger)',
+                            padding: '3px 8px',
+                            borderRadius: '4px',
+                            background: 'rgba(239, 68, 68, 0.12)',
+                          }}
+                        >
+                          🚫 DIBLOKIR
+                        </span>
+                      ) : (
+                        <span style={{ fontSize: '12px', color: 'var(--brand-ocean)', fontWeight: 600 }}>
+                          Pilih →
+                        </span>
+                      )}
                     </div>
                   </button>
                 );
@@ -4640,11 +4831,18 @@ export default function PosPage() {
           </div>
 
           {(() => {
-            const currentOpenOutlet = outletsData.find((o) => o.id === (activeOutlet?.id && activeOutlet.id !== 'ALL' ? activeOutlet.id : openOutletId)) || outletsData[0];
-            const outletWhs = currentOpenOutlet?.warehouses || [];
-            const salesWhs = outletWhs.filter((w: any) => w.isSalesWarehouse);
-            const selectableWarehouses = salesWhs.length > 0 ? salesWhs : outletWhs;
-            const selectableRegisters = (currentOpenOutlet?.registers || registers || []).filter((r: any) => r.status === 'ACTIVE' || !r.status);
+            const currentOpenOutlet = (activeOutlet && activeOutlet.id !== 'ALL' ? outletsData.find((o) => o.id === activeOutlet.id) : null) ||
+              outletsData.find((o) => o.id === openOutletId) ||
+              outletsData[0] ||
+              activeOutlet;
+            const outletWhs = (currentOpenOutlet?.warehouses && currentOpenOutlet.warehouses.length > 0)
+              ? currentOpenOutlet.warehouses
+              : (warehouses || []);
+            const selectableWarehouses = outletWhs.filter((w: any) => w.isSalesWarehouse);
+            const outletRegs = (currentOpenOutlet?.registers && currentOpenOutlet.registers.length > 0)
+              ? currentOpenOutlet.registers
+              : (registers || []);
+            const selectableRegisters = outletRegs.filter((r: any) => r.status === 'ACTIVE' || !r.status);
             const isOutletNonActive = currentOpenOutlet?.status && currentOpenOutlet?.status !== 'ACTIVE';
 
             const statusNames: Record<string, string> = {
@@ -4727,12 +4925,17 @@ export default function PosPage() {
                       style={{ height: '40px' }}
                       disabled={isOutletNonActive}
                     >
-                      <option value="">-- Pilih Register --</option>
-                      {selectableRegisters.map((r: any) => (
-                        <option key={r.id} value={r.id}>
-                          🖥️ {r.name} ({r.code})
-                        </option>
-                      ))}
+                      <option value="">-- {locale === 'id' ? 'Pilih Register' : 'Select Register'} --</option>
+                      {selectableRegisters.map((r: any) => {
+                        const occupiedSession = outletActiveSessions.find((s: any) => s.registerId === r.id);
+                        const isOccupied = !!occupiedSession;
+                        const occupiedName = occupiedSession?.cashier?.displayName || occupiedSession?.cashier?.email || (locale === 'id' ? 'Kasir Lain' : 'Other Cashier');
+                        return (
+                          <option key={r.id} value={r.id} disabled={isOccupied}>
+                            🖥️ {r.name} ({r.code}) {isOccupied ? `— ⚠️ Sedang Digunakan (${occupiedName})` : `— ✅ ${locale === 'id' ? 'Tersedia' : 'Available'}`}
+                          </option>
+                        );
+                      })}
                     </select>
                   </div>
 
@@ -4765,9 +4968,9 @@ export default function PosPage() {
                   <input
                     type="text"
                     className="form-input"
-                    value={user?.displayName || user?.email || 'Kasir'}
+                    value={user?.displayName || user?.email || (locale === 'id' ? 'Kasir Bertugas' : 'Active Cashier')}
                     disabled
-                    style={{ background: 'var(--bg-canvas)', opacity: 0.85, height: '40px' }}
+                    style={{ background: 'var(--bg-canvas)', opacity: 0.95, height: '40px', fontWeight: 600 }}
                   />
                 </div>
 

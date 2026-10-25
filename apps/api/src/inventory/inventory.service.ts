@@ -9,10 +9,16 @@ import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { CompanyService } from '../company/company.service';
 import {
+  BulkStockAdjustmentDto,
   CreateProductLotDto,
+  CreateStockOpnameDto,
+  ImportStockOpnameDto,
+  UpdateStockOpnameDto,
+  ReconcileStockOpnameDto,
   RecordStockMovementDto,
   ReleaseReservationDto,
   ReserveStockDto,
+  StockMovementTypeEnum,
 } from './inventory.dto';
 
 @Injectable()
@@ -69,10 +75,30 @@ export class InventoryService {
     return lot;
   }
 
-  async listLots(organizationId: string, productId: string) {
-    return this.db.productLot.findMany({
+  async listLots(organizationId: string, productId: string, warehouseId?: string) {
+    const lots = await this.db.productLot.findMany({
       where: { organizationId, productId },
+      include: {
+        stockBalances: warehouseId ? { where: { warehouseId } } : true,
+      },
       orderBy: { createdAt: 'desc' },
+    });
+
+    return lots.map((lot) => {
+      const balance = lot.stockBalances?.[0];
+      return {
+        id: lot.id,
+        organizationId: lot.organizationId,
+        productId: lot.productId,
+        lotNumber: lot.lotNumber,
+        manufactureDate: lot.manufactureDate,
+        expiryDate: lot.expiryDate,
+        supplierId: lot.supplierId,
+        createdAt: lot.createdAt,
+        qtyOnHand: balance?.qtyOnHand ?? 0,
+        qtyAvailable: balance?.qtyAvailable ?? 0,
+        qtyReserved: balance?.qtyReserved ?? 0,
+      };
     });
   }
 
@@ -97,9 +123,57 @@ export class InventoryService {
       };
     }
 
+    // Handle new lot creation if lotNumber is provided
+    if (dto.lotNumber && dto.lotNumber.trim()) {
+      const trimmedLotNumber = dto.lotNumber.trim();
+      let lot = await this.db.productLot.findFirst({
+        where: {
+          organizationId,
+          productId: product.id,
+          lotNumber: trimmedLotNumber,
+        },
+      });
+      if (lot) {
+        dto.lotId = lot.id;
+        if (dto.expiryDate && !lot.expiryDate) {
+          await this.db.productLot.update({
+            where: { id: lot.id },
+            data: { expiryDate: new Date(dto.expiryDate) },
+          });
+        }
+      } else {
+        const newLot = await this.db.productLot.create({
+          data: {
+            organizationId,
+            productId: product.id,
+            lotNumber: trimmedLotNumber,
+            expiryDate: dto.expiryDate ? new Date(dto.expiryDate) : null,
+          },
+        });
+        dto.lotId = newLot.id;
+      }
+    }
+
     // Lot tracking invariant validation
     if (product.isLotTracked && !dto.lotId) {
-      throw new BadRequestException(`Product ${product.name} requires a lot ID for stock tracking`);
+      if (dto.referenceType === 'STOCK_OPNAME') {
+        let lot = await this.db.productLot.findFirst({
+          where: { productId: product.id, organizationId },
+          orderBy: [{ createdAt: 'desc' }],
+        });
+        if (!lot) {
+          lot = await this.db.productLot.create({
+            data: {
+              organizationId,
+              productId: product.id,
+              lotNumber: `LOT-${product.sku || product.code || 'OPN'}-01`,
+            },
+          });
+        }
+        dto.lotId = lot.id;
+      } else {
+        throw new BadRequestException(`Produk ${product.name} wajib memilih nomor lot yang ada atau memasukkan nomor lot baru.`);
+      }
     }
 
     // Expiry tracking invariant validation
@@ -107,19 +181,14 @@ export class InventoryService {
       const lot = await this.db.productLot.findFirst({
         where: { id: dto.lotId, organizationId },
       });
-      if (lot?.expiryDate && new Date(lot.expiryDate) < new Date()) {
-        throw new BadRequestException(`Lot ${lot.lotNumber} has expired on ${lot.expiryDate.toISOString()}`);
+      const isOutflow = ['OUT', 'TRANSFER_OUT', 'ADJUSTMENT_OUT', 'POS_SALE', 'PURCHASE_RETURN'].includes(dto.movementType);
+      if (!isOutflow && lot?.expiryDate && new Date(lot.expiryDate) < new Date()) {
+        throw new BadRequestException(`Lot ${lot.lotNumber} sudah kedaluwarsa pada ${lot.expiryDate.toISOString().slice(0, 10)}`);
       }
     }
 
-    // Resolve negative stock policy: Product-level setting takes priority if not null, otherwise fallback to Organization/General setting
-    const org = await this.db.organization.findUnique({
-      where: { id: organizationId },
-    });
-    const blockNegativeStock =
-      product.blockNegativeStock !== null && product.blockNegativeStock !== undefined
-        ? product.blockNegativeStock
-        : (org?.blockNegativeStock ?? true);
+    // Resolve negative stock policy: Outlet setting override > Product setting > Organization setting
+    const blockNegativeStock = await this.resolveBlockNegativeStock(organizationId, dto.warehouseId, product);
 
     // Get current balance
     const currentBalance = await this.db.stockBalance.findFirst({
@@ -260,6 +329,129 @@ export class InventoryService {
     });
 
     return movement;
+  }
+
+  // -------------------------------------------------------------------------
+  // BULK STOCK ADJUSTMENT (IMPORT)
+  // -------------------------------------------------------------------------
+
+  async bulkAdjustMovements(organizationId: string, actorUserId: string, dto: BulkStockAdjustmentDto) {
+    if (!dto.items || dto.items.length === 0) {
+      throw new BadRequestException('Daftar baris penyesuaian stok tidak boleh kosong.');
+    }
+
+    // Verify supervisor PIN if provided or required
+    if (dto.supervisorPin || dto.supervisorUserId) {
+      const allowedRoles = ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
+      const auth = await this.companyService.verifyRolePin(
+        organizationId,
+        dto.supervisorPin,
+        allowedRoles,
+        dto.supervisorUserId,
+      );
+      if (!auth.authorized) {
+        throw new ForbiddenException(
+          `Penyesuaian stok memerlukan PIN Supervisor dari jabatan/role terpilih: ${allowedRoles.join(', ')}`,
+        );
+      }
+    }
+
+    // Preload warehouses and products for quick lookup
+    const [warehouses, products] = await Promise.all([
+      this.db.warehouse.findMany({ where: { organizationId } }),
+      this.db.product.findMany({ where: { organizationId } }),
+    ]);
+
+    const warehouseMap = new Map<string, any>();
+    warehouses.forEach((w) => {
+      warehouseMap.set(w.id, w);
+      warehouseMap.set(w.code.toLowerCase(), w);
+      warehouseMap.set(w.name.toLowerCase(), w);
+    });
+
+    const productMap = new Map<string, any>();
+    products.forEach((p) => {
+      productMap.set(p.id, p);
+      if (p.sku) productMap.set(p.sku.toLowerCase(), p);
+      if (p.code) productMap.set(p.code.toLowerCase(), p);
+      if (p.barcode) productMap.set(p.barcode.toLowerCase(), p);
+    });
+
+    const results: any[] = [];
+    const errors: string[] = [];
+
+    for (let i = 0; i < dto.items.length; i++) {
+      const item = dto.items[i];
+      if (!item) continue;
+      const rowNum = i + 1;
+
+      // Resolve warehouse
+      let wh = null;
+      if (item.warehouseId && warehouseMap.has(item.warehouseId)) {
+        wh = warehouseMap.get(item.warehouseId);
+      } else if (item.warehouseCode && warehouseMap.has(item.warehouseCode.toLowerCase())) {
+        wh = warehouseMap.get(item.warehouseCode.toLowerCase());
+      }
+      if (!wh) {
+        errors.push(`Baris ${rowNum}: Gudang tidak ditemukan (${item.warehouseCode || item.warehouseId || 'kosong'})`);
+        continue;
+      }
+
+      // Resolve product
+      let prd = null;
+      if (item.productId && productMap.has(item.productId)) {
+        prd = productMap.get(item.productId);
+      } else if (item.sku && productMap.has(item.sku.toLowerCase())) {
+        prd = productMap.get(item.sku.toLowerCase());
+      } else if (item.barcode && productMap.has(item.barcode.toLowerCase())) {
+        prd = productMap.get(item.barcode.toLowerCase());
+      }
+      if (!prd) {
+        errors.push(`Baris ${rowNum}: Produk tidak ditemukan (${item.sku || item.barcode || item.productId || 'kosong'})`);
+        continue;
+      }
+
+      try {
+        const movementType = (item.movementType === StockMovementTypeEnum.ADJUSTMENT_OUT || (item.movementType as string) === 'OUT' || (item.movementType as string) === 'ADJUSTMENT_OUT')
+          ? StockMovementTypeEnum.ADJUSTMENT_OUT
+          : StockMovementTypeEnum.ADJUSTMENT_IN;
+
+        const recordDto: RecordStockMovementDto = {
+          warehouseId: wh.id,
+          productId: prd.id,
+          movementType,
+          quantity: Math.abs(item.quantity),
+          unitCost: item.unitCost !== undefined && item.unitCost !== null && item.unitCost >= 0 ? item.unitCost : prd.basePurchasePrice,
+          referenceType: 'MANUAL_ADJUSTMENT',
+          referenceId: item.referenceId || `ADJ-IMP-${Date.now().toString().slice(-6)}`,
+          notes: item.notes || 'Import Penyesuaian Stok Massal',
+          lotId: item.lotId,
+          lotNumber: item.lotNumber,
+          expiryDate: item.expiryDate,
+          supervisorUserId: dto.supervisorUserId,
+          supervisorPin: dto.supervisorPin,
+        };
+
+        const res = await this.recordMovement(organizationId, actorUserId, recordDto);
+        results.push(res);
+      } catch (err: any) {
+        errors.push(`Baris ${rowNum} (${prd.name}): ${err.message || 'Gagal memproses penyesuaian'}`);
+      }
+    }
+
+    if (results.length === 0 && errors.length > 0) {
+      throw new BadRequestException({
+        message: 'Gagal meng-import penyesuaian stok. Periksa kesalahan berikut:',
+        errors,
+      });
+    }
+
+    return {
+      success: true,
+      count: results.length,
+      errors: errors.length > 0 ? errors : undefined,
+      message: `Berhasil mencatat ${results.length} penyesuaian stok.${errors.length > 0 ? ` (${errors.length} baris gagal)` : ''}`,
+    };
   }
 
   // -------------------------------------------------------------------------
@@ -451,8 +643,8 @@ export class InventoryService {
     }
 
     if (remaining > 0) {
-      const org = await this.db.organization.findUnique({ where: { id: organizationId } });
-      if (org?.blockNegativeStock ?? true) {
+      const blockNegativeStock = await this.resolveBlockNegativeStock(organizationId, warehouseId, product);
+      if (blockNegativeStock) {
         throw new BadRequestException(
           `Cannot allocate ${qtyNeeded} units for product ${product.name}. Available: ${qtyNeeded - remaining}`,
         );
@@ -487,8 +679,7 @@ export class InventoryService {
       return { reserved: false, reason: 'Product not storable or combo' };
     }
 
-    const org = await this.db.organization.findUnique({ where: { id: organizationId } });
-    const blockNegativeStock = org?.blockNegativeStock ?? true;
+    const blockNegativeStock = await this.resolveBlockNegativeStock(organizationId, dto.warehouseId, product);
     const ttlMinutes = dto.ttlMinutes ?? 15;
     const expiresAt = new Date(Date.now() + ttlMinutes * 60 * 1000);
 
@@ -1049,20 +1240,24 @@ export class InventoryService {
           currentAvailable: totalAvailable,
           avgCost,
           totalValuation: (startDate || endDate ? endingStock : totalOnHand) * avgCost,
-          lots: p.stockBalances
-            .filter((b: any) => b.lotId && b.lot)
-            .map((b: any) => ({
-              lotId: b.lot.id,
-              lotNumber: b.lot.lotNumber,
-              expiryDate: b.lot.expiryDate,
-              qtyOnHand: b.qtyOnHand,
-              qtyReserved: b.qtyReserved,
-              qtyAvailable: b.qtyAvailable,
-              avgCost: b.avgCost,
-              warehouseId: b.warehouseId,
-              warehouseName: b.warehouse?.name || '-',
-              outletName: b.warehouse?.outlet?.name || '-',
-            })),
+          lots: (() => {
+            const existingLotBalances = p.stockBalances
+              .filter((b: any) => b.lotId && b.lot)
+              .map((b: any) => ({
+                lotId: b.lot.id,
+                lotNumber: b.lot.lotNumber,
+                expiryDate: b.lot.expiryDate,
+                qtyOnHand: b.qtyOnHand,
+                qtyReserved: b.qtyReserved,
+                qtyAvailable: b.qtyAvailable,
+                avgCost: b.avgCost,
+                warehouseId: b.warehouseId,
+                warehouseName: b.warehouse?.name || '-',
+                outletName: b.warehouse?.outlet?.name || '-',
+              }));
+
+            return existingLotBalances;
+          })(),
         };
       }),
     );
@@ -1489,6 +1684,750 @@ export class InventoryService {
     }
 
     return { success: true, reconciledCount: balanceMap.size };
+  }
+
+  // -------------------------------------------------------------------------
+  // OUTLET NEGATIVE STOCK RESOLUTION HELPER
+  // -------------------------------------------------------------------------
+
+  async resolveBlockNegativeStock(
+    organizationId: string,
+    warehouseId: string,
+    product: { blockNegativeStock?: boolean | null },
+  ): Promise<boolean> {
+    const warehouse = await this.db.warehouse.findUnique({
+      where: { id: warehouseId },
+      include: { outlet: true },
+    });
+    const org = await this.db.organization.findUnique({
+      where: { id: organizationId },
+    });
+
+    // 1. Outlet allowNegativeStockMode setting (ALLOW / BLOCK)
+    if (warehouse?.outlet?.allowNegativeStockMode === 'ALLOW') {
+      return false;
+    }
+    if (warehouse?.outlet?.allowNegativeStockMode === 'BLOCK') {
+      return true;
+    }
+
+    // 2. Product-level override (if explicitly set)
+    if (product.blockNegativeStock !== null && product.blockNegativeStock !== undefined) {
+      return product.blockNegativeStock;
+    }
+
+    // 3. Organization global setting (fallback default true)
+    return org?.blockNegativeStock ?? true;
+  }
+
+  // -------------------------------------------------------------------------
+  // STOCK OPNAME & PHYSICAL COUNT
+  // -------------------------------------------------------------------------
+
+  async listStockOpnames(
+    organizationId: string,
+    query: {
+      warehouseId?: string;
+      status?: string;
+      search?: string;
+      page?: number;
+      limit?: number;
+      allowedOutletIds?: string[];
+    },
+  ) {
+    const page = Math.max(1, Number(query.page) || 1);
+    const limit = Math.max(1, Math.min(100, Number(query.limit) || 20));
+    const skip = (page - 1) * limit;
+
+    const where: any = { organizationId };
+
+    if (query.warehouseId) {
+      where.warehouseId = query.warehouseId;
+    } else if (query.allowedOutletIds && query.allowedOutletIds.length > 0) {
+      where.warehouse = { outletId: { in: query.allowedOutletIds } };
+    }
+
+    if (query.status && query.status !== 'ALL') {
+      where.status = query.status;
+    }
+
+    if (query.search && query.search.trim()) {
+      const q = query.search.trim();
+      where.OR = [
+        { opnameNumber: { contains: q } },
+        { notes: { contains: q } },
+        { warehouse: { name: { contains: q } } },
+        { reconciledBySupervisor: { contains: q } },
+      ];
+    }
+
+    const [total, items] = await Promise.all([
+      this.db.stockOpname.count({ where }),
+      this.db.stockOpname.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          warehouse: { include: { outlet: true } },
+          createdBy: { select: { id: true, displayName: true, email: true } },
+          lines: {
+            include: {
+              product: { select: { id: true, name: true, sku: true, barcode: true } },
+              lot: { select: { id: true, lotNumber: true, expiryDate: true } },
+            },
+          },
+        },
+      }),
+    ]);
+
+    const mapped = items.map((opn) => {
+      let totalVarianceQty = 0;
+      let totalVarianceValue = 0;
+      for (const l of opn.lines) {
+        totalVarianceQty += l.varianceQty;
+        totalVarianceValue += l.varianceQty * l.unitCost;
+      }
+      return {
+        id: opn.id,
+        opnameNumber: opn.opnameNumber,
+        warehouseId: opn.warehouseId,
+        warehouseName: opn.warehouse?.name || '-',
+        outletId: opn.warehouse?.outletId || '-',
+        outletName: opn.warehouse?.outlet?.name || '-',
+        status: opn.status,
+        opnameDate: opn.opnameDate,
+        createdAt: opn.createdAt,
+        reconciledAt: opn.reconciledAt,
+        reconciledBy: opn.reconciledBySupervisor || (opn.status === 'COMPLETED' ? 'Supervisor (PIN Verified)' : undefined),
+        totalItems: opn.lines.length,
+        totalVarianceQty,
+        totalVarianceValue,
+        notes: opn.notes,
+        lines: opn.lines.map((l) => ({
+          id: l.id,
+          productId: l.productId,
+          productName: l.product?.name || '-',
+          sku: l.product?.sku || '-',
+          barcode: l.product?.barcode || '-',
+          lotId: l.lotId,
+          lotNumber: l.lot?.lotNumber || undefined,
+          expiryDate: l.lot?.expiryDate ? l.lot.expiryDate.toISOString() : undefined,
+          expectedQty: l.expectedQty,
+          actualQty: l.actualQty,
+          varianceQty: l.varianceQty,
+          unitCost: l.unitCost,
+          notes: l.notes,
+        })),
+      };
+    });
+
+    return {
+      items: mapped,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
+
+  async getStockOpname(organizationId: string, id: string) {
+    const opn = await this.db.stockOpname.findFirst({
+      where: { id, organizationId },
+      include: {
+        warehouse: { include: { outlet: true } },
+        createdBy: { select: { id: true, displayName: true, email: true } },
+        lines: {
+          include: {
+            product: { select: { id: true, name: true, sku: true, barcode: true } },
+            lot: { select: { id: true, lotNumber: true, expiryDate: true } },
+          },
+        },
+      },
+    });
+
+    if (!opn) {
+      throw new NotFoundException(`Stock opname with ID ${id} not found`);
+    }
+
+    let totalVarianceQty = 0;
+    let totalVarianceValue = 0;
+    for (const l of opn.lines) {
+      totalVarianceQty += l.varianceQty;
+      totalVarianceValue += l.varianceQty * l.unitCost;
+    }
+
+    return {
+      id: opn.id,
+      opnameNumber: opn.opnameNumber,
+      warehouseId: opn.warehouseId,
+      warehouseName: opn.warehouse?.name || '-',
+      outletId: opn.warehouse?.outletId || '-',
+      outletName: opn.warehouse?.outlet?.name || '-',
+      status: opn.status,
+      opnameDate: opn.opnameDate,
+      createdAt: opn.createdAt,
+      reconciledAt: opn.reconciledAt,
+      reconciledBy: opn.reconciledBySupervisor || (opn.status === 'COMPLETED' ? 'Supervisor (PIN Verified)' : undefined),
+      totalItems: opn.lines.length,
+      totalVarianceQty,
+      totalVarianceValue,
+      notes: opn.notes,
+      lines: opn.lines.map((l) => ({
+        id: l.id,
+        productId: l.productId,
+        productName: l.product?.name || '-',
+        sku: l.product?.sku || '-',
+        barcode: l.product?.barcode || '-',
+        lotId: l.lotId,
+        lotNumber: l.lot?.lotNumber || undefined,
+        expiryDate: l.lot?.expiryDate ? l.lot.expiryDate.toISOString() : undefined,
+        expectedQty: l.expectedQty,
+        actualQty: l.actualQty,
+        varianceQty: l.varianceQty,
+        unitCost: l.unitCost,
+        notes: l.notes,
+      })),
+    };
+  }
+
+  async createStockOpname(organizationId: string, actorUserId: string, dto: CreateStockOpnameDto) {
+    const warehouse = await this.db.warehouse.findFirst({
+      where: { id: dto.warehouseId, organizationId },
+    });
+    if (!warehouse) {
+      throw new NotFoundException(`Warehouse with ID ${dto.warehouseId} not found`);
+    }
+
+    const opnameDate = new Date();
+    const dateStr = opnameDate.toISOString().slice(0, 10).replace(/-/g, '');
+    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+    const opnameNumber = `OPN-${dateStr}-${randomSuffix}`;
+
+    const isReconciling = dto.status === 'COMPLETED' || dto.asReconciled === true;
+    let reconciledSupervisorName: string | undefined = undefined;
+
+    // Check if any lines have discrepancies
+    const lineDiscrepancies = dto.lines.filter((l) => {
+      const expected = l.expectedQty ?? 0;
+      return l.actualQty !== expected;
+    });
+
+    if (isReconciling && lineDiscrepancies.length > 0) {
+      if (!dto.supervisorPin || !dto.supervisorPin.trim()) {
+        throw new BadRequestException('PIN Supervisor wajib diisi untuk otorisasi rekonsiliasi opname fisik yang memiliki selisih stok (BR-009).');
+      }
+      const allowedRoles = ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
+      const auth = await this.companyService.verifyRolePin(
+        organizationId,
+        dto.supervisorPin,
+        allowedRoles,
+        dto.supervisorUserId,
+      );
+      if (!auth.authorized) {
+        throw new ForbiddenException(
+          `Penyesuaian selisih stock opname memerlukan otorisasi PIN Supervisor dari role yang berwenang: ${allowedRoles.join(', ')}`,
+        );
+      }
+      reconciledSupervisorName = auth.supervisor?.displayName || 'Supervisor';
+    }
+
+    const opnameStatus = isReconciling ? 'COMPLETED' : ((dto.status as any) || 'IN_PROGRESS');
+
+    // Prepare line data with accurate expectedQty, varianceQty, and unitCost
+    const preparedLines = await Promise.all(
+      dto.lines.map(async (line) => {
+        const product = await this.db.product.findFirst({
+          where: { id: line.productId, organizationId },
+        });
+        if (!product) {
+          throw new NotFoundException(`Product ${line.productId} not found`);
+        }
+
+        const balance = await this.db.stockBalance.findFirst({
+          where: {
+            organizationId,
+            warehouseId: dto.warehouseId,
+            productId: line.productId,
+            lotId: line.lotId ?? null,
+          },
+        });
+
+        const expectedQty = line.expectedQty !== undefined ? Number(line.expectedQty) : (balance?.qtyOnHand ?? 0);
+        const actualQty = Number(line.actualQty);
+        const varianceQty = actualQty - expectedQty;
+        const unitCost = line.unitCost !== undefined && line.unitCost > 0
+          ? Number(line.unitCost)
+          : (balance?.avgCost ?? product.basePurchasePrice ?? 0);
+
+        return {
+          productId: line.productId,
+          lotId: line.lotId || null,
+          expectedQty,
+          actualQty,
+          varianceQty,
+          unitCost,
+          notes: line.notes || null,
+          productName: product.name,
+          lotNumber: line.lotNumber,
+        };
+      }),
+    );
+
+    const stockOpname = await this.db.$transaction(async (tx) => {
+      const created = await tx.stockOpname.create({
+        data: {
+          organizationId,
+          warehouseId: dto.warehouseId,
+          opnameNumber,
+          opnameDate,
+          status: opnameStatus,
+          notes: dto.notes,
+          createdById: actorUserId,
+          reconciledById: isReconciling ? actorUserId : null,
+          reconciledBySupervisor: reconciledSupervisorName || (isReconciling ? 'Supervisor' : null),
+          reconciledAt: isReconciling ? new Date() : null,
+          lines: {
+            create: preparedLines.map((l) => ({
+              productId: l.productId,
+              lotId: l.lotId,
+              expectedQty: l.expectedQty,
+              actualQty: l.actualQty,
+              varianceQty: l.varianceQty,
+              unitCost: l.unitCost,
+              notes: l.notes,
+            })),
+          },
+        },
+        include: {
+          lines: true,
+          warehouse: true,
+        },
+      });
+
+      return created;
+    });
+
+    // If reconciled, record stock movements to adjust ledger and balances
+    if (isReconciling) {
+      for (const line of preparedLines) {
+        if (line.varianceQty !== 0) {
+          let targetLotId = line.lotId || undefined;
+          const prod = await this.db.product.findUnique({ where: { id: line.productId } });
+          if (prod?.isLotTracked && !targetLotId) {
+            let lot = await this.db.productLot.findFirst({
+              where: { productId: prod.id, organizationId },
+              orderBy: [{ createdAt: 'desc' }],
+            });
+            if (!lot) {
+              lot = await this.db.productLot.create({
+                data: {
+                  organizationId,
+                  productId: prod.id,
+                  lotNumber: `LOT-${prod.sku || prod.code || 'OPN'}-01`,
+                },
+              });
+            }
+            targetLotId = lot.id;
+          }
+
+          try {
+            await this.recordMovement(organizationId, actorUserId, {
+              warehouseId: dto.warehouseId,
+              productId: line.productId,
+              lotId: targetLotId,
+              movementType: line.varianceQty > 0 ? ('ADJUSTMENT_IN' as any) : ('ADJUSTMENT_OUT' as any),
+              quantity: Math.abs(line.varianceQty),
+              unitCost: line.unitCost,
+              referenceType: 'STOCK_OPNAME',
+              referenceId: opnameNumber,
+              notes: `Stock opname adjustment ${line.lotNumber ? `(Lot: ${line.lotNumber})` : ''}: ${line.varianceQty > 0 ? '+' : ''}${line.varianceQty} units. (Otorisasi: ${reconciledSupervisorName || 'Supervisor'}) ${dto.notes || ''}`.trim(),
+              supervisorUserId: dto.supervisorUserId,
+              supervisorPin: dto.supervisorPin,
+            });
+          } catch (err: any) {
+            console.error(`Failed to record movement for line in opname ${opnameNumber}:`, err);
+            throw new BadRequestException(`Gagal mencatat mutasi stok opname: ${err.message || err}`);
+          }
+        }
+      }
+    }
+
+    await this.audit.record({
+      organizationId,
+      actorUserId,
+      action: isReconciling ? 'inventory.opname.reconcile' : 'inventory.opname.create',
+      entityType: 'StockOpname',
+      entityId: stockOpname.id,
+      metadata: { opnameNumber, totalLines: preparedLines.length, status: opnameStatus },
+    });
+
+    return this.getStockOpname(organizationId, stockOpname.id);
+  }
+
+  async importStockOpname(
+    organizationId: string,
+    actorUserId: string,
+    dto: ImportStockOpnameDto,
+  ) {
+    if (!dto.items || dto.items.length === 0) {
+      throw new BadRequestException('Daftar item import opname tidak boleh kosong.');
+    }
+
+    const warehouse = await this.db.warehouse.findFirst({
+      where: { id: dto.warehouseId, organizationId },
+    });
+    if (!warehouse) {
+      throw new NotFoundException(`Gudang dengan ID ${dto.warehouseId} tidak ditemukan.`);
+    }
+
+    const opnameDate = new Date();
+    const dateStr = opnameDate.toISOString().slice(0, 10).replace(/-/g, '');
+    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+    const opnameNumber = `OPN-${dateStr}-${randomSuffix}`;
+
+    // Preload products
+    const products = await this.db.product.findMany({
+      where: { organizationId },
+      include: { lots: true },
+    });
+    const productBySku = new Map<string, typeof products[0]>();
+    for (const p of products) {
+      if (p.sku) productBySku.set(p.sku.toLowerCase(), p);
+      if (p.code) productBySku.set(p.code.toLowerCase(), p);
+      if (p.barcode) productBySku.set(p.barcode.toLowerCase(), p);
+    }
+
+    // Preload stock balances for this warehouse
+    const balances = await this.db.stockBalance.findMany({
+      where: { organizationId, warehouseId: dto.warehouseId },
+    });
+    const balanceMap = new Map<string, typeof balances[0]>();
+    for (const b of balances) {
+      const key = `${b.productId}_${b.lotId || 'null'}`;
+      balanceMap.set(key, b);
+    }
+
+    const preparedLines: Array<{
+      productId: string;
+      lotId: string | null;
+      lotNumber?: string;
+      expectedQty: number;
+      actualQty: number;
+      varianceQty: number;
+      unitCost: number;
+      notes: string | null;
+    }> = [];
+
+    for (const item of dto.items) {
+      const skuKey = (item.sku || '').trim().toLowerCase();
+      const barcodeKey = (item.barcode || '').trim().toLowerCase();
+      const prod = productBySku.get(skuKey) || (barcodeKey ? productBySku.get(barcodeKey) : undefined);
+      if (!prod) {
+        throw new BadRequestException(`Produk dengan SKU / Barcode '${item.sku}' tidak ditemukan.`);
+      }
+
+      let targetLotId: string | null = null;
+      const cleanLotNum = item.lotNumber?.trim();
+      if (cleanLotNum) {
+        let lot = prod.lots.find((l) => l.lotNumber.toLowerCase() === cleanLotNum.toLowerCase());
+        if (!lot) {
+          lot = await this.db.productLot.create({
+            data: {
+              organizationId,
+              productId: prod.id,
+              lotNumber: cleanLotNum,
+              expiryDate: item.expiryDate ? new Date(item.expiryDate) : null,
+            },
+          });
+          prod.lots.push(lot);
+        }
+        targetLotId = lot.id;
+      }
+
+      const balKey = `${prod.id}_${targetLotId || 'null'}`;
+      const balance = balanceMap.get(balKey);
+      const expectedQty = balance ? Number(balance.qtyOnHand) : 0;
+
+      let actualQty: number;
+      const isAdj = item.countMode === 'ADJUSTMENT_QTY' || !!item.adjustmentType;
+      if (isAdj) {
+        const adjType = (item.adjustmentType || '').toUpperCase();
+        if (
+          adjType.includes('OUT') ||
+          adjType.includes('KELUAR') ||
+          adjType.includes('KURANG') ||
+          item.quantity < 0
+        ) {
+          actualQty = Math.max(0, expectedQty - Math.abs(item.quantity));
+        } else {
+          actualQty = expectedQty + Math.abs(item.quantity);
+        }
+      } else {
+        actualQty = Math.max(0, Number(item.quantity));
+      }
+
+      const varianceQty = actualQty - expectedQty;
+      const unitCost =
+        item.unitCost !== undefined && item.unitCost > 0
+          ? Number(item.unitCost)
+          : balance?.avgCost ?? prod.basePurchasePrice ?? 0;
+
+      preparedLines.push({
+        productId: prod.id,
+        lotId: targetLotId,
+        lotNumber: cleanLotNum || undefined,
+        expectedQty,
+        actualQty,
+        varianceQty,
+        unitCost,
+        notes: item.notes || 'Hasil Import Penyesuaian / Opname',
+      });
+    }
+
+    const stockOpname = await this.db.$transaction(async (tx) => {
+      const created = await tx.stockOpname.create({
+        data: {
+          organizationId,
+          warehouseId: dto.warehouseId,
+          opnameNumber,
+          opnameDate,
+          status: 'IN_PROGRESS',
+          notes: dto.notes || 'Import Hasil Stock Opname / Penyesuaian',
+          createdById: actorUserId,
+          lines: {
+            create: preparedLines.map((l) => ({
+              productId: l.productId,
+              lotId: l.lotId,
+              expectedQty: l.expectedQty,
+              actualQty: l.actualQty,
+              varianceQty: l.varianceQty,
+              unitCost: l.unitCost,
+              notes: l.notes,
+            })),
+          },
+        },
+        include: {
+          lines: true,
+          warehouse: true,
+        },
+      });
+      return created;
+    });
+
+    await this.audit.record({
+      organizationId,
+      actorUserId,
+      action: 'inventory.opname.import',
+      entityType: 'StockOpname',
+      entityId: stockOpname.id,
+      metadata: {
+        opnameNumber,
+        totalLines: preparedLines.length,
+        status: 'IN_PROGRESS',
+      },
+    });
+
+    return this.getStockOpname(organizationId, stockOpname.id);
+  }
+
+  async updateStockOpname(
+    organizationId: string,
+    actorUserId: string,
+    id: string,
+    dto: UpdateStockOpnameDto,
+  ) {
+    const opn = await this.db.stockOpname.findFirst({
+      where: { id, organizationId },
+      include: { lines: true, warehouse: true },
+    });
+    if (!opn) {
+      throw new NotFoundException(`Stock opname with ID ${id} not found`);
+    }
+    if (opn.status === 'COMPLETED') {
+      throw new BadRequestException('Sesi stock opname telah selesai direkonsiliasi dan tidak dapat diubah.');
+    }
+
+    const isReconciling = dto.status === 'COMPLETED' || dto.asReconciled === true;
+
+    // Update lines if provided
+    if (dto.lines && dto.lines.length > 0) {
+      for (const lineDto of dto.lines) {
+        const existingLine = opn.lines.find(
+          (l) => ((lineDto as any).id && l.id === (lineDto as any).id) ||
+                 (l.productId === lineDto.productId && (lineDto.lotId ? l.lotId === lineDto.lotId : !l.lotId)),
+        );
+        const actualQty = Number(lineDto.actualQty);
+        if (existingLine) {
+          const varianceQty = actualQty - existingLine.expectedQty;
+          await this.db.stockOpnameLine.update({
+            where: { id: existingLine.id },
+            data: {
+              actualQty,
+              varianceQty,
+              notes: lineDto.notes !== undefined ? lineDto.notes : existingLine.notes,
+              unitCost: lineDto.unitCost !== undefined && lineDto.unitCost > 0 ? Number(lineDto.unitCost) : existingLine.unitCost,
+            },
+          });
+        }
+      }
+    }
+
+    // Refresh opname with updated lines
+    const refreshed = await this.db.stockOpname.findFirstOrThrow({
+      where: { id, organizationId },
+      include: { lines: { include: { lot: true } } },
+    });
+
+    if (isReconciling) {
+      const lineDiscrepancies = refreshed.lines.filter((l) => l.varianceQty !== 0);
+      let reconciledSupervisorName = 'Supervisor';
+
+      if (lineDiscrepancies.length > 0) {
+        if (!dto.supervisorPin || !dto.supervisorPin.trim()) {
+          throw new BadRequestException('PIN Supervisor wajib diisi untuk otorisasi rekonsiliasi opname fisik yang memiliki selisih stok (BR-009).');
+        }
+        const allowedRoles = ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
+        const auth = await this.companyService.verifyRolePin(
+          organizationId,
+          dto.supervisorPin,
+          allowedRoles,
+          dto.supervisorUserId,
+        );
+        if (!auth.authorized) {
+          throw new ForbiddenException(
+            `Penyesuaian selisih stock opname memerlukan otorisasi PIN Supervisor dari role yang berwenang: ${allowedRoles.join(', ')}`,
+          );
+        }
+        reconciledSupervisorName = auth.supervisor?.displayName || 'Supervisor';
+      }
+
+      // Apply ledger stock movements
+      for (const line of refreshed.lines) {
+        if (line.varianceQty !== 0) {
+          let targetLotId = line.lotId || undefined;
+          const prod = await this.db.product.findUnique({ where: { id: line.productId } });
+          if (prod?.isLotTracked && !targetLotId) {
+            let lot = await this.db.productLot.findFirst({
+              where: { productId: prod.id, organizationId },
+              orderBy: [{ createdAt: 'desc' }],
+            });
+            if (!lot) {
+              lot = await this.db.productLot.create({
+                data: {
+                  organizationId,
+                  productId: prod.id,
+                  lotNumber: `LOT-${prod.sku || prod.code || 'OPN'}-01`,
+                },
+              });
+            }
+            targetLotId = lot.id;
+            await this.db.stockOpnameLine.update({
+              where: { id: line.id },
+              data: { lotId: lot.id },
+            });
+          }
+
+          try {
+            await this.recordMovement(organizationId, actorUserId, {
+              warehouseId: refreshed.warehouseId,
+              productId: line.productId,
+              lotId: targetLotId,
+              movementType: line.varianceQty > 0 ? ('ADJUSTMENT_IN' as any) : ('ADJUSTMENT_OUT' as any),
+              quantity: Math.abs(line.varianceQty),
+              unitCost: line.unitCost,
+              referenceType: 'STOCK_OPNAME',
+              referenceId: refreshed.opnameNumber,
+              notes: `Stock opname adjustment ${line.lot?.lotNumber ? `(Lot: ${line.lot.lotNumber})` : ''}: ${line.varianceQty > 0 ? '+' : ''}${line.varianceQty} units. (Otorisasi: ${reconciledSupervisorName}) ${dto.notes || ''}`.trim(),
+              supervisorUserId: dto.supervisorUserId,
+              supervisorPin: dto.supervisorPin,
+            });
+          } catch (err: any) {
+            console.error(`Failed to record movement for opname ${refreshed.opnameNumber}:`, err);
+            throw new BadRequestException(`Gagal mencatat mutasi stok opname: ${err.message || err}`);
+          }
+        }
+      }
+
+      await this.db.stockOpname.update({
+        where: { id },
+        data: {
+          status: 'COMPLETED',
+          reconciledById: actorUserId,
+          reconciledBySupervisor: reconciledSupervisorName,
+          reconciledAt: new Date(),
+          notes: dto.notes ? `${refreshed.notes || ''} | ${dto.notes}`.trim() : refreshed.notes,
+        },
+      });
+
+      await this.audit.record({
+        organizationId,
+        actorUserId,
+        action: 'inventory.opname.reconcile',
+        entityType: 'StockOpname',
+        entityId: id,
+        metadata: { opnameNumber: refreshed.opnameNumber },
+      });
+    } else {
+      // Just save notes and status as IN_PROGRESS
+      await this.db.stockOpname.update({
+        where: { id },
+        data: {
+          status: (dto.status as any) || 'IN_PROGRESS',
+          notes: dto.notes !== undefined ? dto.notes : refreshed.notes,
+        },
+      });
+
+      await this.audit.record({
+        organizationId,
+        actorUserId,
+        action: 'inventory.opname.update',
+        entityType: 'StockOpname',
+        entityId: id,
+        metadata: { opnameNumber: refreshed.opnameNumber },
+      });
+    }
+
+    return this.getStockOpname(organizationId, id);
+  }
+
+  async reconcileStockOpname(
+    organizationId: string,
+    actorUserId: string,
+    id: string,
+    dto: ReconcileStockOpnameDto,
+  ) {
+    return this.updateStockOpname(organizationId, actorUserId, id, {
+      ...dto,
+      asReconciled: true,
+      status: 'COMPLETED' as any,
+    });
+  }
+
+  async deleteStockOpname(organizationId: string, actorUserId: string, id: string) {
+    const opn = await this.db.stockOpname.findFirst({
+      where: { id, organizationId },
+    });
+    if (!opn) {
+      throw new NotFoundException(`Stock opname with ID ${id} not found`);
+    }
+    if (opn.status === 'COMPLETED') {
+      throw new BadRequestException('Tidak dapat menghapus sesi stock opname yang sudah direkonsiliasi dan diposting ke buku besar.');
+    }
+
+    await this.db.$transaction([
+      this.db.stockOpnameLine.deleteMany({ where: { opnameId: id } }),
+      this.db.stockOpname.delete({ where: { id } }),
+    ]);
+
+    await this.audit.record({
+      organizationId,
+      actorUserId,
+      action: 'inventory.opname.delete',
+      entityType: 'StockOpname',
+      entityId: id,
+      metadata: { opnameNumber: opn.opnameNumber },
+    });
   }
 }
 

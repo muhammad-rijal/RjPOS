@@ -52,6 +52,11 @@ export class PosCartService {
       throw new BadRequestException('Active POS session not found or already closed');
     }
 
+    // 1b. Enforce session ownership (BR: session aktif tidak boleh diakses/dipilih user lain)
+    if (session.cashierUserId !== cashierUserId) {
+      throw new BadRequestException('Sesi kasir aktif ini milik pengguna lain dan tidak dapat diakses atau digunakan oleh Anda.');
+    }
+
     // 2. Look for existing ACTIVE cart for this session & cashier
     const existingCart = await this.db.posCart.findFirst({
       where: {
@@ -709,6 +714,16 @@ export class PosCartService {
       });
       if (!customer) {
         throw new NotFoundException('Customer not found');
+      }
+      if (customer.status === 'BLOCKED') {
+        throw new BadRequestException(
+          `Pelanggan '${customer.name}' sedang DIBLOKIR (BLOCKED). Transaksi kasir tidak diizinkan.`,
+        );
+      }
+      if (customer.isArchived) {
+        throw new BadRequestException(
+          `Pelanggan '${customer.name}' telah DIARSIPKAN (Archived). Transaksi kasir tidak diizinkan.`,
+        );
       }
     }
 

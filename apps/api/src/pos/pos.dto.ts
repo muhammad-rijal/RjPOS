@@ -31,7 +31,14 @@ export class OpenPosSessionDto {
   @ApiProperty({ type: Number, example: 500000, description: 'Opening cash float in drawer' })
   @IsNumber()
   @Min(0)
-  openingCashFloat!: number;
+  @IsOptional()
+  openingCashFloat?: number;
+
+  @ApiPropertyOptional({ type: Number, example: 500000, description: 'Opening balance (alias for openingCashFloat)' })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  openingBalance?: number;
 
   @ApiPropertyOptional({ type: String, example: '1234', description: 'Supervisor PIN if authorization is required' })
   @IsString()
@@ -42,6 +49,13 @@ export class OpenPosSessionDto {
   @IsString()
   @IsOptional()
   supervisorUserId?: string;
+}
+
+export class SwitchSessionWarehouseDto {
+  @ApiProperty({ type: String, description: 'Target Warehouse ID' })
+  @IsString()
+  @IsNotEmpty()
+  warehouseId!: string;
 }
 
 export class PaymentMethodCountDto {

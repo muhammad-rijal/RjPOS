@@ -433,6 +433,14 @@ function SalesOrdersContent() {
     setSubmittingDirectOrder(true);
     try {
       const totals = calculateDirectTotal();
+      if (formCustomerId) {
+        const cust = customers.find((c) => c.id === formCustomerId);
+        if (cust?.status === 'BLOCKED') {
+          showNotification('error', `Pelanggan "${cust.name}" sedang DIBLOKIR (BLOCKED). Tidak dapat membuat transaksi pesanan penjualan.`);
+          setSubmittingDirectOrder(false);
+          return;
+        }
+      }
       if (formOrderMode === 'TOP_ORDER') {
         if (!formCustomerId) {
           showNotification('error', 'Pilih Pelanggan untuk Pesanan Penjualan TOP');
@@ -1998,16 +2006,28 @@ function SalesOrdersContent() {
                         <SearchableSelect
                           options={[
                             ...(formOrderMode === 'DIRECT_CASH' ? [{ value: '', label: '👤 Pelanggan Umum / Walk-in', subLabel: 'Penjualan Langsung Non-Member' }] : []),
-                            ...displayedCustomers.map((c) => ({
-                              value: c.id,
-                              label: `👤 ${c.name} (${c.code || 'NO-CODE'})`,
-                              subLabel: `${c.phone ? `📞 ${c.phone}` : 'Member'}${c.allowTop ? ' • ✓ TOP/Kredit Aktif' : ''}${c.paymentTerm ? ` • ${c.paymentTerm.name}` : ''}`,
-                            }))
+                            ...displayedCustomers.map((c) => {
+                              const isBlocked = c.status === 'BLOCKED';
+                              return {
+                                value: c.id,
+                                label: `${isBlocked ? '🚫 [DIBLOKIR] ' : '👤 '}${c.name} (${c.code || 'NO-CODE'})`,
+                                subLabel: isBlocked
+                                  ? '🚫 AKUN DIBLOKIR / DITANGGUHKAN'
+                                  : `${c.phone ? `📞 ${c.phone}` : 'Member'}${c.allowTop ? ' • ✓ TOP/Kredit Aktif' : ''}${c.paymentTerm ? ` • ${c.paymentTerm.name}` : ''}`,
+                                badge: isBlocked ? '🚫 BLOCKED' : undefined,
+                                badgeColor: isBlocked ? 'var(--color-danger)' : undefined,
+                                disabled: isBlocked,
+                              };
+                            })
                           ]}
                           value={formCustomerId}
                           onChange={(val) => {
-                            setFormCustomerId(val);
                             const cust = customers.find((c) => c.id === val);
+                            if (cust?.status === 'BLOCKED') {
+                              showNotification('error', `Pelanggan "${cust.name}" sedang DIBLOKIR (BLOCKED). Transaksi tidak diizinkan.`);
+                              return;
+                            }
+                            setFormCustomerId(val);
                             if (cust?.paymentTerm?.name) {
                               if (cust.paymentTerm.dueDays === 7) setFormTOP('NET_7');
                               else if (cust.paymentTerm.dueDays === 14) setFormTOP('NET_14');
@@ -2018,6 +2038,17 @@ function SalesOrdersContent() {
                           placeholder={formOrderMode === 'TOP_ORDER' ? (topCustomers.length > 0 ? '-- Pilih Pelanggan TOP Berizin Kredit --' : '-- Tidak ada pelanggan dengan izin TOP --') : '-- Pelanggan Umum / Pilih Pelanggan --'}
                           searchPlaceholder="Cari nama atau no. telepon pelanggan..."
                         />
+                        {formCustomerId && (() => {
+                          const chosen = customers.find((c) => c.id === formCustomerId);
+                          if (chosen?.status === 'BLOCKED') {
+                            return (
+                              <div style={{ fontSize: '11px', color: 'var(--color-danger)', fontWeight: 600, marginTop: '4px' }}>
+                                🚫 Pelanggan ini sedang DIBLOKIR. Anda tidak dapat membuat transaksi untuk pelanggan ini.
+                              </div>
+                            );
+                          }
+                          return null;
+                        })()}
                         {formOrderMode === 'TOP_ORDER' && (
                           <div style={{ fontSize: '11px', color: topCustomers.length > 0 ? 'var(--text-muted)' : 'var(--color-warning)', marginTop: '4px' }}>
                             {topCustomers.length > 0

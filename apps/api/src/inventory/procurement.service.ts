@@ -45,6 +45,11 @@ export class ProcurementService {
     if (!supplier) {
       throw new NotFoundException('Supplier not found');
     }
+    if (supplier.isArchived) {
+      throw new BadRequestException(
+        `Pemasok '${supplier.name}' telah diarsipkan (soft delete). Tidak dapat membuat Purchase Order.`,
+      );
+    }
 
     const resolvedOutletId = dto.outletId || activeOutletId || null;
     let resolvedWarehouseId = dto.warehouseId || null;

@@ -15,11 +15,11 @@
 | Item               | Nilai                                                 |
 | ------------------ | ----------------------------------------------------- |
 | Project            | RjPOS                                                 |
-| Current phase      | M8.5 - Peningkatan Tipe Penjualan SSoT, AP Aging & Stabilitas UI/UX |
-| Overall status     | In progress (M0 s/d M8 Selesai 100% -> Masuk Phase M8.5 Penguatan Arsitektur & Stabilitas) |
+| Current phase      | M9 - Matriks Varian Produk & Penyesuaian Harga Dinamis |
+| Overall status     | In progress (M0 s/d M8.5 Selesai 100% -> Masuk Tahap 1: M9 Varian Produk) |
 | Owner              | Project Owner                                         |
 | Target MVP         | POS, Inventory, Procurement, Master Data, Audit Trail |
-| Last updated       | 2026-10-12 (Tipe Pesanan SSoT `SalesOrderType`, AP Aging, ActionMenu Portal Safe, Void Loyalty Rollback) |
+| Last updated       | 2026-10-25 (Pemisahan Tahapan Kerja: M9 Varian Produk, M10 Update Expired Opname, M11 Permintaan Barang DC) |
 | Source requirement | `rencana awal.txt` dan dokumen Word awal              |
 
 ## Rules for Updating This File
@@ -232,6 +232,9 @@ Setiap agent menyerahkan: daftar file yang berubah, task ID, keputusan/asumsi, t
 | M7   | Revisi Komprehensif & Modul Ekstensi Operasional            | [x]    | M6         | Multi-outlet guard, FEFO auto-split, Z-Report dual format, & 21 item sistem   |
 | M8   | Laporan Terpadu, Hardware Kasir, Akuntansi, & Hardening     | [x]    | M7         | BI reports, direct ESC/POS, cash drawer, clean DB, Docker, DR drill, UAT      |
 | M8.5 | Peningkatan Tipe Penjualan SSoT, AP Aging & Stabilitas UI/UX| [x]    | M8         | SalesOrderType enum, AP aging dashboard, ActionMenu portal, loyalty void guard|
+| M9   | Matriks Varian Produk & Penyesuaian Harga Dinamis (+/-)     | [ ]    | M8.5       | Master atribut/nilai, template produk, extra price (+/-), generator varian, menu varian, dan integrasi POS kasir & stok |
+| M10  | Pembaruan Tanggal Kedaluwarsa & Lot Baru via Opname/Adj     | [ ]    | M9         | Tambah baris fleksibel, lot baru in-line, edit expired date lot existing, validasi supervisor & audit log |
+| M11  | Permintaan Barang Cabang ke DC, Dual Approval & Batch Kirim | [ ]    | M10        | Permintaan barang SSoT toko, dual approval bertingkat, auto-generate Transfer OUT & IN, lapor gagal kirim, retur dual-validasi, & delivery batch armada/driver |
 
 ## Next Execution Slice
 
@@ -655,6 +658,156 @@ Fase pembangunan inti (M0 hingga M8) serta peningkatan arsitektur M8.5 telah dis
 
 **M8 exit check:** Laporan tervalidasi, hardware kasir terintegrasi mulus, akuntansi balance, E2E test lulus, UAT disetujui, restore teruji, sistem live production, dan peningkatan arsitektur M8.5 stabil.
 
+## M9 - Matriks Varian Produk & Penyesuaian Harga Dinamis (+/- Extra Price)
+
+**Agent utama:** Architecture Agent, Catalog/Variant Agent, Inventory Agent, POS Agent, Frontend UX Agent, QA Agent, Security/RBAC Agent.
+**Status:** In Progress (Fase Berjalan)
+
+- [ ] M9-001 **Master Konfigurasi Atribut & Nilai Atribut (`ProductAttribute` & `ProductAttributeValue`)**:
+  - Implementasi skema database master atribut produk independen (Nama atribut: `Ukuran`, `Warna`, `Rasa`, `Material`, dll.) dengan konfigurasi tipe tampilan (*displayType*: `SELECT`, `RADIO`, `COLOR`, `BUTTON`).
+  - Master nilai atribut independen (misal: untuk `Ukuran` ada `S`, `M`, `L`, `XL`; untuk `Warna` ada `Hitam` dengan `#000000`, `Putih` dengan `#FFFFFF`; untuk `Rasa` ada `Cokelat`, `Vanila`).
+  - API CRUD Atribut dan Nilai dengan validasi keunikan per organisasi dan proteksi integritas referensi transaksi.
+  - Antarmuka halaman Master Atribut (`/catalog/attributes`) dengan tabel interaktif dan form modal terstandarisasi.
+
+- [ ] M9-002 **Penerapan Atribut pada Template Produk & Penyesuaian Harga (+/- Price Extra)**:
+  - Penambahan tab baru "Atribut & Varian" pada form Tambah/Edit Produk (`/catalog/products`).
+  - Admin dapat memilih atribut mana saja yang berlaku untuk template produk yang bersangkutan.
+  - Admin dapat memilih sub-himpunan nilai yang berlaku untuk produk tersebut (contoh: dari master Ukuran yang memiliki `S, M, L, XL`, untuk produk ini hanya dipilih `S, M, L`).
+  - Input nilai penyesuaian harga jual (*Price Extra* +/-) pada tiap nilai atribut yang dipilih:
+    - Contoh: Base selling price Kaos = Rp 2.000.
+    - Varian Basic `M`: `priceExtra = 0` $\to$ Harga jual = Rp 2.000.
+    - Varian `S` (lebih murah 1.000): `priceExtra = -1000` $\to$ Harga jual = Rp 1.000.
+    - Varian `L` (lebih mahal 1.000): `priceExtra = +1000` $\to$ Harga jual = Rp 3.000.
+
+- [ ] M9-003 **Generator Matriks Kombinasi Varian Otomatis (*Cartesian Product Generation*)**:
+  - Service backend otomatis mengomputasi perkalian kartesian (*Cartesian product*) dari seluruh atribut dan nilai yang dipilih pada template produk.
+  - Contoh kombinasi multi-atribut: Atribut Ukuran `[M, L]` dan Atribut Warna `[Putih, Hitam]` secara otomatis menghasilkan 4 kombinasi varian unik:
+    1. `M - Putih` (Harga Final = 2.000 + 0 + 0 = Rp 2.000)
+    2. `M - Hitam` (Harga Final = 2.000 + 0 + extra warna)
+    3. `L - Putih` (Harga Final = 2.000 + 1.000 + 0 = Rp 3.000)
+    4. `L - Hitam` (Harga Final = 2.000 + 1.000 + extra warna)
+  - Otomatisasi generate kode SKU varian unik default berformat `{PARENT_SKU}-{VAL1}-{VAL2}` dengan pengecekan keunikan level organisasi.
+
+- [ ] M9-004 **Menu Khusus Manajemen Varian Produk (`/catalog/variants`)**:
+  - Halaman tersendiri untuk melihat dan mengelola seluruh daftar kombinasi varian produk di sistem.
+  - Fitur kustomisasi detail per varian:
+    - Foto khusus varian (unggah foto warna/motif spesifik per varian).
+    - Barcode unik per varian yang dapat dipindai langsung oleh scanner barcode kasir.
+    - HPP / Cost Valuation / Biaya Rata-rata (*Average Cost*) per varian.
+    - Saklar aktif/non-aktif (*active toggle*) untuk menonaktifkan varian tertentu yang tidak diproduksi/dijual lagi tanpa menghapus template induk.
+    - Berat varian (gram) untuk keperluan perhitungan ongkos kirim/logistik.
+
+- [ ] M9-005 **Integrasi POS Kasir & Transaksi Multi-Channel**:
+  - Pada antarmuka POS kasir, jika produk memiliki varian (`hasVariants = true`), klik pada kartu produk membuka Modal Pemilihan Varian (*Variant Selection Modal*) yang cepat dan responsif.
+  - Modal menampilkan tombol-tombol pilihan atribut (Ukuran, Warna) beserta label harga dinamis dan indikator sisa stok fisik *real-time* per kombinasi.
+  - Pemindaian barcode varian dengan scanner barcode HID di kasir langsung memasukkan item varian ke keranjang kasir (`PosCartLine` terikat `variantId`) tanpa membuka modal manual.
+
+- [ ] M9-006 **Integrasi Ledger Stok, Pembelian, & Penjualan (Prisma Schema Variant Refactoring)**:
+  - Penambahan kolom foreign key opsional `variantId` pada tabel-tabel transaksi: `stock_balances`, `stock_movements`, `stock_reservations`, `purchase_order_lines`, `purchase_receipt_lines`, `sales_order_lines`, `sales_invoice_lines`, `sales_return_lines`, `stock_transfer_lines`, `stock_opname_lines`, dan `stock_adjustment_lines`.
+  - Isolasi saldo stok fisik dan kartu stok (*Stock Card*) per varian secara presisi dengan dukungan metode alokasi FIFO/FEFO.
+
+- [ ] M9-007 **Standarisasi UI/UX, Tema Dark/Light & Hak Akses Varian**:
+  - Penggunaan `ConfirmationModal` dengan `ModalPortal` untuk penghapusan/penonaktifan atribut dan varian.
+  - Notifikasi toast di pojok kanan atas (`useToast()`, `z-index: 1000000`).
+  - Penegakan permission RBAC: `catalog:attributes:read`, `catalog:attributes:manage`, `catalog:variants:manage`.
+
+**M9 exit check:** Master atribut & nilai berjalan dinamis, template produk menghasilkan matriks varian otomatis dengan kalkulasi harga ekstra (+/-) akurat, menu khusus varian menyediakan edit foto/SKU/barcode/HPP, kasir POS mendukung modal seleksi dan scan barcode varian, serta mutasi stok terikat ke varian produk dengan 0 error.
+
+---
+
+## M10 - Pembaruan Tanggal Kedaluwarsa & Lot Baru via Opname dan Penyesuaian Stok
+
+**Agent utama:** Inventory Agent, Warehouse Agent, QA Agent, Security/Audit Agent, Frontend UX Agent.
+**Status:** Not Started (Menunggu M9)
+
+- [ ] M10-001 **Penambahan Baris Fleksibel pada Opname & Penyesuaian Stok**:
+  - Pada antarmuka Stock Opname fisik (`/inventory/opname`) dan Penyesuaian Stok (`/inventory/adjustments`), penambahan tombol `"+ Tambah Baris Penyesuaian"`.
+  - Form seleksi baris dinamis: Nama Produk (searchable select), Varian (dropdown dinamis jika produk memiliki varian), dan Nomor Lot (dropdown).
+
+- [ ] M10-002 **Fitur Tambah Lot/Batch Baru secara In-line**:
+  - Jika produk yang dipilih memiliki konfigurasi tracking lot aktif (`isLotTracked === true` atau `isExpiryTracked === true`) dan bertipe `STORABLE`:
+  - Dropdown lot menyediakan opsi khusus `"+ Tambah Lot / Batch Baru"`.
+  - Menampilkan input Nomor Lot Baru (*newLotNumber*) dan Tanggal Kedaluwarsa Wajib (*newExpiryDate*), serta Tanggal Produksi (*manufactureDate*, opsional).
+
+- [ ] M10-003 **Pembaruan Tanggal Kedaluwarsa pada Lot Existing**:
+  - Jika petugas memilih nomor lot yang sudah ada di sistem (*existing lot*), sistem menampilkan tanggal kedaluwarsa saat ini dan mengaktifkan kolom input **"Tanggal Kedaluwarsa Baru"** (*editable*).
+  - Mengakomodasi kebutuhan koreksi fisik jika terjadi salah input tanggal kedaluwarsa saat penerimaan barang dari supplier (GRN) atau sertifikasi perpanjangan masa simpan batch.
+
+- [ ] M10-004 **Validasi Integritas Tanggal, Disposisi Afkir & Otorisasi PIN Supervisor**:
+  - Validasi ketat: Tanggal kedaluwarsa baru tidak boleh berada di masa lampau (*past date*), kecuali jika disertai opsi checklist khusus `"Barang Rusak/Kedaluwarsa (Afkir)"` yang secara otomatis mengarahkan kuantitas ke penyesuaian minus/pembuangan persediaan.
+  - Memerlukan otorisasi PIN Supervisor sebelum sesi opname dapat direkonsiliasi (*reconciled*) atau dokumen penyesuaian disetujui (*approved*).
+
+- [ ] M10-005 **Sinkronisasi Atomik Master `ProductLot` & Jejak Audit Lengkap**:
+  - Eksekusi rekonsiliasi/approval secara atomik memperbarui record `ProductLot.expiryDate` atau membuat record `ProductLot` baru di database.
+  - Pembentukan mutasi `StockMovement` bertipe `OPNAME_ADJUSTMENT` atau `ADJUSTMENT_IN`/`ADJUSTMENT_OUT` yang mengikat `lotId` dan `variantId`.
+  - Pencatatan otomatis ke `audit_logs` dengan metadata lengkap: `oldExpiryDate`, `newExpiryDate`, `lotNumber`, `actorUserId`, `reason`, dan `sourceDocNumber`.
+  - Penegakan permission RBAC: `inventory:opname:edit-expiry` dan `inventory:adj:edit-expiry`.
+
+**M10 exit check:** Penyesuaian stok dan opname dapat menambahkan baris baru dengan pemilihan lot existing atau pembuatan lot baru, pengeditan expired date tersinkronisasi ke master lot, validasi tanggal lampau dan otorisasi supervisor aktif, serta audit trail mencatat histori perubahan dengan lengkap.
+
+---
+
+## M11 - Rantai Pasok Terpadu: Permintaan Barang Toko ke DC, Dual Approval, Dual Document, Gagal Kirim, Retur & Batch Armada
+
+**Agent utama:** Logistics/SupplyChain Agent, Inventory Agent, Multi-Outlet Agent, QA Agent, Frontend UX Agent, Security Agent.
+**Status:** Not Started (Menunggu M10)
+
+- [ ] M11-001 **Inisiasi Dokumen Permintaan Barang (*Stock Requisition*)**:
+  - Pembuatan modul baru Permintaan Barang Cabang (`/inventory/requisitions`).
+  - **Proteksi Kontekstual SSoT**: Kolom *Outlet Peminta (Tujuan)* dan *Gudang Tujuan* terkunci otomatis (*read-only*) sesuai sesi cabang aktif kasir/admin toko yang sedang login.
+  - Petugas toko hanya memilih *Gudang Sumber (Distribution Center / HO)*, Tanggal Kebutuhan (*Needed Date*), Catatan, dan Baris Barang yang diminta (Produk, Varian, Satuan/UOM, Qty Diminta).
+  - Status awal: `DRAFT` $\to$ `WAITING_REQUESTER_APPROVAL`.
+
+- [ ] M11-002 **Alur Persetujuan Ganda Berdasarkan Peran (*Dual Role Approval*)**:
+  - **Persetujuan Level 1 (Supervisor Outlet Peminta)**:
+    - Validasi kebutuhan toko dan plafon anggaran stok oleh Store Manager / Supervisor toko peminta.
+    - Status berubah menjadi `WAITING_SENDER_APPROVAL`.
+  - **Persetujuan Level 2 (Kepala Gudang / Logistik DC Pengirim)**:
+    - Pihak DC memeriksa ketersediaan stok fisik di gudang pusat.
+    - DC dapat menyesuaikan kuantitas yang disetujui (*Approved Qty*) jika stok gudang pusat terbatas (misal toko meminta 100 pcs, disetujui 80 pcs).
+    - Menolak (*Reject*) dengan alasan wajib jika stok kosong atau rute pengiriman sedang ditutup.
+    - Status berubah menjadi `APPROVED`.
+
+- [ ] M11-003 **Pembentukan Otomatis Sepasang Dokumen Terpisah (*Dual Document Generation*)**:
+  - Saat Persetujuan Level 2 (DC) divalidasi, sistem dalam satu transaksi atomik database langsung menerbitkan **dua dokumen terpisah yang saling terhubung**:
+    1. **Dokumen Pengeluaran Barang (*Transfer OUT*)** di Gudang DC Pengirim (Nomor: `TRF-OUT/{DC_CODE}/{YYYYMM}/{SEQ}`).
+    2. **Dokumen Penerimaan Barang (*Transfer IN*)** di Outlet Toko Peminta (Nomor: `TRF-IN/{STORE_CODE}/{YYYYMM}/{SEQ}`).
+  - Kedua dokumen dihubungkan oleh relasi `requisitionId` dan `linkedTransferId`.
+  - Transfer OUT berstatus `READY_TO_DISPATCH` untuk proses *picking* & *packing* barang di DC.
+  - Transfer IN berstatus `WAITING_ARRIVAL` di sisi toko, terkunci hingga armada fisik tiba.
+
+- [ ] M11-004 **Penanganan Gagal Kirim (*Delivery Failure*) Sebelum Penerimaan Divalidasi**:
+  - Sebelum pihak toko memvalidasi/mengonfirmasi penerimaan barang:
+  - Jika dalam perjalanan terjadi kendala (armada mogok/kecelakaan, barang rusak/bocor, atau toko tutup), pada dokumen **Transfer OUT** pengirim tersedia aksi **"Lapor Gagal Kirim"**:
+    - **Gagal Kirim Parsial (Per QTY)**: Misal dikirim 100 karton, 5 karton hancur di jalan. Petugas menginput `qtyFailed = 5` dan alasan kerusakan. Sisa 95 karton tetap dilanjutkan untuk diterima toko.
+    - **Gagal Kirim Total (Per Transfer)**: Seluruh pengiriman dibatalkan sebelum toko menerima barang.
+  - Input wajib: Alasan Gagal Kirim (*Reason*) dan foto bukti kendala (opsional).
+  - Dampak Stok: Barang yang dinyatakan gagal kirim otomatis dikembalikan ke saldo DC atau dibukukan ke gudang barang rusak (*Damaged Goods*) sesuai konfigurasi alasan.
+
+- [ ] M11-005 **Prosedur Retur Stok Antar-Cabang Pasca Penerimaan (*Inter-Branch Stock Return*)**:
+  - Apabila barang telah selesai divalidasi terima oleh toko (`Transfer IN` berstatus `RECEIVED`), barang tersebut telah resmi menjadi aset inventaris toko.
+  - Pengembalian barang (kelebihan stok, mendekati masa kedaluwarsa, atau salah kirim dari pusat) wajib melalui dokumen **Retur Antar-Cabang**:
+  - **Mekanisme Validasi Ganda (*Dual Validation*)**:
+    1. **Validasi Pengeluaran Retur oleh Toko**: Memotong saldo stok fisik toko dan mencatat mutasi `TRANSFER_OUT` bertipe Retur.
+    2. **Validasi Penerimaan Retur oleh DC**: Fisik retur diverifikasi kondisinya di gudang pusat. Hanya setelah DC menekan *"Validasi Terima Retur"*, stok gudang pusat bertambah kembali dengan mutasi `TRANSFER_IN` bertipe Retur.
+
+- [ ] M11-006 **Manajemen Batch Pengiriman Armada & Pengemudi (*Delivery Batch & Fleet Management*)**:
+  - Pusat Distribusi (DC) mendistribusikan barang ke beberapa toko cabang dalam satu rute perjalanan armada kendaraan.
+  - Entitas `DeliveryBatch`: Nomor Batch Surat Jalan (`BATCH/{YYYYMM}/{SEQ}`), Identitas Unit Kendaraan (Jenis Armada: Truk Box/Blind Van/Pick-up & Nomor Polisi), Identitas Pengemudi (Nama Sopir & Nomor Telepon), Jadwal Berangkat, dan Estimasi Waktu Tiba (*ETA*).
+  - **Dua Metode Penambahan Dokumen Transfer OUT ke Batch**:
+    - **Metode 1 (Dari Form Transfer OUT)**: Pada form detail Transfer OUT yang berstatus `READY_TO_DISPATCH`, terdapat tombol dropdown *"Masukkan ke Batch Pengiriman"* (pilih batch aktif atau buat batch baru secara modal in-line).
+    - **Metode 2 (Dari Menu Manajemen Batch Pengiriman)**: Di menu `/inventory/delivery-batches`, admin DC membuat batch armada, lalu mengklik tombol `"+ Tambah Dokumen Transfer OUT"` yang memunculkan modal daftar seluruh Transfer OUT berstatus siap kirim untuk dicentang sekaligus (*multi-select*).
+  - **Eksekusi Dispatch Batch**: Menekan tombol *"Kirim Armada (Dispatch)"* pada batch otomatis mengubah seluruh dokumen Transfer OUT di dalamnya menjadi `IN_TRANSIT` secara serentak dan menghasilkan cetakan Surat Jalan Konsolidasi (*Consolidated Delivery Manifest*).
+
+- [ ] M11-007 **Standarisasi UI/UX Logistik, Tema Dark/Light & Hak Akses RBAC**:
+  - Dialog konfirmasi via `ConfirmationModal` dengan `ModalPortal` (Persetujuan, Lapor Gagal Kirim, Validasi Terima).
+  - Notifikasi toast di kanan atas (`useToast()`).
+  - Penegakan permission RBAC: `inventory:requisition:create`, `inventory:requisition:appr-req`, `inventory:requisition:appr-snd`, `inventory:transfer:fail`, `inventory:transfer:return-val`, `logistics:batch:manage`.
+
+**M11 exit check:** Alur permintaan barang dari toko terkunci SSoT ke cabang peminta, persetujuan ganda (Supervisor Toko & DC) menghasilkan dual document OUT dan IN, penanganan gagal kirim per QTY/total mengembalikan stok secara presisi, retur cabang menegakkan validasi ganda, serta manajemen batch pengiriman unit & sopir dapat diinput via dokumen OUT maupun menu batch.
+
+---
+
 ## Agent RACI Ringkas
 
 | Area                  | Responsible            | Reviewer/Approver              |
@@ -770,6 +923,8 @@ Sebuah task hanya boleh diubah menjadi `[x]` jika:
 | 2026-10-06 | M8.4 Hardening, Docker & UAT | Penyiapan container Docker multi-stage, docker-compose production, script backup/restore drill berverifikasi parity checksum, dan UAT/Go-Live runbook 5 peran | Build & deployment configuration teruji | Project owner |
 | 2026-10-08 | M8.5 AP Aging & Financial Settlement Expansion | Penambahan halaman AP Aging (`/finance/ap-aging`), integrasi alur pelunasan tagihan supplier (`/procurement/bills` & `/procurement/payments`), dan ekspansi modul faktur piutang penjualan | UI/UX keuangan operasional lengkap | Project owner |
 | 2026-10-12 | M8.5 SSoT SalesOrderType, ActionMenu Portal & Void Guard | Penambahan enum `SalesOrderType` (`POS_DIRECT`, `TOP_CREDIT`, `DIRECT_SALE`), migrasi `ActionMenu` ke React `createPortal` dengan proteksi viewport collision, rollback dua arah poin loyalti saat Void, dan preservasi diskon faktur | Integritas data & reliabilitas UI 100% | Project owner |
+| 2026-10-25 | M9 Perencanaan Varian, Expired & Permintaan Barang DC | Perumusan konsep dan arsitektur teknis lengkap M9: Master Atribut & Matriks Varian Otomatis dengan Price Extra (+/-), Update Tanggal Expired & Lot via Opname/Adjustment, Alur Permintaan Barang Toko ke DC dengan Dual Role Approval, Dual Document (Transfer OUT & IN), Lapor Gagal Kirim, Retur Cabang Dual Validasi, dan Delivery Batch Armada & Driver | Dokumen rencana teknis terbit di `m9_execution_plan_variants_expiry_requisitions.md` | Antigravity |
+
 
 
 
