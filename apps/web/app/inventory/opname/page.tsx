@@ -14,6 +14,8 @@ import * as XLSX from 'xlsx';
 interface OpnameLine {
   id: string;
   productId: string;
+  variantId?: string;
+  variantName?: string;
   lotId?: string;
   lotNumber?: string;
   expiryDate?: string;
@@ -215,7 +217,23 @@ export default function StockOpnamePage() {
         let lineCounter = 0;
 
         for (const p of productsSummary) {
-          if (p.lots && p.lots.length > 0) {
+          if (p.hasVariants && p.variants && p.variants.length > 0) {
+            // Product has variants -> Add separate opname line per Variant
+            for (const v of p.variants) {
+              lineCounter++;
+              lines.push({
+                id: `line-${p.productId}-${v.id}`,
+                productId: p.productId,
+                variantId: v.id,
+                variantName: v.variantName,
+                sku: v.sku || p.sku,
+                productName: `${p.name} - ${v.variantName}`,
+                expectedQty: Number(v.currentOnHand || 0),
+                actualQty: Number(v.currentOnHand || 0),
+                unitCost: Number(v.costPrice || p.avgCost || 0),
+              });
+            }
+          } else if (p.lots && p.lots.length > 0) {
             // Product is lot-tracked -> Add separate opname line per Lot
             for (const l of p.lots) {
               lineCounter++;
@@ -274,11 +292,13 @@ export default function StockOpnamePage() {
       const lines: OpnameLine[] = (detail.lines || []).map((l: any) => ({
         id: l.id,
         productId: l.productId,
+        variantId: l.variantId,
+        variantName: l.variantName,
         lotId: l.lotId,
         lotNumber: l.lotNumber,
         expiryDate: l.expiryDate,
         sku: l.sku,
-        productName: l.productName,
+        productName: l.variantName ? `${l.productName} - ${l.variantName}` : l.productName,
         expectedQty: Number(l.expectedQty) || 0,
         actualQty: Number(l.actualQty) || 0,
         unitCost: Number(l.unitCost) || 0,
@@ -371,6 +391,7 @@ export default function StockOpnamePage() {
         lines: opnameLines.map((line) => ({
           id: line.id && !line.id.startsWith('line-') ? line.id : undefined,
           productId: line.productId,
+          variantId: line.variantId || undefined,
           lotId: line.lotId || undefined,
           lotNumber: line.lotNumber || undefined,
           expectedQty: Number(line.expectedQty) || 0,

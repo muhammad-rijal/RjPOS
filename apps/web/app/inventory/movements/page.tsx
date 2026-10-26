@@ -34,6 +34,17 @@ interface ProductOption {
   baseUomId?: string;
   isLotTracked?: boolean;
   isExpiryTracked?: boolean;
+  hasVariants?: boolean;
+  variants?: Array<{
+    id: string;
+    variantName: string;
+    sku: string;
+    barcode?: string | null;
+    costPrice?: number;
+    combinations?: Array<{
+      attributeValue?: { name: string; attribute?: { name: string } };
+    }>;
+  }>;
 }
 
 interface LotOption {
@@ -58,6 +69,7 @@ interface MovementItem {
   notes?: string;
   actor: string;
   product?: { id: string; name: string; sku: string; code: string; baseUom?: { name: string; code: string } };
+  variant?: { id: string; variantName: string; sku: string; barcode?: string | null };
   warehouse?: { id: string; name: string; code: string };
   lot?: { id: string; lotNumber: string; expiryDate?: string };
 }
@@ -82,6 +94,7 @@ export default function StockMovementsPage() {
   // Filter States
   const [selectedWarehouseId, setSelectedWarehouseId] = useState<string>('');
   const [selectedProductId, setSelectedProductId] = useState<string>('');
+  const [selectedVariantId, setSelectedVariantId] = useState<string>('');
   const [selectedType, setSelectedType] = useState<string>('');
   const [startDate, setStartDate] = useState<string>('');
   const [endDate, setEndDate] = useState<string>('');
@@ -98,6 +111,7 @@ export default function StockMovementsPage() {
   const [formData, setFormData] = useState({
     warehouseId: '',
     productId: '',
+    variantId: '',
     uomId: '',
     movementType: 'ADJUSTMENT_IN',
     quantity: '' as any,
@@ -171,6 +185,7 @@ export default function StockMovementsPage() {
       });
       if (selectedWarehouseId) params.append('warehouseId', selectedWarehouseId);
       if (selectedProductId) params.append('productId', selectedProductId);
+      if (selectedVariantId) params.append('variantId', selectedVariantId);
       if (selectedType) params.append('movementType', selectedType);
       if (startDate) params.append('startDate', startDate);
       if (endDate) params.append('endDate', endDate);
@@ -190,7 +205,7 @@ export default function StockMovementsPage() {
   useEffect(() => {
     loadMovements();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, limit, selectedWarehouseId, selectedProductId, selectedType, startDate, endDate, selectedOutletIds]);
+  }, [page, limit, selectedWarehouseId, selectedProductId, selectedVariantId, selectedType, startDate, endDate, selectedOutletIds]);
 
   // Load lots for product in warehouse
   const fetchLots = async (productId: string, warehouseId?: string) => {
@@ -399,6 +414,7 @@ export default function StockMovementsPage() {
     setFormData({
       warehouseId: defWh,
       productId: '',
+      variantId: '',
       uomId: '',
       movementType: 'ADJUSTMENT_IN',
       quantity: '' as any,
@@ -436,6 +452,7 @@ export default function StockMovementsPage() {
     setFormData((prev) => ({
       ...prev,
       productId: prdId,
+      variantId: '',
       unitCost: selected?.basePurchasePrice || prev.unitCost,
       lotId: '',
       newLotNumber: '',
@@ -453,6 +470,11 @@ export default function StockMovementsPage() {
     }
 
     const selectedProduct = products.find((p) => p.id === formData.productId);
+
+    if (selectedProduct?.hasVariants && selectedProduct?.variants && selectedProduct.variants.length > 0 && !formData.variantId) {
+      setFormError('Produk memiliki varian. Harap pilih varian spesifik untuk penyesuaian stok.');
+      return;
+    }
 
     // Lot validation
     if (selectedProduct?.isLotTracked) {
@@ -504,6 +526,7 @@ export default function StockMovementsPage() {
       const payload: any = {
         warehouseId: formData.warehouseId,
         productId: formData.productId,
+        variantId: formData.variantId || undefined,
         uomId: selectedProduct?.baseUomId || formData.uomId || undefined,
         movementType: formData.movementType,
         quantity: finalQuantity,
@@ -723,12 +746,41 @@ export default function StockMovementsPage() {
               value={selectedProductId}
               onChange={(pId) => {
                 setSelectedProductId(pId);
+                setSelectedVariantId('');
                 setPage(1);
               }}
               placeholder={locale === 'id' ? '-- Semua Produk --' : '-- All Products --'}
               searchPlaceholder="Cari produk / SKU..."
             />
           </div>
+
+          {/* Variant Selector (if selected product has variants) */}
+          {(() => {
+            const prod = products.find((p) => p.id === selectedProductId);
+            if (!prod?.hasVariants || !prod?.variants || prod.variants.length === 0) return null;
+            return (
+              <div>
+                <select
+                  className="form-select"
+                  value={selectedVariantId}
+                  onChange={(e) => {
+                    setSelectedVariantId(e.target.value);
+                    setPage(1);
+                  }}
+                >
+                  <option value="">-- Semua Varian --</option>
+                  {prod.variants.map((v: any) => {
+                    const combo = v.combinations?.map((c: any) => c.attributeValue?.name).filter(Boolean).join(' / ') || v.variantName || v.sku;
+                    return (
+                      <option key={v.id} value={v.id}>
+                        🧩 {combo} ({v.sku})
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+            );
+          })()}
 
           {/* Movement Type */}
           <div>
@@ -831,8 +883,15 @@ export default function StockMovementsPage() {
                     </td>
                     <td>
                       <strong style={{ color: 'var(--text-main)' }}>{m.product?.name || 'Produk'}</strong>
+                      {m.variant && (
+                        <div style={{ marginTop: '2px' }}>
+                          <span className="badge badge-brand" style={{ fontSize: '10px', padding: '1px 6px' }}>
+                            🧩 {m.variant.variantName}
+                          </span>
+                        </div>
+                      )}
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                        {m.product?.sku}
+                        {m.variant?.sku || m.product?.sku}
                       </div>
                     </td>
                     <td>
@@ -963,7 +1022,7 @@ export default function StockMovementsPage() {
                 options={products.map((p) => ({
                   value: p.id,
                   label: p.name,
-                  subLabel: `SKU: ${p.sku} | HPP: Rp ${(p.basePurchasePrice || 0).toLocaleString(currencyLocale)}${p.isLotTracked ? ' | 🏷️ Lot Tracked' : ''}`,
+                  subLabel: `SKU: ${p.sku} | HPP: Rp ${(p.basePurchasePrice || 0).toLocaleString(currencyLocale)}${p.isLotTracked ? ' | 🏷️ Lot Tracked' : ''}${p.hasVariants ? ' | 🧩 Varian' : ''}`,
                 }))}
                 value={formData.productId}
                 onChange={(pId) => handleSelectProduct(pId)}
@@ -971,6 +1030,44 @@ export default function StockMovementsPage() {
                 searchPlaceholder="Cari produk / SKU..."
               />
             </div>
+
+            {/* Variant Selector (if Product has variants) */}
+            {(() => {
+              const selectedProduct = products.find((p) => p.id === formData.productId);
+              if (!selectedProduct?.hasVariants || !selectedProduct?.variants || selectedProduct.variants.length === 0) return null;
+              return (
+                <div className="form-group" style={{ marginBottom: '14px' }}>
+                  <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span>🧩 Pilih Varian Produk *</span>
+                    <span className="badge badge-warning" style={{ fontSize: '10px', padding: '2px 6px' }}>Wajib</span>
+                  </label>
+                  <select
+                    className="form-select"
+                    value={formData.variantId}
+                    onChange={(e) => {
+                      const vId = e.target.value;
+                      const v = selectedProduct.variants?.find((varItem: any) => varItem.id === vId);
+                      setFormData((prev) => ({
+                        ...prev,
+                        variantId: vId,
+                        unitCost: v?.costPrice && Number(v.costPrice) > 0 ? Number(v.costPrice) : prev.unitCost,
+                      }));
+                    }}
+                    required
+                  >
+                    <option value="">-- Pilih Varian --</option>
+                    {selectedProduct.variants.map((v: any) => {
+                      const combo = v.combinations?.map((c: any) => c.attributeValue?.name).filter(Boolean).join(' / ') || v.variantName || v.sku;
+                      return (
+                        <option key={v.id} value={v.id}>
+                          🧩 {combo} ({v.sku}) {v.costPrice ? `- HPP: Rp ${Number(v.costPrice).toLocaleString(currencyLocale)}` : ''}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+              );
+            })()}
 
             {/* Lot / Batch & Expiry Date Section */}
             {(() => {

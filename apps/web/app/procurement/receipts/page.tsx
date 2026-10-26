@@ -63,6 +63,8 @@ interface PurchaseOrderItem {
 interface ReceiptFormLine {
   poLineId?: string;
   productId: string;
+  variantId?: string;
+  variantName?: string;
   product?: any;
   productName: string;
   sku: string;
@@ -231,22 +233,25 @@ export default function GoodsReceiptPage() {
         }
 
         const defaultExp = getDefaultExpiryDate();
-        const lines: ReceiptFormLine[] = (poDetail.lines || []).map((l) => {
-          const sku = l.product?.sku || l.product?.code || 'SKU';
+        const lines: ReceiptFormLine[] = (poDetail.lines || []).map((l: any) => {
+          const variantName = l.variant?.variantName || l.variantName;
+          const sku = l.variant?.sku || l.product?.sku || l.product?.code || 'SKU';
           const remaining = Math.max(0, l.qtyOrdered - (l.qtyReceived || 0));
           const isLotTracked = l.product?.isLotTracked === true;
-          const uomName = l.uom?.name || l.uom?.code || (l.product as any)?.baseUom?.name || (l.product as any)?.baseUom?.code || 'PCS';
-          const uomId = l.uomId || l.uom?.id || (l.product as any)?.baseUomId || (l.product as any)?.baseUom?.id || '';
+          const uomName = l.uom?.name || l.uom?.code || l.product?.baseUom?.name || l.product?.baseUom?.code || 'PCS';
+          const uomId = l.uomId || l.uom?.id || l.product?.baseUomId || l.product?.baseUom?.id || '';
           return {
             poLineId: l.id,
             productId: l.productId,
+            variantId: l.variantId || undefined,
+            variantName,
             product: l.product,
-            productName: l.product?.name || 'Produk',
+            productName: variantName ? `${l.product?.name || 'Produk'} (${variantName})` : (l.product?.name || 'Produk'),
             sku,
             uomId,
             uomName,
             conversionRatio: 1,
-            baseUomId: (l.product as any)?.baseUomId || (l.product as any)?.baseUom?.id || uomId,
+            baseUomId: l.product?.baseUomId || l.product?.baseUom?.id || uomId,
             qtyOrdered: l.qtyOrdered,
             alreadyReceived: l.qtyReceived || 0,
             remainingQty: remaining,
@@ -414,6 +419,7 @@ export default function GoodsReceiptPage() {
           return {
             poLineId: l.poLineId,
             productId: l.productId,
+            variantId: l.variantId || undefined,
             lotNumber: l.isLotTracked
               ? (l.lotNumber || generateLotNumber(l.sku, l.expiryDate || receiptDate, l.sequence))
               : undefined,

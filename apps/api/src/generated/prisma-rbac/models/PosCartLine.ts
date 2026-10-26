@@ -47,6 +47,7 @@ export type PosCartLineMinAggregateOutputType = {
   id: string | null
   cartId: string | null
   productId: string | null
+  variantId: string | null
   lotId: string | null
   uomId: string | null
   quantity: number | null
@@ -64,6 +65,7 @@ export type PosCartLineMaxAggregateOutputType = {
   id: string | null
   cartId: string | null
   productId: string | null
+  variantId: string | null
   lotId: string | null
   uomId: string | null
   quantity: number | null
@@ -81,6 +83,7 @@ export type PosCartLineCountAggregateOutputType = {
   id: number
   cartId: number
   productId: number
+  variantId: number
   lotId: number
   uomId: number
   quantity: number
@@ -118,6 +121,7 @@ export type PosCartLineMinAggregateInputType = {
   id?: true
   cartId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   uomId?: true
   quantity?: true
@@ -135,6 +139,7 @@ export type PosCartLineMaxAggregateInputType = {
   id?: true
   cartId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   uomId?: true
   quantity?: true
@@ -152,6 +157,7 @@ export type PosCartLineCountAggregateInputType = {
   id?: true
   cartId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   uomId?: true
   quantity?: true
@@ -256,6 +262,7 @@ export type PosCartLineGroupByOutputType = {
   id: string
   cartId: string
   productId: string
+  variantId: string | null
   lotId: string | null
   uomId: string
   quantity: number
@@ -296,6 +303,7 @@ export type PosCartLineWhereInput = {
   id?: Prisma.StringFilter<"PosCartLine"> | string
   cartId?: Prisma.StringFilter<"PosCartLine"> | string
   productId?: Prisma.StringFilter<"PosCartLine"> | string
+  variantId?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
   uomId?: Prisma.StringFilter<"PosCartLine"> | string
   quantity?: Prisma.FloatFilter<"PosCartLine"> | number
@@ -309,6 +317,7 @@ export type PosCartLineWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"PosCartLine"> | Date | string
   cart?: Prisma.XOR<Prisma.PosCartScalarRelationFilter, Prisma.PosCartWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  variant?: Prisma.XOR<Prisma.ProductVariantNullableScalarRelationFilter, Prisma.ProductVariantWhereInput> | null
   lot?: Prisma.XOR<Prisma.ProductLotNullableScalarRelationFilter, Prisma.ProductLotWhereInput> | null
   uom?: Prisma.XOR<Prisma.UomScalarRelationFilter, Prisma.UomWhereInput>
 }
@@ -317,6 +326,7 @@ export type PosCartLineOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   cartId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   uomId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
@@ -330,6 +340,7 @@ export type PosCartLineOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   cart?: Prisma.PosCartOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
+  variant?: Prisma.ProductVariantOrderByWithRelationInput
   lot?: Prisma.ProductLotOrderByWithRelationInput
   uom?: Prisma.UomOrderByWithRelationInput
   _relevance?: Prisma.PosCartLineOrderByRelevanceInput
@@ -342,6 +353,7 @@ export type PosCartLineWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.PosCartLineWhereInput | Prisma.PosCartLineWhereInput[]
   cartId?: Prisma.StringFilter<"PosCartLine"> | string
   productId?: Prisma.StringFilter<"PosCartLine"> | string
+  variantId?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
   uomId?: Prisma.StringFilter<"PosCartLine"> | string
   quantity?: Prisma.FloatFilter<"PosCartLine"> | number
@@ -355,6 +367,7 @@ export type PosCartLineWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"PosCartLine"> | Date | string
   cart?: Prisma.XOR<Prisma.PosCartScalarRelationFilter, Prisma.PosCartWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  variant?: Prisma.XOR<Prisma.ProductVariantNullableScalarRelationFilter, Prisma.ProductVariantWhereInput> | null
   lot?: Prisma.XOR<Prisma.ProductLotNullableScalarRelationFilter, Prisma.ProductLotWhereInput> | null
   uom?: Prisma.XOR<Prisma.UomScalarRelationFilter, Prisma.UomWhereInput>
 }, "id">
@@ -363,6 +376,7 @@ export type PosCartLineOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   cartId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   uomId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
@@ -388,6 +402,7 @@ export type PosCartLineScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"PosCartLine"> | string
   cartId?: Prisma.StringWithAggregatesFilter<"PosCartLine"> | string
   productId?: Prisma.StringWithAggregatesFilter<"PosCartLine"> | string
+  variantId?: Prisma.StringNullableWithAggregatesFilter<"PosCartLine"> | string | null
   lotId?: Prisma.StringNullableWithAggregatesFilter<"PosCartLine"> | string | null
   uomId?: Prisma.StringWithAggregatesFilter<"PosCartLine"> | string
   quantity?: Prisma.FloatWithAggregatesFilter<"PosCartLine"> | number
@@ -414,6 +429,7 @@ export type PosCartLineCreateInput = {
   updatedAt?: Date | string
   cart: Prisma.PosCartCreateNestedOneWithoutLinesInput
   product: Prisma.ProductCreateNestedOneWithoutPosCartLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutPosCartLinesInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutPosCartLinesInput
   uom: Prisma.UomCreateNestedOneWithoutPosCartLinesInput
 }
@@ -422,6 +438,7 @@ export type PosCartLineUncheckedCreateInput = {
   id?: string
   cartId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   uomId: string
   quantity: number
@@ -448,6 +465,7 @@ export type PosCartLineUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cart?: Prisma.PosCartUpdateOneRequiredWithoutLinesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutPosCartLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutPosCartLinesNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutPosCartLinesNestedInput
   uom?: Prisma.UomUpdateOneRequiredWithoutPosCartLinesNestedInput
 }
@@ -456,6 +474,7 @@ export type PosCartLineUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cartId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -473,6 +492,7 @@ export type PosCartLineCreateManyInput = {
   id?: string
   cartId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   uomId: string
   quantity: number
@@ -503,6 +523,7 @@ export type PosCartLineUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cartId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -536,6 +557,7 @@ export type PosCartLineCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   cartId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
@@ -562,6 +584,7 @@ export type PosCartLineMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   cartId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
@@ -579,6 +602,7 @@ export type PosCartLineMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   cartId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
@@ -685,6 +709,48 @@ export type PosCartLineUncheckedUpdateManyWithoutProductNestedInput = {
   deleteMany?: Prisma.PosCartLineScalarWhereInput | Prisma.PosCartLineScalarWhereInput[]
 }
 
+export type PosCartLineCreateNestedManyWithoutVariantInput = {
+  create?: Prisma.XOR<Prisma.PosCartLineCreateWithoutVariantInput, Prisma.PosCartLineUncheckedCreateWithoutVariantInput> | Prisma.PosCartLineCreateWithoutVariantInput[] | Prisma.PosCartLineUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.PosCartLineCreateOrConnectWithoutVariantInput | Prisma.PosCartLineCreateOrConnectWithoutVariantInput[]
+  createMany?: Prisma.PosCartLineCreateManyVariantInputEnvelope
+  connect?: Prisma.PosCartLineWhereUniqueInput | Prisma.PosCartLineWhereUniqueInput[]
+}
+
+export type PosCartLineUncheckedCreateNestedManyWithoutVariantInput = {
+  create?: Prisma.XOR<Prisma.PosCartLineCreateWithoutVariantInput, Prisma.PosCartLineUncheckedCreateWithoutVariantInput> | Prisma.PosCartLineCreateWithoutVariantInput[] | Prisma.PosCartLineUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.PosCartLineCreateOrConnectWithoutVariantInput | Prisma.PosCartLineCreateOrConnectWithoutVariantInput[]
+  createMany?: Prisma.PosCartLineCreateManyVariantInputEnvelope
+  connect?: Prisma.PosCartLineWhereUniqueInput | Prisma.PosCartLineWhereUniqueInput[]
+}
+
+export type PosCartLineUpdateManyWithoutVariantNestedInput = {
+  create?: Prisma.XOR<Prisma.PosCartLineCreateWithoutVariantInput, Prisma.PosCartLineUncheckedCreateWithoutVariantInput> | Prisma.PosCartLineCreateWithoutVariantInput[] | Prisma.PosCartLineUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.PosCartLineCreateOrConnectWithoutVariantInput | Prisma.PosCartLineCreateOrConnectWithoutVariantInput[]
+  upsert?: Prisma.PosCartLineUpsertWithWhereUniqueWithoutVariantInput | Prisma.PosCartLineUpsertWithWhereUniqueWithoutVariantInput[]
+  createMany?: Prisma.PosCartLineCreateManyVariantInputEnvelope
+  set?: Prisma.PosCartLineWhereUniqueInput | Prisma.PosCartLineWhereUniqueInput[]
+  disconnect?: Prisma.PosCartLineWhereUniqueInput | Prisma.PosCartLineWhereUniqueInput[]
+  delete?: Prisma.PosCartLineWhereUniqueInput | Prisma.PosCartLineWhereUniqueInput[]
+  connect?: Prisma.PosCartLineWhereUniqueInput | Prisma.PosCartLineWhereUniqueInput[]
+  update?: Prisma.PosCartLineUpdateWithWhereUniqueWithoutVariantInput | Prisma.PosCartLineUpdateWithWhereUniqueWithoutVariantInput[]
+  updateMany?: Prisma.PosCartLineUpdateManyWithWhereWithoutVariantInput | Prisma.PosCartLineUpdateManyWithWhereWithoutVariantInput[]
+  deleteMany?: Prisma.PosCartLineScalarWhereInput | Prisma.PosCartLineScalarWhereInput[]
+}
+
+export type PosCartLineUncheckedUpdateManyWithoutVariantNestedInput = {
+  create?: Prisma.XOR<Prisma.PosCartLineCreateWithoutVariantInput, Prisma.PosCartLineUncheckedCreateWithoutVariantInput> | Prisma.PosCartLineCreateWithoutVariantInput[] | Prisma.PosCartLineUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.PosCartLineCreateOrConnectWithoutVariantInput | Prisma.PosCartLineCreateOrConnectWithoutVariantInput[]
+  upsert?: Prisma.PosCartLineUpsertWithWhereUniqueWithoutVariantInput | Prisma.PosCartLineUpsertWithWhereUniqueWithoutVariantInput[]
+  createMany?: Prisma.PosCartLineCreateManyVariantInputEnvelope
+  set?: Prisma.PosCartLineWhereUniqueInput | Prisma.PosCartLineWhereUniqueInput[]
+  disconnect?: Prisma.PosCartLineWhereUniqueInput | Prisma.PosCartLineWhereUniqueInput[]
+  delete?: Prisma.PosCartLineWhereUniqueInput | Prisma.PosCartLineWhereUniqueInput[]
+  connect?: Prisma.PosCartLineWhereUniqueInput | Prisma.PosCartLineWhereUniqueInput[]
+  update?: Prisma.PosCartLineUpdateWithWhereUniqueWithoutVariantInput | Prisma.PosCartLineUpdateWithWhereUniqueWithoutVariantInput[]
+  updateMany?: Prisma.PosCartLineUpdateManyWithWhereWithoutVariantInput | Prisma.PosCartLineUpdateManyWithWhereWithoutVariantInput[]
+  deleteMany?: Prisma.PosCartLineScalarWhereInput | Prisma.PosCartLineScalarWhereInput[]
+}
+
 export type PosCartLineCreateNestedManyWithoutLotInput = {
   create?: Prisma.XOR<Prisma.PosCartLineCreateWithoutLotInput, Prisma.PosCartLineUncheckedCreateWithoutLotInput> | Prisma.PosCartLineCreateWithoutLotInput[] | Prisma.PosCartLineUncheckedCreateWithoutLotInput[]
   connectOrCreate?: Prisma.PosCartLineCreateOrConnectWithoutLotInput | Prisma.PosCartLineCreateOrConnectWithoutLotInput[]
@@ -782,6 +848,7 @@ export type PosCartLineCreateWithoutUomInput = {
   updatedAt?: Date | string
   cart: Prisma.PosCartCreateNestedOneWithoutLinesInput
   product: Prisma.ProductCreateNestedOneWithoutPosCartLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutPosCartLinesInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutPosCartLinesInput
 }
 
@@ -789,6 +856,7 @@ export type PosCartLineUncheckedCreateWithoutUomInput = {
   id?: string
   cartId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   quantity: number
   unitPrice?: number
@@ -834,6 +902,7 @@ export type PosCartLineScalarWhereInput = {
   id?: Prisma.StringFilter<"PosCartLine"> | string
   cartId?: Prisma.StringFilter<"PosCartLine"> | string
   productId?: Prisma.StringFilter<"PosCartLine"> | string
+  variantId?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
   uomId?: Prisma.StringFilter<"PosCartLine"> | string
   quantity?: Prisma.FloatFilter<"PosCartLine"> | number
@@ -859,6 +928,7 @@ export type PosCartLineCreateWithoutProductInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   cart: Prisma.PosCartCreateNestedOneWithoutLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutPosCartLinesInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutPosCartLinesInput
   uom: Prisma.UomCreateNestedOneWithoutPosCartLinesInput
 }
@@ -866,6 +936,7 @@ export type PosCartLineCreateWithoutProductInput = {
 export type PosCartLineUncheckedCreateWithoutProductInput = {
   id?: string
   cartId: string
+  variantId?: string | null
   lotId?: string | null
   uomId: string
   quantity: number
@@ -905,6 +976,66 @@ export type PosCartLineUpdateManyWithWhereWithoutProductInput = {
   data: Prisma.XOR<Prisma.PosCartLineUpdateManyMutationInput, Prisma.PosCartLineUncheckedUpdateManyWithoutProductInput>
 }
 
+export type PosCartLineCreateWithoutVariantInput = {
+  id?: string
+  quantity: number
+  unitPrice?: number
+  discountAmount?: number
+  taxRate?: number
+  taxAmount?: number
+  subtotal?: number
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  cart: Prisma.PosCartCreateNestedOneWithoutLinesInput
+  product: Prisma.ProductCreateNestedOneWithoutPosCartLinesInput
+  lot?: Prisma.ProductLotCreateNestedOneWithoutPosCartLinesInput
+  uom: Prisma.UomCreateNestedOneWithoutPosCartLinesInput
+}
+
+export type PosCartLineUncheckedCreateWithoutVariantInput = {
+  id?: string
+  cartId: string
+  productId: string
+  lotId?: string | null
+  uomId: string
+  quantity: number
+  unitPrice?: number
+  discountAmount?: number
+  taxRate?: number
+  taxAmount?: number
+  subtotal?: number
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type PosCartLineCreateOrConnectWithoutVariantInput = {
+  where: Prisma.PosCartLineWhereUniqueInput
+  create: Prisma.XOR<Prisma.PosCartLineCreateWithoutVariantInput, Prisma.PosCartLineUncheckedCreateWithoutVariantInput>
+}
+
+export type PosCartLineCreateManyVariantInputEnvelope = {
+  data: Prisma.PosCartLineCreateManyVariantInput | Prisma.PosCartLineCreateManyVariantInput[]
+  skipDuplicates?: boolean
+}
+
+export type PosCartLineUpsertWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.PosCartLineWhereUniqueInput
+  update: Prisma.XOR<Prisma.PosCartLineUpdateWithoutVariantInput, Prisma.PosCartLineUncheckedUpdateWithoutVariantInput>
+  create: Prisma.XOR<Prisma.PosCartLineCreateWithoutVariantInput, Prisma.PosCartLineUncheckedCreateWithoutVariantInput>
+}
+
+export type PosCartLineUpdateWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.PosCartLineWhereUniqueInput
+  data: Prisma.XOR<Prisma.PosCartLineUpdateWithoutVariantInput, Prisma.PosCartLineUncheckedUpdateWithoutVariantInput>
+}
+
+export type PosCartLineUpdateManyWithWhereWithoutVariantInput = {
+  where: Prisma.PosCartLineScalarWhereInput
+  data: Prisma.XOR<Prisma.PosCartLineUpdateManyMutationInput, Prisma.PosCartLineUncheckedUpdateManyWithoutVariantInput>
+}
+
 export type PosCartLineCreateWithoutLotInput = {
   id?: string
   quantity: number
@@ -918,6 +1049,7 @@ export type PosCartLineCreateWithoutLotInput = {
   updatedAt?: Date | string
   cart: Prisma.PosCartCreateNestedOneWithoutLinesInput
   product: Prisma.ProductCreateNestedOneWithoutPosCartLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutPosCartLinesInput
   uom: Prisma.UomCreateNestedOneWithoutPosCartLinesInput
 }
 
@@ -925,6 +1057,7 @@ export type PosCartLineUncheckedCreateWithoutLotInput = {
   id?: string
   cartId: string
   productId: string
+  variantId?: string | null
   uomId: string
   quantity: number
   unitPrice?: number
@@ -975,6 +1108,7 @@ export type PosCartLineCreateWithoutCartInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   product: Prisma.ProductCreateNestedOneWithoutPosCartLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutPosCartLinesInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutPosCartLinesInput
   uom: Prisma.UomCreateNestedOneWithoutPosCartLinesInput
 }
@@ -982,6 +1116,7 @@ export type PosCartLineCreateWithoutCartInput = {
 export type PosCartLineUncheckedCreateWithoutCartInput = {
   id?: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   uomId: string
   quantity: number
@@ -1025,6 +1160,7 @@ export type PosCartLineCreateManyUomInput = {
   id?: string
   cartId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   quantity: number
   unitPrice?: number
@@ -1050,6 +1186,7 @@ export type PosCartLineUpdateWithoutUomInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cart?: Prisma.PosCartUpdateOneRequiredWithoutLinesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutPosCartLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutPosCartLinesNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutPosCartLinesNestedInput
 }
 
@@ -1057,6 +1194,7 @@ export type PosCartLineUncheckedUpdateWithoutUomInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cartId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1073,6 +1211,7 @@ export type PosCartLineUncheckedUpdateManyWithoutUomInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cartId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1088,6 +1227,7 @@ export type PosCartLineUncheckedUpdateManyWithoutUomInput = {
 export type PosCartLineCreateManyProductInput = {
   id?: string
   cartId: string
+  variantId?: string | null
   lotId?: string | null
   uomId: string
   quantity: number
@@ -1113,6 +1253,7 @@ export type PosCartLineUpdateWithoutProductInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cart?: Prisma.PosCartUpdateOneRequiredWithoutLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutPosCartLinesNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutPosCartLinesNestedInput
   uom?: Prisma.UomUpdateOneRequiredWithoutPosCartLinesNestedInput
 }
@@ -1120,6 +1261,7 @@ export type PosCartLineUpdateWithoutProductInput = {
 export type PosCartLineUncheckedUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cartId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1136,6 +1278,75 @@ export type PosCartLineUncheckedUpdateWithoutProductInput = {
 export type PosCartLineUncheckedUpdateManyWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cartId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type PosCartLineCreateManyVariantInput = {
+  id?: string
+  cartId: string
+  productId: string
+  lotId?: string | null
+  uomId: string
+  quantity: number
+  unitPrice?: number
+  discountAmount?: number
+  taxRate?: number
+  taxAmount?: number
+  subtotal?: number
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type PosCartLineUpdateWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cart?: Prisma.PosCartUpdateOneRequiredWithoutLinesNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutPosCartLinesNestedInput
+  lot?: Prisma.ProductLotUpdateOneWithoutPosCartLinesNestedInput
+  uom?: Prisma.UomUpdateOneRequiredWithoutPosCartLinesNestedInput
+}
+
+export type PosCartLineUncheckedUpdateWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  cartId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type PosCartLineUncheckedUpdateManyWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  cartId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1153,6 +1364,7 @@ export type PosCartLineCreateManyLotInput = {
   id?: string
   cartId: string
   productId: string
+  variantId?: string | null
   uomId: string
   quantity: number
   unitPrice?: number
@@ -1178,6 +1390,7 @@ export type PosCartLineUpdateWithoutLotInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cart?: Prisma.PosCartUpdateOneRequiredWithoutLinesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutPosCartLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutPosCartLinesNestedInput
   uom?: Prisma.UomUpdateOneRequiredWithoutPosCartLinesNestedInput
 }
 
@@ -1185,6 +1398,7 @@ export type PosCartLineUncheckedUpdateWithoutLotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cartId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1201,6 +1415,7 @@ export type PosCartLineUncheckedUpdateManyWithoutLotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cartId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1216,6 +1431,7 @@ export type PosCartLineUncheckedUpdateManyWithoutLotInput = {
 export type PosCartLineCreateManyCartInput = {
   id?: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   uomId: string
   quantity: number
@@ -1241,6 +1457,7 @@ export type PosCartLineUpdateWithoutCartInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   product?: Prisma.ProductUpdateOneRequiredWithoutPosCartLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutPosCartLinesNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutPosCartLinesNestedInput
   uom?: Prisma.UomUpdateOneRequiredWithoutPosCartLinesNestedInput
 }
@@ -1248,6 +1465,7 @@ export type PosCartLineUpdateWithoutCartInput = {
 export type PosCartLineUncheckedUpdateWithoutCartInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1264,6 +1482,7 @@ export type PosCartLineUncheckedUpdateWithoutCartInput = {
 export type PosCartLineUncheckedUpdateManyWithoutCartInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1283,6 +1502,7 @@ export type PosCartLineSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   id?: boolean
   cartId?: boolean
   productId?: boolean
+  variantId?: boolean
   lotId?: boolean
   uomId?: boolean
   quantity?: boolean
@@ -1296,6 +1516,7 @@ export type PosCartLineSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   updatedAt?: boolean
   cart?: boolean | Prisma.PosCartDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.PosCartLine$variantArgs<ExtArgs>
   lot?: boolean | Prisma.PosCartLine$lotArgs<ExtArgs>
   uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["posCartLine"]>
@@ -1306,6 +1527,7 @@ export type PosCartLineSelectScalar = {
   id?: boolean
   cartId?: boolean
   productId?: boolean
+  variantId?: boolean
   lotId?: boolean
   uomId?: boolean
   quantity?: boolean
@@ -1319,10 +1541,11 @@ export type PosCartLineSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PosCartLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "cartId" | "productId" | "lotId" | "uomId" | "quantity" | "unitPrice" | "discountAmount" | "taxRate" | "taxAmount" | "subtotal" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["posCartLine"]>
+export type PosCartLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "cartId" | "productId" | "variantId" | "lotId" | "uomId" | "quantity" | "unitPrice" | "discountAmount" | "taxRate" | "taxAmount" | "subtotal" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["posCartLine"]>
 export type PosCartLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   cart?: boolean | Prisma.PosCartDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.PosCartLine$variantArgs<ExtArgs>
   lot?: boolean | Prisma.PosCartLine$lotArgs<ExtArgs>
   uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
 }
@@ -1332,6 +1555,7 @@ export type $PosCartLinePayload<ExtArgs extends runtime.Types.Extensions.Interna
   objects: {
     cart: Prisma.$PosCartPayload<ExtArgs>
     product: Prisma.$ProductPayload<ExtArgs>
+    variant: Prisma.$ProductVariantPayload<ExtArgs> | null
     lot: Prisma.$ProductLotPayload<ExtArgs> | null
     uom: Prisma.$UomPayload<ExtArgs>
   }
@@ -1339,6 +1563,7 @@ export type $PosCartLinePayload<ExtArgs extends runtime.Types.Extensions.Interna
     id: string
     cartId: string
     productId: string
+    variantId: string | null
     lotId: string | null
     uomId: string
     quantity: number
@@ -1692,6 +1917,7 @@ export interface Prisma__PosCartLineClient<T, Null = never, ExtArgs extends runt
   readonly [Symbol.toStringTag]: "PrismaPromise"
   cart<T extends Prisma.PosCartDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PosCartDefaultArgs<ExtArgs>>): Prisma.Prisma__PosCartClient<runtime.Types.Result.GetResult<Prisma.$PosCartPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   product<T extends Prisma.ProductDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  variant<T extends Prisma.PosCartLine$variantArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PosCartLine$variantArgs<ExtArgs>>): Prisma.Prisma__ProductVariantClient<runtime.Types.Result.GetResult<Prisma.$ProductVariantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   lot<T extends Prisma.PosCartLine$lotArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PosCartLine$lotArgs<ExtArgs>>): Prisma.Prisma__ProductLotClient<runtime.Types.Result.GetResult<Prisma.$ProductLotPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   uom<T extends Prisma.UomDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UomDefaultArgs<ExtArgs>>): Prisma.Prisma__UomClient<runtime.Types.Result.GetResult<Prisma.$UomPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
@@ -1726,6 +1952,7 @@ export interface PosCartLineFieldRefs {
   readonly id: Prisma.FieldRef<"PosCartLine", 'String'>
   readonly cartId: Prisma.FieldRef<"PosCartLine", 'String'>
   readonly productId: Prisma.FieldRef<"PosCartLine", 'String'>
+  readonly variantId: Prisma.FieldRef<"PosCartLine", 'String'>
   readonly lotId: Prisma.FieldRef<"PosCartLine", 'String'>
   readonly uomId: Prisma.FieldRef<"PosCartLine", 'String'>
   readonly quantity: Prisma.FieldRef<"PosCartLine", 'Float'>
@@ -2077,6 +2304,25 @@ export type PosCartLineDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many PosCartLines to delete.
    */
   limit?: number
+}
+
+/**
+ * PosCartLine.variant
+ */
+export type PosCartLine$variantArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductVariant
+   */
+  select?: Prisma.ProductVariantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductVariant
+   */
+  omit?: Prisma.ProductVariantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductVariantInclude<ExtArgs> | null
+  where?: Prisma.ProductVariantWhereInput
 }
 
 /**

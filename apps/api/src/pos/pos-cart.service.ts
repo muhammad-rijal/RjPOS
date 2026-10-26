@@ -69,6 +69,7 @@ export class PosCartService {
         lines: {
           include: {
             product: { include: { baseUom: true } },
+            variant: true,
             uom: true,
             lot: true,
           },
@@ -111,6 +112,7 @@ export class PosCartService {
         lines: {
           include: {
             product: { include: { baseUom: true } },
+            variant: true,
             uom: true,
             lot: true,
           },
@@ -130,6 +132,7 @@ export class PosCartService {
         lines: {
           include: {
             product: { include: { baseUom: true } },
+            variant: true,
             uom: true,
             lot: true,
           },
@@ -164,26 +167,58 @@ export class PosCartService {
       throw new BadRequestException('Active cart not found');
     }
 
-    // 1. Resolve product by ID, barcode, or SKU
-    const whereProduct: any = { organizationId, isArchived: false };
+    // 1. Resolve product and variant by ID, barcode, or SKU
+    let product: any = null;
+    let resolvedVariant: any = null;
+
     if (dto.productId) {
-      whereProduct.id = dto.productId;
+      product = await this.db.product.findFirst({
+        where: { id: dto.productId, organizationId, isArchived: false },
+        include: { baseUom: true },
+      });
+      if (dto.variantId) {
+        resolvedVariant = await this.db.productVariant.findFirst({
+          where: { id: dto.variantId, productId: dto.productId, organizationId, isActive: true },
+        });
+      }
     } else if (dto.barcode) {
-      whereProduct.barcode = dto.barcode;
+      product = await this.db.product.findFirst({
+        where: { barcode: dto.barcode, organizationId, isArchived: false },
+        include: { baseUom: true },
+      });
+      if (!product) {
+        resolvedVariant = await this.db.productVariant.findFirst({
+          where: { barcode: dto.barcode, organizationId, isActive: true },
+          include: { product: { include: { baseUom: true } } },
+        });
+        if (resolvedVariant) {
+          product = resolvedVariant.product;
+        }
+      }
     } else if (dto.sku) {
-      whereProduct.sku = dto.sku;
+      product = await this.db.product.findFirst({
+        where: { sku: dto.sku, organizationId, isArchived: false },
+        include: { baseUom: true },
+      });
+      if (!product) {
+        resolvedVariant = await this.db.productVariant.findFirst({
+          where: { sku: dto.sku, organizationId, isActive: true },
+          include: { product: { include: { baseUom: true } } },
+        });
+        if (resolvedVariant) {
+          product = resolvedVariant.product;
+        }
+      }
     } else {
       throw new BadRequestException('ProductId, barcode, or SKU is required to add an item');
     }
 
-    const product = await this.db.product.findFirst({
-      where: whereProduct,
-      include: { baseUom: true },
-    });
-
     if (!product) {
       throw new NotFoundException('Product not found or inactive');
     }
+
+    const resolvedVariantId = resolvedVariant ? resolvedVariant.id : (dto.variantId ?? null);
+    const variantExtraPrice = resolvedVariant ? Number(resolvedVariant.priceExtraTotal || 0) : 0;
 
     const uomId = dto.uomId ?? product.baseUomId;
     const quantity = Math.max(0.0001, dto.quantity);
@@ -219,6 +254,7 @@ export class PosCartService {
         await this.inventoryService.reserveStock(organizationId, cashierUserId, {
           warehouseId: cart.warehouseId,
           productId: product.id,
+          variantId: resolvedVariantId ?? undefined,
           lotId: dto.lotId,
           cartId: cart.id,
           qtyReserved: qtyInBase,
@@ -234,7 +270,7 @@ export class PosCartService {
       });
 
       const discountAmount = dto.discountAmount ?? 0;
-      const unitPrice = pricing.unitPriceWithMarkup;
+      const unitPrice = Math.max(0, pricing.unitPriceWithMarkup + variantExtraPrice);
       const lineSubtotal = Math.max(0, unitPrice * quantity - discountAmount);
       const taxAmount = pricing.taxRate > 0 ? lineSubtotal * (pricing.taxRate / 100) : 0;
 
@@ -242,6 +278,7 @@ export class PosCartService {
         where: {
           cartId: cart.id,
           productId: product.id,
+          variantId: resolvedVariantId,
           lotId: dto.lotId,
           uomId,
         },
@@ -270,6 +307,7 @@ export class PosCartService {
           data: {
             cartId: cart.id,
             productId: product.id,
+            variantId: resolvedVariantId,
             lotId: dto.lotId,
             uomId,
             quantity,
@@ -300,6 +338,7 @@ export class PosCartService {
         await this.inventoryService.reserveStock(organizationId, cashierUserId, {
           warehouseId: cart.warehouseId,
           productId: product.id,
+          variantId: resolvedVariantId ?? undefined,
           lotId: alloc.lotId ?? undefined,
           cartId: cart.id,
           qtyReserved: alloc.qtyAllocated,
@@ -314,7 +353,7 @@ export class PosCartService {
         });
 
         const discountAmount = dto.discountAmount ? (dto.discountAmount * (alloc.qtyAllocated / qtyInBase)) : 0;
-        const unitPrice = pricing.unitPriceWithMarkup;
+        const unitPrice = Math.max(0, pricing.unitPriceWithMarkup + variantExtraPrice);
         const lineSubtotal = Math.max(0, unitPrice * lineQty - discountAmount);
         const taxAmount = pricing.taxRate > 0 ? lineSubtotal * (pricing.taxRate / 100) : 0;
 
@@ -322,6 +361,7 @@ export class PosCartService {
           where: {
             cartId: cart.id,
             productId: product.id,
+            variantId: resolvedVariantId,
             lotId: alloc.lotId ?? null,
             uomId,
           },
@@ -350,6 +390,7 @@ export class PosCartService {
             data: {
               cartId: cart.id,
               productId: product.id,
+              variantId: resolvedVariantId,
               lotId: alloc.lotId ?? null,
               uomId,
               quantity: lineQty,
@@ -369,6 +410,7 @@ export class PosCartService {
         await this.inventoryService.reserveStock(organizationId, cashierUserId, {
           warehouseId: cart.warehouseId,
           productId: product.id,
+          variantId: resolvedVariantId ?? undefined,
           cartId: cart.id,
           qtyReserved: qtyInBase,
         });
@@ -383,7 +425,7 @@ export class PosCartService {
       });
 
       const discountAmount = dto.discountAmount ?? 0;
-      const unitPrice = pricing.unitPriceWithMarkup;
+      const unitPrice = Math.max(0, pricing.unitPriceWithMarkup + variantExtraPrice);
       const lineSubtotal = Math.max(0, unitPrice * quantity - discountAmount);
       const taxAmount = pricing.taxRate > 0 ? lineSubtotal * (pricing.taxRate / 100) : 0;
 
@@ -391,6 +433,7 @@ export class PosCartService {
         where: {
           cartId: cart.id,
           productId: product.id,
+          variantId: resolvedVariantId,
           lotId: null,
           uomId,
         },
@@ -419,6 +462,7 @@ export class PosCartService {
           data: {
             cartId: cart.id,
             productId: product.id,
+            variantId: resolvedVariantId,
             lotId: null,
             uomId,
             quantity,
@@ -601,7 +645,7 @@ export class PosCartService {
         notes: dto?.notes ?? cart.notes,
       },
       include: {
-        lines: { include: { product: { include: { baseUom: true } }, uom: true, lot: true } },
+        lines: { include: { product: { include: { baseUom: true } }, variant: true, uom: true, lot: true } },
         customer: true,
         salesChannel: true,
       },
@@ -627,7 +671,7 @@ export class PosCartService {
         status: 'HOLD',
       },
       include: {
-        lines: { include: { product: { include: { baseUom: true } }, uom: true, lot: true } },
+        lines: { include: { product: { include: { baseUom: true } }, variant: true, uom: true, lot: true } },
         customer: { include: { memberLevel: true } },
         salesChannel: true,
       },
@@ -673,7 +717,7 @@ export class PosCartService {
       where: { id: cartId },
       data: { status: 'ACTIVE' },
       include: {
-        lines: { include: { product: { include: { baseUom: true } }, uom: true, lot: true } },
+        lines: { include: { product: { include: { baseUom: true } }, variant: true, uom: true, lot: true } },
         customer: true,
         salesChannel: true,
       },
@@ -876,7 +920,7 @@ export class PosCartService {
     const cart = await this.db.posCart.findFirst({
       where: { id: cartId, organizationId },
       include: {
-        lines: { include: { product: { include: { baseUom: true } }, uom: true, lot: true } },
+        lines: { include: { product: { include: { baseUom: true } }, variant: true, uom: true, lot: true } },
         customer: { include: { memberLevel: true } },
         salesChannel: true,
       },
@@ -1654,10 +1698,13 @@ export class PosCartService {
       return {
         id: l.id,
         productId: l.productId,
-        productName: l.product?.name,
+        variantId: l.variantId ?? null,
+        variantName: l.variant?.variantName ?? null,
+        variant: l.variant ?? null,
+        productName: l.variant?.variantName || l.product?.name,
         productCode: l.product?.code,
-        barcode: l.product?.barcode,
-        sku: l.product?.sku,
+        barcode: l.variant?.barcode || l.product?.barcode,
+        sku: l.variant?.sku || l.product?.sku,
         lotId: l.lotId,
         lotNumber: l.lot?.lotNumber,
         uomId: l.uomId,

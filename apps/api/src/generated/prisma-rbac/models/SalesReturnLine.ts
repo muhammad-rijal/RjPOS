@@ -41,6 +41,7 @@ export type SalesReturnLineMinAggregateOutputType = {
   id: string | null
   salesReturnId: string | null
   productId: string | null
+  variantId: string | null
   lotId: string | null
   uomId: string | null
   quantity: number | null
@@ -52,6 +53,7 @@ export type SalesReturnLineMaxAggregateOutputType = {
   id: string | null
   salesReturnId: string | null
   productId: string | null
+  variantId: string | null
   lotId: string | null
   uomId: string | null
   quantity: number | null
@@ -63,6 +65,7 @@ export type SalesReturnLineCountAggregateOutputType = {
   id: number
   salesReturnId: number
   productId: number
+  variantId: number
   lotId: number
   uomId: number
   quantity: number
@@ -88,6 +91,7 @@ export type SalesReturnLineMinAggregateInputType = {
   id?: true
   salesReturnId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   uomId?: true
   quantity?: true
@@ -99,6 +103,7 @@ export type SalesReturnLineMaxAggregateInputType = {
   id?: true
   salesReturnId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   uomId?: true
   quantity?: true
@@ -110,6 +115,7 @@ export type SalesReturnLineCountAggregateInputType = {
   id?: true
   salesReturnId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   uomId?: true
   quantity?: true
@@ -208,6 +214,7 @@ export type SalesReturnLineGroupByOutputType = {
   id: string
   salesReturnId: string
   productId: string
+  variantId: string | null
   lotId: string | null
   uomId: string
   quantity: number
@@ -242,6 +249,7 @@ export type SalesReturnLineWhereInput = {
   id?: Prisma.StringFilter<"SalesReturnLine"> | string
   salesReturnId?: Prisma.StringFilter<"SalesReturnLine"> | string
   productId?: Prisma.StringFilter<"SalesReturnLine"> | string
+  variantId?: Prisma.StringNullableFilter<"SalesReturnLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"SalesReturnLine"> | string | null
   uomId?: Prisma.StringFilter<"SalesReturnLine"> | string
   quantity?: Prisma.FloatFilter<"SalesReturnLine"> | number
@@ -249,6 +257,7 @@ export type SalesReturnLineWhereInput = {
   subtotal?: Prisma.FloatFilter<"SalesReturnLine"> | number
   salesReturn?: Prisma.XOR<Prisma.SalesReturnScalarRelationFilter, Prisma.SalesReturnWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  variant?: Prisma.XOR<Prisma.ProductVariantNullableScalarRelationFilter, Prisma.ProductVariantWhereInput> | null
   lot?: Prisma.XOR<Prisma.ProductLotNullableScalarRelationFilter, Prisma.ProductLotWhereInput> | null
   uom?: Prisma.XOR<Prisma.UomScalarRelationFilter, Prisma.UomWhereInput>
 }
@@ -257,6 +266,7 @@ export type SalesReturnLineOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   salesReturnId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   uomId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
@@ -264,6 +274,7 @@ export type SalesReturnLineOrderByWithRelationInput = {
   subtotal?: Prisma.SortOrder
   salesReturn?: Prisma.SalesReturnOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
+  variant?: Prisma.ProductVariantOrderByWithRelationInput
   lot?: Prisma.ProductLotOrderByWithRelationInput
   uom?: Prisma.UomOrderByWithRelationInput
   _relevance?: Prisma.SalesReturnLineOrderByRelevanceInput
@@ -276,6 +287,7 @@ export type SalesReturnLineWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.SalesReturnLineWhereInput | Prisma.SalesReturnLineWhereInput[]
   salesReturnId?: Prisma.StringFilter<"SalesReturnLine"> | string
   productId?: Prisma.StringFilter<"SalesReturnLine"> | string
+  variantId?: Prisma.StringNullableFilter<"SalesReturnLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"SalesReturnLine"> | string | null
   uomId?: Prisma.StringFilter<"SalesReturnLine"> | string
   quantity?: Prisma.FloatFilter<"SalesReturnLine"> | number
@@ -283,6 +295,7 @@ export type SalesReturnLineWhereUniqueInput = Prisma.AtLeast<{
   subtotal?: Prisma.FloatFilter<"SalesReturnLine"> | number
   salesReturn?: Prisma.XOR<Prisma.SalesReturnScalarRelationFilter, Prisma.SalesReturnWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  variant?: Prisma.XOR<Prisma.ProductVariantNullableScalarRelationFilter, Prisma.ProductVariantWhereInput> | null
   lot?: Prisma.XOR<Prisma.ProductLotNullableScalarRelationFilter, Prisma.ProductLotWhereInput> | null
   uom?: Prisma.XOR<Prisma.UomScalarRelationFilter, Prisma.UomWhereInput>
 }, "id">
@@ -291,6 +304,7 @@ export type SalesReturnLineOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   salesReturnId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   uomId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
@@ -310,6 +324,7 @@ export type SalesReturnLineScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"SalesReturnLine"> | string
   salesReturnId?: Prisma.StringWithAggregatesFilter<"SalesReturnLine"> | string
   productId?: Prisma.StringWithAggregatesFilter<"SalesReturnLine"> | string
+  variantId?: Prisma.StringNullableWithAggregatesFilter<"SalesReturnLine"> | string | null
   lotId?: Prisma.StringNullableWithAggregatesFilter<"SalesReturnLine"> | string | null
   uomId?: Prisma.StringWithAggregatesFilter<"SalesReturnLine"> | string
   quantity?: Prisma.FloatWithAggregatesFilter<"SalesReturnLine"> | number
@@ -324,6 +339,7 @@ export type SalesReturnLineCreateInput = {
   subtotal?: number
   salesReturn: Prisma.SalesReturnCreateNestedOneWithoutLinesInput
   product: Prisma.ProductCreateNestedOneWithoutSalesReturnLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutSalesReturnLinesInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutSalesReturnLinesInput
   uom: Prisma.UomCreateNestedOneWithoutSalesReturnLinesInput
 }
@@ -332,6 +348,7 @@ export type SalesReturnLineUncheckedCreateInput = {
   id?: string
   salesReturnId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   uomId: string
   quantity: number
@@ -346,6 +363,7 @@ export type SalesReturnLineUpdateInput = {
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   salesReturn?: Prisma.SalesReturnUpdateOneRequiredWithoutLinesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutSalesReturnLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutSalesReturnLinesNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutSalesReturnLinesNestedInput
   uom?: Prisma.UomUpdateOneRequiredWithoutSalesReturnLinesNestedInput
 }
@@ -354,6 +372,7 @@ export type SalesReturnLineUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   salesReturnId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -365,6 +384,7 @@ export type SalesReturnLineCreateManyInput = {
   id?: string
   salesReturnId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   uomId: string
   quantity: number
@@ -383,6 +403,7 @@ export type SalesReturnLineUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   salesReturnId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -410,6 +431,7 @@ export type SalesReturnLineCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   salesReturnId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
@@ -427,6 +449,7 @@ export type SalesReturnLineMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   salesReturnId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
@@ -438,6 +461,7 @@ export type SalesReturnLineMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   salesReturnId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
@@ -535,6 +559,48 @@ export type SalesReturnLineUncheckedUpdateManyWithoutProductNestedInput = {
   deleteMany?: Prisma.SalesReturnLineScalarWhereInput | Prisma.SalesReturnLineScalarWhereInput[]
 }
 
+export type SalesReturnLineCreateNestedManyWithoutVariantInput = {
+  create?: Prisma.XOR<Prisma.SalesReturnLineCreateWithoutVariantInput, Prisma.SalesReturnLineUncheckedCreateWithoutVariantInput> | Prisma.SalesReturnLineCreateWithoutVariantInput[] | Prisma.SalesReturnLineUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.SalesReturnLineCreateOrConnectWithoutVariantInput | Prisma.SalesReturnLineCreateOrConnectWithoutVariantInput[]
+  createMany?: Prisma.SalesReturnLineCreateManyVariantInputEnvelope
+  connect?: Prisma.SalesReturnLineWhereUniqueInput | Prisma.SalesReturnLineWhereUniqueInput[]
+}
+
+export type SalesReturnLineUncheckedCreateNestedManyWithoutVariantInput = {
+  create?: Prisma.XOR<Prisma.SalesReturnLineCreateWithoutVariantInput, Prisma.SalesReturnLineUncheckedCreateWithoutVariantInput> | Prisma.SalesReturnLineCreateWithoutVariantInput[] | Prisma.SalesReturnLineUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.SalesReturnLineCreateOrConnectWithoutVariantInput | Prisma.SalesReturnLineCreateOrConnectWithoutVariantInput[]
+  createMany?: Prisma.SalesReturnLineCreateManyVariantInputEnvelope
+  connect?: Prisma.SalesReturnLineWhereUniqueInput | Prisma.SalesReturnLineWhereUniqueInput[]
+}
+
+export type SalesReturnLineUpdateManyWithoutVariantNestedInput = {
+  create?: Prisma.XOR<Prisma.SalesReturnLineCreateWithoutVariantInput, Prisma.SalesReturnLineUncheckedCreateWithoutVariantInput> | Prisma.SalesReturnLineCreateWithoutVariantInput[] | Prisma.SalesReturnLineUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.SalesReturnLineCreateOrConnectWithoutVariantInput | Prisma.SalesReturnLineCreateOrConnectWithoutVariantInput[]
+  upsert?: Prisma.SalesReturnLineUpsertWithWhereUniqueWithoutVariantInput | Prisma.SalesReturnLineUpsertWithWhereUniqueWithoutVariantInput[]
+  createMany?: Prisma.SalesReturnLineCreateManyVariantInputEnvelope
+  set?: Prisma.SalesReturnLineWhereUniqueInput | Prisma.SalesReturnLineWhereUniqueInput[]
+  disconnect?: Prisma.SalesReturnLineWhereUniqueInput | Prisma.SalesReturnLineWhereUniqueInput[]
+  delete?: Prisma.SalesReturnLineWhereUniqueInput | Prisma.SalesReturnLineWhereUniqueInput[]
+  connect?: Prisma.SalesReturnLineWhereUniqueInput | Prisma.SalesReturnLineWhereUniqueInput[]
+  update?: Prisma.SalesReturnLineUpdateWithWhereUniqueWithoutVariantInput | Prisma.SalesReturnLineUpdateWithWhereUniqueWithoutVariantInput[]
+  updateMany?: Prisma.SalesReturnLineUpdateManyWithWhereWithoutVariantInput | Prisma.SalesReturnLineUpdateManyWithWhereWithoutVariantInput[]
+  deleteMany?: Prisma.SalesReturnLineScalarWhereInput | Prisma.SalesReturnLineScalarWhereInput[]
+}
+
+export type SalesReturnLineUncheckedUpdateManyWithoutVariantNestedInput = {
+  create?: Prisma.XOR<Prisma.SalesReturnLineCreateWithoutVariantInput, Prisma.SalesReturnLineUncheckedCreateWithoutVariantInput> | Prisma.SalesReturnLineCreateWithoutVariantInput[] | Prisma.SalesReturnLineUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.SalesReturnLineCreateOrConnectWithoutVariantInput | Prisma.SalesReturnLineCreateOrConnectWithoutVariantInput[]
+  upsert?: Prisma.SalesReturnLineUpsertWithWhereUniqueWithoutVariantInput | Prisma.SalesReturnLineUpsertWithWhereUniqueWithoutVariantInput[]
+  createMany?: Prisma.SalesReturnLineCreateManyVariantInputEnvelope
+  set?: Prisma.SalesReturnLineWhereUniqueInput | Prisma.SalesReturnLineWhereUniqueInput[]
+  disconnect?: Prisma.SalesReturnLineWhereUniqueInput | Prisma.SalesReturnLineWhereUniqueInput[]
+  delete?: Prisma.SalesReturnLineWhereUniqueInput | Prisma.SalesReturnLineWhereUniqueInput[]
+  connect?: Prisma.SalesReturnLineWhereUniqueInput | Prisma.SalesReturnLineWhereUniqueInput[]
+  update?: Prisma.SalesReturnLineUpdateWithWhereUniqueWithoutVariantInput | Prisma.SalesReturnLineUpdateWithWhereUniqueWithoutVariantInput[]
+  updateMany?: Prisma.SalesReturnLineUpdateManyWithWhereWithoutVariantInput | Prisma.SalesReturnLineUpdateManyWithWhereWithoutVariantInput[]
+  deleteMany?: Prisma.SalesReturnLineScalarWhereInput | Prisma.SalesReturnLineScalarWhereInput[]
+}
+
 export type SalesReturnLineCreateNestedManyWithoutLotInput = {
   create?: Prisma.XOR<Prisma.SalesReturnLineCreateWithoutLotInput, Prisma.SalesReturnLineUncheckedCreateWithoutLotInput> | Prisma.SalesReturnLineCreateWithoutLotInput[] | Prisma.SalesReturnLineUncheckedCreateWithoutLotInput[]
   connectOrCreate?: Prisma.SalesReturnLineCreateOrConnectWithoutLotInput | Prisma.SalesReturnLineCreateOrConnectWithoutLotInput[]
@@ -626,6 +692,7 @@ export type SalesReturnLineCreateWithoutUomInput = {
   subtotal?: number
   salesReturn: Prisma.SalesReturnCreateNestedOneWithoutLinesInput
   product: Prisma.ProductCreateNestedOneWithoutSalesReturnLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutSalesReturnLinesInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutSalesReturnLinesInput
 }
 
@@ -633,6 +700,7 @@ export type SalesReturnLineUncheckedCreateWithoutUomInput = {
   id?: string
   salesReturnId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   quantity: number
   unitPrice?: number
@@ -672,6 +740,7 @@ export type SalesReturnLineScalarWhereInput = {
   id?: Prisma.StringFilter<"SalesReturnLine"> | string
   salesReturnId?: Prisma.StringFilter<"SalesReturnLine"> | string
   productId?: Prisma.StringFilter<"SalesReturnLine"> | string
+  variantId?: Prisma.StringNullableFilter<"SalesReturnLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"SalesReturnLine"> | string | null
   uomId?: Prisma.StringFilter<"SalesReturnLine"> | string
   quantity?: Prisma.FloatFilter<"SalesReturnLine"> | number
@@ -685,6 +754,7 @@ export type SalesReturnLineCreateWithoutProductInput = {
   unitPrice?: number
   subtotal?: number
   salesReturn: Prisma.SalesReturnCreateNestedOneWithoutLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutSalesReturnLinesInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutSalesReturnLinesInput
   uom: Prisma.UomCreateNestedOneWithoutSalesReturnLinesInput
 }
@@ -692,6 +762,7 @@ export type SalesReturnLineCreateWithoutProductInput = {
 export type SalesReturnLineUncheckedCreateWithoutProductInput = {
   id?: string
   salesReturnId: string
+  variantId?: string | null
   lotId?: string | null
   uomId: string
   quantity: number
@@ -725,6 +796,54 @@ export type SalesReturnLineUpdateManyWithWhereWithoutProductInput = {
   data: Prisma.XOR<Prisma.SalesReturnLineUpdateManyMutationInput, Prisma.SalesReturnLineUncheckedUpdateManyWithoutProductInput>
 }
 
+export type SalesReturnLineCreateWithoutVariantInput = {
+  id?: string
+  quantity: number
+  unitPrice?: number
+  subtotal?: number
+  salesReturn: Prisma.SalesReturnCreateNestedOneWithoutLinesInput
+  product: Prisma.ProductCreateNestedOneWithoutSalesReturnLinesInput
+  lot?: Prisma.ProductLotCreateNestedOneWithoutSalesReturnLinesInput
+  uom: Prisma.UomCreateNestedOneWithoutSalesReturnLinesInput
+}
+
+export type SalesReturnLineUncheckedCreateWithoutVariantInput = {
+  id?: string
+  salesReturnId: string
+  productId: string
+  lotId?: string | null
+  uomId: string
+  quantity: number
+  unitPrice?: number
+  subtotal?: number
+}
+
+export type SalesReturnLineCreateOrConnectWithoutVariantInput = {
+  where: Prisma.SalesReturnLineWhereUniqueInput
+  create: Prisma.XOR<Prisma.SalesReturnLineCreateWithoutVariantInput, Prisma.SalesReturnLineUncheckedCreateWithoutVariantInput>
+}
+
+export type SalesReturnLineCreateManyVariantInputEnvelope = {
+  data: Prisma.SalesReturnLineCreateManyVariantInput | Prisma.SalesReturnLineCreateManyVariantInput[]
+  skipDuplicates?: boolean
+}
+
+export type SalesReturnLineUpsertWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.SalesReturnLineWhereUniqueInput
+  update: Prisma.XOR<Prisma.SalesReturnLineUpdateWithoutVariantInput, Prisma.SalesReturnLineUncheckedUpdateWithoutVariantInput>
+  create: Prisma.XOR<Prisma.SalesReturnLineCreateWithoutVariantInput, Prisma.SalesReturnLineUncheckedCreateWithoutVariantInput>
+}
+
+export type SalesReturnLineUpdateWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.SalesReturnLineWhereUniqueInput
+  data: Prisma.XOR<Prisma.SalesReturnLineUpdateWithoutVariantInput, Prisma.SalesReturnLineUncheckedUpdateWithoutVariantInput>
+}
+
+export type SalesReturnLineUpdateManyWithWhereWithoutVariantInput = {
+  where: Prisma.SalesReturnLineScalarWhereInput
+  data: Prisma.XOR<Prisma.SalesReturnLineUpdateManyMutationInput, Prisma.SalesReturnLineUncheckedUpdateManyWithoutVariantInput>
+}
+
 export type SalesReturnLineCreateWithoutLotInput = {
   id?: string
   quantity: number
@@ -732,6 +851,7 @@ export type SalesReturnLineCreateWithoutLotInput = {
   subtotal?: number
   salesReturn: Prisma.SalesReturnCreateNestedOneWithoutLinesInput
   product: Prisma.ProductCreateNestedOneWithoutSalesReturnLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutSalesReturnLinesInput
   uom: Prisma.UomCreateNestedOneWithoutSalesReturnLinesInput
 }
 
@@ -739,6 +859,7 @@ export type SalesReturnLineUncheckedCreateWithoutLotInput = {
   id?: string
   salesReturnId: string
   productId: string
+  variantId?: string | null
   uomId: string
   quantity: number
   unitPrice?: number
@@ -777,6 +898,7 @@ export type SalesReturnLineCreateWithoutSalesReturnInput = {
   unitPrice?: number
   subtotal?: number
   product: Prisma.ProductCreateNestedOneWithoutSalesReturnLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutSalesReturnLinesInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutSalesReturnLinesInput
   uom: Prisma.UomCreateNestedOneWithoutSalesReturnLinesInput
 }
@@ -784,6 +906,7 @@ export type SalesReturnLineCreateWithoutSalesReturnInput = {
 export type SalesReturnLineUncheckedCreateWithoutSalesReturnInput = {
   id?: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   uomId: string
   quantity: number
@@ -821,6 +944,7 @@ export type SalesReturnLineCreateManyUomInput = {
   id?: string
   salesReturnId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   quantity: number
   unitPrice?: number
@@ -834,6 +958,7 @@ export type SalesReturnLineUpdateWithoutUomInput = {
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   salesReturn?: Prisma.SalesReturnUpdateOneRequiredWithoutLinesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutSalesReturnLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutSalesReturnLinesNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutSalesReturnLinesNestedInput
 }
 
@@ -841,6 +966,7 @@ export type SalesReturnLineUncheckedUpdateWithoutUomInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   salesReturnId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -851,6 +977,7 @@ export type SalesReturnLineUncheckedUpdateManyWithoutUomInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   salesReturnId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -860,6 +987,7 @@ export type SalesReturnLineUncheckedUpdateManyWithoutUomInput = {
 export type SalesReturnLineCreateManyProductInput = {
   id?: string
   salesReturnId: string
+  variantId?: string | null
   lotId?: string | null
   uomId: string
   quantity: number
@@ -873,6 +1001,7 @@ export type SalesReturnLineUpdateWithoutProductInput = {
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   salesReturn?: Prisma.SalesReturnUpdateOneRequiredWithoutLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutSalesReturnLinesNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutSalesReturnLinesNestedInput
   uom?: Prisma.UomUpdateOneRequiredWithoutSalesReturnLinesNestedInput
 }
@@ -880,6 +1009,7 @@ export type SalesReturnLineUpdateWithoutProductInput = {
 export type SalesReturnLineUncheckedUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   salesReturnId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -890,6 +1020,51 @@ export type SalesReturnLineUncheckedUpdateWithoutProductInput = {
 export type SalesReturnLineUncheckedUpdateManyWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   salesReturnId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+}
+
+export type SalesReturnLineCreateManyVariantInput = {
+  id?: string
+  salesReturnId: string
+  productId: string
+  lotId?: string | null
+  uomId: string
+  quantity: number
+  unitPrice?: number
+  subtotal?: number
+}
+
+export type SalesReturnLineUpdateWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  salesReturn?: Prisma.SalesReturnUpdateOneRequiredWithoutLinesNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutSalesReturnLinesNestedInput
+  lot?: Prisma.ProductLotUpdateOneWithoutSalesReturnLinesNestedInput
+  uom?: Prisma.UomUpdateOneRequiredWithoutSalesReturnLinesNestedInput
+}
+
+export type SalesReturnLineUncheckedUpdateWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  salesReturnId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  quantity?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+}
+
+export type SalesReturnLineUncheckedUpdateManyWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  salesReturnId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -901,6 +1076,7 @@ export type SalesReturnLineCreateManyLotInput = {
   id?: string
   salesReturnId: string
   productId: string
+  variantId?: string | null
   uomId: string
   quantity: number
   unitPrice?: number
@@ -914,6 +1090,7 @@ export type SalesReturnLineUpdateWithoutLotInput = {
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   salesReturn?: Prisma.SalesReturnUpdateOneRequiredWithoutLinesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutSalesReturnLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutSalesReturnLinesNestedInput
   uom?: Prisma.UomUpdateOneRequiredWithoutSalesReturnLinesNestedInput
 }
 
@@ -921,6 +1098,7 @@ export type SalesReturnLineUncheckedUpdateWithoutLotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   salesReturnId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -931,6 +1109,7 @@ export type SalesReturnLineUncheckedUpdateManyWithoutLotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   salesReturnId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -940,6 +1119,7 @@ export type SalesReturnLineUncheckedUpdateManyWithoutLotInput = {
 export type SalesReturnLineCreateManySalesReturnInput = {
   id?: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   uomId: string
   quantity: number
@@ -953,6 +1133,7 @@ export type SalesReturnLineUpdateWithoutSalesReturnInput = {
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   product?: Prisma.ProductUpdateOneRequiredWithoutSalesReturnLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutSalesReturnLinesNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutSalesReturnLinesNestedInput
   uom?: Prisma.UomUpdateOneRequiredWithoutSalesReturnLinesNestedInput
 }
@@ -960,6 +1141,7 @@ export type SalesReturnLineUpdateWithoutSalesReturnInput = {
 export type SalesReturnLineUncheckedUpdateWithoutSalesReturnInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -970,6 +1152,7 @@ export type SalesReturnLineUncheckedUpdateWithoutSalesReturnInput = {
 export type SalesReturnLineUncheckedUpdateManyWithoutSalesReturnInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -983,6 +1166,7 @@ export type SalesReturnLineSelect<ExtArgs extends runtime.Types.Extensions.Inter
   id?: boolean
   salesReturnId?: boolean
   productId?: boolean
+  variantId?: boolean
   lotId?: boolean
   uomId?: boolean
   quantity?: boolean
@@ -990,6 +1174,7 @@ export type SalesReturnLineSelect<ExtArgs extends runtime.Types.Extensions.Inter
   subtotal?: boolean
   salesReturn?: boolean | Prisma.SalesReturnDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.SalesReturnLine$variantArgs<ExtArgs>
   lot?: boolean | Prisma.SalesReturnLine$lotArgs<ExtArgs>
   uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["salesReturnLine"]>
@@ -1000,6 +1185,7 @@ export type SalesReturnLineSelectScalar = {
   id?: boolean
   salesReturnId?: boolean
   productId?: boolean
+  variantId?: boolean
   lotId?: boolean
   uomId?: boolean
   quantity?: boolean
@@ -1007,10 +1193,11 @@ export type SalesReturnLineSelectScalar = {
   subtotal?: boolean
 }
 
-export type SalesReturnLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "salesReturnId" | "productId" | "lotId" | "uomId" | "quantity" | "unitPrice" | "subtotal", ExtArgs["result"]["salesReturnLine"]>
+export type SalesReturnLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "salesReturnId" | "productId" | "variantId" | "lotId" | "uomId" | "quantity" | "unitPrice" | "subtotal", ExtArgs["result"]["salesReturnLine"]>
 export type SalesReturnLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   salesReturn?: boolean | Prisma.SalesReturnDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.SalesReturnLine$variantArgs<ExtArgs>
   lot?: boolean | Prisma.SalesReturnLine$lotArgs<ExtArgs>
   uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
 }
@@ -1020,6 +1207,7 @@ export type $SalesReturnLinePayload<ExtArgs extends runtime.Types.Extensions.Int
   objects: {
     salesReturn: Prisma.$SalesReturnPayload<ExtArgs>
     product: Prisma.$ProductPayload<ExtArgs>
+    variant: Prisma.$ProductVariantPayload<ExtArgs> | null
     lot: Prisma.$ProductLotPayload<ExtArgs> | null
     uom: Prisma.$UomPayload<ExtArgs>
   }
@@ -1027,6 +1215,7 @@ export type $SalesReturnLinePayload<ExtArgs extends runtime.Types.Extensions.Int
     id: string
     salesReturnId: string
     productId: string
+    variantId: string | null
     lotId: string | null
     uomId: string
     quantity: number
@@ -1374,6 +1563,7 @@ export interface Prisma__SalesReturnLineClient<T, Null = never, ExtArgs extends 
   readonly [Symbol.toStringTag]: "PrismaPromise"
   salesReturn<T extends Prisma.SalesReturnDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesReturnDefaultArgs<ExtArgs>>): Prisma.Prisma__SalesReturnClient<runtime.Types.Result.GetResult<Prisma.$SalesReturnPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   product<T extends Prisma.ProductDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  variant<T extends Prisma.SalesReturnLine$variantArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesReturnLine$variantArgs<ExtArgs>>): Prisma.Prisma__ProductVariantClient<runtime.Types.Result.GetResult<Prisma.$ProductVariantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   lot<T extends Prisma.SalesReturnLine$lotArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesReturnLine$lotArgs<ExtArgs>>): Prisma.Prisma__ProductLotClient<runtime.Types.Result.GetResult<Prisma.$ProductLotPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   uom<T extends Prisma.UomDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UomDefaultArgs<ExtArgs>>): Prisma.Prisma__UomClient<runtime.Types.Result.GetResult<Prisma.$UomPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
@@ -1408,6 +1598,7 @@ export interface SalesReturnLineFieldRefs {
   readonly id: Prisma.FieldRef<"SalesReturnLine", 'String'>
   readonly salesReturnId: Prisma.FieldRef<"SalesReturnLine", 'String'>
   readonly productId: Prisma.FieldRef<"SalesReturnLine", 'String'>
+  readonly variantId: Prisma.FieldRef<"SalesReturnLine", 'String'>
   readonly lotId: Prisma.FieldRef<"SalesReturnLine", 'String'>
   readonly uomId: Prisma.FieldRef<"SalesReturnLine", 'String'>
   readonly quantity: Prisma.FieldRef<"SalesReturnLine", 'Float'>
@@ -1753,6 +1944,25 @@ export type SalesReturnLineDeleteManyArgs<ExtArgs extends runtime.Types.Extensio
    * Limit how many SalesReturnLines to delete.
    */
   limit?: number
+}
+
+/**
+ * SalesReturnLine.variant
+ */
+export type SalesReturnLine$variantArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductVariant
+   */
+  select?: Prisma.ProductVariantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductVariant
+   */
+  omit?: Prisma.ProductVariantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductVariantInclude<ExtArgs> | null
+  where?: Prisma.ProductVariantWhereInput
 }
 
 /**

@@ -43,6 +43,7 @@ export type StockAdjustmentLineMinAggregateOutputType = {
   id: string | null
   adjustmentId: string | null
   productId: string | null
+  variantId: string | null
   lotId: string | null
   qtyBefore: number | null
   qtyAdjustment: number | null
@@ -54,6 +55,7 @@ export type StockAdjustmentLineMaxAggregateOutputType = {
   id: string | null
   adjustmentId: string | null
   productId: string | null
+  variantId: string | null
   lotId: string | null
   qtyBefore: number | null
   qtyAdjustment: number | null
@@ -65,6 +67,7 @@ export type StockAdjustmentLineCountAggregateOutputType = {
   id: number
   adjustmentId: number
   productId: number
+  variantId: number
   lotId: number
   qtyBefore: number
   qtyAdjustment: number
@@ -92,6 +95,7 @@ export type StockAdjustmentLineMinAggregateInputType = {
   id?: true
   adjustmentId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   qtyBefore?: true
   qtyAdjustment?: true
@@ -103,6 +107,7 @@ export type StockAdjustmentLineMaxAggregateInputType = {
   id?: true
   adjustmentId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   qtyBefore?: true
   qtyAdjustment?: true
@@ -114,6 +119,7 @@ export type StockAdjustmentLineCountAggregateInputType = {
   id?: true
   adjustmentId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   qtyBefore?: true
   qtyAdjustment?: true
@@ -212,6 +218,7 @@ export type StockAdjustmentLineGroupByOutputType = {
   id: string
   adjustmentId: string
   productId: string
+  variantId: string | null
   lotId: string | null
   qtyBefore: number
   qtyAdjustment: number
@@ -246,6 +253,7 @@ export type StockAdjustmentLineWhereInput = {
   id?: Prisma.StringFilter<"StockAdjustmentLine"> | string
   adjustmentId?: Prisma.StringFilter<"StockAdjustmentLine"> | string
   productId?: Prisma.StringFilter<"StockAdjustmentLine"> | string
+  variantId?: Prisma.StringNullableFilter<"StockAdjustmentLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"StockAdjustmentLine"> | string | null
   qtyBefore?: Prisma.FloatFilter<"StockAdjustmentLine"> | number
   qtyAdjustment?: Prisma.FloatFilter<"StockAdjustmentLine"> | number
@@ -253,6 +261,7 @@ export type StockAdjustmentLineWhereInput = {
   unitCost?: Prisma.FloatFilter<"StockAdjustmentLine"> | number
   adjustment?: Prisma.XOR<Prisma.StockAdjustmentScalarRelationFilter, Prisma.StockAdjustmentWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  variant?: Prisma.XOR<Prisma.ProductVariantNullableScalarRelationFilter, Prisma.ProductVariantWhereInput> | null
   lot?: Prisma.XOR<Prisma.ProductLotNullableScalarRelationFilter, Prisma.ProductLotWhereInput> | null
 }
 
@@ -260,6 +269,7 @@ export type StockAdjustmentLineOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   adjustmentId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   qtyBefore?: Prisma.SortOrder
   qtyAdjustment?: Prisma.SortOrder
@@ -267,6 +277,7 @@ export type StockAdjustmentLineOrderByWithRelationInput = {
   unitCost?: Prisma.SortOrder
   adjustment?: Prisma.StockAdjustmentOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
+  variant?: Prisma.ProductVariantOrderByWithRelationInput
   lot?: Prisma.ProductLotOrderByWithRelationInput
   _relevance?: Prisma.StockAdjustmentLineOrderByRelevanceInput
 }
@@ -278,6 +289,7 @@ export type StockAdjustmentLineWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.StockAdjustmentLineWhereInput | Prisma.StockAdjustmentLineWhereInput[]
   adjustmentId?: Prisma.StringFilter<"StockAdjustmentLine"> | string
   productId?: Prisma.StringFilter<"StockAdjustmentLine"> | string
+  variantId?: Prisma.StringNullableFilter<"StockAdjustmentLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"StockAdjustmentLine"> | string | null
   qtyBefore?: Prisma.FloatFilter<"StockAdjustmentLine"> | number
   qtyAdjustment?: Prisma.FloatFilter<"StockAdjustmentLine"> | number
@@ -285,6 +297,7 @@ export type StockAdjustmentLineWhereUniqueInput = Prisma.AtLeast<{
   unitCost?: Prisma.FloatFilter<"StockAdjustmentLine"> | number
   adjustment?: Prisma.XOR<Prisma.StockAdjustmentScalarRelationFilter, Prisma.StockAdjustmentWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  variant?: Prisma.XOR<Prisma.ProductVariantNullableScalarRelationFilter, Prisma.ProductVariantWhereInput> | null
   lot?: Prisma.XOR<Prisma.ProductLotNullableScalarRelationFilter, Prisma.ProductLotWhereInput> | null
 }, "id">
 
@@ -292,6 +305,7 @@ export type StockAdjustmentLineOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   adjustmentId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   qtyBefore?: Prisma.SortOrder
   qtyAdjustment?: Prisma.SortOrder
@@ -311,6 +325,7 @@ export type StockAdjustmentLineScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"StockAdjustmentLine"> | string
   adjustmentId?: Prisma.StringWithAggregatesFilter<"StockAdjustmentLine"> | string
   productId?: Prisma.StringWithAggregatesFilter<"StockAdjustmentLine"> | string
+  variantId?: Prisma.StringNullableWithAggregatesFilter<"StockAdjustmentLine"> | string | null
   lotId?: Prisma.StringNullableWithAggregatesFilter<"StockAdjustmentLine"> | string | null
   qtyBefore?: Prisma.FloatWithAggregatesFilter<"StockAdjustmentLine"> | number
   qtyAdjustment?: Prisma.FloatWithAggregatesFilter<"StockAdjustmentLine"> | number
@@ -326,6 +341,7 @@ export type StockAdjustmentLineCreateInput = {
   unitCost?: number
   adjustment: Prisma.StockAdjustmentCreateNestedOneWithoutLinesInput
   product: Prisma.ProductCreateNestedOneWithoutAdjustmentLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutAdjustmentLinesInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutAdjustmentLinesInput
 }
 
@@ -333,6 +349,7 @@ export type StockAdjustmentLineUncheckedCreateInput = {
   id?: string
   adjustmentId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   qtyBefore: number
   qtyAdjustment: number
@@ -348,6 +365,7 @@ export type StockAdjustmentLineUpdateInput = {
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   adjustment?: Prisma.StockAdjustmentUpdateOneRequiredWithoutLinesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutAdjustmentLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutAdjustmentLinesNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutAdjustmentLinesNestedInput
 }
 
@@ -355,6 +373,7 @@ export type StockAdjustmentLineUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   adjustmentId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyBefore?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyAdjustment?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -366,6 +385,7 @@ export type StockAdjustmentLineCreateManyInput = {
   id?: string
   adjustmentId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   qtyBefore: number
   qtyAdjustment: number
@@ -385,6 +405,7 @@ export type StockAdjustmentLineUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   adjustmentId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyBefore?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyAdjustment?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -412,6 +433,7 @@ export type StockAdjustmentLineCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   adjustmentId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   qtyBefore?: Prisma.SortOrder
   qtyAdjustment?: Prisma.SortOrder
@@ -430,6 +452,7 @@ export type StockAdjustmentLineMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   adjustmentId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   qtyBefore?: Prisma.SortOrder
   qtyAdjustment?: Prisma.SortOrder
@@ -441,6 +464,7 @@ export type StockAdjustmentLineMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   adjustmentId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   qtyBefore?: Prisma.SortOrder
   qtyAdjustment?: Prisma.SortOrder
@@ -494,6 +518,48 @@ export type StockAdjustmentLineUncheckedUpdateManyWithoutProductNestedInput = {
   connect?: Prisma.StockAdjustmentLineWhereUniqueInput | Prisma.StockAdjustmentLineWhereUniqueInput[]
   update?: Prisma.StockAdjustmentLineUpdateWithWhereUniqueWithoutProductInput | Prisma.StockAdjustmentLineUpdateWithWhereUniqueWithoutProductInput[]
   updateMany?: Prisma.StockAdjustmentLineUpdateManyWithWhereWithoutProductInput | Prisma.StockAdjustmentLineUpdateManyWithWhereWithoutProductInput[]
+  deleteMany?: Prisma.StockAdjustmentLineScalarWhereInput | Prisma.StockAdjustmentLineScalarWhereInput[]
+}
+
+export type StockAdjustmentLineCreateNestedManyWithoutVariantInput = {
+  create?: Prisma.XOR<Prisma.StockAdjustmentLineCreateWithoutVariantInput, Prisma.StockAdjustmentLineUncheckedCreateWithoutVariantInput> | Prisma.StockAdjustmentLineCreateWithoutVariantInput[] | Prisma.StockAdjustmentLineUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.StockAdjustmentLineCreateOrConnectWithoutVariantInput | Prisma.StockAdjustmentLineCreateOrConnectWithoutVariantInput[]
+  createMany?: Prisma.StockAdjustmentLineCreateManyVariantInputEnvelope
+  connect?: Prisma.StockAdjustmentLineWhereUniqueInput | Prisma.StockAdjustmentLineWhereUniqueInput[]
+}
+
+export type StockAdjustmentLineUncheckedCreateNestedManyWithoutVariantInput = {
+  create?: Prisma.XOR<Prisma.StockAdjustmentLineCreateWithoutVariantInput, Prisma.StockAdjustmentLineUncheckedCreateWithoutVariantInput> | Prisma.StockAdjustmentLineCreateWithoutVariantInput[] | Prisma.StockAdjustmentLineUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.StockAdjustmentLineCreateOrConnectWithoutVariantInput | Prisma.StockAdjustmentLineCreateOrConnectWithoutVariantInput[]
+  createMany?: Prisma.StockAdjustmentLineCreateManyVariantInputEnvelope
+  connect?: Prisma.StockAdjustmentLineWhereUniqueInput | Prisma.StockAdjustmentLineWhereUniqueInput[]
+}
+
+export type StockAdjustmentLineUpdateManyWithoutVariantNestedInput = {
+  create?: Prisma.XOR<Prisma.StockAdjustmentLineCreateWithoutVariantInput, Prisma.StockAdjustmentLineUncheckedCreateWithoutVariantInput> | Prisma.StockAdjustmentLineCreateWithoutVariantInput[] | Prisma.StockAdjustmentLineUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.StockAdjustmentLineCreateOrConnectWithoutVariantInput | Prisma.StockAdjustmentLineCreateOrConnectWithoutVariantInput[]
+  upsert?: Prisma.StockAdjustmentLineUpsertWithWhereUniqueWithoutVariantInput | Prisma.StockAdjustmentLineUpsertWithWhereUniqueWithoutVariantInput[]
+  createMany?: Prisma.StockAdjustmentLineCreateManyVariantInputEnvelope
+  set?: Prisma.StockAdjustmentLineWhereUniqueInput | Prisma.StockAdjustmentLineWhereUniqueInput[]
+  disconnect?: Prisma.StockAdjustmentLineWhereUniqueInput | Prisma.StockAdjustmentLineWhereUniqueInput[]
+  delete?: Prisma.StockAdjustmentLineWhereUniqueInput | Prisma.StockAdjustmentLineWhereUniqueInput[]
+  connect?: Prisma.StockAdjustmentLineWhereUniqueInput | Prisma.StockAdjustmentLineWhereUniqueInput[]
+  update?: Prisma.StockAdjustmentLineUpdateWithWhereUniqueWithoutVariantInput | Prisma.StockAdjustmentLineUpdateWithWhereUniqueWithoutVariantInput[]
+  updateMany?: Prisma.StockAdjustmentLineUpdateManyWithWhereWithoutVariantInput | Prisma.StockAdjustmentLineUpdateManyWithWhereWithoutVariantInput[]
+  deleteMany?: Prisma.StockAdjustmentLineScalarWhereInput | Prisma.StockAdjustmentLineScalarWhereInput[]
+}
+
+export type StockAdjustmentLineUncheckedUpdateManyWithoutVariantNestedInput = {
+  create?: Prisma.XOR<Prisma.StockAdjustmentLineCreateWithoutVariantInput, Prisma.StockAdjustmentLineUncheckedCreateWithoutVariantInput> | Prisma.StockAdjustmentLineCreateWithoutVariantInput[] | Prisma.StockAdjustmentLineUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.StockAdjustmentLineCreateOrConnectWithoutVariantInput | Prisma.StockAdjustmentLineCreateOrConnectWithoutVariantInput[]
+  upsert?: Prisma.StockAdjustmentLineUpsertWithWhereUniqueWithoutVariantInput | Prisma.StockAdjustmentLineUpsertWithWhereUniqueWithoutVariantInput[]
+  createMany?: Prisma.StockAdjustmentLineCreateManyVariantInputEnvelope
+  set?: Prisma.StockAdjustmentLineWhereUniqueInput | Prisma.StockAdjustmentLineWhereUniqueInput[]
+  disconnect?: Prisma.StockAdjustmentLineWhereUniqueInput | Prisma.StockAdjustmentLineWhereUniqueInput[]
+  delete?: Prisma.StockAdjustmentLineWhereUniqueInput | Prisma.StockAdjustmentLineWhereUniqueInput[]
+  connect?: Prisma.StockAdjustmentLineWhereUniqueInput | Prisma.StockAdjustmentLineWhereUniqueInput[]
+  update?: Prisma.StockAdjustmentLineUpdateWithWhereUniqueWithoutVariantInput | Prisma.StockAdjustmentLineUpdateWithWhereUniqueWithoutVariantInput[]
+  updateMany?: Prisma.StockAdjustmentLineUpdateManyWithWhereWithoutVariantInput | Prisma.StockAdjustmentLineUpdateManyWithWhereWithoutVariantInput[]
   deleteMany?: Prisma.StockAdjustmentLineScalarWhereInput | Prisma.StockAdjustmentLineScalarWhereInput[]
 }
 
@@ -588,12 +654,14 @@ export type StockAdjustmentLineCreateWithoutProductInput = {
   qtyAfter: number
   unitCost?: number
   adjustment: Prisma.StockAdjustmentCreateNestedOneWithoutLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutAdjustmentLinesInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutAdjustmentLinesInput
 }
 
 export type StockAdjustmentLineUncheckedCreateWithoutProductInput = {
   id?: string
   adjustmentId: string
+  variantId?: string | null
   lotId?: string | null
   qtyBefore: number
   qtyAdjustment: number
@@ -634,11 +702,60 @@ export type StockAdjustmentLineScalarWhereInput = {
   id?: Prisma.StringFilter<"StockAdjustmentLine"> | string
   adjustmentId?: Prisma.StringFilter<"StockAdjustmentLine"> | string
   productId?: Prisma.StringFilter<"StockAdjustmentLine"> | string
+  variantId?: Prisma.StringNullableFilter<"StockAdjustmentLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"StockAdjustmentLine"> | string | null
   qtyBefore?: Prisma.FloatFilter<"StockAdjustmentLine"> | number
   qtyAdjustment?: Prisma.FloatFilter<"StockAdjustmentLine"> | number
   qtyAfter?: Prisma.FloatFilter<"StockAdjustmentLine"> | number
   unitCost?: Prisma.FloatFilter<"StockAdjustmentLine"> | number
+}
+
+export type StockAdjustmentLineCreateWithoutVariantInput = {
+  id?: string
+  qtyBefore: number
+  qtyAdjustment: number
+  qtyAfter: number
+  unitCost?: number
+  adjustment: Prisma.StockAdjustmentCreateNestedOneWithoutLinesInput
+  product: Prisma.ProductCreateNestedOneWithoutAdjustmentLinesInput
+  lot?: Prisma.ProductLotCreateNestedOneWithoutAdjustmentLinesInput
+}
+
+export type StockAdjustmentLineUncheckedCreateWithoutVariantInput = {
+  id?: string
+  adjustmentId: string
+  productId: string
+  lotId?: string | null
+  qtyBefore: number
+  qtyAdjustment: number
+  qtyAfter: number
+  unitCost?: number
+}
+
+export type StockAdjustmentLineCreateOrConnectWithoutVariantInput = {
+  where: Prisma.StockAdjustmentLineWhereUniqueInput
+  create: Prisma.XOR<Prisma.StockAdjustmentLineCreateWithoutVariantInput, Prisma.StockAdjustmentLineUncheckedCreateWithoutVariantInput>
+}
+
+export type StockAdjustmentLineCreateManyVariantInputEnvelope = {
+  data: Prisma.StockAdjustmentLineCreateManyVariantInput | Prisma.StockAdjustmentLineCreateManyVariantInput[]
+  skipDuplicates?: boolean
+}
+
+export type StockAdjustmentLineUpsertWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.StockAdjustmentLineWhereUniqueInput
+  update: Prisma.XOR<Prisma.StockAdjustmentLineUpdateWithoutVariantInput, Prisma.StockAdjustmentLineUncheckedUpdateWithoutVariantInput>
+  create: Prisma.XOR<Prisma.StockAdjustmentLineCreateWithoutVariantInput, Prisma.StockAdjustmentLineUncheckedCreateWithoutVariantInput>
+}
+
+export type StockAdjustmentLineUpdateWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.StockAdjustmentLineWhereUniqueInput
+  data: Prisma.XOR<Prisma.StockAdjustmentLineUpdateWithoutVariantInput, Prisma.StockAdjustmentLineUncheckedUpdateWithoutVariantInput>
+}
+
+export type StockAdjustmentLineUpdateManyWithWhereWithoutVariantInput = {
+  where: Prisma.StockAdjustmentLineScalarWhereInput
+  data: Prisma.XOR<Prisma.StockAdjustmentLineUpdateManyMutationInput, Prisma.StockAdjustmentLineUncheckedUpdateManyWithoutVariantInput>
 }
 
 export type StockAdjustmentLineCreateWithoutLotInput = {
@@ -649,12 +766,14 @@ export type StockAdjustmentLineCreateWithoutLotInput = {
   unitCost?: number
   adjustment: Prisma.StockAdjustmentCreateNestedOneWithoutLinesInput
   product: Prisma.ProductCreateNestedOneWithoutAdjustmentLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutAdjustmentLinesInput
 }
 
 export type StockAdjustmentLineUncheckedCreateWithoutLotInput = {
   id?: string
   adjustmentId: string
   productId: string
+  variantId?: string | null
   qtyBefore: number
   qtyAdjustment: number
   qtyAfter: number
@@ -694,12 +813,14 @@ export type StockAdjustmentLineCreateWithoutAdjustmentInput = {
   qtyAfter: number
   unitCost?: number
   product: Prisma.ProductCreateNestedOneWithoutAdjustmentLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutAdjustmentLinesInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutAdjustmentLinesInput
 }
 
 export type StockAdjustmentLineUncheckedCreateWithoutAdjustmentInput = {
   id?: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   qtyBefore: number
   qtyAdjustment: number
@@ -736,6 +857,7 @@ export type StockAdjustmentLineUpdateManyWithWhereWithoutAdjustmentInput = {
 export type StockAdjustmentLineCreateManyProductInput = {
   id?: string
   adjustmentId: string
+  variantId?: string | null
   lotId?: string | null
   qtyBefore: number
   qtyAdjustment: number
@@ -750,12 +872,14 @@ export type StockAdjustmentLineUpdateWithoutProductInput = {
   qtyAfter?: Prisma.FloatFieldUpdateOperationsInput | number
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   adjustment?: Prisma.StockAdjustmentUpdateOneRequiredWithoutLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutAdjustmentLinesNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutAdjustmentLinesNestedInput
 }
 
 export type StockAdjustmentLineUncheckedUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   adjustmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyBefore?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyAdjustment?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -766,6 +890,51 @@ export type StockAdjustmentLineUncheckedUpdateWithoutProductInput = {
 export type StockAdjustmentLineUncheckedUpdateManyWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   adjustmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qtyBefore?: Prisma.FloatFieldUpdateOperationsInput | number
+  qtyAdjustment?: Prisma.FloatFieldUpdateOperationsInput | number
+  qtyAfter?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
+}
+
+export type StockAdjustmentLineCreateManyVariantInput = {
+  id?: string
+  adjustmentId: string
+  productId: string
+  lotId?: string | null
+  qtyBefore: number
+  qtyAdjustment: number
+  qtyAfter: number
+  unitCost?: number
+}
+
+export type StockAdjustmentLineUpdateWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  qtyBefore?: Prisma.FloatFieldUpdateOperationsInput | number
+  qtyAdjustment?: Prisma.FloatFieldUpdateOperationsInput | number
+  qtyAfter?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  adjustment?: Prisma.StockAdjustmentUpdateOneRequiredWithoutLinesNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutAdjustmentLinesNestedInput
+  lot?: Prisma.ProductLotUpdateOneWithoutAdjustmentLinesNestedInput
+}
+
+export type StockAdjustmentLineUncheckedUpdateWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  adjustmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qtyBefore?: Prisma.FloatFieldUpdateOperationsInput | number
+  qtyAdjustment?: Prisma.FloatFieldUpdateOperationsInput | number
+  qtyAfter?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
+}
+
+export type StockAdjustmentLineUncheckedUpdateManyWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  adjustmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyBefore?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyAdjustment?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -777,6 +946,7 @@ export type StockAdjustmentLineCreateManyLotInput = {
   id?: string
   adjustmentId: string
   productId: string
+  variantId?: string | null
   qtyBefore: number
   qtyAdjustment: number
   qtyAfter: number
@@ -791,12 +961,14 @@ export type StockAdjustmentLineUpdateWithoutLotInput = {
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   adjustment?: Prisma.StockAdjustmentUpdateOneRequiredWithoutLinesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutAdjustmentLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutAdjustmentLinesNestedInput
 }
 
 export type StockAdjustmentLineUncheckedUpdateWithoutLotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   adjustmentId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyBefore?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyAdjustment?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyAfter?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -807,6 +979,7 @@ export type StockAdjustmentLineUncheckedUpdateManyWithoutLotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   adjustmentId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyBefore?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyAdjustment?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyAfter?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -816,6 +989,7 @@ export type StockAdjustmentLineUncheckedUpdateManyWithoutLotInput = {
 export type StockAdjustmentLineCreateManyAdjustmentInput = {
   id?: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   qtyBefore: number
   qtyAdjustment: number
@@ -830,12 +1004,14 @@ export type StockAdjustmentLineUpdateWithoutAdjustmentInput = {
   qtyAfter?: Prisma.FloatFieldUpdateOperationsInput | number
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   product?: Prisma.ProductUpdateOneRequiredWithoutAdjustmentLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutAdjustmentLinesNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutAdjustmentLinesNestedInput
 }
 
 export type StockAdjustmentLineUncheckedUpdateWithoutAdjustmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyBefore?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyAdjustment?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -846,6 +1022,7 @@ export type StockAdjustmentLineUncheckedUpdateWithoutAdjustmentInput = {
 export type StockAdjustmentLineUncheckedUpdateManyWithoutAdjustmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyBefore?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyAdjustment?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -859,6 +1036,7 @@ export type StockAdjustmentLineSelect<ExtArgs extends runtime.Types.Extensions.I
   id?: boolean
   adjustmentId?: boolean
   productId?: boolean
+  variantId?: boolean
   lotId?: boolean
   qtyBefore?: boolean
   qtyAdjustment?: boolean
@@ -866,6 +1044,7 @@ export type StockAdjustmentLineSelect<ExtArgs extends runtime.Types.Extensions.I
   unitCost?: boolean
   adjustment?: boolean | Prisma.StockAdjustmentDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockAdjustmentLine$variantArgs<ExtArgs>
   lot?: boolean | Prisma.StockAdjustmentLine$lotArgs<ExtArgs>
 }, ExtArgs["result"]["stockAdjustmentLine"]>
 
@@ -875,6 +1054,7 @@ export type StockAdjustmentLineSelectScalar = {
   id?: boolean
   adjustmentId?: boolean
   productId?: boolean
+  variantId?: boolean
   lotId?: boolean
   qtyBefore?: boolean
   qtyAdjustment?: boolean
@@ -882,10 +1062,11 @@ export type StockAdjustmentLineSelectScalar = {
   unitCost?: boolean
 }
 
-export type StockAdjustmentLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "adjustmentId" | "productId" | "lotId" | "qtyBefore" | "qtyAdjustment" | "qtyAfter" | "unitCost", ExtArgs["result"]["stockAdjustmentLine"]>
+export type StockAdjustmentLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "adjustmentId" | "productId" | "variantId" | "lotId" | "qtyBefore" | "qtyAdjustment" | "qtyAfter" | "unitCost", ExtArgs["result"]["stockAdjustmentLine"]>
 export type StockAdjustmentLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   adjustment?: boolean | Prisma.StockAdjustmentDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockAdjustmentLine$variantArgs<ExtArgs>
   lot?: boolean | Prisma.StockAdjustmentLine$lotArgs<ExtArgs>
 }
 
@@ -894,12 +1075,14 @@ export type $StockAdjustmentLinePayload<ExtArgs extends runtime.Types.Extensions
   objects: {
     adjustment: Prisma.$StockAdjustmentPayload<ExtArgs>
     product: Prisma.$ProductPayload<ExtArgs>
+    variant: Prisma.$ProductVariantPayload<ExtArgs> | null
     lot: Prisma.$ProductLotPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     adjustmentId: string
     productId: string
+    variantId: string | null
     lotId: string | null
     qtyBefore: number
     qtyAdjustment: number
@@ -1247,6 +1430,7 @@ export interface Prisma__StockAdjustmentLineClient<T, Null = never, ExtArgs exte
   readonly [Symbol.toStringTag]: "PrismaPromise"
   adjustment<T extends Prisma.StockAdjustmentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StockAdjustmentDefaultArgs<ExtArgs>>): Prisma.Prisma__StockAdjustmentClient<runtime.Types.Result.GetResult<Prisma.$StockAdjustmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   product<T extends Prisma.ProductDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  variant<T extends Prisma.StockAdjustmentLine$variantArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StockAdjustmentLine$variantArgs<ExtArgs>>): Prisma.Prisma__ProductVariantClient<runtime.Types.Result.GetResult<Prisma.$ProductVariantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   lot<T extends Prisma.StockAdjustmentLine$lotArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StockAdjustmentLine$lotArgs<ExtArgs>>): Prisma.Prisma__ProductLotClient<runtime.Types.Result.GetResult<Prisma.$ProductLotPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1280,6 +1464,7 @@ export interface StockAdjustmentLineFieldRefs {
   readonly id: Prisma.FieldRef<"StockAdjustmentLine", 'String'>
   readonly adjustmentId: Prisma.FieldRef<"StockAdjustmentLine", 'String'>
   readonly productId: Prisma.FieldRef<"StockAdjustmentLine", 'String'>
+  readonly variantId: Prisma.FieldRef<"StockAdjustmentLine", 'String'>
   readonly lotId: Prisma.FieldRef<"StockAdjustmentLine", 'String'>
   readonly qtyBefore: Prisma.FieldRef<"StockAdjustmentLine", 'Float'>
   readonly qtyAdjustment: Prisma.FieldRef<"StockAdjustmentLine", 'Float'>
@@ -1625,6 +1810,25 @@ export type StockAdjustmentLineDeleteManyArgs<ExtArgs extends runtime.Types.Exte
    * Limit how many StockAdjustmentLines to delete.
    */
   limit?: number
+}
+
+/**
+ * StockAdjustmentLine.variant
+ */
+export type StockAdjustmentLine$variantArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductVariant
+   */
+  select?: Prisma.ProductVariantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductVariant
+   */
+  omit?: Prisma.ProductVariantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductVariantInclude<ExtArgs> | null
+  where?: Prisma.ProductVariantWhereInput
 }
 
 /**

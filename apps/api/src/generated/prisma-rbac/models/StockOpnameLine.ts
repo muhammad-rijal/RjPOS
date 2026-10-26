@@ -43,6 +43,7 @@ export type StockOpnameLineMinAggregateOutputType = {
   id: string | null
   opnameId: string | null
   productId: string | null
+  variantId: string | null
   lotId: string | null
   expectedQty: number | null
   actualQty: number | null
@@ -55,6 +56,7 @@ export type StockOpnameLineMaxAggregateOutputType = {
   id: string | null
   opnameId: string | null
   productId: string | null
+  variantId: string | null
   lotId: string | null
   expectedQty: number | null
   actualQty: number | null
@@ -67,6 +69,7 @@ export type StockOpnameLineCountAggregateOutputType = {
   id: number
   opnameId: number
   productId: number
+  variantId: number
   lotId: number
   expectedQty: number
   actualQty: number
@@ -95,6 +98,7 @@ export type StockOpnameLineMinAggregateInputType = {
   id?: true
   opnameId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   expectedQty?: true
   actualQty?: true
@@ -107,6 +111,7 @@ export type StockOpnameLineMaxAggregateInputType = {
   id?: true
   opnameId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   expectedQty?: true
   actualQty?: true
@@ -119,6 +124,7 @@ export type StockOpnameLineCountAggregateInputType = {
   id?: true
   opnameId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   expectedQty?: true
   actualQty?: true
@@ -218,6 +224,7 @@ export type StockOpnameLineGroupByOutputType = {
   id: string
   opnameId: string
   productId: string
+  variantId: string | null
   lotId: string | null
   expectedQty: number
   actualQty: number
@@ -253,6 +260,7 @@ export type StockOpnameLineWhereInput = {
   id?: Prisma.StringFilter<"StockOpnameLine"> | string
   opnameId?: Prisma.StringFilter<"StockOpnameLine"> | string
   productId?: Prisma.StringFilter<"StockOpnameLine"> | string
+  variantId?: Prisma.StringNullableFilter<"StockOpnameLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"StockOpnameLine"> | string | null
   expectedQty?: Prisma.FloatFilter<"StockOpnameLine"> | number
   actualQty?: Prisma.FloatFilter<"StockOpnameLine"> | number
@@ -261,6 +269,7 @@ export type StockOpnameLineWhereInput = {
   notes?: Prisma.StringNullableFilter<"StockOpnameLine"> | string | null
   stockOpname?: Prisma.XOR<Prisma.StockOpnameScalarRelationFilter, Prisma.StockOpnameWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  variant?: Prisma.XOR<Prisma.ProductVariantNullableScalarRelationFilter, Prisma.ProductVariantWhereInput> | null
   lot?: Prisma.XOR<Prisma.ProductLotNullableScalarRelationFilter, Prisma.ProductLotWhereInput> | null
 }
 
@@ -268,6 +277,7 @@ export type StockOpnameLineOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   opnameId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   expectedQty?: Prisma.SortOrder
   actualQty?: Prisma.SortOrder
@@ -276,6 +286,7 @@ export type StockOpnameLineOrderByWithRelationInput = {
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   stockOpname?: Prisma.StockOpnameOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
+  variant?: Prisma.ProductVariantOrderByWithRelationInput
   lot?: Prisma.ProductLotOrderByWithRelationInput
   _relevance?: Prisma.StockOpnameLineOrderByRelevanceInput
 }
@@ -287,6 +298,7 @@ export type StockOpnameLineWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.StockOpnameLineWhereInput | Prisma.StockOpnameLineWhereInput[]
   opnameId?: Prisma.StringFilter<"StockOpnameLine"> | string
   productId?: Prisma.StringFilter<"StockOpnameLine"> | string
+  variantId?: Prisma.StringNullableFilter<"StockOpnameLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"StockOpnameLine"> | string | null
   expectedQty?: Prisma.FloatFilter<"StockOpnameLine"> | number
   actualQty?: Prisma.FloatFilter<"StockOpnameLine"> | number
@@ -295,6 +307,7 @@ export type StockOpnameLineWhereUniqueInput = Prisma.AtLeast<{
   notes?: Prisma.StringNullableFilter<"StockOpnameLine"> | string | null
   stockOpname?: Prisma.XOR<Prisma.StockOpnameScalarRelationFilter, Prisma.StockOpnameWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  variant?: Prisma.XOR<Prisma.ProductVariantNullableScalarRelationFilter, Prisma.ProductVariantWhereInput> | null
   lot?: Prisma.XOR<Prisma.ProductLotNullableScalarRelationFilter, Prisma.ProductLotWhereInput> | null
 }, "id">
 
@@ -302,6 +315,7 @@ export type StockOpnameLineOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   opnameId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   expectedQty?: Prisma.SortOrder
   actualQty?: Prisma.SortOrder
@@ -322,6 +336,7 @@ export type StockOpnameLineScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"StockOpnameLine"> | string
   opnameId?: Prisma.StringWithAggregatesFilter<"StockOpnameLine"> | string
   productId?: Prisma.StringWithAggregatesFilter<"StockOpnameLine"> | string
+  variantId?: Prisma.StringNullableWithAggregatesFilter<"StockOpnameLine"> | string | null
   lotId?: Prisma.StringNullableWithAggregatesFilter<"StockOpnameLine"> | string | null
   expectedQty?: Prisma.FloatWithAggregatesFilter<"StockOpnameLine"> | number
   actualQty?: Prisma.FloatWithAggregatesFilter<"StockOpnameLine"> | number
@@ -339,6 +354,7 @@ export type StockOpnameLineCreateInput = {
   notes?: string | null
   stockOpname: Prisma.StockOpnameCreateNestedOneWithoutLinesInput
   product: Prisma.ProductCreateNestedOneWithoutOpnameLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutOpnameLinesInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutOpnameLinesInput
 }
 
@@ -346,6 +362,7 @@ export type StockOpnameLineUncheckedCreateInput = {
   id?: string
   opnameId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   expectedQty: number
   actualQty: number
@@ -363,6 +380,7 @@ export type StockOpnameLineUpdateInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stockOpname?: Prisma.StockOpnameUpdateOneRequiredWithoutLinesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutOpnameLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutOpnameLinesNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutOpnameLinesNestedInput
 }
 
@@ -370,6 +388,7 @@ export type StockOpnameLineUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   opnameId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedQty?: Prisma.FloatFieldUpdateOperationsInput | number
   actualQty?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -382,6 +401,7 @@ export type StockOpnameLineCreateManyInput = {
   id?: string
   opnameId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   expectedQty: number
   actualQty: number
@@ -403,6 +423,7 @@ export type StockOpnameLineUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   opnameId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedQty?: Prisma.FloatFieldUpdateOperationsInput | number
   actualQty?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -431,6 +452,7 @@ export type StockOpnameLineCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   opnameId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   expectedQty?: Prisma.SortOrder
   actualQty?: Prisma.SortOrder
@@ -450,6 +472,7 @@ export type StockOpnameLineMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   opnameId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   expectedQty?: Prisma.SortOrder
   actualQty?: Prisma.SortOrder
@@ -462,6 +485,7 @@ export type StockOpnameLineMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   opnameId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   expectedQty?: Prisma.SortOrder
   actualQty?: Prisma.SortOrder
@@ -516,6 +540,48 @@ export type StockOpnameLineUncheckedUpdateManyWithoutProductNestedInput = {
   connect?: Prisma.StockOpnameLineWhereUniqueInput | Prisma.StockOpnameLineWhereUniqueInput[]
   update?: Prisma.StockOpnameLineUpdateWithWhereUniqueWithoutProductInput | Prisma.StockOpnameLineUpdateWithWhereUniqueWithoutProductInput[]
   updateMany?: Prisma.StockOpnameLineUpdateManyWithWhereWithoutProductInput | Prisma.StockOpnameLineUpdateManyWithWhereWithoutProductInput[]
+  deleteMany?: Prisma.StockOpnameLineScalarWhereInput | Prisma.StockOpnameLineScalarWhereInput[]
+}
+
+export type StockOpnameLineCreateNestedManyWithoutVariantInput = {
+  create?: Prisma.XOR<Prisma.StockOpnameLineCreateWithoutVariantInput, Prisma.StockOpnameLineUncheckedCreateWithoutVariantInput> | Prisma.StockOpnameLineCreateWithoutVariantInput[] | Prisma.StockOpnameLineUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.StockOpnameLineCreateOrConnectWithoutVariantInput | Prisma.StockOpnameLineCreateOrConnectWithoutVariantInput[]
+  createMany?: Prisma.StockOpnameLineCreateManyVariantInputEnvelope
+  connect?: Prisma.StockOpnameLineWhereUniqueInput | Prisma.StockOpnameLineWhereUniqueInput[]
+}
+
+export type StockOpnameLineUncheckedCreateNestedManyWithoutVariantInput = {
+  create?: Prisma.XOR<Prisma.StockOpnameLineCreateWithoutVariantInput, Prisma.StockOpnameLineUncheckedCreateWithoutVariantInput> | Prisma.StockOpnameLineCreateWithoutVariantInput[] | Prisma.StockOpnameLineUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.StockOpnameLineCreateOrConnectWithoutVariantInput | Prisma.StockOpnameLineCreateOrConnectWithoutVariantInput[]
+  createMany?: Prisma.StockOpnameLineCreateManyVariantInputEnvelope
+  connect?: Prisma.StockOpnameLineWhereUniqueInput | Prisma.StockOpnameLineWhereUniqueInput[]
+}
+
+export type StockOpnameLineUpdateManyWithoutVariantNestedInput = {
+  create?: Prisma.XOR<Prisma.StockOpnameLineCreateWithoutVariantInput, Prisma.StockOpnameLineUncheckedCreateWithoutVariantInput> | Prisma.StockOpnameLineCreateWithoutVariantInput[] | Prisma.StockOpnameLineUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.StockOpnameLineCreateOrConnectWithoutVariantInput | Prisma.StockOpnameLineCreateOrConnectWithoutVariantInput[]
+  upsert?: Prisma.StockOpnameLineUpsertWithWhereUniqueWithoutVariantInput | Prisma.StockOpnameLineUpsertWithWhereUniqueWithoutVariantInput[]
+  createMany?: Prisma.StockOpnameLineCreateManyVariantInputEnvelope
+  set?: Prisma.StockOpnameLineWhereUniqueInput | Prisma.StockOpnameLineWhereUniqueInput[]
+  disconnect?: Prisma.StockOpnameLineWhereUniqueInput | Prisma.StockOpnameLineWhereUniqueInput[]
+  delete?: Prisma.StockOpnameLineWhereUniqueInput | Prisma.StockOpnameLineWhereUniqueInput[]
+  connect?: Prisma.StockOpnameLineWhereUniqueInput | Prisma.StockOpnameLineWhereUniqueInput[]
+  update?: Prisma.StockOpnameLineUpdateWithWhereUniqueWithoutVariantInput | Prisma.StockOpnameLineUpdateWithWhereUniqueWithoutVariantInput[]
+  updateMany?: Prisma.StockOpnameLineUpdateManyWithWhereWithoutVariantInput | Prisma.StockOpnameLineUpdateManyWithWhereWithoutVariantInput[]
+  deleteMany?: Prisma.StockOpnameLineScalarWhereInput | Prisma.StockOpnameLineScalarWhereInput[]
+}
+
+export type StockOpnameLineUncheckedUpdateManyWithoutVariantNestedInput = {
+  create?: Prisma.XOR<Prisma.StockOpnameLineCreateWithoutVariantInput, Prisma.StockOpnameLineUncheckedCreateWithoutVariantInput> | Prisma.StockOpnameLineCreateWithoutVariantInput[] | Prisma.StockOpnameLineUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.StockOpnameLineCreateOrConnectWithoutVariantInput | Prisma.StockOpnameLineCreateOrConnectWithoutVariantInput[]
+  upsert?: Prisma.StockOpnameLineUpsertWithWhereUniqueWithoutVariantInput | Prisma.StockOpnameLineUpsertWithWhereUniqueWithoutVariantInput[]
+  createMany?: Prisma.StockOpnameLineCreateManyVariantInputEnvelope
+  set?: Prisma.StockOpnameLineWhereUniqueInput | Prisma.StockOpnameLineWhereUniqueInput[]
+  disconnect?: Prisma.StockOpnameLineWhereUniqueInput | Prisma.StockOpnameLineWhereUniqueInput[]
+  delete?: Prisma.StockOpnameLineWhereUniqueInput | Prisma.StockOpnameLineWhereUniqueInput[]
+  connect?: Prisma.StockOpnameLineWhereUniqueInput | Prisma.StockOpnameLineWhereUniqueInput[]
+  update?: Prisma.StockOpnameLineUpdateWithWhereUniqueWithoutVariantInput | Prisma.StockOpnameLineUpdateWithWhereUniqueWithoutVariantInput[]
+  updateMany?: Prisma.StockOpnameLineUpdateManyWithWhereWithoutVariantInput | Prisma.StockOpnameLineUpdateManyWithWhereWithoutVariantInput[]
   deleteMany?: Prisma.StockOpnameLineScalarWhereInput | Prisma.StockOpnameLineScalarWhereInput[]
 }
 
@@ -611,12 +677,14 @@ export type StockOpnameLineCreateWithoutProductInput = {
   unitCost?: number
   notes?: string | null
   stockOpname: Prisma.StockOpnameCreateNestedOneWithoutLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutOpnameLinesInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutOpnameLinesInput
 }
 
 export type StockOpnameLineUncheckedCreateWithoutProductInput = {
   id?: string
   opnameId: string
+  variantId?: string | null
   lotId?: string | null
   expectedQty: number
   actualQty: number
@@ -658,12 +726,63 @@ export type StockOpnameLineScalarWhereInput = {
   id?: Prisma.StringFilter<"StockOpnameLine"> | string
   opnameId?: Prisma.StringFilter<"StockOpnameLine"> | string
   productId?: Prisma.StringFilter<"StockOpnameLine"> | string
+  variantId?: Prisma.StringNullableFilter<"StockOpnameLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"StockOpnameLine"> | string | null
   expectedQty?: Prisma.FloatFilter<"StockOpnameLine"> | number
   actualQty?: Prisma.FloatFilter<"StockOpnameLine"> | number
   varianceQty?: Prisma.FloatFilter<"StockOpnameLine"> | number
   unitCost?: Prisma.FloatFilter<"StockOpnameLine"> | number
   notes?: Prisma.StringNullableFilter<"StockOpnameLine"> | string | null
+}
+
+export type StockOpnameLineCreateWithoutVariantInput = {
+  id?: string
+  expectedQty: number
+  actualQty: number
+  varianceQty: number
+  unitCost?: number
+  notes?: string | null
+  stockOpname: Prisma.StockOpnameCreateNestedOneWithoutLinesInput
+  product: Prisma.ProductCreateNestedOneWithoutOpnameLinesInput
+  lot?: Prisma.ProductLotCreateNestedOneWithoutOpnameLinesInput
+}
+
+export type StockOpnameLineUncheckedCreateWithoutVariantInput = {
+  id?: string
+  opnameId: string
+  productId: string
+  lotId?: string | null
+  expectedQty: number
+  actualQty: number
+  varianceQty: number
+  unitCost?: number
+  notes?: string | null
+}
+
+export type StockOpnameLineCreateOrConnectWithoutVariantInput = {
+  where: Prisma.StockOpnameLineWhereUniqueInput
+  create: Prisma.XOR<Prisma.StockOpnameLineCreateWithoutVariantInput, Prisma.StockOpnameLineUncheckedCreateWithoutVariantInput>
+}
+
+export type StockOpnameLineCreateManyVariantInputEnvelope = {
+  data: Prisma.StockOpnameLineCreateManyVariantInput | Prisma.StockOpnameLineCreateManyVariantInput[]
+  skipDuplicates?: boolean
+}
+
+export type StockOpnameLineUpsertWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.StockOpnameLineWhereUniqueInput
+  update: Prisma.XOR<Prisma.StockOpnameLineUpdateWithoutVariantInput, Prisma.StockOpnameLineUncheckedUpdateWithoutVariantInput>
+  create: Prisma.XOR<Prisma.StockOpnameLineCreateWithoutVariantInput, Prisma.StockOpnameLineUncheckedCreateWithoutVariantInput>
+}
+
+export type StockOpnameLineUpdateWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.StockOpnameLineWhereUniqueInput
+  data: Prisma.XOR<Prisma.StockOpnameLineUpdateWithoutVariantInput, Prisma.StockOpnameLineUncheckedUpdateWithoutVariantInput>
+}
+
+export type StockOpnameLineUpdateManyWithWhereWithoutVariantInput = {
+  where: Prisma.StockOpnameLineScalarWhereInput
+  data: Prisma.XOR<Prisma.StockOpnameLineUpdateManyMutationInput, Prisma.StockOpnameLineUncheckedUpdateManyWithoutVariantInput>
 }
 
 export type StockOpnameLineCreateWithoutLotInput = {
@@ -675,12 +794,14 @@ export type StockOpnameLineCreateWithoutLotInput = {
   notes?: string | null
   stockOpname: Prisma.StockOpnameCreateNestedOneWithoutLinesInput
   product: Prisma.ProductCreateNestedOneWithoutOpnameLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutOpnameLinesInput
 }
 
 export type StockOpnameLineUncheckedCreateWithoutLotInput = {
   id?: string
   opnameId: string
   productId: string
+  variantId?: string | null
   expectedQty: number
   actualQty: number
   varianceQty: number
@@ -722,12 +843,14 @@ export type StockOpnameLineCreateWithoutStockOpnameInput = {
   unitCost?: number
   notes?: string | null
   product: Prisma.ProductCreateNestedOneWithoutOpnameLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutOpnameLinesInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutOpnameLinesInput
 }
 
 export type StockOpnameLineUncheckedCreateWithoutStockOpnameInput = {
   id?: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   expectedQty: number
   actualQty: number
@@ -765,6 +888,7 @@ export type StockOpnameLineUpdateManyWithWhereWithoutStockOpnameInput = {
 export type StockOpnameLineCreateManyProductInput = {
   id?: string
   opnameId: string
+  variantId?: string | null
   lotId?: string | null
   expectedQty: number
   actualQty: number
@@ -781,12 +905,14 @@ export type StockOpnameLineUpdateWithoutProductInput = {
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stockOpname?: Prisma.StockOpnameUpdateOneRequiredWithoutLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutOpnameLinesNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutOpnameLinesNestedInput
 }
 
 export type StockOpnameLineUncheckedUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   opnameId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedQty?: Prisma.FloatFieldUpdateOperationsInput | number
   actualQty?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -798,6 +924,55 @@ export type StockOpnameLineUncheckedUpdateWithoutProductInput = {
 export type StockOpnameLineUncheckedUpdateManyWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   opnameId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expectedQty?: Prisma.FloatFieldUpdateOperationsInput | number
+  actualQty?: Prisma.FloatFieldUpdateOperationsInput | number
+  varianceQty?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type StockOpnameLineCreateManyVariantInput = {
+  id?: string
+  opnameId: string
+  productId: string
+  lotId?: string | null
+  expectedQty: number
+  actualQty: number
+  varianceQty: number
+  unitCost?: number
+  notes?: string | null
+}
+
+export type StockOpnameLineUpdateWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expectedQty?: Prisma.FloatFieldUpdateOperationsInput | number
+  actualQty?: Prisma.FloatFieldUpdateOperationsInput | number
+  varianceQty?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stockOpname?: Prisma.StockOpnameUpdateOneRequiredWithoutLinesNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutOpnameLinesNestedInput
+  lot?: Prisma.ProductLotUpdateOneWithoutOpnameLinesNestedInput
+}
+
+export type StockOpnameLineUncheckedUpdateWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  opnameId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expectedQty?: Prisma.FloatFieldUpdateOperationsInput | number
+  actualQty?: Prisma.FloatFieldUpdateOperationsInput | number
+  varianceQty?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type StockOpnameLineUncheckedUpdateManyWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  opnameId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedQty?: Prisma.FloatFieldUpdateOperationsInput | number
   actualQty?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -810,6 +985,7 @@ export type StockOpnameLineCreateManyLotInput = {
   id?: string
   opnameId: string
   productId: string
+  variantId?: string | null
   expectedQty: number
   actualQty: number
   varianceQty: number
@@ -826,12 +1002,14 @@ export type StockOpnameLineUpdateWithoutLotInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stockOpname?: Prisma.StockOpnameUpdateOneRequiredWithoutLinesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutOpnameLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutOpnameLinesNestedInput
 }
 
 export type StockOpnameLineUncheckedUpdateWithoutLotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   opnameId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedQty?: Prisma.FloatFieldUpdateOperationsInput | number
   actualQty?: Prisma.FloatFieldUpdateOperationsInput | number
   varianceQty?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -843,6 +1021,7 @@ export type StockOpnameLineUncheckedUpdateManyWithoutLotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   opnameId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedQty?: Prisma.FloatFieldUpdateOperationsInput | number
   actualQty?: Prisma.FloatFieldUpdateOperationsInput | number
   varianceQty?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -853,6 +1032,7 @@ export type StockOpnameLineUncheckedUpdateManyWithoutLotInput = {
 export type StockOpnameLineCreateManyStockOpnameInput = {
   id?: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   expectedQty: number
   actualQty: number
@@ -869,12 +1049,14 @@ export type StockOpnameLineUpdateWithoutStockOpnameInput = {
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   product?: Prisma.ProductUpdateOneRequiredWithoutOpnameLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutOpnameLinesNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutOpnameLinesNestedInput
 }
 
 export type StockOpnameLineUncheckedUpdateWithoutStockOpnameInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedQty?: Prisma.FloatFieldUpdateOperationsInput | number
   actualQty?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -886,6 +1068,7 @@ export type StockOpnameLineUncheckedUpdateWithoutStockOpnameInput = {
 export type StockOpnameLineUncheckedUpdateManyWithoutStockOpnameInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expectedQty?: Prisma.FloatFieldUpdateOperationsInput | number
   actualQty?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -900,6 +1083,7 @@ export type StockOpnameLineSelect<ExtArgs extends runtime.Types.Extensions.Inter
   id?: boolean
   opnameId?: boolean
   productId?: boolean
+  variantId?: boolean
   lotId?: boolean
   expectedQty?: boolean
   actualQty?: boolean
@@ -908,6 +1092,7 @@ export type StockOpnameLineSelect<ExtArgs extends runtime.Types.Extensions.Inter
   notes?: boolean
   stockOpname?: boolean | Prisma.StockOpnameDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockOpnameLine$variantArgs<ExtArgs>
   lot?: boolean | Prisma.StockOpnameLine$lotArgs<ExtArgs>
 }, ExtArgs["result"]["stockOpnameLine"]>
 
@@ -917,6 +1102,7 @@ export type StockOpnameLineSelectScalar = {
   id?: boolean
   opnameId?: boolean
   productId?: boolean
+  variantId?: boolean
   lotId?: boolean
   expectedQty?: boolean
   actualQty?: boolean
@@ -925,10 +1111,11 @@ export type StockOpnameLineSelectScalar = {
   notes?: boolean
 }
 
-export type StockOpnameLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "opnameId" | "productId" | "lotId" | "expectedQty" | "actualQty" | "varianceQty" | "unitCost" | "notes", ExtArgs["result"]["stockOpnameLine"]>
+export type StockOpnameLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "opnameId" | "productId" | "variantId" | "lotId" | "expectedQty" | "actualQty" | "varianceQty" | "unitCost" | "notes", ExtArgs["result"]["stockOpnameLine"]>
 export type StockOpnameLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   stockOpname?: boolean | Prisma.StockOpnameDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockOpnameLine$variantArgs<ExtArgs>
   lot?: boolean | Prisma.StockOpnameLine$lotArgs<ExtArgs>
 }
 
@@ -937,12 +1124,14 @@ export type $StockOpnameLinePayload<ExtArgs extends runtime.Types.Extensions.Int
   objects: {
     stockOpname: Prisma.$StockOpnamePayload<ExtArgs>
     product: Prisma.$ProductPayload<ExtArgs>
+    variant: Prisma.$ProductVariantPayload<ExtArgs> | null
     lot: Prisma.$ProductLotPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     opnameId: string
     productId: string
+    variantId: string | null
     lotId: string | null
     expectedQty: number
     actualQty: number
@@ -1291,6 +1480,7 @@ export interface Prisma__StockOpnameLineClient<T, Null = never, ExtArgs extends 
   readonly [Symbol.toStringTag]: "PrismaPromise"
   stockOpname<T extends Prisma.StockOpnameDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StockOpnameDefaultArgs<ExtArgs>>): Prisma.Prisma__StockOpnameClient<runtime.Types.Result.GetResult<Prisma.$StockOpnamePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   product<T extends Prisma.ProductDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  variant<T extends Prisma.StockOpnameLine$variantArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StockOpnameLine$variantArgs<ExtArgs>>): Prisma.Prisma__ProductVariantClient<runtime.Types.Result.GetResult<Prisma.$ProductVariantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   lot<T extends Prisma.StockOpnameLine$lotArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StockOpnameLine$lotArgs<ExtArgs>>): Prisma.Prisma__ProductLotClient<runtime.Types.Result.GetResult<Prisma.$ProductLotPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1324,6 +1514,7 @@ export interface StockOpnameLineFieldRefs {
   readonly id: Prisma.FieldRef<"StockOpnameLine", 'String'>
   readonly opnameId: Prisma.FieldRef<"StockOpnameLine", 'String'>
   readonly productId: Prisma.FieldRef<"StockOpnameLine", 'String'>
+  readonly variantId: Prisma.FieldRef<"StockOpnameLine", 'String'>
   readonly lotId: Prisma.FieldRef<"StockOpnameLine", 'String'>
   readonly expectedQty: Prisma.FieldRef<"StockOpnameLine", 'Float'>
   readonly actualQty: Prisma.FieldRef<"StockOpnameLine", 'Float'>
@@ -1670,6 +1861,25 @@ export type StockOpnameLineDeleteManyArgs<ExtArgs extends runtime.Types.Extensio
    * Limit how many StockOpnameLines to delete.
    */
   limit?: number
+}
+
+/**
+ * StockOpnameLine.variant
+ */
+export type StockOpnameLine$variantArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductVariant
+   */
+  select?: Prisma.ProductVariantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductVariant
+   */
+  omit?: Prisma.ProductVariantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductVariantInclude<ExtArgs> | null
+  where?: Prisma.ProductVariantWhereInput
 }
 
 /**

@@ -661,15 +661,15 @@ Fase pembangunan inti (M0 hingga M8) serta peningkatan arsitektur M8.5 telah dis
 ## M9 - Matriks Varian Produk & Penyesuaian Harga Dinamis (+/- Extra Price)
 
 **Agent utama:** Architecture Agent, Catalog/Variant Agent, Inventory Agent, POS Agent, Frontend UX Agent, QA Agent, Security/RBAC Agent.
-**Status:** In Progress (Fase Berjalan)
+**Status:** Completed (Selesai)
 
-- [ ] M9-001 **Master Konfigurasi Atribut & Nilai Atribut (`ProductAttribute` & `ProductAttributeValue`)**:
+- [x] M9-001 **Master Konfigurasi Atribut & Nilai Atribut (`ProductAttribute` & `ProductAttributeValue`)**:
   - Implementasi skema database master atribut produk independen (Nama atribut: `Ukuran`, `Warna`, `Rasa`, `Material`, dll.) dengan konfigurasi tipe tampilan (*displayType*: `SELECT`, `RADIO`, `COLOR`, `BUTTON`).
   - Master nilai atribut independen (misal: untuk `Ukuran` ada `S`, `M`, `L`, `XL`; untuk `Warna` ada `Hitam` dengan `#000000`, `Putih` dengan `#FFFFFF`; untuk `Rasa` ada `Cokelat`, `Vanila`).
   - API CRUD Atribut dan Nilai dengan validasi keunikan per organisasi dan proteksi integritas referensi transaksi.
   - Antarmuka halaman Master Atribut (`/catalog/attributes`) dengan tabel interaktif dan form modal terstandarisasi.
 
-- [ ] M9-002 **Penerapan Atribut pada Template Produk & Penyesuaian Harga (+/- Price Extra)**:
+- [x] M9-002 **Penerapan Atribut pada Template Produk & Penyesuaian Harga (+/- Price Extra)**:
   - Penambahan tab baru "Atribut & Varian" pada form Tambah/Edit Produk (`/catalog/products`).
   - Admin dapat memilih atribut mana saja yang berlaku untuk template produk yang bersangkutan.
   - Admin dapat memilih sub-himpunan nilai yang berlaku untuk produk tersebut (contoh: dari master Ukuran yang memiliki `S, M, L, XL`, untuk produk ini hanya dipilih `S, M, L`).
@@ -679,7 +679,7 @@ Fase pembangunan inti (M0 hingga M8) serta peningkatan arsitektur M8.5 telah dis
     - Varian `S` (lebih murah 1.000): `priceExtra = -1000` $\to$ Harga jual = Rp 1.000.
     - Varian `L` (lebih mahal 1.000): `priceExtra = +1000` $\to$ Harga jual = Rp 3.000.
 
-- [ ] M9-003 **Generator Matriks Kombinasi Varian Otomatis (*Cartesian Product Generation*)**:
+- [x] M9-003 **Generator Matriks Kombinasi Varian Otomatis (*Cartesian Product Generation*)**:
   - Service backend otomatis mengomputasi perkalian kartesian (*Cartesian product*) dari seluruh atribut dan nilai yang dipilih pada template produk.
   - Contoh kombinasi multi-atribut: Atribut Ukuran `[M, L]` dan Atribut Warna `[Putih, Hitam]` secara otomatis menghasilkan 4 kombinasi varian unik:
     1. `M - Putih` (Harga Final = 2.000 + 0 + 0 = Rp 2.000)
@@ -688,7 +688,7 @@ Fase pembangunan inti (M0 hingga M8) serta peningkatan arsitektur M8.5 telah dis
     4. `L - Hitam` (Harga Final = 2.000 + 1.000 + extra warna)
   - Otomatisasi generate kode SKU varian unik default berformat `{PARENT_SKU}-{VAL1}-{VAL2}` dengan pengecekan keunikan level organisasi.
 
-- [ ] M9-004 **Menu Khusus Manajemen Varian Produk (`/catalog/variants`)**:
+- [x] M9-004 **Menu Khusus Manajemen Varian Produk (`/catalog/variants`)**:
   - Halaman tersendiri untuk melihat dan mengelola seluruh daftar kombinasi varian produk di sistem.
   - Fitur kustomisasi detail per varian:
     - Foto khusus varian (unggah foto warna/motif spesifik per varian).
@@ -697,16 +697,16 @@ Fase pembangunan inti (M0 hingga M8) serta peningkatan arsitektur M8.5 telah dis
     - Saklar aktif/non-aktif (*active toggle*) untuk menonaktifkan varian tertentu yang tidak diproduksi/dijual lagi tanpa menghapus template induk.
     - Berat varian (gram) untuk keperluan perhitungan ongkos kirim/logistik.
 
-- [ ] M9-005 **Integrasi POS Kasir & Transaksi Multi-Channel**:
+- [x] M9-005 **Integrasi POS Kasir & Transaksi Multi-Channel**:
   - Pada antarmuka POS kasir, jika produk memiliki varian (`hasVariants = true`), klik pada kartu produk membuka Modal Pemilihan Varian (*Variant Selection Modal*) yang cepat dan responsif.
   - Modal menampilkan tombol-tombol pilihan atribut (Ukuran, Warna) beserta label harga dinamis dan indikator sisa stok fisik *real-time* per kombinasi.
   - Pemindaian barcode varian dengan scanner barcode HID di kasir langsung memasukkan item varian ke keranjang kasir (`PosCartLine` terikat `variantId`) tanpa membuka modal manual.
 
-- [ ] M9-006 **Integrasi Ledger Stok, Pembelian, & Penjualan (Prisma Schema Variant Refactoring)**:
+- [x] M9-006 **Integrasi Ledger Stok, Pembelian, & Penjualan (Prisma Schema Variant Refactoring)**:
   - Penambahan kolom foreign key opsional `variantId` pada tabel-tabel transaksi: `stock_balances`, `stock_movements`, `stock_reservations`, `purchase_order_lines`, `purchase_receipt_lines`, `sales_order_lines`, `sales_invoice_lines`, `sales_return_lines`, `stock_transfer_lines`, `stock_opname_lines`, dan `stock_adjustment_lines`.
   - Isolasi saldo stok fisik dan kartu stok (*Stock Card*) per varian secara presisi dengan dukungan metode alokasi FIFO/FEFO.
 
-- [ ] M9-007 **Standarisasi UI/UX, Tema Dark/Light & Hak Akses Varian**:
+- [x] M9-007 **Standarisasi UI/UX, Tema Dark/Light & Hak Akses Varian**:
   - Penggunaan `ConfirmationModal` dengan `ModalPortal` untuk penghapusan/penonaktifan atribut dan varian.
   - Notifikasi toast di pojok kanan atas (`useToast()`, `z-index: 1000000`).
   - Penegakan permission RBAC: `catalog:attributes:read`, `catalog:attributes:manage`, `catalog:variants:manage`.
@@ -718,7 +718,7 @@ Fase pembangunan inti (M0 hingga M8) serta peningkatan arsitektur M8.5 telah dis
 ## M10 - Pembaruan Tanggal Kedaluwarsa & Lot Baru via Opname dan Penyesuaian Stok
 
 **Agent utama:** Inventory Agent, Warehouse Agent, QA Agent, Security/Audit Agent, Frontend UX Agent.
-**Status:** Not Started (Menunggu M9)
+**Status:** Ready to Start (Siap Dimulai)
 
 - [ ] M10-001 **Penambahan Baris Fleksibel pada Opname & Penyesuaian Stok**:
   - Pada antarmuka Stock Opname fisik (`/inventory/opname`) dan Penyesuaian Stok (`/inventory/adjustments`), penambahan tombol `"+ Tambah Baris Penyesuaian"`.

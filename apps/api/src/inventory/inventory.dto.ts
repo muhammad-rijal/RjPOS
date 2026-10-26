@@ -111,6 +111,11 @@ export class RecordStockMovementDto {
   @IsNotEmpty()
   productId!: string;
 
+  @ApiPropertyOptional({ type: String, description: 'Variant ID' })
+  @IsString()
+  @IsOptional()
+  variantId?: string;
+
   @ApiPropertyOptional({ type: String, description: 'Lot ID for lot-tracked products' })
   @IsString()
   @IsOptional()
@@ -183,6 +188,11 @@ export class ReserveStockDto {
   @IsNotEmpty()
   productId!: string;
 
+  @ApiPropertyOptional({ type: String, description: 'Variant ID' })
+  @IsString()
+  @IsOptional()
+  variantId?: string;
+
   @ApiPropertyOptional({ type: String, description: 'Lot ID' })
   @IsString()
   @IsOptional()
@@ -223,6 +233,11 @@ export class PurchaseOrderLineDto {
   @IsString()
   @IsNotEmpty()
   productId!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Variant ID' })
+  @IsString()
+  @IsOptional()
+  variantId?: string;
 
   @ApiPropertyOptional({ type: String, description: 'UOM ID' })
   @IsString()
@@ -302,6 +317,11 @@ export class PurchaseReceiptLineDto {
   @IsString()
   @IsNotEmpty()
   productId!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Variant ID' })
+  @IsString()
+  @IsOptional()
+  variantId?: string;
 
   @ApiPropertyOptional({ type: String, example: 'LOT-2026-001', description: 'Lot Number for lot-tracked items' })
   @IsString()
@@ -630,6 +650,11 @@ export class BulkStockAdjustmentItemDto {
   @IsOptional()
   productId?: string;
 
+  @ApiPropertyOptional({ type: String, description: 'Product Variant ID' })
+  @IsString()
+  @IsOptional()
+  variantId?: string;
+
   @ApiPropertyOptional({ type: String, description: 'Product SKU' })
   @IsString()
   @IsOptional()
@@ -710,6 +735,11 @@ export class StockOpnameLineDto {
   @IsString()
   @IsNotEmpty()
   productId!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Variant ID' })
+  @IsString()
+  @IsOptional()
+  variantId?: string;
 
   @ApiPropertyOptional({ type: String, description: 'Lot ID' })
   @IsString()

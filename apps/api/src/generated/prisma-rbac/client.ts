@@ -38,8 +38,8 @@ export { Prisma }
 
 
 // file annotations for bundling tools to include these files
-path.join(__dirname, "query_engine-windows.dll.node")
-path.join(process.cwd(), "src/generated/prisma-rbac/query_engine-windows.dll.node")
+path.join(__dirname, "libquery_engine-linux-musl-openssl-3.0.x.so.node")
+path.join(process.cwd(), "apps/api/src/generated/prisma-rbac/libquery_engine-linux-musl-openssl-3.0.x.so.node")
 
 /**
  * Model Organization
@@ -131,6 +131,36 @@ export type ProductUomConversion = Prisma.ProductUomConversionModel
  * 
  */
 export type ProductComboItem = Prisma.ProductComboItemModel
+/**
+ * Model ProductAttribute
+ * 
+ */
+export type ProductAttribute = Prisma.ProductAttributeModel
+/**
+ * Model ProductAttributeValue
+ * 
+ */
+export type ProductAttributeValue = Prisma.ProductAttributeValueModel
+/**
+ * Model ProductAttributeLine
+ * 
+ */
+export type ProductAttributeLine = Prisma.ProductAttributeLineModel
+/**
+ * Model ProductAttributeLineValue
+ * 
+ */
+export type ProductAttributeLineValue = Prisma.ProductAttributeLineValueModel
+/**
+ * Model ProductVariant
+ * 
+ */
+export type ProductVariant = Prisma.ProductVariantModel
+/**
+ * Model ProductVariantCombination
+ * 
+ */
+export type ProductVariantCombination = Prisma.ProductVariantCombinationModel
 /**
  * Model Role
  * 

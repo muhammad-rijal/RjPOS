@@ -12,6 +12,8 @@ import { Pagination } from '@/components/common/Pagination';
 interface PoLine {
   id: string;
   productId: string;
+  variantId?: string | null;
+  variant?: { id: string; sku: string; variantName?: string } | null;
   product?: {
     id: string;
     name: string;
@@ -561,8 +563,16 @@ export default function PurchaseOrderDetailPage() {
                       <td style={{ color: 'var(--text-muted)' }}>{actualIdx + 1}</td>
                       <td>
                         <strong>{line.product?.name || line.productId}</strong>
+                        {line.variant && (
+                          <div style={{ fontSize: '11px', color: 'var(--brand-ocean)', fontWeight: 600, marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <span>🧩</span>
+                            <span>{line.variant.variantName || line.variant.sku}</span>
+                          </div>
+                        )}
                       </td>
-                      <td style={{ fontFamily: 'var(--font-mono)', fontSize: '12px' }}>{line.product?.sku || '-'}</td>
+                      <td style={{ fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
+                        {line.variant?.sku || line.product?.sku || '-'}
+                      </td>
                       <td>
                         <span className="badge badge-neutral">{baseUom?.code || line.uom?.code || line.uom?.name || '-'}</span>
                       </td>

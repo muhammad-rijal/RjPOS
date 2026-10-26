@@ -412,6 +412,12 @@ export const ModelName = {
   ProductOutletPrice: 'ProductOutletPrice',
   ProductUomConversion: 'ProductUomConversion',
   ProductComboItem: 'ProductComboItem',
+  ProductAttribute: 'ProductAttribute',
+  ProductAttributeValue: 'ProductAttributeValue',
+  ProductAttributeLine: 'ProductAttributeLine',
+  ProductAttributeLineValue: 'ProductAttributeLineValue',
+  ProductVariant: 'ProductVariant',
+  ProductVariantCombination: 'ProductVariantCombination',
   Role: 'Role',
   Permission: 'Permission',
   UserRole: 'UserRole',
@@ -482,7 +488,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "smtpConfig" | "userOtp" | "trustedDevice" | "userSession" | "outlet" | "warehouse" | "register" | "documentSequence" | "category" | "brand" | "uom" | "product" | "productWarehouse" | "productOutletPrice" | "productUomConversion" | "productComboItem" | "role" | "permission" | "userRole" | "rolePermission" | "userOutletAccess" | "auditLog" | "memberLevel" | "customer" | "paymentTerm" | "supplier" | "paymentMethod" | "tax" | "salesChannel" | "productLot" | "stockMovement" | "stockBalance" | "stockReservation" | "purchaseOrder" | "purchaseOrderLine" | "purchaseReceipt" | "purchaseReceiptLine" | "purchaseInvoice" | "purchaseInvoiceLine" | "stockAdjustment" | "stockAdjustmentLine" | "stockOpname" | "stockOpnameLine" | "stockTransfer" | "stockTransferLine" | "posSession" | "posSessionPaymentSummary" | "posCart" | "posCartLine" | "salesOrder" | "salesOrderLine" | "salesInvoice" | "salesInvoiceLine" | "salesPayment" | "salesReturn" | "salesReturnLine" | "customerDebt" | "supplierDebt" | "arPaymentAllocation" | "apPaymentAllocation" | "creditNote" | "creditNoteLine" | "consolidatedBilling" | "consolidatedBillingLine" | "promotion" | "promotionChannelScope" | "promotionOutletScope" | "promotionTier" | "promotionUsage" | "loyaltyProgramConfig" | "loyaltyPointLedger"
+    modelProps: "organization" | "user" | "smtpConfig" | "userOtp" | "trustedDevice" | "userSession" | "outlet" | "warehouse" | "register" | "documentSequence" | "category" | "brand" | "uom" | "product" | "productWarehouse" | "productOutletPrice" | "productUomConversion" | "productComboItem" | "productAttribute" | "productAttributeValue" | "productAttributeLine" | "productAttributeLineValue" | "productVariant" | "productVariantCombination" | "role" | "permission" | "userRole" | "rolePermission" | "userOutletAccess" | "auditLog" | "memberLevel" | "customer" | "paymentTerm" | "supplier" | "paymentMethod" | "tax" | "salesChannel" | "productLot" | "stockMovement" | "stockBalance" | "stockReservation" | "purchaseOrder" | "purchaseOrderLine" | "purchaseReceipt" | "purchaseReceiptLine" | "purchaseInvoice" | "purchaseInvoiceLine" | "stockAdjustment" | "stockAdjustmentLine" | "stockOpname" | "stockOpnameLine" | "stockTransfer" | "stockTransferLine" | "posSession" | "posSessionPaymentSummary" | "posCart" | "posCartLine" | "salesOrder" | "salesOrderLine" | "salesInvoice" | "salesInvoiceLine" | "salesPayment" | "salesReturn" | "salesReturnLine" | "customerDebt" | "supplierDebt" | "arPaymentAllocation" | "apPaymentAllocation" | "creditNote" | "creditNoteLine" | "consolidatedBilling" | "consolidatedBillingLine" | "promotion" | "promotionChannelScope" | "promotionOutletScope" | "promotionTier" | "promotionUsage" | "loyaltyProgramConfig" | "loyaltyPointLedger"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1671,6 +1677,402 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ProductComboItemCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ProductComboItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProductAttribute: {
+      payload: Prisma.$ProductAttributePayload<ExtArgs>
+      fields: Prisma.ProductAttributeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProductAttributeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProductAttributeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributePayload>
+        }
+        findFirst: {
+          args: Prisma.ProductAttributeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProductAttributeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributePayload>
+        }
+        findMany: {
+          args: Prisma.ProductAttributeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributePayload>[]
+        }
+        create: {
+          args: Prisma.ProductAttributeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributePayload>
+        }
+        createMany: {
+          args: Prisma.ProductAttributeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ProductAttributeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributePayload>
+        }
+        update: {
+          args: Prisma.ProductAttributeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributePayload>
+        }
+        deleteMany: {
+          args: Prisma.ProductAttributeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProductAttributeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ProductAttributeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributePayload>
+        }
+        aggregate: {
+          args: Prisma.ProductAttributeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProductAttribute>
+        }
+        groupBy: {
+          args: Prisma.ProductAttributeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductAttributeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProductAttributeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductAttributeCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProductAttributeValue: {
+      payload: Prisma.$ProductAttributeValuePayload<ExtArgs>
+      fields: Prisma.ProductAttributeValueFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProductAttributeValueFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeValuePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProductAttributeValueFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeValuePayload>
+        }
+        findFirst: {
+          args: Prisma.ProductAttributeValueFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeValuePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProductAttributeValueFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeValuePayload>
+        }
+        findMany: {
+          args: Prisma.ProductAttributeValueFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeValuePayload>[]
+        }
+        create: {
+          args: Prisma.ProductAttributeValueCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeValuePayload>
+        }
+        createMany: {
+          args: Prisma.ProductAttributeValueCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ProductAttributeValueDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeValuePayload>
+        }
+        update: {
+          args: Prisma.ProductAttributeValueUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeValuePayload>
+        }
+        deleteMany: {
+          args: Prisma.ProductAttributeValueDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProductAttributeValueUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ProductAttributeValueUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeValuePayload>
+        }
+        aggregate: {
+          args: Prisma.ProductAttributeValueAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProductAttributeValue>
+        }
+        groupBy: {
+          args: Prisma.ProductAttributeValueGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductAttributeValueGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProductAttributeValueCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductAttributeValueCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProductAttributeLine: {
+      payload: Prisma.$ProductAttributeLinePayload<ExtArgs>
+      fields: Prisma.ProductAttributeLineFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProductAttributeLineFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLinePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProductAttributeLineFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLinePayload>
+        }
+        findFirst: {
+          args: Prisma.ProductAttributeLineFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLinePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProductAttributeLineFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLinePayload>
+        }
+        findMany: {
+          args: Prisma.ProductAttributeLineFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLinePayload>[]
+        }
+        create: {
+          args: Prisma.ProductAttributeLineCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLinePayload>
+        }
+        createMany: {
+          args: Prisma.ProductAttributeLineCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ProductAttributeLineDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLinePayload>
+        }
+        update: {
+          args: Prisma.ProductAttributeLineUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLinePayload>
+        }
+        deleteMany: {
+          args: Prisma.ProductAttributeLineDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProductAttributeLineUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ProductAttributeLineUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLinePayload>
+        }
+        aggregate: {
+          args: Prisma.ProductAttributeLineAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProductAttributeLine>
+        }
+        groupBy: {
+          args: Prisma.ProductAttributeLineGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductAttributeLineGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProductAttributeLineCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductAttributeLineCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProductAttributeLineValue: {
+      payload: Prisma.$ProductAttributeLineValuePayload<ExtArgs>
+      fields: Prisma.ProductAttributeLineValueFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProductAttributeLineValueFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLineValuePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProductAttributeLineValueFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLineValuePayload>
+        }
+        findFirst: {
+          args: Prisma.ProductAttributeLineValueFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLineValuePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProductAttributeLineValueFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLineValuePayload>
+        }
+        findMany: {
+          args: Prisma.ProductAttributeLineValueFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLineValuePayload>[]
+        }
+        create: {
+          args: Prisma.ProductAttributeLineValueCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLineValuePayload>
+        }
+        createMany: {
+          args: Prisma.ProductAttributeLineValueCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ProductAttributeLineValueDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLineValuePayload>
+        }
+        update: {
+          args: Prisma.ProductAttributeLineValueUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLineValuePayload>
+        }
+        deleteMany: {
+          args: Prisma.ProductAttributeLineValueDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProductAttributeLineValueUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ProductAttributeLineValueUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLineValuePayload>
+        }
+        aggregate: {
+          args: Prisma.ProductAttributeLineValueAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProductAttributeLineValue>
+        }
+        groupBy: {
+          args: Prisma.ProductAttributeLineValueGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductAttributeLineValueGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProductAttributeLineValueCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductAttributeLineValueCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProductVariant: {
+      payload: Prisma.$ProductVariantPayload<ExtArgs>
+      fields: Prisma.ProductVariantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProductVariantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProductVariantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantPayload>
+        }
+        findFirst: {
+          args: Prisma.ProductVariantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProductVariantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantPayload>
+        }
+        findMany: {
+          args: Prisma.ProductVariantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantPayload>[]
+        }
+        create: {
+          args: Prisma.ProductVariantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantPayload>
+        }
+        createMany: {
+          args: Prisma.ProductVariantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ProductVariantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantPayload>
+        }
+        update: {
+          args: Prisma.ProductVariantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProductVariantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProductVariantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ProductVariantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantPayload>
+        }
+        aggregate: {
+          args: Prisma.ProductVariantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProductVariant>
+        }
+        groupBy: {
+          args: Prisma.ProductVariantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductVariantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProductVariantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductVariantCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProductVariantCombination: {
+      payload: Prisma.$ProductVariantCombinationPayload<ExtArgs>
+      fields: Prisma.ProductVariantCombinationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProductVariantCombinationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantCombinationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProductVariantCombinationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantCombinationPayload>
+        }
+        findFirst: {
+          args: Prisma.ProductVariantCombinationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantCombinationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProductVariantCombinationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantCombinationPayload>
+        }
+        findMany: {
+          args: Prisma.ProductVariantCombinationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantCombinationPayload>[]
+        }
+        create: {
+          args: Prisma.ProductVariantCombinationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantCombinationPayload>
+        }
+        createMany: {
+          args: Prisma.ProductVariantCombinationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ProductVariantCombinationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantCombinationPayload>
+        }
+        update: {
+          args: Prisma.ProductVariantCombinationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantCombinationPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProductVariantCombinationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProductVariantCombinationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ProductVariantCombinationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantCombinationPayload>
+        }
+        aggregate: {
+          args: Prisma.ProductVariantCombinationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProductVariantCombination>
+        }
+        groupBy: {
+          args: Prisma.ProductVariantCombinationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductVariantCombinationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProductVariantCombinationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductVariantCombinationCountAggregateOutputType> | number
         }
       }
     }
@@ -5586,6 +5988,7 @@ export const ProductScalarFieldEnum = {
   blockNegativeStock: 'blockNegativeStock',
   isLotTracked: 'isLotTracked',
   isExpiryTracked: 'isExpiryTracked',
+  hasVariants: 'hasVariants',
   isArchived: 'isArchived',
   archivedAt: 'archivedAt',
   createdAt: 'createdAt',
@@ -5658,6 +6061,86 @@ export const ProductComboItemScalarFieldEnum = {
 } as const
 
 export type ProductComboItemScalarFieldEnum = (typeof ProductComboItemScalarFieldEnum)[keyof typeof ProductComboItemScalarFieldEnum]
+
+
+export const ProductAttributeScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  code: 'code',
+  name: 'name',
+  displayType: 'displayType',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductAttributeScalarFieldEnum = (typeof ProductAttributeScalarFieldEnum)[keyof typeof ProductAttributeScalarFieldEnum]
+
+
+export const ProductAttributeValueScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  attributeId: 'attributeId',
+  code: 'code',
+  name: 'name',
+  colorHex: 'colorHex',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductAttributeValueScalarFieldEnum = (typeof ProductAttributeValueScalarFieldEnum)[keyof typeof ProductAttributeValueScalarFieldEnum]
+
+
+export const ProductAttributeLineScalarFieldEnum = {
+  id: 'id',
+  productId: 'productId',
+  attributeId: 'attributeId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductAttributeLineScalarFieldEnum = (typeof ProductAttributeLineScalarFieldEnum)[keyof typeof ProductAttributeLineScalarFieldEnum]
+
+
+export const ProductAttributeLineValueScalarFieldEnum = {
+  id: 'id',
+  attributeLineId: 'attributeLineId',
+  attributeValueId: 'attributeValueId',
+  priceExtra: 'priceExtra',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductAttributeLineValueScalarFieldEnum = (typeof ProductAttributeLineValueScalarFieldEnum)[keyof typeof ProductAttributeLineValueScalarFieldEnum]
+
+
+export const ProductVariantScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  productId: 'productId',
+  sku: 'sku',
+  barcode: 'barcode',
+  variantName: 'variantName',
+  imageUrl: 'imageUrl',
+  priceExtraTotal: 'priceExtraTotal',
+  finalPrice: 'finalPrice',
+  costPrice: 'costPrice',
+  weight: 'weight',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductVariantScalarFieldEnum = (typeof ProductVariantScalarFieldEnum)[keyof typeof ProductVariantScalarFieldEnum]
+
+
+export const ProductVariantCombinationScalarFieldEnum = {
+  id: 'id',
+  variantId: 'variantId',
+  attributeValueId: 'attributeValueId'
+} as const
+
+export type ProductVariantCombinationScalarFieldEnum = (typeof ProductVariantCombinationScalarFieldEnum)[keyof typeof ProductVariantCombinationScalarFieldEnum]
 
 
 export const RoleScalarFieldEnum = {
@@ -5866,6 +6349,7 @@ export const ProductLotScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
   productId: 'productId',
+  variantId: 'variantId',
   lotNumber: 'lotNumber',
   manufactureDate: 'manufactureDate',
   expiryDate: 'expiryDate',
@@ -5882,6 +6366,7 @@ export const StockMovementScalarFieldEnum = {
   organizationId: 'organizationId',
   warehouseId: 'warehouseId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId',
   movementType: 'movementType',
   quantity: 'quantity',
@@ -5902,6 +6387,7 @@ export const StockBalanceScalarFieldEnum = {
   organizationId: 'organizationId',
   warehouseId: 'warehouseId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId',
   qtyOnHand: 'qtyOnHand',
   qtyReserved: 'qtyReserved',
@@ -5918,6 +6404,7 @@ export const StockReservationScalarFieldEnum = {
   organizationId: 'organizationId',
   warehouseId: 'warehouseId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId',
   cartId: 'cartId',
   cashierUserId: 'cashierUserId',
@@ -5956,6 +6443,7 @@ export const PurchaseOrderLineScalarFieldEnum = {
   id: 'id',
   purchaseOrderId: 'purchaseOrderId',
   productId: 'productId',
+  variantId: 'variantId',
   uomId: 'uomId',
   qtyOrdered: 'qtyOrdered',
   qtyReceived: 'qtyReceived',
@@ -5991,6 +6479,7 @@ export const PurchaseReceiptLineScalarFieldEnum = {
   purchaseReceiptId: 'purchaseReceiptId',
   poLineId: 'poLineId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId',
   uomId: 'uomId',
   qtyReceived: 'qtyReceived',
@@ -6055,6 +6544,7 @@ export const StockAdjustmentLineScalarFieldEnum = {
   id: 'id',
   adjustmentId: 'adjustmentId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId',
   qtyBefore: 'qtyBefore',
   qtyAdjustment: 'qtyAdjustment',
@@ -6088,6 +6578,7 @@ export const StockOpnameLineScalarFieldEnum = {
   id: 'id',
   opnameId: 'opnameId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId',
   expectedQty: 'expectedQty',
   actualQty: 'actualQty',
@@ -6121,6 +6612,7 @@ export const StockTransferLineScalarFieldEnum = {
   id: 'id',
   transferId: 'transferId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId',
   qtySent: 'qtySent',
   qtyReceived: 'qtyReceived',
@@ -6197,6 +6689,7 @@ export const PosCartLineScalarFieldEnum = {
   id: 'id',
   cartId: 'cartId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId',
   uomId: 'uomId',
   quantity: 'quantity',
@@ -6258,6 +6751,7 @@ export const SalesOrderLineScalarFieldEnum = {
   id: 'id',
   salesOrderId: 'salesOrderId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId',
   uomId: 'uomId',
   quantity: 'quantity',
@@ -6303,6 +6797,7 @@ export const SalesInvoiceLineScalarFieldEnum = {
   id: 'id',
   salesInvoiceId: 'salesInvoiceId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId',
   uomId: 'uomId',
   quantity: 'quantity',
@@ -6364,6 +6859,7 @@ export const SalesReturnLineScalarFieldEnum = {
   id: 'id',
   salesReturnId: 'salesReturnId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId',
   uomId: 'uomId',
   quantity: 'quantity',
@@ -6910,6 +7406,69 @@ export const ProductComboItemOrderByRelevanceFieldEnum = {
 export type ProductComboItemOrderByRelevanceFieldEnum = (typeof ProductComboItemOrderByRelevanceFieldEnum)[keyof typeof ProductComboItemOrderByRelevanceFieldEnum]
 
 
+export const ProductAttributeOrderByRelevanceFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  code: 'code',
+  name: 'name',
+  displayType: 'displayType'
+} as const
+
+export type ProductAttributeOrderByRelevanceFieldEnum = (typeof ProductAttributeOrderByRelevanceFieldEnum)[keyof typeof ProductAttributeOrderByRelevanceFieldEnum]
+
+
+export const ProductAttributeValueOrderByRelevanceFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  attributeId: 'attributeId',
+  code: 'code',
+  name: 'name',
+  colorHex: 'colorHex'
+} as const
+
+export type ProductAttributeValueOrderByRelevanceFieldEnum = (typeof ProductAttributeValueOrderByRelevanceFieldEnum)[keyof typeof ProductAttributeValueOrderByRelevanceFieldEnum]
+
+
+export const ProductAttributeLineOrderByRelevanceFieldEnum = {
+  id: 'id',
+  productId: 'productId',
+  attributeId: 'attributeId'
+} as const
+
+export type ProductAttributeLineOrderByRelevanceFieldEnum = (typeof ProductAttributeLineOrderByRelevanceFieldEnum)[keyof typeof ProductAttributeLineOrderByRelevanceFieldEnum]
+
+
+export const ProductAttributeLineValueOrderByRelevanceFieldEnum = {
+  id: 'id',
+  attributeLineId: 'attributeLineId',
+  attributeValueId: 'attributeValueId'
+} as const
+
+export type ProductAttributeLineValueOrderByRelevanceFieldEnum = (typeof ProductAttributeLineValueOrderByRelevanceFieldEnum)[keyof typeof ProductAttributeLineValueOrderByRelevanceFieldEnum]
+
+
+export const ProductVariantOrderByRelevanceFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  productId: 'productId',
+  sku: 'sku',
+  barcode: 'barcode',
+  variantName: 'variantName',
+  imageUrl: 'imageUrl'
+} as const
+
+export type ProductVariantOrderByRelevanceFieldEnum = (typeof ProductVariantOrderByRelevanceFieldEnum)[keyof typeof ProductVariantOrderByRelevanceFieldEnum]
+
+
+export const ProductVariantCombinationOrderByRelevanceFieldEnum = {
+  id: 'id',
+  variantId: 'variantId',
+  attributeValueId: 'attributeValueId'
+} as const
+
+export type ProductVariantCombinationOrderByRelevanceFieldEnum = (typeof ProductVariantCombinationOrderByRelevanceFieldEnum)[keyof typeof ProductVariantCombinationOrderByRelevanceFieldEnum]
+
+
 export const RoleOrderByRelevanceFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -7058,6 +7617,7 @@ export const ProductLotOrderByRelevanceFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
   productId: 'productId',
+  variantId: 'variantId',
   lotNumber: 'lotNumber',
   supplierId: 'supplierId'
 } as const
@@ -7070,6 +7630,7 @@ export const StockMovementOrderByRelevanceFieldEnum = {
   organizationId: 'organizationId',
   warehouseId: 'warehouseId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId',
   referenceType: 'referenceType',
   referenceId: 'referenceId',
@@ -7085,6 +7646,7 @@ export const StockBalanceOrderByRelevanceFieldEnum = {
   organizationId: 'organizationId',
   warehouseId: 'warehouseId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId'
 } as const
 
@@ -7096,6 +7658,7 @@ export const StockReservationOrderByRelevanceFieldEnum = {
   organizationId: 'organizationId',
   warehouseId: 'warehouseId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId',
   cartId: 'cartId',
   cashierUserId: 'cashierUserId'
@@ -7123,6 +7686,7 @@ export const PurchaseOrderLineOrderByRelevanceFieldEnum = {
   id: 'id',
   purchaseOrderId: 'purchaseOrderId',
   productId: 'productId',
+  variantId: 'variantId',
   uomId: 'uomId'
 } as const
 
@@ -7148,6 +7712,7 @@ export const PurchaseReceiptLineOrderByRelevanceFieldEnum = {
   purchaseReceiptId: 'purchaseReceiptId',
   poLineId: 'poLineId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId',
   uomId: 'uomId'
 } as const
@@ -7194,6 +7759,7 @@ export const StockAdjustmentLineOrderByRelevanceFieldEnum = {
   id: 'id',
   adjustmentId: 'adjustmentId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId'
 } as const
 
@@ -7218,6 +7784,7 @@ export const StockOpnameLineOrderByRelevanceFieldEnum = {
   id: 'id',
   opnameId: 'opnameId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId',
   notes: 'notes'
 } as const
@@ -7242,6 +7809,7 @@ export const StockTransferLineOrderByRelevanceFieldEnum = {
   id: 'id',
   transferId: 'transferId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId'
 } as const
 
@@ -7296,6 +7864,7 @@ export const PosCartLineOrderByRelevanceFieldEnum = {
   id: 'id',
   cartId: 'cartId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId',
   uomId: 'uomId',
   notes: 'notes'
@@ -7330,6 +7899,7 @@ export const SalesOrderLineOrderByRelevanceFieldEnum = {
   id: 'id',
   salesOrderId: 'salesOrderId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId',
   uomId: 'uomId',
   notes: 'notes'
@@ -7356,6 +7926,7 @@ export const SalesInvoiceLineOrderByRelevanceFieldEnum = {
   id: 'id',
   salesInvoiceId: 'salesInvoiceId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId',
   uomId: 'uomId'
 } as const
@@ -7402,6 +7973,7 @@ export const SalesReturnLineOrderByRelevanceFieldEnum = {
   id: 'id',
   salesReturnId: 'salesReturnId',
   productId: 'productId',
+  variantId: 'variantId',
   lotId: 'lotId',
   uomId: 'uomId'
 } as const
@@ -8040,6 +8612,12 @@ export type GlobalOmitConfig = {
   productOutletPrice?: Prisma.ProductOutletPriceOmit
   productUomConversion?: Prisma.ProductUomConversionOmit
   productComboItem?: Prisma.ProductComboItemOmit
+  productAttribute?: Prisma.ProductAttributeOmit
+  productAttributeValue?: Prisma.ProductAttributeValueOmit
+  productAttributeLine?: Prisma.ProductAttributeLineOmit
+  productAttributeLineValue?: Prisma.ProductAttributeLineValueOmit
+  productVariant?: Prisma.ProductVariantOmit
+  productVariantCombination?: Prisma.ProductVariantCombinationOmit
   role?: Prisma.RoleOmit
   permission?: Prisma.PermissionOmit
   userRole?: Prisma.UserRoleOmit

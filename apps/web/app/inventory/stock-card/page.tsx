@@ -16,6 +16,18 @@ interface StockCardSummaryItem {
   categoryName: string;
   uomName: string;
   isLotTracked: boolean;
+  hasVariants?: boolean;
+  variants?: Array<{
+    variantId: string;
+    variantName: string;
+    sku: string;
+    barcode?: string | null;
+    currentOnHand: number;
+    currentReserved: number;
+    currentAvailable: number;
+    costPrice: number;
+    totalValuation: number;
+  }>;
   beginningStock: number;
   totalIn: number;
   totalOut: number;
@@ -41,6 +53,9 @@ interface StockCardLedgerEntry {
   notes?: string;
   actor?: string;
   lotNumber?: string;
+  variantId?: string | null;
+  variantName?: string | null;
+  variantSku?: string | null;
 }
 
 export default function StockCardPage() {
@@ -68,6 +83,16 @@ export default function StockCardPage() {
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [expandedProductIds, setExpandedProductIds] = useState<Set<string>>(new Set());
+
+  const toggleExpansion = (id: string) => {
+    setExpandedProductIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   // Single Product Ledger Drilldown Modal
   const [drilldownProduct, setDrilldownProduct] = useState<StockCardSummaryItem | null>(null);
@@ -388,6 +413,7 @@ export default function StockCardPage() {
           <table className="data-table">
             <thead>
               <tr>
+                <th style={{ width: '40px' }}></th>
                 <th style={{ minWidth: '180px' }}>{locale === 'id' ? 'Produk & SKU' : 'Product & SKU'}</th>
                 <th>{locale === 'id' ? 'Kategori' : 'Category'}</th>
                 <th>{locale === 'id' ? 'Satuan' : 'UoM'}</th>
@@ -404,68 +430,158 @@ export default function StockCardPage() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={11} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
+                  <td colSpan={12} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
                     {t('common.loading')}
                   </td>
                 </tr>
               ) : summaryList.length === 0 ? (
                 <tr>
-                  <td colSpan={11} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
+                  <td colSpan={12} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
                     {locale === 'id' ? 'Tidak ada pergerakan stok pada periode tanggal ini.' : 'No stock movements recorded in this date range.'}
                   </td>
                 </tr>
               ) : (
                 summaryList
                   .slice((currentPage - 1) * pageSize, currentPage * pageSize)
-                  .map((item) => (
-                  <tr key={item.productId}>
-                    <td>
-                      <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>{item.name}</div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                        {item.sku}
-                      </div>
-                    </td>
-                    <td>
-                      <span style={{ fontSize: '13px' }}>{item.categoryName}</span>
-                    </td>
-                    <td>
-                      <span className="badge badge-neutral">{item.uomName}</span>
-                    </td>
-                    <td style={{ textAlign: 'right', fontWeight: 600 }}>
-                      {item.beginningStock.toLocaleString(currencyLocale)}
-                    </td>
-                    <td style={{ textAlign: 'right', color: item.totalIn > 0 ? 'var(--color-success)' : 'var(--text-muted)', fontWeight: item.totalIn > 0 ? 700 : 400 }}>
-                      {item.totalIn > 0 ? `+${item.totalIn.toLocaleString(currencyLocale)}` : '0'}
-                    </td>
-                    <td style={{ textAlign: 'right', color: item.totalOut > 0 ? 'var(--color-danger)' : 'var(--text-muted)', fontWeight: item.totalOut > 0 ? 700 : 400 }}>
-                      {item.totalOut > 0 ? `-${item.totalOut.toLocaleString(currencyLocale)}` : '0'}
-                    </td>
-                    <td style={{ textAlign: 'right' }}>
-                      {item.totalAdjustment !== 0 ? item.totalAdjustment.toLocaleString(currencyLocale) : '-'}
-                    </td>
-                    <td style={{ textAlign: 'right' }}>
-                      <strong style={{ fontSize: '14px', color: item.endingStock > 0 ? 'var(--text-main)' : 'var(--color-danger)' }}>
-                        {item.endingStock.toLocaleString(currencyLocale)}
-                      </strong>
-                    </td>
-                    <td style={{ textAlign: 'right', fontSize: '13px' }}>
-                      Rp {Math.round(item.avgCost).toLocaleString(currencyLocale)}
-                    </td>
-                    <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
-                      Rp {Math.round(item.totalValuation).toLocaleString(currencyLocale)}
-                    </td>
-                    <td style={{ textAlign: 'center' }}>
-                      <button
-                        type="button"
-                        onClick={() => openProductLedger(item)}
-                        className="btn btn-secondary btn-xs"
-                        title={locale === 'id' ? 'Lihat histori kronologis buku besar kartu stok produk ini' : 'View chronological ledger history for this product'}
-                      >
-                        📖 {locale === 'id' ? 'Ledger' : 'Ledger'}
-                      </button>
-                    </td>
-                  </tr>
-                ))
+                  .map((item) => {
+                    const isExpanded = expandedProductIds.has(item.productId);
+                    const hasVars = item.hasVariants && item.variants && item.variants.length > 0;
+                    return (
+                      <React.Fragment key={item.productId}>
+                        <tr style={{ background: isExpanded ? 'var(--bg-subtle)' : undefined }}>
+                          <td>
+                            {hasVars && (
+                              <button
+                                type="button"
+                                onClick={() => toggleExpansion(item.productId)}
+                                className="btn btn-ghost btn-xs"
+                                style={{ width: '26px', height: '26px', padding: 0, fontSize: '12px' }}
+                                title="Tampilkan / Sembunyikan Rincian Varian"
+                              >
+                                {isExpanded ? '▼' : '►'}
+                              </button>
+                            )}
+                          </td>
+                          <td>
+                            <div style={{ fontWeight: 600, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                              <span>{item.name}</span>
+                              {hasVars && (
+                                <span
+                                  style={{
+                                    fontSize: '10px',
+                                    padding: '2px 6px',
+                                    borderRadius: '4px',
+                                    backgroundColor: 'rgba(37, 141, 203, 0.1)',
+                                    border: '1px solid var(--brand-ocean)',
+                                    color: 'var(--brand-ocean)',
+                                    fontWeight: 700,
+                                  }}
+                                >
+                                  🧩 {item.variants!.length} Varian
+                                </span>
+                              )}
+                            </div>
+                            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                              {item.sku}
+                            </div>
+                          </td>
+                          <td>
+                            <span style={{ fontSize: '13px' }}>{item.categoryName}</span>
+                          </td>
+                          <td>
+                            <span className="badge badge-neutral">{item.uomName}</span>
+                          </td>
+                          <td style={{ textAlign: 'right', fontWeight: 600 }}>
+                            {item.beginningStock.toLocaleString(currencyLocale)}
+                          </td>
+                          <td style={{ textAlign: 'right', color: item.totalIn > 0 ? 'var(--color-success)' : 'var(--text-muted)', fontWeight: item.totalIn > 0 ? 700 : 400 }}>
+                            {item.totalIn > 0 ? `+${item.totalIn.toLocaleString(currencyLocale)}` : '0'}
+                          </td>
+                          <td style={{ textAlign: 'right', color: item.totalOut > 0 ? 'var(--color-danger)' : 'var(--text-muted)', fontWeight: item.totalOut > 0 ? 700 : 400 }}>
+                            {item.totalOut > 0 ? `-${item.totalOut.toLocaleString(currencyLocale)}` : '0'}
+                          </td>
+                          <td style={{ textAlign: 'right' }}>
+                            {item.totalAdjustment !== 0 ? item.totalAdjustment.toLocaleString(currencyLocale) : '-'}
+                          </td>
+                          <td style={{ textAlign: 'right' }}>
+                            <strong style={{ fontSize: '14px', color: item.endingStock > 0 ? 'var(--text-main)' : 'var(--color-danger)' }}>
+                              {item.endingStock.toLocaleString(currencyLocale)}
+                            </strong>
+                          </td>
+                          <td style={{ textAlign: 'right', fontSize: '13px' }}>
+                            Rp {Math.round(item.avgCost).toLocaleString(currencyLocale)}
+                          </td>
+                          <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                            Rp {Math.round(item.totalValuation).toLocaleString(currencyLocale)}
+                          </td>
+                          <td style={{ textAlign: 'center' }}>
+                            <button
+                              type="button"
+                              onClick={() => openProductLedger(item)}
+                              className="btn btn-secondary btn-xs"
+                              title={locale === 'id' ? 'Lihat histori kronologis buku besar kartu stok produk ini' : 'View chronological ledger history for this product'}
+                            >
+                              📖 {locale === 'id' ? 'Ledger' : 'Ledger'}
+                            </button>
+                          </td>
+                        </tr>
+
+                        {/* Expandable Variant Breakdown in Stock Card */}
+                        {isExpanded && hasVars && (
+                          <tr style={{ background: 'var(--bg-canvas)' }}>
+                            <td></td>
+                            <td colSpan={11} style={{ padding: '10px 16px' }}>
+                              <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: '8px', overflow: 'hidden' }}>
+                                <div style={{ padding: '8px 12px', backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-subtle)', fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                  <span>🧩</span>
+                                  <span>Rincian Stok Varian ({item.name}):</span>
+                                </div>
+                                <table style={{ width: '100%', fontSize: '12px', borderCollapse: 'collapse' }}>
+                                  <thead>
+                                    <tr style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-muted)' }}>
+                                      <th style={{ textAlign: 'left', padding: '8px 12px' }}>Nama Varian</th>
+                                      <th style={{ textAlign: 'left', padding: '8px 12px' }}>SKU &amp; Barcode</th>
+                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>Stok Fisik (On-Hand)</th>
+                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>Stok Reserved</th>
+                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>Stok Tersedia</th>
+                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>HPP Satuan</th>
+                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>Total Nilai</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {item.variants!.map((v) => (
+                                      <tr key={v.variantId} style={{ borderBottom: '1px dashed var(--border-subtle)' }}>
+                                        <td style={{ padding: '8px 12px', fontWeight: 600 }}>{v.variantName}</td>
+                                        <td style={{ padding: '8px 12px', fontFamily: 'monospace', color: 'var(--brand-ocean)' }}>
+                                          <div>{v.sku}</div>
+                                          {v.barcode && <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>🏷️ {v.barcode}</div>}
+                                        </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 700, color: v.currentOnHand > 0 ? 'var(--text-main)' : 'var(--color-danger)' }}>
+                                          {v.currentOnHand.toLocaleString(currencyLocale)}
+                                        </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'right', color: v.currentReserved > 0 ? 'var(--color-warning)' : 'var(--text-muted)' }}>
+                                          {v.currentReserved.toLocaleString(currencyLocale)}
+                                        </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 600, color: v.currentAvailable > 0 ? 'var(--color-success)' : 'var(--text-muted)' }}>
+                                          {v.currentAvailable.toLocaleString(currencyLocale)}
+                                        </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'right' }}>
+                                          Rp {Math.round(v.costPrice).toLocaleString(currencyLocale)}
+                                        </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                                          Rp {Math.round(v.totalValuation).toLocaleString(currencyLocale)}
+                                        </td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    );
+                  })
               )}
             </tbody>
           </table>
@@ -596,6 +712,13 @@ export default function StockCardPage() {
                             </td>
                             <td>
                               <strong>{e.referenceType}</strong>
+                              {e.variantName && (
+                                <div style={{ marginTop: '2px' }}>
+                                  <span className="badge badge-brand" style={{ fontSize: '10px', padding: '1px 6px' }}>
+                                    🧩 {e.variantName}
+                                  </span>
+                                </div>
+                              )}
                               {e.referenceId && (
                                 <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
                                   {formatDocumentRef(e.referenceId, e.notes)}

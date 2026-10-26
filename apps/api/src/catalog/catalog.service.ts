@@ -12,13 +12,20 @@ import type {
   CopyProductOutletFieldDto,
   CreateBrandDto,
   CreateCategoryDto,
+  CreateProductAttributeDto,
+  CreateProductAttributeValueDto,
   CreateProductDto,
   CreateUomConversionDto,
   CreateUomDto,
+  ProductAttributeLineInputDto,
   ProductQueryDto,
+  ProductVariantQueryDto,
   UpdateBrandDto,
   UpdateCategoryDto,
+  UpdateProductAttributeDto,
+  UpdateProductAttributeValueDto,
   UpdateProductDto,
+  UpdateProductVariantDto,
   UpdateUomDto,
   UpsertProductOutletPriceDto,
   UpsertProductWarehouseDto,
@@ -351,6 +358,9 @@ export class CatalogService {
 
     if (query?.categoryId) where.categoryId = query.categoryId;
     if (query?.brandId) where.brandId = query.brandId;
+    if (query?.hasVariants !== undefined) {
+      where.hasVariants = String(query.hasVariants) === 'true' || query.hasVariants === true;
+    }
     if (query?.search) {
       where.OR = [
         { name: { contains: query.search } },
@@ -387,6 +397,32 @@ export class CatalogService {
           outletPrices: { include: { outlet: true } },
           uomConversions: { include: { fromUom: true, toUom: true } },
           stockBalances: stockBalancesWhere ? { where: stockBalancesWhere } : true,
+          attributeLines: {
+            include: {
+              attribute: true,
+              values: {
+                include: {
+                  attributeValue: true,
+                },
+              },
+            },
+          },
+          variants: {
+            where: { isActive: true },
+            include: {
+              combinations: {
+                include: {
+                  attributeValue: {
+                    include: {
+                      attribute: true,
+                    },
+                  },
+                },
+              },
+              stockBalances: stockBalancesWhere ? { where: stockBalancesWhere } : true,
+            },
+            orderBy: { sku: 'asc' },
+          },
           comboItems: {
             include: {
               componentProduct: {
@@ -443,17 +479,35 @@ export class CatalogService {
         ) ?? 0;
       }
 
+      const variants = prod.variants?.map((v) => {
+        const vAvail = v.stockBalances?.reduce(
+          (sum, sb) => sum + (sb.qtyAvailable ?? sb.qtyOnHand ?? 0),
+          0,
+        ) ?? 0;
+        const vOnHand = v.stockBalances?.reduce(
+          (sum, sb) => sum + (sb.qtyOnHand ?? 0),
+          0,
+        ) ?? 0;
+        return {
+          ...v,
+          availableStock: vAvail,
+          quantityOnHand: vOnHand,
+        };
+      });
+
       return {
         ...prod,
         price: effectivePrice,
         baseSellingPrice: prod.baseSellingPrice,
         availableStock,
         quantityOnHand,
+        variants,
       };
     });
 
     return {
       items: mappedItems,
+      data: mappedItems,
       total,
       page,
       limit,
@@ -481,6 +535,31 @@ export class CatalogService {
         },
         uomConversions: { include: { fromUom: true, toUom: true } },
         stockBalances: true,
+        attributeLines: {
+          include: {
+            attribute: true,
+            values: {
+              include: {
+                attributeValue: true,
+              },
+            },
+          },
+        },
+        variants: {
+          include: {
+            combinations: {
+              include: {
+                attributeValue: {
+                  include: {
+                    attribute: true,
+                  },
+                },
+              },
+            },
+            stockBalances: true,
+          },
+          orderBy: { sku: 'asc' },
+        },
         comboItems: {
           include: {
             componentProduct: {
@@ -527,12 +606,29 @@ export class CatalogService {
       ) ?? 0;
     }
 
+    const variants = product.variants?.map((v) => {
+      const vAvail = v.stockBalances?.reduce(
+        (sum, sb) => sum + (sb.qtyAvailable ?? sb.qtyOnHand ?? 0),
+        0,
+      ) ?? 0;
+      const vOnHand = v.stockBalances?.reduce(
+        (sum, sb) => sum + (sb.qtyOnHand ?? 0),
+        0,
+      ) ?? 0;
+      return {
+        ...v,
+        availableStock: vAvail,
+        quantityOnHand: vOnHand,
+      };
+    });
+
     return {
       ...product,
       price: product.baseSellingPrice ?? 0,
       baseSellingPrice: product.baseSellingPrice,
       availableStock,
       quantityOnHand,
+      variants,
     };
   }
 
@@ -567,6 +663,31 @@ export class CatalogService {
         },
         uomConversions: { include: { fromUom: true, toUom: true } },
         stockBalances: stockBalancesWhere ? { where: stockBalancesWhere } : true,
+        attributeLines: {
+          include: {
+            attribute: true,
+            values: {
+              include: {
+                attributeValue: true,
+              },
+            },
+          },
+        },
+        variants: {
+          where: { isActive: true },
+          include: {
+            combinations: {
+              include: {
+                attributeValue: {
+                  include: {
+                    attribute: true,
+                  },
+                },
+              },
+            },
+            stockBalances: stockBalancesWhere ? { where: stockBalancesWhere } : true,
+          },
+        },
         comboItems: {
           include: {
             componentProduct: {
@@ -579,7 +700,78 @@ export class CatalogService {
         },
       },
     });
-    if (!product) throw new NotFoundException(`Product with barcode ${barcode} not found`);
+
+    if (!product) {
+      // Check if barcode belongs to a product variant
+      const variant = await this.prisma.productVariant.findFirst({
+        where: {
+          organizationId: actor.organizationId,
+          barcode,
+          isActive: true,
+        },
+        include: {
+          product: {
+            include: {
+              category: true,
+              brand: true,
+              baseUom: true,
+              outletPrices: { include: { outlet: true } },
+              uomConversions: { include: { fromUom: true, toUom: true } },
+            },
+          },
+          combinations: {
+            include: {
+              attributeValue: {
+                include: { attribute: true },
+              },
+            },
+          },
+          stockBalances: stockBalancesWhere ? { where: stockBalancesWhere } : true,
+        },
+      });
+
+      if (!variant) {
+        throw new NotFoundException(`Product with barcode ${barcode} not found`);
+      }
+
+      const parent = variant.product;
+      const outletPrice = outletId
+        ? parent.outletPrices?.find((op) => op.outletId === outletId)?.sellingPrice
+        : undefined;
+      const baseSellingPrice = outletPrice ?? parent.baseSellingPrice ?? 0;
+      const effectivePrice = Math.max(0, baseSellingPrice + variant.priceExtraTotal);
+
+      const availableStock = variant.stockBalances?.reduce(
+        (sum, sb) => sum + (sb.qtyAvailable ?? sb.qtyOnHand ?? 0),
+        0,
+      ) ?? 0;
+      const quantityOnHand = variant.stockBalances?.reduce(
+        (sum, sb) => sum + (sb.qtyOnHand ?? 0),
+        0,
+      ) ?? 0;
+
+      return {
+        ...parent,
+        id: parent.id,
+        name: variant.variantName,
+        sku: variant.sku,
+        barcode: variant.barcode,
+        imageUrl: variant.imageUrl || parent.imageUrl,
+        price: effectivePrice,
+        baseSellingPrice: effectivePrice,
+        availableStock,
+        quantityOnHand,
+        selectedVariant: {
+          id: variant.id,
+          sku: variant.sku,
+          variantName: variant.variantName,
+          barcode: variant.barcode,
+          priceExtraTotal: variant.priceExtraTotal,
+          finalPrice: effectivePrice,
+          combinations: variant.combinations,
+        },
+      };
+    }
 
     const outletPrice = outletId
       ? product.outletPrices?.find((op) => op.outletId === outletId)?.sellingPrice
@@ -618,12 +810,29 @@ export class CatalogService {
       ) ?? 0;
     }
 
+    const variants = product.variants?.map((v) => {
+      const vAvail = v.stockBalances?.reduce(
+        (sum, sb) => sum + (sb.qtyAvailable ?? sb.qtyOnHand ?? 0),
+        0,
+      ) ?? 0;
+      const vOnHand = v.stockBalances?.reduce(
+        (sum, sb) => sum + (sb.qtyOnHand ?? 0),
+        0,
+      ) ?? 0;
+      return {
+        ...v,
+        availableStock: vAvail,
+        quantityOnHand: vOnHand,
+      };
+    });
+
     return {
       ...product,
       price: effectivePrice,
       baseSellingPrice: product.baseSellingPrice,
       availableStock,
       quantityOnHand,
+      variants,
     };
   }
 
@@ -695,6 +904,7 @@ export class CatalogService {
         isExpiryTracked: dto.isExpiryTracked ? Boolean(dto.isExpiryTracked) : false,
         isArchived: dto.isArchived !== undefined ? Boolean(dto.isArchived) : false,
         archivedAt: dto.isArchived ? new Date() : null,
+        hasVariants: dto.hasVariants ? Boolean(dto.hasVariants) : false,
       },
       include: {
         category: true,
@@ -859,6 +1069,18 @@ export class CatalogService {
       }
     }
 
+    // Handle product variants if hasVariants is true and attributeLines provided
+    if (dto.hasVariants && dto.attributeLines && dto.attributeLines.length > 0) {
+      await this.syncProductVariants(
+        actor.organizationId,
+        product.id,
+        dto.attributeLines,
+        product.baseSellingPrice,
+        product.sku,
+        product.name,
+      );
+    }
+
     await this.auditService.record({
       organizationId: actor.organizationId,
       actorUserId,
@@ -932,6 +1154,7 @@ export class CatalogService {
         isExpiryTracked: dto.isExpiryTracked !== undefined ? Boolean(dto.isExpiryTracked) : undefined,
         isArchived: dto.isArchived !== undefined ? Boolean(dto.isArchived) : undefined,
         archivedAt: dto.isArchived !== undefined ? (dto.isArchived ? new Date() : null) : undefined,
+        hasVariants: dto.hasVariants !== undefined ? Boolean(dto.hasVariants) : undefined,
       },
       include: {
         category: true,
@@ -1078,6 +1301,32 @@ export class CatalogService {
             },
           });
         }
+      }
+    }
+
+    // Handle variants sync if hasVariants or attributeLines is updated
+    if (dto.hasVariants !== undefined || dto.attributeLines !== undefined) {
+      const targetHasVariants = dto.hasVariants !== undefined ? Boolean(dto.hasVariants) : existing.hasVariants;
+      const targetLines = targetHasVariants ? (dto.attributeLines ?? []) : [];
+      await this.syncProductVariants(
+        actor.organizationId,
+        productId,
+        targetLines,
+        updated.baseSellingPrice,
+        updated.sku,
+        updated.name,
+      );
+    } else if (dto.baseSellingPrice !== undefined && existing.hasVariants) {
+      const variants = await this.prisma.productVariant.findMany({
+        where: { productId, organizationId: actor.organizationId, isActive: true },
+      });
+      for (const v of variants) {
+        await this.prisma.productVariant.update({
+          where: { id: v.id },
+          data: {
+            finalPrice: Math.max(0, Number(dto.baseSellingPrice) + v.priceExtraTotal),
+          },
+        });
       }
     }
 
@@ -1782,5 +2031,724 @@ export class CatalogService {
       message: `Berhasil meng-import ${createdCount} produk ke katalog.`,
       count: createdCount,
     };
+  }
+
+  // ----------------------------------------------------
+  // PRODUCT ATTRIBUTES & VALUES
+  // ----------------------------------------------------
+
+  async listAttributes(actorUserId: string) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    return this.prisma.productAttribute.findMany({
+      where: { organizationId: actor.organizationId },
+      include: {
+        values: {
+          orderBy: { sortOrder: 'asc' },
+        },
+        _count: {
+          select: { lines: true, values: true },
+        },
+      },
+      orderBy: [{ name: 'asc' }],
+    });
+  }
+
+  async getAttributeById(actorUserId: string, id: string) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const attr = await this.prisma.productAttribute.findFirst({
+      where: { id, organizationId: actor.organizationId },
+      include: {
+        values: {
+          orderBy: { sortOrder: 'asc' },
+        },
+      },
+    });
+    if (!attr) throw new NotFoundException(`Attribute with ID ${id} not found`);
+    return attr;
+  }
+
+  async createAttribute(actorUserId: string, dto: CreateProductAttributeDto) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const code = (dto.code || dto.name.replace(/[^a-zA-Z0-9]/g, '_').toUpperCase()).substring(0, 50);
+
+    const existing = await this.prisma.productAttribute.findUnique({
+      where: {
+        organizationId_code: {
+          organizationId: actor.organizationId,
+          code,
+        },
+      },
+    });
+    if (existing) throw new ConflictException(`Attribute with code ${code} already exists`);
+
+    const attribute = await this.prisma.productAttribute.create({
+      data: {
+        organizationId: actor.organizationId,
+        code,
+        name: dto.name,
+        displayType: (dto.displayType as any) ?? 'SELECT',
+        values: dto.values && dto.values.length > 0 ? {
+          create: dto.values.map((v, idx) => ({
+            organizationId: actor.organizationId,
+            code: (v.code || v.name.replace(/[^a-zA-Z0-9]/g, '_').toUpperCase()).substring(0, 50),
+            name: v.name,
+            colorHex: v.colorHex || null,
+            sortOrder: v.sortOrder ?? idx,
+          })),
+        } : undefined,
+      },
+      include: {
+        values: { orderBy: { sortOrder: 'asc' } },
+      },
+    });
+
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId,
+      action: 'catalog.attribute.create',
+      entityType: 'ProductAttribute',
+      entityId: attribute.id,
+      metadata: { name: attribute.name, code: attribute.code },
+    });
+
+    return attribute;
+  }
+
+  async updateAttribute(actorUserId: string, id: string, dto: UpdateProductAttributeDto) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const existing = await this.prisma.productAttribute.findFirst({
+      where: { id, organizationId: actor.organizationId },
+      include: {
+        values: true,
+      },
+    });
+    if (!existing) throw new NotFoundException(`Attribute with ID ${id} not found`);
+
+    if (dto.code && dto.code !== existing.code) {
+      const codeTaken = await this.prisma.productAttribute.findUnique({
+        where: {
+          organizationId_code: {
+            organizationId: actor.organizationId,
+            code: dto.code,
+          },
+        },
+      });
+      if (codeTaken) throw new ConflictException(`Attribute with code ${dto.code} already exists`);
+    }
+
+    await this.prisma.productAttribute.update({
+      where: { id },
+      data: {
+        name: dto.name ?? undefined,
+        code: dto.code ?? undefined,
+        displayType: (dto.displayType as any) ?? undefined,
+      },
+    });
+
+    if (dto.values !== undefined) {
+      const incoming = dto.values || [];
+      const existingValues = existing.values || [];
+
+      // Check values to be deleted (in DB but not in incoming)
+      const incomingIds = new Set(incoming.filter((v) => !!v.id).map((v) => v.id!));
+      const toDelete = existingValues.filter((ev) => !incomingIds.has(ev.id));
+
+      for (const valToDelete of toDelete) {
+        const usage = await this.prisma.productAttributeValue.findUnique({
+          where: { id: valToDelete.id },
+          include: { _count: { select: { lineValues: true, variantCombinations: true } } },
+        });
+        if (usage && (usage._count.lineValues > 0 || usage._count.variantCombinations > 0)) {
+          throw new BadRequestException(
+            `Nilai atribut "${valToDelete.name}" tidak dapat dihapus karena sedang digunakan oleh produk atau varian aktif.`,
+          );
+        }
+        await this.prisma.productAttributeValue.delete({
+          where: { id: valToDelete.id },
+        });
+      }
+
+      // Upsert / update incoming values
+      for (let idx = 0; idx < incoming.length; idx++) {
+        const item = incoming[idx];
+        if (!item) continue;
+        const valCode = (item.code || item.name.replace(/[^a-zA-Z0-9]/g, '_').toUpperCase()).substring(0, 50);
+        const sortOrder = item.sortOrder ?? idx;
+
+        if (item.id && existingValues.some((ev) => ev.id === item.id)) {
+          await this.prisma.productAttributeValue.update({
+            where: { id: item.id },
+            data: {
+              name: item.name,
+              code: valCode,
+              colorHex: item.colorHex || null,
+              sortOrder,
+            },
+          });
+        } else {
+          await this.prisma.productAttributeValue.create({
+            data: {
+              organizationId: actor.organizationId,
+              attributeId: id,
+              name: item.name,
+              code: valCode,
+              colorHex: item.colorHex || null,
+              sortOrder,
+            },
+          });
+        }
+      }
+    }
+
+    const updated = await this.prisma.productAttribute.findUniqueOrThrow({
+      where: { id },
+      include: {
+        values: { orderBy: { sortOrder: 'asc' } },
+        _count: { select: { lines: true, values: true } },
+      },
+    });
+
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId,
+      action: 'catalog.attribute.update',
+      entityType: 'ProductAttribute',
+      entityId: id,
+      metadata: { fieldsUpdated: Object.keys(dto) },
+    });
+
+    return updated;
+  }
+
+  async deleteAttribute(actorUserId: string, id: string) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const existing = await this.prisma.productAttribute.findFirst({
+      where: { id, organizationId: actor.organizationId },
+      include: { _count: { select: { lines: true } } },
+    });
+    if (!existing) throw new NotFoundException(`Attribute with ID ${id} not found`);
+    if (existing._count.lines > 0) {
+      throw new BadRequestException('Cannot delete attribute that is used by products');
+    }
+
+    await this.prisma.productAttributeValue.deleteMany({
+      where: { attributeId: id },
+    });
+
+    await this.prisma.productAttribute.delete({
+      where: { id },
+    });
+
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId,
+      action: 'catalog.attribute.delete',
+      entityType: 'ProductAttribute',
+      entityId: id,
+      metadata: { name: existing.name },
+    });
+
+    return { success: true, message: `Attribute ${existing.name} deleted successfully` };
+  }
+
+  async addAttributeValue(actorUserId: string, attributeId: string, dto: CreateProductAttributeValueDto) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const attr = await this.prisma.productAttribute.findFirst({
+      where: { id: attributeId, organizationId: actor.organizationId },
+    });
+    if (!attr) throw new NotFoundException(`Attribute with ID ${attributeId} not found`);
+
+    const code = (dto.code || dto.name.replace(/[^a-zA-Z0-9]/g, '_').toUpperCase()).substring(0, 50);
+
+    const val = await this.prisma.productAttributeValue.create({
+      data: {
+        organizationId: actor.organizationId,
+        attributeId,
+        code,
+        name: dto.name,
+        colorHex: dto.colorHex || null,
+        sortOrder: dto.sortOrder ?? 0,
+      },
+    });
+
+    return val;
+  }
+
+  async updateAttributeValue(actorUserId: string, attributeId: string, valueId: string, dto: UpdateProductAttributeValueDto) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const val = await this.prisma.productAttributeValue.findFirst({
+      where: { id: valueId, attributeId, organizationId: actor.organizationId },
+    });
+    if (!val) throw new NotFoundException(`Attribute value with ID ${valueId} not found`);
+
+    return this.prisma.productAttributeValue.update({
+      where: { id: valueId },
+      data: {
+        name: dto.name ?? undefined,
+        colorHex: dto.colorHex !== undefined ? (dto.colorHex || null) : undefined,
+        sortOrder: dto.sortOrder !== undefined ? Number(dto.sortOrder) : undefined,
+      },
+    });
+  }
+
+  async deleteAttributeValue(actorUserId: string, attributeId: string, valueId: string) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const val = await this.prisma.productAttributeValue.findFirst({
+      where: { id: valueId, attributeId, organizationId: actor.organizationId },
+      include: { _count: { select: { lineValues: true, variantCombinations: true } } },
+    });
+    if (!val) throw new NotFoundException(`Attribute value with ID ${valueId} not found`);
+    if (val._count.lineValues > 0 || val._count.variantCombinations > 0) {
+      throw new BadRequestException('Cannot delete attribute value that is linked to products or variants');
+    }
+
+    await this.prisma.productAttributeValue.delete({
+      where: { id: valueId },
+    });
+
+    return { success: true };
+  }
+
+  // ----------------------------------------------------
+  // PRODUCT VARIANTS & MATRIX GENERATION
+  // ----------------------------------------------------
+
+  async syncProductVariants(
+    organizationId: string,
+    productId: string,
+    attributeLines: ProductAttributeLineInputDto[],
+    baseSellingPrice: number,
+    baseSku: string,
+    baseName: string,
+  ) {
+    if (!attributeLines || attributeLines.length === 0) {
+      await this.prisma.productAttributeLine.deleteMany({
+        where: { productId },
+      });
+      await this.prisma.productVariant.updateMany({
+        where: { productId, organizationId },
+        data: { isActive: false },
+      });
+      await this.prisma.product.update({
+        where: { id: productId },
+        data: { hasVariants: false },
+      });
+      return;
+    }
+
+    const activeLines = attributeLines.filter((l) => l.attributeId && l.values && l.values.length > 0);
+    if (activeLines.length === 0) {
+      await this.prisma.productAttributeLine.deleteMany({
+        where: { productId },
+      });
+      await this.prisma.productVariant.updateMany({
+        where: { productId, organizationId },
+        data: { isActive: false },
+      });
+      await this.prisma.product.update({
+        where: { id: productId },
+        data: { hasVariants: false },
+      });
+      return;
+    }
+
+    // Replace attribute lines in DB
+    await this.prisma.productAttributeLine.deleteMany({
+      where: { productId },
+    });
+
+    for (const line of activeLines) {
+      await this.prisma.productAttributeLine.create({
+        data: {
+          productId,
+          attributeId: line.attributeId,
+          values: {
+            create: line.values.map((v) => ({
+              attributeValueId: v.attributeValueId,
+              priceExtra: v.priceExtra !== undefined ? Number(v.priceExtra) : 0,
+            })),
+          },
+        },
+      });
+    }
+
+    await this.prisma.product.update({
+      where: { id: productId },
+      data: { hasVariants: true },
+    });
+
+    const allSelectedValueIds = activeLines.flatMap((l) => l.values.map((v) => v.attributeValueId));
+    const dbValues = await this.prisma.productAttributeValue.findMany({
+      where: {
+        id: { in: allSelectedValueIds },
+        organizationId,
+      },
+      include: { attribute: true },
+    });
+    const valueMap = new Map<string, (typeof dbValues)[0]>();
+    for (const v of dbValues) {
+      valueMap.set(v.id, v);
+    }
+
+    type MatrixItem = {
+      attributeValueId: string;
+      priceExtra: number;
+      valueName: string;
+      attributeName: string;
+      sortOrder: number;
+    };
+
+    const matrixLines: MatrixItem[][] = activeLines
+      .map((line) => {
+        return line.values
+          .map((lv) => {
+            const valObj = valueMap.get(lv.attributeValueId);
+            if (!valObj) return null;
+            return {
+              attributeValueId: lv.attributeValueId,
+              priceExtra: lv.priceExtra !== undefined ? Number(lv.priceExtra) : 0,
+              valueName: valObj.name,
+              attributeName: valObj.attribute.name,
+              sortOrder: valObj.sortOrder ?? 0,
+            };
+          })
+          .filter((item): item is MatrixItem => item !== null);
+      })
+      .filter((lineItems) => lineItems.length > 0);
+
+    if (matrixLines.length === 0) return;
+
+    const cartesian = (arrays: MatrixItem[][]): MatrixItem[][] => {
+      return arrays.reduce<MatrixItem[][]>(
+        (acc, curr) => acc.flatMap((c) => curr.map((n) => [...c, n])),
+        [[]],
+      );
+    };
+
+    const combinations = cartesian(matrixLines);
+
+    const existingVariants = await this.prisma.productVariant.findMany({
+      where: { productId, organizationId },
+      include: {
+        combinations: true,
+      },
+    });
+
+    const matchedVariantIds = new Set<string>();
+
+    const currentProduct = await this.prisma.product.findUnique({
+      where: { id: productId },
+      select: { barcode: true },
+    });
+
+    for (const combo of combinations) {
+      const comboValueIds = combo.map((c) => c.attributeValueId).sort();
+      const comboKey = comboValueIds.join('::');
+
+      const priceExtraTotal = combo.reduce((sum, c) => sum + c.priceExtra, 0);
+      const finalPrice = Math.max(0, Number(baseSellingPrice) + priceExtraTotal);
+
+      const comboNamePart = combo.map((c) => c.valueName).join(', ');
+      const variantName = `${baseName} (${comboNamePart})`;
+
+      const skuSuffix = combo
+        .map((c) => c.valueName.replace(/[^a-zA-Z0-9]/g, '').toUpperCase())
+        .filter(Boolean)
+        .join('-');
+      const targetSku = `${baseSku}-${skuSuffix}`.substring(0, 100);
+
+      const baseBarcode = currentProduct?.barcode ? currentProduct.barcode.trim() : null;
+      const targetBarcode = baseBarcode
+        ? `${baseBarcode}-${skuSuffix}`.substring(0, 100)
+        : targetSku;
+
+      const matched = existingVariants.find((v) => {
+        const vComboIds = v.combinations.map((c) => c.attributeValueId).sort();
+        return vComboIds.join('::') === comboKey;
+      });
+
+      if (matched) {
+        matchedVariantIds.add(matched.id);
+        const updateData: any = {
+          priceExtraTotal,
+          finalPrice,
+          variantName,
+          isActive: true,
+        };
+        // If matched variant doesn't have a barcode, auto-populate combined barcode
+        if (!matched.barcode) {
+          const barcodeExists = await this.prisma.productVariant.findUnique({
+            where: {
+              organizationId_barcode: {
+                organizationId,
+                barcode: targetBarcode,
+              },
+            },
+          });
+          if (!barcodeExists) {
+            updateData.barcode = targetBarcode;
+          }
+        }
+        await this.prisma.productVariant.update({
+          where: { id: matched.id },
+          data: updateData,
+        });
+      } else {
+        let uniqueSku = targetSku;
+        let suffixCount = 1;
+        while (true) {
+          const skuExists = await this.prisma.productVariant.findUnique({
+            where: {
+              organizationId_sku: {
+                organizationId,
+                sku: uniqueSku,
+              },
+            },
+          });
+          if (!skuExists) break;
+          uniqueSku = `${targetSku.substring(0, 95)}-${suffixCount++}`;
+        }
+
+        let uniqueBarcode = targetBarcode;
+        let bSuffix = 1;
+        while (true) {
+          const barcodeExists = await this.prisma.productVariant.findUnique({
+            where: {
+              organizationId_barcode: {
+                organizationId,
+                barcode: uniqueBarcode,
+              },
+            },
+          });
+          if (!barcodeExists) break;
+          uniqueBarcode = `${targetBarcode.substring(0, 95)}-${bSuffix++}`;
+        }
+
+        const newVariant = await this.prisma.productVariant.create({
+          data: {
+            organizationId,
+            productId,
+            sku: uniqueSku,
+            barcode: uniqueBarcode,
+            variantName,
+            priceExtraTotal,
+            finalPrice,
+            costPrice: 0,
+            isActive: true,
+            combinations: {
+              create: combo.map((c) => ({
+                attributeValueId: c.attributeValueId,
+              })),
+            },
+          },
+        });
+        matchedVariantIds.add(newVariant.id);
+      }
+    }
+
+    for (const v of existingVariants) {
+      if (!matchedVariantIds.has(v.id)) {
+        await this.prisma.productVariant.update({
+          where: { id: v.id },
+          data: { isActive: false },
+        });
+      }
+    }
+  }
+
+  async listVariants(actorUserId: string, query: ProductVariantQueryDto) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const page = Math.max(1, Number(query.page || 1));
+    const limit = Math.max(1, Math.min(100, Number(query.limit || 20)));
+    const skip = (page - 1) * limit;
+
+    const where: any = {
+      organizationId: actor.organizationId,
+    };
+
+    if (query.productId) {
+      where.productId = query.productId;
+    }
+    if (query.isActive !== undefined) {
+      where.isActive = Boolean(query.isActive);
+    }
+    if (query.search) {
+      where.OR = [
+        { sku: { contains: query.search } },
+        { barcode: { contains: query.search } },
+        { variantName: { contains: query.search } },
+        { product: { name: { contains: query.search } } },
+      ];
+    }
+
+    const [items, total] = await Promise.all([
+      this.prisma.productVariant.findMany({
+        where,
+        include: {
+          product: {
+            include: { baseUom: true, category: true, brand: true },
+          },
+          combinations: {
+            include: {
+              attributeValue: {
+                include: { attribute: true },
+              },
+            },
+          },
+          stockBalances: true,
+        },
+        orderBy: [{ product: { name: 'asc' } }, { sku: 'asc' }],
+        skip,
+        take: limit,
+      }),
+      this.prisma.productVariant.count({ where }),
+    ]);
+
+    const formatted = items.map((variant) => {
+      const availableStock = variant.stockBalances?.reduce(
+        (sum, sb) => sum + (sb.qtyAvailable ?? sb.qtyOnHand ?? 0),
+        0,
+      ) ?? 0;
+      const quantityOnHand = variant.stockBalances?.reduce(
+        (sum, sb) => sum + (sb.qtyOnHand ?? 0),
+        0,
+      ) ?? 0;
+
+      return {
+        ...variant,
+        name: variant.variantName,
+        priceExtra: variant.priceExtraTotal,
+        stockOnHand: quantityOnHand,
+        stockAvailable: availableStock,
+        availableStock,
+        quantityOnHand,
+      };
+    });
+
+    return {
+      items: formatted,
+      data: formatted,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
+
+  async getVariantById(actorUserId: string, id: string) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const variant = await this.prisma.productVariant.findFirst({
+      where: { id, organizationId: actor.organizationId },
+      include: {
+        product: {
+          include: { baseUom: true, category: true, brand: true },
+        },
+        combinations: {
+          include: {
+            attributeValue: {
+              include: { attribute: true },
+            },
+          },
+        },
+        stockBalances: true,
+      },
+    });
+    if (!variant) throw new NotFoundException(`Product variant with ID ${id} not found`);
+
+    const availableStock = variant.stockBalances?.reduce(
+      (sum, sb) => sum + (sb.qtyAvailable ?? sb.qtyOnHand ?? 0),
+      0,
+    ) ?? 0;
+    const quantityOnHand = variant.stockBalances?.reduce(
+      (sum, sb) => sum + (sb.qtyOnHand ?? 0),
+      0,
+    ) ?? 0;
+
+    return {
+      ...variant,
+      availableStock,
+      quantityOnHand,
+    };
+  }
+
+  async updateVariant(actorUserId: string, id: string, dto: UpdateProductVariantDto) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const existing = await this.prisma.productVariant.findFirst({
+      where: { id, organizationId: actor.organizationId },
+      include: { product: true },
+    });
+    if (!existing) throw new NotFoundException(`Product variant with ID ${id} not found`);
+
+    if (dto.sku && dto.sku !== existing.sku) {
+      const skuTaken = await this.prisma.productVariant.findUnique({
+        where: {
+          organizationId_sku: {
+            organizationId: actor.organizationId,
+            sku: dto.sku,
+          },
+        },
+      });
+      if (skuTaken) throw new ConflictException(`SKU ${dto.sku} is already taken by another variant`);
+    }
+
+    let targetBarcode = dto.barcode !== undefined ? (dto.barcode ? dto.barcode.trim() : null) : undefined;
+    if (dto.barcode !== undefined && !dto.barcode?.trim()) {
+      const pBarcode = existing.product?.barcode ? existing.product.barcode.trim() : null;
+      const skuParts = (dto.sku || existing.sku).split('-');
+      const suffix = skuParts.slice(1).join('-');
+      const candidate = pBarcode && suffix ? `${pBarcode}-${suffix}` : (dto.sku || existing.sku);
+      const bTaken = await this.prisma.productVariant.findFirst({
+        where: { organizationId: actor.organizationId, barcode: candidate, id: { not: id } },
+      });
+      targetBarcode = bTaken ? (dto.sku || existing.sku) : candidate;
+    }
+
+    if (targetBarcode && targetBarcode !== existing.barcode) {
+      const barcodeTaken = await this.prisma.productVariant.findUnique({
+        where: {
+          organizationId_barcode: {
+            organizationId: actor.organizationId,
+            barcode: targetBarcode,
+          },
+        },
+      });
+      if (barcodeTaken) throw new ConflictException(`Barcode ${targetBarcode} is already taken by another variant`);
+    }
+
+    const updated = await this.prisma.productVariant.update({
+      where: { id },
+      data: {
+        sku: dto.sku ?? undefined,
+        barcode: targetBarcode !== undefined ? targetBarcode : undefined,
+        variantName: dto.variantName ?? undefined,
+        imageUrl: dto.imageUrl !== undefined ? (dto.imageUrl ? dto.imageUrl : null) : undefined,
+        costPrice: dto.costPrice !== undefined ? Number(dto.costPrice) : undefined,
+        weight: dto.weight !== undefined ? Number(dto.weight) : undefined,
+        isActive: dto.isActive !== undefined ? Boolean(dto.isActive) : undefined,
+      },
+      include: {
+        product: {
+          include: { baseUom: true, category: true, brand: true },
+        },
+        combinations: {
+          include: {
+            attributeValue: {
+              include: { attribute: true },
+            },
+          },
+        },
+      },
+    });
+
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId,
+      action: 'catalog.variant.update',
+      entityType: 'ProductVariant',
+      entityId: id,
+      metadata: { fieldsUpdated: Object.keys(dto) },
+    });
+
+    return updated;
   }
 }

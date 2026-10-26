@@ -115,6 +115,7 @@ export class ProcurementService {
 
         return {
           productId: line.productId,
+          variantId: line.variantId || null,
           uomId,
           qtyOrdered: isNaN(qtyOrdered) ? 1 : qtyOrdered,
           unitPrice: isNaN(unitPrice) ? 0 : unitPrice,
@@ -184,7 +185,7 @@ export class ProcurementService {
 
     return this.db.purchaseOrder.findMany({
       where,
-      include: { supplier: true, createdBy: true, outlet: true, warehouse: true, lines: { include: { product: true } } },
+      include: { supplier: true, createdBy: true, outlet: true, warehouse: true, lines: { include: { product: true, variant: true } } },
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -204,6 +205,17 @@ export class ProcurementService {
                 uomConversions: { include: { fromUom: true, toUom: true } },
               },
             },
+            variant: {
+              include: {
+                combinations: {
+                  include: {
+                    attributeValue: {
+                      include: { attribute: true },
+                    },
+                  },
+                },
+              },
+            },
             uom: { select: { id: true, name: true, code: true } },
             receiptLines: { select: { id: true, qtyReceived: true, purchaseReceiptId: true } },
           },
@@ -211,7 +223,7 @@ export class ProcurementService {
         receipts: {
           include: {
             warehouse: { select: { id: true, name: true, code: true } },
-            lines: { include: { product: true, lot: true } },
+            lines: { include: { product: true, variant: true, lot: true } },
           },
         },
       },
@@ -541,10 +553,19 @@ export class ProcurementService {
         }
       }
 
+      let resolvedVariantId = line.variantId;
+      if (!resolvedVariantId && line.poLineId) {
+        const linkedPoLine = await this.db.purchaseOrderLine.findUnique({ where: { id: line.poLineId } });
+        if (linkedPoLine?.variantId) {
+          resolvedVariantId = linkedPoLine.variantId;
+        }
+      }
+
       const subtotal = qtyReceived * unitCost;
       receiptLinesToCreate.push({
         poLineId: line.poLineId ?? null,
         productId: line.productId,
+        variantId: resolvedVariantId || null,
         lotId,
         uomId: uomIdToUse,
         qtyReceived,
@@ -556,6 +577,7 @@ export class ProcurementService {
       await this.inventoryService.recordMovement(organizationId, receivedById, {
         warehouseId: dto.warehouseId,
         productId: line.productId,
+        variantId: resolvedVariantId || undefined,
         lotId: lotId ?? undefined,
         uomId: uomIdToUse,
         movementType: StockMovementTypeEnum.PO_RECEIPT,
@@ -998,6 +1020,7 @@ export class ProcurementService {
       const movement = await this.inventoryService.recordMovement(organizationId, actorUserId, {
         warehouseId,
         productId: line.productId,
+        variantId: (line as any).variantId ?? (receiptLine as any).variantId ?? undefined,
         lotId: line.lotId ?? receiptLine.lotId ?? undefined,
         uomId: receiptLine.uomId,
         movementType: StockMovementTypeEnum.OUT,

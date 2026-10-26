@@ -38,6 +38,7 @@ export type StockReservationMinAggregateOutputType = {
   organizationId: string | null
   warehouseId: string | null
   productId: string | null
+  variantId: string | null
   lotId: string | null
   cartId: string | null
   cashierUserId: string | null
@@ -53,6 +54,7 @@ export type StockReservationMaxAggregateOutputType = {
   organizationId: string | null
   warehouseId: string | null
   productId: string | null
+  variantId: string | null
   lotId: string | null
   cartId: string | null
   cashierUserId: string | null
@@ -68,6 +70,7 @@ export type StockReservationCountAggregateOutputType = {
   organizationId: number
   warehouseId: number
   productId: number
+  variantId: number
   lotId: number
   cartId: number
   cashierUserId: number
@@ -93,6 +96,7 @@ export type StockReservationMinAggregateInputType = {
   organizationId?: true
   warehouseId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   cartId?: true
   cashierUserId?: true
@@ -108,6 +112,7 @@ export type StockReservationMaxAggregateInputType = {
   organizationId?: true
   warehouseId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   cartId?: true
   cashierUserId?: true
@@ -123,6 +128,7 @@ export type StockReservationCountAggregateInputType = {
   organizationId?: true
   warehouseId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   cartId?: true
   cashierUserId?: true
@@ -225,6 +231,7 @@ export type StockReservationGroupByOutputType = {
   organizationId: string
   warehouseId: string
   productId: string
+  variantId: string | null
   lotId: string | null
   cartId: string
   cashierUserId: string
@@ -263,6 +270,7 @@ export type StockReservationWhereInput = {
   organizationId?: Prisma.StringFilter<"StockReservation"> | string
   warehouseId?: Prisma.StringFilter<"StockReservation"> | string
   productId?: Prisma.StringFilter<"StockReservation"> | string
+  variantId?: Prisma.StringNullableFilter<"StockReservation"> | string | null
   lotId?: Prisma.StringNullableFilter<"StockReservation"> | string | null
   cartId?: Prisma.StringFilter<"StockReservation"> | string
   cashierUserId?: Prisma.StringFilter<"StockReservation"> | string
@@ -274,6 +282,7 @@ export type StockReservationWhereInput = {
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   warehouse?: Prisma.XOR<Prisma.WarehouseScalarRelationFilter, Prisma.WarehouseWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  variant?: Prisma.XOR<Prisma.ProductVariantNullableScalarRelationFilter, Prisma.ProductVariantWhereInput> | null
   lot?: Prisma.XOR<Prisma.ProductLotNullableScalarRelationFilter, Prisma.ProductLotWhereInput> | null
   cashier?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
@@ -283,6 +292,7 @@ export type StockReservationOrderByWithRelationInput = {
   organizationId?: Prisma.SortOrder
   warehouseId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   cartId?: Prisma.SortOrder
   cashierUserId?: Prisma.SortOrder
@@ -294,6 +304,7 @@ export type StockReservationOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   warehouse?: Prisma.WarehouseOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
+  variant?: Prisma.ProductVariantOrderByWithRelationInput
   lot?: Prisma.ProductLotOrderByWithRelationInput
   cashier?: Prisma.UserOrderByWithRelationInput
   _relevance?: Prisma.StockReservationOrderByRelevanceInput
@@ -307,6 +318,7 @@ export type StockReservationWhereUniqueInput = Prisma.AtLeast<{
   organizationId?: Prisma.StringFilter<"StockReservation"> | string
   warehouseId?: Prisma.StringFilter<"StockReservation"> | string
   productId?: Prisma.StringFilter<"StockReservation"> | string
+  variantId?: Prisma.StringNullableFilter<"StockReservation"> | string | null
   lotId?: Prisma.StringNullableFilter<"StockReservation"> | string | null
   cartId?: Prisma.StringFilter<"StockReservation"> | string
   cashierUserId?: Prisma.StringFilter<"StockReservation"> | string
@@ -318,6 +330,7 @@ export type StockReservationWhereUniqueInput = Prisma.AtLeast<{
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   warehouse?: Prisma.XOR<Prisma.WarehouseScalarRelationFilter, Prisma.WarehouseWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  variant?: Prisma.XOR<Prisma.ProductVariantNullableScalarRelationFilter, Prisma.ProductVariantWhereInput> | null
   lot?: Prisma.XOR<Prisma.ProductLotNullableScalarRelationFilter, Prisma.ProductLotWhereInput> | null
   cashier?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id">
@@ -327,6 +340,7 @@ export type StockReservationOrderByWithAggregationInput = {
   organizationId?: Prisma.SortOrder
   warehouseId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   cartId?: Prisma.SortOrder
   cashierUserId?: Prisma.SortOrder
@@ -350,6 +364,7 @@ export type StockReservationScalarWhereWithAggregatesInput = {
   organizationId?: Prisma.StringWithAggregatesFilter<"StockReservation"> | string
   warehouseId?: Prisma.StringWithAggregatesFilter<"StockReservation"> | string
   productId?: Prisma.StringWithAggregatesFilter<"StockReservation"> | string
+  variantId?: Prisma.StringNullableWithAggregatesFilter<"StockReservation"> | string | null
   lotId?: Prisma.StringNullableWithAggregatesFilter<"StockReservation"> | string | null
   cartId?: Prisma.StringWithAggregatesFilter<"StockReservation"> | string
   cashierUserId?: Prisma.StringWithAggregatesFilter<"StockReservation"> | string
@@ -371,6 +386,7 @@ export type StockReservationCreateInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutStockReservationsInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutStockReservationsInput
   product: Prisma.ProductCreateNestedOneWithoutStockReservationsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutReservationsInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutReservationsInput
   cashier: Prisma.UserCreateNestedOneWithoutStockReservationsInput
 }
@@ -380,6 +396,7 @@ export type StockReservationUncheckedCreateInput = {
   organizationId: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   cartId: string
   cashierUserId: string
@@ -401,6 +418,7 @@ export type StockReservationUpdateInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockReservationsNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutStockReservationsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutStockReservationsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutReservationsNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutReservationsNestedInput
   cashier?: Prisma.UserUpdateOneRequiredWithoutStockReservationsNestedInput
 }
@@ -410,6 +428,7 @@ export type StockReservationUncheckedUpdateInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cartId?: Prisma.StringFieldUpdateOperationsInput | string
   cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -425,6 +444,7 @@ export type StockReservationCreateManyInput = {
   organizationId: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   cartId: string
   cashierUserId: string
@@ -450,6 +470,7 @@ export type StockReservationUncheckedUpdateManyInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cartId?: Prisma.StringFieldUpdateOperationsInput | string
   cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -481,6 +502,7 @@ export type StockReservationCountOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   warehouseId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   cartId?: Prisma.SortOrder
   cashierUserId?: Prisma.SortOrder
@@ -500,6 +522,7 @@ export type StockReservationMaxOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   warehouseId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   cartId?: Prisma.SortOrder
   cashierUserId?: Prisma.SortOrder
@@ -515,6 +538,7 @@ export type StockReservationMinOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   warehouseId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   cartId?: Prisma.SortOrder
   cashierUserId?: Prisma.SortOrder
@@ -697,6 +721,48 @@ export type StockReservationUncheckedUpdateManyWithoutProductNestedInput = {
   deleteMany?: Prisma.StockReservationScalarWhereInput | Prisma.StockReservationScalarWhereInput[]
 }
 
+export type StockReservationCreateNestedManyWithoutVariantInput = {
+  create?: Prisma.XOR<Prisma.StockReservationCreateWithoutVariantInput, Prisma.StockReservationUncheckedCreateWithoutVariantInput> | Prisma.StockReservationCreateWithoutVariantInput[] | Prisma.StockReservationUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.StockReservationCreateOrConnectWithoutVariantInput | Prisma.StockReservationCreateOrConnectWithoutVariantInput[]
+  createMany?: Prisma.StockReservationCreateManyVariantInputEnvelope
+  connect?: Prisma.StockReservationWhereUniqueInput | Prisma.StockReservationWhereUniqueInput[]
+}
+
+export type StockReservationUncheckedCreateNestedManyWithoutVariantInput = {
+  create?: Prisma.XOR<Prisma.StockReservationCreateWithoutVariantInput, Prisma.StockReservationUncheckedCreateWithoutVariantInput> | Prisma.StockReservationCreateWithoutVariantInput[] | Prisma.StockReservationUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.StockReservationCreateOrConnectWithoutVariantInput | Prisma.StockReservationCreateOrConnectWithoutVariantInput[]
+  createMany?: Prisma.StockReservationCreateManyVariantInputEnvelope
+  connect?: Prisma.StockReservationWhereUniqueInput | Prisma.StockReservationWhereUniqueInput[]
+}
+
+export type StockReservationUpdateManyWithoutVariantNestedInput = {
+  create?: Prisma.XOR<Prisma.StockReservationCreateWithoutVariantInput, Prisma.StockReservationUncheckedCreateWithoutVariantInput> | Prisma.StockReservationCreateWithoutVariantInput[] | Prisma.StockReservationUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.StockReservationCreateOrConnectWithoutVariantInput | Prisma.StockReservationCreateOrConnectWithoutVariantInput[]
+  upsert?: Prisma.StockReservationUpsertWithWhereUniqueWithoutVariantInput | Prisma.StockReservationUpsertWithWhereUniqueWithoutVariantInput[]
+  createMany?: Prisma.StockReservationCreateManyVariantInputEnvelope
+  set?: Prisma.StockReservationWhereUniqueInput | Prisma.StockReservationWhereUniqueInput[]
+  disconnect?: Prisma.StockReservationWhereUniqueInput | Prisma.StockReservationWhereUniqueInput[]
+  delete?: Prisma.StockReservationWhereUniqueInput | Prisma.StockReservationWhereUniqueInput[]
+  connect?: Prisma.StockReservationWhereUniqueInput | Prisma.StockReservationWhereUniqueInput[]
+  update?: Prisma.StockReservationUpdateWithWhereUniqueWithoutVariantInput | Prisma.StockReservationUpdateWithWhereUniqueWithoutVariantInput[]
+  updateMany?: Prisma.StockReservationUpdateManyWithWhereWithoutVariantInput | Prisma.StockReservationUpdateManyWithWhereWithoutVariantInput[]
+  deleteMany?: Prisma.StockReservationScalarWhereInput | Prisma.StockReservationScalarWhereInput[]
+}
+
+export type StockReservationUncheckedUpdateManyWithoutVariantNestedInput = {
+  create?: Prisma.XOR<Prisma.StockReservationCreateWithoutVariantInput, Prisma.StockReservationUncheckedCreateWithoutVariantInput> | Prisma.StockReservationCreateWithoutVariantInput[] | Prisma.StockReservationUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.StockReservationCreateOrConnectWithoutVariantInput | Prisma.StockReservationCreateOrConnectWithoutVariantInput[]
+  upsert?: Prisma.StockReservationUpsertWithWhereUniqueWithoutVariantInput | Prisma.StockReservationUpsertWithWhereUniqueWithoutVariantInput[]
+  createMany?: Prisma.StockReservationCreateManyVariantInputEnvelope
+  set?: Prisma.StockReservationWhereUniqueInput | Prisma.StockReservationWhereUniqueInput[]
+  disconnect?: Prisma.StockReservationWhereUniqueInput | Prisma.StockReservationWhereUniqueInput[]
+  delete?: Prisma.StockReservationWhereUniqueInput | Prisma.StockReservationWhereUniqueInput[]
+  connect?: Prisma.StockReservationWhereUniqueInput | Prisma.StockReservationWhereUniqueInput[]
+  update?: Prisma.StockReservationUpdateWithWhereUniqueWithoutVariantInput | Prisma.StockReservationUpdateWithWhereUniqueWithoutVariantInput[]
+  updateMany?: Prisma.StockReservationUpdateManyWithWhereWithoutVariantInput | Prisma.StockReservationUpdateManyWithWhereWithoutVariantInput[]
+  deleteMany?: Prisma.StockReservationScalarWhereInput | Prisma.StockReservationScalarWhereInput[]
+}
+
 export type StockReservationCreateNestedManyWithoutLotInput = {
   create?: Prisma.XOR<Prisma.StockReservationCreateWithoutLotInput, Prisma.StockReservationUncheckedCreateWithoutLotInput> | Prisma.StockReservationCreateWithoutLotInput[] | Prisma.StockReservationUncheckedCreateWithoutLotInput[]
   connectOrCreate?: Prisma.StockReservationCreateOrConnectWithoutLotInput | Prisma.StockReservationCreateOrConnectWithoutLotInput[]
@@ -753,6 +819,7 @@ export type StockReservationCreateWithoutOrganizationInput = {
   updatedAt?: Date | string
   warehouse: Prisma.WarehouseCreateNestedOneWithoutStockReservationsInput
   product: Prisma.ProductCreateNestedOneWithoutStockReservationsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutReservationsInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutReservationsInput
   cashier: Prisma.UserCreateNestedOneWithoutStockReservationsInput
 }
@@ -761,6 +828,7 @@ export type StockReservationUncheckedCreateWithoutOrganizationInput = {
   id?: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   cartId: string
   cashierUserId: string
@@ -805,6 +873,7 @@ export type StockReservationScalarWhereInput = {
   organizationId?: Prisma.StringFilter<"StockReservation"> | string
   warehouseId?: Prisma.StringFilter<"StockReservation"> | string
   productId?: Prisma.StringFilter<"StockReservation"> | string
+  variantId?: Prisma.StringNullableFilter<"StockReservation"> | string | null
   lotId?: Prisma.StringNullableFilter<"StockReservation"> | string | null
   cartId?: Prisma.StringFilter<"StockReservation"> | string
   cashierUserId?: Prisma.StringFilter<"StockReservation"> | string
@@ -826,6 +895,7 @@ export type StockReservationCreateWithoutCashierInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutStockReservationsInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutStockReservationsInput
   product: Prisma.ProductCreateNestedOneWithoutStockReservationsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutReservationsInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutReservationsInput
 }
 
@@ -834,6 +904,7 @@ export type StockReservationUncheckedCreateWithoutCashierInput = {
   organizationId: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   cartId: string
   qtyReserved: number
@@ -879,6 +950,7 @@ export type StockReservationCreateWithoutWarehouseInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutStockReservationsInput
   product: Prisma.ProductCreateNestedOneWithoutStockReservationsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutReservationsInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutReservationsInput
   cashier: Prisma.UserCreateNestedOneWithoutStockReservationsInput
 }
@@ -887,6 +959,7 @@ export type StockReservationUncheckedCreateWithoutWarehouseInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   cartId: string
   cashierUserId: string
@@ -933,6 +1006,7 @@ export type StockReservationCreateWithoutProductInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutStockReservationsInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutStockReservationsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutReservationsInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutReservationsInput
   cashier: Prisma.UserCreateNestedOneWithoutStockReservationsInput
 }
@@ -941,6 +1015,7 @@ export type StockReservationUncheckedCreateWithoutProductInput = {
   id?: string
   organizationId: string
   warehouseId: string
+  variantId?: string | null
   lotId?: string | null
   cartId: string
   cashierUserId: string
@@ -977,6 +1052,62 @@ export type StockReservationUpdateManyWithWhereWithoutProductInput = {
   data: Prisma.XOR<Prisma.StockReservationUpdateManyMutationInput, Prisma.StockReservationUncheckedUpdateManyWithoutProductInput>
 }
 
+export type StockReservationCreateWithoutVariantInput = {
+  id?: string
+  cartId: string
+  qtyReserved: number
+  expiresAt: Date | string
+  status?: $Enums.ReservationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutStockReservationsInput
+  warehouse: Prisma.WarehouseCreateNestedOneWithoutStockReservationsInput
+  product: Prisma.ProductCreateNestedOneWithoutStockReservationsInput
+  lot?: Prisma.ProductLotCreateNestedOneWithoutReservationsInput
+  cashier: Prisma.UserCreateNestedOneWithoutStockReservationsInput
+}
+
+export type StockReservationUncheckedCreateWithoutVariantInput = {
+  id?: string
+  organizationId: string
+  warehouseId: string
+  productId: string
+  lotId?: string | null
+  cartId: string
+  cashierUserId: string
+  qtyReserved: number
+  expiresAt: Date | string
+  status?: $Enums.ReservationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type StockReservationCreateOrConnectWithoutVariantInput = {
+  where: Prisma.StockReservationWhereUniqueInput
+  create: Prisma.XOR<Prisma.StockReservationCreateWithoutVariantInput, Prisma.StockReservationUncheckedCreateWithoutVariantInput>
+}
+
+export type StockReservationCreateManyVariantInputEnvelope = {
+  data: Prisma.StockReservationCreateManyVariantInput | Prisma.StockReservationCreateManyVariantInput[]
+  skipDuplicates?: boolean
+}
+
+export type StockReservationUpsertWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.StockReservationWhereUniqueInput
+  update: Prisma.XOR<Prisma.StockReservationUpdateWithoutVariantInput, Prisma.StockReservationUncheckedUpdateWithoutVariantInput>
+  create: Prisma.XOR<Prisma.StockReservationCreateWithoutVariantInput, Prisma.StockReservationUncheckedCreateWithoutVariantInput>
+}
+
+export type StockReservationUpdateWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.StockReservationWhereUniqueInput
+  data: Prisma.XOR<Prisma.StockReservationUpdateWithoutVariantInput, Prisma.StockReservationUncheckedUpdateWithoutVariantInput>
+}
+
+export type StockReservationUpdateManyWithWhereWithoutVariantInput = {
+  where: Prisma.StockReservationScalarWhereInput
+  data: Prisma.XOR<Prisma.StockReservationUpdateManyMutationInput, Prisma.StockReservationUncheckedUpdateManyWithoutVariantInput>
+}
+
 export type StockReservationCreateWithoutLotInput = {
   id?: string
   cartId: string
@@ -988,6 +1119,7 @@ export type StockReservationCreateWithoutLotInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutStockReservationsInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutStockReservationsInput
   product: Prisma.ProductCreateNestedOneWithoutStockReservationsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutReservationsInput
   cashier: Prisma.UserCreateNestedOneWithoutStockReservationsInput
 }
 
@@ -996,6 +1128,7 @@ export type StockReservationUncheckedCreateWithoutLotInput = {
   organizationId: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   cartId: string
   cashierUserId: string
   qtyReserved: number
@@ -1035,6 +1168,7 @@ export type StockReservationCreateManyOrganizationInput = {
   id?: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   cartId: string
   cashierUserId: string
@@ -1055,6 +1189,7 @@ export type StockReservationUpdateWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutStockReservationsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutStockReservationsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutReservationsNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutReservationsNestedInput
   cashier?: Prisma.UserUpdateOneRequiredWithoutStockReservationsNestedInput
 }
@@ -1063,6 +1198,7 @@ export type StockReservationUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cartId?: Prisma.StringFieldUpdateOperationsInput | string
   cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1077,6 +1213,7 @@ export type StockReservationUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cartId?: Prisma.StringFieldUpdateOperationsInput | string
   cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1092,6 +1229,7 @@ export type StockReservationCreateManyCashierInput = {
   organizationId: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   cartId: string
   qtyReserved: number
@@ -1112,6 +1250,7 @@ export type StockReservationUpdateWithoutCashierInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockReservationsNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutStockReservationsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutStockReservationsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutReservationsNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutReservationsNestedInput
 }
 
@@ -1120,6 +1259,7 @@ export type StockReservationUncheckedUpdateWithoutCashierInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cartId?: Prisma.StringFieldUpdateOperationsInput | string
   qtyReserved?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1134,6 +1274,7 @@ export type StockReservationUncheckedUpdateManyWithoutCashierInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cartId?: Prisma.StringFieldUpdateOperationsInput | string
   qtyReserved?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1147,6 +1288,7 @@ export type StockReservationCreateManyWarehouseInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   cartId: string
   cashierUserId: string
@@ -1167,6 +1309,7 @@ export type StockReservationUpdateWithoutWarehouseInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockReservationsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutStockReservationsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutReservationsNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutReservationsNestedInput
   cashier?: Prisma.UserUpdateOneRequiredWithoutStockReservationsNestedInput
 }
@@ -1175,6 +1318,7 @@ export type StockReservationUncheckedUpdateWithoutWarehouseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cartId?: Prisma.StringFieldUpdateOperationsInput | string
   cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1189,6 +1333,7 @@ export type StockReservationUncheckedUpdateManyWithoutWarehouseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cartId?: Prisma.StringFieldUpdateOperationsInput | string
   cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1203,6 +1348,7 @@ export type StockReservationCreateManyProductInput = {
   id?: string
   organizationId: string
   warehouseId: string
+  variantId?: string | null
   lotId?: string | null
   cartId: string
   cashierUserId: string
@@ -1223,6 +1369,7 @@ export type StockReservationUpdateWithoutProductInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockReservationsNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutStockReservationsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutReservationsNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutReservationsNestedInput
   cashier?: Prisma.UserUpdateOneRequiredWithoutStockReservationsNestedInput
 }
@@ -1231,6 +1378,7 @@ export type StockReservationUncheckedUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cartId?: Prisma.StringFieldUpdateOperationsInput | string
   cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1245,6 +1393,67 @@ export type StockReservationUncheckedUpdateManyWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cartId?: Prisma.StringFieldUpdateOperationsInput | string
+  cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  qtyReserved?: Prisma.FloatFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumReservationStatusFieldUpdateOperationsInput | $Enums.ReservationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StockReservationCreateManyVariantInput = {
+  id?: string
+  organizationId: string
+  warehouseId: string
+  productId: string
+  lotId?: string | null
+  cartId: string
+  cashierUserId: string
+  qtyReserved: number
+  expiresAt: Date | string
+  status?: $Enums.ReservationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type StockReservationUpdateWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  cartId?: Prisma.StringFieldUpdateOperationsInput | string
+  qtyReserved?: Prisma.FloatFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumReservationStatusFieldUpdateOperationsInput | $Enums.ReservationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockReservationsNestedInput
+  warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutStockReservationsNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutStockReservationsNestedInput
+  lot?: Prisma.ProductLotUpdateOneWithoutReservationsNestedInput
+  cashier?: Prisma.UserUpdateOneRequiredWithoutStockReservationsNestedInput
+}
+
+export type StockReservationUncheckedUpdateWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cartId?: Prisma.StringFieldUpdateOperationsInput | string
+  cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  qtyReserved?: Prisma.FloatFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumReservationStatusFieldUpdateOperationsInput | $Enums.ReservationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StockReservationUncheckedUpdateManyWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cartId?: Prisma.StringFieldUpdateOperationsInput | string
   cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1260,6 +1469,7 @@ export type StockReservationCreateManyLotInput = {
   organizationId: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   cartId: string
   cashierUserId: string
   qtyReserved: number
@@ -1280,6 +1490,7 @@ export type StockReservationUpdateWithoutLotInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockReservationsNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutStockReservationsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutStockReservationsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutReservationsNestedInput
   cashier?: Prisma.UserUpdateOneRequiredWithoutStockReservationsNestedInput
 }
 
@@ -1288,6 +1499,7 @@ export type StockReservationUncheckedUpdateWithoutLotInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cartId?: Prisma.StringFieldUpdateOperationsInput | string
   cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
   qtyReserved?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1302,6 +1514,7 @@ export type StockReservationUncheckedUpdateManyWithoutLotInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cartId?: Prisma.StringFieldUpdateOperationsInput | string
   cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
   qtyReserved?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1318,6 +1531,7 @@ export type StockReservationSelect<ExtArgs extends runtime.Types.Extensions.Inte
   organizationId?: boolean
   warehouseId?: boolean
   productId?: boolean
+  variantId?: boolean
   lotId?: boolean
   cartId?: boolean
   cashierUserId?: boolean
@@ -1329,6 +1543,7 @@ export type StockReservationSelect<ExtArgs extends runtime.Types.Extensions.Inte
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockReservation$variantArgs<ExtArgs>
   lot?: boolean | Prisma.StockReservation$lotArgs<ExtArgs>
   cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["stockReservation"]>
@@ -1340,6 +1555,7 @@ export type StockReservationSelectScalar = {
   organizationId?: boolean
   warehouseId?: boolean
   productId?: boolean
+  variantId?: boolean
   lotId?: boolean
   cartId?: boolean
   cashierUserId?: boolean
@@ -1350,11 +1566,12 @@ export type StockReservationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type StockReservationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "warehouseId" | "productId" | "lotId" | "cartId" | "cashierUserId" | "qtyReserved" | "expiresAt" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["stockReservation"]>
+export type StockReservationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "warehouseId" | "productId" | "variantId" | "lotId" | "cartId" | "cashierUserId" | "qtyReserved" | "expiresAt" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["stockReservation"]>
 export type StockReservationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockReservation$variantArgs<ExtArgs>
   lot?: boolean | Prisma.StockReservation$lotArgs<ExtArgs>
   cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -1365,6 +1582,7 @@ export type $StockReservationPayload<ExtArgs extends runtime.Types.Extensions.In
     organization: Prisma.$OrganizationPayload<ExtArgs>
     warehouse: Prisma.$WarehousePayload<ExtArgs>
     product: Prisma.$ProductPayload<ExtArgs>
+    variant: Prisma.$ProductVariantPayload<ExtArgs> | null
     lot: Prisma.$ProductLotPayload<ExtArgs> | null
     cashier: Prisma.$UserPayload<ExtArgs>
   }
@@ -1373,6 +1591,7 @@ export type $StockReservationPayload<ExtArgs extends runtime.Types.Extensions.In
     organizationId: string
     warehouseId: string
     productId: string
+    variantId: string | null
     lotId: string | null
     cartId: string
     cashierUserId: string
@@ -1724,6 +1943,7 @@ export interface Prisma__StockReservationClient<T, Null = never, ExtArgs extends
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   warehouse<T extends Prisma.WarehouseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WarehouseDefaultArgs<ExtArgs>>): Prisma.Prisma__WarehouseClient<runtime.Types.Result.GetResult<Prisma.$WarehousePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   product<T extends Prisma.ProductDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  variant<T extends Prisma.StockReservation$variantArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StockReservation$variantArgs<ExtArgs>>): Prisma.Prisma__ProductVariantClient<runtime.Types.Result.GetResult<Prisma.$ProductVariantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   lot<T extends Prisma.StockReservation$lotArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StockReservation$lotArgs<ExtArgs>>): Prisma.Prisma__ProductLotClient<runtime.Types.Result.GetResult<Prisma.$ProductLotPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   cashier<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
@@ -1759,6 +1979,7 @@ export interface StockReservationFieldRefs {
   readonly organizationId: Prisma.FieldRef<"StockReservation", 'String'>
   readonly warehouseId: Prisma.FieldRef<"StockReservation", 'String'>
   readonly productId: Prisma.FieldRef<"StockReservation", 'String'>
+  readonly variantId: Prisma.FieldRef<"StockReservation", 'String'>
   readonly lotId: Prisma.FieldRef<"StockReservation", 'String'>
   readonly cartId: Prisma.FieldRef<"StockReservation", 'String'>
   readonly cashierUserId: Prisma.FieldRef<"StockReservation", 'String'>
@@ -2107,6 +2328,25 @@ export type StockReservationDeleteManyArgs<ExtArgs extends runtime.Types.Extensi
    * Limit how many StockReservations to delete.
    */
   limit?: number
+}
+
+/**
+ * StockReservation.variant
+ */
+export type StockReservation$variantArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductVariant
+   */
+  select?: Prisma.ProductVariantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductVariant
+   */
+  omit?: Prisma.ProductVariantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductVariantInclude<ExtArgs> | null
+  where?: Prisma.ProductVariantWhereInput
 }
 
 /**

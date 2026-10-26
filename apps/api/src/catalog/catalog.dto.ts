@@ -346,6 +346,208 @@ export class ProductUomConversionItemDto {
   conversionRatio!: number;
 }
 
+export enum AttributeDisplayTypeEnum {
+  SELECT = 'SELECT',
+  RADIO = 'RADIO',
+  COLOR = 'COLOR',
+  BUTTON = 'BUTTON',
+}
+
+export class CreateProductAttributeValueDto {
+  @ApiPropertyOptional({ type: String, description: 'ID for existing attribute value' })
+  @IsString()
+  @IsOptional()
+  id?: string;
+
+  @ApiProperty({ type: String, example: 'Merah' })
+  @IsString()
+  @IsNotEmpty()
+  name!: string;
+
+  @ApiPropertyOptional({ type: String, example: 'RED' })
+  @IsString()
+  @IsOptional()
+  code?: string;
+
+  @ApiPropertyOptional({ type: String, example: '#FF0000', description: 'Hex color code for COLOR display type' })
+  @IsString()
+  @IsOptional()
+  colorHex?: string;
+
+  @ApiPropertyOptional({ type: Number, example: 0 })
+  @IsInt()
+  @IsOptional()
+  sortOrder?: number;
+}
+
+export class UpdateProductAttributeValueDto {
+  @ApiPropertyOptional({ type: String, example: 'Merah Cabe' })
+  @IsString()
+  @IsOptional()
+  name?: string;
+
+  @ApiPropertyOptional({ type: String, example: '#CC0000' })
+  @IsString()
+  @IsOptional()
+  colorHex?: string;
+
+  @ApiPropertyOptional({ type: Number, example: 0 })
+  @IsInt()
+  @IsOptional()
+  sortOrder?: number;
+}
+
+export class CreateProductAttributeDto {
+  @ApiProperty({ type: String, example: 'Warna' })
+  @IsString()
+  @IsNotEmpty()
+  name!: string;
+
+  @ApiPropertyOptional({ type: String, example: 'COLOR' })
+  @IsString()
+  @IsOptional()
+  code?: string;
+
+  @ApiPropertyOptional({ enum: AttributeDisplayTypeEnum, default: AttributeDisplayTypeEnum.SELECT })
+  @IsEnum(AttributeDisplayTypeEnum)
+  @IsOptional()
+  displayType?: AttributeDisplayTypeEnum;
+
+  @ApiPropertyOptional({ type: Number, default: 0 })
+  @IsInt()
+  @IsOptional()
+  sortOrder?: number;
+
+  @ApiPropertyOptional({ type: [CreateProductAttributeValueDto] })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateProductAttributeValueDto)
+  @IsOptional()
+  values?: CreateProductAttributeValueDto[];
+}
+
+export class UpdateProductAttributeDto {
+  @ApiPropertyOptional({ type: String, example: 'Warna Produk' })
+  @IsString()
+  @IsOptional()
+  name?: string;
+
+  @ApiPropertyOptional({ type: String, example: 'COLOR' })
+  @IsString()
+  @IsOptional()
+  code?: string;
+
+  @ApiPropertyOptional({ enum: AttributeDisplayTypeEnum })
+  @IsEnum(AttributeDisplayTypeEnum)
+  @IsOptional()
+  displayType?: AttributeDisplayTypeEnum;
+
+  @ApiPropertyOptional({ type: Number })
+  @IsInt()
+  @IsOptional()
+  sortOrder?: number;
+
+  @ApiPropertyOptional({ type: [CreateProductAttributeValueDto] })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateProductAttributeValueDto)
+  @IsOptional()
+  values?: CreateProductAttributeValueDto[];
+}
+
+export class ProductAttributeLineValueInputDto {
+  @ApiProperty({ type: String, description: 'Attribute Value ID' })
+  @IsString()
+  @IsNotEmpty()
+  attributeValueId!: string;
+
+  @ApiPropertyOptional({ type: Number, default: 0, description: 'Price extra (+/-) for this value' })
+  @IsNumber()
+  @IsOptional()
+  priceExtra?: number;
+}
+
+export class ProductAttributeLineInputDto {
+  @ApiProperty({ type: String, description: 'Attribute ID' })
+  @IsString()
+  @IsNotEmpty()
+  attributeId!: string;
+
+  @ApiProperty({ type: [ProductAttributeLineValueInputDto], description: 'Selected attribute values with price extra' })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ProductAttributeLineValueInputDto)
+  values!: ProductAttributeLineValueInputDto[];
+}
+
+export class UpdateProductVariantDto {
+  @ApiPropertyOptional({ type: String, example: 'SKU-MERAH-L' })
+  @IsString()
+  @IsOptional()
+  sku?: string;
+
+  @ApiPropertyOptional({ type: String, example: '899123456789' })
+  @IsString()
+  @IsOptional()
+  barcode?: string | null;
+
+  @ApiPropertyOptional({ type: String, example: 'Kemeja - Merah, L' })
+  @IsString()
+  @IsOptional()
+  variantName?: string;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  imageUrl?: string | null;
+
+  @ApiPropertyOptional({ type: Number, example: 50000 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  costPrice?: number;
+
+  @ApiPropertyOptional({ type: Number, example: 0.25 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  weight?: number;
+
+  @ApiPropertyOptional({ type: Boolean, example: true })
+  @IsBoolean()
+  @IsOptional()
+  isActive?: boolean;
+}
+
+export class ProductVariantQueryDto {
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  productId?: string;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  search?: string;
+
+  @ApiPropertyOptional({ type: Boolean })
+  @IsBoolean()
+  @IsOptional()
+  isActive?: boolean;
+
+  @ApiPropertyOptional({ type: Number, default: 1 })
+  @IsInt()
+  @Min(1)
+  @IsOptional()
+  page?: number;
+
+  @ApiPropertyOptional({ type: Number, default: 20 })
+  @IsInt()
+  @Min(1)
+  @IsOptional()
+  limit?: number;
+}
+
 export class CreateProductDto {
   @ApiProperty({ type: String, example: 'PROD_MIE_01', description: 'Unique product code' })
   @IsString()
@@ -448,6 +650,18 @@ export class CreateProductDto {
   @IsBoolean()
   @IsOptional()
   isArchived?: boolean;
+
+  @ApiPropertyOptional({ type: Boolean, default: false, description: 'Whether product has variants' })
+  @IsBoolean()
+  @IsOptional()
+  hasVariants?: boolean;
+
+  @ApiPropertyOptional({ type: [ProductAttributeLineInputDto], description: 'Attribute lines for variants' })
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => ProductAttributeLineInputDto)
+  attributeLines?: ProductAttributeLineInputDto[];
 
   @ApiPropertyOptional({ type: [ProductWarehouseOverrideItemDto], description: 'Optional per-warehouse prices, costs, and min/max stock overrides' })
   @IsArray()
@@ -576,6 +790,18 @@ export class UpdateProductDto {
   @IsOptional()
   isArchived?: boolean;
 
+  @ApiPropertyOptional({ type: Boolean, description: 'Whether product has variants' })
+  @IsBoolean()
+  @IsOptional()
+  hasVariants?: boolean;
+
+  @ApiPropertyOptional({ type: [ProductAttributeLineInputDto], description: 'Optional attribute lines when hasVariants is true' })
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => ProductAttributeLineInputDto)
+  attributeLines?: ProductAttributeLineInputDto[];
+
   @ApiPropertyOptional({ type: [ProductWarehouseOverrideItemDto], description: 'Optional per-warehouse prices, costs, and min/max stock overrides' })
   @IsArray()
   @IsOptional()
@@ -635,6 +861,10 @@ export class ProductQueryDto {
   @IsString()
   @IsOptional()
   outletId?: string;
+
+  @ApiPropertyOptional({ type: Boolean, description: 'Filter by hasVariants' })
+  @IsOptional()
+  hasVariants?: boolean | string;
 
   @ApiPropertyOptional({ type: Number, example: 1, default: 1 })
   @IsInt()

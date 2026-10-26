@@ -185,6 +185,11 @@ export class AddCartItemDto {
   @IsOptional()
   productId?: string;
 
+  @ApiPropertyOptional({ type: String, example: 'cuid_variant_01', description: 'Product Variant ID' })
+  @IsString()
+  @IsOptional()
+  variantId?: string;
+
   @ApiPropertyOptional({ type: String, example: '8999999123456', description: 'Barcode for fast scan' })
   @IsString()
   @IsOptional()
@@ -422,6 +427,11 @@ export class CreateBackOfficeInvoiceLineDto {
   @IsNotEmpty()
   productId!: string;
 
+  @ApiPropertyOptional({ type: String, description: 'Product Variant ID' })
+  @IsString()
+  @IsOptional()
+  variantId?: string;
+
   @ApiPropertyOptional({ type: String, description: 'UOM ID' })
   @IsString()
   @IsOptional()
@@ -552,6 +562,11 @@ export class CreateSalesOrderLineDto {
   @IsString()
   @IsNotEmpty()
   productId!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Product Variant ID' })
+  @IsString()
+  @IsOptional()
+  variantId?: string;
 
   @ApiPropertyOptional({ type: String, description: 'UOM ID' })
   @IsString()

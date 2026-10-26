@@ -45,6 +45,7 @@ export type PurchaseOrderLineMinAggregateOutputType = {
   id: string | null
   purchaseOrderId: string | null
   productId: string | null
+  variantId: string | null
   uomId: string | null
   qtyOrdered: number | null
   qtyReceived: number | null
@@ -57,6 +58,7 @@ export type PurchaseOrderLineMaxAggregateOutputType = {
   id: string | null
   purchaseOrderId: string | null
   productId: string | null
+  variantId: string | null
   uomId: string | null
   qtyOrdered: number | null
   qtyReceived: number | null
@@ -69,6 +71,7 @@ export type PurchaseOrderLineCountAggregateOutputType = {
   id: number
   purchaseOrderId: number
   productId: number
+  variantId: number
   uomId: number
   qtyOrdered: number
   qtyReceived: number
@@ -100,6 +103,7 @@ export type PurchaseOrderLineMinAggregateInputType = {
   id?: true
   purchaseOrderId?: true
   productId?: true
+  variantId?: true
   uomId?: true
   qtyOrdered?: true
   qtyReceived?: true
@@ -112,6 +116,7 @@ export type PurchaseOrderLineMaxAggregateInputType = {
   id?: true
   purchaseOrderId?: true
   productId?: true
+  variantId?: true
   uomId?: true
   qtyOrdered?: true
   qtyReceived?: true
@@ -124,6 +129,7 @@ export type PurchaseOrderLineCountAggregateInputType = {
   id?: true
   purchaseOrderId?: true
   productId?: true
+  variantId?: true
   uomId?: true
   qtyOrdered?: true
   qtyReceived?: true
@@ -224,6 +230,7 @@ export type PurchaseOrderLineGroupByOutputType = {
   id: string
   purchaseOrderId: string
   productId: string
+  variantId: string | null
   uomId: string
   qtyOrdered: number
   qtyReceived: number
@@ -260,6 +267,7 @@ export type PurchaseOrderLineWhereInput = {
   id?: Prisma.StringFilter<"PurchaseOrderLine"> | string
   purchaseOrderId?: Prisma.StringFilter<"PurchaseOrderLine"> | string
   productId?: Prisma.StringFilter<"PurchaseOrderLine"> | string
+  variantId?: Prisma.StringNullableFilter<"PurchaseOrderLine"> | string | null
   uomId?: Prisma.StringFilter<"PurchaseOrderLine"> | string
   qtyOrdered?: Prisma.FloatFilter<"PurchaseOrderLine"> | number
   qtyReceived?: Prisma.FloatFilter<"PurchaseOrderLine"> | number
@@ -269,6 +277,7 @@ export type PurchaseOrderLineWhereInput = {
   subtotal?: Prisma.FloatFilter<"PurchaseOrderLine"> | number
   purchaseOrder?: Prisma.XOR<Prisma.PurchaseOrderScalarRelationFilter, Prisma.PurchaseOrderWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  variant?: Prisma.XOR<Prisma.ProductVariantNullableScalarRelationFilter, Prisma.ProductVariantWhereInput> | null
   uom?: Prisma.XOR<Prisma.UomScalarRelationFilter, Prisma.UomWhereInput>
   receiptLines?: Prisma.PurchaseReceiptLineListRelationFilter
 }
@@ -277,6 +286,7 @@ export type PurchaseOrderLineOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   purchaseOrderId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   uomId?: Prisma.SortOrder
   qtyOrdered?: Prisma.SortOrder
   qtyReceived?: Prisma.SortOrder
@@ -286,6 +296,7 @@ export type PurchaseOrderLineOrderByWithRelationInput = {
   subtotal?: Prisma.SortOrder
   purchaseOrder?: Prisma.PurchaseOrderOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
+  variant?: Prisma.ProductVariantOrderByWithRelationInput
   uom?: Prisma.UomOrderByWithRelationInput
   receiptLines?: Prisma.PurchaseReceiptLineOrderByRelationAggregateInput
   _relevance?: Prisma.PurchaseOrderLineOrderByRelevanceInput
@@ -298,6 +309,7 @@ export type PurchaseOrderLineWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.PurchaseOrderLineWhereInput | Prisma.PurchaseOrderLineWhereInput[]
   purchaseOrderId?: Prisma.StringFilter<"PurchaseOrderLine"> | string
   productId?: Prisma.StringFilter<"PurchaseOrderLine"> | string
+  variantId?: Prisma.StringNullableFilter<"PurchaseOrderLine"> | string | null
   uomId?: Prisma.StringFilter<"PurchaseOrderLine"> | string
   qtyOrdered?: Prisma.FloatFilter<"PurchaseOrderLine"> | number
   qtyReceived?: Prisma.FloatFilter<"PurchaseOrderLine"> | number
@@ -307,6 +319,7 @@ export type PurchaseOrderLineWhereUniqueInput = Prisma.AtLeast<{
   subtotal?: Prisma.FloatFilter<"PurchaseOrderLine"> | number
   purchaseOrder?: Prisma.XOR<Prisma.PurchaseOrderScalarRelationFilter, Prisma.PurchaseOrderWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  variant?: Prisma.XOR<Prisma.ProductVariantNullableScalarRelationFilter, Prisma.ProductVariantWhereInput> | null
   uom?: Prisma.XOR<Prisma.UomScalarRelationFilter, Prisma.UomWhereInput>
   receiptLines?: Prisma.PurchaseReceiptLineListRelationFilter
 }, "id">
@@ -315,6 +328,7 @@ export type PurchaseOrderLineOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   purchaseOrderId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   uomId?: Prisma.SortOrder
   qtyOrdered?: Prisma.SortOrder
   qtyReceived?: Prisma.SortOrder
@@ -336,6 +350,7 @@ export type PurchaseOrderLineScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"PurchaseOrderLine"> | string
   purchaseOrderId?: Prisma.StringWithAggregatesFilter<"PurchaseOrderLine"> | string
   productId?: Prisma.StringWithAggregatesFilter<"PurchaseOrderLine"> | string
+  variantId?: Prisma.StringNullableWithAggregatesFilter<"PurchaseOrderLine"> | string | null
   uomId?: Prisma.StringWithAggregatesFilter<"PurchaseOrderLine"> | string
   qtyOrdered?: Prisma.FloatWithAggregatesFilter<"PurchaseOrderLine"> | number
   qtyReceived?: Prisma.FloatWithAggregatesFilter<"PurchaseOrderLine"> | number
@@ -355,6 +370,7 @@ export type PurchaseOrderLineCreateInput = {
   subtotal?: number
   purchaseOrder: Prisma.PurchaseOrderCreateNestedOneWithoutLinesInput
   product: Prisma.ProductCreateNestedOneWithoutPoLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutPoLinesInput
   uom: Prisma.UomCreateNestedOneWithoutPoLinesInput
   receiptLines?: Prisma.PurchaseReceiptLineCreateNestedManyWithoutPoLineInput
 }
@@ -363,6 +379,7 @@ export type PurchaseOrderLineUncheckedCreateInput = {
   id?: string
   purchaseOrderId: string
   productId: string
+  variantId?: string | null
   uomId: string
   qtyOrdered: number
   qtyReceived?: number
@@ -383,6 +400,7 @@ export type PurchaseOrderLineUpdateInput = {
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   purchaseOrder?: Prisma.PurchaseOrderUpdateOneRequiredWithoutLinesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutPoLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutPoLinesNestedInput
   uom?: Prisma.UomUpdateOneRequiredWithoutPoLinesNestedInput
   receiptLines?: Prisma.PurchaseReceiptLineUpdateManyWithoutPoLineNestedInput
 }
@@ -391,6 +409,7 @@ export type PurchaseOrderLineUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   purchaseOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   qtyOrdered?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -405,6 +424,7 @@ export type PurchaseOrderLineCreateManyInput = {
   id?: string
   purchaseOrderId: string
   productId: string
+  variantId?: string | null
   uomId: string
   qtyOrdered: number
   qtyReceived?: number
@@ -428,6 +448,7 @@ export type PurchaseOrderLineUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   purchaseOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   qtyOrdered?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -457,6 +478,7 @@ export type PurchaseOrderLineCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   purchaseOrderId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
   qtyOrdered?: Prisma.SortOrder
   qtyReceived?: Prisma.SortOrder
@@ -478,6 +500,7 @@ export type PurchaseOrderLineMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   purchaseOrderId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
   qtyOrdered?: Prisma.SortOrder
   qtyReceived?: Prisma.SortOrder
@@ -490,6 +513,7 @@ export type PurchaseOrderLineMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   purchaseOrderId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
   qtyOrdered?: Prisma.SortOrder
   qtyReceived?: Prisma.SortOrder
@@ -595,6 +619,48 @@ export type PurchaseOrderLineUncheckedUpdateManyWithoutProductNestedInput = {
   deleteMany?: Prisma.PurchaseOrderLineScalarWhereInput | Prisma.PurchaseOrderLineScalarWhereInput[]
 }
 
+export type PurchaseOrderLineCreateNestedManyWithoutVariantInput = {
+  create?: Prisma.XOR<Prisma.PurchaseOrderLineCreateWithoutVariantInput, Prisma.PurchaseOrderLineUncheckedCreateWithoutVariantInput> | Prisma.PurchaseOrderLineCreateWithoutVariantInput[] | Prisma.PurchaseOrderLineUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.PurchaseOrderLineCreateOrConnectWithoutVariantInput | Prisma.PurchaseOrderLineCreateOrConnectWithoutVariantInput[]
+  createMany?: Prisma.PurchaseOrderLineCreateManyVariantInputEnvelope
+  connect?: Prisma.PurchaseOrderLineWhereUniqueInput | Prisma.PurchaseOrderLineWhereUniqueInput[]
+}
+
+export type PurchaseOrderLineUncheckedCreateNestedManyWithoutVariantInput = {
+  create?: Prisma.XOR<Prisma.PurchaseOrderLineCreateWithoutVariantInput, Prisma.PurchaseOrderLineUncheckedCreateWithoutVariantInput> | Prisma.PurchaseOrderLineCreateWithoutVariantInput[] | Prisma.PurchaseOrderLineUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.PurchaseOrderLineCreateOrConnectWithoutVariantInput | Prisma.PurchaseOrderLineCreateOrConnectWithoutVariantInput[]
+  createMany?: Prisma.PurchaseOrderLineCreateManyVariantInputEnvelope
+  connect?: Prisma.PurchaseOrderLineWhereUniqueInput | Prisma.PurchaseOrderLineWhereUniqueInput[]
+}
+
+export type PurchaseOrderLineUpdateManyWithoutVariantNestedInput = {
+  create?: Prisma.XOR<Prisma.PurchaseOrderLineCreateWithoutVariantInput, Prisma.PurchaseOrderLineUncheckedCreateWithoutVariantInput> | Prisma.PurchaseOrderLineCreateWithoutVariantInput[] | Prisma.PurchaseOrderLineUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.PurchaseOrderLineCreateOrConnectWithoutVariantInput | Prisma.PurchaseOrderLineCreateOrConnectWithoutVariantInput[]
+  upsert?: Prisma.PurchaseOrderLineUpsertWithWhereUniqueWithoutVariantInput | Prisma.PurchaseOrderLineUpsertWithWhereUniqueWithoutVariantInput[]
+  createMany?: Prisma.PurchaseOrderLineCreateManyVariantInputEnvelope
+  set?: Prisma.PurchaseOrderLineWhereUniqueInput | Prisma.PurchaseOrderLineWhereUniqueInput[]
+  disconnect?: Prisma.PurchaseOrderLineWhereUniqueInput | Prisma.PurchaseOrderLineWhereUniqueInput[]
+  delete?: Prisma.PurchaseOrderLineWhereUniqueInput | Prisma.PurchaseOrderLineWhereUniqueInput[]
+  connect?: Prisma.PurchaseOrderLineWhereUniqueInput | Prisma.PurchaseOrderLineWhereUniqueInput[]
+  update?: Prisma.PurchaseOrderLineUpdateWithWhereUniqueWithoutVariantInput | Prisma.PurchaseOrderLineUpdateWithWhereUniqueWithoutVariantInput[]
+  updateMany?: Prisma.PurchaseOrderLineUpdateManyWithWhereWithoutVariantInput | Prisma.PurchaseOrderLineUpdateManyWithWhereWithoutVariantInput[]
+  deleteMany?: Prisma.PurchaseOrderLineScalarWhereInput | Prisma.PurchaseOrderLineScalarWhereInput[]
+}
+
+export type PurchaseOrderLineUncheckedUpdateManyWithoutVariantNestedInput = {
+  create?: Prisma.XOR<Prisma.PurchaseOrderLineCreateWithoutVariantInput, Prisma.PurchaseOrderLineUncheckedCreateWithoutVariantInput> | Prisma.PurchaseOrderLineCreateWithoutVariantInput[] | Prisma.PurchaseOrderLineUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.PurchaseOrderLineCreateOrConnectWithoutVariantInput | Prisma.PurchaseOrderLineCreateOrConnectWithoutVariantInput[]
+  upsert?: Prisma.PurchaseOrderLineUpsertWithWhereUniqueWithoutVariantInput | Prisma.PurchaseOrderLineUpsertWithWhereUniqueWithoutVariantInput[]
+  createMany?: Prisma.PurchaseOrderLineCreateManyVariantInputEnvelope
+  set?: Prisma.PurchaseOrderLineWhereUniqueInput | Prisma.PurchaseOrderLineWhereUniqueInput[]
+  disconnect?: Prisma.PurchaseOrderLineWhereUniqueInput | Prisma.PurchaseOrderLineWhereUniqueInput[]
+  delete?: Prisma.PurchaseOrderLineWhereUniqueInput | Prisma.PurchaseOrderLineWhereUniqueInput[]
+  connect?: Prisma.PurchaseOrderLineWhereUniqueInput | Prisma.PurchaseOrderLineWhereUniqueInput[]
+  update?: Prisma.PurchaseOrderLineUpdateWithWhereUniqueWithoutVariantInput | Prisma.PurchaseOrderLineUpdateWithWhereUniqueWithoutVariantInput[]
+  updateMany?: Prisma.PurchaseOrderLineUpdateManyWithWhereWithoutVariantInput | Prisma.PurchaseOrderLineUpdateManyWithWhereWithoutVariantInput[]
+  deleteMany?: Prisma.PurchaseOrderLineScalarWhereInput | Prisma.PurchaseOrderLineScalarWhereInput[]
+}
+
 export type PurchaseOrderLineCreateNestedManyWithoutPurchaseOrderInput = {
   create?: Prisma.XOR<Prisma.PurchaseOrderLineCreateWithoutPurchaseOrderInput, Prisma.PurchaseOrderLineUncheckedCreateWithoutPurchaseOrderInput> | Prisma.PurchaseOrderLineCreateWithoutPurchaseOrderInput[] | Prisma.PurchaseOrderLineUncheckedCreateWithoutPurchaseOrderInput[]
   connectOrCreate?: Prisma.PurchaseOrderLineCreateOrConnectWithoutPurchaseOrderInput | Prisma.PurchaseOrderLineCreateOrConnectWithoutPurchaseOrderInput[]
@@ -663,6 +729,7 @@ export type PurchaseOrderLineCreateWithoutUomInput = {
   subtotal?: number
   purchaseOrder: Prisma.PurchaseOrderCreateNestedOneWithoutLinesInput
   product: Prisma.ProductCreateNestedOneWithoutPoLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutPoLinesInput
   receiptLines?: Prisma.PurchaseReceiptLineCreateNestedManyWithoutPoLineInput
 }
 
@@ -670,6 +737,7 @@ export type PurchaseOrderLineUncheckedCreateWithoutUomInput = {
   id?: string
   purchaseOrderId: string
   productId: string
+  variantId?: string | null
   qtyOrdered: number
   qtyReceived?: number
   unitPrice?: number
@@ -712,6 +780,7 @@ export type PurchaseOrderLineScalarWhereInput = {
   id?: Prisma.StringFilter<"PurchaseOrderLine"> | string
   purchaseOrderId?: Prisma.StringFilter<"PurchaseOrderLine"> | string
   productId?: Prisma.StringFilter<"PurchaseOrderLine"> | string
+  variantId?: Prisma.StringNullableFilter<"PurchaseOrderLine"> | string | null
   uomId?: Prisma.StringFilter<"PurchaseOrderLine"> | string
   qtyOrdered?: Prisma.FloatFilter<"PurchaseOrderLine"> | number
   qtyReceived?: Prisma.FloatFilter<"PurchaseOrderLine"> | number
@@ -730,6 +799,7 @@ export type PurchaseOrderLineCreateWithoutProductInput = {
   taxIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subtotal?: number
   purchaseOrder: Prisma.PurchaseOrderCreateNestedOneWithoutLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutPoLinesInput
   uom: Prisma.UomCreateNestedOneWithoutPoLinesInput
   receiptLines?: Prisma.PurchaseReceiptLineCreateNestedManyWithoutPoLineInput
 }
@@ -737,6 +807,7 @@ export type PurchaseOrderLineCreateWithoutProductInput = {
 export type PurchaseOrderLineUncheckedCreateWithoutProductInput = {
   id?: string
   purchaseOrderId: string
+  variantId?: string | null
   uomId: string
   qtyOrdered: number
   qtyReceived?: number
@@ -773,6 +844,60 @@ export type PurchaseOrderLineUpdateManyWithWhereWithoutProductInput = {
   data: Prisma.XOR<Prisma.PurchaseOrderLineUpdateManyMutationInput, Prisma.PurchaseOrderLineUncheckedUpdateManyWithoutProductInput>
 }
 
+export type PurchaseOrderLineCreateWithoutVariantInput = {
+  id?: string
+  qtyOrdered: number
+  qtyReceived?: number
+  unitPrice?: number
+  taxRate?: number
+  taxIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  subtotal?: number
+  purchaseOrder: Prisma.PurchaseOrderCreateNestedOneWithoutLinesInput
+  product: Prisma.ProductCreateNestedOneWithoutPoLinesInput
+  uom: Prisma.UomCreateNestedOneWithoutPoLinesInput
+  receiptLines?: Prisma.PurchaseReceiptLineCreateNestedManyWithoutPoLineInput
+}
+
+export type PurchaseOrderLineUncheckedCreateWithoutVariantInput = {
+  id?: string
+  purchaseOrderId: string
+  productId: string
+  uomId: string
+  qtyOrdered: number
+  qtyReceived?: number
+  unitPrice?: number
+  taxRate?: number
+  taxIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  subtotal?: number
+  receiptLines?: Prisma.PurchaseReceiptLineUncheckedCreateNestedManyWithoutPoLineInput
+}
+
+export type PurchaseOrderLineCreateOrConnectWithoutVariantInput = {
+  where: Prisma.PurchaseOrderLineWhereUniqueInput
+  create: Prisma.XOR<Prisma.PurchaseOrderLineCreateWithoutVariantInput, Prisma.PurchaseOrderLineUncheckedCreateWithoutVariantInput>
+}
+
+export type PurchaseOrderLineCreateManyVariantInputEnvelope = {
+  data: Prisma.PurchaseOrderLineCreateManyVariantInput | Prisma.PurchaseOrderLineCreateManyVariantInput[]
+  skipDuplicates?: boolean
+}
+
+export type PurchaseOrderLineUpsertWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.PurchaseOrderLineWhereUniqueInput
+  update: Prisma.XOR<Prisma.PurchaseOrderLineUpdateWithoutVariantInput, Prisma.PurchaseOrderLineUncheckedUpdateWithoutVariantInput>
+  create: Prisma.XOR<Prisma.PurchaseOrderLineCreateWithoutVariantInput, Prisma.PurchaseOrderLineUncheckedCreateWithoutVariantInput>
+}
+
+export type PurchaseOrderLineUpdateWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.PurchaseOrderLineWhereUniqueInput
+  data: Prisma.XOR<Prisma.PurchaseOrderLineUpdateWithoutVariantInput, Prisma.PurchaseOrderLineUncheckedUpdateWithoutVariantInput>
+}
+
+export type PurchaseOrderLineUpdateManyWithWhereWithoutVariantInput = {
+  where: Prisma.PurchaseOrderLineScalarWhereInput
+  data: Prisma.XOR<Prisma.PurchaseOrderLineUpdateManyMutationInput, Prisma.PurchaseOrderLineUncheckedUpdateManyWithoutVariantInput>
+}
+
 export type PurchaseOrderLineCreateWithoutPurchaseOrderInput = {
   id?: string
   qtyOrdered: number
@@ -782,6 +907,7 @@ export type PurchaseOrderLineCreateWithoutPurchaseOrderInput = {
   taxIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subtotal?: number
   product: Prisma.ProductCreateNestedOneWithoutPoLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutPoLinesInput
   uom: Prisma.UomCreateNestedOneWithoutPoLinesInput
   receiptLines?: Prisma.PurchaseReceiptLineCreateNestedManyWithoutPoLineInput
 }
@@ -789,6 +915,7 @@ export type PurchaseOrderLineCreateWithoutPurchaseOrderInput = {
 export type PurchaseOrderLineUncheckedCreateWithoutPurchaseOrderInput = {
   id?: string
   productId: string
+  variantId?: string | null
   uomId: string
   qtyOrdered: number
   qtyReceived?: number
@@ -835,6 +962,7 @@ export type PurchaseOrderLineCreateWithoutReceiptLinesInput = {
   subtotal?: number
   purchaseOrder: Prisma.PurchaseOrderCreateNestedOneWithoutLinesInput
   product: Prisma.ProductCreateNestedOneWithoutPoLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutPoLinesInput
   uom: Prisma.UomCreateNestedOneWithoutPoLinesInput
 }
 
@@ -842,6 +970,7 @@ export type PurchaseOrderLineUncheckedCreateWithoutReceiptLinesInput = {
   id?: string
   purchaseOrderId: string
   productId: string
+  variantId?: string | null
   uomId: string
   qtyOrdered: number
   qtyReceived?: number
@@ -877,6 +1006,7 @@ export type PurchaseOrderLineUpdateWithoutReceiptLinesInput = {
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   purchaseOrder?: Prisma.PurchaseOrderUpdateOneRequiredWithoutLinesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutPoLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutPoLinesNestedInput
   uom?: Prisma.UomUpdateOneRequiredWithoutPoLinesNestedInput
 }
 
@@ -884,6 +1014,7 @@ export type PurchaseOrderLineUncheckedUpdateWithoutReceiptLinesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   purchaseOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   qtyOrdered?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -897,6 +1028,7 @@ export type PurchaseOrderLineCreateManyUomInput = {
   id?: string
   purchaseOrderId: string
   productId: string
+  variantId?: string | null
   qtyOrdered: number
   qtyReceived?: number
   unitPrice?: number
@@ -915,6 +1047,7 @@ export type PurchaseOrderLineUpdateWithoutUomInput = {
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   purchaseOrder?: Prisma.PurchaseOrderUpdateOneRequiredWithoutLinesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutPoLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutPoLinesNestedInput
   receiptLines?: Prisma.PurchaseReceiptLineUpdateManyWithoutPoLineNestedInput
 }
 
@@ -922,6 +1055,7 @@ export type PurchaseOrderLineUncheckedUpdateWithoutUomInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   purchaseOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyOrdered?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -935,6 +1069,7 @@ export type PurchaseOrderLineUncheckedUpdateManyWithoutUomInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   purchaseOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyOrdered?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -946,6 +1081,7 @@ export type PurchaseOrderLineUncheckedUpdateManyWithoutUomInput = {
 export type PurchaseOrderLineCreateManyProductInput = {
   id?: string
   purchaseOrderId: string
+  variantId?: string | null
   uomId: string
   qtyOrdered: number
   qtyReceived?: number
@@ -964,6 +1100,7 @@ export type PurchaseOrderLineUpdateWithoutProductInput = {
   taxIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   purchaseOrder?: Prisma.PurchaseOrderUpdateOneRequiredWithoutLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutPoLinesNestedInput
   uom?: Prisma.UomUpdateOneRequiredWithoutPoLinesNestedInput
   receiptLines?: Prisma.PurchaseReceiptLineUpdateManyWithoutPoLineNestedInput
 }
@@ -971,6 +1108,7 @@ export type PurchaseOrderLineUpdateWithoutProductInput = {
 export type PurchaseOrderLineUncheckedUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   purchaseOrderId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   qtyOrdered?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -984,6 +1122,61 @@ export type PurchaseOrderLineUncheckedUpdateWithoutProductInput = {
 export type PurchaseOrderLineUncheckedUpdateManyWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   purchaseOrderId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  qtyOrdered?: Prisma.FloatFieldUpdateOperationsInput | number
+  qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+}
+
+export type PurchaseOrderLineCreateManyVariantInput = {
+  id?: string
+  purchaseOrderId: string
+  productId: string
+  uomId: string
+  qtyOrdered: number
+  qtyReceived?: number
+  unitPrice?: number
+  taxRate?: number
+  taxIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  subtotal?: number
+}
+
+export type PurchaseOrderLineUpdateWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  qtyOrdered?: Prisma.FloatFieldUpdateOperationsInput | number
+  qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  purchaseOrder?: Prisma.PurchaseOrderUpdateOneRequiredWithoutLinesNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutPoLinesNestedInput
+  uom?: Prisma.UomUpdateOneRequiredWithoutPoLinesNestedInput
+  receiptLines?: Prisma.PurchaseReceiptLineUpdateManyWithoutPoLineNestedInput
+}
+
+export type PurchaseOrderLineUncheckedUpdateWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  purchaseOrderId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  qtyOrdered?: Prisma.FloatFieldUpdateOperationsInput | number
+  qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  receiptLines?: Prisma.PurchaseReceiptLineUncheckedUpdateManyWithoutPoLineNestedInput
+}
+
+export type PurchaseOrderLineUncheckedUpdateManyWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  purchaseOrderId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   qtyOrdered?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -996,6 +1189,7 @@ export type PurchaseOrderLineUncheckedUpdateManyWithoutProductInput = {
 export type PurchaseOrderLineCreateManyPurchaseOrderInput = {
   id?: string
   productId: string
+  variantId?: string | null
   uomId: string
   qtyOrdered: number
   qtyReceived?: number
@@ -1014,6 +1208,7 @@ export type PurchaseOrderLineUpdateWithoutPurchaseOrderInput = {
   taxIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   product?: Prisma.ProductUpdateOneRequiredWithoutPoLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutPoLinesNestedInput
   uom?: Prisma.UomUpdateOneRequiredWithoutPoLinesNestedInput
   receiptLines?: Prisma.PurchaseReceiptLineUpdateManyWithoutPoLineNestedInput
 }
@@ -1021,6 +1216,7 @@ export type PurchaseOrderLineUpdateWithoutPurchaseOrderInput = {
 export type PurchaseOrderLineUncheckedUpdateWithoutPurchaseOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   qtyOrdered?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1034,6 +1230,7 @@ export type PurchaseOrderLineUncheckedUpdateWithoutPurchaseOrderInput = {
 export type PurchaseOrderLineUncheckedUpdateManyWithoutPurchaseOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   qtyOrdered?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1078,6 +1275,7 @@ export type PurchaseOrderLineSelect<ExtArgs extends runtime.Types.Extensions.Int
   id?: boolean
   purchaseOrderId?: boolean
   productId?: boolean
+  variantId?: boolean
   uomId?: boolean
   qtyOrdered?: boolean
   qtyReceived?: boolean
@@ -1087,6 +1285,7 @@ export type PurchaseOrderLineSelect<ExtArgs extends runtime.Types.Extensions.Int
   subtotal?: boolean
   purchaseOrder?: boolean | Prisma.PurchaseOrderDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.PurchaseOrderLine$variantArgs<ExtArgs>
   uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
   receiptLines?: boolean | Prisma.PurchaseOrderLine$receiptLinesArgs<ExtArgs>
   _count?: boolean | Prisma.PurchaseOrderLineCountOutputTypeDefaultArgs<ExtArgs>
@@ -1098,6 +1297,7 @@ export type PurchaseOrderLineSelectScalar = {
   id?: boolean
   purchaseOrderId?: boolean
   productId?: boolean
+  variantId?: boolean
   uomId?: boolean
   qtyOrdered?: boolean
   qtyReceived?: boolean
@@ -1107,10 +1307,11 @@ export type PurchaseOrderLineSelectScalar = {
   subtotal?: boolean
 }
 
-export type PurchaseOrderLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "purchaseOrderId" | "productId" | "uomId" | "qtyOrdered" | "qtyReceived" | "unitPrice" | "taxRate" | "taxIds" | "subtotal", ExtArgs["result"]["purchaseOrderLine"]>
+export type PurchaseOrderLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "purchaseOrderId" | "productId" | "variantId" | "uomId" | "qtyOrdered" | "qtyReceived" | "unitPrice" | "taxRate" | "taxIds" | "subtotal", ExtArgs["result"]["purchaseOrderLine"]>
 export type PurchaseOrderLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   purchaseOrder?: boolean | Prisma.PurchaseOrderDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.PurchaseOrderLine$variantArgs<ExtArgs>
   uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
   receiptLines?: boolean | Prisma.PurchaseOrderLine$receiptLinesArgs<ExtArgs>
   _count?: boolean | Prisma.PurchaseOrderLineCountOutputTypeDefaultArgs<ExtArgs>
@@ -1121,6 +1322,7 @@ export type $PurchaseOrderLinePayload<ExtArgs extends runtime.Types.Extensions.I
   objects: {
     purchaseOrder: Prisma.$PurchaseOrderPayload<ExtArgs>
     product: Prisma.$ProductPayload<ExtArgs>
+    variant: Prisma.$ProductVariantPayload<ExtArgs> | null
     uom: Prisma.$UomPayload<ExtArgs>
     receiptLines: Prisma.$PurchaseReceiptLinePayload<ExtArgs>[]
   }
@@ -1128,6 +1330,7 @@ export type $PurchaseOrderLinePayload<ExtArgs extends runtime.Types.Extensions.I
     id: string
     purchaseOrderId: string
     productId: string
+    variantId: string | null
     uomId: string
     qtyOrdered: number
     qtyReceived: number
@@ -1477,6 +1680,7 @@ export interface Prisma__PurchaseOrderLineClient<T, Null = never, ExtArgs extend
   readonly [Symbol.toStringTag]: "PrismaPromise"
   purchaseOrder<T extends Prisma.PurchaseOrderDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PurchaseOrderDefaultArgs<ExtArgs>>): Prisma.Prisma__PurchaseOrderClient<runtime.Types.Result.GetResult<Prisma.$PurchaseOrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   product<T extends Prisma.ProductDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  variant<T extends Prisma.PurchaseOrderLine$variantArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PurchaseOrderLine$variantArgs<ExtArgs>>): Prisma.Prisma__ProductVariantClient<runtime.Types.Result.GetResult<Prisma.$ProductVariantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   uom<T extends Prisma.UomDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UomDefaultArgs<ExtArgs>>): Prisma.Prisma__UomClient<runtime.Types.Result.GetResult<Prisma.$UomPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   receiptLines<T extends Prisma.PurchaseOrderLine$receiptLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PurchaseOrderLine$receiptLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseReceiptLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1511,6 +1715,7 @@ export interface PurchaseOrderLineFieldRefs {
   readonly id: Prisma.FieldRef<"PurchaseOrderLine", 'String'>
   readonly purchaseOrderId: Prisma.FieldRef<"PurchaseOrderLine", 'String'>
   readonly productId: Prisma.FieldRef<"PurchaseOrderLine", 'String'>
+  readonly variantId: Prisma.FieldRef<"PurchaseOrderLine", 'String'>
   readonly uomId: Prisma.FieldRef<"PurchaseOrderLine", 'String'>
   readonly qtyOrdered: Prisma.FieldRef<"PurchaseOrderLine", 'Float'>
   readonly qtyReceived: Prisma.FieldRef<"PurchaseOrderLine", 'Float'>
@@ -1858,6 +2063,25 @@ export type PurchaseOrderLineDeleteManyArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many PurchaseOrderLines to delete.
    */
   limit?: number
+}
+
+/**
+ * PurchaseOrderLine.variant
+ */
+export type PurchaseOrderLine$variantArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductVariant
+   */
+  select?: Prisma.ProductVariantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductVariant
+   */
+  omit?: Prisma.ProductVariantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductVariantInclude<ExtArgs> | null
+  where?: Prisma.ProductVariantWhereInput
 }
 
 /**

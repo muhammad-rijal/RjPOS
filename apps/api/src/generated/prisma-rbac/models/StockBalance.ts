@@ -44,6 +44,7 @@ export type StockBalanceMinAggregateOutputType = {
   organizationId: string | null
   warehouseId: string | null
   productId: string | null
+  variantId: string | null
   lotId: string | null
   qtyOnHand: number | null
   qtyReserved: number | null
@@ -57,6 +58,7 @@ export type StockBalanceMaxAggregateOutputType = {
   organizationId: string | null
   warehouseId: string | null
   productId: string | null
+  variantId: string | null
   lotId: string | null
   qtyOnHand: number | null
   qtyReserved: number | null
@@ -70,6 +72,7 @@ export type StockBalanceCountAggregateOutputType = {
   organizationId: number
   warehouseId: number
   productId: number
+  variantId: number
   lotId: number
   qtyOnHand: number
   qtyReserved: number
@@ -99,6 +102,7 @@ export type StockBalanceMinAggregateInputType = {
   organizationId?: true
   warehouseId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   qtyOnHand?: true
   qtyReserved?: true
@@ -112,6 +116,7 @@ export type StockBalanceMaxAggregateInputType = {
   organizationId?: true
   warehouseId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   qtyOnHand?: true
   qtyReserved?: true
@@ -125,6 +130,7 @@ export type StockBalanceCountAggregateInputType = {
   organizationId?: true
   warehouseId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   qtyOnHand?: true
   qtyReserved?: true
@@ -225,6 +231,7 @@ export type StockBalanceGroupByOutputType = {
   organizationId: string
   warehouseId: string
   productId: string
+  variantId: string | null
   lotId: string | null
   qtyOnHand: number
   qtyReserved: number
@@ -261,6 +268,7 @@ export type StockBalanceWhereInput = {
   organizationId?: Prisma.StringFilter<"StockBalance"> | string
   warehouseId?: Prisma.StringFilter<"StockBalance"> | string
   productId?: Prisma.StringFilter<"StockBalance"> | string
+  variantId?: Prisma.StringNullableFilter<"StockBalance"> | string | null
   lotId?: Prisma.StringNullableFilter<"StockBalance"> | string | null
   qtyOnHand?: Prisma.FloatFilter<"StockBalance"> | number
   qtyReserved?: Prisma.FloatFilter<"StockBalance"> | number
@@ -270,6 +278,7 @@ export type StockBalanceWhereInput = {
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   warehouse?: Prisma.XOR<Prisma.WarehouseScalarRelationFilter, Prisma.WarehouseWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  variant?: Prisma.XOR<Prisma.ProductVariantNullableScalarRelationFilter, Prisma.ProductVariantWhereInput> | null
   lot?: Prisma.XOR<Prisma.ProductLotNullableScalarRelationFilter, Prisma.ProductLotWhereInput> | null
 }
 
@@ -278,6 +287,7 @@ export type StockBalanceOrderByWithRelationInput = {
   organizationId?: Prisma.SortOrder
   warehouseId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   qtyOnHand?: Prisma.SortOrder
   qtyReserved?: Prisma.SortOrder
@@ -287,19 +297,21 @@ export type StockBalanceOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   warehouse?: Prisma.WarehouseOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
+  variant?: Prisma.ProductVariantOrderByWithRelationInput
   lot?: Prisma.ProductLotOrderByWithRelationInput
   _relevance?: Prisma.StockBalanceOrderByRelevanceInput
 }
 
 export type StockBalanceWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  organizationId_warehouseId_productId_lotId?: Prisma.StockBalanceOrganizationIdWarehouseIdProductIdLotIdCompoundUniqueInput
+  organizationId_warehouseId_productId_variantId_lotId?: Prisma.StockBalanceOrganizationIdWarehouseIdProductIdVariantIdLotIdCompoundUniqueInput
   AND?: Prisma.StockBalanceWhereInput | Prisma.StockBalanceWhereInput[]
   OR?: Prisma.StockBalanceWhereInput[]
   NOT?: Prisma.StockBalanceWhereInput | Prisma.StockBalanceWhereInput[]
   organizationId?: Prisma.StringFilter<"StockBalance"> | string
   warehouseId?: Prisma.StringFilter<"StockBalance"> | string
   productId?: Prisma.StringFilter<"StockBalance"> | string
+  variantId?: Prisma.StringNullableFilter<"StockBalance"> | string | null
   lotId?: Prisma.StringNullableFilter<"StockBalance"> | string | null
   qtyOnHand?: Prisma.FloatFilter<"StockBalance"> | number
   qtyReserved?: Prisma.FloatFilter<"StockBalance"> | number
@@ -309,14 +321,16 @@ export type StockBalanceWhereUniqueInput = Prisma.AtLeast<{
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   warehouse?: Prisma.XOR<Prisma.WarehouseScalarRelationFilter, Prisma.WarehouseWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  variant?: Prisma.XOR<Prisma.ProductVariantNullableScalarRelationFilter, Prisma.ProductVariantWhereInput> | null
   lot?: Prisma.XOR<Prisma.ProductLotNullableScalarRelationFilter, Prisma.ProductLotWhereInput> | null
-}, "id" | "organizationId_warehouseId_productId_lotId">
+}, "id" | "organizationId_warehouseId_productId_variantId_lotId">
 
 export type StockBalanceOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   warehouseId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   qtyOnHand?: Prisma.SortOrder
   qtyReserved?: Prisma.SortOrder
@@ -338,6 +352,7 @@ export type StockBalanceScalarWhereWithAggregatesInput = {
   organizationId?: Prisma.StringWithAggregatesFilter<"StockBalance"> | string
   warehouseId?: Prisma.StringWithAggregatesFilter<"StockBalance"> | string
   productId?: Prisma.StringWithAggregatesFilter<"StockBalance"> | string
+  variantId?: Prisma.StringNullableWithAggregatesFilter<"StockBalance"> | string | null
   lotId?: Prisma.StringNullableWithAggregatesFilter<"StockBalance"> | string | null
   qtyOnHand?: Prisma.FloatWithAggregatesFilter<"StockBalance"> | number
   qtyReserved?: Prisma.FloatWithAggregatesFilter<"StockBalance"> | number
@@ -356,6 +371,7 @@ export type StockBalanceCreateInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutStockBalancesInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutStockBalancesInput
   product: Prisma.ProductCreateNestedOneWithoutStockBalancesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutStockBalancesInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutStockBalancesInput
 }
 
@@ -364,6 +380,7 @@ export type StockBalanceUncheckedCreateInput = {
   organizationId: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   qtyOnHand?: number
   qtyReserved?: number
@@ -382,6 +399,7 @@ export type StockBalanceUpdateInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockBalancesNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutStockBalancesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutStockBalancesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutStockBalancesNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutStockBalancesNestedInput
 }
 
@@ -390,6 +408,7 @@ export type StockBalanceUncheckedUpdateInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyOnHand?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReserved?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -403,6 +422,7 @@ export type StockBalanceCreateManyInput = {
   organizationId: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   qtyOnHand?: number
   qtyReserved?: number
@@ -425,6 +445,7 @@ export type StockBalanceUncheckedUpdateManyInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyOnHand?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReserved?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -449,10 +470,11 @@ export type StockBalanceOrderByRelevanceInput = {
   search: string
 }
 
-export type StockBalanceOrganizationIdWarehouseIdProductIdLotIdCompoundUniqueInput = {
+export type StockBalanceOrganizationIdWarehouseIdProductIdVariantIdLotIdCompoundUniqueInput = {
   organizationId: string
   warehouseId: string
   productId: string
+  variantId: string
   lotId: string
 }
 
@@ -461,6 +483,7 @@ export type StockBalanceCountOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   warehouseId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   qtyOnHand?: Prisma.SortOrder
   qtyReserved?: Prisma.SortOrder
@@ -481,6 +504,7 @@ export type StockBalanceMaxOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   warehouseId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   qtyOnHand?: Prisma.SortOrder
   qtyReserved?: Prisma.SortOrder
@@ -494,6 +518,7 @@ export type StockBalanceMinOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   warehouseId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   qtyOnHand?: Prisma.SortOrder
   qtyReserved?: Prisma.SortOrder
@@ -635,6 +660,48 @@ export type StockBalanceUncheckedUpdateManyWithoutProductNestedInput = {
   deleteMany?: Prisma.StockBalanceScalarWhereInput | Prisma.StockBalanceScalarWhereInput[]
 }
 
+export type StockBalanceCreateNestedManyWithoutVariantInput = {
+  create?: Prisma.XOR<Prisma.StockBalanceCreateWithoutVariantInput, Prisma.StockBalanceUncheckedCreateWithoutVariantInput> | Prisma.StockBalanceCreateWithoutVariantInput[] | Prisma.StockBalanceUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.StockBalanceCreateOrConnectWithoutVariantInput | Prisma.StockBalanceCreateOrConnectWithoutVariantInput[]
+  createMany?: Prisma.StockBalanceCreateManyVariantInputEnvelope
+  connect?: Prisma.StockBalanceWhereUniqueInput | Prisma.StockBalanceWhereUniqueInput[]
+}
+
+export type StockBalanceUncheckedCreateNestedManyWithoutVariantInput = {
+  create?: Prisma.XOR<Prisma.StockBalanceCreateWithoutVariantInput, Prisma.StockBalanceUncheckedCreateWithoutVariantInput> | Prisma.StockBalanceCreateWithoutVariantInput[] | Prisma.StockBalanceUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.StockBalanceCreateOrConnectWithoutVariantInput | Prisma.StockBalanceCreateOrConnectWithoutVariantInput[]
+  createMany?: Prisma.StockBalanceCreateManyVariantInputEnvelope
+  connect?: Prisma.StockBalanceWhereUniqueInput | Prisma.StockBalanceWhereUniqueInput[]
+}
+
+export type StockBalanceUpdateManyWithoutVariantNestedInput = {
+  create?: Prisma.XOR<Prisma.StockBalanceCreateWithoutVariantInput, Prisma.StockBalanceUncheckedCreateWithoutVariantInput> | Prisma.StockBalanceCreateWithoutVariantInput[] | Prisma.StockBalanceUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.StockBalanceCreateOrConnectWithoutVariantInput | Prisma.StockBalanceCreateOrConnectWithoutVariantInput[]
+  upsert?: Prisma.StockBalanceUpsertWithWhereUniqueWithoutVariantInput | Prisma.StockBalanceUpsertWithWhereUniqueWithoutVariantInput[]
+  createMany?: Prisma.StockBalanceCreateManyVariantInputEnvelope
+  set?: Prisma.StockBalanceWhereUniqueInput | Prisma.StockBalanceWhereUniqueInput[]
+  disconnect?: Prisma.StockBalanceWhereUniqueInput | Prisma.StockBalanceWhereUniqueInput[]
+  delete?: Prisma.StockBalanceWhereUniqueInput | Prisma.StockBalanceWhereUniqueInput[]
+  connect?: Prisma.StockBalanceWhereUniqueInput | Prisma.StockBalanceWhereUniqueInput[]
+  update?: Prisma.StockBalanceUpdateWithWhereUniqueWithoutVariantInput | Prisma.StockBalanceUpdateWithWhereUniqueWithoutVariantInput[]
+  updateMany?: Prisma.StockBalanceUpdateManyWithWhereWithoutVariantInput | Prisma.StockBalanceUpdateManyWithWhereWithoutVariantInput[]
+  deleteMany?: Prisma.StockBalanceScalarWhereInput | Prisma.StockBalanceScalarWhereInput[]
+}
+
+export type StockBalanceUncheckedUpdateManyWithoutVariantNestedInput = {
+  create?: Prisma.XOR<Prisma.StockBalanceCreateWithoutVariantInput, Prisma.StockBalanceUncheckedCreateWithoutVariantInput> | Prisma.StockBalanceCreateWithoutVariantInput[] | Prisma.StockBalanceUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.StockBalanceCreateOrConnectWithoutVariantInput | Prisma.StockBalanceCreateOrConnectWithoutVariantInput[]
+  upsert?: Prisma.StockBalanceUpsertWithWhereUniqueWithoutVariantInput | Prisma.StockBalanceUpsertWithWhereUniqueWithoutVariantInput[]
+  createMany?: Prisma.StockBalanceCreateManyVariantInputEnvelope
+  set?: Prisma.StockBalanceWhereUniqueInput | Prisma.StockBalanceWhereUniqueInput[]
+  disconnect?: Prisma.StockBalanceWhereUniqueInput | Prisma.StockBalanceWhereUniqueInput[]
+  delete?: Prisma.StockBalanceWhereUniqueInput | Prisma.StockBalanceWhereUniqueInput[]
+  connect?: Prisma.StockBalanceWhereUniqueInput | Prisma.StockBalanceWhereUniqueInput[]
+  update?: Prisma.StockBalanceUpdateWithWhereUniqueWithoutVariantInput | Prisma.StockBalanceUpdateWithWhereUniqueWithoutVariantInput[]
+  updateMany?: Prisma.StockBalanceUpdateManyWithWhereWithoutVariantInput | Prisma.StockBalanceUpdateManyWithWhereWithoutVariantInput[]
+  deleteMany?: Prisma.StockBalanceScalarWhereInput | Prisma.StockBalanceScalarWhereInput[]
+}
+
 export type StockBalanceCreateNestedManyWithoutLotInput = {
   create?: Prisma.XOR<Prisma.StockBalanceCreateWithoutLotInput, Prisma.StockBalanceUncheckedCreateWithoutLotInput> | Prisma.StockBalanceCreateWithoutLotInput[] | Prisma.StockBalanceUncheckedCreateWithoutLotInput[]
   connectOrCreate?: Prisma.StockBalanceCreateOrConnectWithoutLotInput | Prisma.StockBalanceCreateOrConnectWithoutLotInput[]
@@ -686,6 +753,7 @@ export type StockBalanceCreateWithoutOrganizationInput = {
   updatedAt?: Date | string
   warehouse: Prisma.WarehouseCreateNestedOneWithoutStockBalancesInput
   product: Prisma.ProductCreateNestedOneWithoutStockBalancesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutStockBalancesInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutStockBalancesInput
 }
 
@@ -693,6 +761,7 @@ export type StockBalanceUncheckedCreateWithoutOrganizationInput = {
   id?: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   qtyOnHand?: number
   qtyReserved?: number
@@ -735,6 +804,7 @@ export type StockBalanceScalarWhereInput = {
   organizationId?: Prisma.StringFilter<"StockBalance"> | string
   warehouseId?: Prisma.StringFilter<"StockBalance"> | string
   productId?: Prisma.StringFilter<"StockBalance"> | string
+  variantId?: Prisma.StringNullableFilter<"StockBalance"> | string | null
   lotId?: Prisma.StringNullableFilter<"StockBalance"> | string | null
   qtyOnHand?: Prisma.FloatFilter<"StockBalance"> | number
   qtyReserved?: Prisma.FloatFilter<"StockBalance"> | number
@@ -752,6 +822,7 @@ export type StockBalanceCreateWithoutWarehouseInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutStockBalancesInput
   product: Prisma.ProductCreateNestedOneWithoutStockBalancesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutStockBalancesInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutStockBalancesInput
 }
 
@@ -759,6 +830,7 @@ export type StockBalanceUncheckedCreateWithoutWarehouseInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   qtyOnHand?: number
   qtyReserved?: number
@@ -802,6 +874,7 @@ export type StockBalanceCreateWithoutProductInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutStockBalancesInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutStockBalancesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutStockBalancesInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutStockBalancesInput
 }
 
@@ -809,6 +882,7 @@ export type StockBalanceUncheckedCreateWithoutProductInput = {
   id?: string
   organizationId: string
   warehouseId: string
+  variantId?: string | null
   lotId?: string | null
   qtyOnHand?: number
   qtyReserved?: number
@@ -843,6 +917,58 @@ export type StockBalanceUpdateManyWithWhereWithoutProductInput = {
   data: Prisma.XOR<Prisma.StockBalanceUpdateManyMutationInput, Prisma.StockBalanceUncheckedUpdateManyWithoutProductInput>
 }
 
+export type StockBalanceCreateWithoutVariantInput = {
+  id?: string
+  qtyOnHand?: number
+  qtyReserved?: number
+  qtyAvailable?: number
+  avgCost?: number
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutStockBalancesInput
+  warehouse: Prisma.WarehouseCreateNestedOneWithoutStockBalancesInput
+  product: Prisma.ProductCreateNestedOneWithoutStockBalancesInput
+  lot?: Prisma.ProductLotCreateNestedOneWithoutStockBalancesInput
+}
+
+export type StockBalanceUncheckedCreateWithoutVariantInput = {
+  id?: string
+  organizationId: string
+  warehouseId: string
+  productId: string
+  lotId?: string | null
+  qtyOnHand?: number
+  qtyReserved?: number
+  qtyAvailable?: number
+  avgCost?: number
+  updatedAt?: Date | string
+}
+
+export type StockBalanceCreateOrConnectWithoutVariantInput = {
+  where: Prisma.StockBalanceWhereUniqueInput
+  create: Prisma.XOR<Prisma.StockBalanceCreateWithoutVariantInput, Prisma.StockBalanceUncheckedCreateWithoutVariantInput>
+}
+
+export type StockBalanceCreateManyVariantInputEnvelope = {
+  data: Prisma.StockBalanceCreateManyVariantInput | Prisma.StockBalanceCreateManyVariantInput[]
+  skipDuplicates?: boolean
+}
+
+export type StockBalanceUpsertWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.StockBalanceWhereUniqueInput
+  update: Prisma.XOR<Prisma.StockBalanceUpdateWithoutVariantInput, Prisma.StockBalanceUncheckedUpdateWithoutVariantInput>
+  create: Prisma.XOR<Prisma.StockBalanceCreateWithoutVariantInput, Prisma.StockBalanceUncheckedCreateWithoutVariantInput>
+}
+
+export type StockBalanceUpdateWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.StockBalanceWhereUniqueInput
+  data: Prisma.XOR<Prisma.StockBalanceUpdateWithoutVariantInput, Prisma.StockBalanceUncheckedUpdateWithoutVariantInput>
+}
+
+export type StockBalanceUpdateManyWithWhereWithoutVariantInput = {
+  where: Prisma.StockBalanceScalarWhereInput
+  data: Prisma.XOR<Prisma.StockBalanceUpdateManyMutationInput, Prisma.StockBalanceUncheckedUpdateManyWithoutVariantInput>
+}
+
 export type StockBalanceCreateWithoutLotInput = {
   id?: string
   qtyOnHand?: number
@@ -853,6 +979,7 @@ export type StockBalanceCreateWithoutLotInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutStockBalancesInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutStockBalancesInput
   product: Prisma.ProductCreateNestedOneWithoutStockBalancesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutStockBalancesInput
 }
 
 export type StockBalanceUncheckedCreateWithoutLotInput = {
@@ -860,6 +987,7 @@ export type StockBalanceUncheckedCreateWithoutLotInput = {
   organizationId: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   qtyOnHand?: number
   qtyReserved?: number
   qtyAvailable?: number
@@ -897,6 +1025,7 @@ export type StockBalanceCreateManyOrganizationInput = {
   id?: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   qtyOnHand?: number
   qtyReserved?: number
@@ -914,6 +1043,7 @@ export type StockBalanceUpdateWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutStockBalancesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutStockBalancesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutStockBalancesNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutStockBalancesNestedInput
 }
 
@@ -921,6 +1051,7 @@ export type StockBalanceUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyOnHand?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReserved?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -933,6 +1064,7 @@ export type StockBalanceUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyOnHand?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReserved?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -945,6 +1077,7 @@ export type StockBalanceCreateManyWarehouseInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   qtyOnHand?: number
   qtyReserved?: number
@@ -962,6 +1095,7 @@ export type StockBalanceUpdateWithoutWarehouseInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockBalancesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutStockBalancesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutStockBalancesNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutStockBalancesNestedInput
 }
 
@@ -969,6 +1103,7 @@ export type StockBalanceUncheckedUpdateWithoutWarehouseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyOnHand?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReserved?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -981,6 +1116,7 @@ export type StockBalanceUncheckedUpdateManyWithoutWarehouseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyOnHand?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReserved?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -993,6 +1129,7 @@ export type StockBalanceCreateManyProductInput = {
   id?: string
   organizationId: string
   warehouseId: string
+  variantId?: string | null
   lotId?: string | null
   qtyOnHand?: number
   qtyReserved?: number
@@ -1010,6 +1147,7 @@ export type StockBalanceUpdateWithoutProductInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockBalancesNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutStockBalancesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutStockBalancesNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutStockBalancesNestedInput
 }
 
@@ -1017,6 +1155,7 @@ export type StockBalanceUncheckedUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyOnHand?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReserved?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1029,6 +1168,59 @@ export type StockBalanceUncheckedUpdateManyWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qtyOnHand?: Prisma.FloatFieldUpdateOperationsInput | number
+  qtyReserved?: Prisma.FloatFieldUpdateOperationsInput | number
+  qtyAvailable?: Prisma.FloatFieldUpdateOperationsInput | number
+  avgCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StockBalanceCreateManyVariantInput = {
+  id?: string
+  organizationId: string
+  warehouseId: string
+  productId: string
+  lotId?: string | null
+  qtyOnHand?: number
+  qtyReserved?: number
+  qtyAvailable?: number
+  avgCost?: number
+  updatedAt?: Date | string
+}
+
+export type StockBalanceUpdateWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  qtyOnHand?: Prisma.FloatFieldUpdateOperationsInput | number
+  qtyReserved?: Prisma.FloatFieldUpdateOperationsInput | number
+  qtyAvailable?: Prisma.FloatFieldUpdateOperationsInput | number
+  avgCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockBalancesNestedInput
+  warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutStockBalancesNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutStockBalancesNestedInput
+  lot?: Prisma.ProductLotUpdateOneWithoutStockBalancesNestedInput
+}
+
+export type StockBalanceUncheckedUpdateWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qtyOnHand?: Prisma.FloatFieldUpdateOperationsInput | number
+  qtyReserved?: Prisma.FloatFieldUpdateOperationsInput | number
+  qtyAvailable?: Prisma.FloatFieldUpdateOperationsInput | number
+  avgCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StockBalanceUncheckedUpdateManyWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyOnHand?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReserved?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1042,6 +1234,7 @@ export type StockBalanceCreateManyLotInput = {
   organizationId: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   qtyOnHand?: number
   qtyReserved?: number
   qtyAvailable?: number
@@ -1059,6 +1252,7 @@ export type StockBalanceUpdateWithoutLotInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockBalancesNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutStockBalancesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutStockBalancesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutStockBalancesNestedInput
 }
 
 export type StockBalanceUncheckedUpdateWithoutLotInput = {
@@ -1066,6 +1260,7 @@ export type StockBalanceUncheckedUpdateWithoutLotInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyOnHand?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReserved?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyAvailable?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1078,6 +1273,7 @@ export type StockBalanceUncheckedUpdateManyWithoutLotInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyOnHand?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReserved?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyAvailable?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1092,6 +1288,7 @@ export type StockBalanceSelect<ExtArgs extends runtime.Types.Extensions.Internal
   organizationId?: boolean
   warehouseId?: boolean
   productId?: boolean
+  variantId?: boolean
   lotId?: boolean
   qtyOnHand?: boolean
   qtyReserved?: boolean
@@ -1101,6 +1298,7 @@ export type StockBalanceSelect<ExtArgs extends runtime.Types.Extensions.Internal
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockBalance$variantArgs<ExtArgs>
   lot?: boolean | Prisma.StockBalance$lotArgs<ExtArgs>
 }, ExtArgs["result"]["stockBalance"]>
 
@@ -1111,6 +1309,7 @@ export type StockBalanceSelectScalar = {
   organizationId?: boolean
   warehouseId?: boolean
   productId?: boolean
+  variantId?: boolean
   lotId?: boolean
   qtyOnHand?: boolean
   qtyReserved?: boolean
@@ -1119,11 +1318,12 @@ export type StockBalanceSelectScalar = {
   updatedAt?: boolean
 }
 
-export type StockBalanceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "warehouseId" | "productId" | "lotId" | "qtyOnHand" | "qtyReserved" | "qtyAvailable" | "avgCost" | "updatedAt", ExtArgs["result"]["stockBalance"]>
+export type StockBalanceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "warehouseId" | "productId" | "variantId" | "lotId" | "qtyOnHand" | "qtyReserved" | "qtyAvailable" | "avgCost" | "updatedAt", ExtArgs["result"]["stockBalance"]>
 export type StockBalanceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockBalance$variantArgs<ExtArgs>
   lot?: boolean | Prisma.StockBalance$lotArgs<ExtArgs>
 }
 
@@ -1133,6 +1333,7 @@ export type $StockBalancePayload<ExtArgs extends runtime.Types.Extensions.Intern
     organization: Prisma.$OrganizationPayload<ExtArgs>
     warehouse: Prisma.$WarehousePayload<ExtArgs>
     product: Prisma.$ProductPayload<ExtArgs>
+    variant: Prisma.$ProductVariantPayload<ExtArgs> | null
     lot: Prisma.$ProductLotPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1140,6 +1341,7 @@ export type $StockBalancePayload<ExtArgs extends runtime.Types.Extensions.Intern
     organizationId: string
     warehouseId: string
     productId: string
+    variantId: string | null
     lotId: string | null
     qtyOnHand: number
     qtyReserved: number
@@ -1489,6 +1691,7 @@ export interface Prisma__StockBalanceClient<T, Null = never, ExtArgs extends run
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   warehouse<T extends Prisma.WarehouseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WarehouseDefaultArgs<ExtArgs>>): Prisma.Prisma__WarehouseClient<runtime.Types.Result.GetResult<Prisma.$WarehousePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   product<T extends Prisma.ProductDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  variant<T extends Prisma.StockBalance$variantArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StockBalance$variantArgs<ExtArgs>>): Prisma.Prisma__ProductVariantClient<runtime.Types.Result.GetResult<Prisma.$ProductVariantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   lot<T extends Prisma.StockBalance$lotArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StockBalance$lotArgs<ExtArgs>>): Prisma.Prisma__ProductLotClient<runtime.Types.Result.GetResult<Prisma.$ProductLotPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1523,6 +1726,7 @@ export interface StockBalanceFieldRefs {
   readonly organizationId: Prisma.FieldRef<"StockBalance", 'String'>
   readonly warehouseId: Prisma.FieldRef<"StockBalance", 'String'>
   readonly productId: Prisma.FieldRef<"StockBalance", 'String'>
+  readonly variantId: Prisma.FieldRef<"StockBalance", 'String'>
   readonly lotId: Prisma.FieldRef<"StockBalance", 'String'>
   readonly qtyOnHand: Prisma.FieldRef<"StockBalance", 'Float'>
   readonly qtyReserved: Prisma.FieldRef<"StockBalance", 'Float'>
@@ -1869,6 +2073,25 @@ export type StockBalanceDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many StockBalances to delete.
    */
   limit?: number
+}
+
+/**
+ * StockBalance.variant
+ */
+export type StockBalance$variantArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductVariant
+   */
+  select?: Prisma.ProductVariantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductVariant
+   */
+  omit?: Prisma.ProductVariantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductVariantInclude<ExtArgs> | null
+  where?: Prisma.ProductVariantWhereInput
 }
 
 /**

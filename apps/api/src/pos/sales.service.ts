@@ -237,6 +237,7 @@ export class SalesService {
           data: {
             salesOrderId: salesOrder.id,
             productId: line.productId,
+            variantId: line.variantId ?? null,
             lotId: line.lotId ?? null,
             uomId: lineUomId,
             quantity: line.quantity,
@@ -304,6 +305,7 @@ export class SalesService {
           data: {
             salesInvoiceId: salesInvoice.id,
             productId: line.productId,
+            variantId: line.variantId ?? null,
             lotId: line.lotId ?? null,
             uomId: lineUomId,
             quantity: line.quantity,
@@ -423,6 +425,7 @@ export class SalesService {
                 organizationId,
                 warehouseId: cart.warehouseId,
                 productId: line.productId,
+                variantId: line.variantId ?? null,
                 lotId: line.lotId,
                 movementType: 'OUT',
                 quantity: -Math.abs(lineQtyInBase),
@@ -440,6 +443,7 @@ export class SalesService {
                 organizationId,
                 warehouseId: cart.warehouseId,
                 productId: line.productId,
+                variantId: line.variantId ?? null,
               },
               orderBy: [{ qtyOnHand: 'desc' }],
             });
@@ -450,6 +454,7 @@ export class SalesService {
                   organizationId,
                   warehouseId: cart.warehouseId,
                   productId: line.productId,
+                  variantId: line.variantId ?? null,
                   lotId: null,
                   qtyOnHand: -lineQtyInBase,
                   qtyReserved: 0,
@@ -463,6 +468,7 @@ export class SalesService {
                   organizationId,
                   warehouseId: cart.warehouseId,
                   productId: line.productId,
+                  variantId: line.variantId ?? null,
                   lotId: null,
                   movementType: 'OUT',
                   quantity: -Math.abs(lineQtyInBase),
@@ -496,6 +502,7 @@ export class SalesService {
                     organizationId,
                     warehouseId: cart.warehouseId,
                     productId: line.productId,
+                    variantId: line.variantId ?? null,
                     lotId: b.lotId,
                     movementType: 'OUT',
                     quantity: -Math.abs(actualDeduct),
@@ -971,6 +978,7 @@ export class SalesService {
               organizationId,
               warehouseId: order.warehouseId,
               productId: line.productId,
+              variantId: line.variantId ?? null,
               lotId: line.lotId ?? null,
               movementType: 'IN',
               quantity: line.quantity,
@@ -988,6 +996,7 @@ export class SalesService {
               organizationId,
               warehouseId: order.warehouseId,
               productId: line.productId,
+              variantId: line.variantId ?? null,
               lotId: line.lotId ?? null,
             },
           });
@@ -1128,6 +1137,7 @@ export class SalesService {
           data: {
             salesReturnId: salesReturn.id,
             productId: orderLine.productId,
+            variantId: orderLine.variantId || null,
             lotId: orderLine.lotId,
             uomId: orderLine.uomId,
             quantity: retItem.quantity,
@@ -1157,6 +1167,7 @@ export class SalesService {
               organizationId,
               warehouseId: order.warehouseId,
               productId: orderLine.productId,
+              variantId: orderLine.variantId ?? null,
               lotId: orderLine.lotId ?? null,
               movementType: 'IN',
               quantity: returnQtyInBase,
@@ -1174,6 +1185,7 @@ export class SalesService {
               organizationId,
               warehouseId: order.warehouseId,
               productId: orderLine.productId,
+              variantId: orderLine.variantId ?? null,
               lotId: orderLine.lotId ?? null,
             },
           });
@@ -1932,6 +1944,7 @@ export class SalesService {
               const lineTax = l.taxRate ? (lineSubtotal * l.taxRate) / 100 : 0;
               return {
                 productId: l.productId,
+                variantId: l.variantId || null,
                 lotId: l.lotId || null,
                 uomId: l.uomId || defaultUom?.id || '',
                 quantity: l.quantity,
@@ -1988,6 +2001,7 @@ export class SalesService {
           data: {
             salesInvoiceId: salesInvoice.id,
             productId: line.productId,
+            variantId: line.variantId || null,
             lotId: line.lotId || null,
             uomId: lineUomId,
             quantity: line.quantity,
@@ -2033,6 +2047,7 @@ export class SalesService {
               organizationId,
               warehouseId: resolvedWarehouseId,
               productId: line.productId,
+              ...(line.variantId ? { variantId: line.variantId } : {}),
               lotId: { not: null },
               qtyOnHand: { gt: 0 },
             },
@@ -2048,6 +2063,7 @@ export class SalesService {
                 organizationId,
                 warehouseId: resolvedWarehouseId,
                 productId: line.productId,
+                variantId: line.variantId || null,
                 lotId: line.lotId,
               },
             });
@@ -2064,6 +2080,7 @@ export class SalesService {
                 organizationId,
                 warehouseId: resolvedWarehouseId,
                 productId: line.productId,
+                variantId: line.variantId || null,
                 lotId: line.lotId,
                 movementType: 'OUT',
                 quantity: -Math.abs(invoiceQtyInBase),
@@ -2100,6 +2117,7 @@ export class SalesService {
               resolvedWarehouseId,
               product.id,
               invoiceQtyInBase,
+              line.variantId,
             );
 
             for (const alloc of allocations) {
@@ -2108,6 +2126,7 @@ export class SalesService {
                   organizationId,
                   warehouseId: resolvedWarehouseId,
                   productId: line.productId,
+                  variantId: line.variantId || null,
                   lotId: alloc.lotId,
                   movementType: 'OUT',
                   quantity: -Math.abs(alloc.qtyAllocated),
@@ -2126,6 +2145,7 @@ export class SalesService {
                     organizationId,
                     warehouseId: resolvedWarehouseId,
                     productId: line.productId,
+                    variantId: line.variantId || null,
                     lotId: alloc.lotId,
                   },
                 });
@@ -2149,6 +2169,7 @@ export class SalesService {
                 organizationId,
                 warehouseId: resolvedWarehouseId,
                 productId: line.productId,
+                variantId: line.variantId || null,
                 lotId: null,
               },
             });
@@ -2165,6 +2186,7 @@ export class SalesService {
                 organizationId,
                 warehouseId: resolvedWarehouseId,
                 productId: line.productId,
+                variantId: line.variantId || null,
                 lotId: null,
                 movementType: 'OUT',
                 quantity: -Math.abs(invoiceQtyInBase),
@@ -2192,6 +2214,7 @@ export class SalesService {
                   organizationId,
                   warehouseId: resolvedWarehouseId,
                   productId: line.productId,
+                  variantId: line.variantId || null,
                   lotId: null,
                   qtyOnHand: -invoiceQtyInBase,
                   qtyReserved: 0,
@@ -2491,6 +2514,7 @@ export class SalesService {
               const lineTax = l.taxRate ? (lineSubtotal * l.taxRate) / 100 : 0;
               return {
                 productId: l.productId,
+                variantId: l.variantId || null,
                 lotId: l.lotId || null,
                 uomId: l.uomId || defaultUom?.id || '',
                 quantity: l.quantity,
@@ -2649,6 +2673,7 @@ export class SalesService {
 
             validInvoiceLines.push({
               productId: l.productId,
+              variantId: l.variantId || null,
               lotId: l.lotId || null,
               uomId: l.uomId,
               quantity: netQty,

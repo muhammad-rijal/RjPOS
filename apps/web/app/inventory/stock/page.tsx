@@ -42,6 +42,18 @@ interface StockProductSummary {
   currentAvailable: number;
   avgCost: number;
   totalValuation: number;
+  hasVariants?: boolean;
+  variants?: Array<{
+    variantId: string;
+    sku: string;
+    barcode?: string;
+    variantName: string;
+    currentOnHand: number;
+    currentReserved: number;
+    currentAvailable: number;
+    costPrice: number;
+    totalValuation: number;
+  }>;
   lots: ProductLotDetail[];
 }
 
@@ -872,20 +884,37 @@ export default function StockOverviewPage() {
                       <React.Fragment key={item.productId}>
                         <tr style={{ background: isExpanded ? 'var(--bg-subtle)' : undefined }}>
                           <td>
-                            {item.isLotTracked && hasLots && (
+                            {((item.isLotTracked && hasLots) || (item.hasVariants && item.variants && item.variants.length > 0)) && (
                               <button
                                 type="button"
                                 onClick={() => toggleLotExpansion(item.productId)}
                                 className="btn btn-ghost btn-xs"
                                 style={{ width: '26px', height: '26px', padding: 0, fontSize: '12px' }}
-                                title="Tampilkan / Sembunyikan Rincian Lot"
+                                title={item.hasVariants ? 'Tampilkan / Sembunyikan Rincian Varian' : 'Tampilkan / Sembunyikan Rincian Lot'}
                               >
                                 {isExpanded ? '▼' : '►'}
                               </button>
                             )}
                           </td>
                           <td>
-                            <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>{item.name}</div>
+                            <div style={{ fontWeight: 600, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                              <span>{item.name}</span>
+                              {item.hasVariants && item.variants && item.variants.length > 0 && (
+                                <span
+                                  style={{
+                                    fontSize: '10px',
+                                    padding: '2px 6px',
+                                    borderRadius: '4px',
+                                    backgroundColor: 'rgba(37, 141, 203, 0.1)',
+                                    border: '1px solid var(--brand-ocean)',
+                                    color: 'var(--brand-ocean)',
+                                    fontWeight: 700,
+                                  }}
+                                >
+                                  🧩 {item.variants.length} Varian
+                                </span>
+                              )}
+                            </div>
                             <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
                               {item.sku} {item.barcode ? `• Barcode: ${item.barcode}` : ''}
                             </div>
@@ -943,6 +972,60 @@ export default function StockOverviewPage() {
                             </div>
                           </td>
                         </tr>
+
+                        {/* Expandable Variants Breakdown Sub-Rows */}
+                        {isExpanded && item.hasVariants && item.variants && item.variants.length > 0 && (
+                          <tr style={{ background: 'var(--bg-canvas)' }}>
+                            <td></td>
+                            <td colSpan={9} style={{ padding: '10px 16px' }}>
+                              <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: '8px', overflow: 'hidden' }}>
+                                <div style={{ padding: '8px 12px', backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-subtle)', fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                  <span>🧩</span>
+                                  <span>Rincian Stok per Varian Produk ({item.name}):</span>
+                                </div>
+                                <table style={{ width: '100%', fontSize: '12px', borderCollapse: 'collapse' }}>
+                                  <thead>
+                                    <tr style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-muted)' }}>
+                                      <th style={{ textAlign: 'left', padding: '8px 12px' }}>Nama &amp; Kombinasi Varian</th>
+                                      <th style={{ textAlign: 'left', padding: '8px 12px' }}>SKU &amp; Barcode</th>
+                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>Stok Fisik (On-Hand)</th>
+                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>Stok Reserved</th>
+                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>Stok Tersedia</th>
+                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>HPP Satuan</th>
+                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>Total Nilai Stok</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {item.variants.map((v) => (
+                                      <tr key={v.variantId} style={{ borderBottom: '1px dashed var(--border-subtle)' }}>
+                                        <td style={{ padding: '8px 12px', fontWeight: 600 }}>{v.variantName}</td>
+                                        <td style={{ padding: '8px 12px', fontFamily: 'monospace', color: 'var(--brand-ocean)' }}>
+                                          <div>{v.sku}</div>
+                                          {v.barcode && <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>🏷️ {v.barcode}</div>}
+                                        </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 700, color: v.currentOnHand > 0 ? 'var(--text-main)' : 'var(--color-danger)' }}>
+                                          {v.currentOnHand.toLocaleString(currencyLocale)}
+                                        </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'right', color: v.currentReserved > 0 ? 'var(--color-warning)' : 'var(--text-muted)' }}>
+                                          {v.currentReserved.toLocaleString(currencyLocale)}
+                                        </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 700, color: v.currentAvailable > 0 ? 'var(--color-success)' : 'var(--color-danger)' }}>
+                                          {v.currentAvailable.toLocaleString(currencyLocale)}
+                                        </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'right' }}>
+                                          Rp {Math.round(v.costPrice).toLocaleString(currencyLocale)}
+                                        </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                                          Rp {Math.round(v.totalValuation).toLocaleString(currencyLocale)}
+                                        </td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
 
                         {/* Expandable Lot / Batch Details Sub-Rows */}
                         {isExpanded && hasLots && (

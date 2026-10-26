@@ -196,6 +196,7 @@ export class InventoryService {
         organizationId,
         warehouseId: dto.warehouseId,
         productId: dto.productId,
+        variantId: dto.variantId ?? null,
         lotId: dto.lotId ?? null,
       },
     });
@@ -270,6 +271,7 @@ export class InventoryService {
         organizationId,
         warehouseId: dto.warehouseId,
         productId: dto.productId,
+        variantId: dto.variantId ?? null,
         lotId: dto.lotId ?? null,
         movementType: dto.movementType,
         quantity: signedQuantity,
@@ -307,6 +309,7 @@ export class InventoryService {
           organizationId,
           warehouseId: dto.warehouseId,
           productId: dto.productId,
+          variantId: dto.variantId ?? null,
           lotId: dto.lotId ?? null,
           qtyOnHand: newQtyOnHand,
           qtyReserved: currentQtyReserved,
@@ -419,6 +422,7 @@ export class InventoryService {
         const recordDto: RecordStockMovementDto = {
           warehouseId: wh.id,
           productId: prd.id,
+          variantId: item.variantId,
           movementType,
           quantity: Math.abs(item.quantity),
           unitCost: item.unitCost !== undefined && item.unitCost !== null && item.unitCost >= 0 ? item.unitCost : prd.basePurchasePrice,
@@ -463,12 +467,14 @@ export class InventoryService {
     warehouseId: string,
     productId: string,
     lotId?: string,
+    variantId?: string | null,
   ) {
     const movements = await this.db.stockMovement.findMany({
       where: {
         organizationId,
         warehouseId,
         productId,
+        variantId: variantId ?? null,
         lotId: lotId ?? null,
       },
       orderBy: { createdAt: 'asc' },
@@ -502,6 +508,7 @@ export class InventoryService {
         organizationId,
         warehouseId,
         productId,
+        variantId: variantId ?? null,
         lotId: lotId ?? null,
         status: 'ACTIVE',
         expiresAt: { gt: new Date() },
@@ -516,6 +523,7 @@ export class InventoryService {
         organizationId,
         warehouseId,
         productId,
+        variantId: variantId ?? null,
         lotId: lotId ?? null,
       },
     });
@@ -536,6 +544,7 @@ export class InventoryService {
           organizationId,
           warehouseId,
           productId,
+          variantId: variantId ?? null,
           lotId: lotId ?? null,
           qtyOnHand,
           qtyReserved,
@@ -555,6 +564,7 @@ export class InventoryService {
     warehouseId: string,
     productId: string,
     qtyNeeded: number,
+    variantId?: string | null,
   ) {
     const product = await this.db.product.findFirst({
       where: { id: productId, organizationId },
@@ -602,6 +612,7 @@ export class InventoryService {
         organizationId,
         warehouseId,
         productId,
+        ...(variantId ? { variantId } : {}),
         qtyAvailable: { gt: 0 },
       },
       include: { lot: true },
@@ -708,6 +719,7 @@ export class InventoryService {
           organizationId,
           warehouseId: dto.warehouseId,
           productId: dto.productId,
+          variantId: dto.variantId || null,
           lotId: dto.lotId,
         },
       });
@@ -724,6 +736,7 @@ export class InventoryService {
           organizationId,
           warehouseId: dto.warehouseId,
           productId: dto.productId,
+          variantId: dto.variantId || null,
           lotId: dto.lotId,
           cartId: dto.cartId,
           cashierUserId,
@@ -748,12 +761,13 @@ export class InventoryService {
       return reservation;
     }
 
-    // If NO specific lotId is specified: sum all balances for (warehouseId, productId)
+    // If NO specific lotId is specified: sum all balances for (warehouseId, productId, [variantId])
     const balances = await this.db.stockBalance.findMany({
       where: {
         organizationId,
         warehouseId: dto.warehouseId,
         productId: dto.productId,
+        ...(dto.variantId ? { variantId: dto.variantId } : {}),
       },
       orderBy: [{ qtyAvailable: 'desc' }],
     });
@@ -773,6 +787,7 @@ export class InventoryService {
           organizationId,
           warehouseId: dto.warehouseId,
           productId: dto.productId,
+          variantId: dto.variantId || null,
           lotId: null,
           qtyOnHand: 0,
           qtyReserved: dto.qtyReserved,
@@ -786,6 +801,7 @@ export class InventoryService {
           organizationId,
           warehouseId: dto.warehouseId,
           productId: dto.productId,
+          variantId: dto.variantId || null,
           lotId: null,
           cartId: dto.cartId,
           cashierUserId,
@@ -809,6 +825,7 @@ export class InventoryService {
             organizationId,
             warehouseId: dto.warehouseId,
             productId: dto.productId,
+            variantId: dto.variantId || b.variantId || null,
             lotId: b.lotId,
             cartId: dto.cartId,
             cashierUserId,
@@ -1032,6 +1049,7 @@ export class InventoryService {
       warehouseId?: string;
       allowedOutletIds?: string[];
       productId?: string;
+      variantId?: string;
       movementType?: string;
       startDate?: string;
       endDate?: string;
@@ -1051,6 +1069,7 @@ export class InventoryService {
         ? { warehouse: { outletId: { in: filters.allowedOutletIds } } }
         : {}),
       ...(filters.productId ? { productId: filters.productId } : {}),
+      ...(filters.variantId ? { variantId: filters.variantId } : {}),
       ...(filters.movementType ? { movementType: filters.movementType } : {}),
     };
 
@@ -1070,6 +1089,7 @@ export class InventoryService {
         where,
         include: {
           product: { select: { id: true, name: true, sku: true, code: true, baseUom: true } },
+          variant: { select: { id: true, variantName: true, sku: true, barcode: true } },
           warehouse: { select: { id: true, name: true, code: true } },
           lot: { select: { id: true, lotNumber: true, expiryDate: true } },
           actor: { select: { id: true, displayName: true, email: true } },
@@ -1093,6 +1113,7 @@ export class InventoryService {
         referenceId: m.referenceId,
         notes: m.notes,
         product: m.product,
+        variant: m.variant,
         warehouse: m.warehouse,
         lot: m.lot,
         actor: m.actor?.displayName ?? m.actor?.email ?? 'System',
@@ -1146,6 +1167,26 @@ export class InventoryService {
             lot: true,
             warehouse: { include: { outlet: true } },
           },
+        },
+        variants: {
+          where: { isActive: true },
+          include: {
+            combinations: {
+              include: {
+                attributeValue: {
+                  include: { attribute: true },
+                },
+              },
+            },
+            stockBalances: {
+              where: stockBalancesWhere,
+              include: {
+                lot: true,
+                warehouse: { include: { outlet: true } },
+              },
+            },
+          },
+          orderBy: { sku: 'asc' },
         },
       },
       orderBy: { name: 'asc' },
@@ -1213,8 +1254,32 @@ export class InventoryService {
               : Math.abs(m.quantity)),
           0,
         );
-        const totalOnHand = allMovements.length > 0 ? ledgerTotalOnHand : p.stockBalances.reduce((s: number, b: any) => s + b.qtyOnHand, 0);
-        const totalReserved = p.stockBalances.reduce((s: number, b: any) => s + b.qtyReserved, 0);
+        const variantItems = p.hasVariants && p.variants && p.variants.length > 0
+          ? p.variants.map((v: any) => {
+              const vOnHand = v.stockBalances?.reduce((sum: number, b: any) => sum + (b.qtyOnHand || 0), 0) ?? 0;
+              const vReserved = v.stockBalances?.reduce((sum: number, b: any) => sum + (b.qtyReserved || 0), 0) ?? 0;
+              const vAvailable = Math.max(0, vOnHand - vReserved);
+              const vCost = v.costPrice || p.basePurchasePrice || 0;
+              return {
+                variantId: v.id,
+                sku: v.sku,
+                barcode: v.barcode,
+                variantName: v.variantName || v.sku,
+                currentOnHand: vOnHand,
+                currentReserved: vReserved,
+                currentAvailable: vAvailable,
+                costPrice: vCost,
+                totalValuation: vOnHand * vCost,
+              };
+            })
+          : [];
+
+        const variantsTotalOnHand = variantItems.reduce((s: number, v: any) => s + v.currentOnHand, 0);
+        const variantsTotalReserved = variantItems.reduce((s: number, v: any) => s + v.currentReserved, 0);
+
+        const rawOnHand = allMovements.length > 0 ? ledgerTotalOnHand : p.stockBalances.reduce((s: number, b: any) => s + b.qtyOnHand, 0);
+        const totalOnHand = p.hasVariants && variantsTotalOnHand > 0 ? variantsTotalOnHand : rawOnHand;
+        const totalReserved = p.hasVariants && variantsTotalReserved > 0 ? variantsTotalReserved : p.stockBalances.reduce((s: number, b: any) => s + b.qtyReserved, 0);
         const totalAvailable = Math.max(0, totalOnHand - totalReserved);
         const positiveOnHandBalances = p.stockBalances.filter((b: any) => b.qtyOnHand > 0);
         const totalPositiveOnHand = positiveOnHandBalances.reduce((s: number, b: any) => s + b.qtyOnHand, 0);
@@ -1230,6 +1295,8 @@ export class InventoryService {
           categoryName: p.category?.name ?? '-',
           uomName: p.baseUom?.name ?? p.baseUom?.code ?? 'Pcs',
           isLotTracked: p.isLotTracked,
+          hasVariants: Boolean(p.hasVariants),
+          variants: variantItems,
           beginningStock,
           totalIn,
           totalOut,
@@ -1265,7 +1332,7 @@ export class InventoryService {
     return summary;
   }
 
-  async getProductWarehouseStockBreakdown(organizationId: string, productId: string, allowedOutletIds?: string[]) {
+  async getProductWarehouseStockBreakdown(organizationId: string, productId: string, allowedOutletIds?: string[], variantId?: string) {
     const product = await this.db.product.findFirst({
       where: { id: productId, organizationId },
       include: {
@@ -1291,12 +1358,20 @@ export class InventoryService {
 
 
     const balances = await this.db.stockBalance.findMany({
-      where: { organizationId, productId },
-      include: { lot: true, warehouse: true },
+      where: {
+        organizationId,
+        productId,
+        ...(variantId ? { variantId } : {}),
+      },
+      include: { lot: true, warehouse: true, variant: true },
     });
 
     const productMovements = await this.db.stockMovement.findMany({
-      where: { organizationId, productId },
+      where: {
+        organizationId,
+        productId,
+        ...(variantId ? { variantId } : {}),
+      },
     });
 
     const warehouseBreakdown = warehouses.map((wh: any) => {
@@ -1422,6 +1497,7 @@ export class InventoryService {
     startDate?: string,
     endDate?: string,
     allowedOutletIds?: string[],
+    variantId?: string,
   ) {
     const product = await this.db.product.findFirst({
       where: { id: productId, organizationId },
@@ -1436,6 +1512,10 @@ export class InventoryService {
       productId,
     };
 
+    if (variantId) {
+      where.variantId = variantId;
+    }
+
     if (warehouseId) {
       where.warehouseId = warehouseId;
     } else if (allowedOutletIds && allowedOutletIds.length > 0) {
@@ -1444,7 +1524,7 @@ export class InventoryService {
 
     const allMovements = await this.db.stockMovement.findMany({
       where,
-      include: { lot: true, actor: true, warehouse: true },
+      include: { lot: true, actor: true, warehouse: true, variant: true },
       orderBy: { createdAt: 'asc' },
     });
 
@@ -1492,6 +1572,9 @@ export class InventoryService {
           notes: m.notes,
           actor: m.actor?.displayName ?? m.actor?.email ?? 'System',
           lotNumber: m.lot?.lotNumber ?? null,
+          variantId: m.variantId ?? null,
+          variantName: m.variant?.variantName ?? null,
+          variantSku: m.variant?.sku ?? null,
           warehouseName: m.warehouse?.name || '-',
         });
       }
@@ -1504,6 +1587,7 @@ export class InventoryService {
       include: {
         warehouse: { select: { id: true, name: true, code: true } },
         lot: true,
+        variant: true,
       },
     });
 
@@ -1533,18 +1617,20 @@ export class InventoryService {
     const balanceMap = new Map<string, {
       warehouseId: string;
       productId: string;
+      variantId: string | null;
       lotId: string | null;
       qtyOnHand: number;
       avgCost: number;
     }>();
 
     for (const m of movements) {
-      const key = `${m.warehouseId}_${m.productId}_${m.lotId || 'null'}`;
+      const key = `${m.warehouseId}_${m.productId}_${m.variantId || 'null'}_${m.lotId || 'null'}`;
       let item = balanceMap.get(key);
       if (!item) {
         item = {
           warehouseId: m.warehouseId,
           productId: m.productId,
+          variantId: m.variantId || null,
           lotId: m.lotId,
           qtyOnHand: 0,
           avgCost: m.unitCost || 0,
@@ -1585,10 +1671,10 @@ export class InventoryService {
       const lotOrderMap = new Map<string, number>();
       lotsData.forEach((l, idx) => lotOrderMap.set(l.id, idx));
 
-      // Group balances by warehouse and product
+      // Group balances by warehouse, product, and variant
       const whProdMap = new Map<string, typeof balanceMap extends Map<string, infer V> ? V[] : never>();
       for (const [_, item] of balanceMap.entries()) {
-        const wpKey = `${item.warehouseId}_${item.productId}`;
+        const wpKey = `${item.warehouseId}_${item.productId}_${item.variantId || 'null'}`;
         if (!whProdMap.has(wpKey)) whProdMap.set(wpKey, []);
         whProdMap.get(wpKey)!.push(item);
       }
@@ -1624,7 +1710,7 @@ export class InventoryService {
 
     const resMap = new Map<string, number>();
     for (const r of reservations) {
-      const key = `${r.warehouseId}_${r.productId}_${r.lotId || 'null'}`;
+      const key = `${r.warehouseId}_${r.productId}_${r.variantId || 'null'}_${r.lotId || 'null'}`;
       resMap.set(key, (resMap.get(key) || 0) + r.qtyReserved);
     }
 
@@ -1640,7 +1726,10 @@ export class InventoryService {
       const available = bData.qtyOnHand - reserved;
 
       const existing = existingBalances.find(
-        (eb) => eb.warehouseId === bData.warehouseId && eb.productId === bData.productId && (eb.lotId || 'null') === (bData.lotId || 'null'),
+        (eb) => eb.warehouseId === bData.warehouseId &&
+                eb.productId === bData.productId &&
+                (eb.variantId || 'null') === (bData.variantId || 'null') &&
+                (eb.lotId || 'null') === (bData.lotId || 'null'),
       );
 
       if (existing) {
@@ -1659,6 +1748,7 @@ export class InventoryService {
             organizationId,
             warehouseId: bData.warehouseId,
             productId: bData.productId,
+            variantId: bData.variantId || null,
             lotId: bData.lotId,
             qtyOnHand: bData.qtyOnHand,
             qtyReserved: reserved,
@@ -1670,7 +1760,7 @@ export class InventoryService {
     }
 
     for (const eb of existingBalances) {
-      const key = `${eb.warehouseId}_${eb.productId}_${eb.lotId || 'null'}`;
+      const key = `${eb.warehouseId}_${eb.productId}_${eb.variantId || 'null'}_${eb.lotId || 'null'}`;
       if (!processedKeys.has(key)) {
         await this.db.stockBalance.update({
           where: { id: eb.id },
@@ -1774,6 +1864,7 @@ export class InventoryService {
           lines: {
             include: {
               product: { select: { id: true, name: true, sku: true, barcode: true } },
+              variant: { select: { id: true, variantName: true, sku: true, barcode: true } },
               lot: { select: { id: true, lotNumber: true, expiryDate: true } },
             },
           },
@@ -1807,9 +1898,11 @@ export class InventoryService {
         lines: opn.lines.map((l) => ({
           id: l.id,
           productId: l.productId,
+          variantId: l.variantId || undefined,
+          variantName: l.variant?.variantName || undefined,
           productName: l.product?.name || '-',
-          sku: l.product?.sku || '-',
-          barcode: l.product?.barcode || '-',
+          sku: l.variant?.sku || l.product?.sku || '-',
+          barcode: l.variant?.barcode || l.product?.barcode || '-',
           lotId: l.lotId,
           lotNumber: l.lot?.lotNumber || undefined,
           expiryDate: l.lot?.expiryDate ? l.lot.expiryDate.toISOString() : undefined,
@@ -1840,6 +1933,7 @@ export class InventoryService {
         lines: {
           include: {
             product: { select: { id: true, name: true, sku: true, barcode: true } },
+            variant: { select: { id: true, variantName: true, sku: true, barcode: true } },
             lot: { select: { id: true, lotNumber: true, expiryDate: true } },
           },
         },
@@ -1876,9 +1970,11 @@ export class InventoryService {
       lines: opn.lines.map((l) => ({
         id: l.id,
         productId: l.productId,
+        variantId: l.variantId || undefined,
+        variantName: l.variant?.variantName || undefined,
         productName: l.product?.name || '-',
-        sku: l.product?.sku || '-',
-        barcode: l.product?.barcode || '-',
+        sku: l.variant?.sku || l.product?.sku || '-',
+        barcode: l.variant?.barcode || l.product?.barcode || '-',
         lotId: l.lotId,
         lotNumber: l.lot?.lotNumber || undefined,
         expiryDate: l.lot?.expiryDate ? l.lot.expiryDate.toISOString() : undefined,
@@ -1949,6 +2045,7 @@ export class InventoryService {
             organizationId,
             warehouseId: dto.warehouseId,
             productId: line.productId,
+            variantId: line.variantId || null,
             lotId: line.lotId ?? null,
           },
         });
@@ -1962,6 +2059,7 @@ export class InventoryService {
 
         return {
           productId: line.productId,
+          variantId: line.variantId || null,
           lotId: line.lotId || null,
           expectedQty,
           actualQty,
@@ -1990,6 +2088,7 @@ export class InventoryService {
           lines: {
             create: preparedLines.map((l) => ({
               productId: l.productId,
+              variantId: l.variantId || null,
               lotId: l.lotId,
               expectedQty: l.expectedQty,
               actualQty: l.actualQty,
@@ -2035,6 +2134,7 @@ export class InventoryService {
             await this.recordMovement(organizationId, actorUserId, {
               warehouseId: dto.warehouseId,
               productId: line.productId,
+              variantId: line.variantId || undefined,
               lotId: targetLotId,
               movementType: line.varianceQty > 0 ? ('ADJUSTMENT_IN' as any) : ('ADJUSTMENT_OUT' as any),
               quantity: Math.abs(line.varianceQty),
@@ -2255,7 +2355,9 @@ export class InventoryService {
       for (const lineDto of dto.lines) {
         const existingLine = opn.lines.find(
           (l) => ((lineDto as any).id && l.id === (lineDto as any).id) ||
-                 (l.productId === lineDto.productId && (lineDto.lotId ? l.lotId === lineDto.lotId : !l.lotId)),
+                 (l.productId === lineDto.productId &&
+                  (lineDto.variantId ? l.variantId === lineDto.variantId : !l.variantId) &&
+                  (lineDto.lotId ? l.lotId === lineDto.lotId : !l.lotId)),
         );
         const actualQty = Number(lineDto.actualQty);
         if (existingLine) {
@@ -2332,6 +2434,7 @@ export class InventoryService {
             await this.recordMovement(organizationId, actorUserId, {
               warehouseId: refreshed.warehouseId,
               productId: line.productId,
+              variantId: line.variantId || undefined,
               lotId: targetLotId,
               movementType: line.varianceQty > 0 ? ('ADJUSTMENT_IN' as any) : ('ADJUSTMENT_OUT' as any),
               quantity: Math.abs(line.varianceQty),

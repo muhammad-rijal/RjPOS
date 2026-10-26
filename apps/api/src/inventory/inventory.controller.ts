@@ -91,11 +91,13 @@ export class InventoryController {
   getProductWarehouseStockBreakdown(
     @Req() req: AuthenticatedRequest,
     @Param('productId') productId: string,
+    @Query('variantId') variantId?: string,
   ) {
     return this.inventoryService.getProductWarehouseStockBreakdown(
       req.user.organizationId,
       productId,
       req.user.effectiveOutletIds,
+      variantId,
     );
   }
 
@@ -106,6 +108,7 @@ export class InventoryController {
     @Req() req: AuthenticatedRequest,
     @Query('warehouseId') warehouseId?: string,
     @Query('productId') productId?: string,
+    @Query('variantId') variantId?: string,
     @Query('movementType') movementType?: string,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
@@ -116,6 +119,7 @@ export class InventoryController {
       warehouseId,
       allowedOutletIds: req.user.effectiveOutletIds,
       productId,
+      variantId,
       movementType,
       startDate,
       endDate,
@@ -134,6 +138,7 @@ export class InventoryController {
     @Query('warehouseId') warehouseId?: string,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
+    @Query('variantId') variantId?: string,
   ) {
     return this.inventoryService.getStockCard(
       req.user.organizationId,
@@ -142,6 +147,7 @@ export class InventoryController {
       startDate,
       endDate,
       req.user.effectiveOutletIds,
+      variantId,
     );
   }
 

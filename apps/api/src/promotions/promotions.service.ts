@@ -654,7 +654,7 @@ export class PromotionsService {
         continue;
       }
 
-      // Evaluate Odoo Domain Condition Tree if configured
+      // Evaluate Domain Condition Tree if configured
       if (promo.domainConditions) {
         const domainResult = await this.domainEvaluator.evaluateDomain(promo.domainConditions as any, context);
         if (!domainResult.isMatch) {

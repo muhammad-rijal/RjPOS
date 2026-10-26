@@ -24,14 +24,20 @@ import {
   CopyProductOutletFieldDto,
   CreateBrandDto,
   CreateCategoryDto,
+  CreateProductAttributeDto,
+  CreateProductAttributeValueDto,
   CreateProductDto,
   CreateUomConversionDto,
   CreateUomDto,
   ImportProductsDto,
   ProductQueryDto,
+  ProductVariantQueryDto,
   UpdateBrandDto,
   UpdateCategoryDto,
+  UpdateProductAttributeDto,
+  UpdateProductAttributeValueDto,
   UpdateProductDto,
+  UpdateProductVariantDto,
   UpdateUomDto,
   UpsertProductOutletPriceDto,
   UpsertProductWarehouseDto,
@@ -410,6 +416,123 @@ export class CatalogController {
   @ApiBody({ type: ImportProductsDto })
   importProducts(@Req() request: AuthenticatedRequest, @Body() dto: ImportProductsDto) {
     return this.catalogService.importProducts(request.user.sub, dto.items);
+  }
+
+  // ----------------------------------------------------
+  // PRODUCT ATTRIBUTES & VALUES
+  // ----------------------------------------------------
+
+  @Get('attributes')
+  @RequirePermissions('product.view')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'List all product attributes with values' })
+  listAttributes(@Req() request: AuthenticatedRequest) {
+    return this.catalogService.listAttributes(request.user.sub);
+  }
+
+  @Get('attributes/:id')
+  @RequirePermissions('product.view')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Get attribute details by ID' })
+  getAttributeById(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
+    return this.catalogService.getAttributeById(request.user.sub, id);
+  }
+
+  @Post('attributes')
+  @RequirePermissions('product.manage')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Create new product attribute' })
+  createAttribute(@Req() request: AuthenticatedRequest, @Body() dto: CreateProductAttributeDto) {
+    return this.catalogService.createAttribute(request.user.sub, dto);
+  }
+
+  @Put('attributes/:id')
+  @RequirePermissions('product.manage')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Update product attribute' })
+  updateAttribute(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: UpdateProductAttributeDto,
+  ) {
+    return this.catalogService.updateAttribute(request.user.sub, id, dto);
+  }
+
+  @Delete('attributes/:id')
+  @RequirePermissions('product.manage')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Delete product attribute' })
+  deleteAttribute(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
+    return this.catalogService.deleteAttribute(request.user.sub, id);
+  }
+
+  @Post('attributes/:id/values')
+  @RequirePermissions('product.manage')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Add a new value to product attribute' })
+  addAttributeValue(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: CreateProductAttributeValueDto,
+  ) {
+    return this.catalogService.addAttributeValue(request.user.sub, id, dto);
+  }
+
+  @Put('attributes/:id/values/:valId')
+  @RequirePermissions('product.manage')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Update an attribute value' })
+  updateAttributeValue(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Param('valId') valId: string,
+    @Body() dto: UpdateProductAttributeValueDto,
+  ) {
+    return this.catalogService.updateAttributeValue(request.user.sub, id, valId, dto);
+  }
+
+  @Delete('attributes/:id/values/:valId')
+  @RequirePermissions('product.manage')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Delete an attribute value' })
+  deleteAttributeValue(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Param('valId') valId: string,
+  ) {
+    return this.catalogService.deleteAttributeValue(request.user.sub, id, valId);
+  }
+
+  // ----------------------------------------------------
+  // PRODUCT VARIANTS
+  // ----------------------------------------------------
+
+  @Get('variants')
+  @RequirePermissions('product.view')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'List and filter product variants matrix' })
+  listVariants(@Req() request: AuthenticatedRequest, @Query() query: ProductVariantQueryDto) {
+    return this.catalogService.listVariants(request.user.sub, query);
+  }
+
+  @Get('variants/:id')
+  @RequirePermissions('product.view')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Get single product variant details' })
+  getVariantById(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
+    return this.catalogService.getVariantById(request.user.sub, id);
+  }
+
+  @Put('variants/:id')
+  @RequirePermissions('product.manage')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Update product variant (barcode, photo, cost, active)' })
+  updateVariant(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: UpdateProductVariantDto,
+  ) {
+    return this.catalogService.updateVariant(request.user.sub, id, dto);
   }
 }
 

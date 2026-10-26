@@ -22,6 +22,10 @@ export async function seedSettings(prisma: PrismaClient, organizationId: string)
     ['category.manage', 'category', 'manage'],
     ['brand.manage', 'brand', 'manage'],
     ['uom.manage', 'uom', 'manage'],
+    ['attribute.view', 'attribute', 'view'],
+    ['attribute.manage', 'attribute', 'manage'],
+    ['variant.view', 'variant', 'view'],
+    ['variant.manage', 'variant', 'manage'],
     ['customer.view', 'customer', 'view'],
     ['customer.manage', 'customer', 'manage'],
     ['supplier.view', 'supplier', 'view'],
@@ -80,6 +84,7 @@ export async function seedSettings(prisma: PrismaClient, organizationId: string)
       permissions: [
         'company.view', 'company.manage', 'outlet.manage', 'warehouse.manage', 'register.manage', 'numbering.manage',
         'product.view', 'product.manage', 'category.manage', 'brand.manage', 'uom.manage',
+        'attribute.view', 'attribute.manage', 'variant.view', 'variant.manage',
         'customer.view', 'customer.manage', 'supplier.view', 'supplier.manage', 'customer.view_sensitive', 'supplier.view_sensitive', 'sensitive_data.export',
         'member-level.manage', 'payment-method.manage', 'payment-term.manage', 'tax.manage', 'sales-channel.manage',
         'inventory.view', 'inventory.manage', 'purchase.view', 'purchase.manage',

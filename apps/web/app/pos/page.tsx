@@ -62,6 +62,9 @@ interface PosProduct {
     toUom?: { id: string; code: string; name: string };
   }>;
   type?: string;
+  hasVariants?: boolean;
+  variants?: any[];
+  attributeLines?: any[];
   comboItems?: Array<{
     id: string;
     quantity: number;
@@ -85,6 +88,9 @@ interface Category {
 interface CartLine {
   id: string;
   productId: string;
+  variantId?: string | null;
+  variant?: any;
+  variantName?: string | null;
   lotId?: string | null;
   lot?: { id: string; lotNumber: string; expiryDate?: string } | null;
   product?: PosProduct;
@@ -369,6 +375,13 @@ export default function PosPage() {
   const [shiftClosingNotes, setShiftClosingNotes] = useState('');
   const [closingShiftProgress, setClosingShiftProgress] = useState(false);
 
+  // Variant Selection Modal State
+  const [variantModalOpen, setVariantModalOpen] = useState(false);
+  const [variantModalProduct, setVariantModalProduct] = useState<PosProduct | null>(null);
+  const [selectedVariantAttributes, setSelectedVariantAttributes] = useState<Record<string, string>>({});
+  const [variantQty, setVariantQty] = useState(1);
+  const [addingVariantInProgress, setAddingVariantInProgress] = useState(false);
+
   // Barcode Scanner Handler
   const handleBarcodeScanned = async (barcode: string) => {
     if (!activeSession || !cart) {
@@ -381,8 +394,24 @@ export default function PosPage() {
       (p) =>
         (p.barcode && p.barcode.trim().toLowerCase() === normalized) ||
         (p.sku && p.sku.trim().toLowerCase() === normalized) ||
-        (p.code && p.code.trim().toLowerCase() === normalized)
+        (p.code && p.code.trim().toLowerCase() === normalized) ||
+        (p.variants?.some((v: any) =>
+          (v.barcode && v.barcode.trim().toLowerCase() === normalized) ||
+          (v.sku && v.sku.trim().toLowerCase() === normalized)
+        ))
     );
+
+    let resolvedVariantId: string | undefined = undefined;
+    if (found && found.hasVariants && found.variants) {
+      const matchV = found.variants.find(
+        (v: any) =>
+          (v.barcode && v.barcode.trim().toLowerCase() === normalized) ||
+          (v.sku && v.sku.trim().toLowerCase() === normalized)
+      );
+      if (matchV) {
+        resolvedVariantId = matchV.id;
+      }
+    }
 
     if (!found) {
       try {
@@ -394,15 +423,30 @@ export default function PosPage() {
           (p: any) =>
             (p.barcode && p.barcode.trim().toLowerCase() === normalized) ||
             (p.sku && p.sku.trim().toLowerCase() === normalized) ||
-            (p.code && p.code.trim().toLowerCase() === normalized)
+            (p.code && p.code.trim().toLowerCase() === normalized) ||
+            (p.variants?.some((v: any) =>
+              (v.barcode && v.barcode.trim().toLowerCase() === normalized) ||
+              (v.sku && v.sku.trim().toLowerCase() === normalized)
+            ))
         ) || list[0];
+
+        if (found && found.hasVariants && found.variants) {
+          const matchV = found.variants.find(
+            (v: any) =>
+              (v.barcode && v.barcode.trim().toLowerCase() === normalized) ||
+              (v.sku && v.sku.trim().toLowerCase() === normalized)
+          );
+          if (matchV) {
+            resolvedVariantId = matchV.id;
+          }
+        }
       } catch (e) {
         console.warn('Barcode query error:', e);
       }
     }
 
     if (found) {
-      await handleAddToCart(found);
+      await handleAddToCart(found, resolvedVariantId);
       showNotification('success', `📦 ${found.name} (${found.sku || barcode}) ${locale === 'id' ? 'ditambahkan' : 'added'}`);
     } else {
       soundSynthesizer.playScanError();
@@ -1169,16 +1213,48 @@ export default function PosPage() {
     }
   };
 
-  // Add Item to Cart
-  const handleAddToCart = async (product: PosProduct) => {
+  // Add Item to Cart (with variantId support)
+  const handleAddToCart = async (product: PosProduct, variantId?: string) => {
     if (!activeSession || !cart) {
       showNotification('error', 'Silakan buka sesi kasir terlebih dahulu untuk mulai bertransaksi.');
       setOpenSessionModal(true);
       return;
     }
+
+    // If product has variants and no specific variant is selected, open VariantSelectionModal
+    if (product.hasVariants && !variantId) {
+      let prodDetail = product;
+      if (!product.attributeLines || product.attributeLines.length === 0 || !product.variants) {
+        try {
+          const fetched = await api.get<any>(`/catalog/products/${product.id}`);
+          if (fetched) prodDetail = fetched;
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      // Pre-select first value for each attribute line
+      const initialAttrs: Record<string, string> = {};
+      if (prodDetail.attributeLines) {
+        for (const line of prodDetail.attributeLines) {
+          const firstVal = line.values?.[0]?.attributeValueId || line.attribute?.values?.[0]?.id;
+          if (firstVal) {
+            initialAttrs[line.attributeId] = firstVal;
+          }
+        }
+      }
+
+      setSelectedVariantAttributes(initialAttrs);
+      setVariantModalProduct(prodDetail);
+      setVariantQty(1);
+      setVariantModalOpen(true);
+      return;
+    }
+
     try {
       const res = await api.post<PosCart>(`/pos/carts/${cart.id}/items`, {
         productId: product.id,
+        variantId: variantId || undefined,
         quantity: 1,
       });
       setCart(res);
@@ -2188,7 +2264,19 @@ export default function PosPage() {
                             {prod.name.substring(0, 2).toUpperCase()}
                           </div>
                         )}
-                        {isCombo ? (
+                        {prod.hasVariants ? (
+                          <span
+                            className="stock-pill"
+                            style={{
+                              background: 'rgba(37, 141, 203, 0.45)',
+                              color: '#fff',
+                              borderColor: 'var(--brand-ocean)',
+                              fontWeight: 700,
+                            }}
+                          >
+                            🧩 Multi-Varian
+                          </span>
+                        ) : isCombo ? (
                           <span
                             className="stock-pill"
                             style={{
@@ -2222,7 +2310,25 @@ export default function PosPage() {
                           {prod.name}
                         </div>
                         <div className="product-card-price" style={{ display: 'flex', alignItems: 'baseline', gap: '3px' }}>
-                          <span>{formatCurrency(prod.price ?? prod.baseSellingPrice ?? 0)}</span>
+                          {(() => {
+                            if (prod.hasVariants && prod.variants && prod.variants.length > 0) {
+                              const activeVariants = prod.variants.filter((v: any) => v.isActive !== false);
+                              const prices = activeVariants
+                                .map((v: any) => Number(v.finalPrice ?? (Number(prod.price ?? prod.baseSellingPrice ?? 0) + Number(v.priceExtraTotal ?? v.priceExtra ?? 0))))
+                                .filter((p: number) => !isNaN(p) && p > 0);
+
+                              if (prices.length > 0) {
+                                const minP = Math.min(...prices);
+                                const maxP = Math.max(...prices);
+                                return (
+                                  <span style={{ fontWeight: 800 }}>
+                                    {minP < maxP ? `Mulai ${formatCurrency(minP)}` : formatCurrency(minP)}
+                                  </span>
+                                );
+                              }
+                            }
+                            return <span>{formatCurrency(prod.price ?? prod.baseSellingPrice ?? 0)}</span>;
+                          })()}
                           {(prod.baseUom?.code || prod.uom?.code) && (
                             <span style={{ fontSize: '11px', fontWeight: 500, color: 'var(--text-muted)' }}>
                               /{prod.baseUom?.code || prod.uom?.code}
@@ -2332,6 +2438,23 @@ export default function PosPage() {
                         <strong style={{ display: 'block', fontSize: '13px', lineHeight: '1.35', color: 'var(--text-main)' }}>
                           {line.product?.name || line.productName || products.find((p) => p.id === line.productId)?.name || 'Produk'}
                         </strong>
+                        {line.variantName && (
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginTop: '3px' }}>
+                            <span
+                              style={{
+                                fontSize: '11px',
+                                fontWeight: 700,
+                                color: 'var(--brand-ocean)',
+                                backgroundColor: 'rgba(37, 141, 203, 0.1)',
+                                padding: '2px 7px',
+                                borderRadius: '4px',
+                                border: '1px solid rgba(37, 141, 203, 0.25)',
+                              }}
+                            >
+                              🧩 {line.variantName}
+                            </span>
+                          </div>
+                        )}
                         <div className="text-xs text-muted" style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '2px' }}>
                           <div>
                             {formatCurrency(line.unitPrice)} x {line.quantity} {line.product?.baseUom?.code || line.uom?.code || line.uomName || ''}
@@ -5050,6 +5173,443 @@ export default function PosPage() {
         onConfirm={handleConfirmClearCart}
         onClose={() => setClearCartConfirmOpen(false)}
       />
+
+      {/* Variant Selection Modal */}
+      <ModalPortal isOpen={variantModalOpen && !!variantModalProduct} onClose={() => setVariantModalOpen(false)} zIndex={100000}>
+        {variantModalProduct && (() => {
+          const lines = variantModalProduct.attributeLines || [];
+          const variants = variantModalProduct.variants || [];
+
+          // Find variant matching current selection
+          const matchedVariant = variants.find((v: any) => {
+            if (!v.isActive) return false;
+            return Object.entries(selectedVariantAttributes).every(([attrId, valId]) => {
+              return v.combinations?.some((c: any) =>
+                (c.attributeValue?.id === valId || c.attributeValueId === valId) &&
+                (c.attributeValue?.attributeId === attrId || c.attributeValue?.attribute?.id === attrId)
+              );
+            });
+          });
+
+          const basePrice = Number(variantModalProduct.price ?? variantModalProduct.baseSellingPrice ?? 0);
+          const extraPrice = matchedVariant ? (Number(matchedVariant.priceExtraTotal ?? matchedVariant.priceExtra) || 0) : 0;
+          const finalPrice = matchedVariant
+            ? (Number(matchedVariant.finalPrice) || (basePrice + extraPrice))
+            : basePrice;
+          const subtotalVariant = finalPrice * variantQty;
+
+          const handleAddVariantToCart = async () => {
+            if (!matchedVariant || !cart) return;
+            setAddingVariantInProgress(true);
+            try {
+              const res = await api.post<PosCart>(`/pos/carts/${cart.id}/items`, {
+                productId: variantModalProduct.id,
+                variantId: matchedVariant.id,
+                quantity: variantQty,
+              });
+              setCart(res);
+              syncToCustomerDisplay(res, 'SCANNING');
+              setVariantModalOpen(false);
+              showNotification('success', `🧩 ${variantModalProduct.name} - ${matchedVariant.name || matchedVariant.sku} (${variantQty}x) ditambahkan`);
+            } catch (err: any) {
+              showNotification('error', err.message || 'Gagal menambahkan varian ke keranjang');
+            } finally {
+              setAddingVariantInProgress(false);
+            }
+          };
+
+          return (
+            <div
+              className="modal-card"
+              style={{
+                maxWidth: '560px',
+                width: '92vw',
+                backgroundColor: 'var(--bg-surface)',
+                borderRadius: '16px',
+                border: '1px solid var(--border-strong)',
+                boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
+                overflow: 'hidden',
+                margin: 'auto',
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div
+                style={{
+                  padding: '16px 20px',
+                  backgroundColor: 'var(--bg-subtle)',
+                  borderBottom: '1px solid var(--border-subtle)',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div
+                    style={{
+                      width: '42px',
+                      height: '42px',
+                      borderRadius: '10px',
+                      backgroundColor: 'rgba(37, 141, 203, 0.12)',
+                      display: 'grid',
+                      placeItems: 'center',
+                      fontSize: '20px',
+                      color: 'var(--brand-ocean)',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {variantModalProduct.imageUrl ? (
+                      <img src={variantModalProduct.imageUrl} alt={variantModalProduct.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : (
+                      '🧩'
+                    )}
+                  </div>
+                  <div>
+                    <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+                      Pilih Varian: {variantModalProduct.name}
+                    </h3>
+                    <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
+                      SKU: {matchedVariant?.sku || variantModalProduct.sku} • {matchedVariant ? `Harga: ${formatCurrency(finalPrice)}` : `Dasar: ${formatCurrency(basePrice)}`}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setVariantModalOpen(false)}
+                  className="btn btn-ghost btn-sm"
+                  style={{ borderRadius: '50%', width: '30px', height: '30px', padding: 0 }}
+                >
+                  ✕
+                </button>
+              </div>
+
+              {/* Attributes Selection Body */}
+              <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '18px', maxHeight: '60vh', overflowY: 'auto' }}>
+                {lines.map((line: any) => {
+                  const attr = line.attribute;
+                  const attrId = line.attributeId || attr?.id;
+                  const currentSelectedValId = selectedVariantAttributes[attrId];
+                  const displayType = attr?.displayType || 'BUTTON';
+                  const valuesList = line.values && line.values.length > 0
+                    ? line.values.map((v: any) => ({
+                        id: v.attributeValueId || v.id,
+                        name: v.attributeValue?.name || v.name,
+                        code: v.attributeValue?.code || v.code,
+                        colorHex: v.attributeValue?.colorHex || v.colorHex,
+                        priceExtra: v.priceExtra || 0,
+                      }))
+                    : (attr?.values || []);
+
+                  return (
+                    <div key={attrId} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span>🏷️</span>
+                        <span>{attr?.name || 'Atribut'}:</span>
+                      </div>
+
+                      {displayType === 'SELECT' ? (
+                        <div style={{ width: '100%' }}>
+                          <select
+                            className="form-select"
+                            value={currentSelectedValId || ''}
+                            onChange={(e) =>
+                              setSelectedVariantAttributes((prev) => ({ ...prev, [attrId]: e.target.value }))
+                            }
+                            style={{
+                              width: '100%',
+                              padding: '10px 14px',
+                              borderRadius: '8px',
+                              border: currentSelectedValId ? '2px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
+                              backgroundColor: 'var(--bg-card)',
+                              color: 'var(--text-main)',
+                              fontSize: '13px',
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <option value="">-- Pilih {attr?.name || 'Opsi'} --</option>
+                            {valuesList.map((val: any) => {
+                              const valExtra = Number(val.priceExtra) || 0;
+                              const extraText = valExtra !== 0 ? ` (${valExtra > 0 ? `+${formatCurrency(valExtra)}` : formatCurrency(valExtra)})` : '';
+                              return (
+                                <option key={val.id} value={val.id}>
+                                  {val.name}{extraText}
+                                </option>
+                              );
+                            })}
+                          </select>
+                        </div>
+                      ) : displayType === 'RADIO' ? (
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '8px', width: '100%' }}>
+                          {valuesList.map((val: any) => {
+                            const isSelected = currentSelectedValId === val.id;
+                            const valExtra = Number(val.priceExtra) || 0;
+                            return (
+                              <label
+                                key={val.id}
+                                onClick={() => setSelectedVariantAttributes((prev) => ({ ...prev, [attrId]: val.id }))}
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: '10px',
+                                  padding: '10px 14px',
+                                  borderRadius: '8px',
+                                  border: isSelected ? '2px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
+                                  backgroundColor: isSelected ? 'rgba(37, 141, 203, 0.1)' : 'var(--bg-canvas)',
+                                  cursor: 'pointer',
+                                  transition: 'all 0.15s ease',
+                                }}
+                              >
+                                <input
+                                  type="radio"
+                                  name={`attr-${attrId}`}
+                                  checked={isSelected}
+                                  onChange={() => setSelectedVariantAttributes((prev) => ({ ...prev, [attrId]: val.id }))}
+                                  style={{ cursor: 'pointer', width: '16px', height: '16px', accentColor: 'var(--brand-ocean)' }}
+                                />
+                                {val.colorHex && (
+                                  <span
+                                    style={{
+                                      width: '14px',
+                                      height: '14px',
+                                      borderRadius: '50%',
+                                      backgroundColor: val.colorHex,
+                                      border: '1px solid rgba(0,0,0,0.2)',
+                                      display: 'inline-block',
+                                    }}
+                                  />
+                                )}
+                                <span style={{ fontSize: '13px', fontWeight: isSelected ? 700 : 500, color: 'var(--text-main)', flex: 1 }}>
+                                  {val.name}
+                                </span>
+                                {valExtra !== 0 && (
+                                  <span style={{ fontSize: '11px', color: valExtra > 0 ? '#10B981' : '#EF4444', fontWeight: 700 }}>
+                                    {valExtra > 0 ? `+${formatCurrency(valExtra)}` : formatCurrency(valExtra)}
+                                  </span>
+                                )}
+                              </label>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                          {valuesList.map((val: any) => {
+                            const isSelected = currentSelectedValId === val.id;
+                            const valExtra = Number(val.priceExtra) || 0;
+
+                            if (displayType === 'COLOR' && val.colorHex) {
+                              return (
+                                <button
+                                  key={val.id}
+                                  type="button"
+                                  onClick={() =>
+                                    setSelectedVariantAttributes((prev) => ({ ...prev, [attrId]: val.id }))
+                                  }
+                                  title={`${val.name}${valExtra !== 0 ? ` (${valExtra > 0 ? `+${formatCurrency(valExtra)}` : formatCurrency(valExtra)})` : ''}`}
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '8px',
+                                    padding: '6px 14px',
+                                    borderRadius: '24px',
+                                    border: isSelected ? '2px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
+                                    backgroundColor: isSelected ? 'rgba(37, 141, 203, 0.14)' : 'var(--bg-canvas)',
+                                    cursor: 'pointer',
+                                    boxShadow: isSelected ? '0 0 0 2px rgba(37, 141, 203, 0.25)' : 'none',
+                                    transition: 'all 0.15s ease',
+                                  }}
+                                >
+                                  <span
+                                    style={{
+                                      width: '18px',
+                                      height: '18px',
+                                      borderRadius: '50%',
+                                      backgroundColor: val.colorHex,
+                                      border: '1px solid rgba(0,0,0,0.25)',
+                                      display: 'inline-block',
+                                      boxShadow: isSelected ? 'inset 0 0 0 2px #fff' : 'none',
+                                    }}
+                                  />
+                                  <span style={{ fontSize: '12px', fontWeight: isSelected ? 800 : 600, color: 'var(--text-main)' }}>
+                                    {val.name}
+                                  </span>
+                                  {valExtra !== 0 && (
+                                    <span style={{ fontSize: '10px', color: valExtra > 0 ? '#10B981' : '#EF4444', fontWeight: 700 }}>
+                                      {valExtra > 0 ? `+${formatCurrency(valExtra)}` : formatCurrency(valExtra)}
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            }
+
+                            return (
+                              <button
+                                key={val.id}
+                                type="button"
+                                onClick={() =>
+                                  setSelectedVariantAttributes((prev) => ({ ...prev, [attrId]: val.id }))
+                                }
+                                style={{
+                                  padding: '8px 14px',
+                                  borderRadius: '8px',
+                                  border: isSelected ? '2px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
+                                  backgroundColor: isSelected ? 'rgba(37, 141, 203, 0.12)' : 'var(--bg-canvas)',
+                                  color: isSelected ? 'var(--brand-ocean)' : 'var(--text-main)',
+                                  fontWeight: isSelected ? 800 : 500,
+                                  fontSize: '13px',
+                                  cursor: 'pointer',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '6px',
+                                  transition: 'all 0.15s ease',
+                                }}
+                              >
+                                <span>{val.name}</span>
+                                {valExtra !== 0 && (
+                                  <span style={{ fontSize: '10px', color: valExtra > 0 ? '#10B981' : '#EF4444', fontWeight: 700 }}>
+                                    ({valExtra > 0 ? `+${formatCurrency(valExtra)}` : formatCurrency(valExtra)})
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {/* Resolved Variant Details Card */}
+                {matchedVariant ? (
+                  <div
+                    style={{
+                      padding: '14px',
+                      borderRadius: '10px',
+                      backgroundColor: 'var(--bg-canvas)',
+                      border: '1px solid var(--border-subtle)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '8px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>SKU Varian:</div>
+                        <div style={{ fontSize: '13px', fontWeight: 700, fontFamily: 'monospace', color: 'var(--brand-ocean)' }}>
+                          {matchedVariant.sku}
+                        </div>
+                      </div>
+
+                      <div style={{ textAlign: 'right' }}>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Harga Satuan:</div>
+                        <div style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text-main)' }}>
+                          {formatCurrency(finalPrice)}
+                          {extraPrice !== 0 && (
+                            <span style={{ fontSize: '11px', marginLeft: '4px', color: extraPrice > 0 ? '#10B981' : '#EF4444' }}>
+                              ({extraPrice > 0 ? `+${formatCurrency(extraPrice)}` : formatCurrency(extraPrice)})
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {matchedVariant.barcode && (
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
+                        🏷️ Barcode: {matchedVariant.barcode}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      padding: '12px 16px',
+                      borderRadius: '8px',
+                      backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                      border: '1px solid #EF4444',
+                      color: '#EF4444',
+                      fontSize: '13px',
+                      fontWeight: 600,
+                    }}
+                  >
+                    ⚠️ Kombinasi opsi ini tidak tersedia dalam stok atau dinonaktifkan. Silakan pilih opsi lain.
+                  </div>
+                )}
+
+                {/* Quantity Stepper */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '8px', borderTop: '1px solid var(--border-subtle)' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)' }}>
+                    Jumlah Pembelian:
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => setVariantQty((prev) => Math.max(1, prev - 1))}
+                      style={{ width: '32px', height: '32px', padding: 0, fontWeight: 800, fontSize: '16px' }}
+                    >
+                      -
+                    </button>
+                    <span style={{ fontSize: '16px', fontWeight: 800, minWidth: '32px', textAlign: 'center' }}>
+                      {variantQty}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => setVariantQty((prev) => prev + 1)}
+                      style={{ width: '32px', height: '32px', padding: 0, fontWeight: 800, fontSize: '16px' }}
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div
+                style={{
+                  padding: '14px 20px',
+                  backgroundColor: 'var(--bg-subtle)',
+                  borderTop: '1px solid var(--border-subtle)',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Total Subtotal:</div>
+                  <div style={{ fontSize: '18px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                    {formatCurrency(subtotalVariant)}
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => setVariantModalOpen(false)}
+                    disabled={addingVariantInProgress}
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={!matchedVariant || addingVariantInProgress}
+                    onClick={handleAddVariantToCart}
+                    style={{ fontWeight: 700, minWidth: '150px' }}
+                  >
+                    {addingVariantInProgress ? 'Menambahkan...' : '+ Tambah ke Keranjang'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+      </ModalPortal>
 
       {/* Hardware Settings & Diagnostics Modal */}
       <HardwareSettingsModal

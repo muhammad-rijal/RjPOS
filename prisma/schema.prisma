@@ -301,6 +301,9 @@ model Organization {
   brands            Brand[]
   uoms              Uom[]
   products          Product[]
+  productAttributes ProductAttribute[]
+  productAttributeValues ProductAttributeValue[]
+  productVariants   ProductVariant[]
   memberLevels      MemberLevel[]
   customers         Customer[]
   suppliers         Supplier[]
@@ -648,6 +651,7 @@ model Product {
   blockNegativeStock Boolean?
   isLotTracked      Boolean                @default(false)
   isExpiryTracked   Boolean                @default(false)
+  hasVariants       Boolean                @default(false)
   isArchived        Boolean                @default(false)
   archivedAt        DateTime?
   createdAt         DateTime               @default(now())
@@ -659,6 +663,8 @@ model Product {
   warehouseSettings ProductWarehouse[]
   outletPrices      ProductOutletPrice[]
   uomConversions    ProductUomConversion[]
+  attributeLines    ProductAttributeLine[]
+  variants          ProductVariant[]
   lots              ProductLot[]
   stockMovements    StockMovement[]
   stockBalances     StockBalance[]
@@ -754,6 +760,118 @@ model ProductComboItem {
 
   @@unique([comboProductId, componentProductId])
   @@map("product_combo_items")
+}
+
+model ProductAttribute {
+  id             String                  @id @default(cuid())
+  organizationId String
+  code           String                  @db.VarChar(50)
+  name           String                  @db.VarChar(100)
+  displayType    String                  @default("SELECT") @db.VarChar(30) // SELECT, RADIO, COLOR, BUTTON
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+  organization   Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  values         ProductAttributeValue[]
+  lines          ProductAttributeLine[]
+
+  @@unique([organizationId, code])
+  @@map("product_attributes")
+}
+
+model ProductAttributeValue {
+  id                  String                       @id @default(cuid())
+  organizationId      String
+  attributeId         String
+  code                String                       @db.VarChar(50)
+  name                String                       @db.VarChar(100)
+  colorHex            String?                      @db.VarChar(20)
+  sortOrder           Int                          @default(0)
+  createdAt           DateTime                     @default(now())
+  updatedAt           DateTime                     @updatedAt
+  organization        Organization                 @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  attribute           ProductAttribute             @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+  lineValues          ProductAttributeLineValue[]
+  variantCombinations ProductVariantCombination[]
+
+  @@unique([attributeId, code])
+  @@map("product_attribute_values")
+}
+
+model ProductAttributeLine {
+  id          String                      @id @default(cuid())
+  productId   String
+  attributeId String
+  createdAt   DateTime                    @default(now())
+  updatedAt   DateTime                    @updatedAt
+  product     Product                     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  attribute   ProductAttribute            @relation(fields: [attributeId], references: [id], onDelete: Restrict)
+  values      ProductAttributeLineValue[]
+
+  @@unique([productId, attributeId])
+  @@map("product_attribute_lines")
+}
+
+model ProductAttributeLineValue {
+  id               String                @id @default(cuid())
+  attributeLineId  String
+  attributeValueId String
+  priceExtra       Float                 @default(0)
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+  attributeLine    ProductAttributeLine  @relation(fields: [attributeLineId], references: [id], onDelete: Cascade)
+  attributeValue   ProductAttributeValue @relation(fields: [attributeValueId], references: [id], onDelete: Restrict)
+
+  @@unique([attributeLineId, attributeValueId])
+  @@map("product_attribute_line_values")
+}
+
+model ProductVariant {
+  id                String                      @id @default(cuid())
+  organizationId    String
+  productId         String
+  sku               String                      @db.VarChar(100)
+  barcode           String?                     @db.VarChar(100)
+  variantName       String                      @db.VarChar(200)
+  imageUrl          String?                     @db.LongText
+  priceExtraTotal   Float                       @default(0)
+  finalPrice        Float                       @default(0)
+  costPrice         Float                       @default(0)
+  weight            Float?                      @default(0)
+  isActive          Boolean                     @default(true)
+  createdAt         DateTime                    @default(now())
+  updatedAt         DateTime                    @updatedAt
+  organization      Organization                @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  product           Product                     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  combinations      ProductVariantCombination[]
+  lots              ProductLot[]
+  stockMovements    StockMovement[]
+  stockBalances     StockBalance[]
+  reservations      StockReservation[]
+  poLines           PurchaseOrderLine[]
+  receiptLines      PurchaseReceiptLine[]
+  adjustmentLines   StockAdjustmentLine[]
+  opnameLines       StockOpnameLine[]
+  transferLines     StockTransferLine[]
+  posCartLines      PosCartLine[]
+  salesOrderLines   SalesOrderLine[]
+  salesInvoiceLines SalesInvoiceLine[]
+  salesReturnLines  SalesReturnLine[]
+
+  @@unique([organizationId, sku])
+  @@unique([organizationId, barcode])
+  @@index([organizationId, productId])
+  @@map("product_variants")
+}
+
+model ProductVariantCombination {
+  id               String                @id @default(cuid())
+  variantId        String
+  attributeValueId String
+  variant          ProductVariant        @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  attributeValue   ProductAttributeValue @relation(fields: [attributeValueId], references: [id], onDelete: Restrict)
+
+  @@unique([variantId, attributeValueId])
+  @@map("product_variant_combinations")
 }
 
 model Role {
@@ -1013,6 +1131,7 @@ model ProductLot {
   id              String                 @id @default(cuid())
   organizationId  String
   productId       String
+  variantId       String?
   lotNumber       String                 @db.VarChar(100)
   manufactureDate DateTime?
   expiryDate      DateTime?
@@ -1021,6 +1140,7 @@ model ProductLot {
   updatedAt       DateTime               @updatedAt
   organization    Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   product         Product                @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant         ProductVariant?        @relation(fields: [variantId], references: [id], onDelete: Restrict)
   supplier        Supplier?              @relation(fields: [supplierId], references: [id], onDelete: Restrict)
   stockMovements  StockMovement[]
   stockBalances   StockBalance[]
@@ -1035,6 +1155,7 @@ model ProductLot {
   salesReturnLines SalesReturnLine[]
 
   @@unique([organizationId, productId, lotNumber])
+  @@index([organizationId, variantId])
   @@map("product_lots")
 }
 
@@ -1043,6 +1164,7 @@ model StockMovement {
   organizationId String
   warehouseId    String
   productId      String
+  variantId      String?
   lotId          String?
   movementType   StockMovementType
   quantity       Float
@@ -1056,31 +1178,35 @@ model StockMovement {
   organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   warehouse      Warehouse         @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
   product        Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant        ProductVariant?   @relation(fields: [variantId], references: [id], onDelete: Restrict)
   lot            ProductLot?       @relation(fields: [lotId], references: [id], onDelete: Restrict)
   actor          User              @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
 
   @@index([organizationId, warehouseId, productId])
+  @@index([organizationId, warehouseId, variantId])
   @@index([referenceType, referenceId])
   @@map("stock_movements")
 }
 
 model StockBalance {
-  id             String       @id @default(cuid())
+  id             String          @id @default(cuid())
   organizationId String
   warehouseId    String
   productId      String
+  variantId      String?
   lotId          String?
-  qtyOnHand      Float        @default(0)
-  qtyReserved    Float        @default(0)
-  qtyAvailable   Float        @default(0)
-  avgCost        Float        @default(0)
-  updatedAt      DateTime     @updatedAt
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  warehouse      Warehouse    @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
-  product        Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
-  lot            ProductLot?  @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  qtyOnHand      Float           @default(0)
+  qtyReserved    Float           @default(0)
+  qtyAvailable   Float           @default(0)
+  avgCost        Float           @default(0)
+  updatedAt      DateTime        @updatedAt
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  warehouse      Warehouse       @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  product        Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant        ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  lot            ProductLot?     @relation(fields: [lotId], references: [id], onDelete: Restrict)
 
-  @@unique([organizationId, warehouseId, productId, lotId])
+  @@unique([organizationId(length: 36), warehouseId(length: 36), productId(length: 36), variantId(length: 36), lotId(length: 36)])
   @@map("stock_balances")
 }
 
@@ -1089,6 +1215,7 @@ model StockReservation {
   organizationId String
   warehouseId    String
   productId      String
+  variantId      String?
   lotId          String?
   cartId         String            @db.VarChar(100)
   cashierUserId  String
@@ -1100,6 +1227,7 @@ model StockReservation {
   organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   warehouse      Warehouse         @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
   product        Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant        ProductVariant?   @relation(fields: [variantId], references: [id], onDelete: Restrict)
   lot            ProductLot?       @relation(fields: [lotId], references: [id], onDelete: Restrict)
   cashier        User              @relation(fields: [cashierUserId], references: [id], onDelete: Restrict)
 
@@ -1142,6 +1270,7 @@ model PurchaseOrderLine {
   id              String            @id @default(cuid())
   purchaseOrderId String
   productId       String
+  variantId       String?
   uomId           String
   qtyOrdered      Float
   qtyReceived     Float             @default(0)
@@ -1151,6 +1280,7 @@ model PurchaseOrderLine {
   subtotal        Float             @default(0)
   purchaseOrder   PurchaseOrder     @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
   product         Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant         ProductVariant?   @relation(fields: [variantId], references: [id], onDelete: Restrict)
   uom             Uom               @relation(fields: [uomId], references: [id], onDelete: Restrict)
   receiptLines    PurchaseReceiptLine[]
 
@@ -1187,6 +1317,7 @@ model PurchaseReceiptLine {
   purchaseReceiptId String
   poLineId          String?
   productId         String
+  variantId         String?
   lotId             String?
   uomId             String
   qtyReceived       Float
@@ -1195,6 +1326,7 @@ model PurchaseReceiptLine {
   purchaseReceipt   PurchaseReceipt   @relation(fields: [purchaseReceiptId], references: [id], onDelete: Restrict)
   poLine            PurchaseOrderLine? @relation(fields: [poLineId], references: [id], onDelete: Restrict)
   product           Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant           ProductVariant?   @relation(fields: [variantId], references: [id], onDelete: Restrict)
   lot               ProductLot?       @relation(fields: [lotId], references: [id], onDelete: Restrict)
   uom               Uom               @relation(fields: [uomId], references: [id], onDelete: Restrict)
 
@@ -1270,6 +1402,7 @@ model StockAdjustmentLine {
   id            String          @id @default(cuid())
   adjustmentId  String
   productId     String
+  variantId     String?
   lotId         String?
   qtyBefore     Float
   qtyAdjustment Float
@@ -1277,6 +1410,7 @@ model StockAdjustmentLine {
   unitCost      Float           @default(0)
   adjustment    StockAdjustment @relation(fields: [adjustmentId], references: [id], onDelete: Restrict)
   product       Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant       ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
   lot           ProductLot?     @relation(fields: [lotId], references: [id], onDelete: Restrict)
 
   @@map("stock_adjustment_lines")
@@ -1306,18 +1440,20 @@ model StockOpname {
 }
 
 model StockOpnameLine {
-  id           String      @id @default(cuid())
+  id           String          @id @default(cuid())
   opnameId     String
   productId    String
+  variantId    String?
   lotId        String?
   expectedQty  Float
   actualQty    Float
   varianceQty  Float
-  unitCost     Float       @default(0)
-  notes        String?     @db.VarChar(255)
-  stockOpname  StockOpname @relation(fields: [opnameId], references: [id], onDelete: Cascade)
-  product      Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
-  lot          ProductLot? @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  unitCost     Float           @default(0)
+  notes        String?         @db.VarChar(255)
+  stockOpname  StockOpname     @relation(fields: [opnameId], references: [id], onDelete: Cascade)
+  product      Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant      ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  lot          ProductLot?     @relation(fields: [lotId], references: [id], onDelete: Restrict)
 
   @@map("stock_opname_lines")
 }
@@ -1346,16 +1482,18 @@ model StockTransfer {
 }
 
 model StockTransferLine {
-  id            String        @id @default(cuid())
+  id            String          @id @default(cuid())
   transferId    String
   productId     String
+  variantId     String?
   lotId         String?
   qtySent       Float
-  qtyReceived   Float         @default(0)
-  unitCost      Float         @default(0)
-  stockTransfer StockTransfer @relation(fields: [transferId], references: [id], onDelete: Restrict)
-  product       Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
-  lot           ProductLot?   @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  qtyReceived   Float           @default(0)
+  unitCost      Float           @default(0)
+  stockTransfer StockTransfer   @relation(fields: [transferId], references: [id], onDelete: Restrict)
+  product       Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant       ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  lot           ProductLot?     @relation(fields: [lotId], references: [id], onDelete: Restrict)
 
   @@map("stock_transfer_lines")
 }
@@ -1448,24 +1586,26 @@ model PosCart {
 }
 
 model PosCartLine {
-  id             String      @id @default(cuid())
+  id             String          @id @default(cuid())
   cartId         String
   productId      String
+  variantId      String?
   lotId          String?
   uomId          String
   quantity       Float
-  unitPrice      Float       @default(0)
-  discountAmount Float       @default(0)
-  taxRate        Float       @default(0)
-  taxAmount      Float       @default(0)
-  subtotal       Float       @default(0)
-  notes          String?     @db.Text
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
-  cart           PosCart     @relation(fields: [cartId], references: [id], onDelete: Restrict)
-  product        Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
-  lot            ProductLot? @relation(fields: [lotId], references: [id], onDelete: Restrict)
-  uom            Uom         @relation(fields: [uomId], references: [id], onDelete: Restrict)
+  unitPrice      Float           @default(0)
+  discountAmount Float           @default(0)
+  taxRate        Float           @default(0)
+  taxAmount      Float           @default(0)
+  subtotal       Float           @default(0)
+  notes          String?         @db.Text
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  cart           PosCart         @relation(fields: [cartId], references: [id], onDelete: Restrict)
+  product        Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant        ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  lot            ProductLot?     @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  uom            Uom             @relation(fields: [uomId], references: [id], onDelete: Restrict)
 
   @@map("pos_cart_lines")
 }
@@ -1526,23 +1666,25 @@ model SalesOrder {
 }
 
 model SalesOrderLine {
-  id             String      @id @default(cuid())
+  id             String          @id @default(cuid())
   salesOrderId   String
   productId      String
+  variantId      String?
   lotId          String?
   uomId          String
   quantity       Float
-  unitPrice      Float       @default(0)
-  unitCost       Float       @default(0)
-  discountAmount Float       @default(0)
-  taxRate        Float       @default(0)
-  taxAmount      Float       @default(0)
-  subtotal       Float       @default(0)
-  notes          String?     @db.Text
-  salesOrder     SalesOrder  @relation(fields: [salesOrderId], references: [id], onDelete: Restrict)
-  product        Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
-  lot            ProductLot? @relation(fields: [lotId], references: [id], onDelete: Restrict)
-  uom            Uom         @relation(fields: [uomId], references: [id], onDelete: Restrict)
+  unitPrice      Float           @default(0)
+  unitCost       Float           @default(0)
+  discountAmount Float           @default(0)
+  taxRate        Float           @default(0)
+  taxAmount      Float           @default(0)
+  subtotal       Float           @default(0)
+  notes          String?         @db.Text
+  salesOrder     SalesOrder      @relation(fields: [salesOrderId], references: [id], onDelete: Restrict)
+  product        Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant        ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  lot            ProductLot?     @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  uom            Uom             @relation(fields: [uomId], references: [id], onDelete: Restrict)
 
   @@map("sales_order_lines")
 }
@@ -1586,20 +1728,22 @@ model SalesInvoice {
 }
 
 model SalesInvoiceLine {
-  id             String       @id @default(cuid())
+  id             String          @id @default(cuid())
   salesInvoiceId String
   productId      String
+  variantId      String?
   lotId          String?
   uomId          String
   quantity       Float
-  unitPrice      Float        @default(0)
-  taxRate        Float        @default(0)
-  taxAmount      Float        @default(0)
-  subtotal       Float        @default(0)
-  salesInvoice   SalesInvoice @relation(fields: [salesInvoiceId], references: [id], onDelete: Restrict)
-  product        Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
-  lot            ProductLot?  @relation(fields: [lotId], references: [id], onDelete: Restrict)
-  uom            Uom          @relation(fields: [uomId], references: [id], onDelete: Restrict)
+  unitPrice      Float           @default(0)
+  taxRate        Float           @default(0)
+  taxAmount      Float           @default(0)
+  subtotal       Float           @default(0)
+  salesInvoice   SalesInvoice    @relation(fields: [salesInvoiceId], references: [id], onDelete: Restrict)
+  product        Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant        ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  lot            ProductLot?     @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  uom            Uom             @relation(fields: [uomId], references: [id], onDelete: Restrict)
 
   @@map("sales_invoice_lines")
 }
@@ -1667,18 +1811,20 @@ model SalesReturn {
 }
 
 model SalesReturnLine {
-  id            String      @id @default(cuid())
+  id            String          @id @default(cuid())
   salesReturnId String
   productId     String
+  variantId     String?
   lotId         String?
   uomId         String
   quantity      Float
-  unitPrice     Float       @default(0)
-  subtotal      Float       @default(0)
-  salesReturn   SalesReturn @relation(fields: [salesReturnId], references: [id], onDelete: Restrict)
-  product       Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
-  lot           ProductLot? @relation(fields: [lotId], references: [id], onDelete: Restrict)
-  uom           Uom         @relation(fields: [uomId], references: [id], onDelete: Restrict)
+  unitPrice     Float           @default(0)
+  subtotal      Float           @default(0)
+  salesReturn   SalesReturn     @relation(fields: [salesReturnId], references: [id], onDelete: Restrict)
+  product       Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant       ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  lot           ProductLot?     @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  uom           Uom             @relation(fields: [uomId], references: [id], onDelete: Restrict)
 
   @@map("sales_return_lines")
 }

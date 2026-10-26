@@ -42,6 +42,7 @@ export type StockMovementMinAggregateOutputType = {
   organizationId: string | null
   warehouseId: string | null
   productId: string | null
+  variantId: string | null
   lotId: string | null
   movementType: $Enums.StockMovementType | null
   quantity: number | null
@@ -59,6 +60,7 @@ export type StockMovementMaxAggregateOutputType = {
   organizationId: string | null
   warehouseId: string | null
   productId: string | null
+  variantId: string | null
   lotId: string | null
   movementType: $Enums.StockMovementType | null
   quantity: number | null
@@ -76,6 +78,7 @@ export type StockMovementCountAggregateOutputType = {
   organizationId: number
   warehouseId: number
   productId: number
+  variantId: number
   lotId: number
   movementType: number
   quantity: number
@@ -107,6 +110,7 @@ export type StockMovementMinAggregateInputType = {
   organizationId?: true
   warehouseId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   movementType?: true
   quantity?: true
@@ -124,6 +128,7 @@ export type StockMovementMaxAggregateInputType = {
   organizationId?: true
   warehouseId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   movementType?: true
   quantity?: true
@@ -141,6 +146,7 @@ export type StockMovementCountAggregateInputType = {
   organizationId?: true
   warehouseId?: true
   productId?: true
+  variantId?: true
   lotId?: true
   movementType?: true
   quantity?: true
@@ -245,6 +251,7 @@ export type StockMovementGroupByOutputType = {
   organizationId: string
   warehouseId: string
   productId: string
+  variantId: string | null
   lotId: string | null
   movementType: $Enums.StockMovementType
   quantity: number
@@ -285,6 +292,7 @@ export type StockMovementWhereInput = {
   organizationId?: Prisma.StringFilter<"StockMovement"> | string
   warehouseId?: Prisma.StringFilter<"StockMovement"> | string
   productId?: Prisma.StringFilter<"StockMovement"> | string
+  variantId?: Prisma.StringNullableFilter<"StockMovement"> | string | null
   lotId?: Prisma.StringNullableFilter<"StockMovement"> | string | null
   movementType?: Prisma.EnumStockMovementTypeFilter<"StockMovement"> | $Enums.StockMovementType
   quantity?: Prisma.FloatFilter<"StockMovement"> | number
@@ -298,6 +306,7 @@ export type StockMovementWhereInput = {
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   warehouse?: Prisma.XOR<Prisma.WarehouseScalarRelationFilter, Prisma.WarehouseWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  variant?: Prisma.XOR<Prisma.ProductVariantNullableScalarRelationFilter, Prisma.ProductVariantWhereInput> | null
   lot?: Prisma.XOR<Prisma.ProductLotNullableScalarRelationFilter, Prisma.ProductLotWhereInput> | null
   actor?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
@@ -307,6 +316,7 @@ export type StockMovementOrderByWithRelationInput = {
   organizationId?: Prisma.SortOrder
   warehouseId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   movementType?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
@@ -320,6 +330,7 @@ export type StockMovementOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   warehouse?: Prisma.WarehouseOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
+  variant?: Prisma.ProductVariantOrderByWithRelationInput
   lot?: Prisma.ProductLotOrderByWithRelationInput
   actor?: Prisma.UserOrderByWithRelationInput
   _relevance?: Prisma.StockMovementOrderByRelevanceInput
@@ -333,6 +344,7 @@ export type StockMovementWhereUniqueInput = Prisma.AtLeast<{
   organizationId?: Prisma.StringFilter<"StockMovement"> | string
   warehouseId?: Prisma.StringFilter<"StockMovement"> | string
   productId?: Prisma.StringFilter<"StockMovement"> | string
+  variantId?: Prisma.StringNullableFilter<"StockMovement"> | string | null
   lotId?: Prisma.StringNullableFilter<"StockMovement"> | string | null
   movementType?: Prisma.EnumStockMovementTypeFilter<"StockMovement"> | $Enums.StockMovementType
   quantity?: Prisma.FloatFilter<"StockMovement"> | number
@@ -346,6 +358,7 @@ export type StockMovementWhereUniqueInput = Prisma.AtLeast<{
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   warehouse?: Prisma.XOR<Prisma.WarehouseScalarRelationFilter, Prisma.WarehouseWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  variant?: Prisma.XOR<Prisma.ProductVariantNullableScalarRelationFilter, Prisma.ProductVariantWhereInput> | null
   lot?: Prisma.XOR<Prisma.ProductLotNullableScalarRelationFilter, Prisma.ProductLotWhereInput> | null
   actor?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id">
@@ -355,6 +368,7 @@ export type StockMovementOrderByWithAggregationInput = {
   organizationId?: Prisma.SortOrder
   warehouseId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   movementType?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
@@ -380,6 +394,7 @@ export type StockMovementScalarWhereWithAggregatesInput = {
   organizationId?: Prisma.StringWithAggregatesFilter<"StockMovement"> | string
   warehouseId?: Prisma.StringWithAggregatesFilter<"StockMovement"> | string
   productId?: Prisma.StringWithAggregatesFilter<"StockMovement"> | string
+  variantId?: Prisma.StringNullableWithAggregatesFilter<"StockMovement"> | string | null
   lotId?: Prisma.StringNullableWithAggregatesFilter<"StockMovement"> | string | null
   movementType?: Prisma.EnumStockMovementTypeWithAggregatesFilter<"StockMovement"> | $Enums.StockMovementType
   quantity?: Prisma.FloatWithAggregatesFilter<"StockMovement"> | number
@@ -405,6 +420,7 @@ export type StockMovementCreateInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutStockMovementsInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutStockMovementsInput
   product: Prisma.ProductCreateNestedOneWithoutStockMovementsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutStockMovementsInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutStockMovementsInput
   actor: Prisma.UserCreateNestedOneWithoutStockMovementsInput
 }
@@ -414,6 +430,7 @@ export type StockMovementUncheckedCreateInput = {
   organizationId: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   movementType: $Enums.StockMovementType
   quantity: number
@@ -439,6 +456,7 @@ export type StockMovementUpdateInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockMovementsNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutStockMovementsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutStockMovementsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutStockMovementsNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutStockMovementsNestedInput
   actor?: Prisma.UserUpdateOneRequiredWithoutStockMovementsNestedInput
 }
@@ -448,6 +466,7 @@ export type StockMovementUncheckedUpdateInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   movementType?: Prisma.EnumStockMovementTypeFieldUpdateOperationsInput | $Enums.StockMovementType
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -465,6 +484,7 @@ export type StockMovementCreateManyInput = {
   organizationId: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   movementType: $Enums.StockMovementType
   quantity: number
@@ -494,6 +514,7 @@ export type StockMovementUncheckedUpdateManyInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   movementType?: Prisma.EnumStockMovementTypeFieldUpdateOperationsInput | $Enums.StockMovementType
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -527,6 +548,7 @@ export type StockMovementCountOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   warehouseId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   movementType?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
@@ -550,6 +572,7 @@ export type StockMovementMaxOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   warehouseId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   movementType?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
@@ -567,6 +590,7 @@ export type StockMovementMinOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   warehouseId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   movementType?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
@@ -753,6 +777,48 @@ export type StockMovementUncheckedUpdateManyWithoutProductNestedInput = {
   deleteMany?: Prisma.StockMovementScalarWhereInput | Prisma.StockMovementScalarWhereInput[]
 }
 
+export type StockMovementCreateNestedManyWithoutVariantInput = {
+  create?: Prisma.XOR<Prisma.StockMovementCreateWithoutVariantInput, Prisma.StockMovementUncheckedCreateWithoutVariantInput> | Prisma.StockMovementCreateWithoutVariantInput[] | Prisma.StockMovementUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.StockMovementCreateOrConnectWithoutVariantInput | Prisma.StockMovementCreateOrConnectWithoutVariantInput[]
+  createMany?: Prisma.StockMovementCreateManyVariantInputEnvelope
+  connect?: Prisma.StockMovementWhereUniqueInput | Prisma.StockMovementWhereUniqueInput[]
+}
+
+export type StockMovementUncheckedCreateNestedManyWithoutVariantInput = {
+  create?: Prisma.XOR<Prisma.StockMovementCreateWithoutVariantInput, Prisma.StockMovementUncheckedCreateWithoutVariantInput> | Prisma.StockMovementCreateWithoutVariantInput[] | Prisma.StockMovementUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.StockMovementCreateOrConnectWithoutVariantInput | Prisma.StockMovementCreateOrConnectWithoutVariantInput[]
+  createMany?: Prisma.StockMovementCreateManyVariantInputEnvelope
+  connect?: Prisma.StockMovementWhereUniqueInput | Prisma.StockMovementWhereUniqueInput[]
+}
+
+export type StockMovementUpdateManyWithoutVariantNestedInput = {
+  create?: Prisma.XOR<Prisma.StockMovementCreateWithoutVariantInput, Prisma.StockMovementUncheckedCreateWithoutVariantInput> | Prisma.StockMovementCreateWithoutVariantInput[] | Prisma.StockMovementUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.StockMovementCreateOrConnectWithoutVariantInput | Prisma.StockMovementCreateOrConnectWithoutVariantInput[]
+  upsert?: Prisma.StockMovementUpsertWithWhereUniqueWithoutVariantInput | Prisma.StockMovementUpsertWithWhereUniqueWithoutVariantInput[]
+  createMany?: Prisma.StockMovementCreateManyVariantInputEnvelope
+  set?: Prisma.StockMovementWhereUniqueInput | Prisma.StockMovementWhereUniqueInput[]
+  disconnect?: Prisma.StockMovementWhereUniqueInput | Prisma.StockMovementWhereUniqueInput[]
+  delete?: Prisma.StockMovementWhereUniqueInput | Prisma.StockMovementWhereUniqueInput[]
+  connect?: Prisma.StockMovementWhereUniqueInput | Prisma.StockMovementWhereUniqueInput[]
+  update?: Prisma.StockMovementUpdateWithWhereUniqueWithoutVariantInput | Prisma.StockMovementUpdateWithWhereUniqueWithoutVariantInput[]
+  updateMany?: Prisma.StockMovementUpdateManyWithWhereWithoutVariantInput | Prisma.StockMovementUpdateManyWithWhereWithoutVariantInput[]
+  deleteMany?: Prisma.StockMovementScalarWhereInput | Prisma.StockMovementScalarWhereInput[]
+}
+
+export type StockMovementUncheckedUpdateManyWithoutVariantNestedInput = {
+  create?: Prisma.XOR<Prisma.StockMovementCreateWithoutVariantInput, Prisma.StockMovementUncheckedCreateWithoutVariantInput> | Prisma.StockMovementCreateWithoutVariantInput[] | Prisma.StockMovementUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.StockMovementCreateOrConnectWithoutVariantInput | Prisma.StockMovementCreateOrConnectWithoutVariantInput[]
+  upsert?: Prisma.StockMovementUpsertWithWhereUniqueWithoutVariantInput | Prisma.StockMovementUpsertWithWhereUniqueWithoutVariantInput[]
+  createMany?: Prisma.StockMovementCreateManyVariantInputEnvelope
+  set?: Prisma.StockMovementWhereUniqueInput | Prisma.StockMovementWhereUniqueInput[]
+  disconnect?: Prisma.StockMovementWhereUniqueInput | Prisma.StockMovementWhereUniqueInput[]
+  delete?: Prisma.StockMovementWhereUniqueInput | Prisma.StockMovementWhereUniqueInput[]
+  connect?: Prisma.StockMovementWhereUniqueInput | Prisma.StockMovementWhereUniqueInput[]
+  update?: Prisma.StockMovementUpdateWithWhereUniqueWithoutVariantInput | Prisma.StockMovementUpdateWithWhereUniqueWithoutVariantInput[]
+  updateMany?: Prisma.StockMovementUpdateManyWithWhereWithoutVariantInput | Prisma.StockMovementUpdateManyWithWhereWithoutVariantInput[]
+  deleteMany?: Prisma.StockMovementScalarWhereInput | Prisma.StockMovementScalarWhereInput[]
+}
+
 export type StockMovementCreateNestedManyWithoutLotInput = {
   create?: Prisma.XOR<Prisma.StockMovementCreateWithoutLotInput, Prisma.StockMovementUncheckedCreateWithoutLotInput> | Prisma.StockMovementCreateWithoutLotInput[] | Prisma.StockMovementUncheckedCreateWithoutLotInput[]
   connectOrCreate?: Prisma.StockMovementCreateOrConnectWithoutLotInput | Prisma.StockMovementCreateOrConnectWithoutLotInput[]
@@ -811,6 +877,7 @@ export type StockMovementCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   warehouse: Prisma.WarehouseCreateNestedOneWithoutStockMovementsInput
   product: Prisma.ProductCreateNestedOneWithoutStockMovementsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutStockMovementsInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutStockMovementsInput
   actor: Prisma.UserCreateNestedOneWithoutStockMovementsInput
 }
@@ -819,6 +886,7 @@ export type StockMovementUncheckedCreateWithoutOrganizationInput = {
   id?: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   movementType: $Enums.StockMovementType
   quantity: number
@@ -865,6 +933,7 @@ export type StockMovementScalarWhereInput = {
   organizationId?: Prisma.StringFilter<"StockMovement"> | string
   warehouseId?: Prisma.StringFilter<"StockMovement"> | string
   productId?: Prisma.StringFilter<"StockMovement"> | string
+  variantId?: Prisma.StringNullableFilter<"StockMovement"> | string | null
   lotId?: Prisma.StringNullableFilter<"StockMovement"> | string | null
   movementType?: Prisma.EnumStockMovementTypeFilter<"StockMovement"> | $Enums.StockMovementType
   quantity?: Prisma.FloatFilter<"StockMovement"> | number
@@ -890,6 +959,7 @@ export type StockMovementCreateWithoutActorInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutStockMovementsInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutStockMovementsInput
   product: Prisma.ProductCreateNestedOneWithoutStockMovementsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutStockMovementsInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutStockMovementsInput
 }
 
@@ -898,6 +968,7 @@ export type StockMovementUncheckedCreateWithoutActorInput = {
   organizationId: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   movementType: $Enums.StockMovementType
   quantity: number
@@ -947,6 +1018,7 @@ export type StockMovementCreateWithoutWarehouseInput = {
   createdAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutStockMovementsInput
   product: Prisma.ProductCreateNestedOneWithoutStockMovementsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutStockMovementsInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutStockMovementsInput
   actor: Prisma.UserCreateNestedOneWithoutStockMovementsInput
 }
@@ -955,6 +1027,7 @@ export type StockMovementUncheckedCreateWithoutWarehouseInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   movementType: $Enums.StockMovementType
   quantity: number
@@ -1005,6 +1078,7 @@ export type StockMovementCreateWithoutProductInput = {
   createdAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutStockMovementsInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutStockMovementsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutStockMovementsInput
   lot?: Prisma.ProductLotCreateNestedOneWithoutStockMovementsInput
   actor: Prisma.UserCreateNestedOneWithoutStockMovementsInput
 }
@@ -1013,6 +1087,7 @@ export type StockMovementUncheckedCreateWithoutProductInput = {
   id?: string
   organizationId: string
   warehouseId: string
+  variantId?: string | null
   lotId?: string | null
   movementType: $Enums.StockMovementType
   quantity: number
@@ -1051,6 +1126,66 @@ export type StockMovementUpdateManyWithWhereWithoutProductInput = {
   data: Prisma.XOR<Prisma.StockMovementUpdateManyMutationInput, Prisma.StockMovementUncheckedUpdateManyWithoutProductInput>
 }
 
+export type StockMovementCreateWithoutVariantInput = {
+  id?: string
+  movementType: $Enums.StockMovementType
+  quantity: number
+  unitCost?: number
+  totalCost?: number
+  referenceType: string
+  referenceId?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutStockMovementsInput
+  warehouse: Prisma.WarehouseCreateNestedOneWithoutStockMovementsInput
+  product: Prisma.ProductCreateNestedOneWithoutStockMovementsInput
+  lot?: Prisma.ProductLotCreateNestedOneWithoutStockMovementsInput
+  actor: Prisma.UserCreateNestedOneWithoutStockMovementsInput
+}
+
+export type StockMovementUncheckedCreateWithoutVariantInput = {
+  id?: string
+  organizationId: string
+  warehouseId: string
+  productId: string
+  lotId?: string | null
+  movementType: $Enums.StockMovementType
+  quantity: number
+  unitCost?: number
+  totalCost?: number
+  referenceType: string
+  referenceId?: string | null
+  notes?: string | null
+  actorUserId: string
+  createdAt?: Date | string
+}
+
+export type StockMovementCreateOrConnectWithoutVariantInput = {
+  where: Prisma.StockMovementWhereUniqueInput
+  create: Prisma.XOR<Prisma.StockMovementCreateWithoutVariantInput, Prisma.StockMovementUncheckedCreateWithoutVariantInput>
+}
+
+export type StockMovementCreateManyVariantInputEnvelope = {
+  data: Prisma.StockMovementCreateManyVariantInput | Prisma.StockMovementCreateManyVariantInput[]
+  skipDuplicates?: boolean
+}
+
+export type StockMovementUpsertWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.StockMovementWhereUniqueInput
+  update: Prisma.XOR<Prisma.StockMovementUpdateWithoutVariantInput, Prisma.StockMovementUncheckedUpdateWithoutVariantInput>
+  create: Prisma.XOR<Prisma.StockMovementCreateWithoutVariantInput, Prisma.StockMovementUncheckedCreateWithoutVariantInput>
+}
+
+export type StockMovementUpdateWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.StockMovementWhereUniqueInput
+  data: Prisma.XOR<Prisma.StockMovementUpdateWithoutVariantInput, Prisma.StockMovementUncheckedUpdateWithoutVariantInput>
+}
+
+export type StockMovementUpdateManyWithWhereWithoutVariantInput = {
+  where: Prisma.StockMovementScalarWhereInput
+  data: Prisma.XOR<Prisma.StockMovementUpdateManyMutationInput, Prisma.StockMovementUncheckedUpdateManyWithoutVariantInput>
+}
+
 export type StockMovementCreateWithoutLotInput = {
   id?: string
   movementType: $Enums.StockMovementType
@@ -1064,6 +1199,7 @@ export type StockMovementCreateWithoutLotInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutStockMovementsInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutStockMovementsInput
   product: Prisma.ProductCreateNestedOneWithoutStockMovementsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutStockMovementsInput
   actor: Prisma.UserCreateNestedOneWithoutStockMovementsInput
 }
 
@@ -1072,6 +1208,7 @@ export type StockMovementUncheckedCreateWithoutLotInput = {
   organizationId: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   movementType: $Enums.StockMovementType
   quantity: number
   unitCost?: number
@@ -1113,6 +1250,7 @@ export type StockMovementCreateManyOrganizationInput = {
   id?: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   movementType: $Enums.StockMovementType
   quantity: number
@@ -1137,6 +1275,7 @@ export type StockMovementUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutStockMovementsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutStockMovementsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutStockMovementsNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutStockMovementsNestedInput
   actor?: Prisma.UserUpdateOneRequiredWithoutStockMovementsNestedInput
 }
@@ -1145,6 +1284,7 @@ export type StockMovementUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   movementType?: Prisma.EnumStockMovementTypeFieldUpdateOperationsInput | $Enums.StockMovementType
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1161,6 +1301,7 @@ export type StockMovementUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   movementType?: Prisma.EnumStockMovementTypeFieldUpdateOperationsInput | $Enums.StockMovementType
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1178,6 +1319,7 @@ export type StockMovementCreateManyActorInput = {
   organizationId: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   movementType: $Enums.StockMovementType
   quantity: number
@@ -1202,6 +1344,7 @@ export type StockMovementUpdateWithoutActorInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockMovementsNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutStockMovementsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutStockMovementsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutStockMovementsNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutStockMovementsNestedInput
 }
 
@@ -1210,6 +1353,7 @@ export type StockMovementUncheckedUpdateWithoutActorInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   movementType?: Prisma.EnumStockMovementTypeFieldUpdateOperationsInput | $Enums.StockMovementType
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1226,6 +1370,7 @@ export type StockMovementUncheckedUpdateManyWithoutActorInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   movementType?: Prisma.EnumStockMovementTypeFieldUpdateOperationsInput | $Enums.StockMovementType
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1241,6 +1386,7 @@ export type StockMovementCreateManyWarehouseInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotId?: string | null
   movementType: $Enums.StockMovementType
   quantity: number
@@ -1265,6 +1411,7 @@ export type StockMovementUpdateWithoutWarehouseInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockMovementsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutStockMovementsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutStockMovementsNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutStockMovementsNestedInput
   actor?: Prisma.UserUpdateOneRequiredWithoutStockMovementsNestedInput
 }
@@ -1273,6 +1420,7 @@ export type StockMovementUncheckedUpdateWithoutWarehouseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   movementType?: Prisma.EnumStockMovementTypeFieldUpdateOperationsInput | $Enums.StockMovementType
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1289,6 +1437,7 @@ export type StockMovementUncheckedUpdateManyWithoutWarehouseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   movementType?: Prisma.EnumStockMovementTypeFieldUpdateOperationsInput | $Enums.StockMovementType
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1305,6 +1454,7 @@ export type StockMovementCreateManyProductInput = {
   id?: string
   organizationId: string
   warehouseId: string
+  variantId?: string | null
   lotId?: string | null
   movementType: $Enums.StockMovementType
   quantity: number
@@ -1329,6 +1479,7 @@ export type StockMovementUpdateWithoutProductInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockMovementsNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutStockMovementsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutStockMovementsNestedInput
   lot?: Prisma.ProductLotUpdateOneWithoutStockMovementsNestedInput
   actor?: Prisma.UserUpdateOneRequiredWithoutStockMovementsNestedInput
 }
@@ -1337,6 +1488,7 @@ export type StockMovementUncheckedUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   movementType?: Prisma.EnumStockMovementTypeFieldUpdateOperationsInput | $Enums.StockMovementType
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1353,6 +1505,75 @@ export type StockMovementUncheckedUpdateManyWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  movementType?: Prisma.EnumStockMovementTypeFieldUpdateOperationsInput | $Enums.StockMovementType
+  quantity?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  referenceType?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StockMovementCreateManyVariantInput = {
+  id?: string
+  organizationId: string
+  warehouseId: string
+  productId: string
+  lotId?: string | null
+  movementType: $Enums.StockMovementType
+  quantity: number
+  unitCost?: number
+  totalCost?: number
+  referenceType: string
+  referenceId?: string | null
+  notes?: string | null
+  actorUserId: string
+  createdAt?: Date | string
+}
+
+export type StockMovementUpdateWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  movementType?: Prisma.EnumStockMovementTypeFieldUpdateOperationsInput | $Enums.StockMovementType
+  quantity?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  referenceType?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockMovementsNestedInput
+  warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutStockMovementsNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutStockMovementsNestedInput
+  lot?: Prisma.ProductLotUpdateOneWithoutStockMovementsNestedInput
+  actor?: Prisma.UserUpdateOneRequiredWithoutStockMovementsNestedInput
+}
+
+export type StockMovementUncheckedUpdateWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  movementType?: Prisma.EnumStockMovementTypeFieldUpdateOperationsInput | $Enums.StockMovementType
+  quantity?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  referenceType?: Prisma.StringFieldUpdateOperationsInput | string
+  referenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StockMovementUncheckedUpdateManyWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   movementType?: Prisma.EnumStockMovementTypeFieldUpdateOperationsInput | $Enums.StockMovementType
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1370,6 +1591,7 @@ export type StockMovementCreateManyLotInput = {
   organizationId: string
   warehouseId: string
   productId: string
+  variantId?: string | null
   movementType: $Enums.StockMovementType
   quantity: number
   unitCost?: number
@@ -1394,6 +1616,7 @@ export type StockMovementUpdateWithoutLotInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockMovementsNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutStockMovementsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutStockMovementsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutStockMovementsNestedInput
   actor?: Prisma.UserUpdateOneRequiredWithoutStockMovementsNestedInput
 }
 
@@ -1402,6 +1625,7 @@ export type StockMovementUncheckedUpdateWithoutLotInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   movementType?: Prisma.EnumStockMovementTypeFieldUpdateOperationsInput | $Enums.StockMovementType
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1418,6 +1642,7 @@ export type StockMovementUncheckedUpdateManyWithoutLotInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   movementType?: Prisma.EnumStockMovementTypeFieldUpdateOperationsInput | $Enums.StockMovementType
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1436,6 +1661,7 @@ export type StockMovementSelect<ExtArgs extends runtime.Types.Extensions.Interna
   organizationId?: boolean
   warehouseId?: boolean
   productId?: boolean
+  variantId?: boolean
   lotId?: boolean
   movementType?: boolean
   quantity?: boolean
@@ -1449,6 +1675,7 @@ export type StockMovementSelect<ExtArgs extends runtime.Types.Extensions.Interna
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockMovement$variantArgs<ExtArgs>
   lot?: boolean | Prisma.StockMovement$lotArgs<ExtArgs>
   actor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["stockMovement"]>
@@ -1460,6 +1687,7 @@ export type StockMovementSelectScalar = {
   organizationId?: boolean
   warehouseId?: boolean
   productId?: boolean
+  variantId?: boolean
   lotId?: boolean
   movementType?: boolean
   quantity?: boolean
@@ -1472,11 +1700,12 @@ export type StockMovementSelectScalar = {
   createdAt?: boolean
 }
 
-export type StockMovementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "warehouseId" | "productId" | "lotId" | "movementType" | "quantity" | "unitCost" | "totalCost" | "referenceType" | "referenceId" | "notes" | "actorUserId" | "createdAt", ExtArgs["result"]["stockMovement"]>
+export type StockMovementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "warehouseId" | "productId" | "variantId" | "lotId" | "movementType" | "quantity" | "unitCost" | "totalCost" | "referenceType" | "referenceId" | "notes" | "actorUserId" | "createdAt", ExtArgs["result"]["stockMovement"]>
 export type StockMovementInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockMovement$variantArgs<ExtArgs>
   lot?: boolean | Prisma.StockMovement$lotArgs<ExtArgs>
   actor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -1487,6 +1716,7 @@ export type $StockMovementPayload<ExtArgs extends runtime.Types.Extensions.Inter
     organization: Prisma.$OrganizationPayload<ExtArgs>
     warehouse: Prisma.$WarehousePayload<ExtArgs>
     product: Prisma.$ProductPayload<ExtArgs>
+    variant: Prisma.$ProductVariantPayload<ExtArgs> | null
     lot: Prisma.$ProductLotPayload<ExtArgs> | null
     actor: Prisma.$UserPayload<ExtArgs>
   }
@@ -1495,6 +1725,7 @@ export type $StockMovementPayload<ExtArgs extends runtime.Types.Extensions.Inter
     organizationId: string
     warehouseId: string
     productId: string
+    variantId: string | null
     lotId: string | null
     movementType: $Enums.StockMovementType
     quantity: number
@@ -1848,6 +2079,7 @@ export interface Prisma__StockMovementClient<T, Null = never, ExtArgs extends ru
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   warehouse<T extends Prisma.WarehouseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WarehouseDefaultArgs<ExtArgs>>): Prisma.Prisma__WarehouseClient<runtime.Types.Result.GetResult<Prisma.$WarehousePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   product<T extends Prisma.ProductDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  variant<T extends Prisma.StockMovement$variantArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StockMovement$variantArgs<ExtArgs>>): Prisma.Prisma__ProductVariantClient<runtime.Types.Result.GetResult<Prisma.$ProductVariantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   lot<T extends Prisma.StockMovement$lotArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StockMovement$lotArgs<ExtArgs>>): Prisma.Prisma__ProductLotClient<runtime.Types.Result.GetResult<Prisma.$ProductLotPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   actor<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
@@ -1883,6 +2115,7 @@ export interface StockMovementFieldRefs {
   readonly organizationId: Prisma.FieldRef<"StockMovement", 'String'>
   readonly warehouseId: Prisma.FieldRef<"StockMovement", 'String'>
   readonly productId: Prisma.FieldRef<"StockMovement", 'String'>
+  readonly variantId: Prisma.FieldRef<"StockMovement", 'String'>
   readonly lotId: Prisma.FieldRef<"StockMovement", 'String'>
   readonly movementType: Prisma.FieldRef<"StockMovement", 'StockMovementType'>
   readonly quantity: Prisma.FieldRef<"StockMovement", 'Float'>
@@ -2233,6 +2466,25 @@ export type StockMovementDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many StockMovements to delete.
    */
   limit?: number
+}
+
+/**
+ * StockMovement.variant
+ */
+export type StockMovement$variantArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductVariant
+   */
+  select?: Prisma.ProductVariantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductVariant
+   */
+  omit?: Prisma.ProductVariantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductVariantInclude<ExtArgs> | null
+  where?: Prisma.ProductVariantWhereInput
 }
 
 /**

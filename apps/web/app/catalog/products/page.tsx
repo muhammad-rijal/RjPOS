@@ -18,6 +18,9 @@ interface ProductItem {
   imageUrl?: string;
   description?: string;
   type: string;
+  hasVariants?: boolean;
+  variants?: any[];
+  attributeLines?: any[];
   baseSellingPrice: number;
   basePurchasePrice: number;
   salesTaxIds?: string[];
@@ -737,7 +740,8 @@ export default function ProductsPage() {
 
   // Selected Outlet Tab for modal
   const [selectedOutletTabId, setSelectedOutletTabId] = useState<string>('');
-  const [activeModalTab, setActiveModalTab] = useState<'master' | 'outlets'>('master');
+  const [activeModalTab, setActiveModalTab] = useState<'master' | 'outlets' | 'variants'>('master');
+  const [attributes, setAttributes] = useState<any[]>([]);
 
   // Modal State: Valuation Adjustment (per outlet)
   const [valAdjustModalOpen, setValAdjustModalOpen] = useState(false);
@@ -789,6 +793,11 @@ export default function ProductsPage() {
     isActive: boolean;
     negativeStockMode: 'INHERIT' | 'ALLOW' | 'BLOCK';
     allocationPolicy: string;
+    hasVariants: boolean;
+    attributeLines: Array<{
+      attributeId: string;
+      values: Array<{ attributeValueId: string; priceExtra: number }>;
+    }>;
     outletPrices: OutletPriceFormItem[];
     warehouseOverrides: WarehouseOverrideFormItem[];
     uomConversions: ProductUomConversionFormItem[];
@@ -812,6 +821,8 @@ export default function ProductsPage() {
     isActive: true,
     negativeStockMode: 'INHERIT',
     allocationPolicy: '',
+    hasVariants: false,
+    attributeLines: [],
     outletPrices: [],
     warehouseOverrides: [],
     uomConversions: [],
@@ -846,13 +857,14 @@ export default function ProductsPage() {
   useEffect(() => {
     async function loadMeta() {
       try {
-        const [catRes, brandRes, uomRes, whRes, outletRes, taxRes] = await Promise.all([
+        const [catRes, brandRes, uomRes, whRes, outletRes, taxRes, attrRes] = await Promise.all([
           api.get<CategoryOption[]>('/catalog/categories'),
           api.get<BrandOption[]>('/catalog/brands'),
           api.get<UomOption[]>('/catalog/uoms'),
           api.get<WarehouseOption[]>('/company/warehouses'),
           api.get<OutletOption[]>('/company/outlets'),
           api.get<TaxOption[]>('/company/taxes'),
+          api.get<any[]>('/catalog/attributes'),
         ]);
         setCategories(catRes || []);
         setBrands(brandRes || []);
@@ -860,6 +872,7 @@ export default function ProductsPage() {
         setWarehouses(whRes || []);
         setOutlets(outletRes || []);
         setTaxes(taxRes || []);
+        setAttributes(attrRes || []);
       } catch (err) {
         console.warn('Could not load metadata:', err);
       }
@@ -1039,6 +1052,126 @@ export default function ProductsPage() {
     };
   }, [formData.type, formData.comboItems, formData.baseSellingPrice, products]);
 
+  // Client-side Cartesian Matrix combinations computation
+  const matrixCombinations = React.useMemo(() => {
+    if (!formData.hasVariants || !formData.attributeLines || formData.attributeLines.length === 0) return [];
+
+    const validLines = formData.attributeLines
+      .map((line) => {
+        const attr = attributes.find((a) => a.id === line.attributeId);
+        if (!attr) return null;
+        const selectedVals = line.values
+          .map((lv) => {
+            const valObj = attr.values?.find((v: any) => v.id === lv.attributeValueId);
+            return valObj ? { ...valObj, priceExtra: Number(lv.priceExtra) || 0 } : null;
+          })
+          .filter(Boolean);
+        if (selectedVals.length === 0) return null;
+        return { attribute: attr, values: selectedVals };
+      })
+      .filter(Boolean) as Array<{ attribute: any; values: any[] }>;
+
+    if (validLines.length === 0) return [];
+
+    let combinations: Array<Array<{ attrName: string; valName: string; valCode: string; colorHex?: string; priceExtra: number }>> = [[]];
+
+    for (const line of validLines) {
+      const next: typeof combinations = [];
+      for (const current of combinations) {
+        for (const val of line.values) {
+          next.push([
+            ...current,
+            {
+              attrName: line.attribute.name,
+              valName: val.name,
+              valCode: val.code || val.name,
+              colorHex: val.colorHex,
+              priceExtra: val.priceExtra || 0,
+            },
+          ]);
+        }
+      }
+      combinations = next;
+    }
+
+    const basePrice = Number(formData.baseSellingPrice) || 0;
+    const baseSku = formData.sku.trim() || 'SKU';
+    const baseBarcode = formData.barcode.trim();
+
+    return combinations.map((comb) => {
+      const totalExtra = comb.reduce((acc, it) => acc + (it.priceExtra || 0), 0);
+      const finalPrice = Math.max(0, basePrice + totalExtra);
+      const skuSuffix = comb.map((it) => it.valCode.toUpperCase().replace(/\s+/g, '_')).join('-');
+      const fullSku = `${baseSku}-${skuSuffix}`;
+      const fullBarcode = baseBarcode ? `${baseBarcode}-${skuSuffix}` : fullSku;
+      const displayName = `${formData.name || 'Produk'} (${comb.map((it) => `${it.attrName}: ${it.valName}`).join(', ')})`;
+      return {
+        comb,
+        sku: fullSku,
+        barcode: fullBarcode,
+        displayName,
+        totalExtra,
+        finalPrice,
+      };
+    });
+  }, [formData.hasVariants, formData.attributeLines, formData.baseSellingPrice, formData.sku, formData.barcode, formData.name, attributes]);
+
+  const handleAddAttributeLine = () => {
+    const usedAttrIds = formData.attributeLines.map((al) => al.attributeId);
+    const availableAttr = attributes.find((a) => !usedAttrIds.includes(a.id));
+    if (!availableAttr) {
+      showNotification('error', 'Semua dimensi master atribut sudah ditambahkan ke produk ini');
+      return;
+    }
+    setFormData((prev) => ({
+      ...prev,
+      attributeLines: [
+        ...prev.attributeLines,
+        {
+          attributeId: availableAttr.id,
+          values: [],
+        },
+      ],
+    }));
+  };
+
+  const handleRemoveAttributeLine = (index: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      attributeLines: prev.attributeLines.filter((_, idx) => idx !== index),
+    }));
+  };
+
+  const handleToggleAttributeValue = (lineIndex: number, valId: string) => {
+    setFormData((prev) => {
+      const nextLines = [...prev.attributeLines];
+      const targetLine = nextLines[lineIndex];
+      if (!targetLine) return prev;
+      const exists = targetLine.values.some((v) => v.attributeValueId === valId);
+      let updatedValues: Array<{ attributeValueId: string; priceExtra: number }>;
+      if (exists) {
+        updatedValues = targetLine.values.filter((v) => v.attributeValueId !== valId);
+      } else {
+        updatedValues = [...targetLine.values, { attributeValueId: valId, priceExtra: 0 }];
+      }
+      nextLines[lineIndex] = { ...targetLine, values: updatedValues };
+      return { ...prev, attributeLines: nextLines };
+    });
+  };
+
+  const handleUpdateValuePriceExtra = (lineIndex: number, valId: string, priceExtra: number) => {
+    setFormData((prev) => {
+      const nextLines = [...prev.attributeLines];
+      const targetLine = nextLines[lineIndex];
+      if (!targetLine) return prev;
+      const updatedValues = targetLine.values.map((v) =>
+        v.attributeValueId === valId ? { ...v, priceExtra } : v
+      );
+      nextLines[lineIndex] = { ...targetLine, values: updatedValues };
+      return { ...prev, attributeLines: nextLines };
+    });
+  };
+
   // List of display outlets
   const displayOutlets: OutletOption[] = outlets.length > 0
     ? outlets
@@ -1180,6 +1313,8 @@ export default function ProductsPage() {
       isActive: true,
       negativeStockMode: 'INHERIT',
       allocationPolicy: '',
+      hasVariants: false,
+      attributeLines: [],
       outletPrices: initialOutletPrices,
       warehouseOverrides: initialOverrides,
       uomConversions: [],
@@ -1259,6 +1394,8 @@ export default function ProductsPage() {
       isActive: !p.isArchived,
       negativeStockMode: mode,
       allocationPolicy: p.allocationPolicy || '',
+      hasVariants: Boolean(p.hasVariants),
+      attributeLines: [],
       outletPrices: initialOutletPrices,
       warehouseOverrides: initialOverrides,
       uomConversions: initialConversions,
@@ -1271,7 +1408,7 @@ export default function ProductsPage() {
     });
     setModalOpen(true);
 
-    // Fetch full product details including outletPrices, warehouseSettings, uomConversions, and comboItems
+    // Fetch full product details including outletPrices, warehouseSettings, uomConversions, comboItems, and attributeLines
     try {
       const full = await api.get<any>(`/catalog/products/${p.id}`);
       if (full) {
@@ -1332,9 +1469,19 @@ export default function ProductsPage() {
           fromUomName: c.fromUom?.name,
         }));
 
+        const loadedAttrLines = (full.attributeLines || []).map((al: any) => ({
+          attributeId: al.attributeId,
+          values: (al.values || []).map((v: any) => ({
+            attributeValueId: v.attributeValueId,
+            priceExtra: Number(v.priceExtra) || 0,
+          })),
+        }));
+
         setFormData((prev) => ({
           ...prev,
           type: full.type || prev.type,
+          hasVariants: Boolean(full.hasVariants),
+          attributeLines: loadedAttrLines,
           comboItems: loadedComboItems.length > 0 ? loadedComboItems : prev.comboItems,
           uomConversions: loadedConversions.length > 0 ? loadedConversions : prev.uomConversions,
           imageUrl: full.imageUrl !== undefined ? (full.imageUrl || '') : prev.imageUrl,
@@ -1420,6 +1567,18 @@ export default function ProductsPage() {
       const payload: any = {
         sku: formData.sku.trim(),
         name: formData.name.trim(),
+        hasVariants: Boolean(formData.hasVariants),
+        attributeLines: formData.hasVariants
+          ? formData.attributeLines
+              .filter((al) => al.attributeId && al.values && al.values.length > 0)
+              .map((al) => ({
+                attributeId: al.attributeId,
+                values: al.values.map((v) => ({
+                  attributeValueId: v.attributeValueId,
+                  priceExtra: Number(v.priceExtra) || 0,
+                })),
+              }))
+          : [],
         barcode: formData.barcode?.trim() ? formData.barcode.trim() : null,
         imageUrl: formData.imageUrl ? formData.imageUrl : null,
         description: formData.description?.trim() ? formData.description.trim() : null,
@@ -1908,6 +2067,21 @@ export default function ProductsPage() {
                           ☕ {t('product.badgeConsumable')}
                         </span>
                       )}
+                      {p.hasVariants && (
+                        <span
+                          className="badge"
+                          style={{
+                            backgroundColor: 'rgba(37, 141, 203, 0.15)',
+                            color: 'var(--brand-ocean)',
+                            fontSize: '10px',
+                            padding: '2px 7px',
+                            fontWeight: 700,
+                            borderRadius: '12px',
+                          }}
+                        >
+                          🧩 {p.variants?.length ? `${p.variants.length} Varian` : 'Multi-Varian'}
+                        </span>
+                      )}
                     </div>
                     {p.description && (
                       <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>
@@ -1970,6 +2144,23 @@ export default function ProductsPage() {
                       size="sm"
                       align="right"
                       actions={[
+                        ...(p.hasVariants
+                          ? [
+                              {
+                                label: 'Lihat Daftar Varian',
+                                onClick: () => {
+                                  window.location.href = `/catalog/variants?productId=${p.id}`;
+                                },
+                                icon: (
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                    <rect x="2" y="3" width="6" height="6" rx="1" />
+                                    <rect x="16" y="3" width="6" height="6" rx="1" />
+                                    <rect x="9" y="15" width="6" height="6" rx="1" />
+                                  </svg>
+                                ),
+                              },
+                            ]
+                          : []),
                         {
                           label: 'Lihat Stok Gudang',
                           onClick: () => openStockModal(p.id),
@@ -2152,6 +2343,28 @@ export default function ProductsPage() {
               <span>🏢</span>
               <span>2. Pengaturan per Outlet ({displayOutlets.length} Cabang)</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveModalTab('variants')}
+              style={{
+                padding: '8px 18px',
+                borderRadius: '8px',
+                border: activeModalTab === 'variants' ? '1px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
+                backgroundColor: activeModalTab === 'variants' ? 'rgba(37, 141, 203, 0.1)' : 'transparent',
+                color: activeModalTab === 'variants' ? 'var(--brand-ocean)' : 'var(--text-muted)',
+                fontWeight: activeModalTab === 'variants' ? 700 : 500,
+                fontSize: '13px',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              <span>🧩</span>
+              <span>3. Atribut & Varian ({formData.hasVariants ? `${matrixCombinations.length} Varian` : 'Nonaktif'})</span>
+            </button>
           </div>
 
           {/* Modal Scrollable Body */}
@@ -2290,7 +2503,7 @@ export default function ProductsPage() {
                           <input
                             type="text"
                             className="form-input"
-                            placeholder="Contoh: SKU-INDOMIE-01"
+                            placeholder="SKU-INDOMIE-01"
                             value={formData.sku}
                             onChange={(e) => setFormData((prev) => ({ ...prev, sku: e.target.value }))}
                             required
@@ -3585,6 +3798,416 @@ export default function ProductsPage() {
                     })()}
                   </>
                 )}
+
+                {/* TAB 3: ATRIBUT & VARIAN PRODUK */}
+                {activeModalTab === 'variants' && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                    {/* Toggle Section */}
+                    <div
+                      style={{
+                        padding: '18px 20px',
+                        borderRadius: '12px',
+                        backgroundColor: formData.hasVariants ? 'rgba(37, 141, 203, 0.08)' : 'var(--bg-subtle)',
+                        border: formData.hasVariants ? '1px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '16px',
+                        transition: 'all 0.2s ease',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                        <span style={{ fontSize: '24px' }}>🧩</span>
+                        <div>
+                          <div style={{ fontSize: '14px', fontWeight: 800, color: 'var(--text-main)' }}>
+                            Produk ini memiliki beberapa varian (Ukuran, Warna, dll.)
+                          </div>
+                          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                            Aktifkan untuk memilih dimensi atribut dan menentukan penyesuaian harga (+/-). Sistem akan mengkalkulasi matriks kombinasi secara otomatis.
+                          </div>
+                        </div>
+                      </div>
+
+                      <label style={{ position: 'relative', display: 'inline-block', width: '48px', height: '26px', flexShrink: 0, cursor: 'pointer' }}>
+                        <input
+                          type="checkbox"
+                          checked={formData.hasVariants}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setFormData((prev) => ({
+                              ...prev,
+                              hasVariants: checked,
+                              attributeLines: checked && prev.attributeLines.length === 0 && attributes.length > 0
+                                ? [{ attributeId: attributes[0].id, values: [] }]
+                                : prev.attributeLines,
+                            }));
+                          }}
+                          style={{ opacity: 0, width: 0, height: 0 }}
+                        />
+                        <span
+                          style={{
+                            position: 'absolute',
+                            cursor: 'pointer',
+                            inset: 0,
+                            backgroundColor: formData.hasVariants ? 'var(--brand-ocean)' : 'var(--border-strong)',
+                            borderRadius: '26px',
+                            transition: 'all 0.2s ease',
+                          }}
+                        >
+                          <span
+                            style={{
+                              position: 'absolute',
+                              content: '""',
+                              height: '20px',
+                              width: '20px',
+                              left: formData.hasVariants ? '25px' : '3px',
+                              bottom: '3px',
+                              backgroundColor: '#fff',
+                              borderRadius: '50%',
+                              transition: 'all 0.2s ease',
+                              boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                            }}
+                          />
+                        </span>
+                      </label>
+                    </div>
+
+                    {formData.hasVariants && (
+                      <>
+                        {/* Attribute Lines Builder Card */}
+                        <div
+                          style={{
+                            padding: '20px',
+                            borderRadius: '12px',
+                            backgroundColor: 'var(--bg-surface)',
+                            border: '1px solid var(--border-subtle)',
+                          }}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                            <div>
+                              <h3 style={{ fontSize: '14px', fontWeight: 800, color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <span>🏷️</span> Dimensi Atribut & Nilai Opsi
+                              </h3>
+                              <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
+                                Pilih atribut master, klik nilai untuk memilihnya, dan masukkan (+/-) harga jika varian tersebut berbeda dari harga dasar.
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={handleAddAttributeLine}
+                              className="btn btn-secondary btn-sm"
+                              style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700 }}
+                            >
+                              <span>➕</span>
+                              <span>Tambah Dimensi Atribut</span>
+                            </button>
+                          </div>
+
+                          {formData.attributeLines.length === 0 ? (
+                            <div style={{ padding: '24px', textAlign: 'center', background: 'var(--bg-card)', borderRadius: '8px', border: '1px dashed var(--border-subtle)', color: 'var(--text-muted)', fontSize: '13px' }}>
+                              Belum ada atribut varian yang dipilih. Klik tombol <strong>+ Tambah Dimensi Atribut</strong> di atas untuk menambahkan (contoh: Ukuran atau Warna).
+                            </div>
+                          ) : (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                              {formData.attributeLines.map((line, lineIdx) => {
+                                const selectedAttr = attributes.find((a) => a.id === line.attributeId);
+                                return (
+                                  <div
+                                    key={lineIdx}
+                                    style={{
+                                      padding: '16px',
+                                      borderRadius: '10px',
+                                      backgroundColor: 'var(--bg-card)',
+                                      border: '1px solid var(--border-subtle)',
+                                    }}
+                                  >
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '12px' }}>
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: '1 1 260px' }}>
+                                        <label style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)', whiteSpace: 'nowrap' }}>
+                                          Dimensi Atribut:
+                                        </label>
+                                        <select
+                                          className="form-select"
+                                          value={line.attributeId}
+                                          onChange={(e) => {
+                                            const newAttrId = e.target.value;
+                                            setFormData((prev) => {
+                                              const updated = [...prev.attributeLines];
+                                              updated[lineIdx] = { attributeId: newAttrId, values: [] };
+                                              return { ...prev, attributeLines: updated };
+                                            });
+                                          }}
+                                          style={{ fontSize: '13px', fontWeight: 700, borderColor: 'var(--brand-ocean)' }}
+                                        >
+                                          {attributes.map((a) => {
+                                            const dtLabel = a.displayType === 'SELECT' ? '🔽 Dropdown' : a.displayType === 'RADIO' ? '🔘 Radio' : a.displayType === 'COLOR' ? '🎨 Warna' : '🔲 Tombol';
+                                            return (
+                                              <option key={a.id} value={a.id}>
+                                                {a.name} ({a.code}) — {dtLabel}
+                                              </option>
+                                            );
+                                          })}
+                                        </select>
+                                        {selectedAttr && (
+                                          <span
+                                            style={{
+                                              fontSize: '11px',
+                                              padding: '4px 8px',
+                                              borderRadius: '6px',
+                                              backgroundColor: 'var(--bg-subtle)',
+                                              border: '1px solid var(--border-subtle)',
+                                              color: 'var(--text-muted)',
+                                              whiteSpace: 'nowrap',
+                                            }}
+                                          >
+                                            Tipe Tampilan: <strong>{selectedAttr.displayType === 'SELECT' ? '🔽 Dropdown' : selectedAttr.displayType === 'RADIO' ? '🔘 Radio' : selectedAttr.displayType === 'COLOR' ? '🎨 Warna' : '🔲 Tombol'}</strong>
+                                          </span>
+                                        )}
+                                      </div>
+
+                                      <button
+                                        type="button"
+                                        onClick={() => handleRemoveAttributeLine(lineIdx)}
+                                        className="btn btn-ghost btn-sm"
+                                        style={{ color: '#EF4444', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px' }}
+                                        title="Hapus baris atribut"
+                                      >
+                                        <span>🗑️</span>
+                                        <span>Hapus Dimensi</span>
+                                      </button>
+                                    </div>
+
+                                    {/* Attribute Values Selection Chips */}
+                                    <div style={{ marginTop: '8px' }}>
+                                      <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '8px', textTransform: 'uppercase' }}>
+                                        Pilih Nilai yang Tersedia untuk Produk Ini:
+                                      </div>
+
+                                      {selectedAttr?.values && selectedAttr.values.length > 0 ? (
+                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                                          {selectedAttr.values.map((val: any) => {
+                                            const isSelected = line.values.some((v) => v.attributeValueId === val.id);
+                                            const lineVal = line.values.find((v) => v.attributeValueId === val.id);
+
+                                            return (
+                                              <div
+                                                key={val.id}
+                                                style={{
+                                                  display: 'inline-flex',
+                                                  flexDirection: 'column',
+                                                  gap: '6px',
+                                                  padding: '8px 12px',
+                                                  borderRadius: '8px',
+                                                  backgroundColor: isSelected ? 'rgba(37, 141, 203, 0.08)' : 'var(--bg-surface)',
+                                                  border: isSelected ? '2px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
+                                                  transition: 'all 0.15s ease',
+                                                }}
+                                              >
+                                                <div
+                                                  onClick={() => handleToggleAttributeValue(lineIdx, val.id)}
+                                                  style={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: '8px',
+                                                    cursor: 'pointer',
+                                                    userSelect: 'none',
+                                                  }}
+                                                >
+                                                  <input
+                                                    type="checkbox"
+                                                    checked={isSelected}
+                                                    onChange={() => {}}
+                                                    style={{ cursor: 'pointer', width: '14px', height: '14px' }}
+                                                  />
+                                                  {val.colorHex && (
+                                                    <span
+                                                      style={{
+                                                        width: '14px',
+                                                        height: '14px',
+                                                        borderRadius: '50%',
+                                                        backgroundColor: val.colorHex,
+                                                        border: '1px solid rgba(0,0,0,0.2)',
+                                                        display: 'inline-block',
+                                                      }}
+                                                    />
+                                                  )}
+                                                  <span style={{ fontSize: '13px', fontWeight: isSelected ? 700 : 500, color: 'var(--text-main)' }}>
+                                                    {val.name}
+                                                  </span>
+                                                  {val.code && val.code !== val.name && (
+                                                    <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
+                                                      ({val.code})
+                                                    </span>
+                                                  )}
+                                                </div>
+
+                                                {isSelected && (
+                                                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
+                                                    <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 600 }}>
+                                                      +/- Rp:
+                                                    </span>
+                                                    <input
+                                                      type="number"
+                                                      placeholder="0"
+                                                      value={lineVal?.priceExtra ?? 0}
+                                                      onChange={(e) =>
+                                                        handleUpdateValuePriceExtra(lineIdx, val.id, parseFloat(e.target.value) || 0)
+                                                      }
+                                                      style={{
+                                                        width: '84px',
+                                                        padding: '3px 6px',
+                                                        borderRadius: '4px',
+                                                        border: '1px solid var(--border-subtle)',
+                                                        backgroundColor: 'var(--bg-surface)',
+                                                        fontSize: '11px',
+                                                        fontWeight: 700,
+                                                        color: (lineVal?.priceExtra || 0) > 0 ? '#10B981' : (lineVal?.priceExtra || 0) < 0 ? '#EF4444' : 'var(--text-main)',
+                                                      }}
+                                                      title="Penambahan/Pengurangan Harga (contoh: 1000 atau -500)"
+                                                    />
+                                                  </div>
+                                                )}
+                                              </div>
+                                            );
+                                          })}
+                                        </div>
+                                      ) : (
+                                        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                                          Atribut ini belum memiliki nilai terdaftar. Buka Master Atribut untuk menambahkan nilai opsi.
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Live Cartesian Matrix Preview Table */}
+                        <div
+                          style={{
+                            padding: '20px',
+                            borderRadius: '12px',
+                            backgroundColor: 'var(--bg-surface)',
+                            border: '1px solid var(--border-subtle)',
+                          }}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                            <div>
+                              <h3 style={{ fontSize: '14px', fontWeight: 800, color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <span>⚡</span> Pratinjau Matriks Kombinasi Varian ({matrixCombinations.length} Varian Dihasilkan)
+                              </h3>
+                              <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
+                                Kombinasi ini dihitung secara otomatis (perkalian silang nilai atribut) terhadap harga dasar <strong>Rp {Number(formData.baseSellingPrice || 0).toLocaleString(currencyLocale)}</strong>.
+                              </p>
+                            </div>
+
+                            {editingId && (
+                              <Link
+                                href={`/catalog/variants?productId=${editingId}`}
+                                target="_blank"
+                                className="btn btn-secondary btn-xs"
+                                style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
+                              >
+                                <span>↗️</span>
+                                <span>Buka Menu Varian Produk</span>
+                              </Link>
+                            )}
+                          </div>
+
+                          {matrixCombinations.length === 0 ? (
+                            <div style={{ padding: '24px', textAlign: 'center', background: 'var(--bg-subtle)', borderRadius: '8px', color: 'var(--text-muted)', fontSize: '13px' }}>
+                              Belum ada kombinasi varian yang terbentuk. Pastikan setiap baris dimensi atribut memiliki minimal 1 nilai yang dicentang.
+                            </div>
+                          ) : (
+                            <div style={{ overflowX: 'auto', border: '1px solid var(--border-subtle)', borderRadius: '8px' }}>
+                              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '12px' }}>
+                                <thead>
+                                  <tr style={{ backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-subtle)' }}>
+                                    <th style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--text-muted)', width: '36px' }}>#</th>
+                                    <th style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--text-muted)' }}>Kombinasi Opsi Varian</th>
+                                    <th style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--text-muted)' }}>SKU &amp; Barcode Otomatis</th>
+                                    <th style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--text-muted)', textAlign: 'right' }}>Penyesuaian (+/-)</th>
+                                    <th style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--text-muted)', textAlign: 'right' }}>Harga Jual Final</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {matrixCombinations.map((m, idx) => (
+                                    <tr key={idx} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                                      <td style={{ padding: '10px 14px', color: 'var(--text-muted)' }}>{idx + 1}</td>
+                                      <td style={{ padding: '10px 14px' }}>
+                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                                          {m.comb.map((c, cIdx) => (
+                                            <span
+                                              key={cIdx}
+                                              style={{
+                                                display: 'inline-flex',
+                                                alignItems: 'center',
+                                                gap: '5px',
+                                                padding: '2px 8px',
+                                                borderRadius: '6px',
+                                                fontSize: '11px',
+                                                backgroundColor: 'rgba(37, 141, 203, 0.08)',
+                                                border: '1px solid rgba(37, 141, 203, 0.25)',
+                                                color: 'var(--brand-ocean)',
+                                                fontWeight: 600,
+                                              }}
+                                            >
+                                              {c.colorHex && (
+                                                <span
+                                                  style={{
+                                                    width: '8px',
+                                                    height: '8px',
+                                                    borderRadius: '50%',
+                                                    backgroundColor: c.colorHex,
+                                                    display: 'inline-block',
+                                                  }}
+                                                />
+                                              )}
+                                              <span>{c.attrName}: <strong>{c.valName}</strong></span>
+                                            </span>
+                                          ))}
+                                        </div>
+                                      </td>
+                                      <td style={{ padding: '10px 14px' }}>
+                                        <div style={{ fontFamily: 'monospace', fontWeight: 700, color: 'var(--brand-ocean)', fontSize: '12px' }}>
+                                          {m.sku}
+                                        </div>
+                                        <div style={{ fontFamily: 'monospace', fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                                          🏷️ {m.barcode}
+                                        </div>
+                                      </td>
+                                      <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 700 }}>
+                                        <span
+                                          style={{
+                                            color: m.totalExtra > 0 ? '#10B981' : m.totalExtra < 0 ? '#EF4444' : 'var(--text-muted)',
+                                          }}
+                                        >
+                                          {m.totalExtra > 0 ? `+Rp ${m.totalExtra.toLocaleString(currencyLocale)}` : m.totalExtra < 0 ? `-Rp ${Math.abs(m.totalExtra).toLocaleString(currencyLocale)}` : 'Rp 0'}
+                                        </span>
+                                      </td>
+                                      <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 800, color: 'var(--text-main)', fontSize: '13px' }}>
+                                        Rp {m.finalPrice.toLocaleString(currencyLocale)}
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          )}
+
+                          <div style={{ marginTop: '14px', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px', color: 'var(--text-muted)' }}>
+                            <span>💡</span>
+                            <span>
+                              Kombinasi varian di atas akan otomatis disimpan dan di-sinkronisasikan saat Anda menekan tombol <strong>Simpan</strong>. Barcode khusus dan foto individual tiap varian dapat diatur kapan saja di menu Varian Produk.
+                            </span>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Modal Sticky Footer */}
@@ -3602,7 +4225,7 @@ export default function ProductsPage() {
                 }}
               >
                 <div>
-                  {activeModalTab === 'master' ? (
+                  {activeModalTab === 'master' && (
                     <button
                       type="button"
                       onClick={() => setActiveModalTab('outlets')}
@@ -3611,14 +4234,35 @@ export default function ProductsPage() {
                     >
                       Lanjut ke Pengaturan Outlet →
                     </button>
-                  ) : (
+                  )}
+                  {activeModalTab === 'outlets' && (
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <button
+                        type="button"
+                        onClick={() => setActiveModalTab('master')}
+                        className="btn btn-secondary btn-sm"
+                        style={{ fontSize: '13px' }}
+                      >
+                        ← Kembali ke Master
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveModalTab('variants')}
+                        className="btn btn-secondary btn-sm"
+                        style={{ fontSize: '13px' }}
+                      >
+                        Lanjut ke Atribut & Varian →
+                      </button>
+                    </div>
+                  )}
+                  {activeModalTab === 'variants' && (
                     <button
                       type="button"
-                      onClick={() => setActiveModalTab('master')}
+                      onClick={() => setActiveModalTab('outlets')}
                       className="btn btn-secondary btn-sm"
                       style={{ fontSize: '13px' }}
                     >
-                      ← Kembali ke Informasi Master
+                      ← Kembali ke Pengaturan Outlet
                     </button>
                   )}
                 </div>

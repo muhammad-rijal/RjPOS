@@ -27,6 +27,7 @@ export type ProductLotMinAggregateOutputType = {
   id: string | null
   organizationId: string | null
   productId: string | null
+  variantId: string | null
   lotNumber: string | null
   manufactureDate: Date | null
   expiryDate: Date | null
@@ -39,6 +40,7 @@ export type ProductLotMaxAggregateOutputType = {
   id: string | null
   organizationId: string | null
   productId: string | null
+  variantId: string | null
   lotNumber: string | null
   manufactureDate: Date | null
   expiryDate: Date | null
@@ -51,6 +53,7 @@ export type ProductLotCountAggregateOutputType = {
   id: number
   organizationId: number
   productId: number
+  variantId: number
   lotNumber: number
   manufactureDate: number
   expiryDate: number
@@ -65,6 +68,7 @@ export type ProductLotMinAggregateInputType = {
   id?: true
   organizationId?: true
   productId?: true
+  variantId?: true
   lotNumber?: true
   manufactureDate?: true
   expiryDate?: true
@@ -77,6 +81,7 @@ export type ProductLotMaxAggregateInputType = {
   id?: true
   organizationId?: true
   productId?: true
+  variantId?: true
   lotNumber?: true
   manufactureDate?: true
   expiryDate?: true
@@ -89,6 +94,7 @@ export type ProductLotCountAggregateInputType = {
   id?: true
   organizationId?: true
   productId?: true
+  variantId?: true
   lotNumber?: true
   manufactureDate?: true
   expiryDate?: true
@@ -174,6 +180,7 @@ export type ProductLotGroupByOutputType = {
   id: string
   organizationId: string
   productId: string
+  variantId: string | null
   lotNumber: string
   manufactureDate: Date | null
   expiryDate: Date | null
@@ -207,6 +214,7 @@ export type ProductLotWhereInput = {
   id?: Prisma.StringFilter<"ProductLot"> | string
   organizationId?: Prisma.StringFilter<"ProductLot"> | string
   productId?: Prisma.StringFilter<"ProductLot"> | string
+  variantId?: Prisma.StringNullableFilter<"ProductLot"> | string | null
   lotNumber?: Prisma.StringFilter<"ProductLot"> | string
   manufactureDate?: Prisma.DateTimeNullableFilter<"ProductLot"> | Date | string | null
   expiryDate?: Prisma.DateTimeNullableFilter<"ProductLot"> | Date | string | null
@@ -215,6 +223,7 @@ export type ProductLotWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"ProductLot"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  variant?: Prisma.XOR<Prisma.ProductVariantNullableScalarRelationFilter, Prisma.ProductVariantWhereInput> | null
   supplier?: Prisma.XOR<Prisma.SupplierNullableScalarRelationFilter, Prisma.SupplierWhereInput> | null
   stockMovements?: Prisma.StockMovementListRelationFilter
   stockBalances?: Prisma.StockBalanceListRelationFilter
@@ -233,6 +242,7 @@ export type ProductLotOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotNumber?: Prisma.SortOrder
   manufactureDate?: Prisma.SortOrderInput | Prisma.SortOrder
   expiryDate?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -241,6 +251,7 @@ export type ProductLotOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
+  variant?: Prisma.ProductVariantOrderByWithRelationInput
   supplier?: Prisma.SupplierOrderByWithRelationInput
   stockMovements?: Prisma.StockMovementOrderByRelationAggregateInput
   stockBalances?: Prisma.StockBalanceOrderByRelationAggregateInput
@@ -264,6 +275,7 @@ export type ProductLotWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ProductLotWhereInput | Prisma.ProductLotWhereInput[]
   organizationId?: Prisma.StringFilter<"ProductLot"> | string
   productId?: Prisma.StringFilter<"ProductLot"> | string
+  variantId?: Prisma.StringNullableFilter<"ProductLot"> | string | null
   lotNumber?: Prisma.StringFilter<"ProductLot"> | string
   manufactureDate?: Prisma.DateTimeNullableFilter<"ProductLot"> | Date | string | null
   expiryDate?: Prisma.DateTimeNullableFilter<"ProductLot"> | Date | string | null
@@ -272,6 +284,7 @@ export type ProductLotWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"ProductLot"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  variant?: Prisma.XOR<Prisma.ProductVariantNullableScalarRelationFilter, Prisma.ProductVariantWhereInput> | null
   supplier?: Prisma.XOR<Prisma.SupplierNullableScalarRelationFilter, Prisma.SupplierWhereInput> | null
   stockMovements?: Prisma.StockMovementListRelationFilter
   stockBalances?: Prisma.StockBalanceListRelationFilter
@@ -290,6 +303,7 @@ export type ProductLotOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotNumber?: Prisma.SortOrder
   manufactureDate?: Prisma.SortOrderInput | Prisma.SortOrder
   expiryDate?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -308,6 +322,7 @@ export type ProductLotScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"ProductLot"> | string
   organizationId?: Prisma.StringWithAggregatesFilter<"ProductLot"> | string
   productId?: Prisma.StringWithAggregatesFilter<"ProductLot"> | string
+  variantId?: Prisma.StringNullableWithAggregatesFilter<"ProductLot"> | string | null
   lotNumber?: Prisma.StringWithAggregatesFilter<"ProductLot"> | string
   manufactureDate?: Prisma.DateTimeNullableWithAggregatesFilter<"ProductLot"> | Date | string | null
   expiryDate?: Prisma.DateTimeNullableWithAggregatesFilter<"ProductLot"> | Date | string | null
@@ -325,6 +340,7 @@ export type ProductLotCreateInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutProductLotsInput
   product: Prisma.ProductCreateNestedOneWithoutLotsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutLotsInput
   supplier?: Prisma.SupplierCreateNestedOneWithoutProductLotsInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutLotInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutLotInput
@@ -343,6 +359,7 @@ export type ProductLotUncheckedCreateInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotNumber: string
   manufactureDate?: Date | string | null
   expiryDate?: Date | string | null
@@ -371,6 +388,7 @@ export type ProductLotUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutProductLotsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutLotsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutLotsNestedInput
   supplier?: Prisma.SupplierUpdateOneWithoutProductLotsNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutLotNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutLotNestedInput
@@ -389,6 +407,7 @@ export type ProductLotUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
   manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -412,6 +431,7 @@ export type ProductLotCreateManyInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotNumber: string
   manufactureDate?: Date | string | null
   expiryDate?: Date | string | null
@@ -433,6 +453,7 @@ export type ProductLotUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
   manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -467,6 +488,7 @@ export type ProductLotCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotNumber?: Prisma.SortOrder
   manufactureDate?: Prisma.SortOrder
   expiryDate?: Prisma.SortOrder
@@ -479,6 +501,7 @@ export type ProductLotMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotNumber?: Prisma.SortOrder
   manufactureDate?: Prisma.SortOrder
   expiryDate?: Prisma.SortOrder
@@ -491,6 +514,7 @@ export type ProductLotMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
+  variantId?: Prisma.SortOrder
   lotNumber?: Prisma.SortOrder
   manufactureDate?: Prisma.SortOrder
   expiryDate?: Prisma.SortOrder
@@ -585,6 +609,48 @@ export type ProductLotUncheckedUpdateManyWithoutProductNestedInput = {
   connect?: Prisma.ProductLotWhereUniqueInput | Prisma.ProductLotWhereUniqueInput[]
   update?: Prisma.ProductLotUpdateWithWhereUniqueWithoutProductInput | Prisma.ProductLotUpdateWithWhereUniqueWithoutProductInput[]
   updateMany?: Prisma.ProductLotUpdateManyWithWhereWithoutProductInput | Prisma.ProductLotUpdateManyWithWhereWithoutProductInput[]
+  deleteMany?: Prisma.ProductLotScalarWhereInput | Prisma.ProductLotScalarWhereInput[]
+}
+
+export type ProductLotCreateNestedManyWithoutVariantInput = {
+  create?: Prisma.XOR<Prisma.ProductLotCreateWithoutVariantInput, Prisma.ProductLotUncheckedCreateWithoutVariantInput> | Prisma.ProductLotCreateWithoutVariantInput[] | Prisma.ProductLotUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.ProductLotCreateOrConnectWithoutVariantInput | Prisma.ProductLotCreateOrConnectWithoutVariantInput[]
+  createMany?: Prisma.ProductLotCreateManyVariantInputEnvelope
+  connect?: Prisma.ProductLotWhereUniqueInput | Prisma.ProductLotWhereUniqueInput[]
+}
+
+export type ProductLotUncheckedCreateNestedManyWithoutVariantInput = {
+  create?: Prisma.XOR<Prisma.ProductLotCreateWithoutVariantInput, Prisma.ProductLotUncheckedCreateWithoutVariantInput> | Prisma.ProductLotCreateWithoutVariantInput[] | Prisma.ProductLotUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.ProductLotCreateOrConnectWithoutVariantInput | Prisma.ProductLotCreateOrConnectWithoutVariantInput[]
+  createMany?: Prisma.ProductLotCreateManyVariantInputEnvelope
+  connect?: Prisma.ProductLotWhereUniqueInput | Prisma.ProductLotWhereUniqueInput[]
+}
+
+export type ProductLotUpdateManyWithoutVariantNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductLotCreateWithoutVariantInput, Prisma.ProductLotUncheckedCreateWithoutVariantInput> | Prisma.ProductLotCreateWithoutVariantInput[] | Prisma.ProductLotUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.ProductLotCreateOrConnectWithoutVariantInput | Prisma.ProductLotCreateOrConnectWithoutVariantInput[]
+  upsert?: Prisma.ProductLotUpsertWithWhereUniqueWithoutVariantInput | Prisma.ProductLotUpsertWithWhereUniqueWithoutVariantInput[]
+  createMany?: Prisma.ProductLotCreateManyVariantInputEnvelope
+  set?: Prisma.ProductLotWhereUniqueInput | Prisma.ProductLotWhereUniqueInput[]
+  disconnect?: Prisma.ProductLotWhereUniqueInput | Prisma.ProductLotWhereUniqueInput[]
+  delete?: Prisma.ProductLotWhereUniqueInput | Prisma.ProductLotWhereUniqueInput[]
+  connect?: Prisma.ProductLotWhereUniqueInput | Prisma.ProductLotWhereUniqueInput[]
+  update?: Prisma.ProductLotUpdateWithWhereUniqueWithoutVariantInput | Prisma.ProductLotUpdateWithWhereUniqueWithoutVariantInput[]
+  updateMany?: Prisma.ProductLotUpdateManyWithWhereWithoutVariantInput | Prisma.ProductLotUpdateManyWithWhereWithoutVariantInput[]
+  deleteMany?: Prisma.ProductLotScalarWhereInput | Prisma.ProductLotScalarWhereInput[]
+}
+
+export type ProductLotUncheckedUpdateManyWithoutVariantNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductLotCreateWithoutVariantInput, Prisma.ProductLotUncheckedCreateWithoutVariantInput> | Prisma.ProductLotCreateWithoutVariantInput[] | Prisma.ProductLotUncheckedCreateWithoutVariantInput[]
+  connectOrCreate?: Prisma.ProductLotCreateOrConnectWithoutVariantInput | Prisma.ProductLotCreateOrConnectWithoutVariantInput[]
+  upsert?: Prisma.ProductLotUpsertWithWhereUniqueWithoutVariantInput | Prisma.ProductLotUpsertWithWhereUniqueWithoutVariantInput[]
+  createMany?: Prisma.ProductLotCreateManyVariantInputEnvelope
+  set?: Prisma.ProductLotWhereUniqueInput | Prisma.ProductLotWhereUniqueInput[]
+  disconnect?: Prisma.ProductLotWhereUniqueInput | Prisma.ProductLotWhereUniqueInput[]
+  delete?: Prisma.ProductLotWhereUniqueInput | Prisma.ProductLotWhereUniqueInput[]
+  connect?: Prisma.ProductLotWhereUniqueInput | Prisma.ProductLotWhereUniqueInput[]
+  update?: Prisma.ProductLotUpdateWithWhereUniqueWithoutVariantInput | Prisma.ProductLotUpdateWithWhereUniqueWithoutVariantInput[]
+  updateMany?: Prisma.ProductLotUpdateManyWithWhereWithoutVariantInput | Prisma.ProductLotUpdateManyWithWhereWithoutVariantInput[]
   deleteMany?: Prisma.ProductLotScalarWhereInput | Prisma.ProductLotScalarWhereInput[]
 }
 
@@ -814,6 +880,7 @@ export type ProductLotCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   product: Prisma.ProductCreateNestedOneWithoutLotsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutLotsInput
   supplier?: Prisma.SupplierCreateNestedOneWithoutProductLotsInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutLotInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutLotInput
@@ -831,6 +898,7 @@ export type ProductLotCreateWithoutOrganizationInput = {
 export type ProductLotUncheckedCreateWithoutOrganizationInput = {
   id?: string
   productId: string
+  variantId?: string | null
   lotNumber: string
   manufactureDate?: Date | string | null
   expiryDate?: Date | string | null
@@ -883,6 +951,7 @@ export type ProductLotScalarWhereInput = {
   id?: Prisma.StringFilter<"ProductLot"> | string
   organizationId?: Prisma.StringFilter<"ProductLot"> | string
   productId?: Prisma.StringFilter<"ProductLot"> | string
+  variantId?: Prisma.StringNullableFilter<"ProductLot"> | string | null
   lotNumber?: Prisma.StringFilter<"ProductLot"> | string
   manufactureDate?: Prisma.DateTimeNullableFilter<"ProductLot"> | Date | string | null
   expiryDate?: Prisma.DateTimeNullableFilter<"ProductLot"> | Date | string | null
@@ -899,6 +968,7 @@ export type ProductLotCreateWithoutProductInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutProductLotsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutLotsInput
   supplier?: Prisma.SupplierCreateNestedOneWithoutProductLotsInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutLotInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutLotInput
@@ -916,6 +986,7 @@ export type ProductLotCreateWithoutProductInput = {
 export type ProductLotUncheckedCreateWithoutProductInput = {
   id?: string
   organizationId: string
+  variantId?: string | null
   lotNumber: string
   manufactureDate?: Date | string | null
   expiryDate?: Date | string | null
@@ -961,6 +1032,78 @@ export type ProductLotUpdateManyWithWhereWithoutProductInput = {
   data: Prisma.XOR<Prisma.ProductLotUpdateManyMutationInput, Prisma.ProductLotUncheckedUpdateManyWithoutProductInput>
 }
 
+export type ProductLotCreateWithoutVariantInput = {
+  id?: string
+  lotNumber: string
+  manufactureDate?: Date | string | null
+  expiryDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutProductLotsInput
+  product: Prisma.ProductCreateNestedOneWithoutLotsInput
+  supplier?: Prisma.SupplierCreateNestedOneWithoutProductLotsInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutLotInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutLotInput
+  reservations?: Prisma.StockReservationCreateNestedManyWithoutLotInput
+  receiptLines?: Prisma.PurchaseReceiptLineCreateNestedManyWithoutLotInput
+  adjustmentLines?: Prisma.StockAdjustmentLineCreateNestedManyWithoutLotInput
+  opnameLines?: Prisma.StockOpnameLineCreateNestedManyWithoutLotInput
+  transferLines?: Prisma.StockTransferLineCreateNestedManyWithoutLotInput
+  posCartLines?: Prisma.PosCartLineCreateNestedManyWithoutLotInput
+  salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutLotInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutLotInput
+  salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutLotInput
+}
+
+export type ProductLotUncheckedCreateWithoutVariantInput = {
+  id?: string
+  organizationId: string
+  productId: string
+  lotNumber: string
+  manufactureDate?: Date | string | null
+  expiryDate?: Date | string | null
+  supplierId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutLotInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutLotInput
+  reservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutLotInput
+  receiptLines?: Prisma.PurchaseReceiptLineUncheckedCreateNestedManyWithoutLotInput
+  adjustmentLines?: Prisma.StockAdjustmentLineUncheckedCreateNestedManyWithoutLotInput
+  opnameLines?: Prisma.StockOpnameLineUncheckedCreateNestedManyWithoutLotInput
+  transferLines?: Prisma.StockTransferLineUncheckedCreateNestedManyWithoutLotInput
+  posCartLines?: Prisma.PosCartLineUncheckedCreateNestedManyWithoutLotInput
+  salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutLotInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutLotInput
+  salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutLotInput
+}
+
+export type ProductLotCreateOrConnectWithoutVariantInput = {
+  where: Prisma.ProductLotWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductLotCreateWithoutVariantInput, Prisma.ProductLotUncheckedCreateWithoutVariantInput>
+}
+
+export type ProductLotCreateManyVariantInputEnvelope = {
+  data: Prisma.ProductLotCreateManyVariantInput | Prisma.ProductLotCreateManyVariantInput[]
+  skipDuplicates?: boolean
+}
+
+export type ProductLotUpsertWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.ProductLotWhereUniqueInput
+  update: Prisma.XOR<Prisma.ProductLotUpdateWithoutVariantInput, Prisma.ProductLotUncheckedUpdateWithoutVariantInput>
+  create: Prisma.XOR<Prisma.ProductLotCreateWithoutVariantInput, Prisma.ProductLotUncheckedCreateWithoutVariantInput>
+}
+
+export type ProductLotUpdateWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.ProductLotWhereUniqueInput
+  data: Prisma.XOR<Prisma.ProductLotUpdateWithoutVariantInput, Prisma.ProductLotUncheckedUpdateWithoutVariantInput>
+}
+
+export type ProductLotUpdateManyWithWhereWithoutVariantInput = {
+  where: Prisma.ProductLotScalarWhereInput
+  data: Prisma.XOR<Prisma.ProductLotUpdateManyMutationInput, Prisma.ProductLotUncheckedUpdateManyWithoutVariantInput>
+}
+
 export type ProductLotCreateWithoutSupplierInput = {
   id?: string
   lotNumber: string
@@ -970,6 +1113,7 @@ export type ProductLotCreateWithoutSupplierInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutProductLotsInput
   product: Prisma.ProductCreateNestedOneWithoutLotsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutLotsInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutLotInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutLotInput
   reservations?: Prisma.StockReservationCreateNestedManyWithoutLotInput
@@ -987,6 +1131,7 @@ export type ProductLotUncheckedCreateWithoutSupplierInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotNumber: string
   manufactureDate?: Date | string | null
   expiryDate?: Date | string | null
@@ -1040,6 +1185,7 @@ export type ProductLotCreateWithoutStockMovementsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutProductLotsInput
   product: Prisma.ProductCreateNestedOneWithoutLotsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutLotsInput
   supplier?: Prisma.SupplierCreateNestedOneWithoutProductLotsInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutLotInput
   reservations?: Prisma.StockReservationCreateNestedManyWithoutLotInput
@@ -1057,6 +1203,7 @@ export type ProductLotUncheckedCreateWithoutStockMovementsInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotNumber: string
   manufactureDate?: Date | string | null
   expiryDate?: Date | string | null
@@ -1100,6 +1247,7 @@ export type ProductLotUpdateWithoutStockMovementsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutProductLotsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutLotsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutLotsNestedInput
   supplier?: Prisma.SupplierUpdateOneWithoutProductLotsNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutLotNestedInput
   reservations?: Prisma.StockReservationUpdateManyWithoutLotNestedInput
@@ -1117,6 +1265,7 @@ export type ProductLotUncheckedUpdateWithoutStockMovementsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
   manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1144,6 +1293,7 @@ export type ProductLotCreateWithoutStockBalancesInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutProductLotsInput
   product: Prisma.ProductCreateNestedOneWithoutLotsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutLotsInput
   supplier?: Prisma.SupplierCreateNestedOneWithoutProductLotsInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutLotInput
   reservations?: Prisma.StockReservationCreateNestedManyWithoutLotInput
@@ -1161,6 +1311,7 @@ export type ProductLotUncheckedCreateWithoutStockBalancesInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotNumber: string
   manufactureDate?: Date | string | null
   expiryDate?: Date | string | null
@@ -1204,6 +1355,7 @@ export type ProductLotUpdateWithoutStockBalancesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutProductLotsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutLotsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutLotsNestedInput
   supplier?: Prisma.SupplierUpdateOneWithoutProductLotsNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutLotNestedInput
   reservations?: Prisma.StockReservationUpdateManyWithoutLotNestedInput
@@ -1221,6 +1373,7 @@ export type ProductLotUncheckedUpdateWithoutStockBalancesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
   manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1248,6 +1401,7 @@ export type ProductLotCreateWithoutReservationsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutProductLotsInput
   product: Prisma.ProductCreateNestedOneWithoutLotsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutLotsInput
   supplier?: Prisma.SupplierCreateNestedOneWithoutProductLotsInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutLotInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutLotInput
@@ -1265,6 +1419,7 @@ export type ProductLotUncheckedCreateWithoutReservationsInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotNumber: string
   manufactureDate?: Date | string | null
   expiryDate?: Date | string | null
@@ -1308,6 +1463,7 @@ export type ProductLotUpdateWithoutReservationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutProductLotsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutLotsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutLotsNestedInput
   supplier?: Prisma.SupplierUpdateOneWithoutProductLotsNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutLotNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutLotNestedInput
@@ -1325,6 +1481,7 @@ export type ProductLotUncheckedUpdateWithoutReservationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
   manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1352,6 +1509,7 @@ export type ProductLotCreateWithoutReceiptLinesInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutProductLotsInput
   product: Prisma.ProductCreateNestedOneWithoutLotsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutLotsInput
   supplier?: Prisma.SupplierCreateNestedOneWithoutProductLotsInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutLotInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutLotInput
@@ -1369,6 +1527,7 @@ export type ProductLotUncheckedCreateWithoutReceiptLinesInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotNumber: string
   manufactureDate?: Date | string | null
   expiryDate?: Date | string | null
@@ -1412,6 +1571,7 @@ export type ProductLotUpdateWithoutReceiptLinesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutProductLotsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutLotsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutLotsNestedInput
   supplier?: Prisma.SupplierUpdateOneWithoutProductLotsNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutLotNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutLotNestedInput
@@ -1429,6 +1589,7 @@ export type ProductLotUncheckedUpdateWithoutReceiptLinesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
   manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1456,6 +1617,7 @@ export type ProductLotCreateWithoutAdjustmentLinesInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutProductLotsInput
   product: Prisma.ProductCreateNestedOneWithoutLotsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutLotsInput
   supplier?: Prisma.SupplierCreateNestedOneWithoutProductLotsInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutLotInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutLotInput
@@ -1473,6 +1635,7 @@ export type ProductLotUncheckedCreateWithoutAdjustmentLinesInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotNumber: string
   manufactureDate?: Date | string | null
   expiryDate?: Date | string | null
@@ -1516,6 +1679,7 @@ export type ProductLotUpdateWithoutAdjustmentLinesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutProductLotsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutLotsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutLotsNestedInput
   supplier?: Prisma.SupplierUpdateOneWithoutProductLotsNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutLotNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutLotNestedInput
@@ -1533,6 +1697,7 @@ export type ProductLotUncheckedUpdateWithoutAdjustmentLinesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
   manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1560,6 +1725,7 @@ export type ProductLotCreateWithoutOpnameLinesInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutProductLotsInput
   product: Prisma.ProductCreateNestedOneWithoutLotsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutLotsInput
   supplier?: Prisma.SupplierCreateNestedOneWithoutProductLotsInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutLotInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutLotInput
@@ -1577,6 +1743,7 @@ export type ProductLotUncheckedCreateWithoutOpnameLinesInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotNumber: string
   manufactureDate?: Date | string | null
   expiryDate?: Date | string | null
@@ -1620,6 +1787,7 @@ export type ProductLotUpdateWithoutOpnameLinesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutProductLotsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutLotsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutLotsNestedInput
   supplier?: Prisma.SupplierUpdateOneWithoutProductLotsNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutLotNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutLotNestedInput
@@ -1637,6 +1805,7 @@ export type ProductLotUncheckedUpdateWithoutOpnameLinesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
   manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1664,6 +1833,7 @@ export type ProductLotCreateWithoutTransferLinesInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutProductLotsInput
   product: Prisma.ProductCreateNestedOneWithoutLotsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutLotsInput
   supplier?: Prisma.SupplierCreateNestedOneWithoutProductLotsInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutLotInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutLotInput
@@ -1681,6 +1851,7 @@ export type ProductLotUncheckedCreateWithoutTransferLinesInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotNumber: string
   manufactureDate?: Date | string | null
   expiryDate?: Date | string | null
@@ -1724,6 +1895,7 @@ export type ProductLotUpdateWithoutTransferLinesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutProductLotsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutLotsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutLotsNestedInput
   supplier?: Prisma.SupplierUpdateOneWithoutProductLotsNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutLotNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutLotNestedInput
@@ -1741,6 +1913,7 @@ export type ProductLotUncheckedUpdateWithoutTransferLinesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
   manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1768,6 +1941,7 @@ export type ProductLotCreateWithoutPosCartLinesInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutProductLotsInput
   product: Prisma.ProductCreateNestedOneWithoutLotsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutLotsInput
   supplier?: Prisma.SupplierCreateNestedOneWithoutProductLotsInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutLotInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutLotInput
@@ -1785,6 +1959,7 @@ export type ProductLotUncheckedCreateWithoutPosCartLinesInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotNumber: string
   manufactureDate?: Date | string | null
   expiryDate?: Date | string | null
@@ -1828,6 +2003,7 @@ export type ProductLotUpdateWithoutPosCartLinesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutProductLotsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutLotsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutLotsNestedInput
   supplier?: Prisma.SupplierUpdateOneWithoutProductLotsNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutLotNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutLotNestedInput
@@ -1845,6 +2021,7 @@ export type ProductLotUncheckedUpdateWithoutPosCartLinesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
   manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1872,6 +2049,7 @@ export type ProductLotCreateWithoutSalesOrderLinesInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutProductLotsInput
   product: Prisma.ProductCreateNestedOneWithoutLotsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutLotsInput
   supplier?: Prisma.SupplierCreateNestedOneWithoutProductLotsInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutLotInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutLotInput
@@ -1889,6 +2067,7 @@ export type ProductLotUncheckedCreateWithoutSalesOrderLinesInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotNumber: string
   manufactureDate?: Date | string | null
   expiryDate?: Date | string | null
@@ -1932,6 +2111,7 @@ export type ProductLotUpdateWithoutSalesOrderLinesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutProductLotsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutLotsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutLotsNestedInput
   supplier?: Prisma.SupplierUpdateOneWithoutProductLotsNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutLotNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutLotNestedInput
@@ -1949,6 +2129,7 @@ export type ProductLotUncheckedUpdateWithoutSalesOrderLinesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
   manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1976,6 +2157,7 @@ export type ProductLotCreateWithoutSalesInvoiceLinesInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutProductLotsInput
   product: Prisma.ProductCreateNestedOneWithoutLotsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutLotsInput
   supplier?: Prisma.SupplierCreateNestedOneWithoutProductLotsInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutLotInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutLotInput
@@ -1993,6 +2175,7 @@ export type ProductLotUncheckedCreateWithoutSalesInvoiceLinesInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotNumber: string
   manufactureDate?: Date | string | null
   expiryDate?: Date | string | null
@@ -2036,6 +2219,7 @@ export type ProductLotUpdateWithoutSalesInvoiceLinesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutProductLotsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutLotsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutLotsNestedInput
   supplier?: Prisma.SupplierUpdateOneWithoutProductLotsNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutLotNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutLotNestedInput
@@ -2053,6 +2237,7 @@ export type ProductLotUncheckedUpdateWithoutSalesInvoiceLinesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
   manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2080,6 +2265,7 @@ export type ProductLotCreateWithoutSalesReturnLinesInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutProductLotsInput
   product: Prisma.ProductCreateNestedOneWithoutLotsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutLotsInput
   supplier?: Prisma.SupplierCreateNestedOneWithoutProductLotsInput
   stockMovements?: Prisma.StockMovementCreateNestedManyWithoutLotInput
   stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutLotInput
@@ -2097,6 +2283,7 @@ export type ProductLotUncheckedCreateWithoutSalesReturnLinesInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotNumber: string
   manufactureDate?: Date | string | null
   expiryDate?: Date | string | null
@@ -2140,6 +2327,7 @@ export type ProductLotUpdateWithoutSalesReturnLinesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutProductLotsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutLotsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutLotsNestedInput
   supplier?: Prisma.SupplierUpdateOneWithoutProductLotsNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutLotNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutLotNestedInput
@@ -2157,6 +2345,7 @@ export type ProductLotUncheckedUpdateWithoutSalesReturnLinesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
   manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2178,6 +2367,7 @@ export type ProductLotUncheckedUpdateWithoutSalesReturnLinesInput = {
 export type ProductLotCreateManyOrganizationInput = {
   id?: string
   productId: string
+  variantId?: string | null
   lotNumber: string
   manufactureDate?: Date | string | null
   expiryDate?: Date | string | null
@@ -2194,6 +2384,7 @@ export type ProductLotUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   product?: Prisma.ProductUpdateOneRequiredWithoutLotsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutLotsNestedInput
   supplier?: Prisma.SupplierUpdateOneWithoutProductLotsNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutLotNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutLotNestedInput
@@ -2211,6 +2402,7 @@ export type ProductLotUpdateWithoutOrganizationInput = {
 export type ProductLotUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
   manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2233,6 +2425,7 @@ export type ProductLotUncheckedUpdateWithoutOrganizationInput = {
 export type ProductLotUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
   manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2244,6 +2437,7 @@ export type ProductLotUncheckedUpdateManyWithoutOrganizationInput = {
 export type ProductLotCreateManyProductInput = {
   id?: string
   organizationId: string
+  variantId?: string | null
   lotNumber: string
   manufactureDate?: Date | string | null
   expiryDate?: Date | string | null
@@ -2260,6 +2454,7 @@ export type ProductLotUpdateWithoutProductInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutProductLotsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutLotsNestedInput
   supplier?: Prisma.SupplierUpdateOneWithoutProductLotsNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutLotNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutLotNestedInput
@@ -2277,6 +2472,7 @@ export type ProductLotUpdateWithoutProductInput = {
 export type ProductLotUncheckedUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
   manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2299,6 +2495,77 @@ export type ProductLotUncheckedUpdateWithoutProductInput = {
 export type ProductLotUncheckedUpdateManyWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supplierId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ProductLotCreateManyVariantInput = {
+  id?: string
+  organizationId: string
+  productId: string
+  lotNumber: string
+  manufactureDate?: Date | string | null
+  expiryDate?: Date | string | null
+  supplierId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ProductLotUpdateWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutProductLotsNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutLotsNestedInput
+  supplier?: Prisma.SupplierUpdateOneWithoutProductLotsNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutLotNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutLotNestedInput
+  reservations?: Prisma.StockReservationUpdateManyWithoutLotNestedInput
+  receiptLines?: Prisma.PurchaseReceiptLineUpdateManyWithoutLotNestedInput
+  adjustmentLines?: Prisma.StockAdjustmentLineUpdateManyWithoutLotNestedInput
+  opnameLines?: Prisma.StockOpnameLineUpdateManyWithoutLotNestedInput
+  transferLines?: Prisma.StockTransferLineUpdateManyWithoutLotNestedInput
+  posCartLines?: Prisma.PosCartLineUpdateManyWithoutLotNestedInput
+  salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutLotNestedInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutLotNestedInput
+  salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutLotNestedInput
+}
+
+export type ProductLotUncheckedUpdateWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supplierId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutLotNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutLotNestedInput
+  reservations?: Prisma.StockReservationUncheckedUpdateManyWithoutLotNestedInput
+  receiptLines?: Prisma.PurchaseReceiptLineUncheckedUpdateManyWithoutLotNestedInput
+  adjustmentLines?: Prisma.StockAdjustmentLineUncheckedUpdateManyWithoutLotNestedInput
+  opnameLines?: Prisma.StockOpnameLineUncheckedUpdateManyWithoutLotNestedInput
+  transferLines?: Prisma.StockTransferLineUncheckedUpdateManyWithoutLotNestedInput
+  posCartLines?: Prisma.PosCartLineUncheckedUpdateManyWithoutLotNestedInput
+  salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutLotNestedInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutLotNestedInput
+  salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutLotNestedInput
+}
+
+export type ProductLotUncheckedUpdateManyWithoutVariantInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
   manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2311,6 +2578,7 @@ export type ProductLotCreateManySupplierInput = {
   id?: string
   organizationId: string
   productId: string
+  variantId?: string | null
   lotNumber: string
   manufactureDate?: Date | string | null
   expiryDate?: Date | string | null
@@ -2327,6 +2595,7 @@ export type ProductLotUpdateWithoutSupplierInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutProductLotsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutLotsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutLotsNestedInput
   stockMovements?: Prisma.StockMovementUpdateManyWithoutLotNestedInput
   stockBalances?: Prisma.StockBalanceUpdateManyWithoutLotNestedInput
   reservations?: Prisma.StockReservationUpdateManyWithoutLotNestedInput
@@ -2344,6 +2613,7 @@ export type ProductLotUncheckedUpdateWithoutSupplierInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
   manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2366,6 +2636,7 @@ export type ProductLotUncheckedUpdateManyWithoutSupplierInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
   manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2498,6 +2769,7 @@ export type ProductLotSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   id?: boolean
   organizationId?: boolean
   productId?: boolean
+  variantId?: boolean
   lotNumber?: boolean
   manufactureDate?: boolean
   expiryDate?: boolean
@@ -2506,6 +2778,7 @@ export type ProductLotSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.ProductLot$variantArgs<ExtArgs>
   supplier?: boolean | Prisma.ProductLot$supplierArgs<ExtArgs>
   stockMovements?: boolean | Prisma.ProductLot$stockMovementsArgs<ExtArgs>
   stockBalances?: boolean | Prisma.ProductLot$stockBalancesArgs<ExtArgs>
@@ -2527,6 +2800,7 @@ export type ProductLotSelectScalar = {
   id?: boolean
   organizationId?: boolean
   productId?: boolean
+  variantId?: boolean
   lotNumber?: boolean
   manufactureDate?: boolean
   expiryDate?: boolean
@@ -2535,10 +2809,11 @@ export type ProductLotSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProductLotOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "productId" | "lotNumber" | "manufactureDate" | "expiryDate" | "supplierId" | "createdAt" | "updatedAt", ExtArgs["result"]["productLot"]>
+export type ProductLotOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "productId" | "variantId" | "lotNumber" | "manufactureDate" | "expiryDate" | "supplierId" | "createdAt" | "updatedAt", ExtArgs["result"]["productLot"]>
 export type ProductLotInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.ProductLot$variantArgs<ExtArgs>
   supplier?: boolean | Prisma.ProductLot$supplierArgs<ExtArgs>
   stockMovements?: boolean | Prisma.ProductLot$stockMovementsArgs<ExtArgs>
   stockBalances?: boolean | Prisma.ProductLot$stockBalancesArgs<ExtArgs>
@@ -2559,6 +2834,7 @@ export type $ProductLotPayload<ExtArgs extends runtime.Types.Extensions.Internal
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
     product: Prisma.$ProductPayload<ExtArgs>
+    variant: Prisma.$ProductVariantPayload<ExtArgs> | null
     supplier: Prisma.$SupplierPayload<ExtArgs> | null
     stockMovements: Prisma.$StockMovementPayload<ExtArgs>[]
     stockBalances: Prisma.$StockBalancePayload<ExtArgs>[]
@@ -2576,6 +2852,7 @@ export type $ProductLotPayload<ExtArgs extends runtime.Types.Extensions.Internal
     id: string
     organizationId: string
     productId: string
+    variantId: string | null
     lotNumber: string
     manufactureDate: Date | null
     expiryDate: Date | null
@@ -2924,6 +3201,7 @@ export interface Prisma__ProductLotClient<T, Null = never, ExtArgs extends runti
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   product<T extends Prisma.ProductDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  variant<T extends Prisma.ProductLot$variantArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductLot$variantArgs<ExtArgs>>): Prisma.Prisma__ProductVariantClient<runtime.Types.Result.GetResult<Prisma.$ProductVariantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   supplier<T extends Prisma.ProductLot$supplierArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductLot$supplierArgs<ExtArgs>>): Prisma.Prisma__SupplierClient<runtime.Types.Result.GetResult<Prisma.$SupplierPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   stockMovements<T extends Prisma.ProductLot$stockMovementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductLot$stockMovementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   stockBalances<T extends Prisma.ProductLot$stockBalancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductLot$stockBalancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockBalancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2968,6 +3246,7 @@ export interface ProductLotFieldRefs {
   readonly id: Prisma.FieldRef<"ProductLot", 'String'>
   readonly organizationId: Prisma.FieldRef<"ProductLot", 'String'>
   readonly productId: Prisma.FieldRef<"ProductLot", 'String'>
+  readonly variantId: Prisma.FieldRef<"ProductLot", 'String'>
   readonly lotNumber: Prisma.FieldRef<"ProductLot", 'String'>
   readonly manufactureDate: Prisma.FieldRef<"ProductLot", 'DateTime'>
   readonly expiryDate: Prisma.FieldRef<"ProductLot", 'DateTime'>
@@ -3314,6 +3593,25 @@ export type ProductLotDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many ProductLots to delete.
    */
   limit?: number
+}
+
+/**
+ * ProductLot.variant
+ */
+export type ProductLot$variantArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductVariant
+   */
+  select?: Prisma.ProductVariantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductVariant
+   */
+  omit?: Prisma.ProductVariantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductVariantInclude<ExtArgs> | null
+  where?: Prisma.ProductVariantWhereInput
 }
 
 /**

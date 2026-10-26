@@ -41,10 +41,27 @@ interface TaxOption {
   isDefault?: boolean;
 }
 
+interface VariantOption {
+  id: string;
+  sku: string;
+  barcode?: string;
+  name?: string;
+  price?: number;
+  costPrice?: number;
+  combinations?: Array<{
+    attributeValue?: {
+      name: string;
+      attribute?: { name: string };
+    };
+  }>;
+}
+
 interface ProductOption {
   id: string;
   sku: string;
   name: string;
+  hasVariants?: boolean;
+  variants?: VariantOption[];
   basePurchasePrice?: number;
   baseUomId?: string;
   baseUom?: { id: string; code: string; name: string };
@@ -62,6 +79,8 @@ interface ProductOption {
 interface PoLineItem {
   productId: string;
   productName?: string;
+  variantId?: string | null;
+  variantName?: string;
   sku?: string;
   uomId?: string;
   conversionRatio?: number;
@@ -215,6 +234,8 @@ export default function PurchaseOrdersPage() {
         {
           productId: '',
           productName: '',
+          variantId: null,
+          variantName: undefined,
           sku: '',
           qty: '' as any,
           unitPrice: '' as any,
@@ -226,7 +247,7 @@ export default function PurchaseOrdersPage() {
   };
 
   // Update line item
-  const handleUpdateLine = (index: number, field: 'productId' | 'qty' | 'unitPrice' | 'uomId', value: any, ratio?: number) => {
+  const handleUpdateLine = (index: number, field: 'productId' | 'qty' | 'unitPrice' | 'uomId' | 'variantId', value: any, ratio?: number) => {
     setFormData((prev) => {
       const nextLines = [...prev.lines];
       const current = nextLines[index];
@@ -238,6 +259,8 @@ export default function PurchaseOrdersPage() {
         const p = products.find((prod) => prod.id === value);
         target.productId = value || '';
         target.productName = p?.name || '';
+        target.variantId = null;
+        target.variantName = undefined;
         target.sku = p?.sku || '';
         target.uomId = p?.baseUom?.id || p?.baseUomId || '';
         target.conversionRatio = 1;
@@ -245,6 +268,18 @@ export default function PurchaseOrdersPage() {
         target.taxIds = (p?.purchaseTaxIds && p.purchaseTaxIds.length > 0)
           ? p.purchaseTaxIds
           : defaultPurchaseTaxIds;
+      } else if (field === 'variantId') {
+        target.variantId = value || null;
+        const p = products.find((prod) => prod.id === target.productId);
+        const v = p?.variants?.find((varItem) => varItem.id === value);
+        if (v) {
+          target.variantName = v.combinations?.map((c) => c.attributeValue?.name).filter(Boolean).join(' / ') || v.name || v.sku;
+          if (v.costPrice && Number(v.costPrice) > 0) {
+            target.unitPrice = Number(v.costPrice);
+          }
+        } else {
+          target.variantName = undefined;
+        }
       } else if (field === 'qty') {
         target.qty = value === '' ? ('' as any) : Math.max(0, Number(value));
       } else if (field === 'unitPrice') {
@@ -373,6 +408,15 @@ export default function PurchaseOrdersPage() {
       return;
     }
 
+    const missingVariant = formData.lines.find((l) => {
+      const prod = products.find((p) => p.id === l.productId);
+      return prod?.hasVariants && prod?.variants && prod.variants.length > 0 && !l.variantId;
+    });
+    if (missingVariant) {
+      setFormError(`Harap pilih varian untuk produk "${missingVariant.productName}".`);
+      return;
+    }
+
     setIsSaving(true);
     setFormError(null);
 
@@ -397,6 +441,7 @@ export default function PurchaseOrdersPage() {
           }, 0);
           return {
             productId: l.productId,
+            variantId: l.variantId || undefined,
             uomId: prod?.baseUomId || l.uomId || undefined,
             qtyOrdered: baseQty,
             qty: baseQty,
@@ -881,6 +926,43 @@ export default function PurchaseOrdersPage() {
                                 placeholder="-- Pilih Produk --"
                                 searchPlaceholder="Cari SKU atau Nama Produk..."
                               />
+                              {(() => {
+                                const selectedProd = products.find((p) => p.id === line.productId);
+                                if (!selectedProd?.hasVariants || !selectedProd?.variants || selectedProd.variants.length === 0) return null;
+                                return (
+                                  <div style={{ marginTop: '6px' }}>
+                                    <select
+                                      className="form-select"
+                                      style={{
+                                        fontSize: '12px',
+                                        padding: '4px 8px',
+                                        borderColor: !line.variantId ? '#f59e0b' : 'var(--border-color)',
+                                        backgroundColor: !line.variantId ? 'rgba(245, 158, 11, 0.08)' : 'var(--bg-surface)',
+                                        color: !line.variantId ? '#d97706' : 'var(--text-main)',
+                                        fontWeight: 500,
+                                        width: '100%',
+                                      }}
+                                      value={line.variantId || ''}
+                                      onChange={(e) => handleUpdateLine(idx, 'variantId', e.target.value)}
+                                    >
+                                      <option value="">-- Pilih Varian (Wajib) --</option>
+                                      {selectedProd.variants.map((v) => {
+                                        const comboText = v.combinations?.map((c) => c.attributeValue?.name).filter(Boolean).join(' / ') || v.name || v.sku;
+                                        return (
+                                          <option key={v.id} value={v.id}>
+                                            🧩 {comboText} {v.sku ? `(${v.sku})` : ''} {v.costPrice ? `- HPP: Rp ${v.costPrice.toLocaleString(currencyLocale)}` : ''}
+                                          </option>
+                                        );
+                                      })}
+                                    </select>
+                                    {!line.variantId && (
+                                      <div style={{ fontSize: '11px', color: '#d97706', marginTop: '2px', fontWeight: 500 }}>
+                                        ⚠️ Produk memiliki varian. Harap pilih varian.
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })()}
                             </td>
                             <td>
                               <QuantityWithUomInput
