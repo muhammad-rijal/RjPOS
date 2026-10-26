@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
@@ -40,7 +39,10 @@ interface ProductOption {
     variantName: string;
     sku: string;
     barcode?: string | null;
+    isActive?: boolean;
     costPrice?: number;
+    availableStock?: number;
+    quantityOnHand?: number;
     combinations?: Array<{
       attributeValue?: { name: string; attribute?: { name: string } };
     }>;
@@ -49,6 +51,7 @@ interface ProductOption {
 
 interface LotOption {
   id: string;
+  variantId?: string | null;
   lotNumber: string;
   expiryDate?: string;
   manufactureDate?: string;
@@ -128,6 +131,7 @@ export default function StockMovementsPage() {
   const [productLots, setProductLots] = useState<LotOption[]>([]);
   const [loadingLots, setLoadingLots] = useState(false);
   const [lotSelectionMode, setLotSelectionMode] = useState<'EXISTING' | 'NEW'>('EXISTING');
+  const [variantStockMap, setVariantStockMap] = useState<Record<string, number>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -141,12 +145,28 @@ export default function StockMovementsPage() {
     else toast.error(message);
   };
 
+  const formatDateDisplay = (dateVal: string | Date | undefined | null) => {
+    if (!dateVal) return '-';
+    const str = typeof dateVal === 'string' ? dateVal : dateVal.toISOString();
+    const match = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (match && match[1] && match[2] && match[3]) {
+      const year = match[1];
+      const month = match[2];
+      const day = match[3];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const mIdx = parseInt(month, 10) - 1;
+      return `${parseInt(day, 10)} ${months[mIdx] || month} ${year}`;
+    }
+    const d = new Date(dateVal);
+    return isNaN(d.getTime()) ? '-' : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+
   // Load Metadata
   const loadMeta = async () => {
     try {
       const [whRes, prdRes, outRes, usersRes] = await Promise.all([
         api.get<WarehouseOption[]>('/company/warehouses'),
-        api.get<{ items: ProductOption[] }>('/catalog/products?limit=100'),
+        api.get<{ items: ProductOption[] }>('/catalog/products?limit=500&includeInactiveVariants=true'),
         api.get<OutletOption[]>('/company/outlets'),
         api.get<any[]>('/company/supervisors').catch(() => []),
       ]);
@@ -315,7 +335,7 @@ export default function StockMovementsPage() {
           second: '2-digit',
         });
         const expStr = m.lot?.expiryDate
-          ? new Date(m.lot.expiryDate).toLocaleDateString(currencyLocale)
+          ? formatDateDisplay(m.lot.expiryDate)
           : '-';
 
         return [
@@ -434,6 +454,29 @@ export default function StockMovementsPage() {
     setModalOpen(true);
   };
 
+  const loadVariantStocksForWarehouse = async (prodId: string, whId: string) => {
+    if (!prodId || !whId) {
+      setVariantStockMap({});
+      return;
+    }
+    try {
+      const balRes = await api.get<any>(`/inventory/balances?warehouseId=${whId}`).catch(() => []);
+      const balances = Array.isArray(balRes) ? balRes : (balRes?.data || balRes?.items || []);
+      const map: Record<string, number> = {};
+      if (Array.isArray(balances)) {
+        balances.forEach((b: any) => {
+          if (b.productId === prodId) {
+            const key = b.variantId || '__PARENT__';
+            map[key] = (map[key] || 0) + Number(b.qtyAvailable ?? b.qtyOnHand ?? 0);
+          }
+        });
+      }
+      setVariantStockMap(map);
+    } catch {
+      setVariantStockMap({});
+    }
+  };
+
   // Handle Warehouse Selection in Modal
   const handleSelectWarehouse = (whId: string) => {
     setFormData((prev) => ({
@@ -443,6 +486,7 @@ export default function StockMovementsPage() {
     }));
     if (formData.productId) {
       fetchLots(formData.productId, whId);
+      loadVariantStocksForWarehouse(formData.productId, whId);
     }
   };
 
@@ -459,6 +503,7 @@ export default function StockMovementsPage() {
       newLotExpiryDate: '',
     }));
     fetchLots(prdId, formData.warehouseId);
+    loadVariantStocksForWarehouse(prdId, formData.warehouseId);
   };
 
   // Submit Stock Movement
@@ -472,25 +517,27 @@ export default function StockMovementsPage() {
     const selectedProduct = products.find((p) => p.id === formData.productId);
 
     if (selectedProduct?.hasVariants && selectedProduct?.variants && selectedProduct.variants.length > 0 && !formData.variantId) {
-      setFormError('Produk memiliki varian. Harap pilih varian spesifik untuk penyesuaian stok.');
+      setFormError('Produk memiliki varian. Harap pilih varian spesifik atau opsi Saldo Induk Non-Varian untuk penyesuaian stok.');
       return;
     }
 
     // Lot validation
-    if (selectedProduct?.isLotTracked) {
+    const isLotRequired = Boolean(selectedProduct?.isLotTracked || selectedProduct?.isExpiryTracked);
+    if (isLotRequired) {
       if (lotSelectionMode === 'EXISTING' && !formData.lotId) {
-        setFormError('Harap pilih lot yang ada atau buat lot baru untuk produk yang memiliki pelacakan lot.');
+        setFormError('Harap pilih lot yang ada atau buat lot baru untuk produk yang memiliki pelacakan lot/kedaluwarsa.');
         return;
       }
-      if (lotSelectionMode === 'NEW' && !formData.newLotNumber.trim()) {
-        setFormError('Nomor lot baru wajib diisi untuk produk ini.');
-        return;
+      if (lotSelectionMode === 'NEW') {
+        if (!formData.newLotNumber.trim()) {
+          setFormError('Nomor lot baru wajib diisi untuk produk ini.');
+          return;
+        }
+        if (!formData.newLotExpiryDate) {
+          setFormError('Tanggal kedaluwarsa (Expired Date) wajib diisi untuk produk ini.');
+          return;
+        }
       }
-    }
-
-    if (selectedProduct?.isExpiryTracked && lotSelectionMode === 'NEW' && !formData.newLotExpiryDate) {
-      setFormError('Tanggal kedaluwarsa (Expired Date) wajib diisi untuk produk ini.');
-      return;
     }
 
     // Require Supervisor & PIN if adjustment
@@ -526,7 +573,7 @@ export default function StockMovementsPage() {
       const payload: any = {
         warehouseId: formData.warehouseId,
         productId: formData.productId,
-        variantId: formData.variantId || undefined,
+        variantId: formData.variantId === '__PARENT__' ? undefined : (formData.variantId || undefined),
         uomId: selectedProduct?.baseUomId || formData.uomId || undefined,
         movementType: formData.movementType,
         quantity: finalQuantity,
@@ -681,21 +728,6 @@ export default function StockMovementsPage() {
             )}
           </div>
 
-          {/* Import via Stock Opname Button */}
-          <Link
-            href="/inventory/opname?action=import"
-            className="btn btn-secondary"
-            title="Import data penyesuaian stok massal melalui Stock Opname (Status IN_PROGRESS)"
-            style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '6px' }}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="17 8 12 3 7 8" />
-              <line x1="12" y1="3" x2="12" y2="15" />
-            </svg>
-            <span>{locale === 'id' ? '📤 Import Penyesuaian (Opname)' : '📤 Import Adjustments (Opname)'}</span>
-          </Link>
-
           {/* Record Adjustment Button */}
           <button type="button" onClick={openRecordModal} className="btn btn-primary">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -773,7 +805,7 @@ export default function StockMovementsPage() {
                     const combo = v.combinations?.map((c: any) => c.attributeValue?.name).filter(Boolean).join(' / ') || v.variantName || v.sku;
                     return (
                       <option key={v.id} value={v.id}>
-                        🧩 {combo} ({v.sku})
+                        🧩 {combo} ({v.sku}){v.isActive === false ? ' (Non-Aktif)' : ''}
                       </option>
                     );
                   })}
@@ -929,7 +961,7 @@ export default function StockMovementsPage() {
                           </span>
                           {m.lot.expiryDate && (
                             <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                              Exp: {new Date(m.lot.expiryDate).toLocaleDateString(currencyLocale)}
+                              Exp: {formatDateDisplay(m.lot.expiryDate)}
                             </div>
                           )}
                         </div>
@@ -1035,36 +1067,103 @@ export default function StockMovementsPage() {
             {(() => {
               const selectedProduct = products.find((p) => p.id === formData.productId);
               if (!selectedProduct?.hasVariants || !selectedProduct?.variants || selectedProduct.variants.length === 0) return null;
+              const isParentSelected = formData.variantId === '__PARENT__';
+              const parentStock = variantStockMap['__PARENT__'] ?? 0;
+              const selVariantStock = isParentSelected
+                ? parentStock
+                : formData.variantId
+                ? (variantStockMap[formData.variantId] ?? Number(selectedProduct.variants.find((v: any) => v.id === formData.variantId)?.availableStock ?? selectedProduct.variants.find((v: any) => v.id === formData.variantId)?.quantityOnHand ?? 0))
+                : 0;
+
               return (
                 <div className="form-group" style={{ marginBottom: '14px' }}>
-                  <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span>🧩 Pilih Varian Produk *</span>
-                    <span className="badge badge-warning" style={{ fontSize: '10px', padding: '2px 6px' }}>Wajib</span>
-                  </label>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                    <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}>
+                      <span>🧩 Pilih Varian / Saldo Induk *</span>
+                      <span className="badge badge-warning" style={{ fontSize: '10px', padding: '2px 6px' }}>Wajib</span>
+                    </label>
+                    {formData.variantId && (
+                      <span style={{ fontSize: '11px', fontWeight: 700, color: selVariantStock > 0 ? '#059669' : '#DC2626' }}>
+                        {isParentSelected ? `Stok Induk: ${selVariantStock} pcs` : `Stok Varian: ${selVariantStock} pcs`}
+                      </span>
+                    )}
+                  </div>
                   <select
                     className="form-select"
                     value={formData.variantId}
                     onChange={(e) => {
                       const vId = e.target.value;
-                      const v = selectedProduct.variants?.find((varItem: any) => varItem.id === vId);
-                      setFormData((prev) => ({
-                        ...prev,
-                        variantId: vId,
-                        unitCost: v?.costPrice && Number(v.costPrice) > 0 ? Number(v.costPrice) : prev.unitCost,
-                      }));
+                      if (vId === '__PARENT__') {
+                        setFormData((prev) => ({
+                          ...prev,
+                          variantId: '__PARENT__',
+                          unitCost: selectedProduct.basePurchasePrice || prev.unitCost,
+                          lotId: '',
+                        }));
+                      } else {
+                        const v = selectedProduct.variants?.find((varItem: any) => varItem.id === vId);
+                        setFormData((prev) => ({
+                          ...prev,
+                          variantId: vId,
+                          unitCost: v?.costPrice && Number(v.costPrice) > 0 ? Number(v.costPrice) : prev.unitCost,
+                          lotId: '',
+                        }));
+                      }
+                      const varLots = productLots.filter((l) => (vId === '__PARENT__' ? !l.variantId : !l.variantId || l.variantId === vId));
+                      if (varLots.length === 0) {
+                        setLotSelectionMode('NEW');
+                      }
                     }}
                     required
                   >
-                    <option value="">-- Pilih Varian --</option>
+                    <option value="">-- Pilih Varian Produk atau Saldo Induk --</option>
+                    {parentStock > 0 && (
+                      <option value="__PARENT__" style={{ fontWeight: 'bold', color: '#d97706' }}>
+                        📦 [Saldo Induk Non-Varian / Sebelum Dipecah] • Stok: {parentStock} pcs (Siap Direklasifikasi)
+                      </option>
+                    )}
                     {selectedProduct.variants.map((v: any) => {
                       const combo = v.combinations?.map((c: any) => c.attributeValue?.name).filter(Boolean).join(' / ') || v.variantName || v.sku;
+                      const vStock = variantStockMap[v.id] ?? Number(v.availableStock ?? v.quantityOnHand ?? 0);
                       return (
                         <option key={v.id} value={v.id}>
-                          🧩 {combo} ({v.sku}) {v.costPrice ? `- HPP: Rp ${Number(v.costPrice).toLocaleString(currencyLocale)}` : ''}
+                          🧩 {combo} ({v.sku}){v.isActive === false ? ' [Non-Aktif]' : ''} • Stok: {vStock} pcs {v.costPrice ? `- HPP: Rp ${Number(v.costPrice).toLocaleString(currencyLocale)}` : ''}
                         </option>
                       );
                     })}
                   </select>
+                  {formData.variantId ? (
+                    <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span
+                          className="badge"
+                          style={{
+                            backgroundColor: selVariantStock > 0 ? 'rgba(5, 150, 105, 0.15)' : 'rgba(220, 38, 38, 0.15)',
+                            color: selVariantStock > 0 ? '#059669' : '#DC2626',
+                            fontWeight: 700,
+                            fontSize: '11px',
+                            padding: '3px 8px',
+                            border: `1px solid ${selVariantStock > 0 ? 'rgba(5, 150, 105, 0.3)' : 'rgba(220, 38, 38, 0.3)'}`,
+                          }}
+                        >
+                          📦 {isParentSelected ? 'Stok Tersedia Induk Non-Varian' : 'Stok Tersedia Varian'}: {selVariantStock} pcs
+                        </span>
+                      </div>
+                      {isParentSelected && selVariantStock > 0 && (
+                        <span style={{ fontSize: '11px', color: '#d97706', fontWeight: 600 }}>
+                          💡 Tips Reklasifikasi: Pilih jenis mutasi <strong>ADJUSTMENT_OUT</strong> untuk mengurangi saldo induk ini, kemudian buat mutasi <strong>ADJUSTMENT_IN</strong> ke varian-varian baru.
+                        </span>
+                      )}
+                    </div>
+                  ) : parentStock > 0 ? (
+                    <div style={{ fontSize: '11px', color: '#d97706', marginTop: '6px', fontWeight: 600, padding: '6px 10px', backgroundColor: 'rgba(245, 158, 11, 0.1)', borderRadius: '6px', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+                      💡 <strong>Perhatian Reklasifikasi:</strong> Produk ini masih memiliki saldo <strong>{parentStock} pcs</strong> pada level Induk Non-Varian. Pilih opsi <em>[Saldo Induk Non-Varian]</em> di atas jika Anda ingin melakukan reklasifikasi stok ke varian.
+                    </div>
+                  ) : (
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                      Pilih salah satu varian untuk melihat saldo stok dan mencatat mutasi.
+                    </div>
+                  )}
                 </div>
               );
             })()}
@@ -1073,6 +1172,12 @@ export default function StockMovementsPage() {
             {(() => {
               const selectedProduct = products.find((p) => p.id === formData.productId);
               if (!selectedProduct) return null;
+
+              const filteredLots = productLots.filter((l) => {
+                if (formData.variantId === '__PARENT__') return !l.variantId;
+                if (formData.variantId) return !l.variantId || l.variantId === formData.variantId;
+                return true;
+              });
 
               return (
                 <div
@@ -1109,7 +1214,7 @@ export default function StockMovementsPage() {
                       className={`btn btn-sm ${lotSelectionMode === 'EXISTING' ? 'btn-primary' : 'btn-secondary'}`}
                       style={{ flex: 1, justifyContent: 'center' }}
                     >
-                      <span>🔘 Pilih Lot yang Ada ({productLots.length})</span>
+                      <span>🔘 Pilih Lot yang Ada ({filteredLots.length})</span>
                     </button>
                     <button
                       type="button"
@@ -1123,9 +1228,9 @@ export default function StockMovementsPage() {
 
                   {lotSelectionMode === 'EXISTING' ? (
                     <div>
-                      {productLots.length === 0 ? (
+                      {filteredLots.length === 0 ? (
                         <div style={{ padding: '12px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
-                          Belum ada lot terdaftar untuk produk ini di gudang terpilih.
+                          Belum ada lot terdaftar untuk produk / varian ini di gudang terpilih.
                           <div style={{ marginTop: '8px' }}>
                             <button
                               type="button"
@@ -1148,9 +1253,9 @@ export default function StockMovementsPage() {
                             required={selectedProduct.isLotTracked}
                           >
                             <option value="">{selectedProduct.isLotTracked ? '-- Pilih Nomor Lot (Wajib) --' : '-- Pilih Lot (Opsional) --'}</option>
-                            {productLots.map((lot) => {
+                            {filteredLots.map((lot) => {
                               const expStr = lot.expiryDate
-                                ? ` | Exp: ${new Date(lot.expiryDate).toLocaleDateString(currencyLocale)}`
+                                ? ` | Exp: ${formatDateDisplay(lot.expiryDate)}`
                                 : ' | No Exp';
                               return (
                                 <option key={lot.id} value={lot.id}>
@@ -1183,7 +1288,7 @@ export default function StockMovementsPage() {
                                     <div>
                                       <div><strong>No. Lot:</strong> <code style={{ color: 'var(--brand-ocean)' }}>{selLot.lotNumber}</code></div>
                                       <div style={{ color: 'var(--text-muted)', marginTop: '2px' }}>
-                                        <strong>Expired:</strong> {selLot.expiryDate ? new Date(selLot.expiryDate).toLocaleDateString(currencyLocale) : 'Tidak ada'}
+                                        <strong>Expired:</strong> {selLot.expiryDate ? formatDateDisplay(selLot.expiryDate) : 'Tidak ada'}
                                         {isExpired && <span className="badge badge-danger" style={{ marginLeft: '6px' }}>KEDALUWARSA</span>}
                                       </div>
                                     </div>

@@ -1224,22 +1224,63 @@ export default function PosPage() {
     // If product has variants and no specific variant is selected, open VariantSelectionModal
     if (product.hasVariants && !variantId) {
       let prodDetail = product;
-      if (!product.attributeLines || product.attributeLines.length === 0 || !product.variants) {
-        try {
-          const fetched = await api.get<any>(`/catalog/products/${product.id}`);
-          if (fetched) prodDetail = fetched;
-        } catch (e) {
-          // ignore
+      const targetWhId = cart?.warehouseId || activeSession?.warehouseId || openWarehouseId || activeWarehouse?.id;
+      try {
+        const queryParam = targetWhId ? `?warehouseId=${targetWhId}` : '';
+        const fetched = await api.get<any>(`/catalog/products/${product.id}${queryParam}`);
+        if (fetched) prodDetail = fetched;
+      } catch (e) {
+        // ignore
+      }
+
+      // Filter only active variants: inactive variants must not appear or be selectable
+      const activeVariants = (prodDetail.variants || []).filter((v: any) => v.isActive !== false);
+
+      if (activeVariants.length === 0) {
+        showNotification('warning', locale === 'id' ? 'Semua varian produk ini sedang dinonaktifkan.' : 'All variants of this product are currently inactive.');
+        return;
+      }
+
+      // Intelligently find preferred variant: first active variant with available stock > 0
+      const activeInStockVariant = activeVariants.find((v: any) => {
+        if (targetWhId && Array.isArray(v.stockBalances)) {
+          const sb = v.stockBalances.find((b: any) => b.warehouseId === targetWhId);
+          if (sb && (Number(sb.qtyAvailable ?? sb.qtyOnHand ?? 0) > 0)) return true;
+        }
+        return Number(v.availableStock ?? v.quantityOnHand ?? 0) > 0;
+      });
+
+      const preferredVariant = activeInStockVariant || activeVariants[0];
+
+      // Pre-select attribute combinations based on preferredVariant
+      const initialAttrs: Record<string, string> = {};
+      if (preferredVariant && preferredVariant.combinations && preferredVariant.combinations.length > 0) {
+        for (const comb of preferredVariant.combinations) {
+          const attrId = comb.attributeValue?.attributeId || comb.attributeValue?.attribute?.id;
+          const valId = comb.attributeValueId || comb.attributeValue?.id;
+          if (attrId && valId) {
+            initialAttrs[attrId] = valId;
+          }
         }
       }
 
-      // Pre-select first value for each attribute line
-      const initialAttrs: Record<string, string> = {};
+      // Pre-select first active value for any remaining attribute lines
       if (prodDetail.attributeLines) {
         for (const line of prodDetail.attributeLines) {
-          const firstVal = line.values?.[0]?.attributeValueId || line.attribute?.values?.[0]?.id;
-          if (firstVal) {
-            initialAttrs[line.attributeId] = firstVal;
+          const attrId = line.attributeId || line.attribute?.id;
+          if (attrId && !initialAttrs[attrId]) {
+            const matchingActive = activeVariants.find((v: any) =>
+              v.combinations?.some((c: any) =>
+                (c.attributeValue?.attributeId === attrId || c.attributeValue?.attribute?.id === attrId)
+              )
+            );
+            if (matchingActive) {
+              const comb = matchingActive.combinations?.find((c: any) =>
+                (c.attributeValue?.attributeId === attrId || c.attributeValue?.attribute?.id === attrId)
+              );
+              const valId = comb?.attributeValueId || comb?.attributeValue?.id;
+              if (valId) initialAttrs[attrId] = valId;
+            }
           }
         }
       }
@@ -5179,10 +5220,10 @@ export default function PosPage() {
         {variantModalProduct && (() => {
           const lines = variantModalProduct.attributeLines || [];
           const variants = variantModalProduct.variants || [];
+          const activeVariants = variants.filter((v: any) => v.isActive !== false);
 
-          // Find variant matching current selection
-          const matchedVariant = variants.find((v: any) => {
-            if (!v.isActive) return false;
+          // Find variant matching current selection among active variants
+          const matchedVariant = activeVariants.find((v: any) => {
             return Object.entries(selectedVariantAttributes).every(([attrId, valId]) => {
               return v.combinations?.some((c: any) =>
                 (c.attributeValue?.id === valId || c.attributeValueId === valId) &&
@@ -5190,6 +5231,79 @@ export default function PosPage() {
               );
             });
           });
+
+          // Helper to select an attribute value with intelligent auto-sync of companion attributes
+          const handleSelectAttributeValue = (attrId: string, valId: string) => {
+            const tentative = { ...selectedVariantAttributes, [attrId]: valId };
+            const exactMatch = activeVariants.some((v: any) => {
+              return Object.entries(tentative).every(([aId, vId]) => {
+                return v.combinations?.some((c: any) =>
+                  (c.attributeValue?.id === vId || c.attributeValueId === vId) &&
+                  (c.attributeValue?.attributeId === aId || c.attributeValue?.attribute?.id === aId)
+                );
+              });
+            });
+
+            if (exactMatch) {
+              setSelectedVariantAttributes(tentative);
+              return;
+            }
+
+            // Combination is disabled or inactive: do not select
+            return;
+          };
+
+          const currentWhId = cart?.warehouseId || activeSession?.warehouseId || openWarehouseId || activeWarehouse?.id;
+
+          const getVariantStock = (v: any): number => {
+            if (!v) return 0;
+            if (currentWhId && Array.isArray(v.stockBalances)) {
+              const sb = v.stockBalances.find((b: any) => b.warehouseId === currentWhId);
+              if (sb) return Number(sb.qtyAvailable ?? sb.qtyOnHand ?? 0);
+            }
+            if (v.availableStock !== undefined && v.availableStock !== null) {
+              return Number(v.availableStock);
+            }
+            if (v.quantityOnHand !== undefined && v.quantityOnHand !== null) {
+              return Number(v.quantityOnHand);
+            }
+            if (Array.isArray(v.stockBalances) && v.stockBalances.length > 0) {
+              return v.stockBalances.reduce((sum: number, b: any) => sum + Number(b.qtyAvailable ?? b.qtyOnHand ?? 0), 0);
+            }
+            return 0;
+          };
+
+          const matchedVariantStock = matchedVariant ? getVariantStock(matchedVariant) : 0;
+
+          const getOptionStock = (attrId: string, valId: string): number => {
+            const candidateVariants = activeVariants.filter((v: any) => {
+              const matchesVal = v.combinations?.some((c: any) =>
+                (c.attributeValue?.id === valId || c.attributeValueId === valId) &&
+                (c.attributeValue?.attributeId === attrId || c.attributeValue?.attribute?.id === attrId)
+              );
+              if (!matchesVal) return false;
+
+              return Object.entries(selectedVariantAttributes).every(([otherAttrId, otherValId]) => {
+                if (otherAttrId === attrId) return true;
+                return v.combinations?.some((c: any) =>
+                  (c.attributeValue?.id === otherValId || c.attributeValueId === otherValId) &&
+                  (c.attributeValue?.attributeId === otherAttrId || c.attributeValue?.attribute?.id === otherAttrId)
+                );
+              });
+            });
+
+            if (candidateVariants.length === 1) {
+              return getVariantStock(candidateVariants[0]);
+            }
+            if (candidateVariants.length > 1) {
+              return candidateVariants.reduce((sum: number, v: any) => sum + getVariantStock(v), 0);
+            }
+
+            const anyVariants = activeVariants.filter((v: any) =>
+              v.combinations?.some((c: any) => (c.attributeValue?.id === valId || c.attributeValueId === valId))
+            );
+            return anyVariants.reduce((sum: number, v: any) => sum + getVariantStock(v), 0);
+          };
 
           const basePrice = Number(variantModalProduct.price ?? variantModalProduct.baseSellingPrice ?? 0);
           const extraPrice = matchedVariant ? (Number(matchedVariant.priceExtraTotal ?? matchedVariant.priceExtra) || 0) : 0;
@@ -5267,9 +5381,29 @@ export default function PosPage() {
                     )}
                   </div>
                   <div>
-                    <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
-                      Pilih Varian: {variantModalProduct.name}
-                    </h3>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+                        Pilih Varian: {variantModalProduct.name}
+                      </h3>
+                      {matchedVariant && (
+                        <span
+                          style={{
+                            fontSize: '11px',
+                            fontWeight: 800,
+                            padding: '2px 8px',
+                            borderRadius: '12px',
+                            backgroundColor: matchedVariantStock > 0 ? 'rgba(5, 150, 105, 0.12)' : 'rgba(239, 68, 68, 0.12)',
+                            color: matchedVariantStock > 0 ? '#059669' : '#DC2626',
+                            border: `1px solid ${matchedVariantStock > 0 ? 'rgba(5, 150, 105, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                          }}
+                        >
+                          📦 Stok: {matchedVariantStock} pcs {matchedVariantStock > 0 ? 'Tersedia' : 'Habis'}
+                        </span>
+                      )}
+                    </div>
                     <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
                       SKU: {matchedVariant?.sku || variantModalProduct.sku} • {matchedVariant ? `Harga: ${formatCurrency(finalPrice)}` : `Dasar: ${formatCurrency(basePrice)}`}
                     </p>
@@ -5293,7 +5427,7 @@ export default function PosPage() {
                   const attrId = line.attributeId || attr?.id;
                   const currentSelectedValId = selectedVariantAttributes[attrId];
                   const displayType = attr?.displayType || 'BUTTON';
-                  const valuesList = line.values && line.values.length > 0
+                  const rawValuesList = line.values && line.values.length > 0
                     ? line.values.map((v: any) => ({
                         id: v.attributeValueId || v.id,
                         name: v.attributeValue?.name || v.name,
@@ -5302,6 +5436,34 @@ export default function PosPage() {
                         priceExtra: v.priceExtra || 0,
                       }))
                     : (attr?.values || []);
+
+                  // Determine if this value forms an active combination with the other currently selected attributes.
+                  // If no active variant exists for this combination, it is disabled (tidak dapat dipilih).
+                  const valuesList = rawValuesList.map((val: any) => {
+                    const hasActiveComb = activeVariants.some((v: any) => {
+                      const matchesThis = v.combinations?.some((c: any) =>
+                        (c.attributeValue?.id === val.id || c.attributeValueId === val.id) &&
+                        (c.attributeValue?.attributeId === attrId || c.attributeValue?.attribute?.id === attrId)
+                      );
+                      if (!matchesThis) return false;
+
+                      // Check against all other currently selected attributes
+                      return Object.entries(selectedVariantAttributes).every(([otherAttrId, otherValId]) => {
+                        if (otherAttrId === attrId) return true;
+                        return v.combinations?.some((c: any) =>
+                          (c.attributeValue?.id === otherValId || c.attributeValueId === otherValId) &&
+                          (c.attributeValue?.attributeId === otherAttrId || c.attributeValue?.attribute?.id === otherAttrId)
+                        );
+                      });
+                    });
+
+                    return {
+                      ...val,
+                      hasActiveCombination: hasActiveComb,
+                    };
+                  });
+
+                  if (valuesList.length === 0) return null;
 
                   return (
                     <div key={attrId} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -5315,9 +5477,9 @@ export default function PosPage() {
                           <select
                             className="form-select"
                             value={currentSelectedValId || ''}
-                            onChange={(e) =>
-                              setSelectedVariantAttributes((prev) => ({ ...prev, [attrId]: e.target.value }))
-                            }
+                            onChange={(e) => {
+                              if (e.target.value) handleSelectAttributeValue(attrId, e.target.value);
+                            }}
                             style={{
                               width: '100%',
                               padding: '10px 14px',
@@ -5334,9 +5496,12 @@ export default function PosPage() {
                             {valuesList.map((val: any) => {
                               const valExtra = Number(val.priceExtra) || 0;
                               const extraText = valExtra !== 0 ? ` (${valExtra > 0 ? `+${formatCurrency(valExtra)}` : formatCurrency(valExtra)})` : '';
+                              const optStock = getOptionStock(attrId, val.id);
+                              const isDisabled = !val.hasActiveCombination;
+
                               return (
-                                <option key={val.id} value={val.id}>
-                                  {val.name}{extraText}
+                                <option key={val.id} value={val.id} disabled={isDisabled}>
+                                  {val.name}{extraText} — {isDisabled ? '[Tidak Tersedia / Non-Aktif]' : `[Stok: ${optStock} pcs${optStock === 0 ? ' - Habis' : ''}]`}
                                 </option>
                               );
                             })}
@@ -5347,10 +5512,15 @@ export default function PosPage() {
                           {valuesList.map((val: any) => {
                             const isSelected = currentSelectedValId === val.id;
                             const valExtra = Number(val.priceExtra) || 0;
+                            const optStock = getOptionStock(attrId, val.id);
+                            const isDisabled = !val.hasActiveCombination;
+
                             return (
                               <label
                                 key={val.id}
-                                onClick={() => setSelectedVariantAttributes((prev) => ({ ...prev, [attrId]: val.id }))}
+                                onClick={() => {
+                                  if (!isDisabled) handleSelectAttributeValue(attrId, val.id);
+                                }}
                                 style={{
                                   display: 'flex',
                                   alignItems: 'center',
@@ -5358,8 +5528,9 @@ export default function PosPage() {
                                   padding: '10px 14px',
                                   borderRadius: '8px',
                                   border: isSelected ? '2px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
-                                  backgroundColor: isSelected ? 'rgba(37, 141, 203, 0.1)' : 'var(--bg-canvas)',
-                                  cursor: 'pointer',
+                                  backgroundColor: isDisabled ? 'var(--bg-subtle)' : (isSelected ? 'rgba(37, 141, 203, 0.1)' : 'var(--bg-canvas)'),
+                                  cursor: isDisabled ? 'not-allowed' : 'pointer',
+                                  opacity: isDisabled ? 0.45 : 1,
                                   transition: 'all 0.15s ease',
                                 }}
                               >
@@ -5367,8 +5538,11 @@ export default function PosPage() {
                                   type="radio"
                                   name={`attr-${attrId}`}
                                   checked={isSelected}
-                                  onChange={() => setSelectedVariantAttributes((prev) => ({ ...prev, [attrId]: val.id }))}
-                                  style={{ cursor: 'pointer', width: '16px', height: '16px', accentColor: 'var(--brand-ocean)' }}
+                                  disabled={isDisabled}
+                                  onChange={() => {
+                                    if (!isDisabled) handleSelectAttributeValue(attrId, val.id);
+                                  }}
+                                  style={{ cursor: isDisabled ? 'not-allowed' : 'pointer', width: '16px', height: '16px', accentColor: 'var(--brand-ocean)' }}
                                 />
                                 {val.colorHex && (
                                   <span
@@ -5379,13 +5553,25 @@ export default function PosPage() {
                                       backgroundColor: val.colorHex,
                                       border: '1px solid rgba(0,0,0,0.2)',
                                       display: 'inline-block',
+                                      filter: isDisabled ? 'grayscale(80%)' : 'none',
                                     }}
                                   />
                                 )}
-                                <span style={{ fontSize: '13px', fontWeight: isSelected ? 700 : 500, color: 'var(--text-main)', flex: 1 }}>
-                                  {val.name}
-                                </span>
-                                {valExtra !== 0 && (
+                                <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
+                                  <span style={{ fontSize: '13px', fontWeight: isSelected ? 700 : 500, color: isDisabled ? 'var(--text-muted)' : 'var(--text-main)', textDecoration: isDisabled ? 'line-through' : 'none' }}>
+                                    {val.name}
+                                  </span>
+                                  <span
+                                    style={{
+                                      fontSize: '10.5px',
+                                      fontWeight: 600,
+                                      color: isDisabled ? 'var(--text-muted)' : (optStock > 0 ? '#059669' : '#DC2626'),
+                                    }}
+                                  >
+                                    {isDisabled ? '🔒 Tidak Tersedia / Non-Aktif' : `Stok: ${optStock} pcs`}
+                                  </span>
+                                </div>
+                                {valExtra !== 0 && !isDisabled && (
                                   <span style={{ fontSize: '11px', color: valExtra > 0 ? '#10B981' : '#EF4444', fontWeight: 700 }}>
                                     {valExtra > 0 ? `+${formatCurrency(valExtra)}` : formatCurrency(valExtra)}
                                   </span>
@@ -5399,16 +5585,19 @@ export default function PosPage() {
                           {valuesList.map((val: any) => {
                             const isSelected = currentSelectedValId === val.id;
                             const valExtra = Number(val.priceExtra) || 0;
+                            const optStock = getOptionStock(attrId, val.id);
+                            const isDisabled = !val.hasActiveCombination;
 
                             if (displayType === 'COLOR' && val.colorHex) {
                               return (
                                 <button
                                   key={val.id}
                                   type="button"
-                                  onClick={() =>
-                                    setSelectedVariantAttributes((prev) => ({ ...prev, [attrId]: val.id }))
-                                  }
-                                  title={`${val.name}${valExtra !== 0 ? ` (${valExtra > 0 ? `+${formatCurrency(valExtra)}` : formatCurrency(valExtra)})` : ''}`}
+                                  disabled={isDisabled}
+                                  onClick={() => {
+                                    if (!isDisabled) handleSelectAttributeValue(attrId, val.id);
+                                  }}
+                                  title={isDisabled ? `${val.name} (Tidak tersedia / Non-aktif)` : `${val.name} (Stok: ${optStock} pcs)${valExtra !== 0 ? ` (${valExtra > 0 ? `+${formatCurrency(valExtra)}` : formatCurrency(valExtra)})` : ''}`}
                                   style={{
                                     display: 'inline-flex',
                                     alignItems: 'center',
@@ -5416,8 +5605,9 @@ export default function PosPage() {
                                     padding: '6px 14px',
                                     borderRadius: '24px',
                                     border: isSelected ? '2px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
-                                    backgroundColor: isSelected ? 'rgba(37, 141, 203, 0.14)' : 'var(--bg-canvas)',
-                                    cursor: 'pointer',
+                                    backgroundColor: isDisabled ? 'var(--bg-subtle)' : (isSelected ? 'rgba(37, 141, 203, 0.14)' : 'var(--bg-canvas)'),
+                                    cursor: isDisabled ? 'not-allowed' : 'pointer',
+                                    opacity: isDisabled ? 0.45 : 1,
                                     boxShadow: isSelected ? '0 0 0 2px rgba(37, 141, 203, 0.25)' : 'none',
                                     transition: 'all 0.15s ease',
                                   }}
@@ -5431,12 +5621,40 @@ export default function PosPage() {
                                       border: '1px solid rgba(0,0,0,0.25)',
                                       display: 'inline-block',
                                       boxShadow: isSelected ? 'inset 0 0 0 2px #fff' : 'none',
+                                      filter: isDisabled ? 'grayscale(80%)' : 'none',
                                     }}
                                   />
-                                  <span style={{ fontSize: '12px', fontWeight: isSelected ? 800 : 600, color: 'var(--text-main)' }}>
+                                  <span style={{ fontSize: '12px', fontWeight: isSelected ? 800 : 600, color: isDisabled ? 'var(--text-muted)' : 'var(--text-main)', textDecoration: isDisabled ? 'line-through' : 'none' }}>
                                     {val.name}
                                   </span>
-                                  {valExtra !== 0 && (
+                                  {isDisabled ? (
+                                    <span
+                                      style={{
+                                        fontSize: '10px',
+                                        padding: '1px 5px',
+                                        borderRadius: '4px',
+                                        backgroundColor: 'rgba(100, 116, 139, 0.15)',
+                                        color: 'var(--text-muted)',
+                                        fontWeight: 700,
+                                      }}
+                                    >
+                                      🔒 Non-Aktif
+                                    </span>
+                                  ) : (
+                                    <span
+                                      style={{
+                                        fontSize: '10px',
+                                        padding: '1px 5px',
+                                        borderRadius: '4px',
+                                        backgroundColor: optStock > 0 ? 'rgba(5, 150, 105, 0.15)' : 'rgba(239, 68, 68, 0.15)',
+                                        color: optStock > 0 ? '#059669' : '#DC2626',
+                                        fontWeight: 700,
+                                      }}
+                                    >
+                                      Stok: {optStock}
+                                    </span>
+                                  )}
+                                  {valExtra !== 0 && !isDisabled && (
                                     <span style={{ fontSize: '10px', color: valExtra > 0 ? '#10B981' : '#EF4444', fontWeight: 700 }}>
                                       {valExtra > 0 ? `+${formatCurrency(valExtra)}` : formatCurrency(valExtra)}
                                     </span>
@@ -5449,26 +5667,55 @@ export default function PosPage() {
                               <button
                                 key={val.id}
                                 type="button"
-                                onClick={() =>
-                                  setSelectedVariantAttributes((prev) => ({ ...prev, [attrId]: val.id }))
-                                }
+                                disabled={isDisabled}
+                                onClick={() => {
+                                  if (!isDisabled) handleSelectAttributeValue(attrId, val.id);
+                                }}
                                 style={{
                                   padding: '8px 14px',
                                   borderRadius: '8px',
                                   border: isSelected ? '2px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
-                                  backgroundColor: isSelected ? 'rgba(37, 141, 203, 0.12)' : 'var(--bg-canvas)',
-                                  color: isSelected ? 'var(--brand-ocean)' : 'var(--text-main)',
+                                  backgroundColor: isDisabled ? 'var(--bg-subtle)' : (isSelected ? 'rgba(37, 141, 203, 0.12)' : 'var(--bg-canvas)'),
+                                  color: isDisabled ? 'var(--text-muted)' : (isSelected ? 'var(--brand-ocean)' : 'var(--text-main)'),
                                   fontWeight: isSelected ? 800 : 500,
                                   fontSize: '13px',
-                                  cursor: 'pointer',
+                                  cursor: isDisabled ? 'not-allowed' : 'pointer',
+                                  opacity: isDisabled ? 0.45 : 1,
                                   display: 'inline-flex',
                                   alignItems: 'center',
-                                  gap: '6px',
+                                  gap: '8px',
                                   transition: 'all 0.15s ease',
                                 }}
                               >
-                                <span>{val.name}</span>
-                                {valExtra !== 0 && (
+                                <span style={{ textDecoration: isDisabled ? 'line-through' : 'none' }}>{val.name}</span>
+                                {isDisabled ? (
+                                  <span
+                                    style={{
+                                      fontSize: '10px',
+                                      padding: '1px 6px',
+                                      borderRadius: '4px',
+                                      backgroundColor: 'rgba(100, 116, 139, 0.15)',
+                                      color: 'var(--text-muted)',
+                                      fontWeight: 700,
+                                    }}
+                                  >
+                                    🔒 Non-Aktif
+                                  </span>
+                                ) : (
+                                  <span
+                                    style={{
+                                      fontSize: '10.5px',
+                                      padding: '1px 6px',
+                                      borderRadius: '4px',
+                                      backgroundColor: optStock > 0 ? 'rgba(5, 150, 105, 0.15)' : 'rgba(239, 68, 68, 0.15)',
+                                      color: optStock > 0 ? '#059669' : '#DC2626',
+                                      fontWeight: 700,
+                                    }}
+                                  >
+                                    Stok: {optStock}
+                                  </span>
+                                )}
+                                {valExtra !== 0 && !isDisabled && (
                                   <span style={{ fontSize: '10px', color: valExtra > 0 ? '#10B981' : '#EF4444', fontWeight: 700 }}>
                                     ({valExtra > 0 ? `+${formatCurrency(valExtra)}` : formatCurrency(valExtra)})
                                   </span>
@@ -5482,6 +5729,65 @@ export default function PosPage() {
                   );
                 })}
 
+                {/* Fallback for products with variants but no attribute lines */}
+                {lines.length === 0 && variants.length > 1 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)' }}>
+                      Pilih Varian:
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '8px' }}>
+                      {variants.map((v: any) => {
+                        const isSelected = matchedVariant?.id === v.id;
+                        const vStock = getVariantStock(v);
+                        const isInactive = v.isActive === false;
+                        return (
+                          <button
+                            key={v.id}
+                            type="button"
+                            disabled={isInactive}
+                            onClick={() => {
+                              if (isInactive) return;
+                              if (v.combinations?.length) {
+                                const sel: Record<string, string> = {};
+                                for (const c of v.combinations) {
+                                  const aId = c.attributeValue?.attributeId || c.attributeValue?.attribute?.id;
+                                  const vId = c.attributeValueId || c.attributeValue?.id;
+                                  if (aId && vId) sel[aId] = vId;
+                                }
+                                setSelectedVariantAttributes(sel);
+                              }
+                            }}
+                            style={{
+                              padding: '10px 14px',
+                              borderRadius: '8px',
+                              border: isSelected ? '2px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
+                              backgroundColor: isInactive ? 'var(--bg-subtle)' : (isSelected ? 'rgba(37, 141, 203, 0.12)' : 'var(--bg-canvas)'),
+                              color: isInactive ? 'var(--text-muted)' : (isSelected ? 'var(--brand-ocean)' : 'var(--text-main)'),
+                              fontWeight: isSelected ? 800 : 500,
+                              cursor: isInactive ? 'not-allowed' : 'pointer',
+                              opacity: isInactive ? 0.45 : 1,
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '4px',
+                              textAlign: 'left',
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                              <span style={{ fontSize: '13px', fontWeight: 700, textDecoration: isInactive ? 'line-through' : 'none' }}>{v.name || v.sku}</span>
+                              {isInactive && (
+                                <span className="badge badge-neutral" style={{ fontSize: '9.5px', padding: '1px 5px' }}>🔒 Non-Aktif</span>
+                              )}
+                            </div>
+                            <span style={{ fontSize: '11px', color: isInactive ? 'var(--text-muted)' : (vStock > 0 ? '#059669' : '#DC2626'), fontWeight: 600 }}>
+                              {isInactive ? 'Tidak dapat dipilih' : `Stok: ${vStock} pcs`}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
                 {/* Resolved Variant Details Card */}
                 {matchedVariant ? (
                   <div
@@ -5492,7 +5798,7 @@ export default function PosPage() {
                       border: '1px solid var(--border-subtle)',
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: '8px',
+                      gap: '10px',
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -5516,6 +5822,62 @@ export default function PosPage() {
                       </div>
                     </div>
 
+                    {/* Prominent Available Quantity Section */}
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '10px 12px',
+                        borderRadius: '8px',
+                        backgroundColor: matchedVariantStock > 0 ? 'rgba(5, 150, 105, 0.08)' : 'rgba(239, 68, 68, 0.08)',
+                        border: `1px solid ${matchedVariantStock > 0 ? 'rgba(5, 150, 105, 0.25)' : 'rgba(239, 68, 68, 0.25)'}`,
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ fontSize: '16px' }}>📦</span>
+                        <div>
+                          <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)' }}>
+                            Stok Tersedia (Available Quantity):
+                          </div>
+                          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                            Gudang: {getSessionWarehouseName(activeSession)}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span
+                          style={{
+                            fontSize: '15px',
+                            fontWeight: 800,
+                            color: matchedVariantStock > 0 ? '#059669' : '#DC2626',
+                          }}
+                        >
+                          {matchedVariantStock} pcs
+                        </span>
+                        <span
+                          style={{
+                            fontSize: '10px',
+                            fontWeight: 800,
+                            padding: '2px 6px',
+                            borderRadius: '4px',
+                            backgroundColor: matchedVariantStock > 0 ? '#059669' : '#DC2626',
+                            color: '#fff',
+                            textTransform: 'uppercase',
+                          }}
+                        >
+                          {matchedVariantStock > 0 ? 'Tersedia' : 'Habis'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {matchedVariantStock <= 0 && (
+                      <div style={{ fontSize: '11px', color: '#DC2626', fontWeight: 600 }}>
+                        ⚠️ Perhatian: Stok varian ini habis di gudang kasir saat ini.
+                      </div>
+                    )}
+
                     {matchedVariant.barcode && (
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
                         🏷️ Barcode: {matchedVariant.barcode}
@@ -5534,14 +5896,23 @@ export default function PosPage() {
                       fontWeight: 600,
                     }}
                   >
-                    ⚠️ Kombinasi opsi ini tidak tersedia dalam stok atau dinonaktifkan. Silakan pilih opsi lain.
+                    ⚠️ Kombinasi opsi ini tidak tersedia dalam katalog atau dinonaktifkan. Silakan pilih opsi lain.
                   </div>
                 )}
 
                 {/* Quantity Stepper */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '8px', borderTop: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)' }}>
-                    Jumlah Pembelian:
+                  <div>
+                    <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)' }}>
+                      Jumlah Pembelian:
+                    </div>
+                    {matchedVariant && (
+                      <div style={{ fontSize: '11px', color: matchedVariantStock > 0 ? 'var(--text-muted)' : '#DC2626', fontWeight: 600, marginTop: '2px' }}>
+                        {matchedVariantStock > 0
+                          ? `Tersedia ${matchedVariantStock} pcs di gudang aktif`
+                          : '⚠️ Stok varian ini habis (0 pcs)'}
+                      </div>
+                    )}
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

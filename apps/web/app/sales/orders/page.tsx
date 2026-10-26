@@ -23,6 +23,7 @@ interface TaxOption {
 
 interface DirectOrderLine {
   productId: string;
+  variantId?: string;
   lotId?: string;
   quantity: number | '';
   unitPrice: number | '';
@@ -34,6 +35,8 @@ interface DirectOrderLine {
 interface SalesOrderLineItem {
   id: string;
   productId?: string;
+  variantId?: string;
+  variant?: { id: string; name?: string; sku?: string; attributeValues?: any[] };
   product?: { id: string; name: string; sku: string; code: string; baseUom?: { name: string; code: string } };
   uom?: { name: string; code?: string };
   quantity: number;
@@ -171,6 +174,7 @@ function SalesOrdersContent() {
   const [products, setProducts] = useState<any[]>([]);
   const [productLotsMap, setProductLotsMap] = useState<Record<string, any[]>>({});
   const [productPolicyMap, setProductPolicyMap] = useState<Record<string, string>>({});
+  const [warehouseStockMap, setWarehouseStockMap] = useState<Record<string, number>>({});
   const [formOutletId, setFormOutletId] = useState('');
   const [formWarehouseId, setFormWarehouseId] = useState('');
   const [formCustomerId, setFormCustomerId] = useState('');
@@ -178,7 +182,7 @@ function SalesOrdersContent() {
   const [formTOP, setFormTOP] = useState('NET_30');
   const [formOrderNotes, setFormOrderNotes] = useState('');
   const [formLines, setFormLines] = useState<DirectOrderLine[]>([
-    { productId: '', quantity: 1, unitPrice: 0, taxRate: 11, discountAmount: 0 },
+    { productId: '', variantId: '', quantity: 1, unitPrice: 0, taxRate: 11, discountAmount: 0 },
   ]);
   const [taxes, setTaxes] = useState<TaxOption[]>([]);
   const [submittingDirectOrder, setSubmittingDirectOrder] = useState(false);
@@ -354,15 +358,26 @@ function SalesOrdersContent() {
     }
   };
 
-  const loadLotsForProduct = async (productId: string, warehouseId?: string) => {
+  const loadLotsForProduct = async (productId: string, warehouseId?: string, variantId?: string) => {
     if (!productId) return;
     try {
       const targetWhId = warehouseId || formWarehouseId;
-      const res = await api.get<any>(`/inventory/products/${productId}/warehouses-stock`);
-      const wh = res?.warehouses?.find((w: any) => w.id === targetWhId) || res?.warehouses?.[0];
+      const q = variantId ? `?variantId=${variantId}` : '';
+      const res = await api.get<any>(`/inventory/products/${productId}/warehouses-stock${q}`);
+      const whList: any[] = Array.isArray(res) ? res : (res?.warehouses || []);
+      const wh = whList.find((w: any) => (w.warehouseId || w.id) === targetWhId) || whList[0];
       const lots = wh?.lots || [];
-      setProductLotsMap((prev) => ({ ...prev, [productId]: lots }));
-      setProductPolicyMap((prev) => ({ ...prev, [productId]: wh?.allocationPolicy ?? 'FIFO' }));
+      const key = variantId ? `${productId}_${variantId}` : productId;
+      setProductLotsMap((prev) => ({ ...prev, [productId]: lots, [key]: lots }));
+      setProductPolicyMap((prev) => ({ ...prev, [productId]: wh?.allocationPolicy ?? 'FIFO', [key]: wh?.allocationPolicy ?? 'FIFO' }));
+
+      if (wh) {
+        const avail = Number(wh.qtyAvailable ?? wh.available ?? wh.qtyOnHand ?? wh.onHand ?? 0);
+        setWarehouseStockMap((prev) => ({
+          ...prev,
+          ...(variantId ? { [`${productId}_${variantId}`]: avail, [variantId]: avail } : { [productId]: avail }),
+        }));
+      }
     } catch {
       setProductLotsMap((prev) => ({ ...prev, [productId]: [] }));
     }
@@ -371,14 +386,35 @@ function SalesOrdersContent() {
   const handleProductChange = (index: number, productId: string) => {
     const prod = products.find((p) => p.id === productId);
     const price = Number((prod as any)?.baseSellingPrice ?? (prod as any)?.sellingPrice ?? (prod as any)?.price ?? (prod as any)?.sellPrice ?? 0);
-    loadLotsForProduct(productId);
+    loadLotsForProduct(productId, formWarehouseId);
     const updated = [...formLines];
     if (updated[index]) {
       updated[index].productId = productId;
+      updated[index].variantId = '';
       updated[index].lotId = '';
       updated[index].unitPrice = price;
       if (!updated[index].taxRate && defaultSalesTax) {
         updated[index].taxRate = Number(defaultSalesTax.rate);
+      }
+    }
+    setFormLines(updated);
+  };
+
+  const handleVariantChange = (index: number, variantId: string) => {
+    const updated = [...formLines];
+    const line = updated[index];
+    if (!line) return;
+    line.variantId = variantId;
+    line.lotId = '';
+    const prod = products.find((p) => p.id === line.productId);
+    if (prod && variantId) {
+      loadLotsForProduct(line.productId, formWarehouseId, variantId);
+      const variant = prod.variants?.find((v: any) => v.id === variantId);
+      if (variant) {
+        const vPrice = Number(variant.price ?? variant.finalPrice ?? variant.sellingPrice ?? variant.baseSellingPrice ?? prod.baseSellingPrice ?? prod.sellingPrice ?? prod.price ?? 0);
+        if (vPrice > 0) {
+          line.unitPrice = vPrice;
+        }
       }
     }
     setFormLines(updated);
@@ -410,12 +446,25 @@ function SalesOrdersContent() {
       showNotification('error', 'Pilih Outlet dan Gudang terlebih dahulu');
       return;
     }
+
+    const missingVariantLine = formLines.find((l) => {
+      if (!l.productId || Number(l.quantity) <= 0) return false;
+      const p = products.find((prod) => prod.id === l.productId);
+      return p?.hasVariants && p?.variants && p.variants.length > 0 && !l.variantId;
+    });
+    if (missingVariantLine) {
+      const prod = products.find((p) => p.id === missingVariantLine.productId);
+      showNotification('error', `Harap pilih varian untuk produk "${prod?.name || 'terpilih'}". Produk dengan varian wajib memilih varian.`);
+      return;
+    }
+
     const validLines = formLines
       .filter((l) => l.productId && Number(l.quantity) > 0)
       .map((l) => {
         const prod = products.find((p) => p.id === l.productId);
         return {
           productId: l.productId,
+          variantId: l.variantId || undefined,
           lotId: l.lotId || undefined,
           uomId: (prod as any)?.baseUomId || (prod as any)?.uomId || (prod as any)?.baseUom?.id || undefined,
           quantity: Number(l.quantity),
@@ -470,7 +519,7 @@ function SalesOrdersContent() {
       }
 
       setCreateModalOpen(false);
-      setFormLines([{ productId: '', quantity: 1, unitPrice: 0, taxRate: defaultSalesTax ? Number(defaultSalesTax.rate) : 11, discountAmount: 0 }]);
+      setFormLines([{ productId: '', variantId: '', quantity: 1, unitPrice: 0, taxRate: defaultSalesTax ? Number(defaultSalesTax.rate) : 11, discountAmount: 0 }]);
       setFormOrderNotes('');
       await loadOrders();
 
@@ -1545,6 +1594,26 @@ function SalesOrdersContent() {
                           <tr key={l.id}>
                             <td>
                               <strong>{l.product?.name}</strong>
+                              {(() => {
+                                const vName = (l as any).variant?.variantName || (l as any).variant?.name || (l as any).variantName;
+                                const vSku = (l as any).variant?.sku;
+                                const comboAttrs = (l as any).variant?.combinations
+                                  ?.map((c: any) => `${c.attributeValue?.attribute?.name || ''}: ${c.attributeValue?.name || ''}`)
+                                  .filter(Boolean)
+                                  .join(', ');
+                                const vAttrs = comboAttrs || (l as any).variant?.attributeValues
+                                  ?.map((av: any) => `${av.attributeValue?.attribute?.name || ''}: ${av.attributeValue?.name || av.attributeValue?.value || ''}`)
+                                  .filter(Boolean)
+                                  .join(', ');
+                                const displayText = vAttrs || vName;
+                                return displayText ? (
+                                  <div style={{ marginTop: '2px' }}>
+                                    <span className="badge badge-secondary" style={{ fontSize: '10px', padding: '1px 6px', background: 'var(--brand-ocean-subtle)', color: 'var(--brand-ocean)', border: '1px solid var(--brand-ocean)' }}>
+                                      🧩 {displayText} {vSku ? `(${vSku})` : ''}
+                                    </span>
+                                  </div>
+                                ) : null;
+                              })()}
                               <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>SKU: {l.product?.sku}</div>
                             </td>
                             <td style={{ textAlign: 'right' }}>
@@ -2113,6 +2182,7 @@ function SalesOrdersContent() {
                         ...formLines,
                         {
                           productId: '',
+                          variantId: '',
                           quantity: 1,
                           unitPrice: 0,
                           taxRate: defaultSalesTax ? Number(defaultSalesTax.rate) : 11,
@@ -2157,7 +2227,7 @@ function SalesOrdersContent() {
                                   return {
                                     value: p.id,
                                     label: `${p.name}`,
-                                    subLabel: `${p.sku || '-'} • ${fmtCurrency(prodPrice)}${uom ? ` / ${uom}` : ''}`,
+                                    subLabel: `${p.sku || '-'} • ${fmtCurrency(prodPrice)}${uom ? ` / ${uom}` : ''}${p.hasVariants ? ' • 🧩 Varian' : ''}`,
                                   };
                                 })}
                                 value={line.productId}
@@ -2166,7 +2236,74 @@ function SalesOrdersContent() {
                                 searchPlaceholder="Cari nama produk, SKU..."
                                 required
                               />
-                              {line.productId && (productLotsMap[line.productId]?.length ?? 0) > 0 && (
+                              {line.productId && (() => {
+                                const p = products.find((prod) => prod.id === line.productId);
+                                if (!p?.hasVariants || !p.variants || p.variants.length === 0) return null;
+                                return (
+                                  <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                      <span style={{ fontSize: '11px', color: 'var(--brand-ocean)', whiteSpace: 'nowrap', fontWeight: 700 }}>🧩 Varian:</span>
+                                      <select
+                                        className="form-control form-control-sm"
+                                        value={line.variantId || ''}
+                                        onChange={(e) => handleVariantChange(idx, e.target.value)}
+                                        required
+                                        style={{
+                                          fontSize: '11px',
+                                          padding: '2px 6px',
+                                          height: '28px',
+                                          flex: 1,
+                                          border: !line.variantId ? '1.5px solid var(--color-danger, #ef4444)' : '1px solid var(--border-subtle)',
+                                          backgroundColor: !line.variantId ? 'rgba(239, 68, 68, 0.05)' : undefined,
+                                        }}
+                                      >
+                                        <option value="">-- Wajib Pilih Varian --</option>
+                                        {p.variants.map((v: any) => {
+                                          const combo = v.combinations?.map((c: any) => c.attributeValue?.name).filter(Boolean).join(' / ');
+                                          const attrStr = combo || (v.attributeValues || [])
+                                            .map((av: any) => `${av.attributeValue?.attribute?.name || ''}: ${av.attributeValue?.name || av.attributeValue?.value || ''}`)
+                                            .filter(Boolean)
+                                            .join(', ') || v.variantName || v.name || v.sku;
+                                          const vPrice = Number(v.price ?? v.finalPrice ?? v.sellingPrice ?? 0);
+                                          const vStock = warehouseStockMap[`${p.id}_${v.id}`] ?? warehouseStockMap[v.id] ?? Number(v.availableStock ?? v.quantityOnHand ?? 0);
+                                          return (
+                                            <option key={v.id} value={v.id}>
+                                              {attrStr} {v.sku ? `(${v.sku})` : ''} • Stok: {vStock} pcs {vPrice > 0 ? `• ${fmtCurrency(vPrice)}` : ''}
+                                            </option>
+                                          );
+                                        })}
+                                      </select>
+                                    </div>
+                                    {line.variantId && (() => {
+                                      const selV = p.variants?.find((v: any) => v.id === line.variantId);
+                                      const vStock = warehouseStockMap[`${p.id}_${line.variantId}`] ?? warehouseStockMap[line.variantId] ?? Number(selV?.availableStock ?? selV?.quantityOnHand ?? 0);
+                                      return (
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', marginTop: '2px' }}>
+                                          <span
+                                            className="badge"
+                                            style={{
+                                              backgroundColor: vStock > 0 ? 'rgba(5, 150, 105, 0.15)' : 'rgba(220, 38, 38, 0.15)',
+                                              color: vStock > 0 ? '#059669' : '#DC2626',
+                                              fontWeight: 700,
+                                              fontSize: '11px',
+                                              padding: '2px 8px',
+                                              border: `1px solid ${vStock > 0 ? 'rgba(5, 150, 105, 0.3)' : 'rgba(220, 38, 38, 0.3)'}`,
+                                            }}
+                                          >
+                                            📦 Stok Tersedia: {vStock} pcs
+                                          </span>
+                                        </div>
+                                      );
+                                    })()}
+                                    {!line.variantId && (
+                                      <span style={{ fontSize: '10px', color: 'var(--color-danger, #ef4444)', fontWeight: 600 }}>
+                                        ⚠️ Produk memiliki varian, wajib memilih salah satu varian sebelum disimpan.
+                                      </span>
+                                    )}
+                                  </div>
+                                );
+                              })()}
+                              {line.productId && ((productLotsMap[line.variantId ? `${line.productId}_${line.variantId}` : line.productId]?.length ?? 0) > 0 || (productLotsMap[line.productId]?.length ?? 0) > 0) && (
                                 <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                   <span style={{ fontSize: '11px', color: 'var(--text-muted)', whiteSpace: 'nowrap', fontWeight: 600 }}>🏷️ Lot:</span>
                                   <select
@@ -2180,8 +2317,8 @@ function SalesOrdersContent() {
                                     }}
                                     style={{ fontSize: '11px', padding: '2px 6px', height: '28px', flex: 1 }}
                                   >
-                                    <option value="">⚡ Auto {productPolicyMap[line.productId] ?? 'FIFO'} (Otomatis)</option>
-                                    {productLotsMap[line.productId]?.map((lot: any) => (
+                                    <option value="">⚡ Auto {productPolicyMap[line.variantId ? `${line.productId}_${line.variantId}` : line.productId] ?? productPolicyMap[line.productId] ?? 'FIFO'} (Otomatis)</option>
+                                    {(productLotsMap[line.variantId ? `${line.productId}_${line.variantId}` : line.productId] || productLotsMap[line.productId] || []).map((lot: any) => (
                                       <option key={lot.lotId} value={lot.lotId}>
                                         Lot: {lot.lotNumber} • Exp: {lot.expiryDate ? new Date(lot.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US') : '-'} • Sisa: {lot.qtyAvailable ?? lot.qtyOnHand ?? 0}
                                       </option>

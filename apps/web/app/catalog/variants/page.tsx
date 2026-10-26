@@ -6,8 +6,23 @@ import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
+import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { useToast } from '@/lib/toast-context';
 import { useAuth } from '@/lib/auth-context';
+
+export interface VariantOutletPriceItem {
+  id?: string;
+  variantId?: string;
+  outletId: string;
+  purchasePrice?: number | null;
+  sellingPrice?: number | null;
+  valuationCost?: number | null;
+  taxRate?: number | null;
+  minStock?: number | null;
+  maxStock?: number | null;
+  isActive: boolean;
+  outlet?: { id: string; name: string; code: string };
+}
 
 export interface VariantListItem {
   id: string;
@@ -27,6 +42,7 @@ export interface VariantListItem {
   quantityOnHand?: number;
   stockAvailable?: number;
   availableStock?: number;
+  outletPrices?: VariantOutletPriceItem[];
   product?: {
     id: string;
     sku: string;
@@ -66,6 +82,10 @@ export default function VariantsPage() {
   const [filterActive, setFilterActive] = useState<string>('ALL');
   const [loading, setLoading] = useState(true);
 
+  // Outlets metadata & filter
+  const [outlets, setOutlets] = useState<Array<{ id: string; name: string; code: string }>>([]);
+  const [selectedOutletFilter, setSelectedOutletFilter] = useState<string>('');
+
   // Parent products for filter
   const [parentProducts, setParentProducts] = useState<Array<{ id: string; name: string; sku: string }>>([]);
   const [selectedProductId, setSelectedProductId] = useState<string>('');
@@ -73,8 +93,19 @@ export default function VariantsPage() {
   // Edit Modal State
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editingVariant, setEditingVariant] = useState<VariantListItem | null>(null);
+  const [variantOutletPrices, setVariantOutletPrices] = useState<VariantOutletPriceItem[]>([]);
+  const [activeEditOutletId, setActiveEditOutletId] = useState<string>('');
+  const [loadingOutletPrices, setLoadingOutletPrices] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  // Valuation Adjustment Modal State
+  const [valAdjustModalOpen, setValAdjustModalOpen] = useState(false);
+  const [valAdjustVariant, setValAdjustVariant] = useState<VariantListItem | null>(null);
+  const [valAdjustOutletId, setValAdjustOutletId] = useState<string>('');
+  const [valAdjustCost, setValAdjustCost] = useState<number | ''>('');
+  const [valAdjustReason, setValAdjustReason] = useState<string>('');
+  const [isAdjustingVal, setIsAdjustingVal] = useState(false);
 
   const [formData, setFormData] = useState<{
     sku: string;
@@ -94,11 +125,20 @@ export default function VariantsPage() {
 
   const canManage = hasPermission('variant.manage');
 
-  const loadParentProducts = async () => {
+  const loadMetadata = async () => {
     try {
-      const res = await api.get<any>('/catalog/products?limit=100&hasVariants=true');
-      const items = res?.items || res?.data || (Array.isArray(res) ? res : []);
+      const [prodRes, outletRes] = await Promise.all([
+        api.get<any>('/catalog/products?limit=250&hasVariants=true').catch(() => null),
+        api.get<any>('/company/outlets').catch(() => null),
+      ]);
+      const items = prodRes?.items || prodRes?.data || (Array.isArray(prodRes) ? prodRes : []);
       setParentProducts(items);
+
+      const outletList = Array.isArray(outletRes) ? outletRes : (outletRes?.items || outletRes?.data || []);
+      setOutlets(outletList);
+      if (outletList.length > 0 && !activeEditOutletId) {
+        setActiveEditOutletId(outletList[0].id);
+      }
     } catch (e) {
       // Ignore
     }
@@ -112,6 +152,7 @@ export default function VariantsPage() {
       params.append('limit', String(limit));
       if (search) params.append('search', search);
       if (selectedProductId) params.append('productId', selectedProductId);
+      if (selectedOutletFilter) params.append('outletId', selectedOutletFilter);
       if (filterActive !== 'ALL') params.append('isActive', filterActive === 'ACTIVE' ? 'true' : 'false');
 
       const res = await api.get<any>(
@@ -129,12 +170,12 @@ export default function VariantsPage() {
   };
 
   useEffect(() => {
-    loadParentProducts();
+    loadMetadata();
   }, []);
 
   useEffect(() => {
     loadVariants();
-  }, [page, limit, search, selectedProductId, filterActive]);
+  }, [page, limit, search, selectedProductId, selectedOutletFilter, filterActive]);
 
   const handleVariantImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -151,7 +192,7 @@ export default function VariantsPage() {
     }
   };
 
-  const openEditModal = (v: VariantListItem) => {
+  const openEditModal = async (v: VariantListItem) => {
     setEditingVariant(v);
     const skuSuffix = v.sku.split('-').slice(1).join('-');
     const defaultBarcode = v.barcode || (v.product?.barcode ? `${v.product.barcode}-${skuSuffix || 'VAR'}` : v.sku);
@@ -165,6 +206,60 @@ export default function VariantsPage() {
     });
     setFormError(null);
     setEditModalOpen(true);
+
+    // Fetch outlet prices for this variant
+    setLoadingOutletPrices(true);
+    try {
+      const res = await api.get<any[]>(`/catalog/variants/${v.id}/outlets`);
+      const prices = Array.isArray(res) ? res : [];
+      setVariantOutletPrices(prices);
+      if (selectedOutletFilter) {
+        setActiveEditOutletId(selectedOutletFilter);
+      } else if (!activeEditOutletId && prices[0]?.outletId) {
+        setActiveEditOutletId(prices[0].outletId);
+      } else if (!activeEditOutletId && outlets[0]?.id) {
+        setActiveEditOutletId(outlets[0].id);
+      }
+    } catch (err) {
+      console.warn('Gagal memuat harga outlet varian:', err);
+    } finally {
+      setLoadingOutletPrices(false);
+    }
+  };
+
+  const openValuationAdjustModal = (v: VariantListItem, outletId: string, currentVal: number | '') => {
+    setValAdjustVariant(v);
+    const targetOtId = outletId || activeEditOutletId || (outlets[0]?.id || '');
+    setValAdjustOutletId(targetOtId);
+    setValAdjustCost(typeof currentVal === 'number' ? currentVal : (v.costPrice || v.product?.basePurchasePrice || 0));
+    setValAdjustReason('');
+    setValAdjustModalOpen(true);
+  };
+
+  const handleSaveValuationAdjust = async () => {
+    if (!valAdjustVariant || !valAdjustOutletId) return;
+    setIsAdjustingVal(true);
+    try {
+      await api.post(`/catalog/variants/${valAdjustVariant.id}/outlets/${valAdjustOutletId}/valuation`, {
+        valuationCost: Number(valAdjustCost),
+        reason: valAdjustReason.trim() || undefined,
+      });
+
+      // Update in local state
+      setVariantOutletPrices((prev) =>
+        prev.map((op) =>
+          op.outletId === valAdjustOutletId ? { ...op, valuationCost: Number(valAdjustCost) } : op,
+        ),
+      );
+
+      showToast('success', 'Nilai valuasi HPP varian dan mutasi stok penyesuaian berhasil dicatat!');
+      setValAdjustModalOpen(false);
+      loadVariants();
+    } catch (err: any) {
+      showToast('error', err.message || 'Gagal menyesuaikan nilai valuasi HPP varian');
+    } finally {
+      setIsAdjustingVal(false);
+    }
   };
 
   const handleSaveVariant = async (e: React.FormEvent) => {
@@ -189,6 +284,19 @@ export default function VariantsPage() {
         weight: formData.weight === '' ? null : Number(formData.weight),
         isActive: formData.isActive,
       });
+
+      // Also persist outlet prices for current outlet
+      const curOutletPrice = variantOutletPrices.find((op) => op.outletId === activeEditOutletId);
+      if (curOutletPrice && activeEditOutletId) {
+        await api.put(`/catalog/variants/${editingVariant.id}/outlets/${activeEditOutletId}`, {
+          purchasePrice: typeof curOutletPrice.purchasePrice === 'number' ? curOutletPrice.purchasePrice : null,
+          sellingPrice: typeof curOutletPrice.sellingPrice === 'number' ? curOutletPrice.sellingPrice : null,
+          valuationCost: typeof curOutletPrice.valuationCost === 'number' ? curOutletPrice.valuationCost : null,
+          minStock: typeof curOutletPrice.minStock === 'number' ? curOutletPrice.minStock : null,
+          maxStock: typeof curOutletPrice.maxStock === 'number' ? curOutletPrice.maxStock : null,
+          isActive: Boolean(curOutletPrice.isActive),
+        }).catch((err) => console.warn('Gagal menyimpan harga outlet varian:', err));
+      }
 
       showToast('success', `Varian '${formData.sku}' berhasil diperbarui`);
       setEditModalOpen(false);
@@ -269,33 +377,56 @@ export default function VariantsPage() {
           />
         </div>
 
-        {/* Parent Product Filter */}
-        <div style={{ minWidth: '200px' }}>
-          <select
+        {/* Parent Product Filter (Searchable) */}
+        <div style={{ minWidth: '260px', flex: '1 1 240px' }}>
+          <SearchableSelect
+            options={[
+              { value: '', label: 'Semua Produk Induk' },
+              ...parentProducts.map((p) => ({
+                value: p.id,
+                label: p.name,
+                subLabel: p.sku,
+              })),
+            ]}
             value={selectedProductId}
-            onChange={(e) => {
-              setSelectedProductId(e.target.value);
+            onChange={(val) => {
+              setSelectedProductId(val);
               setPage(1);
             }}
-            style={{
-              width: '100%',
-              padding: '9px 12px',
-              borderRadius: '8px',
-              border: '1px solid var(--border-subtle)',
-              backgroundColor: 'var(--bg-card)',
-              color: 'var(--text-main)',
-              fontSize: '13px',
-              outline: 'none',
-            }}
-          >
-            <option value="">Semua Produk Induk</option>
-            {parentProducts.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name} ({p.sku})
-              </option>
-            ))}
-          </select>
+            placeholder="Semua Produk Induk"
+            searchPlaceholder="Ketik untuk mencari produk..."
+          />
         </div>
+
+        {/* Outlet Filter */}
+        {outlets.length > 0 && (
+          <div style={{ minWidth: '180px' }}>
+            <select
+              value={selectedOutletFilter}
+              onChange={(e) => {
+                setSelectedOutletFilter(e.target.value);
+                setPage(1);
+              }}
+              style={{
+                width: '100%',
+                padding: '9px 12px',
+                borderRadius: '8px',
+                border: '1px solid var(--border-subtle)',
+                backgroundColor: 'var(--bg-card)',
+                color: 'var(--text-main)',
+                fontSize: '13px',
+                outline: 'none',
+              }}
+            >
+              <option value="">🏬 Semua Outlet (HPP Master)</option>
+              {outlets.map((ot) => (
+                <option key={ot.id} value={ot.id}>
+                  🏬 {ot.name} ({ot.code})
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {/* Active Status Filter */}
         <div>
@@ -317,7 +448,7 @@ export default function VariantsPage() {
           >
             <option value="ALL">Semua Status</option>
             <option value="ACTIVE">Aktif Saja</option>
-            <option value="INACTIVE">Nonaktif Saja</option>
+            <option value="INACTIVE">Non-aktif Saja</option>
           </select>
         </div>
 
@@ -344,6 +475,7 @@ export default function VariantsPage() {
                 <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Produk Induk</th>
                 <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Kombinasi Nilai Atribut</th>
                 <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>SKU & Barcode</th>
+                <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', textAlign: 'right' }}>HPP / Valuasi Outlet</th>
                 <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', textAlign: 'right' }}>Penyesuaian (+/-)</th>
                 <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', textAlign: 'right' }}>Harga Akhir</th>
                 <th style={{ padding: '14px 18px', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', textAlign: 'center' }}>Stok Fisik</th>
@@ -354,14 +486,14 @@ export default function VariantsPage() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={9} style={{ padding: '48px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                  <td colSpan={10} style={{ padding: '48px', textAlign: 'center', color: 'var(--text-muted)' }}>
                     <div className="spinner" style={{ margin: '0 auto 12px' }} />
                     <div>Memuat daftar varian produk...</div>
                   </td>
                 </tr>
               ) : variants.length === 0 ? (
                 <tr>
-                  <td colSpan={9} style={{ padding: '48px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                  <td colSpan={10} style={{ padding: '48px', textAlign: 'center', color: 'var(--text-muted)' }}>
                     <div style={{ fontSize: '32px', marginBottom: '8px' }}>🧩</div>
                     <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>Belum Ada Varian Produk Ditemukan</div>
                     <div style={{ fontSize: '13px', marginTop: '4px' }}>
@@ -475,6 +607,36 @@ export default function VariantsPage() {
                         )}
                       </td>
 
+                      {/* HPP / Valuasi Outlet */}
+                      <td style={{ padding: '14px 18px', textAlign: 'right', fontSize: '13px' }}>
+                        {(() => {
+                          const opMatch = selectedOutletFilter && v.outletPrices
+                            ? v.outletPrices.find((p) => p.outletId === selectedOutletFilter)
+                            : (v.outletPrices && v.outletPrices.length > 0 ? v.outletPrices[0] : undefined);
+
+                          const effectiveVal = typeof opMatch?.valuationCost === 'number' && opMatch.valuationCost > 0
+                            ? opMatch.valuationCost
+                            : (typeof v.costPrice === 'number' && v.costPrice > 0 ? v.costPrice : (v.product?.basePurchasePrice || 0));
+
+                          return (
+                            <div>
+                              <strong style={{ color: 'var(--brand-ocean)', fontSize: '13px' }}>
+                                Rp {Math.round(effectiveVal).toLocaleString('id-ID')}
+                              </strong>
+                              {opMatch?.outlet?.name ? (
+                                <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
+                                  💎 {opMatch.outlet.name}
+                                </div>
+                              ) : (
+                                <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
+                                  🏷️ Master HPP
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })()}
+                      </td>
+
                       {/* Price Extra */}
                       <td style={{ padding: '14px 18px', textAlign: 'right', fontSize: '13px' }}>
                         <span
@@ -563,7 +725,7 @@ export default function VariantsPage() {
         <form
           onSubmit={handleSaveVariant}
           style={{
-            maxWidth: '560px',
+            maxWidth: '680px',
             width: '92vw',
             maxHeight: '90vh',
             display: 'flex',
@@ -831,8 +993,200 @@ export default function VariantsPage() {
                 style={{ width: '16px', height: '16px', cursor: 'pointer' }}
               />
               <label htmlFor="variant-active-toggle" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-main)', cursor: 'pointer' }}>
-                Varian Aktif dan Siap Dijual di Kasir POS
+                Varian Aktif dan Siap Dijual di Kasir POS (Master)
               </label>
+            </div>
+
+            {/* 💎 SECTION: NILAI VALUASI HPP & PENGATURAN PER OUTLET */}
+            <div
+              style={{
+                marginTop: '10px',
+                padding: '18px',
+                borderRadius: '12px',
+                backgroundColor: 'var(--bg-subtle)',
+                border: '1px solid var(--border-subtle)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '14px',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                <div>
+                  <h3 style={{ fontSize: '14px', fontWeight: 800, margin: 0, color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span>💎</span> Nilai Valuasi HPP &amp; Pengaturan Outlet
+                  </h3>
+                  <p style={{ margin: '2px 0 0', fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                    Atur nilai valuasi HPP dan harga khusus varian ini per outlet cabang.
+                  </p>
+                </div>
+
+                {outlets.length > 0 && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>Outlet:</span>
+                    <select
+                      className="form-input"
+                      style={{ padding: '4px 10px', fontSize: '12px', fontWeight: 700, minWidth: '160px', height: '32px' }}
+                      value={activeEditOutletId}
+                      onChange={(e) => setActiveEditOutletId(e.target.value)}
+                    >
+                      {outlets.map((ot) => (
+                        <option key={ot.id} value={ot.id}>
+                          🏬 {ot.name} ({ot.code})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+
+              {/* Card Pengaturan Outlet yang Dipilih */}
+              {loadingOutletPrices ? (
+                <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
+                  Memuat data harga &amp; valuasi outlet...
+                </div>
+              ) : (() => {
+                const curOp = variantOutletPrices.find((p) => p.outletId === activeEditOutletId) || {
+                  outletId: activeEditOutletId,
+                  valuationCost: typeof formData.costPrice === 'number' ? formData.costPrice : (editingVariant?.product?.basePurchasePrice || 0),
+                  sellingPrice: editingVariant?.finalPrice || 0,
+                  purchasePrice: typeof formData.costPrice === 'number' ? formData.costPrice : (editingVariant?.product?.basePurchasePrice || 0),
+                  minStock: null,
+                  maxStock: null,
+                  isActive: true,
+                };
+
+                const updateCurOp = (field: string, val: any) => {
+                  setVariantOutletPrices((prev) => {
+                    const existingIndex = prev.findIndex((p) => p.outletId === activeEditOutletId);
+                    if (existingIndex >= 0) {
+                      return prev.map((p, idx) => (idx === existingIndex ? { ...p, [field]: val } : p));
+                    } else {
+                      return [...prev, { outletId: activeEditOutletId, isActive: true, [field]: val }];
+                    }
+                  });
+                };
+
+                const curOutletName = outlets.find((o) => o.id === activeEditOutletId)?.name || 'Outlet Aktif';
+
+                return (
+                  <div
+                    style={{
+                      padding: '14px',
+                      borderRadius: '10px',
+                      backgroundColor: 'var(--bg-card)',
+                      border: '1px solid var(--border-subtle)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '12px',
+                    }}
+                  >
+                    {/* Nilai Valuasi HPP Outlet */}
+                    <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: 'rgba(37, 141, 203, 0.06)', border: '1px solid rgba(37, 141, 203, 0.2)' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                        <label style={{ fontSize: '12.5px', fontWeight: 700, margin: 0, color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span>💎</span> Nilai Valuasi HPP Outlet ({curOutletName})
+                        </label>
+                        {editingVariant && (
+                          <button
+                            type="button"
+                            className="btn btn-primary-outline btn-xs"
+                            style={{ fontSize: '11px', padding: '2px 8px', fontWeight: 700 }}
+                            onClick={() => openValuationAdjustModal(editingVariant, activeEditOutletId, curOp.valuationCost ?? '')}
+                            title="Lakukan penyesuaian nilai valuasi dengan pencatatan mutasi stok resmi"
+                          >
+                            ⚡ Sesuaikan Valuasi
+                          </button>
+                        )}
+                      </div>
+                      <div style={{ position: 'relative' }}>
+                        <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', fontSize: '12px', color: 'var(--text-muted)' }}>
+                          Rp
+                        </span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="any"
+                          className="form-input"
+                          style={{ paddingLeft: '34px', fontWeight: 700, fontSize: '13px' }}
+                          placeholder={`Default: Rp ${(typeof formData.costPrice === 'number' ? formData.costPrice : (editingVariant?.product?.basePurchasePrice || 0)).toLocaleString('id-ID')}`}
+                          value={curOp.valuationCost ?? ''}
+                          onChange={(e) => updateCurOp('valuationCost', e.target.value === '' ? '' : parseFloat(e.target.value))}
+                        />
+                      </div>
+                      <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
+                        Nilai unit persediaan aktual varian ini di {curOutletName} untuk pencatatan buku besar dan laporan laba kotor.
+                      </span>
+                    </div>
+
+                    {/* Harga Jual & Harga Beli Outlet */}
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                          <label style={{ fontSize: '12px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
+                            Harga Jual Outlet (Rp)
+                          </label>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-xs"
+                            style={{ fontSize: '10px', padding: '1px 6px', color: 'var(--brand-ocean)' }}
+                            onClick={() => updateCurOp('sellingPrice', editingVariant?.finalPrice || 0)}
+                          >
+                            📋 Ikuti Master
+                          </button>
+                        </div>
+                        <input
+                          type="number"
+                          min="0"
+                          step="any"
+                          className="form-input"
+                          placeholder={`Master: Rp ${(editingVariant?.finalPrice || 0).toLocaleString('id-ID')}`}
+                          value={curOp.sellingPrice ?? ''}
+                          onChange={(e) => updateCurOp('sellingPrice', e.target.value === '' ? '' : parseFloat(e.target.value))}
+                        />
+                      </div>
+
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                          <label style={{ fontSize: '12px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
+                            Harga Beli / PO Outlet (Rp)
+                          </label>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-xs"
+                            style={{ fontSize: '10px', padding: '1px 6px', color: 'var(--brand-ocean)' }}
+                            onClick={() => updateCurOp('purchasePrice', typeof formData.costPrice === 'number' ? formData.costPrice : (editingVariant?.product?.basePurchasePrice || 0))}
+                          >
+                            📋 Ikuti Master
+                          </button>
+                        </div>
+                        <input
+                          type="number"
+                          min="0"
+                          step="any"
+                          className="form-input"
+                          placeholder={`Master: Rp ${(typeof formData.costPrice === 'number' ? formData.costPrice : (editingVariant?.product?.basePurchasePrice || 0)).toLocaleString('id-ID')}`}
+                          value={curOp.purchasePrice ?? ''}
+                          onChange={(e) => updateCurOp('purchasePrice', e.target.value === '' ? '' : parseFloat(e.target.value))}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Status Aktif di Outlet */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '2px' }}>
+                      <input
+                        type="checkbox"
+                        id={`outlet-active-${activeEditOutletId}`}
+                        checked={curOp.isActive ?? true}
+                        onChange={(e) => updateCurOp('isActive', e.target.checked)}
+                        style={{ width: '15px', height: '15px', cursor: 'pointer' }}
+                      />
+                      <label htmlFor={`outlet-active-${activeEditOutletId}`} style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-main)', cursor: 'pointer' }}>
+                        Varian Aktif dan Tersedia Dijual di {curOutletName}
+                      </label>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           </div>
 
@@ -865,6 +1219,141 @@ export default function VariantsPage() {
             </button>
           </div>
         </form>
+      </ModalPortal>
+
+      {/* Modal: Adjust Valuation Cost for Variant */}
+      <ModalPortal isOpen={valAdjustModalOpen} onClose={() => setValAdjustModalOpen(false)} zIndex={110000}>
+        <div
+          style={{
+            maxWidth: '520px',
+            width: '92vw',
+            backgroundColor: 'var(--bg-surface)',
+            borderRadius: '16px',
+            border: '1px solid var(--border-strong)',
+            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
+            overflow: 'hidden',
+            margin: 'auto',
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Header */}
+          <div
+            style={{
+              padding: '16px 20px',
+              borderBottom: '1px solid var(--border-subtle)',
+              backgroundColor: 'var(--bg-subtle)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <div>
+              <h2 style={{ fontSize: '17px', fontWeight: 800, margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span>⚡</span> Penyesuaian Nilai Valuasi HPP Varian
+              </h2>
+              <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
+                {valAdjustVariant?.product?.name} • {valAdjustVariant?.variantName} ({valAdjustVariant?.sku})
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setValAdjustModalOpen(false)}
+              className="btn btn-ghost btn-sm"
+              style={{ borderRadius: '50%', width: '30px', height: '30px', padding: 0 }}
+            >
+              ✕
+            </button>
+          </div>
+
+          {/* Body */}
+          <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div style={{ padding: '10px 14px', borderRadius: '8px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)', fontSize: '12px' }}>
+              <div>Outlet Target: <strong>{outlets.find((o) => o.id === valAdjustOutletId)?.name || 'Outlet Utama'}</strong></div>
+              <div style={{ marginTop: '2px', color: 'var(--text-muted)' }}>
+                Stok Fisik Varian: <strong>{valAdjustVariant?.stockOnHand ?? valAdjustVariant?.quantityOnHand ?? 0} unit</strong>
+              </div>
+            </div>
+
+            <div className="form-group" style={{ margin: 0 }}>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
+                Nilai Valuasi HPP Baru per Unit (Rp) *
+              </label>
+              <div style={{ position: 'relative' }}>
+                <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', fontSize: '12px', color: 'var(--text-muted)' }}>
+                  Rp
+                </span>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  required
+                  className="form-input"
+                  style={{ width: '100%', paddingLeft: '34px', fontWeight: 700, fontSize: '14px' }}
+                  value={valAdjustCost}
+                  onChange={(e) => setValAdjustCost(e.target.value === '' ? '' : parseFloat(e.target.value))}
+                />
+              </div>
+            </div>
+
+            <div className="form-group" style={{ margin: 0 }}>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
+                Alasan Penyesuaian / Catatan (Opsional)
+              </label>
+              <textarea
+                className="form-input"
+                rows={3}
+                placeholder="Contoh: Evaluasi biaya persediaan akhir periode atau penyesuaian harga pasar..."
+                style={{ width: '100%', resize: 'vertical' }}
+                value={valAdjustReason}
+                onChange={(e) => setValAdjustReason(e.target.value)}
+              />
+            </div>
+
+            <div
+              style={{
+                padding: '12px 14px',
+                borderRadius: '8px',
+                backgroundColor: 'rgba(37, 141, 203, 0.08)',
+                border: '1px solid rgba(37, 141, 203, 0.25)',
+                fontSize: '11.5px',
+                color: 'var(--brand-ocean)',
+                lineHeight: 1.5,
+              }}
+            >
+              💡 <strong>Audit Trail &amp; Mutasi Stok:</strong> Penyesuaian ini akan langsung tercatat sebagai mutasi stok (Stock Movement) bertipe <em>VALUATION_ADJUSTMENT</em> agar histori audit dan pembukuan persediaan tetap sinkron dan akuntabel.
+            </div>
+          </div>
+
+          {/* Footer */}
+          <div
+            style={{
+              padding: '14px 20px',
+              borderTop: '1px solid var(--border-subtle)',
+              backgroundColor: 'var(--bg-subtle)',
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: '10px',
+            }}
+          >
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setValAdjustModalOpen(false)}
+              disabled={isAdjustingVal}
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={handleSaveValuationAdjust}
+              disabled={isAdjustingVal || valAdjustCost === ''}
+              style={{ fontWeight: 700, minWidth: '140px' }}
+            >
+              {isAdjustingVal ? 'Menyimpan...' : '💾 Simpan & Catat Mutasi'}
+            </button>
+          </div>
+        </div>
       </ModalPortal>
     </div>
   );

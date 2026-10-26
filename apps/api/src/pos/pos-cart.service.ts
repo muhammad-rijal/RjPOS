@@ -218,6 +218,18 @@ export class PosCartService {
     }
 
     const resolvedVariantId = resolvedVariant ? resolvedVariant.id : (dto.variantId ?? null);
+
+    if (product.hasVariants && !resolvedVariantId) {
+      const activeVariantsCount = await this.db.productVariant.count({
+        where: { productId: product.id, organizationId, isActive: true },
+      });
+      if (activeVariantsCount > 0) {
+        throw new BadRequestException(
+          `Produk "${product.name}" memiliki varian. Pemilihan varian wajib dilakukan sebelum dimasukkan ke keranjang kasir.`,
+        );
+      }
+    }
+
     const variantExtraPrice = resolvedVariant ? Number(resolvedVariant.priceExtraTotal || 0) : 0;
 
     const uomId = dto.uomId ?? product.baseUomId;

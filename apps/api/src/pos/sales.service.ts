@@ -1475,7 +1475,24 @@ export class SalesService {
         customer: true,
         salesChannel: true,
         lines: {
-          include: { product: true, uom: true, lot: true },
+          include: {
+            product: true,
+            uom: true,
+            lot: true,
+            variant: {
+              include: {
+                combinations: {
+                  include: {
+                    attributeValue: {
+                      include: {
+                        attribute: true,
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
         },
         invoices: {
           include: {
@@ -1834,6 +1851,15 @@ export class SalesService {
       let totalDiscount = 0;
 
       for (const line of dto.lines) {
+        const prod = await tx.product.findUnique({
+          where: { id: line.productId },
+          include: { variants: { where: { isActive: true } } },
+        });
+        if (prod?.hasVariants && prod.variants.length > 0 && !line.variantId) {
+          throw new BadRequestException(
+            `Produk "${prod.name}" memiliki varian. Pemilihan varian wajib dilakukan.`,
+          );
+        }
         const lineSubtotal = line.quantity * line.unitPrice - (line.discountAmount || 0);
         const lineTax = line.taxRate ? (lineSubtotal * line.taxRate) / 100 : 0;
         subtotal += lineSubtotal;
@@ -2432,6 +2458,15 @@ export class SalesService {
       let totalDiscount = 0;
 
       for (const line of dto.lines) {
+        const prod = await tx.product.findUnique({
+          where: { id: line.productId },
+          include: { variants: { where: { isActive: true } } },
+        });
+        if (prod?.hasVariants && prod.variants.length > 0 && !line.variantId) {
+          throw new BadRequestException(
+            `Produk "${prod.name}" memiliki varian. Pemilihan varian wajib dilakukan.`,
+          );
+        }
         const lineSubtotal = line.quantity * line.unitPrice - (line.discountAmount || 0);
         const lineTax = line.taxRate ? (lineSubtotal * line.taxRate) / 100 : 0;
         subtotal += lineSubtotal;

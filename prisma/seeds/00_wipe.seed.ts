@@ -77,12 +77,19 @@ export async function wipeDatabase(prisma: PrismaClient, organizationId: string)
   await prisma.promotionChannelScope.deleteMany({ where: { promotion: { organizationId } } }).catch(() => {});
   await prisma.promotion.deleteMany({ where: { organizationId } }).catch(() => {});
 
-  // 15. Products, Combos, UOM Conversions, Lots, Prices, Warehouses
+  // 15. Products, Variants, Combos, Attributes, UOM Conversions, Lots, Prices, Warehouses
   await prisma.productComboItem.deleteMany({}).catch(() => {});
   await prisma.productUomConversion.deleteMany({ where: { product: { organizationId } } }).catch(() => {});
+  await prisma.productVariantOutletPrice.deleteMany({ where: { variant: { organizationId } } }).catch(() => {});
+  await prisma.productVariantCombination.deleteMany({}).catch(() => {});
+  await prisma.productLot.deleteMany({ where: { organizationId } }).catch(() => {});
+  await prisma.productVariant.deleteMany({ where: { organizationId } }).catch(() => {});
+  await prisma.productAttributeLineValue.deleteMany({}).catch(() => {});
+  await prisma.productAttributeLine.deleteMany({ where: { product: { organizationId } } }).catch(() => {});
+  await prisma.productAttributeValue.deleteMany({ where: { organizationId } }).catch(() => {});
+  await prisma.productAttribute.deleteMany({ where: { organizationId } }).catch(() => {});
   await prisma.productOutletPrice.deleteMany({ where: { product: { organizationId } } }).catch(() => {});
   await prisma.productWarehouse.deleteMany({ where: { product: { organizationId } } }).catch(() => {});
-  await prisma.productLot.deleteMany({ where: { organizationId } }).catch(() => {});
   await prisma.product.deleteMany({ where: { organizationId } }).catch(() => {});
 
   // 16. Customers & Suppliers

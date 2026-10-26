@@ -64,6 +64,17 @@ export class InventoryController {
     );
   }
 
+  @Get('inventory/stock')
+  @RequirePermissions('inventory.view')
+  @ApiOperation({ summary: 'List aggregated stock balances per warehouse and product (alias)' })
+  listStock(@Req() req: AuthenticatedRequest, @Query('warehouseId') warehouseId?: string) {
+    return this.inventoryService.listStockBalances(
+      req.user.organizationId,
+      warehouseId,
+      req.user.effectiveOutletIds,
+    );
+  }
+
   @Get('inventory/stock-summary-by-product')
   @RequirePermissions('inventory.view')
   @ApiOperation({ summary: 'Get stock summary card per product for a date range (beginning, in, out, ending stock)' })
@@ -261,8 +272,9 @@ export class InventoryController {
     @Req() req: AuthenticatedRequest,
     @Param('productId') productId: string,
     @Query('warehouseId') warehouseId?: string,
+    @Query('variantId') variantId?: string,
   ) {
-    return this.inventoryService.listLots(req.user.organizationId, productId, warehouseId);
+    return this.inventoryService.listLots(req.user.organizationId, productId, warehouseId, variantId);
   }
 
   @Post('inventory/lots')

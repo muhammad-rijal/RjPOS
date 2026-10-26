@@ -11,7 +11,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 
 export enum AllocationPolicyEnum {
   FIFO = 'FIFO',
@@ -519,6 +519,62 @@ export class UpdateProductVariantDto {
   isActive?: boolean;
 }
 
+export class UpsertVariantOutletPriceDto {
+  @ApiPropertyOptional({ type: Number, example: 45000 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  purchasePrice?: number | null;
+
+  @ApiPropertyOptional({ type: Number, example: 60000 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  sellingPrice?: number | null;
+
+  @ApiPropertyOptional({ type: Number, example: 45000 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  valuationCost?: number | null;
+
+  @ApiPropertyOptional({ type: Number, example: 11 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  taxRate?: number | null;
+
+  @ApiPropertyOptional({ type: Number, example: 5 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  minStock?: number | null;
+
+  @ApiPropertyOptional({ type: Number, example: 100 })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  maxStock?: number | null;
+
+  @ApiPropertyOptional({ type: Boolean, example: true, default: true })
+  @IsBoolean()
+  @IsOptional()
+  isActive?: boolean;
+}
+
+export class AdjustVariantValuationCostDto {
+  @ApiProperty({ type: Number, example: 45000, description: 'New valuation cost / unit for variant' })
+  @IsNumber()
+  @Min(0)
+  @IsNotEmpty()
+  valuationCost!: number;
+
+  @ApiPropertyOptional({ type: String, example: 'Penyesuaian nilai valuasi HPP varian di outlet' })
+  @IsString()
+  @IsOptional()
+  reason?: string;
+}
+
 export class ProductVariantQueryDto {
   @ApiPropertyOptional({ type: String })
   @IsString()
@@ -528,23 +584,35 @@ export class ProductVariantQueryDto {
   @ApiPropertyOptional({ type: String })
   @IsString()
   @IsOptional()
+  outletId?: string;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
   search?: string;
 
   @ApiPropertyOptional({ type: Boolean })
-  @IsBoolean()
   @IsOptional()
+  @Transform(({ value }) => {
+    if (value === undefined || value === null || value === '') return undefined;
+    if (value === 'true' || value === true || value === '1' || value === 1) return true;
+    if (value === 'false' || value === false || value === '0' || value === 0) return false;
+    return value;
+  })
   isActive?: boolean;
 
   @ApiPropertyOptional({ type: Number, default: 1 })
   @IsInt()
   @Min(1)
   @IsOptional()
+  @Type(() => Number)
   page?: number;
 
   @ApiPropertyOptional({ type: Number, default: 20 })
   @IsInt()
   @Min(1)
   @IsOptional()
+  @Type(() => Number)
   limit?: number;
 }
 
@@ -877,6 +945,16 @@ export class ProductQueryDto {
   @Min(1)
   @IsOptional()
   limit?: number;
+
+  @ApiPropertyOptional({ type: Boolean, description: 'Include inactive variants in product variants list' })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (value === undefined || value === null || value === '') return undefined;
+    if (value === 'true' || value === true || value === '1' || value === 1) return true;
+    if (value === 'false' || value === false || value === '0' || value === 0) return false;
+    return value;
+  })
+  includeInactiveVariants?: boolean;
 }
 
 export class UpsertProductWarehouseDto {

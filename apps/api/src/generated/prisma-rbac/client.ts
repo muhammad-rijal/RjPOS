@@ -122,6 +122,11 @@ export type ProductWarehouse = Prisma.ProductWarehouseModel
  */
 export type ProductOutletPrice = Prisma.ProductOutletPriceModel
 /**
+ * Model ProductVariantOutletPrice
+ * 
+ */
+export type ProductVariantOutletPrice = Prisma.ProductVariantOutletPriceModel
+/**
  * Model ProductUomConversion
  * 
  */

@@ -490,6 +490,7 @@ model Outlet {
   purchaseInvoices  PurchaseInvoice[]
   promotionScopes   PromotionOutletScope[]
   productPrices     ProductOutletPrice[]
+  variantOutletPrices ProductVariantOutletPrice[]
 
   @@unique([organizationId, code])
   @@map("outlets")
@@ -732,6 +733,26 @@ model ProductOutletPrice {
   @@map("product_outlet_prices")
 }
 
+model ProductVariantOutletPrice {
+  id            String         @id @default(cuid())
+  variantId     String
+  outletId      String
+  purchasePrice Float?
+  sellingPrice  Float?
+  valuationCost Float?
+  taxRate       Float?
+  minStock      Float?
+  maxStock      Float?
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  variant       ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  outlet        Outlet         @relation(fields: [outletId], references: [id], onDelete: Restrict)
+
+  @@unique([variantId, outletId])
+  @@map("product_variant_outlet_prices")
+}
+
 model ProductUomConversion {
   id              String   @id @default(cuid())
   productId       String
@@ -856,6 +877,7 @@ model ProductVariant {
   salesOrderLines   SalesOrderLine[]
   salesInvoiceLines SalesInvoiceLine[]
   salesReturnLines  SalesReturnLine[]
+  outletPrices      ProductVariantOutletPrice[]
 
   @@unique([organizationId, sku])
   @@unique([organizationId, barcode])

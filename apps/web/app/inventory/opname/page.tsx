@@ -18,13 +18,16 @@ interface OpnameLine {
   variantName?: string;
   lotId?: string;
   lotNumber?: string;
+  newLotNumber?: string;
   expiryDate?: string;
+  newExpiryDate?: string;
   sku: string;
   productName: string;
   expectedQty: number;
   actualQty: number;
   unitCost: number;
   notes?: string;
+  isManualAdded?: boolean;
 }
 
 
@@ -78,6 +81,24 @@ export default function StockOpnamePage() {
   const [users, setUsers] = useState<any[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Discrepancy Filter Tab: 'ALL' | 'DIFF' | 'SAME'
+  const [discrepancyFilter, setDiscrepancyFilter] = useState<'ALL' | 'DIFF' | 'SAME'>('ALL');
+
+  // Modal "+ Tambah Baris Hitung Fisik" State
+  const [isAddLineModalOpen, setIsAddLineModalOpen] = useState(false);
+  const [addSelectedProductId, setAddSelectedProductId] = useState('');
+  const [addSelectedVariantId, setAddSelectedVariantId] = useState('');
+  const [addLotMode, setAddLotMode] = useState<'EXISTING' | 'NEW' | 'NONE'>('NONE');
+  const [addSelectedLotId, setAddSelectedLotId] = useState('');
+  const [addNewLotNumber, setAddNewLotNumber] = useState('');
+  const [addNewExpiryDate, setAddNewExpiryDate] = useState('');
+  const [addCountQty, setAddCountQty] = useState<number>(1);
+  const [addNotes, setAddNotes] = useState('');
+  const [selectedProductVariants, setSelectedProductVariants] = useState<any[]>([]);
+  const [selectedProductLots, setSelectedProductLots] = useState<any[]>([]);
+  const [selectedVariantStockMap, setSelectedVariantStockMap] = useState<Record<string, number>>({});
+  const [loadingProductMeta, setLoadingProductMeta] = useState(false);
+
   // Export & Import Opname States
   const [isExportDropdownOpen, setIsExportDropdownOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
@@ -121,7 +142,7 @@ export default function StockOpnamePage() {
   useEffect(() => {
     async function loadCatalog() {
       try {
-        const res = await api.get<any>('/catalog/products?limit=500');
+        const res = await api.get<any>('/catalog/products?limit=500&includeInactiveVariants=true');
         const items = res?.items || (Array.isArray(res) ? res : []);
         setCatalogProducts(items);
       } catch (err) {
@@ -217,51 +238,139 @@ export default function StockOpnamePage() {
         let lineCounter = 0;
 
         for (const p of productsSummary) {
+          const isTracked = Boolean(p.isLotTracked || p.isExpiryTracked);
+
           if (p.hasVariants && p.variants && p.variants.length > 0) {
-            // Product has variants -> Add separate opname line per Variant
+            // Product has variants -> Add opname line only for variants / lots that have stock > 0
             for (const v of p.variants) {
-              lineCounter++;
-              lines.push({
-                id: `line-${p.productId}-${v.id}`,
-                productId: p.productId,
-                variantId: v.id,
-                variantName: v.variantName,
-                sku: v.sku || p.sku,
-                productName: `${p.name} - ${v.variantName}`,
-                expectedQty: Number(v.currentOnHand || 0),
-                actualQty: Number(v.currentOnHand || 0),
-                unitCost: Number(v.costPrice || p.avgCost || 0),
-              });
+              const variantId = v.variantId || v.id;
+              if (isTracked) {
+                // Find lots for this variant with stock > 0
+                const vLots = (
+                  (v.lots && v.lots.length > 0 ? v.lots : (p.lots || []).filter((l: any) => l.variantId === variantId)) || []
+                ).filter((l: any) => Number(l.qtyOnHand || 0) > 0.0001);
+
+                if (vLots.length > 0) {
+                  for (const l of vLots) {
+                    lineCounter++;
+                    const lotId = l.lotId || l.id;
+                    lines.push({
+                      id: `line-${p.productId}-${variantId}-${lotId || 'lot'}-${lineCounter}`,
+                      productId: p.productId,
+                      variantId: variantId,
+                      variantName: v.variantName,
+                      lotId: lotId,
+                      lotNumber: l.lotNumber,
+                      expiryDate: l.expiryDate,
+                      sku: v.sku || p.sku,
+                      productName: `${p.name} - ${v.variantName}`,
+                      expectedQty: Number(l.qtyOnHand || 0),
+                      actualQty: Number(l.qtyOnHand || 0),
+                      unitCost: Number(l.avgCost || v.costPrice || p.avgCost || 0),
+                    });
+                  }
+                }
+                // If vLots.length === 0, do NOT add a 0-stock lotless line.
+                // User will add it via "+ Tambah Baris Hitung Fisik" with Product > Variant > Expired.
+              } else {
+                // Non-lot variant: only add if currentOnHand > 0.0001
+                if (Number(v.currentOnHand || 0) > 0.0001) {
+                  lineCounter++;
+                  lines.push({
+                    id: `line-${p.productId}-${variantId || 'var'}-${lineCounter}`,
+                    productId: p.productId,
+                    variantId: variantId,
+                    variantName: v.variantName,
+                    sku: v.sku || p.sku,
+                    productName: `${p.name} - ${v.variantName}`,
+                    expectedQty: Number(v.currentOnHand || 0),
+                    actualQty: Number(v.currentOnHand || 0),
+                    unitCost: Number(v.costPrice || p.avgCost || 0),
+                  });
+                }
+              }
             }
-          } else if (p.lots && p.lots.length > 0) {
-            // Product is lot-tracked -> Add separate opname line per Lot
-            for (const l of p.lots) {
-              lineCounter++;
-              lines.push({
-                id: `line-${p.productId}-${l.lotId || lineCounter}`,
-                productId: p.productId,
-                lotId: l.lotId,
-                lotNumber: l.lotNumber,
-                expiryDate: l.expiryDate,
-                sku: p.sku,
-                productName: p.name,
-                expectedQty: Number(l.qtyOnHand || 0),
-                actualQty: Number(l.qtyOnHand || 0),
-                unitCost: Number(l.avgCost || p.avgCost || 0),
-              });
+
+            // Only add parent product line if it has remaining stock (> 0)
+            const totalVarOnHand = p.variants.reduce((sum: number, v: any) => sum + Number(v.currentOnHand || 0), 0);
+            const parentOnHand = p.parentOnHand !== undefined
+              ? Number(p.parentOnHand || 0)
+              : Math.max(0, Number(p.currentOnHand || 0) - totalVarOnHand);
+            if (parentOnHand > 0.0001) {
+              if (isTracked) {
+                const parentLots = (p.lots || []).filter((l: any) => !l.variantId && Math.abs(Number(l.qtyOnHand || 0)) > 0.0001);
+                if (parentLots.length > 0) {
+                  for (const l of parentLots) {
+                    lineCounter++;
+                    const lotId = l.lotId || l.id;
+                    lines.push({
+                      id: `line-${p.productId}-parent-${lotId || 'lot'}-${lineCounter}`,
+                      productId: p.productId,
+                      variantId: undefined,
+                      variantName: 'Saldo Induk (Non-Varian)',
+                      lotId: lotId,
+                      lotNumber: l.lotNumber,
+                      expiryDate: l.expiryDate,
+                      sku: `${p.sku} (Induk)`,
+                      productName: `${p.name} [Saldo Induk Non-Varian]`,
+                      expectedQty: Number(l.qtyOnHand || 0),
+                      actualQty: Number(l.qtyOnHand || 0),
+                      unitCost: Number(l.avgCost || p.avgCost || 0),
+                      notes: 'Saldo induk non-varian sebelum dipecah varian',
+                    });
+                  }
+                }
+              } else {
+                lineCounter++;
+                lines.push({
+                  id: `line-${p.productId}-parent-${lineCounter}`,
+                  productId: p.productId,
+                  variantId: undefined,
+                  variantName: 'Saldo Induk (Non-Varian)',
+                  sku: `${p.sku} (Induk)`,
+                  productName: `${p.name} [Saldo Induk Non-Varian]`,
+                  expectedQty: Number(parentOnHand),
+                  actualQty: Number(parentOnHand),
+                  unitCost: Number(p.avgCost || 0),
+                  notes: 'Saldo induk non-varian sebelum dipecah varian',
+                });
+              }
+            }
+          } else if (isTracked) {
+            // Product is lot/expiry tracked without variants: only add lots with stock > 0
+            const pLots = (p.lots || []).filter((l: any) => Math.abs(Number(l.qtyOnHand || 0)) > 0.0001);
+            if (pLots.length > 0) {
+              for (const l of pLots) {
+                lineCounter++;
+                const lotId = l.lotId || l.id;
+                lines.push({
+                  id: `line-${p.productId}-${lotId || 'lot'}-${lineCounter}`,
+                  productId: p.productId,
+                  lotId: lotId,
+                  lotNumber: l.lotNumber,
+                  expiryDate: l.expiryDate,
+                  sku: p.sku,
+                  productName: p.name,
+                  expectedQty: Number(l.qtyOnHand || 0),
+                  actualQty: Number(l.qtyOnHand || 0),
+                  unitCost: Number(l.avgCost || p.avgCost || 0),
+                });
+              }
             }
           } else {
-            // Non-lot general product
-            lineCounter++;
-            lines.push({
-              id: `line-${p.productId}-${lineCounter}`,
-              productId: p.productId,
-              sku: p.sku,
-              productName: p.name,
-              expectedQty: Number(p.currentOnHand || 0),
-              actualQty: Number(p.currentOnHand || 0),
-              unitCost: Number(p.avgCost || 0),
-            });
+            // Non-lot general product: only add if currentOnHand > 0.0001
+            if (Number(p.currentOnHand || 0) > 0.0001) {
+              lineCounter++;
+              lines.push({
+                id: `line-${p.productId}-${lineCounter}`,
+                productId: p.productId,
+                sku: p.sku,
+                productName: p.name,
+                expectedQty: Number(p.currentOnHand || 0),
+                actualQty: Number(p.currentOnHand || 0),
+                unitCost: Number(p.avgCost || 0),
+              });
+            }
           }
         }
         setOpnameLines(lines);
@@ -298,7 +407,7 @@ export default function StockOpnamePage() {
         lotNumber: l.lotNumber,
         expiryDate: l.expiryDate,
         sku: l.sku,
-        productName: l.variantName ? `${l.productName} - ${l.variantName}` : l.productName,
+        productName: l.variantName ? (l.productName.includes(l.variantName) ? l.productName : `${l.productName} - ${l.variantName}`) : l.productName,
         expectedQty: Number(l.expectedQty) || 0,
         actualQty: Number(l.actualQty) || 0,
         unitCost: Number(l.unitCost) || 0,
@@ -354,6 +463,252 @@ export default function StockOpnamePage() {
     );
   };
 
+  // Helper to safely format date for display without timezone confusion (e.g. "15 Des 2027")
+  const formatDateDisplay = (dateVal: string | Date | undefined | null) => {
+    if (!dateVal) return '-';
+    const str = typeof dateVal === 'string' ? dateVal : dateVal.toISOString();
+    const match = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (match && match[1] && match[2] && match[3]) {
+      const year = match[1];
+      const month = match[2];
+      const day = match[3];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const mIdx = parseInt(month, 10) - 1;
+      return `${parseInt(day, 10)} ${months[mIdx] || month} ${year}`;
+    }
+    const d = new Date(dateVal);
+    return isNaN(d.getTime()) ? '-' : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+
+  // Helper to generate default lot number: SKU-YYYYMMDD-sequence based on Expiry Date
+  const generateLotNumber = (sku: string, dateStr: string, seq: number = 1) => {
+    const cleanSku = (sku || 'LOT').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+    let yyyymmdd = '';
+    if (dateStr && /^\d{4}-\d{2}-\d{2}/.test(dateStr)) {
+      yyyymmdd = dateStr.slice(0, 10).replace(/-/g, '');
+    } else {
+      const d = dateStr ? new Date(dateStr) : new Date();
+      yyyymmdd = isNaN(d.getTime())
+        ? new Date().toISOString().slice(0, 10).replace(/-/g, '')
+        : `${d.getFullYear()}${(d.getMonth() + 1).toString().padStart(2, '0')}${d.getDate().toString().padStart(2, '0')}`;
+    }
+    const seqStr = seq.toString().padStart(2, '0');
+    return `${cleanSku}-${yyyymmdd}-${seqStr}`;
+  };
+
+  const handleSetAllToSystem = () => {
+    setOpnameLines((prev) => prev.map((l) => ({ ...l, actualQty: l.expectedQty })));
+    showToast('success', '⚡ Seluruh baris diatur sama dengan saldo sistem.');
+  };
+
+  const handleClearAllCounts = () => {
+    setOpnameLines((prev) => prev.map((l) => ({ ...l, actualQty: 0 })));
+    showToast('success', '🔄 Seluruh hasil hitung fisik dikosongkan (0) untuk mode hitung buta.');
+  };
+
+  const handleRemoveManualLine = (lineId: string) => {
+    setOpnameLines((prev) => prev.filter((l) => l.id !== lineId));
+    showToast('success', 'Baris hitung berhasil dihapus.');
+  };
+
+  const handleAddProductSelect = async (productId: string) => {
+    setAddSelectedProductId(productId);
+    setAddSelectedVariantId('');
+    setAddSelectedLotId('');
+    setAddNewLotNumber('');
+    setAddNewExpiryDate('');
+    setSelectedProductVariants([]);
+    setSelectedProductLots([]);
+    setAddLotMode('NONE');
+
+    if (!productId) return;
+
+    setLoadingProductMeta(true);
+    try {
+      const [prodRes, balRes] = await Promise.all([
+        api.get<any>(`/catalog/products/${productId}`).catch(() => null),
+        api.get<any>(`/inventory/balances?warehouseId=${targetWarehouseId}`).catch(() => []),
+      ]);
+      const balances = Array.isArray(balRes) ? balRes : (balRes?.data || balRes?.items || []);
+      const map: Record<string, number> = {};
+      if (Array.isArray(balances)) {
+        balances.forEach((b: any) => {
+          if (b.productId === productId) {
+            const key = b.variantId || '__PARENT__';
+            map[key] = (map[key] || 0) + Number(b.qtyOnHand ?? b.qtyAvailable ?? 0);
+          }
+        });
+      }
+      setSelectedVariantStockMap(map);
+
+      if (prodRes) {
+        if (prodRes.hasVariants && Array.isArray(prodRes.variants) && prodRes.variants.length > 0) {
+          setSelectedProductVariants(
+            prodRes.variants.filter((v: any) => v.isActive !== false || Number(map[v.id] || 0) > 0)
+          );
+        }
+
+        if (prodRes.isLotTracked || prodRes.isExpiryTracked) {
+          const whRes = await api.get<any>(`/inventory/products/${productId}/warehouses-stock`).catch(() => []);
+          const whArr: any[] = Array.isArray(whRes) ? whRes : (whRes?.warehouses || []);
+          const currentWh = whArr.find((w: any) => (w.warehouseId || w.id) === targetWarehouseId) || whArr[0];
+          if (currentWh && Array.isArray(currentWh.lots) && currentWh.lots.length > 0) {
+            setSelectedProductLots(currentWh.lots);
+            setAddLotMode('EXISTING');
+            setAddSelectedLotId(currentWh.lots[0].lotId || '');
+            if (currentWh.lots[0].expiryDate) {
+              setAddNewExpiryDate(currentWh.lots[0].expiryDate.slice(0, 10));
+            }
+          } else {
+            setSelectedProductLots([]);
+            setAddSelectedLotId('');
+            setAddLotMode('NEW');
+            const nextYear = new Date();
+            nextYear.setFullYear(nextYear.getFullYear() + 1);
+            const defExp = nextYear.toISOString().slice(0, 10);
+            setAddNewExpiryDate(defExp);
+            const activeSku = prodRes.sku || 'LOT';
+            setAddNewLotNumber(generateLotNumber(activeSku, defExp, 1));
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('Gagal memuat metadata produk untuk baris opname:', err);
+    } finally {
+      setLoadingProductMeta(false);
+    }
+  };
+
+  const handleConfirmAddLine = () => {
+    if (!addSelectedProductId) {
+      showToast('error', 'Silakan pilih produk terlebih dahulu.');
+      return;
+    }
+
+    const prod = catalogProducts.find((p) => p.id === addSelectedProductId);
+    if (!prod) {
+      showToast('error', 'Produk tidak valid.');
+      return;
+    }
+
+    const isParent = addSelectedVariantId === '__PARENT__';
+    if (prod.hasVariants && selectedProductVariants.length > 0 && !addSelectedVariantId) {
+      showToast('error', 'Produk ini memiliki varian. Silakan pilih varian produk atau saldo induk.');
+      return;
+    }
+
+    const selectedVariant = isParent ? undefined : selectedProductVariants.find((v) => v.id === addSelectedVariantId);
+
+    let resolvedLotId: string | undefined = undefined;
+    let resolvedLotNumber: string | undefined = undefined;
+    let resolvedNewLotNumber: string | undefined = undefined;
+    let resolvedExpiryDate: string | undefined = undefined;
+    let resolvedNewExpiryDate: string | undefined = undefined;
+
+    const isTracked = Boolean(prod.isLotTracked || prod.isExpiryTracked);
+    if (isTracked) {
+      if (addLotMode === 'NEW') {
+        if (!addNewExpiryDate) {
+          showToast('error', 'Tanggal Kedaluwarsa Baru wajib dipilih untuk men-generate lot baru.');
+          return;
+        }
+        if (!addNewLotNumber.trim()) {
+          showToast('error', 'Nomor Lot Baru wajib diisi untuk produk dengan pelacakan batch/lot.');
+          return;
+        }
+        resolvedNewLotNumber = addNewLotNumber.trim();
+        resolvedNewExpiryDate = addNewExpiryDate;
+        resolvedLotNumber = addNewLotNumber.trim();
+        resolvedExpiryDate = addNewExpiryDate;
+      } else if (addLotMode === 'EXISTING') {
+        if (!addSelectedLotId) {
+          showToast('error', 'Silakan pilih nomor lot terdaftar untuk produk ini.');
+          return;
+        }
+        const lot = selectedProductLots.find((l) => l.lotId === addSelectedLotId);
+        if (!lot) {
+          showToast('error', 'Nomor lot yang dipilih tidak valid.');
+          return;
+        }
+        resolvedLotId = lot.lotId;
+        resolvedLotNumber = lot.lotNumber;
+        resolvedExpiryDate = lot.expiryDate;
+      } else {
+        showToast('error', 'Produk ini memiliki pelacakan lot. Silakan pilih lot terdaftar atau buat lot baru.');
+        return;
+      }
+
+      if (!resolvedLotId && !resolvedNewLotNumber) {
+        showToast('error', 'Nomor lot wajib diisi untuk produk dengan pelacakan batch/lot.');
+        return;
+      }
+    }
+
+    const targetVariantId = isParent ? '' : (addSelectedVariantId || '');
+    const existingIndex = opnameLines.findIndex(
+      (l) =>
+        l.productId === addSelectedProductId &&
+        (l.variantId || '') === targetVariantId &&
+        (l.lotId || '') === (resolvedLotId || '') &&
+        (!resolvedNewLotNumber || l.newLotNumber === resolvedNewLotNumber),
+    );
+
+    if (existingIndex >= 0) {
+      setOpnameLines((prev) =>
+        prev.map((l, idx) =>
+          idx === existingIndex
+            ? {
+                ...l,
+                actualQty: Number(addCountQty),
+                notes: addNotes || l.notes,
+              }
+            : l,
+        ),
+      );
+      showToast('success', `Kuantitas fisik untuk ${prod.name} diperbarui.`);
+    } else {
+      const existingLot = selectedProductLots.find((l) => l.lotId === resolvedLotId);
+      const expectedQty = isParent
+        ? (selectedVariantStockMap['__PARENT__'] ?? 0)
+        : (selectedVariantStockMap[selectedVariant?.id || ''] ?? (existingLot ? Number(existingLot.qtyOnHand || 0) : 0));
+      const unitCost = Number(selectedVariant?.costPrice || existingLot?.avgCost || prod.basePurchasePrice || 0);
+
+      const newLine: OpnameLine = {
+        id: `line-manual-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+        productId: prod.id,
+        variantId: isParent ? undefined : selectedVariant?.id,
+        variantName: isParent ? 'Saldo Induk (Non-Varian)' : selectedVariant?.variantName,
+        sku: isParent ? `${prod.sku} (Induk)` : (selectedVariant?.sku || prod.sku),
+        productName: isParent ? `${prod.name} [Saldo Induk Non-Varian]` : (selectedVariant?.variantName ? `${prod.name} - ${selectedVariant.variantName}` : prod.name),
+        lotId: resolvedLotId,
+        lotNumber: resolvedLotNumber,
+        newLotNumber: resolvedNewLotNumber,
+        expiryDate: resolvedExpiryDate,
+        newExpiryDate: resolvedNewExpiryDate,
+        expectedQty,
+        actualQty: Number(addCountQty),
+        unitCost,
+        notes: isParent ? (addNotes || 'Saldo induk non-varian sebelum dipecah varian') : (addNotes || undefined),
+        isManualAdded: true,
+      };
+
+      setOpnameLines((prev) => [newLine, ...prev]);
+      showToast('success', `Baris fisik ${newLine.productName} berhasil ditambahkan ke lembar hitung.`);
+    }
+
+    setIsAddLineModalOpen(false);
+    setAddSelectedProductId('');
+    setAddSelectedVariantId('');
+    setAddSelectedLotId('');
+    setAddNewLotNumber('');
+    setAddNewExpiryDate('');
+    setAddCountQty(1);
+    setAddNotes('');
+    setSelectedProductVariants([]);
+    setSelectedProductLots([]);
+    setAddLotMode('NONE');
+  };
+
   const handlePostReconciliation = async (asReconciled: boolean) => {
     if (asReconciled) {
       const hasDiscrepancy = opnameLines.some((l) => l.actualQty !== l.expectedQty);
@@ -394,6 +749,9 @@ export default function StockOpnamePage() {
           variantId: line.variantId || undefined,
           lotId: line.lotId || undefined,
           lotNumber: line.lotNumber || undefined,
+          newLotNumber: line.newLotNumber || undefined,
+          expiryDate: line.expiryDate || undefined,
+          newExpiryDate: line.newExpiryDate || undefined,
           expectedQty: Number(line.expectedQty) || 0,
           actualQty: Number(line.actualQty) || 0,
           unitCost: Number(line.unitCost) || 0,
@@ -768,12 +1126,30 @@ export default function StockOpnamePage() {
 
   const paginatedSessions = filteredSessions.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
-  // Filtered opname lines for modal search
+  // Filtered opname lines for modal search & discrepancy filter
   const visibleOpnameLines = opnameLines.filter((line) => {
-    if (!opnameProductSearch.trim()) return true;
-    const q = opnameProductSearch.toLowerCase();
-    return line.productName.toLowerCase().includes(q) || line.sku.toLowerCase().includes(q);
+    if (opnameProductSearch.trim()) {
+      const q = opnameProductSearch.toLowerCase();
+      const match =
+        line.productName.toLowerCase().includes(q) ||
+        line.sku.toLowerCase().includes(q) ||
+        (line.lotNumber && line.lotNumber.toLowerCase().includes(q)) ||
+        (line.newLotNumber && line.newLotNumber.toLowerCase().includes(q));
+      if (!match) return false;
+    }
+    if (discrepancyFilter === 'DIFF') {
+      return line.actualQty !== line.expectedQty;
+    }
+    if (discrepancyFilter === 'SAME') {
+      return line.actualQty === line.expectedQty;
+    }
+    return true;
   });
+
+  const diffCount = opnameLines.filter((l) => l.actualQty !== l.expectedQty).length;
+  const sameCount = opnameLines.filter((l) => l.actualQty === l.expectedQty).length;
+  const totalModalVarianceVal = opnameLines.reduce((acc, l) => acc + (l.actualQty - l.expectedQty) * l.unitCost, 0);
+  const totalModalVarianceQty = opnameLines.reduce((acc, l) => acc + (l.actualQty - l.expectedQty), 0);
 
   // Calculate Summary KPI metrics
   const totalOpnames = sessions.length;
@@ -1139,7 +1515,7 @@ export default function StockOpnamePage() {
       }}>
         <div
           className="modal-card"
-          style={{ maxWidth: '850px', width: '100%' }}
+          style={{ maxWidth: '1100px', width: '100%' }}
         >
           <div className="card-header">
             <div>
@@ -1245,62 +1621,267 @@ export default function StockOpnamePage() {
             </div>
           </div>
 
+          {/* Discrepancy & Valuation Summary Bar */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+              gap: '12px',
+              marginBottom: '16px',
+            }}
+          >
+            <div
+              style={{
+                padding: '10px 14px',
+                background: 'var(--bg-canvas)',
+                border: '1px solid var(--border-subtle)',
+                borderRadius: 'var(--radius-md)',
+              }}
+            >
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>
+                Total Item Lembar Hitung
+              </div>
+              <div style={{ fontSize: '18px', fontWeight: 800, marginTop: '2px' }}>
+                {opnameLines.length} <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-muted)' }}>baris</span>
+              </div>
+            </div>
+
+            <div
+              style={{
+                padding: '10px 14px',
+                background: diffCount > 0 ? 'rgba(239, 68, 68, 0.08)' : 'var(--bg-canvas)',
+                border: diffCount > 0 ? '1px solid rgba(239, 68, 68, 0.25)' : '1px solid var(--border-subtle)',
+                borderRadius: 'var(--radius-md)',
+              }}
+            >
+              <div style={{ fontSize: '11px', color: diffCount > 0 ? 'var(--color-danger)' : 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>
+                Baris Ada Selisih
+              </div>
+              <div style={{ fontSize: '18px', fontWeight: 800, marginTop: '2px', color: diffCount > 0 ? 'var(--color-danger)' : 'var(--text-main)' }}>
+                {diffCount} <span style={{ fontSize: '12px', fontWeight: 500 }}>item</span>
+              </div>
+            </div>
+
+            <div
+              style={{
+                padding: '10px 14px',
+                background: 'var(--bg-canvas)',
+                border: '1px solid var(--border-subtle)',
+                borderRadius: 'var(--radius-md)',
+              }}
+            >
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>
+                Net Selisih Qty Fisik
+              </div>
+              <div
+                style={{
+                  fontSize: '18px',
+                  fontWeight: 800,
+                  marginTop: '2px',
+                  color: totalModalVarianceQty > 0 ? 'var(--color-success)' : totalModalVarianceQty < 0 ? 'var(--color-danger)' : 'var(--text-main)',
+                }}
+              >
+                {totalModalVarianceQty > 0 ? `+${totalModalVarianceQty}` : totalModalVarianceQty}{' '}
+                <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-muted)' }}>unit</span>
+              </div>
+            </div>
+
+            <div
+              style={{
+                padding: '10px 14px',
+                background: 'var(--bg-canvas)',
+                border: '1px solid var(--border-subtle)',
+                borderRadius: 'var(--radius-md)',
+              }}
+            >
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>
+                Net Dampak Valuasi
+              </div>
+              <div
+                style={{
+                  fontSize: '18px',
+                  fontWeight: 800,
+                  marginTop: '2px',
+                  color: totalModalVarianceVal > 0 ? 'var(--color-success)' : totalModalVarianceVal < 0 ? 'var(--color-danger)' : 'var(--text-main)',
+                }}
+              >
+                Rp {Math.abs(totalModalVarianceVal).toLocaleString('id-ID')}
+                <span style={{ fontSize: '11px', marginLeft: '4px', fontWeight: 600, color: 'var(--text-muted)' }}>
+                  {totalModalVarianceVal < 0 ? '(Kurang)' : totalModalVarianceVal > 0 ? '(Lebih)' : ''}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Actions & Discrepancy Filter Tabs Bar */}
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '10px',
+              marginBottom: '12px',
+              padding: '10px 12px',
+              background: 'var(--bg-canvas)',
+              borderRadius: 'var(--radius-md)',
+              border: '1px solid var(--border-subtle)',
+            }}
+          >
+            {/* Filter Tabs */}
+            <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+              <button
+                type="button"
+                className={`btn btn-sm ${discrepancyFilter === 'ALL' ? 'btn-primary' : 'btn-secondary'}`}
+                onClick={() => setDiscrepancyFilter('ALL')}
+                style={{ padding: '5px 12px', fontSize: '12px' }}
+              >
+                Semua ({opnameLines.length})
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm ${discrepancyFilter === 'DIFF' ? 'btn-danger' : 'btn-secondary'}`}
+                onClick={() => setDiscrepancyFilter('DIFF')}
+                style={{ padding: '5px 12px', fontSize: '12px' }}
+              >
+                ⚠️ Ada Selisih ({diffCount})
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm ${discrepancyFilter === 'SAME' ? 'btn-success' : 'btn-secondary'}`}
+                onClick={() => setDiscrepancyFilter('SAME')}
+                style={{ padding: '5px 12px', fontSize: '12px' }}
+              >
+                ✅ Sesuai ({sameCount})
+              </button>
+            </div>
+
+            {/* Quick Action Buttons */}
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={handleSetAllToSystem}
+                title="Salin semua kuantitas sistem ke hitung fisik"
+                style={{ fontSize: '12px' }}
+              >
+                ⚡ Set Semua = Sistem
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={handleClearAllCounts}
+                title="Kosongkan hitung fisik ke 0 untuk mode hitung buta"
+                style={{ fontSize: '12px' }}
+              >
+                🔄 Kosongkan
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => setIsAddLineModalOpen(true)}
+                style={{ fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 700 }}
+              >
+                <span>➕</span>
+                <span>Tambah Baris Hitung Fisik</span>
+              </button>
+            </div>
+          </div>
+
           {/* Live Search & Summary Header */}
           <div style={{ marginBottom: '12px', display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
             <div style={{ flex: '1 1 240px' }}>
               <input
                 type="text"
                 className="form-input"
-                placeholder="🔍 Cari produk opname (Nama atau SKU)..."
+                placeholder="🔍 Cari baris produk, varian, SKU, atau nomor lot..."
                 value={opnameProductSearch}
                 onChange={(e) => setOpnameProductSearch(e.target.value)}
               />
             </div>
             <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-              Menampilkan {visibleOpnameLines.length} dari {opnameLines.length} produk di gudang
+              Menampilkan {visibleOpnameLines.length} dari {opnameLines.length} baris lembar hitung
             </div>
           </div>
 
           {/* Opname Line Items Table */}
           <div style={{ marginBottom: '20px' }}>
-            <div className="table-container" style={{ maxHeight: '300px', overflowY: 'auto' }}>
-              <table className="data-table" style={{ fontSize: '13px' }}>
+            <div className="table-container" style={{ maxHeight: '340px', overflowY: 'auto' }}>
+              <table className="data-table" style={{ fontSize: '12.5px' }}>
                 <thead>
                   <tr>
-                    <th>{locale === 'id' ? 'Produk' : 'Product'}</th>
+                    <th>{locale === 'id' ? 'Produk & Varian' : 'Product & Variant'}</th>
                     <th>{locale === 'id' ? 'SKU' : 'SKU'}</th>
+                    <th style={{ minWidth: '150px' }}>{locale === 'id' ? 'Lot & Kedaluwarsa' : 'Lot & Expiry'}</th>
                     <th>{t('inventory.expectedQty')} (Sistem)</th>
-                    <th style={{ width: '140px' }}>{t('inventory.actualQty')} (Fisik)</th>
+                    <th style={{ width: '120px' }}>{t('inventory.actualQty')} (Fisik)</th>
                     <th>{t('inventory.variance')}</th>
-                    <th>{locale === 'id' ? 'Selisih Nilai (Rp)' : 'Valuation Difference (Rp)'}</th>
+                    <th>{locale === 'id' ? 'Selisih Nilai (Rp)' : 'Valuation Diff (Rp)'}</th>
+                    <th style={{ width: '50px', textAlign: 'center' }}>Aksi</th>
                   </tr>
                 </thead>
                 <tbody>
                   {visibleOpnameLines.length === 0 ? (
                     <tr>
-                      <td colSpan={6} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
-                        {opnameLines.length === 0 ? 'Belum ada data stok di gudang yang dipilih.' : 'Tidak ada produk yang cocok dengan pencarian.'}
+                      <td colSpan={8} style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
+                        {opnameLines.length === 0
+                          ? 'Belum ada data stok di gudang yang dipilih. Gunakan tombol "+ Tambah Baris Hitung Fisik" untuk mulai memasukkan item.'
+                          : 'Tidak ada baris produk yang cocok dengan pencarian atau filter selisih saat ini.'}
                       </td>
                     </tr>
                   ) : (
-                    visibleOpnameLines.map((line) => {
+                    visibleOpnameLines.map((line, idx) => {
                       const variance = line.actualQty - line.expectedQty;
                       const valImpact = variance * line.unitCost;
+                      const isLot = Boolean(line.lotNumber || line.newLotNumber || line.lotId);
+
                       return (
-                        <tr key={line.id}>
+                        <tr key={line.id || `line-${line.productId}-${idx}`} style={{ background: line.isManualAdded ? 'rgba(37, 141, 203, 0.03)' : undefined }}>
                           <td style={{ fontWeight: 600 }}>
-                            <div>{line.productName}</div>
-                            {line.lotNumber && (
-                              <div style={{ marginTop: '2px' }}>
-                                <span className="badge badge-primary" style={{ fontSize: '10.5px', padding: '1px 6px', fontFamily: 'var(--font-mono)' }}>
-                                  🏷️ Lot: {line.lotNumber} {line.expiryDate ? `(Exp: ${new Date(line.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')})` : ''}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              <span>{line.productName}</span>
+                              {line.isManualAdded && (
+                                <span className="badge badge-primary" style={{ fontSize: '9.5px', padding: '1px 5px' }}>
+                                  + Manual
                                 </span>
+                              )}
+                            </div>
+                            {line.variantName && (
+                              <div style={{ marginTop: '2px' }}>
+                                {line.variantName.includes('Saldo Induk') ? (
+                                  <span className="badge" style={{ fontSize: '10px', padding: '1px 6px', backgroundColor: 'rgba(217, 119, 6, 0.1)', color: '#d97706', border: '1px solid rgba(217, 119, 6, 0.3)', fontWeight: 600 }}>
+                                    📦 {line.variantName}
+                                  </span>
+                                ) : (
+                                  <span className="badge badge-neutral" style={{ fontSize: '10px', padding: '1px 6px' }}>
+                                    ✨ Varian: {line.variantName}
+                                  </span>
+                                )}
                               </div>
                             )}
                           </td>
 
-                          <td><code>{line.sku}</code></td>
+                          <td>
+                            <code style={{ fontSize: '11.5px' }}>{line.sku}</code>
+                          </td>
+
+                          <td>
+                            {isLot ? (
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                                <span className="badge badge-primary" style={{ fontSize: '10.5px', padding: '1px 6px', fontFamily: 'var(--font-mono)' }}>
+                                  🏷️ {line.newLotNumber ? `Lot Baru: ${line.newLotNumber}` : `Lot: ${line.lotNumber || '-'}`}
+                                </span>
+                                <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                                  📅 Exp: {formatDateDisplay(line.expiryDate || line.newExpiryDate)}
+                                </span>
+                              </div>
+                            ) : (
+                              <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>- (Non-Lot)</span>
+                            )}
+                          </td>
+
                           <td style={{ fontWeight: 600, color: 'var(--text-muted)' }}>{line.expectedQty}</td>
+
                           <td>
                             <input
                               type="number"
@@ -1316,6 +1897,7 @@ export default function StockOpnamePage() {
                               onChange={(e) => handleLineActualQtyChange(line.id, Number(e.target.value))}
                             />
                           </td>
+
                           <td
                             style={{
                               fontWeight: 700,
@@ -1329,6 +1911,7 @@ export default function StockOpnamePage() {
                           >
                             {variance > 0 ? `+${variance}` : variance}
                           </td>
+
                           <td
                             style={{
                               fontWeight: 600,
@@ -1341,6 +1924,20 @@ export default function StockOpnamePage() {
                             }}
                           >
                             Rp {Math.abs(valImpact).toLocaleString('id-ID')}
+                          </td>
+
+                          <td style={{ textAlign: 'center' }}>
+                            {line.isManualAdded && (
+                              <button
+                                type="button"
+                                className="btn btn-ghost btn-sm"
+                                style={{ color: 'var(--color-danger)', padding: '2px 6px' }}
+                                onClick={() => handleRemoveManualLine(line.id)}
+                                title="Hapus baris hitung ini"
+                              >
+                                🗑️
+                              </button>
+                            )}
                           </td>
                         </tr>
                       );
@@ -1441,6 +2038,365 @@ export default function StockOpnamePage() {
         </div>
       </ModalPortal>
 
+      {/* MODAL TAMBAH BARIS HITUNG FISIK (PHYSICAL COUNT) */}
+      <ModalPortal isOpen={isAddLineModalOpen} onClose={() => setIsAddLineModalOpen(false)}>
+        <div className="modal-card" style={{ maxWidth: '640px', width: '100%' }}>
+          <div className="card-header">
+            <div>
+              <h3 style={{ fontSize: '17px', fontWeight: 800 }}>
+                ➕ Tambah Baris Hitung Fisik (Physical Count)
+              </h3>
+              <p style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>
+                Tambahkan produk atau varian yang ditemukan di rak fisik gudang ke dalam lembar opname.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => setIsAddLineModalOpen(false)}
+            >
+              ✕
+            </button>
+          </div>
+
+          <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            {/* 1. Pilih Produk */}
+            <div className="form-group" style={{ margin: 0 }}>
+              <label className="form-label" style={{ fontSize: '12px', fontWeight: 700 }}>
+                1. Pilih Produk *
+              </label>
+              <SearchableSelect
+                options={catalogProducts.map((p) => ({
+                  value: p.id,
+                  label: p.name,
+                  subLabel: `SKU: ${p.sku} | ${p.category?.name || 'Katalog'}${p.hasVariants ? ' (Memiliki Varian)' : ''}${p.isLotTracked ? ' (Lot Tracked)' : ''}`,
+                }))}
+                value={addSelectedProductId}
+                onChange={handleAddProductSelect}
+                placeholder="-- Pilih Produk --"
+                searchPlaceholder="Ketik nama produk atau SKU..."
+              />
+            </div>
+
+            {loadingProductMeta && (
+              <div style={{ fontSize: '12px', color: 'var(--brand-ocean)', padding: '4px 0' }}>
+                ⏳ Memuat varian & data lot gudang...
+              </div>
+            )}
+
+            {/* 2. Pilih Varian Produk (jika ada) */}
+            {selectedProductVariants.length > 0 && (
+              <div className="form-group" style={{ margin: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                  <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)', margin: 0 }}>
+                    ✨ 2. Pilih Varian Produk *
+                  </label>
+                  {addSelectedVariantId && (
+                    <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                      Stok Buku: {selectedVariantStockMap[addSelectedVariantId] ?? 0} pcs
+                    </span>
+                  )}
+                </div>
+                <select
+                  className="form-input"
+                  value={addSelectedVariantId}
+                  onChange={(e) => {
+                    const vId = e.target.value;
+                    setAddSelectedVariantId(vId);
+                    if (vId && selectedVariantStockMap[vId] !== undefined) {
+                      setAddCountQty(selectedVariantStockMap[vId] > 0 ? selectedVariantStockMap[vId] : 1);
+                    }
+                    const activeProd = catalogProducts.find((p) => p.id === addSelectedProductId);
+                    const isTracked = Boolean(activeProd?.isLotTracked || activeProd?.isExpiryTracked);
+
+                    if (isTracked) {
+                      const selVar = selectedProductVariants.find((v) => v.id === vId);
+                      const activeSku = selVar?.sku || activeProd?.sku || 'LOT';
+                      const varLots = selectedProductLots.filter((l) => (vId === '__PARENT__' ? !l.variantId : l.variantId === vId));
+
+                      if (varLots.length > 0) {
+                        setAddLotMode('EXISTING');
+                        setAddSelectedLotId(varLots[0].lotId || '');
+                        if (varLots[0].expiryDate) {
+                          setAddNewExpiryDate(varLots[0].expiryDate.slice(0, 10));
+                        }
+                      } else {
+                        // Variant has no existing lots -> Automatically switch to NEW lot mode and generate
+                        setAddLotMode('NEW');
+                        setAddSelectedLotId('');
+                        const nextYear = new Date();
+                        nextYear.setFullYear(nextYear.getFullYear() + 1);
+                        const defExp = addNewExpiryDate || nextYear.toISOString().slice(0, 10);
+                        setAddNewExpiryDate(defExp);
+                        const cleanPrefix = `${activeSku.replace(/[^a-zA-Z0-9]/g, '').toUpperCase()}-${defExp.replace(/-/g, '')}`;
+                        const countExisting = selectedProductLots.filter((l) => l.lotNumber && l.lotNumber.toUpperCase().startsWith(cleanPrefix)).length +
+                          opnameLines.filter((l) => (l.lotNumber || l.newLotNumber || '').toUpperCase().startsWith(cleanPrefix)).length;
+                        setAddNewLotNumber(generateLotNumber(activeSku, defExp, countExisting + 1));
+                      }
+                    }
+                  }}
+                  style={{ fontWeight: 600 }}
+                >
+                  <option value="">-- Pilih Spesifik Varian Produk --</option>
+                  {(() => {
+                    const parentStock = selectedVariantStockMap['__PARENT__'] ?? 0;
+                    return (
+                      <>
+                        {parentStock > 0 && (
+                          <option value="__PARENT__" style={{ fontWeight: 'bold', color: '#d97706' }}>
+                            📦 [Saldo Induk Non-Varian / Sebelum Dipecah] • Stok Buku: {parentStock} pcs
+                          </option>
+                        )}
+                        {selectedProductVariants.map((v) => {
+                          const combo = v.combinations?.map((c: any) => c.attributeValue?.name).filter(Boolean).join(' / ') || v.variantName || v.sku;
+                          const vStock = selectedVariantStockMap[v.id] ?? Number(v.availableStock ?? v.quantityOnHand ?? 0);
+                          return (
+                            <option key={v.id} value={v.id}>
+                              🧩 {combo} ({v.sku}){v.isActive === false ? ' [Non-Aktif]' : ''} • Stok Buku: {vStock} pcs {v.costPrice ? `• HPP: Rp ${Number(v.costPrice).toLocaleString('id-ID')}` : ''}
+                            </option>
+                          );
+                        })}
+                      </>
+                    );
+                  })()}
+                </select>
+                {addSelectedVariantId ? (
+                  <div style={{ marginTop: '6px' }}>
+                    <span
+                      className="badge"
+                      style={{
+                        backgroundColor: (selectedVariantStockMap[addSelectedVariantId] ?? 0) > 0 ? 'rgba(5, 150, 105, 0.1)' : 'rgba(220, 38, 38, 0.1)',
+                        color: (selectedVariantStockMap[addSelectedVariantId] ?? 0) > 0 ? '#059669' : '#dc2626',
+                        fontWeight: 700,
+                        fontSize: '11px',
+                        padding: '3px 8px',
+                        border: `1px solid ${(selectedVariantStockMap[addSelectedVariantId] ?? 0) > 0 ? '#059669' : '#dc2626'}`,
+                      }}
+                    >
+                      📦 Stok Buku Sistem: {selectedVariantStockMap[addSelectedVariantId] ?? 0} pcs
+                    </span>
+                  </div>
+                ) : (selectedVariantStockMap['__PARENT__'] ?? 0) > 0 ? (
+                  <div style={{ fontSize: '11px', color: '#d97706', marginTop: '6px', fontWeight: 600, padding: '6px 10px', backgroundColor: 'rgba(245, 158, 11, 0.1)', borderRadius: '6px', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+                    💡 <strong>Perhatian:</strong> Produk ini masih memiliki sisa saldo stok induk non-varian sebesar <strong>{selectedVariantStockMap['__PARENT__']} pcs</strong>. Anda dapat memilih <em>[Saldo Induk Non-Varian]</em> di atas untuk menghitung fisik saldo tersebut.
+                  </div>
+                ) : (
+                  <span style={{ fontSize: '11px', color: '#d97706', marginTop: '4px', display: 'block', fontWeight: 600 }}>
+                    ⚠️ Produk ini memiliki varian. Pastikan memilih varian untuk melihat stok sistem dan mencatat hasil fisik.
+                  </span>
+                )}
+              </div>
+            )}
+
+            {/* 3. Konfigurasi Lot / Batch & Expired Date */}
+            {Boolean(catalogProducts.find((p) => p.id === addSelectedProductId)?.isLotTracked || catalogProducts.find((p) => p.id === addSelectedProductId)?.isExpiryTracked) && (
+              <div
+                style={{
+                  padding: '12px',
+                  background: 'var(--bg-canvas)',
+                  borderRadius: 'var(--radius-md)',
+                  border: '1px solid var(--border-subtle)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, margin: 0 }}>
+                    🏷️ 3. Nomor Lot / Batch & Tanggal Kedaluwarsa *
+                  </label>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${addLotMode === 'EXISTING' ? 'btn-primary' : 'btn-secondary'}`}
+                      onClick={() => {
+                        setAddLotMode('EXISTING');
+                        if (selectedProductLots.length > 0 && !addSelectedLotId) {
+                          setAddSelectedLotId(selectedProductLots[0].lotId || '');
+                        }
+                      }}
+                      style={{ fontSize: '11px', padding: '3px 8px' }}
+                    >
+                      Pilih Lot Terdaftar
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${addLotMode === 'NEW' ? 'btn-primary' : 'btn-secondary'}`}
+                      onClick={() => {
+                        setAddLotMode('NEW');
+                        const activeSku = selectedProductVariants.find((v) => v.id === addSelectedVariantId)?.sku || catalogProducts.find((p) => p.id === addSelectedProductId)?.sku || 'LOT';
+                        let targetDate = addNewExpiryDate;
+                        if (!targetDate) {
+                          const nextYear = new Date();
+                          nextYear.setFullYear(nextYear.getFullYear() + 1);
+                          targetDate = nextYear.toISOString().slice(0, 10);
+                          setAddNewExpiryDate(targetDate);
+                        }
+                        const cleanPrefix = `${(activeSku || 'LOT').replace(/[^a-zA-Z0-9]/g, '').toUpperCase()}-${targetDate.replace(/-/g, '')}`;
+                        const countExisting = selectedProductLots.filter((l) => l.lotNumber && l.lotNumber.toUpperCase().startsWith(cleanPrefix)).length +
+                          opnameLines.filter((l) => (l.lotNumber || l.newLotNumber || '').toUpperCase().startsWith(cleanPrefix)).length;
+                        setAddNewLotNumber(generateLotNumber(activeSku, targetDate, countExisting + 1));
+                      }}
+                      style={{ fontSize: '11px', padding: '3px 8px' }}
+                    >
+                      + Buat Lot Baru
+                    </button>
+                  </div>
+                </div>
+
+                {addLotMode === 'EXISTING' ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    {selectedProductLots.length === 0 ? (
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)', padding: '6px 0' }}>
+                        Belum ada lot terdaftar untuk produk ini di gudang target. Silakan gunakan mode <strong>&quot;+ Buat Lot Baru&quot;</strong>.
+                      </div>
+                    ) : (
+                      <div>
+                        <label className="form-label" style={{ fontSize: '11.5px', fontWeight: 600 }}>
+                          Pilih Lot Terdaftar di Gudang *
+                        </label>
+                        <select
+                          className="form-input"
+                          value={addSelectedLotId}
+                          onChange={(e) => {
+                            setAddSelectedLotId(e.target.value);
+                            const found = selectedProductLots.find((l) => l.lotId === e.target.value);
+                            if (found && found.expiryDate) {
+                              setAddNewExpiryDate(found.expiryDate.slice(0, 10));
+                            }
+                          }}
+                        >
+                          <option value="">-- Pilih Nomor Lot --</option>
+                          {(addSelectedVariantId && addSelectedVariantId !== '__PARENT__'
+                            ? selectedProductLots.filter((l) => !l.variantId || l.variantId === addSelectedVariantId)
+                            : selectedProductLots
+                          ).map((l) => (
+                            <option key={l.lotId} value={l.lotId}>
+                              Lot {l.lotNumber} (Saldo Sistem: {l.qtyOnHand} | Exp: {formatDateDisplay(l.expiryDate)})
+                            </option>
+                          ))}
+                        </select>
+                        <div style={{ marginTop: '8px', padding: '8px 12px', borderRadius: '6px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)', fontSize: '11.5px', color: 'var(--text-muted)', lineHeight: '1.5' }}>
+                          💡 <strong>Konsep Adjustment:</strong> Tanggal kedaluwarsa lot eksisting bersifat permanen. Jika fisik barang memiliki tanggal kedaluwarsa baru, sesuaikan kuantitas lot ini ke bawah, lalu gunakan tombol <strong>&quot;+ Buat Lot Baru&quot;</strong> di atas untuk menambahkan baris dengan tanggal kedaluwarsa baru.
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    <div className="grid-2" style={{ gap: '10px' }}>
+                      <div>
+                        <label className="form-label" style={{ fontSize: '11.5px', fontWeight: 700 }}>
+                          Tanggal Kedaluwarsa (Expired Date) *
+                        </label>
+                        <input
+                          type="date"
+                          className="form-input"
+                          value={addNewExpiryDate}
+                          onChange={(e) => {
+                            const newDate = e.target.value;
+                            setAddNewExpiryDate(newDate);
+                            const activeSku = selectedProductVariants.find((v) => v.id === addSelectedVariantId)?.sku || catalogProducts.find((p) => p.id === addSelectedProductId)?.sku || 'LOT';
+                            const cleanPrefix = `${(activeSku || 'LOT').replace(/[^a-zA-Z0-9]/g, '').toUpperCase()}-${newDate ? newDate.replace(/-/g, '') : ''}`;
+                            const countExisting = selectedProductLots.filter((l) => l.lotNumber && l.lotNumber.toUpperCase().startsWith(cleanPrefix)).length +
+                              opnameLines.filter((l) => (l.lotNumber || l.newLotNumber || '').toUpperCase().startsWith(cleanPrefix)).length;
+                            setAddNewLotNumber(generateLotNumber(activeSku, newDate, countExisting + 1));
+                          }}
+                        />
+                        <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}>
+                          Pilih tanggal expired untuk men-generate otomatis nomor lot.
+                        </span>
+                      </div>
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <label className="form-label" style={{ fontSize: '11.5px', fontWeight: 700 }}>
+                            Nomor Lot Baru (Auto-Generated) *
+                          </label>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-xs"
+                            style={{ fontSize: '10.5px', padding: '1px 6px', color: 'var(--brand-ocean)' }}
+                            onClick={() => {
+                              const activeSku = selectedProductVariants.find((v) => v.id === addSelectedVariantId)?.sku || catalogProducts.find((p) => p.id === addSelectedProductId)?.sku || 'LOT';
+                              const cleanPrefix = `${(activeSku || 'LOT').replace(/[^a-zA-Z0-9]/g, '').toUpperCase()}-${addNewExpiryDate ? addNewExpiryDate.replace(/-/g, '') : ''}`;
+                              const countExisting = selectedProductLots.filter((l) => l.lotNumber && l.lotNumber.toUpperCase().startsWith(cleanPrefix)).length +
+                                opnameLines.filter((l) => (l.lotNumber || l.newLotNumber || '').toUpperCase().startsWith(cleanPrefix)).length;
+                              setAddNewLotNumber(generateLotNumber(activeSku, addNewExpiryDate, countExisting + 1));
+                            }}
+                          >
+                            🔄 Generate Ulang
+                          </button>
+                        </div>
+                        <input
+                          type="text"
+                          className="form-input"
+                          placeholder="cth: SKU-YYYYMMDD-01"
+                          style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}
+                          value={addNewLotNumber}
+                          onChange={(e) => setAddNewLotNumber(e.target.value)}
+                        />
+                        <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}>
+                          Format: SKU-TanggalExpired-Urutan (otomatis tergenerate dari tanggal expired).
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* 4. Kuantitas Fisik (Actual Count) & Catatan */}
+            <div className="grid-2" style={{ gap: '12px' }}>
+              <div>
+                <label className="form-label" style={{ fontSize: '12px', fontWeight: 700 }}>
+                  4. Kuantitas Fisik Dihitung (Actual Qty) *
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  className="form-input"
+                  style={{ fontSize: '14px', fontWeight: 700 }}
+                  value={addCountQty}
+                  onChange={(e) => setAddCountQty(Math.max(0, Number(e.target.value)))}
+                />
+              </div>
+
+              <div>
+                <label className="form-label" style={{ fontSize: '12px', fontWeight: 700 }}>
+                  Catatan Baris (Opsional)
+                </label>
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="cth: Ditemukan di rak display..."
+                  value={addNotes}
+                  onChange={(e) => setAddNotes(e.target.value)}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', padding: '12px 16px', borderTop: '1px solid var(--border-subtle)' }}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setIsAddLineModalOpen(false)}
+            >
+              {t('common.cancel')}
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleConfirmAddLine}
+              disabled={!addSelectedProductId}
+              style={{ fontWeight: 700 }}
+            >
+              ➕ Tambahkan ke Lembar Opname
+            </button>
+          </div>
+        </div>
+      </ModalPortal>
+
       {/* DETAIL MODAL */}
       <ModalPortal isOpen={isDetailModalOpen && !!activeSession} onClose={() => setIsDetailModalOpen(false)}>
         {activeSession && (
@@ -1484,7 +2440,23 @@ export default function StockOpnamePage() {
                     const valImpact = variance * line.unitCost;
                     return (
                       <tr key={line.id}>
-                        <td style={{ fontWeight: 600 }}>{line.productName}</td>
+                        <td style={{ fontWeight: 600 }}>
+                          <div>{line.productName}</div>
+                          {line.variantName && (
+                            <div style={{ marginTop: '2px' }}>
+                              <span className="badge badge-neutral" style={{ fontSize: '10px', padding: '1px 6px' }}>
+                                ✨ Varian: {line.variantName}
+                              </span>
+                            </div>
+                          )}
+                          {line.lotNumber && (
+                            <div style={{ marginTop: '2px' }}>
+                              <span className="badge badge-primary" style={{ fontSize: '10px', padding: '1px 6px' }}>
+                                🏷️ Lot: {line.lotNumber} {line.expiryDate ? `(Exp: ${formatDateDisplay(line.expiryDate)})` : ''}
+                              </span>
+                            </div>
+                          )}
+                        </td>
                         <td><code>{line.sku}</code></td>
                         <td>{line.expectedQty}</td>
                         <td>{line.actualQty}</td>
@@ -1782,7 +2754,7 @@ export default function StockOpnamePage() {
                                 <code style={{ fontSize: '11px' }}>{line.lotNumber}</code>
                                 {line.expiryDate && (
                                   <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-                                    Exp: {line.expiryDate}
+                                    Exp: {formatDateDisplay(line.expiryDate)}
                                   </div>
                                 )}
                               </div>

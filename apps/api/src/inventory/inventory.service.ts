@@ -21,6 +21,20 @@ import {
   StockMovementTypeEnum,
 } from './inventory.dto';
 
+function parseSafeExpiryDate(dateVal: string | Date | null | undefined): Date | null {
+  if (!dateVal) return null;
+  if (dateVal instanceof Date) return dateVal;
+  const str = String(dateVal).trim();
+  if (!str) return null;
+  const match = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (match) {
+    const [, y, m, d] = match;
+    return new Date(`${y}-${m}-${d}T12:00:00.000Z`);
+  }
+  const d = new Date(str);
+  return isNaN(d.getTime()) ? null : d;
+}
+
 @Injectable()
 export class InventoryService {
   constructor(
@@ -56,9 +70,10 @@ export class InventoryService {
       data: {
         organizationId,
         productId: dto.productId,
+        variantId: dto.variantId ?? null,
         lotNumber: dto.lotNumber,
         manufactureDate: dto.manufactureDate ? new Date(dto.manufactureDate) : null,
-        expiryDate: dto.expiryDate ? new Date(dto.expiryDate) : null,
+        expiryDate: parseSafeExpiryDate(dto.expiryDate),
         supplierId: dto.supplierId ?? null,
       },
     });
@@ -75,9 +90,18 @@ export class InventoryService {
     return lot;
   }
 
-  async listLots(organizationId: string, productId: string, warehouseId?: string) {
+  async listLots(organizationId: string, productId: string, warehouseId?: string, variantId?: string) {
+    const where: any = { organizationId, productId };
+    if (variantId) {
+      if (variantId === '__PARENT__') {
+        where.variantId = null;
+      } else {
+        where.variantId = variantId;
+      }
+    }
+
     const lots = await this.db.productLot.findMany({
-      where: { organizationId, productId },
+      where,
       include: {
         stockBalances: warehouseId ? { where: { warehouseId } } : true,
       },
@@ -90,6 +114,7 @@ export class InventoryService {
         id: lot.id,
         organizationId: lot.organizationId,
         productId: lot.productId,
+        variantId: lot.variantId || null,
         lotNumber: lot.lotNumber,
         manufactureDate: lot.manufactureDate,
         expiryDate: lot.expiryDate,
@@ -106,8 +131,9 @@ export class InventoryService {
   // STOCK MOVEMENT LEDGER (IMMUTABLE APPEND-ONLY)
   // -------------------------------------------------------------------------
 
-  async recordMovement(organizationId: string, actorUserId: string, dto: RecordStockMovementDto) {
-    const product = await this.db.product.findFirst({
+  async recordMovement(organizationId: string, actorUserId: string, dto: RecordStockMovementDto, tx?: any) {
+    const client = tx || this.db;
+    const product = await client.product.findFirst({
       where: { id: dto.productId, organizationId },
       include: { category: true },
     });
@@ -126,7 +152,7 @@ export class InventoryService {
     // Handle new lot creation if lotNumber is provided
     if (dto.lotNumber && dto.lotNumber.trim()) {
       const trimmedLotNumber = dto.lotNumber.trim();
-      let lot = await this.db.productLot.findFirst({
+      let lot = await client.productLot.findFirst({
         where: {
           organizationId,
           productId: product.id,
@@ -136,37 +162,78 @@ export class InventoryService {
       if (lot) {
         dto.lotId = lot.id;
         if (dto.expiryDate && !lot.expiryDate) {
-          await this.db.productLot.update({
+          await client.productLot.update({
             where: { id: lot.id },
-            data: { expiryDate: new Date(dto.expiryDate) },
+            data: { expiryDate: parseSafeExpiryDate(dto.expiryDate) },
           });
         }
       } else {
-        const newLot = await this.db.productLot.create({
+        const newLot = await client.productLot.create({
           data: {
             organizationId,
             productId: product.id,
+            variantId: dto.variantId || null,
             lotNumber: trimmedLotNumber,
-            expiryDate: dto.expiryDate ? new Date(dto.expiryDate) : null,
+            expiryDate: parseSafeExpiryDate(dto.expiryDate),
           },
         });
         dto.lotId = newLot.id;
       }
     }
 
+    // Variant tracking invariant validation
+    if (product.hasVariants && !dto.variantId) {
+      const activeVariantsCount = await client.productVariant.count({
+        where: { productId: product.id, organizationId, isActive: true },
+      });
+      if (activeVariantsCount > 0) {
+        // Allow reconciliation / adjustment on existing legacy parent stock (e.g. stock opname or manual adjustment)
+        const parentBalance = await client.stockBalance.findFirst({
+          where: {
+            organizationId,
+            warehouseId: dto.warehouseId,
+            productId: product.id,
+            variantId: null,
+          },
+        });
+        const hasExistingParentStock = parentBalance && Math.abs(parentBalance.qtyOnHand) > 0.0001;
+        const isLegacyParentReconciliation =
+          hasExistingParentStock &&
+          (dto.referenceType === 'STOCK_OPNAME' ||
+            dto.movementType === 'OPNAME_ADJUSTMENT' ||
+            dto.movementType === 'ADJUSTMENT_IN' ||
+            dto.movementType === 'ADJUSTMENT_OUT' ||
+            dto.referenceType === 'MANUAL_ADJUSTMENT');
+
+        if (!isLegacyParentReconciliation) {
+          throw new BadRequestException(
+            `Produk "${product.name}" memiliki varian. Pemilihan varian wajib dilakukan sebelum mutasi stok.`,
+          );
+        }
+      }
+    }
+
     // Lot tracking invariant validation
     if (product.isLotTracked && !dto.lotId) {
       if (dto.referenceType === 'STOCK_OPNAME') {
-        let lot = await this.db.productLot.findFirst({
-          where: { productId: product.id, organizationId },
+        let lot = await client.productLot.findFirst({
+          where: { productId: product.id, organizationId, ...(dto.variantId ? { variantId: dto.variantId } : {}) },
           orderBy: [{ createdAt: 'desc' }],
         });
         if (!lot) {
-          lot = await this.db.productLot.create({
+          const varSku = dto.variantId
+            ? (await client.productVariant.findUnique({ where: { id: dto.variantId } }))?.sku
+            : null;
+          const cleanCode = (varSku || product.sku || product.code || 'OPN').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+          const nextYear = new Date();
+          nextYear.setFullYear(nextYear.getFullYear() + 1);
+          lot = await client.productLot.create({
             data: {
               organizationId,
               productId: product.id,
-              lotNumber: `LOT-${product.sku || product.code || 'OPN'}-01`,
+              variantId: dto.variantId || null,
+              lotNumber: `LOT-${cleanCode}-${Date.now().toString().slice(-4)}`,
+              expiryDate: nextYear,
             },
           });
         }
@@ -178,7 +245,7 @@ export class InventoryService {
 
     // Expiry tracking invariant validation
     if (product.isExpiryTracked && dto.lotId) {
-      const lot = await this.db.productLot.findFirst({
+      const lot = await client.productLot.findFirst({
         where: { id: dto.lotId, organizationId },
       });
       const isOutflow = ['OUT', 'TRANSFER_OUT', 'ADJUSTMENT_OUT', 'POS_SALE', 'PURCHASE_RETURN'].includes(dto.movementType);
@@ -191,7 +258,7 @@ export class InventoryService {
     const blockNegativeStock = await this.resolveBlockNegativeStock(organizationId, dto.warehouseId, product);
 
     // Get current balance
-    const currentBalance = await this.db.stockBalance.findFirst({
+    const currentBalance = await client.stockBalance.findFirst({
       where: {
         organizationId,
         warehouseId: dto.warehouseId,
@@ -206,7 +273,7 @@ export class InventoryService {
     let unitCostInBase = dto.unitCost ?? product.basePurchasePrice;
 
     if (dto.uomId && dto.uomId !== product.baseUomId) {
-      const conversion = await this.db.productUomConversion.findFirst({
+      const conversion = await client.productUomConversion.findFirst({
         where: {
           productId: dto.productId,
           fromUomId: dto.uomId,
@@ -235,7 +302,7 @@ export class InventoryService {
 
     // Stock adjustment supervisor PIN and role check
     if (dto.movementType?.includes('ADJUSTMENT')) {
-      const warehouse = await this.db.warehouse.findUnique({ where: { id: dto.warehouseId } });
+      const warehouse = await client.warehouse.findUnique({ where: { id: dto.warehouseId } });
       const policy = this.companyService.getApprovalSettingsPolicy(organizationId, warehouse?.outletId || undefined);
       const adjConfig = policy?.stockAdjustment;
 
@@ -266,7 +333,7 @@ export class InventoryService {
     const fullNotes = dto.notes ? `${dto.notes}${supervisorNote}` : (supervisorNote ? supervisorNote.trim() : null);
 
     // Append to immutable ledger
-    const movement = await this.db.stockMovement.create({
+    const movement = await client.stockMovement.create({
       data: {
         organizationId,
         warehouseId: dto.warehouseId,
@@ -295,7 +362,7 @@ export class InventoryService {
     const newQtyAvailable = newQtyOnHand - currentQtyReserved;
 
     if (currentBalance) {
-      await this.db.stockBalance.update({
+      await client.stockBalance.update({
         where: { id: currentBalance.id },
         data: {
           qtyOnHand: newQtyOnHand,
@@ -304,7 +371,7 @@ export class InventoryService {
         },
       });
     } else {
-      await this.db.stockBalance.create({
+      await client.stockBalance.create({
         data: {
           organizationId,
           warehouseId: dto.warehouseId,
@@ -1038,6 +1105,7 @@ export class InventoryService {
         },
         warehouse: { include: { outlet: true } },
         lot: true,
+        variant: true,
       },
       orderBy: { updatedAt: 'desc' },
     });
@@ -1169,8 +1237,12 @@ export class InventoryService {
           },
         },
         variants: {
-          where: { isActive: true },
           include: {
+            _count: {
+              select: {
+                stockMovements: true,
+              },
+            },
             combinations: {
               include: {
                 attributeValue: {
@@ -1255,37 +1327,160 @@ export class InventoryService {
           0,
         );
         const variantItems = p.hasVariants && p.variants && p.variants.length > 0
-          ? p.variants.map((v: any) => {
-              const vOnHand = v.stockBalances?.reduce((sum: number, b: any) => sum + (b.qtyOnHand || 0), 0) ?? 0;
-              const vReserved = v.stockBalances?.reduce((sum: number, b: any) => sum + (b.qtyReserved || 0), 0) ?? 0;
-              const vAvailable = Math.max(0, vOnHand - vReserved);
-              const vCost = v.costPrice || p.basePurchasePrice || 0;
-              return {
-                variantId: v.id,
-                sku: v.sku,
-                barcode: v.barcode,
-                variantName: v.variantName || v.sku,
-                currentOnHand: vOnHand,
-                currentReserved: vReserved,
-                currentAvailable: vAvailable,
-                costPrice: vCost,
-                totalValuation: vOnHand * vCost,
-              };
-            })
+          ? p.variants
+              .filter((v: any) => {
+                const vMovements = allMovements.filter((m: any) => m.variantId === v.id);
+                const hasBalances = (v.stockBalances || []).some((b: any) => Math.abs(b.qtyOnHand) > 0.0001);
+                const lifetimeMovementCount = v._count?.stockMovements || 0;
+                // Invariant:
+                // Active variants are always included.
+                // Inactive variants are only included if they have transaction/movement history or non-zero stock.
+                return v.isActive || lifetimeMovementCount > 0 || vMovements.length > 0 || hasBalances;
+              })
+              .map((v: any) => {
+                const vMovements = allMovements.filter((m: any) => m.variantId === v.id);
+
+                let vBeginningStock = 0;
+                let vTotalIn = 0;
+                let vTotalOut = 0;
+                let vTotalAdjustment = 0;
+
+                for (const m of vMovements) {
+                  const mDate = new Date(m.createdAt);
+                  const isOut = m.quantity < 0 || ['OUT', 'TRANSFER_OUT', 'ADJUSTMENT_OUT', 'POS_SALE', 'PURCHASE_RETURN'].includes(m.movementType);
+                  const absQty = Math.abs(m.quantity);
+                  const signedQty = isOut ? -absQty : absQty;
+
+                  if (startDate && mDate < startDate) {
+                    vBeginningStock += signedQty;
+                  } else if ((!startDate || mDate >= startDate) && (!endDate || mDate <= endDate)) {
+                    if (isOut) {
+                      vTotalOut += absQty;
+                    } else {
+                      vTotalIn += absQty;
+                    }
+                    if (
+                      m.movementType === 'ADJUSTMENT_IN' ||
+                      m.movementType === 'ADJUSTMENT_OUT' ||
+                      m.movementType === 'OPNAME_ADJUSTMENT'
+                    ) {
+                      vTotalAdjustment += signedQty;
+                    }
+                  }
+                }
+
+                const vEndingStock = vBeginningStock + vTotalIn - vTotalOut;
+
+                const vLedgerOnHand = vMovements.reduce(
+                  (sum: number, m: any) =>
+                    sum +
+                    (m.quantity < 0 || ['OUT', 'TRANSFER_OUT', 'ADJUSTMENT_OUT', 'POS_SALE', 'PURCHASE_RETURN'].includes(m.movementType)
+                      ? -Math.abs(m.quantity)
+                      : Math.abs(m.quantity)),
+                  0,
+                );
+                const vOnHand = vMovements.length > 0 ? vLedgerOnHand : (v.stockBalances?.reduce((sum: number, b: any) => sum + (b.qtyOnHand || 0), 0) ?? 0);
+                const vReserved = v.stockBalances?.reduce((sum: number, b: any) => sum + (b.qtyReserved || 0), 0) ?? 0;
+                const vAvailable = Math.max(0, vOnHand - vReserved);
+                const vCost = v.costPrice || p.basePurchasePrice || 0;
+                const vValuationQty = startDate || endDate ? vEndingStock : vOnHand;
+                const vLots = (v.stockBalances || [])
+                  .filter((b: any) => b.lotId && b.lot)
+                  .map((b: any) => ({
+                    lotId: b.lot.id,
+                    lotNumber: b.lot.lotNumber,
+                    expiryDate: b.lot.expiryDate,
+                    qtyOnHand: b.qtyOnHand,
+                    qtyReserved: b.qtyReserved,
+                    qtyAvailable: b.qtyAvailable,
+                    avgCost: b.avgCost,
+                    warehouseId: b.warehouseId,
+                    warehouseName: b.warehouse?.name || '-',
+                    outletName: b.warehouse?.outlet?.name || '-',
+                    variantId: v.id,
+                  }));
+                return {
+                  id: v.id,
+                  variantId: v.id,
+                  sku: v.sku,
+                  barcode: v.barcode,
+                  variantName: v.variantName || v.sku,
+                  isActive: v.isActive,
+                  beginningStock: vBeginningStock,
+                  totalIn: vTotalIn,
+                  totalOut: vTotalOut,
+                  totalAdjustment: vTotalAdjustment,
+                  endingStock: startDate || endDate ? vEndingStock : vOnHand,
+                  currentOnHand: vOnHand,
+                  currentReserved: vReserved,
+                  currentAvailable: vAvailable,
+                  costPrice: vCost,
+                  avgCost: vCost,
+                  totalValuation: vValuationQty * vCost,
+                  lots: vLots,
+                };
+              })
           : [];
 
         const variantsTotalOnHand = variantItems.reduce((s: number, v: any) => s + v.currentOnHand, 0);
         const variantsTotalReserved = variantItems.reduce((s: number, v: any) => s + v.currentReserved, 0);
 
+        const parentMovements = allMovements.filter((m: any) => !m.variantId);
+        let parentBeginningStock = 0;
+        let parentTotalIn = 0;
+        let parentTotalOut = 0;
+        let parentTotalAdjustment = 0;
+
+        for (const m of parentMovements) {
+          const mDate = new Date(m.createdAt);
+          const isOut = m.quantity < 0 || ['OUT', 'TRANSFER_OUT', 'ADJUSTMENT_OUT', 'POS_SALE', 'PURCHASE_RETURN'].includes(m.movementType);
+          const absQty = Math.abs(m.quantity);
+          const signedQty = isOut ? -absQty : absQty;
+
+          if (startDate && mDate < startDate) {
+            parentBeginningStock += signedQty;
+          } else if ((!startDate || mDate >= startDate) && (!endDate || mDate <= endDate)) {
+            if (isOut) {
+              parentTotalOut += absQty;
+            } else {
+              parentTotalIn += absQty;
+            }
+            if (
+              m.movementType === 'ADJUSTMENT_IN' ||
+              m.movementType === 'ADJUSTMENT_OUT' ||
+              m.movementType === 'OPNAME_ADJUSTMENT'
+            ) {
+              parentTotalAdjustment += signedQty;
+            }
+          }
+        }
+        const parentEndingStock = parentBeginningStock + parentTotalIn - parentTotalOut;
+
+        const parentLedgerOnHand = parentMovements.reduce(
+          (sum: number, m: any) =>
+            sum +
+            (m.quantity < 0 || ['OUT', 'TRANSFER_OUT', 'ADJUSTMENT_OUT', 'POS_SALE', 'PURCHASE_RETURN'].includes(m.movementType)
+              ? -Math.abs(m.quantity)
+              : Math.abs(m.quantity)),
+          0,
+        );
+        const parentBalances = p.stockBalances ? p.stockBalances.filter((b: any) => !b.variantId) : [];
+        const parentBalanceOnHand = parentBalances.reduce((s: number, b: any) => s + (b.qtyOnHand || 0), 0);
+        const parentBalanceReserved = parentBalances.reduce((s: number, b: any) => s + (b.qtyReserved || 0), 0);
+        const parentOnHand = parentMovements.length > 0 ? parentLedgerOnHand : parentBalanceOnHand;
+
         const rawOnHand = allMovements.length > 0 ? ledgerTotalOnHand : p.stockBalances.reduce((s: number, b: any) => s + b.qtyOnHand, 0);
-        const totalOnHand = p.hasVariants && variantsTotalOnHand > 0 ? variantsTotalOnHand : rawOnHand;
-        const totalReserved = p.hasVariants && variantsTotalReserved > 0 ? variantsTotalReserved : p.stockBalances.reduce((s: number, b: any) => s + b.qtyReserved, 0);
+        const totalOnHand = p.hasVariants ? (variantsTotalOnHand + Math.max(0, parentOnHand)) : rawOnHand;
+        const totalReserved = p.hasVariants ? (variantsTotalReserved + parentBalanceReserved) : p.stockBalances.reduce((s: number, b: any) => s + b.qtyReserved, 0);
         const totalAvailable = Math.max(0, totalOnHand - totalReserved);
         const positiveOnHandBalances = p.stockBalances.filter((b: any) => b.qtyOnHand > 0);
         const totalPositiveOnHand = positiveOnHandBalances.reduce((s: number, b: any) => s + b.qtyOnHand, 0);
         const avgCost = totalPositiveOnHand > 0
           ? positiveOnHandBalances.reduce((s: number, b: any) => s + b.avgCost * b.qtyOnHand, 0) / totalPositiveOnHand
           : p.basePurchasePrice || 0;
+
+        const parentValuationQty = startDate || endDate ? parentEndingStock : Math.max(0, parentOnHand);
+        const parentValuation = parentValuationQty * avgCost;
 
         return {
           productId: p.id,
@@ -1297,6 +1492,19 @@ export class InventoryService {
           isLotTracked: p.isLotTracked,
           hasVariants: Boolean(p.hasVariants),
           variants: variantItems,
+          variantItems,
+          parentOnHand: Math.max(0, parentOnHand),
+          parentSummary: {
+            beginningStock: parentBeginningStock,
+            totalIn: parentTotalIn,
+            totalOut: parentTotalOut,
+            totalAdjustment: parentTotalAdjustment,
+            endingStock: startDate || endDate ? parentEndingStock : Math.max(0, parentOnHand),
+            currentOnHand: Math.max(0, parentOnHand),
+            avgCost,
+            totalValuation: parentValuation,
+            hasMovements: parentMovements.length > 0 || Math.abs(parentEndingStock) > 0.0001 || Math.abs(parentOnHand) > 0.0001,
+          },
           beginningStock,
           totalIn,
           totalOut,
@@ -1306,10 +1514,16 @@ export class InventoryService {
           currentReserved: totalReserved,
           currentAvailable: totalAvailable,
           avgCost,
-          totalValuation: (startDate || endDate ? endingStock : totalOnHand) * avgCost,
+          totalValuation: p.hasVariants
+            ? variantItems.reduce((sum: number, v: any) => sum + v.totalValuation, 0) + parentValuation
+            : (startDate || endDate ? endingStock : totalOnHand) * avgCost,
           lots: (() => {
             const existingLotBalances = p.stockBalances
               .filter((b: any) => b.lotId && b.lot)
+              .filter((b: any) => {
+                if (!b.variantId) return true;
+                return variantItems.some((v: any) => v.id === b.variantId);
+              })
               .map((b: any) => ({
                 lotId: b.lot.id,
                 lotNumber: b.lot.lotNumber,
@@ -1321,6 +1535,7 @@ export class InventoryService {
                 warehouseId: b.warehouseId,
                 warehouseName: b.warehouse?.name || '-',
                 outletName: b.warehouse?.outlet?.name || '-',
+                variantId: b.variantId || null,
               }));
 
             return existingLotBalances;
@@ -1415,6 +1630,7 @@ export class InventoryService {
           qtyReserved: b.qtyReserved,
           qtyAvailable: b.qtyAvailable,
           avgCost: b.avgCost,
+          variantId: b.variantId || null,
         }));
 
       // Sort lots according to effective allocation policy
@@ -1439,6 +1655,7 @@ export class InventoryService {
       }
 
       return {
+        id: wh.id,
         warehouseId: wh.id,
         warehouseCode: wh.code,
         warehouseName: wh.name,
@@ -1446,8 +1663,11 @@ export class InventoryService {
         isDefault: wh.isDefault,
         isSalesWarehouse: wh.isSalesWarehouse,
         qtyOnHand: onHand,
+        onHand,
         qtyReserved: reserved,
+        reserved,
         qtyAvailable: available,
+        available,
         avgCost,
         totalValuation: onHand * avgCost,
         allocationPolicy,
@@ -1512,7 +1732,9 @@ export class InventoryService {
       productId,
     };
 
-    if (variantId) {
+    if (variantId === 'PARENT_ONLY') {
+      where.variantId = null;
+    } else if (variantId) {
       where.variantId = variantId;
     }
 
@@ -1932,7 +2154,7 @@ export class InventoryService {
         createdBy: { select: { id: true, displayName: true, email: true } },
         lines: {
           include: {
-            product: { select: { id: true, name: true, sku: true, barcode: true } },
+            product: { select: { id: true, name: true, sku: true, barcode: true, hasVariants: true } },
             variant: { select: { id: true, variantName: true, sku: true, barcode: true } },
             lot: { select: { id: true, lotNumber: true, expiryDate: true } },
           },
@@ -1971,8 +2193,8 @@ export class InventoryService {
         id: l.id,
         productId: l.productId,
         variantId: l.variantId || undefined,
-        variantName: l.variant?.variantName || undefined,
-        productName: l.product?.name || '-',
+        variantName: l.variant?.variantName || (!l.variantId && l.product?.hasVariants ? 'Saldo Induk (Non-Varian)' : undefined),
+        productName: !l.variantId && l.product?.hasVariants ? `${l.product?.name} [Saldo Induk Non-Varian]` : (l.product?.name || '-'),
         sku: l.variant?.sku || l.product?.sku || '-',
         barcode: l.variant?.barcode || l.product?.barcode || '-',
         lotId: l.lotId,
@@ -2040,13 +2262,115 @@ export class InventoryService {
           throw new NotFoundException(`Product ${line.productId} not found`);
         }
 
+        if (product.hasVariants && !line.variantId) {
+          const activeVariantsCount = await this.db.productVariant.count({
+            where: { productId: product.id, organizationId, isActive: true },
+          });
+          if (activeVariantsCount > 0) {
+            const parentBalance = await this.db.stockBalance.findFirst({
+              where: {
+                organizationId,
+                warehouseId: dto.warehouseId,
+                productId: product.id,
+                variantId: null,
+              },
+            });
+            const hasExistingParentStock =
+              (parentBalance && parentBalance.qtyOnHand > 0.0001) ||
+              (line.expectedQty !== undefined && Number(line.expectedQty) > 0.0001);
+            if (!hasExistingParentStock) {
+              throw new BadRequestException(
+                `Produk "${product.name}" memiliki varian dan tidak memiliki sisa saldo stok induk. Pemilihan varian wajib dilakukan pada opname.`,
+              );
+            }
+          }
+        }
+
+        let resolvedLotId = line.lotId || null;
+
+        // In-line lot creation if newLotNumber or lotNumber without existing lotId
+        const lotNumberToCreate = (line.newLotNumber || (!line.lotId ? line.lotNumber : null))?.trim();
+        if (lotNumberToCreate) {
+          let lot = await this.db.productLot.findFirst({
+            where: { organizationId, productId: line.productId, lotNumber: lotNumberToCreate },
+          });
+          const expDate = parseSafeExpiryDate(line.newExpiryDate || line.expiryDate);
+          if (!lot) {
+            lot = await this.db.productLot.create({
+              data: {
+                organizationId,
+                productId: line.productId,
+                variantId: line.variantId || null,
+                lotNumber: lotNumberToCreate,
+                expiryDate: expDate,
+              },
+            });
+          } else if (expDate && !lot.expiryDate) {
+            await this.db.productLot.update({
+              where: { id: lot.id },
+              data: { expiryDate: expDate },
+            });
+          }
+          resolvedLotId = lot.id;
+        }
+
+        // Auto-resolve lot for lot-tracked product if not explicitly specified
+        if (product.isLotTracked && !resolvedLotId) {
+          const matchingBal = await this.db.stockBalance.findFirst({
+            where: {
+              organizationId,
+              warehouseId: dto.warehouseId,
+              productId: line.productId,
+              variantId: line.variantId || null,
+              lotId: { not: null },
+            },
+            include: { lot: true },
+            orderBy: [{ qtyOnHand: 'desc' }, { updatedAt: 'desc' }],
+          });
+
+          if (matchingBal?.lotId) {
+            resolvedLotId = matchingBal.lotId;
+          } else {
+            const existingLot = await this.db.productLot.findFirst({
+              where: {
+                productId: product.id,
+                organizationId,
+                ...(line.variantId ? { variantId: line.variantId } : {}),
+              },
+              orderBy: [{ createdAt: 'desc' }],
+            });
+
+            if (existingLot) {
+              resolvedLotId = existingLot.id;
+            } else if (Math.abs(Number(line.actualQty)) > 0.0001 || (line.expectedQty !== undefined && Math.abs(Number(line.expectedQty)) > 0.0001)) {
+              const varSku = line.variantId
+                ? (await this.db.productVariant.findUnique({ where: { id: line.variantId } }))?.sku
+                : null;
+              const cleanCode = (varSku || product.sku || product.code || 'OPN').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+              const nextYear = new Date();
+              nextYear.setFullYear(nextYear.getFullYear() + 1);
+              const expDate = parseSafeExpiryDate(line.newExpiryDate || line.expiryDate) || nextYear;
+              const newLot = await this.db.productLot.create({
+                data: {
+                  organizationId,
+                  productId: product.id,
+                  variantId: line.variantId || null,
+                  lotNumber: `LOT-${cleanCode}-${Date.now().toString().slice(-4)}`,
+                  expiryDate: expDate,
+                },
+              });
+              resolvedLotId = newLot.id;
+            }
+          }
+        }
+
         const balance = await this.db.stockBalance.findFirst({
           where: {
             organizationId,
             warehouseId: dto.warehouseId,
             productId: line.productId,
             variantId: line.variantId || null,
-            lotId: line.lotId ?? null,
+            lotId: resolvedLotId,
           },
         });
 
@@ -2057,17 +2381,26 @@ export class InventoryService {
           ? Number(line.unitCost)
           : (balance?.avgCost ?? product.basePurchasePrice ?? 0);
 
+        // Enforce lot tracking invariant: lot-tracked products MUST have a resolved lot if there is quantity
+        if (product.isLotTracked && !resolvedLotId) {
+          if (Math.abs(actualQty) > 0.0001 || Math.abs(expectedQty) > 0.0001) {
+            throw new BadRequestException(
+              `Produk "${product.name}" memiliki pelacakan lot/batch. Nomor lot wajib dipilih atau dibuat baru pada opname jika memiliki kuantitas fisik atau saldo sistem.`,
+            );
+          }
+        }
+
         return {
           productId: line.productId,
           variantId: line.variantId || null,
-          lotId: line.lotId || null,
+          lotId: resolvedLotId,
           expectedQty,
           actualQty,
           varianceQty,
           unitCost,
           notes: line.notes || null,
           productName: product.name,
-          lotNumber: line.lotNumber,
+          lotNumber: line.lotNumber || line.newLotNumber,
         };
       }),
     );
@@ -2104,33 +2437,45 @@ export class InventoryService {
         },
       });
 
-      return created;
-    });
-
-    // If reconciled, record stock movements to adjust ledger and balances
-    if (isReconciling) {
-      for (const line of preparedLines) {
-        if (line.varianceQty !== 0) {
-          let targetLotId = line.lotId || undefined;
-          const prod = await this.db.product.findUnique({ where: { id: line.productId } });
-          if (prod?.isLotTracked && !targetLotId) {
-            let lot = await this.db.productLot.findFirst({
-              where: { productId: prod.id, organizationId },
-              orderBy: [{ createdAt: 'desc' }],
-            });
-            if (!lot) {
-              lot = await this.db.productLot.create({
-                data: {
-                  organizationId,
+      // If reconciled, record stock movements to adjust ledger and balances INSIDE THE TRANSACTION
+      if (isReconciling) {
+        for (const line of preparedLines) {
+          if (line.varianceQty !== 0) {
+            let targetLotId = line.lotId || undefined;
+            const prod = await tx.product.findUnique({ where: { id: line.productId } });
+            if (prod?.isLotTracked && !targetLotId) {
+              let lot = await tx.productLot.findFirst({
+                where: {
                   productId: prod.id,
-                  lotNumber: `LOT-${prod.sku || prod.code || 'OPN'}-01`,
+                  organizationId,
+                  ...(line.variantId ? { variantId: line.variantId } : {}),
                 },
+                orderBy: [{ createdAt: 'desc' }],
+              });
+              if (!lot) {
+                const varSku = line.variantId
+                  ? (await tx.productVariant.findUnique({ where: { id: line.variantId } }))?.sku
+                  : null;
+                const cleanCode = (varSku || prod.sku || prod.code || 'OPN').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+                const nextYear = new Date();
+                nextYear.setFullYear(nextYear.getFullYear() + 1);
+                lot = await tx.productLot.create({
+                  data: {
+                    organizationId,
+                    productId: prod.id,
+                    variantId: line.variantId || null,
+                    lotNumber: `LOT-${cleanCode}-${Date.now().toString().slice(-4)}`,
+                    expiryDate: nextYear,
+                  },
+                });
+              }
+              targetLotId = lot.id;
+              await tx.stockOpnameLine.updateMany({
+                where: { opnameId: created.id, productId: prod.id, variantId: line.variantId || null, lotId: null },
+                data: { lotId: lot.id },
               });
             }
-            targetLotId = lot.id;
-          }
 
-          try {
             await this.recordMovement(organizationId, actorUserId, {
               warehouseId: dto.warehouseId,
               productId: line.productId,
@@ -2144,14 +2489,13 @@ export class InventoryService {
               notes: `Stock opname adjustment ${line.lotNumber ? `(Lot: ${line.lotNumber})` : ''}: ${line.varianceQty > 0 ? '+' : ''}${line.varianceQty} units. (Otorisasi: ${reconciledSupervisorName || 'Supervisor'}) ${dto.notes || ''}`.trim(),
               supervisorUserId: dto.supervisorUserId,
               supervisorPin: dto.supervisorPin,
-            });
-          } catch (err: any) {
-            console.error(`Failed to record movement for line in opname ${opnameNumber}:`, err);
-            throw new BadRequestException(`Gagal mencatat mutasi stok opname: ${err.message || err}`);
+            }, tx);
           }
         }
       }
-    }
+
+      return created;
+    });
 
     await this.audit.record({
       organizationId,
@@ -2237,7 +2581,7 @@ export class InventoryService {
               organizationId,
               productId: prod.id,
               lotNumber: cleanLotNum,
-              expiryDate: item.expiryDate ? new Date(item.expiryDate) : null,
+              expiryDate: parseSafeExpiryDate(item.expiryDate),
             },
           });
           prod.lots.push(lot);
@@ -2350,27 +2694,133 @@ export class InventoryService {
 
     const isReconciling = dto.status === 'COMPLETED' || dto.asReconciled === true;
 
-    // Update lines if provided
+    // Update or insert lines if provided
     if (dto.lines && dto.lines.length > 0) {
       for (const lineDto of dto.lines) {
+        let resolvedLotId = lineDto.lotId || null;
+
+        // In-line new lot creation if provided
+        const lotNumberToCreate = (lineDto.newLotNumber || (!lineDto.lotId ? lineDto.lotNumber : null))?.trim();
+        if (lotNumberToCreate) {
+          let lot = await this.db.productLot.findFirst({
+            where: { organizationId, productId: lineDto.productId, lotNumber: lotNumberToCreate },
+          });
+          const expDate = parseSafeExpiryDate(lineDto.newExpiryDate || lineDto.expiryDate);
+          if (!lot) {
+            lot = await this.db.productLot.create({
+              data: {
+                organizationId,
+                productId: lineDto.productId,
+                variantId: lineDto.variantId || null,
+                lotNumber: lotNumberToCreate,
+                expiryDate: expDate,
+              },
+            });
+          } else if (expDate && !lot.expiryDate) {
+            await this.db.productLot.update({
+              where: { id: lot.id },
+              data: { expiryDate: expDate },
+            });
+          }
+          resolvedLotId = lot.id;
+        }
+
+        const product = await this.db.product.findUnique({ where: { id: lineDto.productId } });
+
+        // Auto-resolve lot for lot-tracked product if not explicitly specified
+        if (product?.isLotTracked && !resolvedLotId) {
+          const matchingBal = await this.db.stockBalance.findFirst({
+            where: {
+              organizationId,
+              warehouseId: opn.warehouseId,
+              productId: lineDto.productId,
+              variantId: lineDto.variantId || null,
+              lotId: { not: null },
+            },
+            include: { lot: true },
+            orderBy: [{ qtyOnHand: 'desc' }, { updatedAt: 'desc' }],
+          });
+
+          if (matchingBal?.lotId) {
+            resolvedLotId = matchingBal.lotId;
+          } else {
+            const existingLot = await this.db.productLot.findFirst({
+              where: {
+                productId: product.id,
+                organizationId,
+                ...(lineDto.variantId ? { variantId: lineDto.variantId } : {}),
+              },
+              orderBy: [{ createdAt: 'desc' }],
+            });
+
+            if (existingLot) {
+              resolvedLotId = existingLot.id;
+            } else if (Math.abs(Number(lineDto.actualQty)) > 0.0001 || (lineDto.expectedQty !== undefined && Math.abs(Number(lineDto.expectedQty)) > 0.0001)) {
+              const newLot = await this.db.productLot.create({
+                data: {
+                  organizationId,
+                  productId: product.id,
+                  variantId: lineDto.variantId || null,
+                  lotNumber: `LOT-${product.sku || product.code || 'OPN'}-01`,
+                },
+              });
+              resolvedLotId = newLot.id;
+            }
+          }
+        }
         const existingLine = opn.lines.find(
           (l) => ((lineDto as any).id && l.id === (lineDto as any).id) ||
                  (l.productId === lineDto.productId &&
                   (lineDto.variantId ? l.variantId === lineDto.variantId : !l.variantId) &&
-                  (lineDto.lotId ? l.lotId === lineDto.lotId : !l.lotId)),
+                  (resolvedLotId ? l.lotId === resolvedLotId : !l.lotId)),
         );
         const actualQty = Number(lineDto.actualQty);
+        const expectedQty = Number(lineDto.expectedQty ?? existingLine?.expectedQty ?? 0);
+
+        if (product?.isLotTracked && !resolvedLotId) {
+          if (Math.abs(actualQty) > 0.0001 || Math.abs(expectedQty) > 0.0001) {
+            throw new BadRequestException(
+              `Produk "${product.name}" memiliki pelacakan lot/batch. Nomor lot wajib dipilih atau dibuat baru pada opname jika memiliki kuantitas fisik atau saldo sistem.`,
+            );
+          }
+        }
+
         if (existingLine) {
           const varianceQty = actualQty - existingLine.expectedQty;
           await this.db.stockOpnameLine.update({
             where: { id: existingLine.id },
             data: {
+              lotId: resolvedLotId,
               actualQty,
               varianceQty,
               notes: lineDto.notes !== undefined ? lineDto.notes : existingLine.notes,
               unitCost: lineDto.unitCost !== undefined && lineDto.unitCost > 0 ? Number(lineDto.unitCost) : existingLine.unitCost,
             },
           });
+        } else {
+          // New line added during count
+          const product = await this.db.product.findUnique({ where: { id: lineDto.productId } });
+          if (product) {
+            const expectedQty = lineDto.expectedQty !== undefined ? Number(lineDto.expectedQty) : 0;
+            const varianceQty = actualQty - expectedQty;
+            const unitCost = lineDto.unitCost !== undefined && lineDto.unitCost > 0
+              ? Number(lineDto.unitCost)
+              : (product.basePurchasePrice || 0);
+
+            await this.db.stockOpnameLine.create({
+              data: {
+                opnameId: id,
+                productId: lineDto.productId,
+                variantId: lineDto.variantId || null,
+                lotId: resolvedLotId,
+                expectedQty,
+                actualQty,
+                varianceQty,
+                unitCost,
+                notes: lineDto.notes || null,
+              },
+            });
+          }
         }
       }
     }
@@ -2404,33 +2854,45 @@ export class InventoryService {
         reconciledSupervisorName = auth.supervisor?.displayName || 'Supervisor';
       }
 
-      // Apply ledger stock movements
-      for (const line of refreshed.lines) {
-        if (line.varianceQty !== 0) {
-          let targetLotId = line.lotId || undefined;
-          const prod = await this.db.product.findUnique({ where: { id: line.productId } });
-          if (prod?.isLotTracked && !targetLotId) {
-            let lot = await this.db.productLot.findFirst({
-              where: { productId: prod.id, organizationId },
-              orderBy: [{ createdAt: 'desc' }],
-            });
-            if (!lot) {
-              lot = await this.db.productLot.create({
-                data: {
-                  organizationId,
+      // Apply ledger stock movements inside atomic transaction
+      await this.db.$transaction(async (tx) => {
+        for (const line of refreshed.lines) {
+          if (line.varianceQty !== 0) {
+            let targetLotId = line.lotId || undefined;
+            const prod = await tx.product.findUnique({ where: { id: line.productId } });
+            if (prod?.isLotTracked && !targetLotId) {
+              let lot = await tx.productLot.findFirst({
+                where: {
                   productId: prod.id,
-                  lotNumber: `LOT-${prod.sku || prod.code || 'OPN'}-01`,
+                  organizationId,
+                  ...(line.variantId ? { variantId: line.variantId } : {}),
                 },
+                orderBy: [{ createdAt: 'desc' }],
+              });
+              if (!lot) {
+                const varSku = line.variantId
+                  ? (await tx.productVariant.findUnique({ where: { id: line.variantId } }))?.sku
+                  : null;
+                const cleanCode = (varSku || prod.sku || prod.code || 'OPN').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+                const nextYear = new Date();
+                nextYear.setFullYear(nextYear.getFullYear() + 1);
+                lot = await tx.productLot.create({
+                  data: {
+                    organizationId,
+                    productId: prod.id,
+                    variantId: line.variantId || null,
+                    lotNumber: `LOT-${cleanCode}-${Date.now().toString().slice(-4)}`,
+                    expiryDate: nextYear,
+                  },
+                });
+              }
+              targetLotId = lot.id;
+              await tx.stockOpnameLine.update({
+                where: { id: line.id },
+                data: { lotId: lot.id },
               });
             }
-            targetLotId = lot.id;
-            await this.db.stockOpnameLine.update({
-              where: { id: line.id },
-              data: { lotId: lot.id },
-            });
-          }
 
-          try {
             await this.recordMovement(organizationId, actorUserId, {
               warehouseId: refreshed.warehouseId,
               productId: line.productId,
@@ -2444,23 +2906,20 @@ export class InventoryService {
               notes: `Stock opname adjustment ${line.lot?.lotNumber ? `(Lot: ${line.lot.lotNumber})` : ''}: ${line.varianceQty > 0 ? '+' : ''}${line.varianceQty} units. (Otorisasi: ${reconciledSupervisorName}) ${dto.notes || ''}`.trim(),
               supervisorUserId: dto.supervisorUserId,
               supervisorPin: dto.supervisorPin,
-            });
-          } catch (err: any) {
-            console.error(`Failed to record movement for opname ${refreshed.opnameNumber}:`, err);
-            throw new BadRequestException(`Gagal mencatat mutasi stok opname: ${err.message || err}`);
+            }, tx);
           }
         }
-      }
 
-      await this.db.stockOpname.update({
-        where: { id },
-        data: {
-          status: 'COMPLETED',
-          reconciledById: actorUserId,
-          reconciledBySupervisor: reconciledSupervisorName,
-          reconciledAt: new Date(),
-          notes: dto.notes ? `${refreshed.notes || ''} | ${dto.notes}`.trim() : refreshed.notes,
-        },
+        await tx.stockOpname.update({
+          where: { id },
+          data: {
+            status: 'COMPLETED',
+            reconciledById: actorUserId,
+            reconciledBySupervisor: reconciledSupervisorName,
+            reconciledAt: new Date(),
+            notes: dto.notes ? `${refreshed.notes || ''} | ${dto.notes}`.trim() : refreshed.notes,
+          },
+        });
       });
 
       await this.audit.record({

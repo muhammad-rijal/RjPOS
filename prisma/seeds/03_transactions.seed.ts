@@ -36,8 +36,38 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
 
   const products = await prisma.product.findMany({
     where: { organizationId },
-    include: { lots: true },
+    include: {
+      lots: true,
+      variants: {
+        include: { lots: true },
+      },
+    },
   });
+
+  function findProductAndVariant(sku: string) {
+    for (const p of products) {
+      if (p.sku === sku) {
+        return { product: p, variant: null };
+      }
+      if (p.variants && p.variants.length > 0) {
+        const v = p.variants.find((vItem) => vItem.sku === sku);
+        if (v) {
+          return { product: p, variant: v };
+        }
+      }
+    }
+    return { product: products[0]!, variant: null };
+  }
+
+  function getTargetLot(product: any, variant: any) {
+    if (variant && variant.lots && variant.lots.length > 0) {
+      return variant.lots[0];
+    }
+    if (product && product.lots && product.lots.length > 0) {
+      return product.lots[0];
+    }
+    return null;
+  }
 
   const suppliers = await prisma.supplier.findMany({ where: { organizationId } });
   const customers = await prisma.customer.findMany({
@@ -98,11 +128,14 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     const orderDate = new Date(Date.now() - 86400000 * poItem.daysAgo);
 
     const poLinesData = poItem.items.map((item) => {
-      const prod = (products.find((p) => p.sku === item.sku) || products[0])!;
+      const { product, variant } = findProductAndVariant(item.sku);
+      const targetLot = getTargetLot(product, variant);
       const qtyRec = (item as any).qtyReceived !== undefined ? (item as any).qtyReceived : (poItem.status === 'RECEIVED' ? item.qty : 0);
       const subtotal = item.qty * item.cost;
       return {
-        productId: prod.id,
+        productId: product.id,
+        variantId: variant?.id || null,
+        lotId: targetLot?.id || null,
         uomId: uomPcs.id,
         qtyOrdered: item.qty,
         qtyReceived: qtyRec,
@@ -127,7 +160,18 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         expectedDeliveryDate: new Date(orderDate.getTime() + 86400000 * 4),
         status: poItem.status,
         totalAmount: totalAmt,
-        lines: { create: poLinesData },
+        lines: {
+          create: poLinesData.map((l) => ({
+            productId: l.productId,
+            variantId: l.variantId,
+            uomId: l.uomId,
+            qtyOrdered: l.qtyOrdered,
+            qtyReceived: l.qtyReceived,
+            unitPrice: l.unitPrice,
+            taxRate: l.taxRate,
+            subtotal: l.subtotal,
+          })),
+        },
       },
     });
 
@@ -150,6 +194,8 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
             lines: {
               create: receivedLines.map((l) => ({
                 productId: l.productId,
+                variantId: l.variantId,
+                lotId: l.lotId,
                 uomId: l.uomId,
                 qtyReceived: l.qtyReceived,
                 unitCost: l.unitPrice,
@@ -161,15 +207,13 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
 
         // Stock Movement IN
         for (const line of receivedLines) {
-          const prodObj = products.find((p) => p.id === line.productId);
-          const defaultLot = prodObj?.lots?.[0]?.id || null;
-
           await prisma.stockMovement.create({
             data: {
               organizationId,
               warehouseId: poItem.wh.id,
               productId: line.productId,
-              lotId: defaultLot,
+              variantId: line.variantId,
+              lotId: line.lotId,
               movementType: 'PO_RECEIPT',
               quantity: line.qtyReceived,
               unitCost: line.unitPrice,
@@ -259,14 +303,33 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     const opnameDate = new Date(Date.now() - 86400000 * 30);
     const opnameNum = `SOP-${wh.code}-202609-001`;
 
-    const opnameLines = products.slice(0, 12).map((prod) => ({
-      productId: prod.id,
-      lotId: prod.lots?.[0]?.id || null,
-      expectedQty: 500,
-      actualQty: 505,
-      varianceQty: 5,
-      unitCost: prod.basePurchasePrice || 50000,
-    }));
+    const opnameLines: any[] = [];
+    for (const prod of products.slice(0, 10)) {
+      if (prod.hasVariants && prod.variants && prod.variants.length > 0) {
+        for (const v of prod.variants) {
+          const vLot = v.lots?.[0] || prod.lots?.[0] || null;
+          opnameLines.push({
+            productId: prod.id,
+            variantId: v.id,
+            lotId: vLot?.id || null,
+            expectedQty: 250,
+            actualQty: 252,
+            varianceQty: 2,
+            unitCost: v.costPrice || prod.basePurchasePrice || 50000,
+          });
+        }
+      } else {
+        opnameLines.push({
+          productId: prod.id,
+          variantId: null,
+          lotId: prod.lots?.[0]?.id || null,
+          expectedQty: 500,
+          actualQty: 505,
+          varianceQty: 5,
+          unitCost: prod.basePurchasePrice || 50000,
+        });
+      }
+    }
 
     await prisma.stockOpname.create({
       data: {
@@ -277,7 +340,17 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         status: 'COMPLETED',
         notes: `Stock Opname Fisik ${wh.name}`,
         createdById: adminUser.id,
-        lines: { create: opnameLines },
+        lines: {
+          create: opnameLines.map((l) => ({
+            productId: l.productId,
+            variantId: l.variantId,
+            lotId: l.lotId,
+            expectedQty: l.expectedQty,
+            actualQty: l.actualQty,
+            varianceQty: l.varianceQty,
+            unitCost: l.unitCost,
+          })),
+        },
       },
     });
 
@@ -293,6 +366,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         lines: {
           create: opnameLines.map((l) => ({
             productId: l.productId,
+            variantId: l.variantId,
             lotId: l.lotId,
             qtyBefore: l.expectedQty,
             qtyAdjustment: l.varianceQty,
@@ -309,6 +383,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           organizationId,
           warehouseId: wh.id,
           productId: l.productId,
+          variantId: l.variantId,
           lotId: l.lotId,
           movementType: 'OPNAME_ADJUSTMENT',
           quantity: l.varianceQty,
@@ -340,13 +415,15 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     const transferDate = new Date(Date.now() - 86400000 * tCfg.daysAgo);
 
     const tLines = tCfg.items.map((it) => {
-      const prod = (products.find((p) => p.sku === it.sku) || products[0])!;
+      const { product, variant } = findProductAndVariant(it.sku);
+      const targetLot = getTargetLot(product, variant);
       return {
-        productId: prod.id,
-        lotId: prod.lots?.[0]?.id || null,
+        productId: product.id,
+        variantId: variant?.id || null,
+        lotId: targetLot?.id || null,
         qtySent: it.qty,
         qtyReceived: it.qty,
-        unitCost: prod.basePurchasePrice || 50000,
+        unitCost: variant?.costPrice || product.basePurchasePrice || 50000,
       };
     });
 
@@ -370,6 +447,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           organizationId,
           warehouseId: whCentral.id,
           productId: tl.productId,
+          variantId: tl.variantId,
           lotId: tl.lotId,
           movementType: 'TRANSFER_OUT',
           quantity: -tl.qtySent,
@@ -388,6 +466,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           organizationId,
           warehouseId: tCfg.toWh.id,
           productId: tl.productId,
+          variantId: tl.variantId,
           lotId: tl.lotId,
           movementType: 'TRANSFER_IN',
           quantity: tl.qtyReceived,
@@ -438,17 +517,20 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     const invNum = `INV-B2B-202609-${String(idx + 1).padStart(4, '0')}`;
 
     const linesData = bCfg.items.map((it) => {
-      const prod = (products.find((p) => p.sku === it.sku) || products[0])!;
-      const price = (prod.baseSellingPrice || 100000) * 0.9;
+      const { product, variant } = findProductAndVariant(it.sku);
+      const targetLot = getTargetLot(product, variant);
+      const price = ((variant?.finalPrice || product.baseSellingPrice) || 100000) * 0.9;
+      const cost = variant?.costPrice || product.basePurchasePrice || 50000;
       const sub = it.qty * price;
       return {
-        productId: prod.id,
-        lotId: prod.lots?.[0]?.id || null,
+        productId: product.id,
+        variantId: variant?.id || null,
+        lotId: targetLot?.id || null,
         uomId: uomPcs.id,
         quantity: it.qty,
         unitPrice: price,
-        unitCost: prod.basePurchasePrice || 50000,
-        discountAmount: (prod.baseSellingPrice || 100000) * 0.1 * it.qty,
+        unitCost: cost,
+        discountAmount: ((variant?.finalPrice || product.baseSellingPrice) || 100000) * 0.1 * it.qty,
         taxRate: 11,
         taxAmount: sub * 0.11,
         subtotal: sub * 1.11,
@@ -481,7 +563,19 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         totalAmount,
         paidAmount,
         createdAt: orderDate,
-        lines: { create: linesData },
+        lines: {
+          create: linesData.map((l) => ({
+            productId: l.productId,
+            variantId: l.variantId,
+            lotId: l.lotId,
+            uomId: l.uomId,
+            quantity: l.quantity,
+            unitPrice: l.unitPrice,
+            taxRate: 11,
+            taxAmount: l.taxAmount,
+            subtotal: l.subtotal,
+          })),
+        },
       },
     });
 
@@ -505,6 +599,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         lines: {
           create: linesData.map((l) => ({
             productId: l.productId,
+            variantId: l.variantId,
             lotId: l.lotId,
             uomId: l.uomId,
             quantity: l.quantity,
@@ -568,6 +663,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           organizationId,
           warehouseId: whGI.id,
           productId: l.productId,
+          variantId: l.variantId,
           lotId: l.lotId,
           movementType: 'OUT',
           quantity: -l.quantity,
@@ -745,16 +841,17 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         }
 
         const linesData = basketSkus.map((sku) => {
-          const prod = (products.find((p) => p.sku === sku) || products[0])!;
+          const { product, variant } = findProductAndVariant(sku);
+          const targetLot = getTargetLot(product, variant);
           const qty = sku === 'ACC-SPONGE-01' ? 2 : 1;
-          const price = prod.baseSellingPrice || 100000;
-          const cost = prod.basePurchasePrice || 50000;
+          const price = variant?.finalPrice || product.baseSellingPrice || 100000;
+          const cost = variant?.costPrice || product.basePurchasePrice || 50000;
           const lineSub = price * qty;
           let lineDisc = 0;
 
           if (appliedPromo?.code === 'PROMO-HEBOH10') {
             lineDisc = Math.min(lineSub * 0.1, 25000);
-          } else if (appliedPromo?.code === 'PROMO-SKINCARE15' && prod.categoryId) {
+          } else if (appliedPromo?.code === 'PROMO-SKINCARE15' && product.categoryId) {
             lineDisc = Math.min(lineSub * 0.15, 50000);
           }
 
@@ -765,8 +862,9 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           const lineTax = lineNet * 0.11;
 
           return {
-            productId: prod.id,
-            lotId: prod.lots?.[0]?.id || null,
+            productId: product.id,
+            variantId: variant?.id || null,
+            lotId: targetLot?.id || null,
             uomId: uomPcs.id,
             quantity: qty,
             unitPrice: price,
@@ -842,6 +940,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
             lines: {
               create: linesData.map((l) => ({
                 productId: l.productId,
+                variantId: l.variantId,
                 lotId: l.lotId,
                 uomId: l.uomId,
                 quantity: l.quantity,
@@ -910,6 +1009,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
               organizationId,
               warehouseId: whGI.id,
               productId: line.productId,
+              variantId: line.variantId,
               lotId: line.lotId,
               movementType: 'POS_SALE',
               quantity: -line.quantity,
@@ -1071,17 +1171,19 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           let orderDiscount = 0;
 
           const linesData = basketSkus.map((sku) => {
-            const prod = (products.find((p) => p.sku === sku) || products[0])!;
+            const { product, variant } = findProductAndVariant(sku);
+            const targetLot = getTargetLot(product, variant);
             const qty = 1;
-            const price = prod.baseSellingPrice || 100000;
-            const cost = prod.basePurchasePrice || 50000;
+            const price = variant?.finalPrice || product.baseSellingPrice || 100000;
+            const cost = variant?.costPrice || product.basePurchasePrice || 50000;
             const lineSub = price * qty;
             orderSubtotal += lineSub;
             const lineTax = lineSub * 0.11;
 
             return {
-              productId: prod.id,
-              lotId: prod.lots?.[0]?.id || null,
+              productId: product.id,
+              variantId: variant?.id || null,
+              lotId: targetLot?.id || null,
               uomId: uomPcs.id,
               quantity: qty,
               unitPrice: price,
@@ -1150,6 +1252,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
               lines: {
                 create: linesData.map((l) => ({
                   productId: l.productId,
+                  variantId: l.variantId,
                   lotId: l.lotId,
                   uomId: l.uomId,
                   quantity: l.quantity,
@@ -1205,6 +1308,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
                 organizationId,
                 warehouseId: branch.wh.id,
                 productId: line.productId,
+                variantId: line.variantId,
                 lotId: line.lotId,
                 movementType: 'POS_SALE',
                 quantity: -line.quantity,
@@ -1308,15 +1412,17 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
 
     let subtotal = 0;
     const orderLines = fr.items.map((it) => {
-      const prod = (products.find((p) => p.sku === it.sku) || products[0])!;
-      const price = prod.baseSellingPrice || 100000;
-      const cost = prod.basePurchasePrice || 50000;
+      const { product, variant } = findProductAndVariant(it.sku);
+      const targetLot = getTargetLot(product, variant);
+      const price = variant?.finalPrice || product.baseSellingPrice || 100000;
+      const cost = variant?.costPrice || product.basePurchasePrice || 50000;
       const lineSub = price * it.qty;
       subtotal += lineSub;
       const tax = lineSub * 0.11;
       return {
-        productId: prod.id,
-        lotId: prod.lots?.[0]?.id || null,
+        productId: product.id,
+        variantId: variant?.id || null,
+        lotId: targetLot?.id || null,
         uomId: uomPcs.id,
         quantity: it.qty,
         unitPrice: price,
@@ -1376,6 +1482,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         lines: {
           create: orderLines.map((l) => ({
             productId: l.productId,
+            variantId: l.variantId,
             lotId: l.lotId,
             uomId: l.uomId,
             quantity: l.quantity,
@@ -1411,6 +1518,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           organizationId,
           warehouseId: fr.wh.id,
           productId: line.productId,
+          variantId: line.variantId,
           lotId: line.lotId,
           movementType: 'POS_SALE',
           quantity: -line.quantity,
@@ -1446,6 +1554,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         lines: {
           create: refundSO.lines.map((l) => ({
             productId: l.productId,
+            variantId: l.variantId,
             lotId: l.lotId,
             uomId: l.uomId,
             quantity: l.quantity,
@@ -1495,6 +1604,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           organizationId,
           warehouseId: fr.wh.id,
           productId: l.productId,
+          variantId: l.variantId,
           lotId: l.lotId,
           movementType: 'POS_RETURN',
           quantity: l.quantity,
@@ -1576,15 +1686,17 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
 
     let totalSub = 0;
     const orderLines = pr.allPurchased.map((it) => {
-      const prod = (products.find((p) => p.sku === it.sku) || products[0])!;
-      const price = prod.baseSellingPrice || 100000;
-      const cost = prod.basePurchasePrice || 50000;
+      const { product, variant } = findProductAndVariant(it.sku);
+      const targetLot = getTargetLot(product, variant);
+      const price = variant?.finalPrice || product.baseSellingPrice || 100000;
+      const cost = variant?.costPrice || product.basePurchasePrice || 50000;
       const lineSub = price * it.qty;
       totalSub += lineSub;
       const tax = lineSub * 0.11;
       return {
-        productId: prod.id,
-        lotId: prod.lots?.[0]?.id || null,
+        productId: product.id,
+        variantId: variant?.id || null,
+        lotId: targetLot?.id || null,
         uomId: uomPcs.id,
         quantity: it.qty,
         unitPrice: price,
@@ -1644,6 +1756,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         lines: {
           create: orderLines.map((l) => ({
             productId: l.productId,
+            variantId: l.variantId,
             lotId: l.lotId,
             uomId: l.uomId,
             quantity: l.quantity,
@@ -1679,6 +1792,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           organizationId,
           warehouseId: pr.wh.id,
           productId: line.productId,
+          variantId: line.variantId,
           lotId: line.lotId,
           movementType: 'POS_SALE',
           quantity: -line.quantity,
@@ -1694,9 +1808,10 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     }
 
     // Calculate Partial Refund Amount
-    const retProd = (products.find((p) => p.sku === pr.returnedSku) || products[0])!;
-    const retLine = partialSO.lines.find((l) => l.productId === retProd.id) || partialSO.lines[0];
-    const retUnitPrice = retProd.baseSellingPrice || 75000;
+    const { product: retProd, variant: retVariant } = findProductAndVariant(pr.returnedSku);
+    const retLine = partialSO.lines.find((l) => l.productId === retProd.id && (!retVariant || l.variantId === retVariant.id)) || partialSO.lines[0];
+    const retUnitPrice = retVariant?.finalPrice || retProd.baseSellingPrice || 75000;
+    const retCostPrice = retVariant?.costPrice || retProd.basePurchasePrice || 50000;
     const retSubtotal = retUnitPrice * pr.returnedQty;
     const retTax = retSubtotal * 0.11;
     const partialRefundAmount = retSubtotal + retTax;
@@ -1723,6 +1838,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           create: [
             {
               productId: retProd.id,
+              variantId: retVariant?.id || null,
               lotId: retLine?.lotId || null,
               uomId: uomPcs.id,
               quantity: pr.returnedQty,
@@ -1774,11 +1890,12 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         organizationId,
         warehouseId: pr.wh.id,
         productId: retProd.id,
+        variantId: retVariant?.id || null,
         lotId: retLine?.lotId || null,
         movementType: 'POS_RETURN',
         quantity: pr.returnedQty,
-        unitCost: retProd.basePurchasePrice || 50000,
-        totalCost: pr.returnedQty * (retProd.basePurchasePrice || 50000),
+        unitCost: retCostPrice,
+        totalCost: pr.returnedQty * retCostPrice,
         referenceType: 'SALES_RETURN',
         referenceId: retNum,
         notes: `Restock Partial Refund POS (${retNum})`,
@@ -1799,6 +1916,10 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     const orderNum = `SO-${vc.ot.code}-VOID-${String(vIdx + 1).padStart(3, '0')}`;
     const invNum = `INV-${vc.ot.code}-VOID-${String(vIdx + 1).padStart(3, '0')}`;
     const prod = (products[vIdx % products.length] || products[0])!;
+    const v = prod.variants?.[0];
+    const targetLot = v?.lots?.[0] || prod.lots?.[0];
+    const price = v?.finalPrice || prod.baseSellingPrice || 100000;
+    const cost = v?.costPrice || prod.basePurchasePrice || 50000;
 
     const createdSO = await prisma.salesOrder.create({
       data: {
@@ -1814,9 +1935,9 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         orderType: 'POS_DIRECT',
         status: 'VOIDED',
         paymentStatus: 'UNPAID',
-        subtotal: prod.baseSellingPrice || 100000,
-        taxAmount: (prod.baseSellingPrice || 100000) * 0.11,
-        totalAmount: (prod.baseSellingPrice || 100000) * 1.11,
+        subtotal: price,
+        taxAmount: price * 0.11,
+        totalAmount: price * 1.11,
         paidAmount: 0,
         voidReason: vc.reason,
         voidedById: supervisorUser.id,
@@ -1825,14 +1946,15 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           create: [
             {
               productId: prod.id,
-              lotId: prod.lots?.[0]?.id || null,
+              variantId: v?.id || null,
+              lotId: targetLot?.id || null,
               uomId: uomPcs.id,
               quantity: 1,
-              unitPrice: prod.baseSellingPrice || 100000,
-              unitCost: prod.basePurchasePrice || 50000,
+              unitPrice: price,
+              unitCost: cost,
               taxRate: 11,
-              taxAmount: (prod.baseSellingPrice || 100000) * 0.11,
-              subtotal: (prod.baseSellingPrice || 100000) * 1.11,
+              taxAmount: price * 0.11,
+              subtotal: price * 1.11,
             },
           ],
         },
@@ -1850,9 +1972,9 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
         invoiceDate: txDate,
         dueDate: txDate,
         status: 'VOIDED',
-        subtotal: prod.baseSellingPrice || 100000,
-        taxAmount: (prod.baseSellingPrice || 100000) * 0.11,
-        totalAmount: (prod.baseSellingPrice || 100000) * 1.11,
+        subtotal: price,
+        taxAmount: price * 0.11,
+        totalAmount: price * 1.11,
         paidAmount: 0,
         outstandingAmount: 0,
         createdAt: txDate,
@@ -1860,13 +1982,14 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           create: [
             {
               productId: prod.id,
-              lotId: prod.lots?.[0]?.id || null,
+              variantId: v?.id || null,
+              lotId: targetLot?.id || null,
               uomId: uomPcs.id,
               quantity: 1,
-              unitPrice: prod.baseSellingPrice || 100000,
+              unitPrice: price,
               taxRate: 11,
-              taxAmount: (prod.baseSellingPrice || 100000) * 0.11,
-              subtotal: (prod.baseSellingPrice || 100000) * 1.11,
+              taxAmount: price * 0.11,
+              subtotal: price * 1.11,
             },
           ],
         },
@@ -1886,18 +2009,20 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
   const seedBalanceMap = new Map<string, {
     warehouseId: string;
     productId: string;
+    variantId: string | null;
     lotId: string | null;
     qtyOnHand: number;
     avgCost: number;
   }>();
 
   for (const m of allSeedMovements) {
-    const key = `${m.warehouseId}_${m.productId}_${m.lotId || 'null'}`;
+    const key = `${m.warehouseId}_${m.productId}_${m.variantId || 'null'}_${m.lotId || 'null'}`;
     let item = seedBalanceMap.get(key);
     if (!item) {
       item = {
         warehouseId: m.warehouseId,
         productId: m.productId,
+        variantId: m.variantId || null,
         lotId: m.lotId,
         qtyOnHand: 0,
         avgCost: m.unitCost || 0,
@@ -1930,6 +2055,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           organizationId,
           warehouseId: b.warehouseId,
           productId: b.productId,
+          variantId: b.variantId,
           lotId: b.lotId,
           qtyOnHand: b.qtyOnHand,
           qtyReserved: 0,
@@ -1947,6 +2073,16 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     orderBy: { createdAt: 'desc' },
   })) || b2bSession;
 
+  const cartProd1 = products.find((p) => p.sku === 'SKT-CERAMIDE-GEL') || products[0]!;
+  const cartVar1 = cartProd1.variants?.[0];
+  const cartLot1 = cartVar1?.lots?.[0] || cartProd1.lots?.[0];
+  const cartPrice1 = cartVar1?.finalPrice || cartProd1.baseSellingPrice || 139000;
+
+  const cartProd2 = products.find((p) => p.sku === 'SMT-NIACIN-20ML') || (products[1] || products[0])!;
+  const cartVar2 = cartProd2.variants?.[0];
+  const cartLot2 = cartVar2?.lots?.[0] || cartProd2.lots?.[0];
+  const cartPrice2 = cartVar2?.finalPrice || cartProd2.baseSellingPrice || 119000;
+
   const demoCart = await prisma.posCart.create({
     data: {
       organizationId,
@@ -1963,24 +2099,26 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
       lines: {
         create: [
           {
-            productId: products[0]!.id,
-            lotId: products[0]!.lots?.[0]?.id || null,
+            productId: cartProd1.id,
+            variantId: cartVar1?.id || null,
+            lotId: cartLot1?.id || null,
             uomId: uomPcs.id,
             quantity: 1,
-            unitPrice: products[0]!.baseSellingPrice || 139000,
+            unitPrice: cartPrice1,
             taxRate: 11,
-            taxAmount: (products[0]!.baseSellingPrice || 139000) * 0.11,
-            subtotal: (products[0]!.baseSellingPrice || 139000) * 1.11,
+            taxAmount: cartPrice1 * 0.11,
+            subtotal: cartPrice1 * 1.11,
           },
           {
-            productId: (products[1] || products[0])!.id,
-            lotId: (products[1] || products[0])!.lots?.[0]?.id || null,
+            productId: cartProd2.id,
+            variantId: cartVar2?.id || null,
+            lotId: cartLot2?.id || null,
             uomId: uomPcs.id,
             quantity: 1,
-            unitPrice: (products[1] || products[0])!.baseSellingPrice || 119000,
+            unitPrice: cartPrice2,
             taxRate: 11,
-            taxAmount: ((products[1] || products[0])!.baseSellingPrice || 119000) * 0.11,
-            subtotal: ((products[1] || products[0])!.baseSellingPrice || 119000) * 1.11,
+            taxAmount: cartPrice2 * 0.11,
+            subtotal: cartPrice2 * 1.11,
           },
         ],
       },
@@ -1991,8 +2129,9 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     data: {
       organizationId,
       warehouseId: whGI.id,
-      productId: products[0]!.id,
-      lotId: products[0]!.lots?.[0]?.id || null,
+      productId: cartProd1.id,
+      variantId: cartVar1?.id || null,
+      lotId: cartLot1?.id || null,
       cartId: demoCart.id,
       cashierUserId: cashierShift1.id,
       qtyReserved: 1,
@@ -2005,8 +2144,9 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
     where: {
       organizationId,
       warehouseId: whGI.id,
-      productId: products[0]!.id,
-      lotId: products[0]!.lots?.[0]?.id || null,
+      productId: cartProd1.id,
+      variantId: cartVar1?.id || null,
+      lotId: cartLot1?.id || null,
     },
   });
   if (reservedSb) {
@@ -2047,6 +2187,7 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           create: [
             {
               productId: retLine.productId,
+              variantId: retLine.variantId || null,
               lotId: retLine.lotId,
               uomId: retLine.uomId,
               quantity: 1,
@@ -2060,16 +2201,19 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
 
     // Stock masuk kembali ke gudang akibat retur penjualan
     const returnedProd = products.find((p) => p.id === retLine.productId);
+    const returnedVariant = returnedProd?.variants?.find((v) => v.id === retLine.variantId);
+    const returnUnitCost = returnedVariant?.costPrice || returnedProd?.basePurchasePrice || retLine.unitPrice * 0.6;
     await prisma.stockMovement.create({
       data: {
         organizationId,
         warehouseId: whGI.id,
         productId: retLine.productId,
+        variantId: retLine.variantId || null,
         lotId: retLine.lotId,
         movementType: 'POS_RETURN',
         quantity: 1,
-        unitCost: returnedProd?.basePurchasePrice || retLine.unitPrice * 0.6,
-        totalCost: returnedProd?.basePurchasePrice || retLine.unitPrice * 0.6,
+        unitCost: returnUnitCost,
+        totalCost: returnUnitCost,
         referenceType: 'SALES_RETURN',
         referenceId: 'RET-202609-0001',
         notes: 'Pengembalian barang dari pelanggan (retur kasir)',
@@ -2080,7 +2224,13 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
 
     // Update StockBalance untuk produk yang diretur
     const existingBalance = await prisma.stockBalance.findFirst({
-      where: { organizationId, warehouseId: whGI.id, productId: retLine.productId, lotId: retLine.lotId },
+      where: {
+        organizationId,
+        warehouseId: whGI.id,
+        productId: retLine.productId,
+        variantId: retLine.variantId || null,
+        lotId: retLine.lotId,
+      },
     });
     if (existingBalance) {
       await prisma.stockBalance.update({
@@ -2096,11 +2246,12 @@ export async function seedTransactions(prisma: PrismaClient, organizationId: str
           organizationId,
           warehouseId: whGI.id,
           productId: retLine.productId,
+          variantId: retLine.variantId || null,
           lotId: retLine.lotId,
           qtyOnHand: 1,
           qtyReserved: 0,
           qtyAvailable: 1,
-          avgCost: returnedProd?.basePurchasePrice || retLine.unitPrice * 0.6,
+          avgCost: returnUnitCost,
         },
       });
     }

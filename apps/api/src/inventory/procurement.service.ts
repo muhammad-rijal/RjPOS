@@ -70,8 +70,19 @@ export class ProcurementService {
       dto.lines.map(async (line) => {
         const product = await this.db.product.findUnique({
           where: { id: line.productId },
-          select: { id: true, baseUomId: true, basePurchasePrice: true },
+          select: { id: true, name: true, hasVariants: true, baseUomId: true, basePurchasePrice: true },
         });
+
+        if (product?.hasVariants && !line.variantId) {
+          const activeVariantsCount = await this.db.productVariant.count({
+            where: { productId: product.id, organizationId, isActive: true },
+          });
+          if (activeVariantsCount > 0) {
+            throw new BadRequestException(
+              `Produk "${product.name}" memiliki varian. Pemilihan varian wajib dilakukan pada Purchase Order.`,
+            );
+          }
+        }
 
         let uomId = product?.baseUomId || line.uomId;
         if (!uomId) {

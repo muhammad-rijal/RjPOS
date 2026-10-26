@@ -8,6 +8,25 @@ import { ModalPortal } from '@/components/common/Modal';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { Pagination } from '@/components/common/Pagination';
 
+interface VariantStockCardSummaryItem {
+  variantId: string;
+  variantName: string;
+  sku: string;
+  barcode?: string | null;
+  isActive?: boolean;
+  beginningStock: number;
+  totalIn: number;
+  totalOut: number;
+  totalAdjustment: number;
+  endingStock: number;
+  currentOnHand: number;
+  currentReserved: number;
+  currentAvailable: number;
+  costPrice: number;
+  avgCost?: number;
+  totalValuation: number;
+}
+
 interface StockCardSummaryItem {
   productId: string;
   sku: string;
@@ -17,17 +36,19 @@ interface StockCardSummaryItem {
   uomName: string;
   isLotTracked: boolean;
   hasVariants?: boolean;
-  variants?: Array<{
-    variantId: string;
-    variantName: string;
-    sku: string;
-    barcode?: string | null;
+  parentOnHand?: number;
+  parentSummary?: {
+    beginningStock: number;
+    totalIn: number;
+    totalOut: number;
+    totalAdjustment: number;
+    endingStock: number;
     currentOnHand: number;
-    currentReserved: number;
-    currentAvailable: number;
-    costPrice: number;
+    avgCost: number;
     totalValuation: number;
-  }>;
+    hasMovements?: boolean;
+  };
+  variants?: VariantStockCardSummaryItem[];
   beginningStock: number;
   totalIn: number;
   totalOut: number;
@@ -94,8 +115,9 @@ export default function StockCardPage() {
     });
   };
 
-  // Single Product Ledger Drilldown Modal
+  // Single Product / Variant Ledger Drilldown Modal
   const [drilldownProduct, setDrilldownProduct] = useState<StockCardSummaryItem | null>(null);
+  const [selectedVariantForLedger, setSelectedVariantForLedger] = useState<{ id: string; name: string } | null>(null);
   const [ledgerEntries, setLedgerEntries] = useState<StockCardLedgerEntry[]>([]);
   const [ledgerSummary, setLedgerSummary] = useState<{ beginningStock: number; totalIn: number; totalOut: number; endingStock: number }>({
     beginningStock: 0,
@@ -187,14 +209,14 @@ export default function StockCardPage() {
     loadStockCardSummary();
   };
 
-  // Open Product Ledger Drilldown
-  const openProductLedger = async (product: StockCardSummaryItem) => {
-    setDrilldownProduct(product);
+  // Fetch Ledger Data (all product movements, single variant, or parent-only)
+  const fetchLedgerData = async (productId: string, variantId?: string) => {
     setLedgerLoading(true);
     try {
       const params = new URLSearchParams({
-        productId: product.productId,
+        productId,
       });
+      if (variantId) params.append('variantId', variantId);
       if (selectedWarehouseId) params.append('warehouseId', selectedWarehouseId);
       if (startDate) params.append('startDate', startDate);
       if (endDate) params.append('endDate', endDate);
@@ -209,23 +231,30 @@ export default function StockCardPage() {
 
       setLedgerEntries(res.movements || []);
       setLedgerSummary({
-        beginningStock: res.beginningStock ?? product.beginningStock,
-        totalIn: res.totalIn ?? product.totalIn,
-        totalOut: res.totalOut ?? product.totalOut,
-        endingStock: res.endingStock ?? product.endingStock,
+        beginningStock: res.beginningStock ?? 0,
+        totalIn: res.totalIn ?? 0,
+        totalOut: res.totalOut ?? 0,
+        endingStock: res.endingStock ?? 0,
       });
     } catch (err) {
-      console.warn('Could not load product ledger:', err);
+      console.warn('Could not load ledger:', err);
       setLedgerEntries([]);
       setLedgerSummary({
-        beginningStock: product.beginningStock,
-        totalIn: product.totalIn,
-        totalOut: product.totalOut,
-        endingStock: product.endingStock,
+        beginningStock: 0,
+        totalIn: 0,
+        totalOut: 0,
+        endingStock: 0,
       });
     } finally {
       setLedgerLoading(false);
     }
+  };
+
+  // Open Product / Variant Ledger Drilldown
+  const openProductLedger = async (product: StockCardSummaryItem, variantId?: string, variantName?: string) => {
+    setDrilldownProduct(product);
+    setSelectedVariantForLedger(variantId ? { id: variantId, name: variantName || '' } : null);
+    await fetchLedgerData(product.productId, variantId);
   };
 
   const currencyLocale = locale === 'id' ? 'id-ID' : 'en-US';
@@ -532,48 +561,169 @@ export default function StockCardPage() {
                             <td></td>
                             <td colSpan={11} style={{ padding: '10px 16px' }}>
                               <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: '8px', overflow: 'hidden' }}>
-                                <div style={{ padding: '8px 12px', backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-subtle)', fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                  <span>🧩</span>
-                                  <span>Rincian Stok Varian ({item.name}):</span>
+                                <div style={{ padding: '8px 12px', backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-subtle)', fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                    <span>🧩</span>
+                                    <span>{locale === 'id' ? `Rincian Kartu Stok Varian (${item.name}):` : `Variant Stock Card Breakdown (${item.name}):`}</span>
+                                  </div>
+                                  <span style={{ fontSize: '11px', fontWeight: 500, color: 'var(--text-muted)' }}>
+                                    {locale === 'id' ? 'Kolom & saldo mutasi sinkron dengan kartu stok induk' : 'Columns & movements reconciled with parent product'}
+                                  </span>
                                 </div>
                                 <table style={{ width: '100%', fontSize: '12px', borderCollapse: 'collapse' }}>
                                   <thead>
                                     <tr style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-muted)' }}>
-                                      <th style={{ textAlign: 'left', padding: '8px 12px' }}>Nama Varian</th>
-                                      <th style={{ textAlign: 'left', padding: '8px 12px' }}>SKU &amp; Barcode</th>
-                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>Stok Fisik (On-Hand)</th>
-                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>Stok Reserved</th>
-                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>Stok Tersedia</th>
-                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>HPP Satuan</th>
-                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>Total Nilai</th>
+                                      <th style={{ textAlign: 'left', padding: '8px 12px' }}>{locale === 'id' ? 'Varian / Baris' : 'Variant / Line'}</th>
+                                      <th style={{ textAlign: 'left', padding: '8px 12px' }}>{locale === 'id' ? 'SKU & Barcode' : 'SKU & Barcode'}</th>
+                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>{locale === 'id' ? 'Stok Awal' : 'Beginning Stock'}</th>
+                                      <th style={{ textAlign: 'right', padding: '8px 12px', color: 'var(--color-success)' }}>{locale === 'id' ? '+ Masuk' : '+ Inflow'}</th>
+                                      <th style={{ textAlign: 'right', padding: '8px 12px', color: 'var(--color-danger)' }}>{locale === 'id' ? '- Keluar' : '- Outflow'}</th>
+                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>{locale === 'id' ? 'Penyesuaian' : 'Adjustment'}</th>
+                                      <th style={{ textAlign: 'right', padding: '8px 12px', fontWeight: 700 }}>{locale === 'id' ? 'Stok Akhir' : 'Ending Stock'}</th>
+                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>{locale === 'id' ? 'HPP Satuan' : 'Unit Cost'}</th>
+                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>{locale === 'id' ? 'Total Valuasi' : 'Total Valuation'}</th>
+                                      <th style={{ textAlign: 'center', padding: '8px 12px' }}>{locale === 'id' ? 'Buku Besar' : 'Ledger'}</th>
                                     </tr>
                                   </thead>
                                   <tbody>
+                                    {/* Saldo Induk (Non-Varian) Row if mutations exist at parent level */}
+                                    {item.parentSummary && item.parentSummary.hasMovements && (
+                                      <tr style={{ borderBottom: '1px dashed var(--border-subtle)', background: 'rgba(234, 179, 8, 0.04)' }}>
+                                        <td style={{ padding: '8px 12px', fontWeight: 600 }}>
+                                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                            <span className="badge badge-warning" style={{ fontSize: '10px' }}>📦 Saldo Induk (Non-Varian)</span>
+                                            <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                                              {locale === 'id' ? '(Mutasi tanpa spesifikasi varian)' : '(Mutations without variant specification)'}
+                                            </span>
+                                          </div>
+                                        </td>
+                                        <td style={{ padding: '8px 12px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
+                                          {item.sku}
+                                        </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 600 }}>
+                                          {item.parentSummary.beginningStock.toLocaleString(currencyLocale)}
+                                        </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'right', color: item.parentSummary.totalIn > 0 ? 'var(--color-success)' : 'var(--text-muted)', fontWeight: item.parentSummary.totalIn > 0 ? 700 : 400 }}>
+                                          {item.parentSummary.totalIn > 0 ? `+${item.parentSummary.totalIn.toLocaleString(currencyLocale)}` : '0'}
+                                        </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'right', color: item.parentSummary.totalOut > 0 ? 'var(--color-danger)' : 'var(--text-muted)', fontWeight: item.parentSummary.totalOut > 0 ? 700 : 400 }}>
+                                          {item.parentSummary.totalOut > 0 ? `-${item.parentSummary.totalOut.toLocaleString(currencyLocale)}` : '0'}
+                                        </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'right' }}>
+                                          {item.parentSummary.totalAdjustment !== 0 ? item.parentSummary.totalAdjustment.toLocaleString(currencyLocale) : '-'}
+                                        </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 700, color: item.parentSummary.endingStock > 0 ? 'var(--text-main)' : 'var(--color-danger)' }}>
+                                          {item.parentSummary.endingStock.toLocaleString(currencyLocale)}
+                                        </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'right' }}>
+                                          Rp {Math.round(item.parentSummary.avgCost || item.avgCost).toLocaleString(currencyLocale)}
+                                        </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                                          Rp {Math.round(item.parentSummary.totalValuation).toLocaleString(currencyLocale)}
+                                        </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'center' }}>
+                                          <button
+                                            type="button"
+                                            onClick={() => openProductLedger(item, 'PARENT_ONLY', 'Saldo Induk (Non-Varian)')}
+                                            className="btn btn-secondary btn-xs"
+                                            title="Buku besar mutasi non-varian"
+                                          >
+                                            📖 Ledger
+                                          </button>
+                                        </td>
+                                      </tr>
+                                    )}
+
+                                    {/* Individual Variant Rows */}
                                     {item.variants!.map((v) => (
                                       <tr key={v.variantId} style={{ borderBottom: '1px dashed var(--border-subtle)' }}>
-                                        <td style={{ padding: '8px 12px', fontWeight: 600 }}>{v.variantName}</td>
+                                        <td style={{ padding: '8px 12px', fontWeight: 600 }}>
+                                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                            <span>🧩 {v.variantName}</span>
+                                            {v.isActive === false && (
+                                              <span
+                                                className="badge badge-neutral"
+                                                style={{
+                                                  fontSize: '9.5px',
+                                                  padding: '1px 5px',
+                                                  backgroundColor: 'rgba(100, 116, 139, 0.15)',
+                                                  color: '#64748b',
+                                                  border: '1px solid rgba(100, 116, 139, 0.3)',
+                                                }}
+                                                title="Varian dinonaktifkan, tetap ditampilkan karena memiliki riwayat mutasi / saldo stok"
+                                              >
+                                                🔒 Non-Aktif
+                                              </span>
+                                            )}
+                                          </div>
+                                        </td>
                                         <td style={{ padding: '8px 12px', fontFamily: 'monospace', color: 'var(--brand-ocean)' }}>
                                           <div>{v.sku}</div>
                                           {v.barcode && <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>🏷️ {v.barcode}</div>}
                                         </td>
-                                        <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 700, color: v.currentOnHand > 0 ? 'var(--text-main)' : 'var(--color-danger)' }}>
-                                          {v.currentOnHand.toLocaleString(currencyLocale)}
+                                        <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 600 }}>
+                                          {v.beginningStock.toLocaleString(currencyLocale)}
                                         </td>
-                                        <td style={{ padding: '8px 12px', textAlign: 'right', color: v.currentReserved > 0 ? 'var(--color-warning)' : 'var(--text-muted)' }}>
-                                          {v.currentReserved.toLocaleString(currencyLocale)}
+                                        <td style={{ padding: '8px 12px', textAlign: 'right', color: v.totalIn > 0 ? 'var(--color-success)' : 'var(--text-muted)', fontWeight: v.totalIn > 0 ? 700 : 400 }}>
+                                          {v.totalIn > 0 ? `+${v.totalIn.toLocaleString(currencyLocale)}` : '0'}
                                         </td>
-                                        <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 600, color: v.currentAvailable > 0 ? 'var(--color-success)' : 'var(--text-muted)' }}>
-                                          {v.currentAvailable.toLocaleString(currencyLocale)}
+                                        <td style={{ padding: '8px 12px', textAlign: 'right', color: v.totalOut > 0 ? 'var(--color-danger)' : 'var(--text-muted)', fontWeight: v.totalOut > 0 ? 700 : 400 }}>
+                                          {v.totalOut > 0 ? `-${v.totalOut.toLocaleString(currencyLocale)}` : '0'}
                                         </td>
                                         <td style={{ padding: '8px 12px', textAlign: 'right' }}>
-                                          Rp {Math.round(v.costPrice).toLocaleString(currencyLocale)}
+                                          {v.totalAdjustment !== 0 ? v.totalAdjustment.toLocaleString(currencyLocale) : '-'}
+                                        </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 700, color: v.endingStock > 0 ? 'var(--text-main)' : 'var(--color-danger)' }}>
+                                          {v.endingStock.toLocaleString(currencyLocale)}
+                                        </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'right' }}>
+                                          Rp {Math.round(v.costPrice || v.avgCost || 0).toLocaleString(currencyLocale)}
                                         </td>
                                         <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                                           Rp {Math.round(v.totalValuation).toLocaleString(currencyLocale)}
                                         </td>
+                                        <td style={{ padding: '8px 12px', textAlign: 'center' }}>
+                                          <button
+                                            type="button"
+                                            onClick={() => openProductLedger(item, v.variantId, v.variantName)}
+                                            className="btn btn-secondary btn-xs"
+                                            title={`Buku besar mutasi ${v.variantName}`}
+                                          >
+                                            📖 Ledger
+                                          </button>
+                                        </td>
                                       </tr>
                                     ))}
                                   </tbody>
+                                  <tfoot>
+                                    <tr style={{ background: 'var(--bg-subtle)', fontWeight: 700, borderTop: '2px solid var(--border-subtle)' }}>
+                                      <td colSpan={2} style={{ padding: '8px 12px', color: 'var(--text-muted)' }}>
+                                        <span style={{ color: 'var(--color-success)' }}>✓</span> {locale === 'id' ? 'Total Rekonsiliasi (Varian + Saldo Induk)' : 'Reconciliation Total (Variants + Parent)'}
+                                      </td>
+                                      <td style={{ padding: '8px 12px', textAlign: 'right' }}>
+                                        {item.beginningStock.toLocaleString(currencyLocale)}
+                                      </td>
+                                      <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--color-success)' }}>
+                                        {item.totalIn > 0 ? `+${item.totalIn.toLocaleString(currencyLocale)}` : '0'}
+                                      </td>
+                                      <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--color-danger)' }}>
+                                        {item.totalOut > 0 ? `-${item.totalOut.toLocaleString(currencyLocale)}` : '0'}
+                                      </td>
+                                      <td style={{ padding: '8px 12px', textAlign: 'right' }}>
+                                        {item.totalAdjustment !== 0 ? item.totalAdjustment.toLocaleString(currencyLocale) : '-'}
+                                      </td>
+                                      <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--brand-ocean)' }}>
+                                        {item.endingStock.toLocaleString(currencyLocale)}
+                                      </td>
+                                      <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--text-muted)', fontSize: '11px' }}>
+                                        (Avg: Rp {Math.round(item.avgCost).toLocaleString(currencyLocale)})
+                                      </td>
+                                      <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--brand-ocean)' }}>
+                                        Rp {Math.round(item.totalValuation).toLocaleString(currencyLocale)}
+                                      </td>
+                                      <td></td>
+                                    </tr>
+                                  </tfoot>
                                 </table>
                               </div>
                             </td>
@@ -604,8 +754,14 @@ export default function StockCardPage() {
           <div className="modal-card modal-card-lg" style={{ maxWidth: '900px', width: '100%' }}>
             <div className="card-header">
               <div>
-                <h2 style={{ fontSize: '18px' }}>
-                  {locale === 'id' ? 'Buku Besar Kartu Stok:' : 'Stock Card Ledger:'} {drilldownProduct.name}
+                <h2 style={{ fontSize: '18px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <span>{locale === 'id' ? 'Buku Besar Kartu Stok:' : 'Stock Card Ledger:'}</span>
+                  <span>{drilldownProduct.name}</span>
+                  {selectedVariantForLedger && (
+                    <span className="badge badge-brand" style={{ fontSize: '12px' }}>
+                      {selectedVariantForLedger.name}
+                    </span>
+                  )}
                 </h2>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                   SKU: <code style={{ fontFamily: 'var(--font-mono)' }}>{drilldownProduct.sku}</code> • {locale === 'id' ? 'Satuan:' : 'UoM:'} {drilldownProduct.uomName}
@@ -619,6 +775,56 @@ export default function StockCardPage() {
                 ✕
               </button>
             </div>
+
+            {/* If product has variants, show switcher pills */}
+            {drilldownProduct.hasVariants && (
+              <div style={{ padding: '0 16px 12px 16px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', borderBottom: '1px solid var(--border-subtle)' }}>
+                <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>
+                  {locale === 'id' ? 'Filter Varian:' : 'Filter Variant:'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedVariantForLedger(null);
+                    fetchLedgerData(drilldownProduct.productId);
+                  }}
+                  className={`btn btn-xs ${!selectedVariantForLedger ? 'btn-primary' : 'btn-secondary'}`}
+                  style={{ borderRadius: '20px' }}
+                >
+                  🌐 {locale === 'id' ? 'Semua Mutasi Produk' : 'All Product Movements'}
+                </button>
+                {drilldownProduct.parentSummary?.hasMovements && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedVariantForLedger({ id: 'PARENT_ONLY', name: 'Saldo Induk (Non-Varian)' });
+                      fetchLedgerData(drilldownProduct.productId, 'PARENT_ONLY');
+                    }}
+                    className={`btn btn-xs ${selectedVariantForLedger?.id === 'PARENT_ONLY' ? 'btn-primary' : 'btn-secondary'}`}
+                    style={{ borderRadius: '20px' }}
+                  >
+                    📦 Saldo Induk
+                  </button>
+                )}
+                {drilldownProduct.variants?.map((v) => {
+                  const isSelected = selectedVariantForLedger?.id === v.variantId;
+                  return (
+                    <button
+                      key={v.variantId}
+                      type="button"
+                      onClick={() => {
+                        setSelectedVariantForLedger({ id: v.variantId, name: v.variantName });
+                        fetchLedgerData(drilldownProduct.productId, v.variantId);
+                      }}
+                      className={`btn btn-xs ${isSelected ? 'btn-primary' : 'btn-secondary'}`}
+                      style={{ borderRadius: '20px' }}
+                    >
+                      🧩 {v.variantName}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             {ledgerLoading ? (
               <div style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted)' }}>

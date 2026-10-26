@@ -232,8 +232,8 @@ Setiap agent menyerahkan: daftar file yang berubah, task ID, keputusan/asumsi, t
 | M7   | Revisi Komprehensif & Modul Ekstensi Operasional            | [x]    | M6         | Multi-outlet guard, FEFO auto-split, Z-Report dual format, & 21 item sistem   |
 | M8   | Laporan Terpadu, Hardware Kasir, Akuntansi, & Hardening     | [x]    | M7         | BI reports, direct ESC/POS, cash drawer, clean DB, Docker, DR drill, UAT      |
 | M8.5 | Peningkatan Tipe Penjualan SSoT, AP Aging & Stabilitas UI/UX| [x]    | M8         | SalesOrderType enum, AP aging dashboard, ActionMenu portal, loyalty void guard|
-| M9   | Matriks Varian Produk & Penyesuaian Harga Dinamis (+/-)     | [ ]    | M8.5       | Master atribut/nilai, template produk, extra price (+/-), generator varian, menu varian, dan integrasi POS kasir & stok |
-| M10  | Pembaruan Tanggal Kedaluwarsa & Lot Baru via Opname/Adj     | [ ]    | M9         | Tambah baris fleksibel, lot baru in-line, edit expired date lot existing, validasi supervisor & audit log |
+| M9   | Matriks Varian Produk & Penyesuaian Harga Dinamis (+/-)     | [x]    | M8.5       | Master atribut/nilai, template produk, extra price (+/-), generator varian, menu varian, dan integrasi POS kasir & stok |
+| M10  | Pembaruan Tanggal Kedaluwarsa & Lot Baru via Opname/Adj     | [x]    | M9         | Tambah baris fleksibel, lot baru in-line, edit expired date lot existing, validasi supervisor & audit log |
 | M11  | Permintaan Barang Cabang ke DC, Dual Approval & Batch Kirim | [ ]    | M10        | Permintaan barang SSoT toko, dual approval bertingkat, auto-generate Transfer OUT & IN, lapor gagal kirim, retur dual-validasi, & delivery batch armada/driver |
 
 ## Next Execution Slice
@@ -715,42 +715,52 @@ Fase pembangunan inti (M0 hingga M8) serta peningkatan arsitektur M8.5 telah dis
 
 ---
 
-## M10 - Pembaruan Tanggal Kedaluwarsa & Lot Baru via Opname dan Penyesuaian Stok
+## M10 - Pembaruan Tanggal Kedaluwarsa, Lot Baru via Penyesuaian/Opname & Valuasi HPP Outlet Varian
 
 **Agent utama:** Inventory Agent, Warehouse Agent, QA Agent, Security/Audit Agent, Frontend UX Agent.
-**Status:** Ready to Start (Siap Dimulai)
+**Status:** Completed (Selesai)
 
-- [ ] M10-001 **Penambahan Baris Fleksibel pada Opname & Penyesuaian Stok**:
-  - Pada antarmuka Stock Opname fisik (`/inventory/opname`) dan Penyesuaian Stok (`/inventory/adjustments`), penambahan tombol `"+ Tambah Baris Penyesuaian"`.
+- [x] M10-001 **Penambahan Baris Fleksibel pada Opname & Penyesuaian Stok**:
+  - Pada antarmuka Stock Opname fisik (`/inventory/opname`) dan Penyesuaian Stok (`/inventory/adjustments`), penambahan tombol `"+ Tambah Baris Hitung Fisik"`.
   - Form seleksi baris dinamis: Nama Produk (searchable select), Varian (dropdown dinamis jika produk memiliki varian), dan Nomor Lot (dropdown).
 
-- [ ] M10-002 **Fitur Tambah Lot/Batch Baru secara In-line**:
+- [x] M10-002 **Fitur Tambah Lot/Batch Baru & Auto-Generate Nomor Lot dari Tanggal Kedaluwarsa**:
   - Jika produk yang dipilih memiliki konfigurasi tracking lot aktif (`isLotTracked === true` atau `isExpiryTracked === true`) dan bertipe `STORABLE`:
-  - Dropdown lot menyediakan opsi khusus `"+ Tambah Lot / Batch Baru"`.
-  - Menampilkan input Nomor Lot Baru (*newLotNumber*) dan Tanggal Kedaluwarsa Wajib (*newExpiryDate*), serta Tanggal Produksi (*manufactureDate*, opsional).
+  - Dropdown lot menyediakan opsi `"+ Buat Lot / Batch Baru"`.
+  - **Auto-Generate Nomor Lot**: Pemilihan tanggal kedaluwarsa secara otomatis menghasilkan nomor lot dengan format standar `${SKU}-${YYYYMMDD}-${SEQ}` (contoh: `VAR01-20261130-01`), dengan tombol generate ulang dan opsi kustomisasi nomor lot.
 
-- [ ] M10-003 **Pembaruan Tanggal Kedaluwarsa pada Lot Existing**:
-  - Jika petugas memilih nomor lot yang sudah ada di sistem (*existing lot*), sistem menampilkan tanggal kedaluwarsa saat ini dan mengaktifkan kolom input **"Tanggal Kedaluwarsa Baru"** (*editable*).
-  - Mengakomodasi kebutuhan koreksi fisik jika terjadi salah input tanggal kedaluwarsa saat penerimaan barang dari supplier (GRN) atau sertifikasi perpanjangan masa simpan batch.
+- [x] M10-003 **Ketetapan Imutabilitas Lot Existing & Koreksi via Penambahan Baris Penyesuaian**:
+  - **Prinsip Imutabilitas Ledger**: Tidak ada proses update langsung (*in-place mutation*) tanggal kedaluwarsa pada master `ProductLot` existing.
+  - Tanggal kedaluwarsa pada baris lot existing berstatus *read-only* dengan badge panduan sistem.
+  - Alur koreksi perbedaan tanggal fisik dilakukan murni melalui mekanisme penyesuaian persediaan (*Stock Adjustment*):
+    - Baris lot lama dikurangi kuantitas hitungnya sesuai fisik aktual (misal: 200 $\to$ 100 pcs untuk tanggal 1).
+    - Ditambahkan baris hitung fisik baru untuk lot bertanggal baru (tanggal 2, nomor lot ter-generate otomatis) sebanyak 100 pcs.
+    - Sistem menghasilkan rekonsiliasi mutasi penyesuaian (+/-) per kohor lot tanpa merusak integritas data historis lot.
 
-- [ ] M10-004 **Validasi Integritas Tanggal, Disposisi Afkir & Otorisasi PIN Supervisor**:
+- [x] M10-004 **Validasi Integritas Tanggal, Disposisi Afkir & Otorisasi PIN Supervisor**:
   - Validasi ketat: Tanggal kedaluwarsa baru tidak boleh berada di masa lampau (*past date*), kecuali jika disertai opsi checklist khusus `"Barang Rusak/Kedaluwarsa (Afkir)"` yang secara otomatis mengarahkan kuantitas ke penyesuaian minus/pembuangan persediaan.
   - Memerlukan otorisasi PIN Supervisor sebelum sesi opname dapat direkonsiliasi (*reconciled*) atau dokumen penyesuaian disetujui (*approved*).
 
-- [ ] M10-005 **Sinkronisasi Atomik Master `ProductLot` & Jejak Audit Lengkap**:
-  - Eksekusi rekonsiliasi/approval secara atomik memperbarui record `ProductLot.expiryDate` atau membuat record `ProductLot` baru di database.
+- [x] M10-005 **Sinkronisasi Atomik Master `ProductLot` & Jejak Audit Lengkap**:
+  - Eksekusi rekonsiliasi/approval secara atomik mendaftarkan record `ProductLot` baru untuk lot baru di database.
   - Pembentukan mutasi `StockMovement` bertipe `OPNAME_ADJUSTMENT` atau `ADJUSTMENT_IN`/`ADJUSTMENT_OUT` yang mengikat `lotId` dan `variantId`.
-  - Pencatatan otomatis ke `audit_logs` dengan metadata lengkap: `oldExpiryDate`, `newExpiryDate`, `lotNumber`, `actorUserId`, `reason`, dan `sourceDocNumber`.
+  - Pencatatan otomatis ke `audit_logs` dengan metadata lengkap: `lotNumber`, `expiryDate`, `actorUserId`, `reason`, dan `sourceDocNumber`.
   - Penegakan permission RBAC: `inventory:opname:edit-expiry` dan `inventory:adj:edit-expiry`.
 
-**M10 exit check:** Penyesuaian stok dan opname dapat menambahkan baris baru dengan pemilihan lot existing atau pembuatan lot baru, pengeditan expired date tersinkronisasi ke master lot, validasi tanggal lampau dan otorisasi supervisor aktif, serta audit trail mencatat histori perubahan dengan lengkap.
+- [x] M10-006 **Dukungan Nilai Valuasi HPP Outlet & Penyesuaian Valuasi pada Varian Produk**:
+  - Pembuatan tabel database `ProductVariantOutletPrice` (`variantId`, `outletId`, `valuationCost`, `purchasePrice`, `sellingPrice`, `taxRate`, `minStock`, `maxStock`, `isActive`).
+  - Sinkronisasi otomatis (*auto-seed*) konfigurasi outlet varian dari harga master varian saat diakses.
+  - Antarmuka manajemen varian (`/catalog/variants`) dilengkapi filter outlet, kolom HPP / Valuasi Outlet, modal edit outlet pricing, dan modal aksi cepat *"⚡ Sesuaikan Valuasi HPP"*.
+  - Eksekusi penyesuaian valuasi membentuk mutasi `StockMovement` bertipe `ADJUSTMENT_IN` dengan `quantity: 0`, `unitCost: valuationCost`, referensi `VALUATION_ADJUSTMENT`, dan pencatatan jejak audit.
+
+**M10 exit check:** Penyesuaian stok dan opname dapat menambahkan baris baru dengan lot existing (read-only expired) atau pembuatan lot baru dengan nomor auto-generate dari tanggal expired, rekonsiliasi perbedaan tanggal via penyesuaian baris baru, otorisasi supervisor aktif, audit trail tercatat lengkap, serta varian produk mendukung konfigurasi nilai valuasi HPP dan penyesuaian valuasi per-outlet.
 
 ---
 
 ## M11 - Rantai Pasok Terpadu: Permintaan Barang Toko ke DC, Dual Approval, Dual Document, Gagal Kirim, Retur & Batch Armada
 
 **Agent utama:** Logistics/SupplyChain Agent, Inventory Agent, Multi-Outlet Agent, QA Agent, Frontend UX Agent, Security Agent.
-**Status:** Not Started (Menunggu M10)
+**Status:** Ready to Start (Siap Dimulai)
 
 - [ ] M11-001 **Inisiasi Dokumen Permintaan Barang (*Stock Requisition*)**:
   - Pembuatan modul baru Permintaan Barang Cabang (`/inventory/requisitions`).
@@ -924,6 +934,7 @@ Sebuah task hanya boleh diubah menjadi `[x]` jika:
 | 2026-10-08 | M8.5 AP Aging & Financial Settlement Expansion | Penambahan halaman AP Aging (`/finance/ap-aging`), integrasi alur pelunasan tagihan supplier (`/procurement/bills` & `/procurement/payments`), dan ekspansi modul faktur piutang penjualan | UI/UX keuangan operasional lengkap | Project owner |
 | 2026-10-12 | M8.5 SSoT SalesOrderType, ActionMenu Portal & Void Guard | Penambahan enum `SalesOrderType` (`POS_DIRECT`, `TOP_CREDIT`, `DIRECT_SALE`), migrasi `ActionMenu` ke React `createPortal` dengan proteksi viewport collision, rollback dua arah poin loyalti saat Void, dan preservasi diskon faktur | Integritas data & reliabilitas UI 100% | Project owner |
 | 2026-10-25 | M9 Perencanaan Varian, Expired & Permintaan Barang DC | Perumusan konsep dan arsitektur teknis lengkap M9: Master Atribut & Matriks Varian Otomatis dengan Price Extra (+/-), Update Tanggal Expired & Lot via Opname/Adjustment, Alur Permintaan Barang Toko ke DC dengan Dual Role Approval, Dual Document (Transfer OUT & IN), Lapor Gagal Kirim, Retur Cabang Dual Validasi, dan Delivery Batch Armada & Driver | Dokumen rencana teknis terbit di `m9_execution_plan_variants_expiry_requisitions.md` | Antigravity |
+| 2026-10-26 | M10 Pembaruan Tanggal Kedaluwarsa & Lot Baru via Opname | 1) Backend DTO & Service: Dukungan `variantId`, `newLotNumber`, dan `newExpiryDate` pada baris opname dan penyesuaian stok; pembuatan lot baru otomatis dan update `expiryDate` atomik ke `ProductLot` dengan jejak audit log (`product_lot.update_expiry`). 2) Frontend Pelaksanaan Opname (`/inventory/opname`): Dialog `+ Tambah Baris Hitung Fisik` dengan seleksi Varian Produk dan pilihan Lot Terdaftar / Buat Lot Baru; Pengeditan tanggal kedaluwarsa inline per baris lot; Tombol aksi cepat `⚡ Set Semua = Sistem` dan `🔄 Kosongkan (Blind Count)`; Filter tab selisih (`Semua`, `⚠️ Ada Selisih`, `✅ Sesuai`); Kartu ringkasan KPI selisih & valuasi dampak finansial; dan Otorisasi Supervisor dengan PIN (BR-009). | Typecheck API & Web 0 error, build lulus | Antigravity |
 
 
 

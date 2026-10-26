@@ -9,6 +9,7 @@ import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import type {
   AdjustValuationCostDto,
+  AdjustVariantValuationCostDto,
   CopyProductOutletFieldDto,
   CreateBrandDto,
   CreateCategoryDto,
@@ -29,6 +30,7 @@ import type {
   UpdateUomDto,
   UpsertProductOutletPriceDto,
   UpsertProductWarehouseDto,
+  UpsertVariantOutletPriceDto,
 } from './catalog.dto';
 
 @Injectable()
@@ -408,7 +410,7 @@ export class CatalogService {
             },
           },
           variants: {
-            where: { isActive: true },
+            where: query?.includeInactiveVariants ? undefined : { isActive: true },
             include: {
               combinations: {
                 include: {
@@ -515,7 +517,7 @@ export class CatalogService {
     };
   }
 
-  async getProductById(actorUserId: string, productId: string) {
+  async getProductById(actorUserId: string, productId: string, warehouseId?: string) {
     const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
     const product = await this.prisma.product.findFirst({
       where: { id: productId, organizationId: actor.organizationId },
@@ -534,7 +536,7 @@ export class CatalogService {
           include: { outlet: true },
         },
         uomConversions: { include: { fromUom: true, toUom: true } },
-        stockBalances: true,
+        stockBalances: warehouseId ? { where: { warehouseId } } : true,
         attributeLines: {
           include: {
             attribute: true,
@@ -556,7 +558,7 @@ export class CatalogService {
                 },
               },
             },
-            stockBalances: true,
+            stockBalances: warehouseId ? { where: { warehouseId } } : true,
           },
           orderBy: { sku: 'asc' },
         },
@@ -565,7 +567,7 @@ export class CatalogService {
             componentProduct: {
               include: {
                 baseUom: true,
-                stockBalances: true,
+                stockBalances: warehouseId ? { where: { warehouseId } } : true,
               },
             },
           },
@@ -674,7 +676,6 @@ export class CatalogService {
           },
         },
         variants: {
-          where: { isActive: true },
           include: {
             combinations: {
               include: {
@@ -2569,8 +2570,8 @@ export class CatalogService {
     if (query.productId) {
       where.productId = query.productId;
     }
-    if (query.isActive !== undefined) {
-      where.isActive = Boolean(query.isActive);
+    if (query.isActive !== undefined && query.isActive !== null && (query.isActive as any) !== '') {
+      where.isActive = String(query.isActive) === 'true' || query.isActive === true || (query.isActive as any) === 1;
     }
     if (query.search) {
       where.OR = [
@@ -2595,7 +2596,12 @@ export class CatalogService {
               },
             },
           },
-          stockBalances: true,
+          stockBalances: query.outletId
+            ? { where: { warehouse: { outletId: query.outletId } } }
+            : true,
+          outletPrices: {
+            include: { outlet: true },
+          },
         },
         orderBy: [{ product: { name: 'asc' } }, { sku: 'asc' }],
         skip,
@@ -2605,6 +2611,10 @@ export class CatalogService {
     ]);
 
     const formatted = items.map((variant) => {
+      const targetOutletPrice = query.outletId
+        ? variant.outletPrices?.find((op) => op.outletId === query.outletId)
+        : null;
+
       const availableStock = variant.stockBalances?.reduce(
         (sum, sb) => sum + (sb.qtyAvailable ?? sb.qtyOnHand ?? 0),
         0,
@@ -2618,6 +2628,8 @@ export class CatalogService {
         ...variant,
         name: variant.variantName,
         priceExtra: variant.priceExtraTotal,
+        finalPrice: targetOutletPrice?.sellingPrice ?? variant.finalPrice,
+        costPrice: targetOutletPrice?.purchasePrice ?? targetOutletPrice?.valuationCost ?? variant.costPrice,
         stockOnHand: quantityOnHand,
         stockAvailable: availableStock,
         availableStock,
@@ -2651,6 +2663,9 @@ export class CatalogService {
           },
         },
         stockBalances: true,
+        outletPrices: {
+          include: { outlet: true },
+        },
       },
     });
     if (!variant) throw new NotFoundException(`Product variant with ID ${id} not found`);
@@ -2751,4 +2766,210 @@ export class CatalogService {
 
     return updated;
   }
+
+  // ----------------------------------------------------
+  // VARIANT OUTLET-SPECIFIC PRICES & VALUATION HPP
+  // ----------------------------------------------------
+
+  async getVariantOutletPrices(actorUserId: string, variantId: string) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const variant = await this.prisma.productVariant.findFirst({
+      where: { id: variantId, organizationId: actor.organizationId },
+      include: { product: true },
+    });
+    if (!variant) throw new NotFoundException(`Product variant with ID ${variantId} not found`);
+
+    const allOutlets = await this.prisma.outlet.findMany({
+      where: { organizationId: actor.organizationId },
+      orderBy: { name: 'asc' },
+    });
+
+    const prices = await this.prisma.productVariantOutletPrice.findMany({
+      where: { variantId },
+      include: { outlet: true },
+    });
+
+    const priceMap = new Map(prices.map((p) => [p.outletId, p]));
+
+    // Ensure all outlets are represented
+    const result = await Promise.all(
+      allOutlets.map(async (outlet) => {
+        const existing = priceMap.get(outlet.id);
+        if (existing) return existing;
+        // Auto-seed missing variant outlet price
+        return this.prisma.productVariantOutletPrice.upsert({
+          where: { variantId_outletId: { variantId, outletId: outlet.id } },
+          create: {
+            variantId,
+            outletId: outlet.id,
+            sellingPrice: variant.finalPrice || variant.product.baseSellingPrice,
+            purchasePrice: variant.costPrice || variant.product.basePurchasePrice,
+            valuationCost: variant.costPrice || variant.product.basePurchasePrice,
+            isActive: true,
+          },
+          update: {},
+          include: { outlet: true },
+        });
+      }),
+    );
+
+    return result;
+  }
+
+  async upsertVariantOutletPrice(
+    actorUserId: string,
+    variantId: string,
+    outletId: string,
+    dto: UpsertVariantOutletPriceDto,
+  ) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+
+    const variant = await this.prisma.productVariant.findFirst({
+      where: { id: variantId, organizationId: actor.organizationId },
+      include: { product: true },
+    });
+    if (!variant) throw new NotFoundException(`Product variant with ID ${variantId} not found`);
+
+    const outlet = await this.prisma.outlet.findFirst({
+      where: { id: outletId, organizationId: actor.organizationId },
+    });
+    if (!outlet) throw new NotFoundException(`Outlet with ID ${outletId} not found`);
+
+    const updated = await this.prisma.productVariantOutletPrice.upsert({
+      where: {
+        variantId_outletId: {
+          variantId,
+          outletId,
+        },
+      },
+      update: {
+        purchasePrice: dto.purchasePrice !== undefined ? (dto.purchasePrice !== null ? Number(dto.purchasePrice) : null) : undefined,
+        sellingPrice: dto.sellingPrice !== undefined ? (dto.sellingPrice !== null ? Number(dto.sellingPrice) : null) : undefined,
+        valuationCost: dto.valuationCost !== undefined ? (dto.valuationCost !== null ? Number(dto.valuationCost) : null) : undefined,
+        taxRate: dto.taxRate !== undefined ? (dto.taxRate !== null ? Number(dto.taxRate) : null) : undefined,
+        minStock: dto.minStock !== undefined ? (dto.minStock !== null ? Number(dto.minStock) : null) : undefined,
+        maxStock: dto.maxStock !== undefined ? (dto.maxStock !== null ? Number(dto.maxStock) : null) : undefined,
+        isActive: dto.isActive !== undefined ? Boolean(dto.isActive) : undefined,
+      },
+      create: {
+        variantId,
+        outletId,
+        purchasePrice: dto.purchasePrice !== undefined && dto.purchasePrice !== null ? Number(dto.purchasePrice) : (variant.costPrice || variant.product.basePurchasePrice),
+        sellingPrice: dto.sellingPrice !== undefined && dto.sellingPrice !== null ? Number(dto.sellingPrice) : (variant.finalPrice || variant.product.baseSellingPrice),
+        valuationCost: dto.valuationCost !== undefined && dto.valuationCost !== null ? Number(dto.valuationCost) : (variant.costPrice || variant.product.basePurchasePrice),
+        taxRate: dto.taxRate !== undefined && dto.taxRate !== null ? Number(dto.taxRate) : null,
+        minStock: dto.minStock !== undefined && dto.minStock !== null ? Number(dto.minStock) : null,
+        maxStock: dto.maxStock !== undefined && dto.maxStock !== null ? Number(dto.maxStock) : null,
+        isActive: dto.isActive !== undefined ? Boolean(dto.isActive) : true,
+      },
+      include: { outlet: true },
+    });
+
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId,
+      action: 'catalog.variant.outlet_price_update',
+      entityType: 'ProductVariantOutletPrice',
+      entityId: updated.id,
+      metadata: { variantId, outletId, outletCode: outlet.code, fieldsUpdated: Object.keys(dto) },
+    });
+
+    return updated;
+  }
+
+  async adjustVariantValuation(
+    actorUserId: string,
+    variantId: string,
+    outletId: string,
+    dto: AdjustVariantValuationCostDto,
+  ) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+
+    const variant = await this.prisma.productVariant.findFirst({
+      where: { id: variantId, organizationId: actor.organizationId },
+      include: { product: true },
+    });
+    if (!variant) throw new NotFoundException(`Product variant with ID ${variantId} not found`);
+
+    const outlet = await this.prisma.outlet.findFirst({
+      where: { id: outletId, organizationId: actor.organizationId },
+    });
+    if (!outlet) throw new NotFoundException(`Outlet with ID ${outletId} not found`);
+
+    const updatedPrice = await this.prisma.productVariantOutletPrice.upsert({
+      where: {
+        variantId_outletId: {
+          variantId,
+          outletId,
+        },
+      },
+      create: {
+        variantId,
+        outletId,
+        sellingPrice: variant.finalPrice || variant.product.baseSellingPrice,
+        purchasePrice: variant.costPrice || variant.product.basePurchasePrice,
+        valuationCost: Number(dto.valuationCost),
+        isActive: true,
+      },
+      update: {
+        valuationCost: Number(dto.valuationCost),
+      },
+      include: { outlet: true },
+    });
+
+    // Find warehouse for this outlet to record stock movement
+    const warehouse = (await this.prisma.warehouse.findFirst({
+      where: { outletId, organizationId: actor.organizationId },
+    })) || (await this.prisma.warehouse.findFirst({
+      where: { organizationId: actor.organizationId },
+    }));
+
+    if (warehouse) {
+      // Find current stock balance to calculate total valuation
+      const stockBalance = await this.prisma.stockBalance.findFirst({
+        where: { variantId, warehouseId: warehouse.id },
+      });
+      const qty = stockBalance ? stockBalance.qtyOnHand : 0;
+      const totalValuation = qty * Number(dto.valuationCost);
+
+      await this.prisma.stockMovement.create({
+        data: {
+          organizationId: actor.organizationId,
+          warehouseId: warehouse.id,
+          productId: variant.productId,
+          variantId: variant.id,
+          movementType: 'ADJUSTMENT_IN',
+          quantity: 0,
+          unitCost: Number(dto.valuationCost),
+          totalCost: totalValuation,
+          referenceType: 'VALUATION_ADJUSTMENT',
+          referenceId: `VAL-VAR-${outlet.code || 'OUTLET'}-${Date.now().toString().slice(-6)}`,
+          notes: dto.reason || `Penyesuaian nilai valuasi varian ${variant.variantName} menjadi ${dto.valuationCost} untuk outlet ${outlet.name}`,
+          actorUserId,
+        },
+      });
+    }
+
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId,
+      action: 'catalog.variant.adjust_valuation',
+      entityType: 'ProductVariantOutletPrice',
+      entityId: updatedPrice.id,
+      metadata: {
+        variantId,
+        variantSku: variant.sku,
+        outletId,
+        outletCode: outlet.code,
+        newValuationCost: dto.valuationCost,
+        reason: dto.reason,
+      },
+    });
+
+    return {
+      message: `Nilai valuasi HPP varian berhasil disesuaikan menjadi Rp ${Number(dto.valuationCost).toLocaleString('id-ID')}`,
+      price: updatedPrice,
+    };
+  }
 }
+

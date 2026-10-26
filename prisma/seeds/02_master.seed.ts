@@ -410,13 +410,69 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
     });
   }
 
-  // 11. PRODUCTS CATALOG WITH LOTS & OUTLET PRICING
-  const cosmeticProducts = [
+  // 10.5. PRODUCT ATTRIBUTES & VALUES
+  console.log('🎨 Seeding Master Product Attributes & Values (Shade, Size, Finish)...');
+  const attributesData = [
     {
-      sku: 'SKT-CERAMIDE-30G',
+      code: 'ATTR_SHADE',
+      name: 'Warna / Shade',
+      displayType: 'COLOR',
+      values: [
+        { code: 'SHADE_01', name: '01 Brown Dreamer', colorHex: '#8B4513', sortOrder: 1 },
+        { code: 'SHADE_02', name: '02 Joyful Orange', colorHex: '#FF8C00', sortOrder: 2 },
+        { code: 'SHADE_03', name: '03 Rose Ballerina', colorHex: '#E06666', sortOrder: 3 },
+        { code: 'SHADE_117', name: '117 Groundbreaker', colorHex: '#B22222', sortOrder: 4 },
+        { code: 'SHADE_220', name: '220 Ambitious', colorHex: '#800000', sortOrder: 5 },
+        { code: 'SHADE_130', name: '130 Self-Starter', colorHex: '#C04000', sortOrder: 6 },
+        { code: 'SHADE_C01', name: '01 Perle (Fair Light)', colorHex: '#F5DEB3', sortOrder: 7 },
+        { code: 'SHADE_C02', name: '02 Coco (Medium Warm)', colorHex: '#DEB887', sortOrder: 8 },
+        { code: 'SHADE_C03', name: '03 Nina (Tan Warm)', colorHex: '#D2B48C', sortOrder: 9 },
+      ],
+    },
+    {
+      code: 'ATTR_SIZE',
+      name: 'Ukuran Kemasan',
+      displayType: 'BUTTON',
+      values: [
+        { code: 'SIZE_30G', name: '30g', colorHex: null, sortOrder: 1 },
+        { code: 'SIZE_50G', name: '50g', colorHex: null, sortOrder: 2 },
+        { code: 'SIZE_80G', name: '80g', colorHex: null, sortOrder: 3 },
+        { code: 'SIZE_100ML', name: '100ml', colorHex: null, sortOrder: 4 },
+      ],
+    },
+  ];
+
+  const attrMap = new Map<string, string>();
+  const attrValueMap = new Map<string, string>();
+
+  for (const attr of attributesData) {
+    const a = await prisma.productAttribute.upsert({
+      where: { organizationId_code: { organizationId, code: attr.code } },
+      update: { name: attr.name, displayType: attr.displayType },
+      create: { organizationId, code: attr.code, name: attr.name, displayType: attr.displayType },
+    });
+    attrMap.set(attr.code, a.id);
+
+    for (const val of attr.values) {
+      const v = await prisma.productAttributeValue.upsert({
+        where: { attributeId_code: { attributeId: a.id, code: val.code } },
+        update: { name: val.name, colorHex: val.colorHex, sortOrder: val.sortOrder },
+        create: { organizationId, attributeId: a.id, code: val.code, name: val.name, colorHex: val.colorHex, sortOrder: val.sortOrder },
+      });
+      attrValueMap.set(val.code, v.id);
+    }
+  }
+
+  // 11. PRODUCTS CATALOG WITH VARIANTS, LOTS & OUTLET PRICING
+  const cosmeticProducts = [
+    // -------------------------------------------------------------
+    // Product 1 (Multi-Variant): Skintific Ceramide Moisture Gel (Sizes)
+    // -------------------------------------------------------------
+    {
+      sku: 'SKT-CERAMIDE-GEL',
       code: 'PRD-SKT-001',
-      name: 'Skintific 5X Ceramide Barrier Moisture Gel 30g',
-      barcode: '8991234560011',
+      name: 'Skintific 5X Ceramide Barrier Moisture Gel',
+      barcode: '8991234560010',
       description: 'Pelembap wajah dengan 5 tipe Ceramide untuk memperbaiki dan menjaga skin barrier.',
       categoryCode: 'SKIN_MOIST',
       brandCode: 'SKINTIFIC',
@@ -424,12 +480,261 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       baseSellingPrice: 139000,
       basePurchasePrice: 85000,
       isLotTracked: true,
-      lots: [
-        { lotNumber: 'LOT-SKT-26A01', manufactureDate: new Date('2025-10-01'), expiryDate: new Date('2027-10-31'), supplierCode: 'SUP_SKINTIFIC' },
-        { lotNumber: 'LOT-SKT-26B02', manufactureDate: new Date('2026-01-15'), expiryDate: new Date('2028-06-30'), supplierCode: 'SUP_SKINTIFIC' },
-        { lotNumber: 'LOT-SKT-26C03', manufactureDate: new Date('2026-03-20'), expiryDate: new Date('2028-12-31'), supplierCode: 'SUP_SKINTIFIC' },
+      hasVariants: true,
+      attributeLines: [
+        {
+          attributeCode: 'ATTR_SIZE',
+          valueCodes: [
+            { code: 'SIZE_30G', priceExtra: 0 },
+            { code: 'SIZE_80G', priceExtra: 110000 },
+          ],
+        },
+      ],
+      variants: [
+        {
+          sku: 'SKT-CERAMIDE-30G',
+          variantName: '30g (Travel Size)',
+          barcode: '8991234560011',
+          priceExtraTotal: 0,
+          finalPrice: 139000,
+          costPrice: 85000,
+          weight: 120,
+          attributeValueCodes: ['SIZE_30G'],
+          lots: [
+            { lotNumber: 'LOT-SKT-30G-26A', manufactureDate: new Date('2025-10-01'), expiryDate: new Date('2027-10-31'), supplierCode: 'SUP_SKINTIFIC' },
+            { lotNumber: 'LOT-SKT-30G-26B', manufactureDate: new Date('2026-01-15'), expiryDate: new Date('2028-06-30'), supplierCode: 'SUP_SKINTIFIC' },
+          ],
+          outletPrices: {
+            TP_STORE: { purchasePrice: 87000, sellingPrice: 142000, valuationCost: 87000 },
+          },
+        },
+        {
+          sku: 'SKT-CERAMIDE-80G',
+          variantName: '80g (Jumbo Jar)',
+          barcode: '8991234560012',
+          priceExtraTotal: 110000,
+          finalPrice: 249000,
+          costPrice: 155000,
+          weight: 260,
+          attributeValueCodes: ['SIZE_80G'],
+          lots: [
+            { lotNumber: 'LOT-SKT-80G-26A', manufactureDate: new Date('2026-03-20'), expiryDate: new Date('2028-12-31'), supplierCode: 'SUP_SKINTIFIC' },
+          ],
+        },
       ],
     },
+    // -------------------------------------------------------------
+    // Product 2 (Multi-Variant): Wardah Colorfit Velvet Matte Lip (Shades)
+    // -------------------------------------------------------------
+    {
+      sku: 'WRD-COLORFIT-LIP',
+      code: 'PRD-WRD-001',
+      name: 'Wardah Colorfit Velvet Matte Lip Mousse',
+      barcode: '8991234560030',
+      description: 'Lip mousse nyaman dengan hasil powdery velvet transferproof dan pigmented.',
+      categoryCode: 'MKP_LIP',
+      brandCode: 'WARDAH',
+      uomCode: 'TUBE',
+      baseSellingPrice: 79000,
+      basePurchasePrice: 45000,
+      isLotTracked: true,
+      hasVariants: true,
+      attributeLines: [
+        {
+          attributeCode: 'ATTR_SHADE',
+          valueCodes: [
+            { code: 'SHADE_01', priceExtra: 0 },
+            { code: 'SHADE_02', priceExtra: 0 },
+            { code: 'SHADE_03', priceExtra: 3000 },
+          ],
+        },
+      ],
+      // Parent lot to demonstrate Saldo Induk Non-Varian branch
+      lots: [
+        { lotNumber: 'LOT-WRD-PARENT-26', manufactureDate: new Date('2025-07-01'), expiryDate: new Date('2027-08-31'), supplierCode: 'SUP_PARAGON' },
+      ],
+      variants: [
+        {
+          sku: 'WRD-LIP-01',
+          variantName: '01 Brown Dreamer',
+          barcode: '8991234560035',
+          priceExtraTotal: 0,
+          finalPrice: 79000,
+          costPrice: 45000,
+          weight: 50,
+          attributeValueCodes: ['SHADE_01'],
+          lots: [
+            { lotNumber: 'LOT-WRD-01-26A', manufactureDate: new Date('2025-09-10'), expiryDate: new Date('2027-10-15'), supplierCode: 'SUP_PARAGON' },
+            { lotNumber: 'LOT-WRD-01-26B', manufactureDate: new Date('2026-01-20'), expiryDate: new Date('2028-01-31'), supplierCode: 'SUP_PARAGON' },
+          ],
+        },
+        {
+          sku: 'WRD-LIP-02',
+          variantName: '02 Joyful Orange',
+          barcode: '8991234560036',
+          priceExtraTotal: 0,
+          finalPrice: 79000,
+          costPrice: 45000,
+          weight: 50,
+          attributeValueCodes: ['SHADE_02'],
+          lots: [
+            { lotNumber: 'LOT-WRD-02-26A', manufactureDate: new Date('2025-10-01'), expiryDate: new Date('2027-11-15'), supplierCode: 'SUP_PARAGON' },
+          ],
+        },
+        {
+          sku: 'WRD-LIP-03',
+          variantName: '03 Rose Ballerina',
+          barcode: '8991234560037',
+          priceExtraTotal: 3000,
+          finalPrice: 82000,
+          costPrice: 46000,
+          weight: 50,
+          attributeValueCodes: ['SHADE_03'],
+          lots: [
+            { lotNumber: 'LOT-WRD-03-26A', manufactureDate: new Date('2026-02-15'), expiryDate: new Date('2028-02-28'), supplierCode: 'SUP_PARAGON' },
+          ],
+        },
+      ],
+    },
+    // -------------------------------------------------------------
+    // Product 3 (Multi-Variant): Maybelline Superstay Matte Ink (Shades)
+    // -------------------------------------------------------------
+    {
+      sku: 'MAY-STAY-INK',
+      code: 'PRD-MAY-001',
+      name: 'Maybelline Superstay Matte Ink Liquid Lipstick',
+      barcode: '8991234560040',
+      description: 'Lipstick cair tahan lama hingga 16 jam dengan formula transferproof dan waterproof.',
+      categoryCode: 'MKP_LIP',
+      brandCode: 'MAYBELLINE',
+      uomCode: 'TUBE',
+      baseSellingPrice: 135000,
+      basePurchasePrice: 78000,
+      isLotTracked: true,
+      hasVariants: true,
+      attributeLines: [
+        {
+          attributeCode: 'ATTR_SHADE',
+          valueCodes: [
+            { code: 'SHADE_117', priceExtra: 0 },
+            { code: 'SHADE_220', priceExtra: 0 },
+            { code: 'SHADE_130', priceExtra: 0 },
+          ],
+        },
+      ],
+      variants: [
+        {
+          sku: 'MAY-STAY-117',
+          variantName: '117 Groundbreaker',
+          barcode: '8991234560042',
+          priceExtraTotal: 0,
+          finalPrice: 135000,
+          costPrice: 78000,
+          weight: 60,
+          attributeValueCodes: ['SHADE_117'],
+          lots: [
+            { lotNumber: 'LOT-MAY-117-26A', manufactureDate: new Date('2025-11-01'), expiryDate: new Date('2028-02-28'), supplierCode: 'SUP_LOREAL' },
+          ],
+        },
+        {
+          sku: 'MAY-STAY-220',
+          variantName: '220 Ambitious',
+          barcode: '8991234560043',
+          priceExtraTotal: 0,
+          finalPrice: 135000,
+          costPrice: 78000,
+          weight: 60,
+          attributeValueCodes: ['SHADE_220'],
+          lots: [
+            { lotNumber: 'LOT-MAY-220-26A', manufactureDate: new Date('2026-02-10'), expiryDate: new Date('2028-07-31'), supplierCode: 'SUP_LOREAL' },
+          ],
+        },
+        {
+          sku: 'MAY-STAY-130',
+          variantName: '130 Self-Starter',
+          barcode: '8991234560044',
+          priceExtraTotal: 0,
+          finalPrice: 135000,
+          costPrice: 78000,
+          weight: 60,
+          attributeValueCodes: ['SHADE_130'],
+          lots: [
+            { lotNumber: 'LOT-MAY-130-26A', manufactureDate: new Date('2026-03-01'), expiryDate: new Date('2028-09-30'), supplierCode: 'SUP_LOREAL' },
+          ],
+        },
+      ],
+    },
+    // -------------------------------------------------------------
+    // Product 4 (Multi-Variant): Somethinc Hooman Cushion (Shades)
+    // -------------------------------------------------------------
+    {
+      sku: 'SMT-CUSHION-HOOMAN',
+      code: 'PRD-SMT-002',
+      name: 'Somethinc Hooman Breathable UV Cushion SPF 35 PA++++',
+      barcode: '8991234560060',
+      description: 'Mesh cushion dengan coverage tinggi, breathable finish, dan anti-bakteri.',
+      categoryCode: 'MKP_FACE',
+      brandCode: 'SOMETHINC',
+      uomCode: 'JAR',
+      baseSellingPrice: 185000,
+      basePurchasePrice: 110000,
+      isLotTracked: true,
+      hasVariants: true,
+      attributeLines: [
+        {
+          attributeCode: 'ATTR_SHADE',
+          valueCodes: [
+            { code: 'SHADE_C01', priceExtra: 0 },
+            { code: 'SHADE_C02', priceExtra: 0 },
+            { code: 'SHADE_C03', priceExtra: 0 },
+          ],
+        },
+      ],
+      variants: [
+        {
+          sku: 'SMT-CUSH-01',
+          variantName: '01 Perle (Fair Light)',
+          barcode: '8991234560065',
+          priceExtraTotal: 0,
+          finalPrice: 185000,
+          costPrice: 110000,
+          weight: 90,
+          attributeValueCodes: ['SHADE_C01'],
+          lots: [
+            { lotNumber: 'LOT-SMT-CUSH-01-26', manufactureDate: new Date('2025-12-15'), expiryDate: new Date('2027-12-31'), supplierCode: 'SUP_ROYAL' },
+          ],
+        },
+        {
+          sku: 'SMT-CUSHION-02',
+          variantName: '02 Coco (Medium Warm)',
+          barcode: '8991234560066',
+          priceExtraTotal: 0,
+          finalPrice: 185000,
+          costPrice: 110000,
+          weight: 90,
+          attributeValueCodes: ['SHADE_C02'],
+          lots: [
+            { lotNumber: 'LOT-SMT-CUSH-02-26', manufactureDate: new Date('2026-04-01'), expiryDate: new Date('2028-04-30'), supplierCode: 'SUP_ROYAL' },
+          ],
+        },
+        {
+          sku: 'SMT-CUSH-03',
+          variantName: '03 Nina (Tan Warm)',
+          barcode: '8991234560067',
+          priceExtraTotal: 0,
+          finalPrice: 185000,
+          costPrice: 110000,
+          weight: 90,
+          attributeValueCodes: ['SHADE_C03'],
+          lots: [
+            { lotNumber: 'LOT-SMT-CUSH-03-26', manufactureDate: new Date('2026-05-10'), expiryDate: new Date('2028-08-31'), supplierCode: 'SUP_ROYAL' },
+          ],
+        },
+      ],
+    },
+    // -------------------------------------------------------------
+    // Single Non-Variant Products (Lot-Tracked & Direct)
+    // -------------------------------------------------------------
     {
       sku: 'SMT-NIACIN-20ML',
       code: 'PRD-SMT-001',
@@ -442,44 +747,11 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       baseSellingPrice: 119000,
       basePurchasePrice: 72000,
       isLotTracked: true,
+      hasVariants: false,
       lots: [
         { lotNumber: 'LOT-SMT-26A', manufactureDate: new Date('2025-08-01'), expiryDate: new Date('2027-08-31'), supplierCode: 'SUP_ROYAL' },
         { lotNumber: 'LOT-SMT-26B', manufactureDate: new Date('2026-02-01'), expiryDate: new Date('2028-03-31'), supplierCode: 'SUP_ROYAL' },
         { lotNumber: 'LOT-SMT-26C', manufactureDate: new Date('2026-04-10'), expiryDate: new Date('2028-08-31'), supplierCode: 'SUP_ROYAL' },
-      ],
-    },
-    {
-      sku: 'WRD-LIP-01',
-      code: 'PRD-WRD-001',
-      name: 'Wardah Colorfit Velvet Matte Lip Mousse 01 Brown Dreamer',
-      barcode: '8991234560035',
-      description: 'Lip mousse nyaman dengan hasil powdery velvet transferproof dan pigmented.',
-      categoryCode: 'MKP_LIP',
-      brandCode: 'WARDAH',
-      uomCode: 'TUBE',
-      baseSellingPrice: 79000,
-      basePurchasePrice: 45000,
-      isLotTracked: true,
-      lots: [
-        { lotNumber: 'LOT-WRD-26A', manufactureDate: new Date('2025-09-10'), expiryDate: new Date('2027-10-15'), supplierCode: 'SUP_PARAGON' },
-        { lotNumber: 'LOT-WRD-26B', manufactureDate: new Date('2026-01-20'), expiryDate: new Date('2028-01-31'), supplierCode: 'SUP_PARAGON' },
-      ],
-    },
-    {
-      sku: 'MAY-STAY-117',
-      code: 'PRD-MAY-001',
-      name: 'Maybelline Superstay Matte Ink Liquid Lipstick 117 Groundbreaker',
-      barcode: '8991234560042',
-      description: 'Lipstick cair tahan lama hingga 16 jam dengan formula transferproof dan waterproof.',
-      categoryCode: 'MKP_LIP',
-      brandCode: 'MAYBELLINE',
-      uomCode: 'TUBE',
-      baseSellingPrice: 135000,
-      basePurchasePrice: 78000,
-      isLotTracked: true,
-      lots: [
-        { lotNumber: 'LOT-MAY-26A', manufactureDate: new Date('2025-11-01'), expiryDate: new Date('2028-02-28'), supplierCode: 'SUP_LOREAL' },
-        { lotNumber: 'LOT-MAY-26B', manufactureDate: new Date('2026-02-10'), expiryDate: new Date('2028-07-31'), supplierCode: 'SUP_LOREAL' },
       ],
     },
     {
@@ -494,27 +766,11 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       baseSellingPrice: 189000,
       basePurchasePrice: 115000,
       isLotTracked: true,
+      hasVariants: false,
       lots: [
         { lotNumber: 'LOT-AVO-2601', manufactureDate: new Date('2025-11-01'), expiryDate: new Date('2027-12-15'), supplierCode: 'SUP_AVO' },
         { lotNumber: 'LOT-AVO-2702', manufactureDate: new Date('2026-03-10'), expiryDate: new Date('2028-08-20'), supplierCode: 'SUP_AVO' },
         { lotNumber: 'LOT-AVO-2703', manufactureDate: new Date('2026-05-01'), expiryDate: new Date('2028-11-30'), supplierCode: 'SUP_AVO' },
-      ],
-    },
-    {
-      sku: 'SMT-CUSHION-02',
-      code: 'PRD-SMT-002',
-      name: 'Somethinc Hooman Breathable UV Cushion SPF 35 PA++++ 02 Coco',
-      barcode: '8991234560066',
-      description: 'Mesh cushion dengan coverage tinggi, breathable finish, dan anti-bakteri.',
-      categoryCode: 'MKP_FACE',
-      brandCode: 'SOMETHINC',
-      uomCode: 'JAR',
-      baseSellingPrice: 185000,
-      basePurchasePrice: 110000,
-      isLotTracked: true,
-      lots: [
-        { lotNumber: 'LOT-SMT-CUSH-26A', manufactureDate: new Date('2025-12-15'), expiryDate: new Date('2027-12-31'), supplierCode: 'SUP_ROYAL' },
-        { lotNumber: 'LOT-SMT-CUSH-27B', manufactureDate: new Date('2026-04-01'), expiryDate: new Date('2028-04-30'), supplierCode: 'SUP_ROYAL' },
       ],
     },
     {
@@ -529,6 +785,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       baseSellingPrice: 115000,
       basePurchasePrice: 70000,
       isLotTracked: true,
+      hasVariants: false,
       lots: [
         { lotNumber: 'LOT-SUN-26A', manufactureDate: new Date('2025-09-01'), expiryDate: new Date('2027-09-30'), supplierCode: 'SUP_SKINTIFIC' },
         { lotNumber: 'LOT-SUN-27B', manufactureDate: new Date('2026-02-15'), expiryDate: new Date('2028-04-30'), supplierCode: 'SUP_SKINTIFIC' },
@@ -546,6 +803,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       baseSellingPrice: 99000,
       basePurchasePrice: 58000,
       isLotTracked: true,
+      hasVariants: false,
       lots: [
         { lotNumber: 'LOT-MUG-26A', manufactureDate: new Date('2025-10-15'), expiryDate: new Date('2027-11-30'), supplierCode: 'SUP_SKINTIFIC' },
         { lotNumber: 'LOT-MUG-27B', manufactureDate: new Date('2026-03-01'), expiryDate: new Date('2028-05-31'), supplierCode: 'SUP_SKINTIFIC' },
@@ -563,6 +821,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       baseSellingPrice: 112000,
       basePurchasePrice: 68000,
       isLotTracked: true,
+      hasVariants: false,
       lots: [
         { lotNumber: 'LOT-WRD-2601', manufactureDate: new Date('2025-12-01'), expiryDate: new Date('2027-12-31'), supplierCode: 'SUP_PARAGON' },
         { lotNumber: 'LOT-WRD-2702', manufactureDate: new Date('2026-04-15'), expiryDate: new Date('2028-06-30'), supplierCode: 'SUP_PARAGON' },
@@ -580,6 +839,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       baseSellingPrice: 149000,
       basePurchasePrice: 89000,
       isLotTracked: true,
+      hasVariants: false,
       lots: [
         { lotNumber: 'LOT-MAY-SKY-26', manufactureDate: new Date('2025-11-20'), expiryDate: new Date('2028-01-31'), supplierCode: 'SUP_LOREAL' },
         { lotNumber: 'LOT-MAY-SKY-27', manufactureDate: new Date('2026-03-25'), expiryDate: new Date('2028-08-31'), supplierCode: 'SUP_LOREAL' },
@@ -597,6 +857,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       baseSellingPrice: 39000,
       basePurchasePrice: 15000,
       isLotTracked: false,
+      hasVariants: false,
     },
     {
       sku: 'ACC-BRUSH-SET',
@@ -610,6 +871,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       baseSellingPrice: 175000,
       basePurchasePrice: 85000,
       isLotTracked: false,
+      hasVariants: false,
     },
     {
       sku: 'LOR-OIL-100',
@@ -623,6 +885,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       baseSellingPrice: 165000,
       basePurchasePrice: 98000,
       isLotTracked: true,
+      hasVariants: false,
       lots: [
         { lotNumber: 'LOT-LOR-OIL-26', manufactureDate: new Date('2025-08-15'), expiryDate: new Date('2028-08-15'), supplierCode: 'SUP_LOREAL' },
       ],
@@ -639,6 +902,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       baseSellingPrice: 52000,
       basePurchasePrice: 31000,
       isLotTracked: true,
+      hasVariants: false,
       lots: [
         { lotNumber: 'LOT-NIV-BDY-26', manufactureDate: new Date('2025-09-01'), expiryDate: new Date('2027-09-30'), supplierCode: 'SUP_BEIERSDORF' },
       ],
@@ -655,6 +919,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       baseSellingPrice: 125000,
       basePurchasePrice: 75000,
       isLotTracked: true,
+      hasVariants: false,
       lots: [
         { lotNumber: 'LOT-BIO-SUN-26', manufactureDate: new Date('2025-10-10'), expiryDate: new Date('2028-03-31'), supplierCode: 'SUP_KAO' },
       ],
@@ -671,6 +936,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       baseSellingPrice: 58000,
       basePurchasePrice: 35000,
       isLotTracked: true,
+      hasVariants: false,
       lots: [
         { lotNumber: 'LOT-HDL-LOT-26', manufactureDate: new Date('2025-10-01'), expiryDate: new Date('2028-05-31'), supplierCode: 'SUP_ROHTO' },
       ],
@@ -687,6 +953,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       baseSellingPrice: 42000,
       basePurchasePrice: 25000,
       isLotTracked: true,
+      hasVariants: false,
       lots: [
         { lotNumber: 'LOT-KHF-WSH-26', manufactureDate: new Date('2025-11-15'), expiryDate: new Date('2028-04-30'), supplierCode: 'SUP_PARAGON' },
       ],
@@ -711,6 +978,8 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
         baseSellingPrice: prodData.baseSellingPrice,
         basePurchasePrice: prodData.basePurchasePrice,
         isLotTracked: prodData.isLotTracked,
+        isExpiryTracked: prodData.isLotTracked,
+        hasVariants: Boolean(prodData.hasVariants),
         isArchived: false,
       },
       create: {
@@ -726,6 +995,8 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
         baseSellingPrice: prodData.baseSellingPrice,
         basePurchasePrice: prodData.basePurchasePrice,
         isLotTracked: prodData.isLotTracked,
+        isExpiryTracked: prodData.isLotTracked,
+        hasVariants: Boolean(prodData.hasVariants),
         isArchived: false,
       },
     });
@@ -750,6 +1021,145 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       });
     }
 
+    // Attribute lines setup
+    if ((prodData as any).attributeLines) {
+      for (const al of (prodData as any).attributeLines) {
+        const attributeId = attrMap.get(al.attributeCode);
+        if (!attributeId) continue;
+        const line = await prisma.productAttributeLine.upsert({
+          where: { productId_attributeId: { productId: product.id, attributeId } },
+          update: {},
+          create: { productId: product.id, attributeId },
+        });
+
+        for (const vc of al.valueCodes) {
+          const attributeValueId = attrValueMap.get(vc.code);
+          if (!attributeValueId) continue;
+          await prisma.productAttributeLineValue.upsert({
+            where: {
+              attributeLineId_attributeValueId: {
+                attributeLineId: line.id,
+                attributeValueId,
+              },
+            },
+            update: { priceExtra: vc.priceExtra || 0 },
+            create: {
+              attributeLineId: line.id,
+              attributeValueId,
+              priceExtra: vc.priceExtra || 0,
+            },
+          });
+        }
+      }
+    }
+
+    // Variants setup
+    if (prodData.hasVariants && (prodData as any).variants) {
+      for (const varData of (prodData as any).variants) {
+        const variant = await prisma.productVariant.upsert({
+          where: { organizationId_sku: { organizationId, sku: varData.sku } },
+          update: {
+            variantName: varData.variantName,
+            barcode: varData.barcode || null,
+            priceExtraTotal: varData.priceExtraTotal || 0,
+            finalPrice: varData.finalPrice,
+            costPrice: varData.costPrice,
+            weight: varData.weight || 0,
+            isActive: true,
+          },
+          create: {
+            organizationId,
+            productId: product.id,
+            sku: varData.sku,
+            barcode: varData.barcode || null,
+            variantName: varData.variantName,
+            priceExtraTotal: varData.priceExtraTotal || 0,
+            finalPrice: varData.finalPrice,
+            costPrice: varData.costPrice,
+            weight: varData.weight || 0,
+            isActive: true,
+          },
+        });
+
+        // Combinations
+        for (const valCode of varData.attributeValueCodes) {
+          const attributeValueId = attrValueMap.get(valCode);
+          if (!attributeValueId) continue;
+          await prisma.productVariantCombination.upsert({
+            where: {
+              variantId_attributeValueId: {
+                variantId: variant.id,
+                attributeValueId,
+              },
+            },
+            update: {},
+            create: {
+              variantId: variant.id,
+              attributeValueId,
+            },
+          });
+        }
+
+        // Variant Outlet Prices
+        for (const ot of activeOutlets) {
+          const customOp = varData.outletPrices?.[ot.code];
+          const purPrice = customOp?.purchasePrice ?? varData.costPrice;
+          const selPrice = customOp?.sellingPrice ?? varData.finalPrice;
+          const valCost = customOp?.valuationCost ?? varData.costPrice;
+
+          await prisma.productVariantOutletPrice.upsert({
+            where: { variantId_outletId: { variantId: variant.id, outletId: ot.id } },
+            update: {
+              purchasePrice: purPrice,
+              sellingPrice: selPrice,
+              valuationCost: valCost,
+              isActive: true,
+            },
+            create: {
+              variantId: variant.id,
+              outletId: ot.id,
+              purchasePrice: purPrice,
+              sellingPrice: selPrice,
+              valuationCost: valCost,
+              isActive: true,
+            },
+          });
+        }
+
+        // Variant Lots
+        if (prodData.isLotTracked && varData.lots && varData.lots.length > 0) {
+          for (const lotInfo of varData.lots) {
+            const supplierId = lotInfo.supplierCode ? supplierMap.get(lotInfo.supplierCode) : null;
+            await prisma.productLot.upsert({
+              where: {
+                organizationId_productId_lotNumber: {
+                  organizationId,
+                  productId: product.id,
+                  lotNumber: lotInfo.lotNumber,
+                },
+              },
+              update: {
+                variantId: variant.id,
+                expiryDate: lotInfo.expiryDate,
+                manufactureDate: lotInfo.manufactureDate,
+                supplierId,
+              },
+              create: {
+                organizationId,
+                productId: product.id,
+                variantId: variant.id,
+                lotNumber: lotInfo.lotNumber,
+                manufactureDate: lotInfo.manufactureDate,
+                expiryDate: lotInfo.expiryDate,
+                supplierId,
+              },
+            });
+          }
+        }
+      }
+    }
+
+    // Top-level lots (for products without variants OR parent stock lots for products with variants)
     if (prodData.isLotTracked && (prodData as any).lots) {
       for (const lotInfo of (prodData as any).lots) {
         const supplierId = lotInfo.supplierCode ? supplierMap.get(lotInfo.supplierCode) : null;
@@ -762,6 +1172,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
             },
           },
           update: {
+            variantId: null,
             expiryDate: lotInfo.expiryDate,
             manufactureDate: lotInfo.manufactureDate,
             supplierId,
@@ -769,6 +1180,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
           create: {
             organizationId,
             productId: product.id,
+            variantId: null,
             lotNumber: lotInfo.lotNumber,
             manufactureDate: lotInfo.manufactureDate,
             expiryDate: lotInfo.expiryDate,

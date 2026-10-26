@@ -410,6 +410,7 @@ export const ModelName = {
   Product: 'Product',
   ProductWarehouse: 'ProductWarehouse',
   ProductOutletPrice: 'ProductOutletPrice',
+  ProductVariantOutletPrice: 'ProductVariantOutletPrice',
   ProductUomConversion: 'ProductUomConversion',
   ProductComboItem: 'ProductComboItem',
   ProductAttribute: 'ProductAttribute',
@@ -488,7 +489,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "smtpConfig" | "userOtp" | "trustedDevice" | "userSession" | "outlet" | "warehouse" | "register" | "documentSequence" | "category" | "brand" | "uom" | "product" | "productWarehouse" | "productOutletPrice" | "productUomConversion" | "productComboItem" | "productAttribute" | "productAttributeValue" | "productAttributeLine" | "productAttributeLineValue" | "productVariant" | "productVariantCombination" | "role" | "permission" | "userRole" | "rolePermission" | "userOutletAccess" | "auditLog" | "memberLevel" | "customer" | "paymentTerm" | "supplier" | "paymentMethod" | "tax" | "salesChannel" | "productLot" | "stockMovement" | "stockBalance" | "stockReservation" | "purchaseOrder" | "purchaseOrderLine" | "purchaseReceipt" | "purchaseReceiptLine" | "purchaseInvoice" | "purchaseInvoiceLine" | "stockAdjustment" | "stockAdjustmentLine" | "stockOpname" | "stockOpnameLine" | "stockTransfer" | "stockTransferLine" | "posSession" | "posSessionPaymentSummary" | "posCart" | "posCartLine" | "salesOrder" | "salesOrderLine" | "salesInvoice" | "salesInvoiceLine" | "salesPayment" | "salesReturn" | "salesReturnLine" | "customerDebt" | "supplierDebt" | "arPaymentAllocation" | "apPaymentAllocation" | "creditNote" | "creditNoteLine" | "consolidatedBilling" | "consolidatedBillingLine" | "promotion" | "promotionChannelScope" | "promotionOutletScope" | "promotionTier" | "promotionUsage" | "loyaltyProgramConfig" | "loyaltyPointLedger"
+    modelProps: "organization" | "user" | "smtpConfig" | "userOtp" | "trustedDevice" | "userSession" | "outlet" | "warehouse" | "register" | "documentSequence" | "category" | "brand" | "uom" | "product" | "productWarehouse" | "productOutletPrice" | "productVariantOutletPrice" | "productUomConversion" | "productComboItem" | "productAttribute" | "productAttributeValue" | "productAttributeLine" | "productAttributeLineValue" | "productVariant" | "productVariantCombination" | "role" | "permission" | "userRole" | "rolePermission" | "userOutletAccess" | "auditLog" | "memberLevel" | "customer" | "paymentTerm" | "supplier" | "paymentMethod" | "tax" | "salesChannel" | "productLot" | "stockMovement" | "stockBalance" | "stockReservation" | "purchaseOrder" | "purchaseOrderLine" | "purchaseReceipt" | "purchaseReceiptLine" | "purchaseInvoice" | "purchaseInvoiceLine" | "stockAdjustment" | "stockAdjustmentLine" | "stockOpname" | "stockOpnameLine" | "stockTransfer" | "stockTransferLine" | "posSession" | "posSessionPaymentSummary" | "posCart" | "posCartLine" | "salesOrder" | "salesOrderLine" | "salesInvoice" | "salesInvoiceLine" | "salesPayment" | "salesReturn" | "salesReturnLine" | "customerDebt" | "supplierDebt" | "arPaymentAllocation" | "apPaymentAllocation" | "creditNote" | "creditNoteLine" | "consolidatedBilling" | "consolidatedBillingLine" | "promotion" | "promotionChannelScope" | "promotionOutletScope" | "promotionTier" | "promotionUsage" | "loyaltyProgramConfig" | "loyaltyPointLedger"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1545,6 +1546,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ProductOutletPriceCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ProductOutletPriceCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProductVariantOutletPrice: {
+      payload: Prisma.$ProductVariantOutletPricePayload<ExtArgs>
+      fields: Prisma.ProductVariantOutletPriceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProductVariantOutletPriceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantOutletPricePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProductVariantOutletPriceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantOutletPricePayload>
+        }
+        findFirst: {
+          args: Prisma.ProductVariantOutletPriceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantOutletPricePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProductVariantOutletPriceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantOutletPricePayload>
+        }
+        findMany: {
+          args: Prisma.ProductVariantOutletPriceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantOutletPricePayload>[]
+        }
+        create: {
+          args: Prisma.ProductVariantOutletPriceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantOutletPricePayload>
+        }
+        createMany: {
+          args: Prisma.ProductVariantOutletPriceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ProductVariantOutletPriceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantOutletPricePayload>
+        }
+        update: {
+          args: Prisma.ProductVariantOutletPriceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantOutletPricePayload>
+        }
+        deleteMany: {
+          args: Prisma.ProductVariantOutletPriceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProductVariantOutletPriceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ProductVariantOutletPriceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantOutletPricePayload>
+        }
+        aggregate: {
+          args: Prisma.ProductVariantOutletPriceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProductVariantOutletPrice>
+        }
+        groupBy: {
+          args: Prisma.ProductVariantOutletPriceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductVariantOutletPriceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProductVariantOutletPriceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductVariantOutletPriceCountAggregateOutputType> | number
         }
       }
     }
@@ -6038,6 +6105,24 @@ export const ProductOutletPriceScalarFieldEnum = {
 export type ProductOutletPriceScalarFieldEnum = (typeof ProductOutletPriceScalarFieldEnum)[keyof typeof ProductOutletPriceScalarFieldEnum]
 
 
+export const ProductVariantOutletPriceScalarFieldEnum = {
+  id: 'id',
+  variantId: 'variantId',
+  outletId: 'outletId',
+  purchasePrice: 'purchasePrice',
+  sellingPrice: 'sellingPrice',
+  valuationCost: 'valuationCost',
+  taxRate: 'taxRate',
+  minStock: 'minStock',
+  maxStock: 'maxStock',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductVariantOutletPriceScalarFieldEnum = (typeof ProductVariantOutletPriceScalarFieldEnum)[keyof typeof ProductVariantOutletPriceScalarFieldEnum]
+
+
 export const ProductUomConversionScalarFieldEnum = {
   id: 'id',
   productId: 'productId',
@@ -7387,6 +7472,15 @@ export const ProductOutletPriceOrderByRelevanceFieldEnum = {
 export type ProductOutletPriceOrderByRelevanceFieldEnum = (typeof ProductOutletPriceOrderByRelevanceFieldEnum)[keyof typeof ProductOutletPriceOrderByRelevanceFieldEnum]
 
 
+export const ProductVariantOutletPriceOrderByRelevanceFieldEnum = {
+  id: 'id',
+  variantId: 'variantId',
+  outletId: 'outletId'
+} as const
+
+export type ProductVariantOutletPriceOrderByRelevanceFieldEnum = (typeof ProductVariantOutletPriceOrderByRelevanceFieldEnum)[keyof typeof ProductVariantOutletPriceOrderByRelevanceFieldEnum]
+
+
 export const ProductUomConversionOrderByRelevanceFieldEnum = {
   id: 'id',
   productId: 'productId',
@@ -8610,6 +8704,7 @@ export type GlobalOmitConfig = {
   product?: Prisma.ProductOmit
   productWarehouse?: Prisma.ProductWarehouseOmit
   productOutletPrice?: Prisma.ProductOutletPriceOmit
+  productVariantOutletPrice?: Prisma.ProductVariantOutletPriceOmit
   productUomConversion?: Prisma.ProductUomConversionOmit
   productComboItem?: Prisma.ProductComboItemOmit
   productAttribute?: Prisma.ProductAttributeOmit

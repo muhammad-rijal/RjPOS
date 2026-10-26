@@ -41,6 +41,8 @@ import {
   UpdateUomDto,
   UpsertProductOutletPriceDto,
   UpsertProductWarehouseDto,
+  UpsertVariantOutletPriceDto,
+  AdjustVariantValuationCostDto,
 } from './catalog.dto';
 
 @ApiTags('Catalog')
@@ -218,8 +220,12 @@ export class CatalogController {
   @RequirePermissions('product.view')
   @UseGuards(PermissionsGuard)
   @ApiOperation({ summary: 'Get product details by ID' })
-  getProductById(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
-    return this.catalogService.getProductById(request.user.sub, id);
+  getProductById(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Query('warehouseId') warehouseId?: string,
+  ) {
+    return this.catalogService.getProductById(request.user.sub, id, warehouseId);
   }
 
   @Post('products')
@@ -533,6 +539,40 @@ export class CatalogController {
     @Body() dto: UpdateProductVariantDto,
   ) {
     return this.catalogService.updateVariant(request.user.sub, id, dto);
+  }
+
+  @Get('variants/:id/outlets')
+  @RequirePermissions('product.view')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Get outlet-specific prices and valuation HPP for a product variant' })
+  getVariantOutletPrices(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
+    return this.catalogService.getVariantOutletPrices(request.user.sub, id);
+  }
+
+  @Put('variants/:id/outlets/:outletId')
+  @RequirePermissions('product.manage')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Upsert outlet-specific price and valuation HPP for a product variant' })
+  upsertVariantOutletPrice(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Param('outletId') outletId: string,
+    @Body() dto: UpsertVariantOutletPriceDto,
+  ) {
+    return this.catalogService.upsertVariantOutletPrice(request.user.sub, id, outletId, dto);
+  }
+
+  @Post('variants/:id/outlets/:outletId/valuation')
+  @RequirePermissions('product.manage')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Adjust valuation HPP for a product variant with stock movement recording' })
+  adjustVariantValuation(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Param('outletId') outletId: string,
+    @Body() dto: AdjustVariantValuationCostDto,
+  ) {
+    return this.catalogService.adjustVariantValuation(request.user.sub, id, outletId, dto);
   }
 }
 

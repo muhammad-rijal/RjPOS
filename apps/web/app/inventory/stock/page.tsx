@@ -22,6 +22,7 @@ interface ProductLotDetail {
   warehouseId?: string;
   warehouseName?: string;
   outletName?: string;
+  variantId?: string | null;
 }
 
 interface StockProductSummary {
@@ -43,16 +44,19 @@ interface StockProductSummary {
   avgCost: number;
   totalValuation: number;
   hasVariants?: boolean;
+  parentOnHand?: number;
   variants?: Array<{
     variantId: string;
     sku: string;
     barcode?: string;
     variantName: string;
+    isActive?: boolean;
     currentOnHand: number;
     currentReserved: number;
     currentAvailable: number;
     costPrice: number;
     totalValuation: number;
+    lots?: ProductLotDetail[];
   }>;
   lots: ProductLotDetail[];
 }
@@ -108,6 +112,9 @@ interface ProductWarehouseBreakdownResponse {
 interface FlatLotStockRow {
   key: string;
   productId: string;
+  variantId?: string;
+  variantName?: string;
+  isParentStock?: boolean;
   sku: string;
   barcode?: string;
   name: string;
@@ -140,6 +147,22 @@ export default function StockOverviewPage() {
   const { activeOutlet, selectedOutletIds } = useAuth();
   const { showToast } = useToast();
 
+  const formatDateDisplay = (dateVal: string | Date | undefined | null) => {
+    if (!dateVal) return '-';
+    const str = typeof dateVal === 'string' ? dateVal : dateVal.toISOString();
+    const match = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (match && match[1] && match[2] && match[3]) {
+      const year = match[1];
+      const month = match[2];
+      const day = match[3];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const mIdx = parseInt(month, 10) - 1;
+      return `${parseInt(day, 10)} ${months[mIdx] || month} ${year}`;
+    }
+    const d = new Date(dateVal);
+    return isNaN(d.getTime()) ? '-' : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+
   const [warehouses, setWarehouses] = useState<WarehouseItem[]>([]);
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [selectedWarehouseId, setSelectedWarehouseId] = useState<string>('');
@@ -147,9 +170,11 @@ export default function StockOverviewPage() {
   const [search, setSearch] = useState<string>('');
   const [viewMode, setViewMode] = useState<'BY_ITEM' | 'BY_LOT'>('BY_ITEM');
   const [expiryStatusFilter, setExpiryStatusFilter] = useState<'ALL' | 'EXPIRING_SOON' | 'EXPIRED' | 'SAFE' | 'NON_LOT'>('ALL');
+  const [showZeroStockLots, setShowZeroStockLots] = useState<boolean>(false);
 
   const [stockList, setStockList] = useState<StockProductSummary[]>([]);
   const [expandedProductIds, setExpandedProductIds] = useState<Set<string>>(new Set());
+  const [collapsedVariantIds, setCollapsedVariantIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
 
   // Export State
@@ -223,8 +248,9 @@ export default function StockOverviewPage() {
         grandTotalAvailable += item.currentAvailable || 0;
         grandTotalValuation += item.totalValuation || 0;
 
-        const lotsStr = item.lots && item.lots.length > 0
-          ? item.lots.map((l) => `${l.lotNumber} (${l.qtyOnHand} pcs${l.expiryDate ? `, Exp: ${new Date(l.expiryDate).toLocaleDateString(currencyLocale)}` : ''})`).join('; ')
+        const validExportLots = (item.lots || []).filter((l) => showZeroStockLots || Math.abs(l.qtyOnHand) > 0.0001);
+        const lotsStr = validExportLots.length > 0
+          ? validExportLots.map((l) => `${l.lotNumber} (${l.qtyOnHand} pcs${l.expiryDate ? `, Exp: ${formatDateDisplay(l.expiryDate)}` : ''})`).join('; ')
           : '-';
 
         return [
@@ -387,7 +413,7 @@ export default function StockOverviewPage() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, selectedWarehouseId, selectedCategoryId, viewMode, expiryStatusFilter]);
+  }, [search, selectedWarehouseId, selectedCategoryId, viewMode, expiryStatusFilter, showZeroStockLots]);
 
   useEffect(() => {
     const handleOutletChanged = async () => {
@@ -415,6 +441,16 @@ export default function StockOverviewPage() {
     });
   };
 
+  // Toggle Variant Collapse inside Product Hierarchy
+  const toggleVariantCollapse = (variantKey: string) => {
+    setCollapsedVariantIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(variantKey)) next.delete(variantKey);
+      else next.add(variantKey);
+      return next;
+    });
+  };
+
   // Open Multi-Warehouse Breakdown Modal
   const openBreakdownModal = async (productId: string) => {
     setSelectedProductIdForBreakdown(productId);
@@ -437,9 +473,10 @@ export default function StockOverviewPage() {
   const totalValuation = stockList.reduce((sum, item) => sum + item.totalValuation, 0);
 
   // Flatten stock list into flat rows for "View Lots & Expired" mode
-  const allFlatLotRows: FlatLotStockRow[] = stockList.flatMap((item): FlatLotStockRow[] => {
+  const allFlatLotRows: FlatLotStockRow[] = stockList.flatMap((item, pIdx): FlatLotStockRow[] => {
     if (item.isLotTracked && item.lots && item.lots.length > 0) {
-      return item.lots.map((lot, lIdx) => {
+      const activeOrFilteredLots = item.lots.filter((lot) => showZeroStockLots || Math.abs(lot.qtyOnHand) > 0.0001);
+      return activeOrFilteredLots.map((lot, lIdx) => {
         const diffDays = lot.expiryDate
           ? Math.ceil((new Date(lot.expiryDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
           : null;
@@ -451,13 +488,21 @@ export default function StockOverviewPage() {
           else status = 'SAFE';
         }
 
-        const lotValuation = lot.qtyOnHand * (lot.avgCost || item.avgCost);
+        const matchedVar = lot.variantId
+          ? item.variants?.find((v) => v.variantId === lot.variantId || (v as any).id === lot.variantId)
+          : undefined;
+        const isParentStock = Boolean(item.hasVariants && !lot.variantId);
+        const avgCost = lot.avgCost || matchedVar?.costPrice || item.avgCost;
+        const lotValuation = lot.qtyOnHand * avgCost;
 
         return {
-          key: `${item.productId}-${lot.lotId || lIdx}`,
+          key: `flat-lot-${item.productId}-${lot.warehouseId || 'nowh'}-${lot.lotId || lot.lotNumber || 'nolot'}-${pIdx}-${lIdx}`,
           productId: item.productId,
-          sku: item.sku,
-          barcode: item.barcode,
+          variantId: lot.variantId || undefined,
+          variantName: matchedVar?.variantName,
+          isParentStock,
+          sku: matchedVar?.sku || (isParentStock ? `${item.sku} (Induk)` : item.sku),
+          barcode: matchedVar?.barcode || item.barcode,
           name: item.name,
           categoryName: item.categoryName,
           uomName: item.uomName,
@@ -470,7 +515,7 @@ export default function StockOverviewPage() {
           qtyOnHand: lot.qtyOnHand,
           qtyReserved: lot.qtyReserved || 0,
           qtyAvailable: lot.qtyAvailable,
-          avgCost: lot.avgCost || item.avgCost,
+          avgCost,
           totalValuation: lotValuation,
           warehouseName: lot.warehouseName || (selectedWarehouseId ? warehouses.find((w) => w.id === selectedWarehouseId)?.name || 'Semua Gudang' : 'Gudang Utama'),
           outletName: lot.outletName || (selectedWarehouseId ? warehouses.find((w) => w.id === selectedWarehouseId)?.outlet?.name || '-' : '-'),
@@ -480,7 +525,7 @@ export default function StockOverviewPage() {
       // Non-lot tracked product or product with no lots yet -> 1 row as requested
       return [
         {
-          key: `${item.productId}-nonlot`,
+          key: `flat-nonlot-${item.productId}-${pIdx}`,
           productId: item.productId,
           sku: item.sku,
           barcode: item.barcode,
@@ -505,8 +550,9 @@ export default function StockOverviewPage() {
     }
   });
 
-  // Filter flat lot rows based on expiry filter
+  // Filter flat lot rows based on expiry filter and zero stock filter
   const filteredFlatLotRows = allFlatLotRows.filter((row: FlatLotStockRow) => {
+    if (row.isLotTracked && !showZeroStockLots && Math.abs(row.qtyOnHand) <= 0.0001) return false;
     if (expiryStatusFilter === 'EXPIRING_SOON') return row.expiryStatus === 'EXPIRING_SOON';
     if (expiryStatusFilter === 'EXPIRED') return row.expiryStatus === 'EXPIRED';
     if (expiryStatusFilter === 'SAFE') return row.expiryStatus === 'SAFE';
@@ -514,7 +560,7 @@ export default function StockOverviewPage() {
     return true;
   });
 
-  const totalLotsCount = allFlatLotRows.filter((r: FlatLotStockRow) => r.isLotTracked).length;
+  const totalLotsCount = allFlatLotRows.filter((r: FlatLotStockRow) => r.isLotTracked && (showZeroStockLots || Math.abs(r.qtyOnHand) > 0.0001)).length;
   const totalExpiringSoonCount = allFlatLotRows.filter((r: FlatLotStockRow) => r.expiryStatus === 'EXPIRING_SOON').length;
   const totalExpiredCount = allFlatLotRows.filter((r: FlatLotStockRow) => r.expiryStatus === 'EXPIRED').length;
 
@@ -538,21 +584,6 @@ export default function StockOverviewPage() {
         </div>
 
         <div className="page-header-actions" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <a
-            href="/inventory/movements?action=adjust"
-            className="btn btn-success"
-            title="Catat Penyesuaian Stok (Stock Adjustment) Manual"
-          >
-            <span>+ Catat Penyesuaian Stok</span>
-          </a>
-          <a
-            href="/inventory/opname?action=import"
-            className="btn btn-secondary"
-            title="Import Penyesuaian Stok Massal melalui Stock Opname (Status IN_PROGRESS)"
-          >
-            <span>📤 Import Penyesuaian (Opname)</span>
-          </a>
-
           {/* Export Dropdown */}
           <div style={{ position: 'relative' }}>
             <button
@@ -824,6 +855,41 @@ export default function StockOverviewPage() {
             </div>
           )}
 
+          {/* Show Zero Stock Lots Toggle */}
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <label
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                cursor: 'pointer',
+                userSelect: 'none',
+                fontSize: '12.5px',
+                fontWeight: 600,
+                color: showZeroStockLots ? 'var(--brand-ocean)' : 'var(--text-muted)',
+                background: showZeroStockLots ? 'rgba(37, 141, 203, 0.08)' : 'var(--bg-canvas)',
+                border: `1px solid ${showZeroStockLots ? 'var(--brand-ocean)' : 'var(--border-subtle)'}`,
+                borderRadius: '8px',
+                padding: '8px 12px',
+                height: '38px',
+                whiteSpace: 'nowrap',
+                transition: 'all 0.15s ease',
+              }}
+              title={locale === 'id' ? 'Centang untuk menampilkan lot yang stoknya 0. Jika tidak dipilih, hanya menampilkan lot dengan stok != 0' : 'Check to show lots with 0 stock. If unchecked, only lots with stock != 0 are shown'}
+            >
+              <input
+                type="checkbox"
+                checked={showZeroStockLots}
+                onChange={(e) => {
+                  setShowZeroStockLots(e.target.checked);
+                  setCurrentPage(1);
+                }}
+                style={{ cursor: 'pointer', accentColor: 'var(--brand-ocean)', width: '16px', height: '16px' }}
+              />
+              <span>{locale === 'id' ? 'Tampilkan Lot Stok 0' : 'Show Zero-Stock Lots'}</span>
+            </label>
+          </div>
+
           {/* Search Input */}
           <div style={{ display: 'flex', gap: '8px' }}>
             <input
@@ -973,109 +1039,494 @@ export default function StockOverviewPage() {
                           </td>
                         </tr>
 
-                        {/* Expandable Variants Breakdown Sub-Rows */}
-                        {isExpanded && item.hasVariants && item.variants && item.variants.length > 0 && (
+                        {/* Expandable Hierarchy: Product > Variant > Lot */}
+                        {isExpanded && (
                           <tr style={{ background: 'var(--bg-canvas)' }}>
                             <td></td>
-                            <td colSpan={9} style={{ padding: '10px 16px' }}>
-                              <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: '8px', overflow: 'hidden' }}>
-                                <div style={{ padding: '8px 12px', backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-subtle)', fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                  <span>🧩</span>
-                                  <span>Rincian Stok per Varian Produk ({item.name}):</span>
-                                </div>
-                                <table style={{ width: '100%', fontSize: '12px', borderCollapse: 'collapse' }}>
-                                  <thead>
-                                    <tr style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-muted)' }}>
-                                      <th style={{ textAlign: 'left', padding: '8px 12px' }}>Nama &amp; Kombinasi Varian</th>
-                                      <th style={{ textAlign: 'left', padding: '8px 12px' }}>SKU &amp; Barcode</th>
-                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>Stok Fisik (On-Hand)</th>
-                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>Stok Reserved</th>
-                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>Stok Tersedia</th>
-                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>HPP Satuan</th>
-                                      <th style={{ textAlign: 'right', padding: '8px 12px' }}>Total Nilai Stok</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody>
-                                    {item.variants.map((v) => (
-                                      <tr key={v.variantId} style={{ borderBottom: '1px dashed var(--border-subtle)' }}>
-                                        <td style={{ padding: '8px 12px', fontWeight: 600 }}>{v.variantName}</td>
-                                        <td style={{ padding: '8px 12px', fontFamily: 'monospace', color: 'var(--brand-ocean)' }}>
-                                          <div>{v.sku}</div>
-                                          {v.barcode && <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>🏷️ {v.barcode}</div>}
-                                        </td>
-                                        <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 700, color: v.currentOnHand > 0 ? 'var(--text-main)' : 'var(--color-danger)' }}>
-                                          {v.currentOnHand.toLocaleString(currencyLocale)}
-                                        </td>
-                                        <td style={{ padding: '8px 12px', textAlign: 'right', color: v.currentReserved > 0 ? 'var(--color-warning)' : 'var(--text-muted)' }}>
-                                          {v.currentReserved.toLocaleString(currencyLocale)}
-                                        </td>
-                                        <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 700, color: v.currentAvailable > 0 ? 'var(--color-success)' : 'var(--color-danger)' }}>
-                                          {v.currentAvailable.toLocaleString(currencyLocale)}
-                                        </td>
-                                        <td style={{ padding: '8px 12px', textAlign: 'right' }}>
-                                          Rp {Math.round(v.costPrice).toLocaleString(currencyLocale)}
-                                        </td>
-                                        <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
-                                          Rp {Math.round(v.totalValuation).toLocaleString(currencyLocale)}
-                                        </td>
-                                      </tr>
-                                    ))}
-                                  </tbody>
-                                </table>
-                              </div>
-                            </td>
-                          </tr>
-                        )}
+                            <td colSpan={9} style={{ padding: '12px 18px' }}>
+                              {item.hasVariants && item.variants && item.variants.length > 0 ? (
+                                /* ========================================================= */
+                                /* HIERARCHICAL TREE: PRODUCT > VARIANT > BATCH / LOT       */
+                                /* ========================================================= */
+                                <div
+                                  style={{
+                                    background: 'var(--bg-surface)',
+                                    border: '1px solid var(--border-subtle)',
+                                    borderRadius: '10px',
+                                    overflow: 'hidden',
+                                    boxShadow: '0 2px 10px rgba(0,0,0,0.04)',
+                                  }}
+                                >
+                                  {/* Hierarchy Header */}
+                                  <div
+                                    style={{
+                                      padding: '10px 14px',
+                                      backgroundColor: 'var(--bg-subtle)',
+                                      borderBottom: '1px solid var(--border-subtle)',
+                                      display: 'flex',
+                                      justifyContent: 'space-between',
+                                      alignItems: 'center',
+                                      flexWrap: 'wrap',
+                                      gap: '8px',
+                                    }}
+                                  >
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                      <span style={{ fontSize: '15px' }}>🌳</span>
+                                      <span style={{ fontSize: '12.5px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                                        {locale === 'id' ? 'Hirarki Struktur Stok: Produk > Varian > Batch / Lot' : 'Stock Hierarchy: Product > Variant > Batch / Lot'}
+                                      </span>
+                                      <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>({item.name})</span>
+                                    </div>
+                                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                      <span className="badge badge-primary" style={{ fontSize: '11px', padding: '2px 8px' }}>
+                                        🧩 {item.variants.length} Varian Terdaftar
+                                      </span>
+                                      {item.isLotTracked && (
+                                        <span className="badge badge-neutral" style={{ fontSize: '11px', padding: '2px 8px' }}>
+                                          🏷️ {item.lots?.length || 0} Total Lot Terhubung
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
 
-                        {/* Expandable Lot / Batch Details Sub-Rows */}
-                        {isExpanded && hasLots && (
-                          <tr style={{ background: 'var(--bg-canvas)' }}>
-                            <td></td>
-                            <td colSpan={9} style={{ padding: '12px 20px' }}>
-                              <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: '12px' }}>
-                                <div style={{ fontSize: '12px', fontWeight: 700, marginBottom: '8px', color: 'var(--brand-ocean)' }}>
-                                  🏷️ Rincian Batch / Lot untuk {item.name}:
-                                </div>
-                                <table style={{ width: '100%', fontSize: '12px', borderCollapse: 'collapse' }}>
-                                  <thead>
-                                    <tr style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-muted)' }}>
-                                      <th style={{ textAlign: 'left', padding: '6px 8px' }}>{locale === 'id' ? 'Nomor Lot / Batch' : 'Lot / Batch No.'}</th>
-                                      <th style={{ textAlign: 'left', padding: '6px 8px' }}>{locale === 'id' ? 'Tgl Kedaluwarsa (Expiry)' : 'Expiry Date'}</th>
-                                      <th style={{ textAlign: 'left', padding: '6px 8px' }}>{locale === 'id' ? 'Gudang' : 'Warehouse'}</th>
-                                      <th style={{ textAlign: 'right', padding: '6px 8px' }}>{locale === 'id' ? 'Stok Fisik (On-Hand)' : 'On-Hand Stock'}</th>
-                                      <th style={{ textAlign: 'right', padding: '6px 8px' }}>{locale === 'id' ? 'Stok Tersedia' : 'Available Stock'}</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody>
-                                    {item.lots.map((lot, lIdx) => (
-                                      <tr key={`${lot.lotId}-${lIdx}`} style={{ borderBottom: '1px dashed var(--border-subtle)' }}>
-                                        <td style={{ padding: '6px 8px', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
-                                          {lot.lotNumber}
-                                        </td>
-                                        <td style={{ padding: '6px 8px' }}>
-                                          {lot.expiryDate ? (
-                                            <span style={{ color: new Date(lot.expiryDate) < new Date() ? 'var(--color-danger)' : 'var(--text-main)' }}>
-                                              {new Date(lot.expiryDate).toLocaleDateString(currencyLocale)}
-                                              {new Date(lot.expiryDate) < new Date() ? ' (Expired)' : ''}
-                                            </span>
-                                          ) : (
-                                            <span style={{ color: 'var(--text-muted)' }}>Non-Expiry</span>
+                                  {/* Tree Branches */}
+                                  <div>
+                                    {/* BRANCH 1: Saldo Induk Non-Varian (jika ada) */}
+                                    {(() => {
+                                      const totalVarOnHand = item.variants.reduce((sum, v) => sum + (v.currentOnHand || 0), 0);
+                                      const unallocatedOnHand = item.parentOnHand !== undefined
+                                        ? Number(item.parentOnHand || 0)
+                                        : Math.max(0, (item.currentOnHand || 0) - totalVarOnHand);
+                                      const totalVarAvail = item.variants.reduce((sum, v) => sum + (v.currentAvailable || 0), 0);
+                                      const unallocatedAvail = Math.max(0, (item.currentAvailable || 0) - totalVarAvail);
+                                      const parentLots = (item.lots || []).filter((l) => !l.variantId && (showZeroStockLots || Math.abs(l.qtyOnHand) > 0.0001));
+
+                                      if (unallocatedOnHand > 0.0001 || parentLots.length > 0) {
+                                        const isParentOpen = !collapsedVariantIds.has(`${item.productId}-parent`);
+
+                                        return (
+                                          <div style={{ borderBottom: '1px solid var(--border-subtle)', backgroundColor: 'rgba(245, 158, 11, 0.03)' }}>
+                                            {/* Saldo Induk Header Banner */}
+                                            <div
+                                              style={{
+                                                padding: '10px 14px',
+                                                display: 'flex',
+                                                justifyContent: 'space-between',
+                                                alignItems: 'center',
+                                                flexWrap: 'wrap',
+                                                gap: '8px',
+                                                borderBottom: isParentOpen && parentLots.length > 0 ? '1px dashed rgba(245, 158, 11, 0.25)' : undefined,
+                                              }}
+                                            >
+                                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                {item.isLotTracked && parentLots.length > 0 && (
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => toggleVariantCollapse(`${item.productId}-parent`)}
+                                                    className="btn btn-ghost btn-xs"
+                                                    style={{ width: '22px', height: '22px', padding: 0, fontSize: '10px', color: '#d97706' }}
+                                                    title="Buka / Tutup Lot Saldo Induk"
+                                                  >
+                                                    {isParentOpen ? '▼' : '►'}
+                                                  </button>
+                                                )}
+                                                <span style={{ fontSize: '15px' }}>📦</span>
+                                                <div>
+                                                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                    <span style={{ fontWeight: 800, color: '#d97706', fontSize: '13px' }}>
+                                                      Saldo Induk (Non-Varian)
+                                                    </span>
+                                                    <span className="badge" style={{ fontSize: '10px', padding: '1px 6px', backgroundColor: 'rgba(217, 119, 6, 0.15)', color: '#d97706', border: '1px solid rgba(217, 119, 6, 0.3)', fontWeight: 600 }}>
+                                                      Belum Dipecah
+                                                    </span>
+                                                    {item.isLotTracked && (
+                                                      <span className="badge badge-primary" style={{ fontSize: '10px', padding: '1px 6px' }}>
+                                                        🏷️ {parentLots.length} Lot Induk
+                                                      </span>
+                                                    )}
+                                                  </div>
+                                                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
+                                                    SKU: {item.sku} (Induk) • Sisa saldo sebelum produk dipecah varian
+                                                  </div>
+                                                </div>
+                                              </div>
+
+                                              {/* Quantities & Valuations */}
+                                              <div style={{ display: 'flex', gap: '16px', alignItems: 'center', fontSize: '12px' }}>
+                                                <div>
+                                                  <span style={{ color: 'var(--text-muted)' }}>Fisik (On-Hand): </span>
+                                                  <strong style={{ color: '#d97706', fontSize: '13px' }}>
+                                                    {unallocatedOnHand.toLocaleString(currencyLocale)} {item.uomName}
+                                                  </strong>
+                                                </div>
+                                                <div>
+                                                  <span style={{ color: 'var(--text-muted)' }}>Tersedia: </span>
+                                                  <strong style={{ color: '#d97706', fontSize: '13px' }}>
+                                                    {unallocatedAvail.toLocaleString(currencyLocale)} {item.uomName}
+                                                  </strong>
+                                                </div>
+                                                <div>
+                                                  <span style={{ color: 'var(--text-muted)' }}>HPP: </span>
+                                                  <strong>Rp {Math.round(item.avgCost).toLocaleString(currencyLocale)}</strong>
+                                                </div>
+                                                <div>
+                                                  <span style={{ color: 'var(--text-muted)' }}>Total Valuasi: </span>
+                                                  <strong style={{ color: '#d97706' }}>
+                                                    Rp {Math.round(unallocatedOnHand * item.avgCost).toLocaleString(currencyLocale)}
+                                                  </strong>
+                                                </div>
+                                              </div>
+                                            </div>
+
+                                            {/* Lots under Saldo Induk */}
+                                            {item.isLotTracked && isParentOpen && (
+                                              <div style={{ padding: '8px 14px 10px 40px' }}>
+                                                {parentLots.length > 0 ? (
+                                                  <div style={{ background: 'var(--bg-canvas)', border: '1px solid rgba(245, 158, 11, 0.25)', borderRadius: '6px', overflow: 'hidden' }}>
+                                                    <div style={{ padding: '6px 10px', backgroundColor: 'rgba(245, 158, 11, 0.1)', fontSize: '11px', fontWeight: 700, color: '#d97706', display: 'flex', justifyContent: 'space-between' }}>
+                                                      <span>🏷️ Rincian Lot Saldo Induk:</span>
+                                                      <span>{parentLots.length} lot fisik</span>
+                                                    </div>
+                                                    <table style={{ width: '100%', fontSize: '11.5px', borderCollapse: 'collapse' }}>
+                                                      <thead>
+                                                        <tr style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-muted)' }}>
+                                                          <th style={{ textAlign: 'left', padding: '6px 10px' }}>Nomor Lot / Batch</th>
+                                                          <th style={{ textAlign: 'left', padding: '6px 10px' }}>Tgl Kedaluwarsa</th>
+                                                          <th style={{ textAlign: 'left', padding: '6px 10px' }}>Status</th>
+                                                          <th style={{ textAlign: 'left', padding: '6px 10px' }}>Gudang</th>
+                                                          <th style={{ textAlign: 'right', padding: '6px 10px' }}>Stok Fisik</th>
+                                                          <th style={{ textAlign: 'right', padding: '6px 10px' }}>Stok Tersedia</th>
+                                                          <th style={{ textAlign: 'right', padding: '6px 10px' }}>HPP Satuan</th>
+                                                          <th style={{ textAlign: 'right', padding: '6px 10px' }}>Total Valuasi</th>
+                                                        </tr>
+                                                      </thead>
+                                                      <tbody>
+                                                        {parentLots.map((l, lIdx) => {
+                                                          const diffDays = l.expiryDate
+                                                            ? Math.ceil((new Date(l.expiryDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+                                                            : null;
+                                                          const isExp = diffDays !== null && diffDays <= 0;
+                                                          const isSoon = diffDays !== null && diffDays > 0 && diffDays <= 30;
+
+                                                          return (
+                                                            <tr key={`parent-lot-${item.productId}-${l.lotId || 'nolot'}-${l.warehouseId || l.warehouseName || ''}-${lIdx}`} style={{ borderBottom: '1px dashed var(--border-subtle)' }}>
+                                                              <td style={{ padding: '6px 10px', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
+                                                                <span className="badge badge-primary" style={{ fontSize: '10.5px' }}>🏷️ {l.lotNumber}</span>
+                                                              </td>
+                                                              <td style={{ padding: '6px 10px' }}>
+                                                                {l.expiryDate ? formatDateDisplay(l.expiryDate) : '- (Non-Expiry)'}
+                                                              </td>
+                                                              <td style={{ padding: '6px 10px' }}>
+                                                                {isExp ? (
+                                                                  <span className="badge badge-danger" style={{ fontSize: '9.5px', padding: '1px 5px' }}>⛔ Expired</span>
+                                                                ) : isSoon ? (
+                                                                  <span className="badge badge-warning" style={{ fontSize: '9.5px', padding: '1px 5px' }}>⚠️ &lt; {diffDays} hr</span>
+                                                                ) : l.expiryDate ? (
+                                                                  <span className="badge badge-success" style={{ fontSize: '9.5px', padding: '1px 5px' }}>✓ Aman</span>
+                                                                ) : (
+                                                                  <span className="badge badge-neutral" style={{ fontSize: '9.5px', padding: '1px 5px' }}>No Exp</span>
+                                                                )}
+                                                              </td>
+                                                              <td style={{ padding: '6px 10px', color: 'var(--text-muted)' }}>
+                                                                {l.warehouseName || '-'}
+                                                              </td>
+                                                              <td style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 700 }}>
+                                                                {l.qtyOnHand.toLocaleString(currencyLocale)} {item.uomName}
+                                                              </td>
+                                                              <td style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 700, color: 'var(--color-success)' }}>
+                                                                {l.qtyAvailable.toLocaleString(currencyLocale)} {item.uomName}
+                                                              </td>
+                                                              <td style={{ padding: '6px 10px', textAlign: 'right' }}>
+                                                                Rp {Math.round(l.avgCost || item.avgCost).toLocaleString(currencyLocale)}
+                                                              </td>
+                                                              <td style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                                                                Rp {Math.round(l.qtyOnHand * (l.avgCost || item.avgCost)).toLocaleString(currencyLocale)}
+                                                              </td>
+                                                            </tr>
+                                                          );
+                                                        })}
+                                                      </tbody>
+                                                    </table>
+                                                  </div>
+                                                ) : (
+                                                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic', padding: '4px 0' }}>
+                                                    ℹ️ Saldo stok induk ini belum memiliki alokasi batch/lot khusus.
+                                                  </div>
+                                                )}
+                                              </div>
+                                            )}
+                                          </div>
+                                        );
+                                      }
+                                      return null;
+                                    })()}
+
+                                    {/* BRANCH 2: Each Variant and its Connected Lots */}
+                                    {item.variants.map((v, vIdx) => {
+                                      const vId = v.variantId || (v as any).id;
+                                      const vLots = (
+                                        (v.lots && v.lots.length > 0
+                                          ? v.lots
+                                          : (item.lots || []).filter((l) => l.variantId === vId || (l as any).variantId === v.variantId)
+                                        ) || []
+                                      ).filter((l) => showZeroStockLots || Math.abs(l.qtyOnHand) > 0.0001);
+                                      const isVarOpen = !collapsedVariantIds.has(vId);
+
+                                      return (
+                                        <div
+                                          key={vId || vIdx}
+                                          style={{
+                                            borderBottom: item.variants && vIdx === item.variants.length - 1 ? 'none' : '1px solid var(--border-subtle)',
+                                            background: 'var(--bg-surface)',
+                                          }}
+                                        >
+                                          {/* Variant Row Header */}
+                                          <div
+                                            style={{
+                                              padding: '10px 14px',
+                                              display: 'flex',
+                                              justifyContent: 'space-between',
+                                              alignItems: 'center',
+                                              flexWrap: 'wrap',
+                                              gap: '8px',
+                                              borderBottom: isVarOpen && vLots.length > 0 ? '1px dashed var(--border-subtle)' : undefined,
+                                            }}
+                                          >
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                              {item.isLotTracked && vLots.length > 0 && (
+                                                <button
+                                                  type="button"
+                                                  onClick={() => toggleVariantCollapse(vId)}
+                                                  className="btn btn-ghost btn-xs"
+                                                  style={{ width: '22px', height: '22px', padding: 0, fontSize: '10px' }}
+                                                  title="Buka / Tutup Lot Varian Ini"
+                                                >
+                                                  {isVarOpen ? '▼' : '►'}
+                                                </button>
+                                              )}
+                                              <span style={{ fontSize: '15px' }}>🧩</span>
+                                              <div>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                                                  <strong style={{ fontSize: '13px', color: 'var(--text-main)' }}>{v.variantName}</strong>
+                                                  {v.isActive === false && (
+                                                    <span
+                                                      className="badge badge-neutral"
+                                                      style={{
+                                                        fontSize: '10px',
+                                                        padding: '1px 6px',
+                                                        backgroundColor: 'rgba(100, 116, 139, 0.15)',
+                                                        color: '#64748b',
+                                                        border: '1px solid rgba(100, 116, 139, 0.3)',
+                                                      }}
+                                                      title="Varian dinonaktifkan, tetap ditampilkan karena memiliki riwayat mutasi / saldo stok"
+                                                    >
+                                                      🔒 Non-Aktif
+                                                    </span>
+                                                  )}
+                                                  {item.isLotTracked && (
+                                                    <span
+                                                      className={vLots.length > 0 ? 'badge badge-primary' : 'badge badge-neutral'}
+                                                      style={{ fontSize: '10px', padding: '1px 6px' }}
+                                                    >
+                                                      {vLots.length > 0 ? `🏷️ ${vLots.length} Lot Terhubung` : '- Non-Lot'}
+                                                    </span>
+                                                  )}
+                                                </div>
+                                                <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
+                                                  SKU: <span style={{ color: 'var(--brand-ocean)' }}>{v.sku}</span> {v.barcode ? `• Barcode: ${v.barcode}` : ''}
+                                                </div>
+                                              </div>
+                                            </div>
+
+                                            {/* Variant Quantities & Valuation */}
+                                            <div style={{ display: 'flex', gap: '16px', alignItems: 'center', fontSize: '12px' }}>
+                                              <div>
+                                                <span style={{ color: 'var(--text-muted)' }}>Fisik (On-Hand): </span>
+                                                <strong style={{ color: v.currentOnHand > 0 ? 'var(--text-main)' : 'var(--color-danger)', fontSize: '13px' }}>
+                                                  {v.currentOnHand.toLocaleString(currencyLocale)} {item.uomName}
+                                                </strong>
+                                              </div>
+                                              <div>
+                                                <span style={{ color: 'var(--text-muted)' }}>Reserved: </span>
+                                                <strong style={{ color: v.currentReserved > 0 ? 'var(--color-warning)' : 'var(--text-muted)' }}>
+                                                  {v.currentReserved.toLocaleString(currencyLocale)}
+                                                </strong>
+                                              </div>
+                                              <div>
+                                                <span style={{ color: 'var(--text-muted)' }}>Tersedia: </span>
+                                                <strong style={{ color: v.currentAvailable > 0 ? 'var(--color-success)' : 'var(--color-danger)', fontSize: '13px' }}>
+                                                  {v.currentAvailable.toLocaleString(currencyLocale)} {item.uomName}
+                                                </strong>
+                                              </div>
+                                              <div>
+                                                <span style={{ color: 'var(--text-muted)' }}>HPP: </span>
+                                                <strong>Rp {Math.round(v.costPrice).toLocaleString(currencyLocale)}</strong>
+                                              </div>
+                                              <div>
+                                                <span style={{ color: 'var(--text-muted)' }}>Total Valuasi: </span>
+                                                <strong style={{ color: 'var(--brand-ocean)' }}>
+                                                  Rp {Math.round(v.totalValuation).toLocaleString(currencyLocale)}
+                                                </strong>
+                                              </div>
+                                            </div>
+                                          </div>
+
+                                          {/* Nested Lots connected directly to this Variant */}
+                                          {item.isLotTracked && isVarOpen && (
+                                            <div style={{ padding: '8px 14px 10px 40px' }}>
+                                              {vLots.length > 0 ? (
+                                                <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '6px', overflow: 'hidden' }}>
+                                                  <div style={{ padding: '6px 10px', backgroundColor: 'var(--bg-subtle)', fontSize: '11px', fontWeight: 700, color: 'var(--brand-ocean)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                    <span>🏷️ Daftar Lot / Batch Terhubung untuk Varian <em>{v.variantName}</em>:</span>
+                                                    <span style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>{vLots.length} lot fisik</span>
+                                                  </div>
+                                                  <table style={{ width: '100%', fontSize: '11.5px', borderCollapse: 'collapse' }}>
+                                                    <thead>
+                                                      <tr style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-muted)' }}>
+                                                        <th style={{ textAlign: 'left', padding: '6px 10px' }}>Nomor Lot / Batch</th>
+                                                        <th style={{ textAlign: 'left', padding: '6px 10px' }}>Tgl Kedaluwarsa (Exp)</th>
+                                                        <th style={{ textAlign: 'left', padding: '6px 10px' }}>Status</th>
+                                                        <th style={{ textAlign: 'left', padding: '6px 10px' }}>Gudang</th>
+                                                        <th style={{ textAlign: 'right', padding: '6px 10px' }}>Stok Fisik</th>
+                                                        <th style={{ textAlign: 'right', padding: '6px 10px' }}>Stok Tersedia</th>
+                                                        <th style={{ textAlign: 'right', padding: '6px 10px' }}>HPP Satuan</th>
+                                                        <th style={{ textAlign: 'right', padding: '6px 10px' }}>Total Valuasi Lot</th>
+                                                      </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                      {vLots.map((lot: ProductLotDetail, lIdx: number) => {
+                                                        const diffDays = lot.expiryDate
+                                                          ? Math.ceil((new Date(lot.expiryDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+                                                          : null;
+                                                        const isExp = diffDays !== null && diffDays <= 0;
+                                                        const isSoon = diffDays !== null && diffDays > 0 && diffDays <= 30;
+
+                                                        return (
+                                                          <tr key={`var-lot-${vId}-${lot.lotId || 'nolot'}-${lot.warehouseId || lot.warehouseName || ''}-${lIdx}`} style={{ borderBottom: '1px dashed var(--border-subtle)' }}>
+                                                            <td style={{ padding: '6px 10px', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
+                                                              <span className="badge badge-primary" style={{ fontSize: '10.5px' }}>🏷️ {lot.lotNumber}</span>
+                                                            </td>
+                                                            <td style={{ padding: '6px 10px' }}>
+                                                              {lot.expiryDate ? (
+                                                                <span style={{ color: isExp ? 'var(--color-danger)' : isSoon ? 'var(--color-warning)' : 'var(--text-main)', fontWeight: isExp || isSoon ? 600 : 400 }}>
+                                                                  {formatDateDisplay(lot.expiryDate)}
+                                                                </span>
+                                                              ) : (
+                                                                <span style={{ color: 'var(--text-muted)' }}>- (Non-Expiry)</span>
+                                                              )}
+                                                            </td>
+                                                            <td style={{ padding: '6px 10px' }}>
+                                                              {isExp ? (
+                                                                <span className="badge badge-danger" style={{ fontSize: '9.5px', padding: '1px 5px' }}>⛔ Expired</span>
+                                                              ) : isSoon ? (
+                                                                <span className="badge badge-warning" style={{ fontSize: '9.5px', padding: '1px 5px' }}>⚠️ &lt; {diffDays} hr</span>
+                                                              ) : lot.expiryDate ? (
+                                                                <span className="badge badge-success" style={{ fontSize: '9.5px', padding: '1px 5px' }}>✓ Aman</span>
+                                                              ) : (
+                                                                <span className="badge badge-neutral" style={{ fontSize: '9.5px', padding: '1px 5px' }}>No Exp</span>
+                                                              )}
+                                                            </td>
+                                                            <td style={{ padding: '6px 10px', color: 'var(--text-muted)' }}>
+                                                              {lot.warehouseName || '-'}
+                                                            </td>
+                                                            <td style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 700 }}>
+                                                              {lot.qtyOnHand.toLocaleString(currencyLocale)} {item.uomName}
+                                                            </td>
+                                                            <td style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 700, color: 'var(--color-success)' }}>
+                                                              {lot.qtyAvailable.toLocaleString(currencyLocale)} {item.uomName}
+                                                            </td>
+                                                            <td style={{ padding: '6px 10px', textAlign: 'right' }}>
+                                                              Rp {Math.round(lot.avgCost || v.costPrice || item.avgCost).toLocaleString(currencyLocale)}
+                                                            </td>
+                                                            <td style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                                                              Rp {Math.round(lot.qtyOnHand * (lot.avgCost || v.costPrice || item.avgCost)).toLocaleString(currencyLocale)}
+                                                            </td>
+                                                          </tr>
+                                                        );
+                                                      })}
+                                                    </tbody>
+                                                  </table>
+                                                </div>
+                                              ) : (
+                                                <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic', padding: '4px 0' }}>
+                                                  ℹ️ Varian ini belum memiliki saldo batch/lot terdaftar.
+                                                </div>
+                                              )}
+                                            </div>
                                           )}
-                                        </td>
-                                        <td style={{ padding: '6px 8px', color: 'var(--text-muted)' }}>
-                                          {lot.warehouseName || '-'}
-                                        </td>
-                                        <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 600 }}>
-                                          {lot.qtyOnHand.toLocaleString(currencyLocale)}
-                                        </td>
-                                        <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 600, color: 'var(--color-success)' }}>
-                                          {lot.qtyAvailable.toLocaleString(currencyLocale)}
-                                        </td>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              ) : hasLots ? (
+                                /* ========================================================= */
+                                /* NON-VARIANT LOT-TRACKED PRODUCT: DIRECT LOT TABLE         */
+                                /* ========================================================= */
+                                <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+                                  <div style={{ fontSize: '12.5px', fontWeight: 800, marginBottom: '8px', color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                    <span>🏷️</span>
+                                    <span>Rincian Batch / Lot Terdaftar untuk {item.name}:</span>
+                                  </div>
+                                  <table style={{ width: '100%', fontSize: '12px', borderCollapse: 'collapse' }}>
+                                    <thead>
+                                      <tr style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-muted)' }}>
+                                        <th style={{ textAlign: 'left', padding: '6px 8px' }}>{locale === 'id' ? 'Nomor Lot / Batch' : 'Lot / Batch No.'}</th>
+                                        <th style={{ textAlign: 'left', padding: '6px 8px' }}>{locale === 'id' ? 'Tgl Kedaluwarsa (Expiry)' : 'Expiry Date'}</th>
+                                        <th style={{ textAlign: 'left', padding: '6px 8px' }}>{locale === 'id' ? 'Gudang' : 'Warehouse'}</th>
+                                        <th style={{ textAlign: 'right', padding: '6px 8px' }}>{locale === 'id' ? 'Stok Fisik (On-Hand)' : 'On-Hand Stock'}</th>
+                                        <th style={{ textAlign: 'right', padding: '6px 8px' }}>{locale === 'id' ? 'Stok Tersedia' : 'Available Stock'}</th>
+                                        <th style={{ textAlign: 'right', padding: '6px 8px' }}>{locale === 'id' ? 'HPP Satuan' : 'COGS'}</th>
+                                        <th style={{ textAlign: 'right', padding: '6px 8px' }}>{locale === 'id' ? 'Valuasi Lot' : 'Valuation'}</th>
                                       </tr>
-                                    ))}
-                                  </tbody>
-                                </table>
-                              </div>
+                                    </thead>
+                                    <tbody>
+                                      {item.lots
+                                        .filter((lot) => showZeroStockLots || Math.abs(lot.qtyOnHand) > 0.0001)
+                                        .map((lot, lIdx) => {
+                                        const diffDays = lot.expiryDate
+                                          ? Math.ceil((new Date(lot.expiryDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+                                          : null;
+                                        const isExp = diffDays !== null && diffDays <= 0;
+                                        const isSoon = diffDays !== null && diffDays > 0 && diffDays <= 30;
+
+                                        return (
+                                          <tr key={`item-lot-${item.productId}-${lot.lotId || 'nolot'}-${lot.warehouseId || lot.warehouseName || ''}-${lIdx}`} style={{ borderBottom: '1px dashed var(--border-subtle)' }}>
+                                            <td style={{ padding: '6px 8px', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
+                                              <span className="badge badge-primary" style={{ fontSize: '11px' }}>🏷️ {lot.lotNumber}</span>
+                                            </td>
+                                            <td style={{ padding: '6px 8px' }}>
+                                              {lot.expiryDate ? (
+                                                <span style={{ color: isExp ? 'var(--color-danger)' : isSoon ? 'var(--color-warning)' : 'var(--text-main)', fontWeight: isExp || isSoon ? 600 : 400 }}>
+                                                  {formatDateDisplay(lot.expiryDate)}
+                                                  {isExp ? ' (Expired)' : isSoon ? ` (< ${diffDays} hr)` : ''}
+                                                </span>
+                                              ) : (
+                                                <span style={{ color: 'var(--text-muted)' }}>Non-Expiry</span>
+                                              )}
+                                            </td>
+                                            <td style={{ padding: '6px 8px', color: 'var(--text-muted)' }}>
+                                              {lot.warehouseName || '-'}
+                                            </td>
+                                            <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 700 }}>
+                                              {lot.qtyOnHand.toLocaleString(currencyLocale)} {item.uomName}
+                                            </td>
+                                            <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 700, color: 'var(--color-success)' }}>
+                                              {lot.qtyAvailable.toLocaleString(currencyLocale)} {item.uomName}
+                                            </td>
+                                            <td style={{ padding: '6px 8px', textAlign: 'right' }}>
+                                              Rp {Math.round(lot.avgCost || item.avgCost).toLocaleString(currencyLocale)}
+                                            </td>
+                                            <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                                              Rp {Math.round(lot.qtyOnHand * (lot.avgCost || item.avgCost)).toLocaleString(currencyLocale)}
+                                            </td>
+                                          </tr>
+                                        );
+                                      })}
+                                    </tbody>
+                                  </table>
+                                </div>
+                              ) : null}
                             </td>
                           </tr>
                         )}
@@ -1119,12 +1570,29 @@ export default function StockOverviewPage() {
                   </tr>
                 ) : (
                   paginatedFlatLotRows.map((row, idx) => (
-                    <tr key={row.key}>
+                    <tr key={row.key || `flat-row-${currentPage}-${idx}`}>
                       <td style={{ color: 'var(--text-muted)', fontSize: '12px' }}>{(currentPage - 1) * pageSize + idx + 1}</td>
                       <td>
-                        <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>{row.name}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                          <span>{row.name}</span>
+                          {row.variantName && (
+                            <span
+                              className={row.isParentStock ? 'badge' : 'badge badge-neutral'}
+                              style={{
+                                fontSize: '10.5px',
+                                padding: '1px 6px',
+                                backgroundColor: row.isParentStock ? 'rgba(217, 119, 6, 0.1)' : undefined,
+                                color: row.isParentStock ? '#d97706' : undefined,
+                                border: row.isParentStock ? '1px solid rgba(217, 119, 6, 0.3)' : undefined,
+                                fontWeight: row.isParentStock ? 700 : 500,
+                              }}
+                            >
+                              {row.isParentStock ? '📦 ' : '✨ Varian: '}{row.variantName}
+                            </span>
+                          )}
+                        </div>
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                          {row.sku} • {row.categoryName} ({row.uomName})
+                          {row.sku} {row.barcode ? `• Barcode: ${row.barcode}` : ''} • {row.categoryName} ({row.uomName})
                         </div>
                       </td>
                       <td>
@@ -1143,7 +1611,7 @@ export default function StockOverviewPage() {
                       <td>
                         {row.expiryDate ? (
                           <span style={{ fontSize: '13px' }}>
-                            {new Date(row.expiryDate).toLocaleDateString(currencyLocale)}
+                            {formatDateDisplay(row.expiryDate)}
                           </span>
                         ) : (
                           <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>-</span>
@@ -1373,9 +1841,9 @@ export default function StockOverviewPage() {
                                         Lot di {wh.warehouseName}:
                                       </div>
                                       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                                        {wh.lots.map((l) => (
-                                          <span key={l.lotId} className="badge badge-neutral" style={{ padding: '4px 8px', fontSize: '11px' }}>
-                                            <strong>{l.lotNumber}</strong>: {l.qtyAvailable} pcs {l.expiryDate ? `(Exp: ${new Date(l.expiryDate).toLocaleDateString(currencyLocale)})` : ''}
+                                        {wh.lots.map((l, lIdx) => (
+                                          <span key={`wh-lot-${l.lotId}-${lIdx}`} className="badge badge-neutral" style={{ padding: '4px 8px', fontSize: '11px' }}>
+                                            <strong>{l.lotNumber}</strong>: {l.qtyAvailable} pcs {l.expiryDate ? `(Exp: ${formatDateDisplay(l.expiryDate)})` : ''}
                                           </span>
                                         ))}
                                       </div>

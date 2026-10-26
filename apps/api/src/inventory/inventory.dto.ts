@@ -93,6 +93,11 @@ export class CreateProductLotDto {
   @IsOptional()
   expiryDate?: string;
 
+  @ApiPropertyOptional({ type: String, description: 'Variant ID' })
+  @IsString()
+  @IsOptional()
+  variantId?: string;
+
   @ApiPropertyOptional({ type: String, description: 'Supplier ID' })
   @IsString()
   @IsOptional()
@@ -600,10 +605,30 @@ export class StockAdjustmentLineDto {
   @IsNotEmpty()
   productId!: string;
 
+  @ApiPropertyOptional({ type: String, description: 'Variant ID if product has variants' })
+  @IsString()
+  @IsOptional()
+  variantId?: string;
+
   @ApiPropertyOptional({ type: String, description: 'Lot ID' })
   @IsString()
   @IsOptional()
   lotId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'New Lot / Batch number' })
+  @IsString()
+  @IsOptional()
+  newLotNumber?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Current expiry date (ISO date)' })
+  @IsString()
+  @IsOptional()
+  expiryDate?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'New / updated expiry date (ISO date)' })
+  @IsString()
+  @IsOptional()
+  newExpiryDate?: string;
 
   @ApiProperty({ type: Number, example: 5, description: 'Quantity adjustment (positive to add, negative to reduce)' })
   @IsNumber()
@@ -750,6 +775,21 @@ export class StockOpnameLineDto {
   @IsString()
   @IsOptional()
   lotNumber?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'New Lot Number if creating a new lot during count' })
+  @IsString()
+  @IsOptional()
+  newLotNumber?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Current Expiry Date' })
+  @IsString()
+  @IsOptional()
+  expiryDate?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'New / Corrected Expiry Date' })
+  @IsString()
+  @IsOptional()
+  newExpiryDate?: string;
 
   @ApiPropertyOptional({ type: Number, description: 'Expected stock in system' })
   @IsNumber()
@@ -948,6 +988,11 @@ export class StockTransferLineDto {
   @IsString()
   @IsNotEmpty()
   productId!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Product Variant ID' })
+  @IsString()
+  @IsOptional()
+  variantId?: string;
 
   @ApiPropertyOptional({ type: String, description: 'Lot ID' })
   @IsString()

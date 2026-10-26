@@ -13,6 +13,8 @@ import { useToast } from '@/lib/toast-context';
 interface TransferLine {
   id: string;
   productId: string;
+  variantId?: string;
+  variantName?: string;
   lotId?: string;
   lotNumber?: string;
   expiryDate?: string;
@@ -79,12 +81,28 @@ export default function StockTransfersPage() {
   // Receive Form State
   const [receiveLines, setReceiveLines] = useState<TransferLine[]>([]);
 
+  const formatDateDisplay = (dateVal: string | Date | undefined | null) => {
+    if (!dateVal) return '-';
+    const str = typeof dateVal === 'string' ? dateVal : dateVal.toISOString();
+    const match = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (match && match[1] && match[2] && match[3]) {
+      const year = match[1];
+      const month = match[2];
+      const day = match[3];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const mIdx = parseInt(month, 10) - 1;
+      return `${parseInt(day, 10)} ${months[mIdx] || month} ${year}`;
+    }
+    const d = new Date(dateVal);
+    return isNaN(d.getTime()) ? '-' : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+
   useEffect(() => {
     async function loadMeta() {
       try {
         const [outRes, prodRes] = await Promise.all([
           api.get<any[]>('/company/outlets').catch(() => []),
-          api.get<any>('/catalog/products?limit=200').catch(() => ({ items: [] })),
+          api.get<any>('/catalog/products?limit=200&includeInactiveVariants=true').catch(() => ({ items: [] })),
         ]);
         setOutlets(outRes || []);
         const prods = prodRes?.items || prodRes?.data || (Array.isArray(prodRes) ? prodRes : []);
@@ -120,14 +138,47 @@ export default function StockTransfersPage() {
       return;
     }
     try {
-      const stockRes = await api.get<any>(`/inventory/stock?warehouseId=${whId}`).catch(() => []);
-      const balances = stockRes?.data || stockRes?.items || (Array.isArray(stockRes) ? stockRes : []);
+      const [balRes, sumRes] = await Promise.all([
+        api.get<any>(`/inventory/balances?warehouseId=${whId}`).catch(() => []),
+        api.get<any>(`/inventory/stock-summary-by-product?warehouseId=${whId}`).catch(() => []),
+      ]);
+      const balances = Array.isArray(balRes) ? balRes : (balRes?.data || balRes?.items || []);
+      const summaries = Array.isArray(sumRes) ? sumRes : (sumRes?.data || sumRes?.items || []);
       const map: Record<string, number> = {};
+
       if (Array.isArray(balances)) {
         balances.forEach((b: any) => {
           const pId = b.productId || b.id;
+          const vId = b.variantId;
           const qty = Number(b.qtyAvailable ?? b.availableQty ?? b.qtyOnHand ?? b.onHandQty ?? 0);
-          if (pId) map[pId] = qty;
+          if (pId) {
+            map[pId] = (map[pId] || 0) + qty;
+          }
+          if (pId && vId) {
+            map[`${pId}_${vId}`] = (map[`${pId}_${vId}`] || 0) + qty;
+            map[vId] = (map[vId] || 0) + qty;
+          }
+        });
+      }
+
+      if (Array.isArray(summaries)) {
+        summaries.forEach((s: any) => {
+          const pId = s.id || s.productId;
+          if (pId) {
+            const avail = Number(s.currentAvailable ?? s.currentOnHand ?? 0);
+            map[pId] = avail;
+          }
+          const vList = s.variants || s.variantItems || [];
+          if (Array.isArray(vList)) {
+            vList.forEach((v: any) => {
+              const vId = v.variantId || v.id;
+              if (vId) {
+                const vAvail = Number(v.currentAvailable ?? v.availableStock ?? v.currentOnHand ?? v.quantityOnHand ?? 0);
+                if (pId) map[`${pId}_${vId}`] = vAvail;
+                map[vId] = vAvail;
+              }
+            });
+          }
         });
       }
       setOriginStockMap(map);
@@ -277,15 +328,26 @@ export default function StockTransfersPage() {
     setTransferLines((prev) => [...prev, newLine]);
   };
 
-  const loadLotsForProduct = async (prodId: string, customWhId?: string) => {
+  const loadLotsForProduct = async (prodId: string, customWhId?: string, variantId?: string) => {
     if (!prodId) return;
     try {
-      const res = await api.get<any>(`/inventory/products/${prodId}/warehouses-stock`);
+      const q = variantId ? `?variantId=${variantId}` : '';
+      const res = await api.get<any>(`/inventory/products/${prodId}/warehouses-stock${q}`);
       const whId = customWhId || fromWhId || activeWarehouse?.id;
-      const targetWh = res?.warehouses?.find((w: any) => w.id === whId) || res?.warehouses?.[0];
+      const whList: any[] = Array.isArray(res) ? res : (res?.warehouses || []);
+      const targetWh = whList.find((w: any) => (w.warehouseId || w.id) === whId) || whList[0];
       const lots = targetWh?.lots || [];
-      setProductLotsMap((prev) => ({ ...prev, [prodId]: lots }));
-      setProductPolicyMap((prev) => ({ ...prev, [prodId]: targetWh?.allocationPolicy ?? 'FIFO' }));
+      const lotKey = variantId ? `${prodId}_${variantId}` : prodId;
+      setProductLotsMap((prev) => ({ ...prev, [prodId]: lots, [lotKey]: lots }));
+      setProductPolicyMap((prev) => ({ ...prev, [prodId]: targetWh?.allocationPolicy ?? 'FIFO', [lotKey]: targetWh?.allocationPolicy ?? 'FIFO' }));
+
+      if (targetWh) {
+        const whAvail = Number(targetWh.qtyAvailable ?? targetWh.available ?? targetWh.qtyOnHand ?? targetWh.onHand ?? 0);
+        setOriginStockMap((prev) => ({
+          ...prev,
+          ...(variantId ? { [`${prodId}_${variantId}`]: whAvail, [variantId]: whAvail } : { [prodId]: whAvail }),
+        }));
+      }
     } catch {
       setProductLotsMap((prev) => ({ ...prev, [prodId]: [] }));
     }
@@ -293,7 +355,7 @@ export default function StockTransfersPage() {
 
   const handleProductChange = (lineIndex: number, prodId: string) => {
     const p = catalogProducts.find((item) => item.id === prodId);
-    loadLotsForProduct(prodId);
+    loadLotsForProduct(prodId, fromWhId);
     setTransferLines((prev) => {
       const next = [...prev];
       const target = next[lineIndex];
@@ -301,12 +363,42 @@ export default function StockTransfersPage() {
         next[lineIndex] = {
           ...target,
           productId: p?.id || '',
+          variantId: '',
+          variantName: '',
           lotId: '',
           lotNumber: undefined,
           expiryDate: undefined,
           sku: p?.sku || '',
           productName: p?.name || '',
+          qtySent: target.qtySent && Number(target.qtySent) > 0 ? target.qtySent : 1,
           unitCost: Number(p?.basePurchasePrice || p?.basePrice || 0),
+        };
+      }
+      return next;
+    });
+  };
+
+  const handleVariantChange = (lineIndex: number, variantId: string) => {
+    setTransferLines((prev) => {
+      const next = [...prev];
+      const target = next[lineIndex];
+      if (target) {
+        const p = catalogProducts.find((item) => item.id === target.productId);
+        const v = p?.variants?.find((item: any) => item.id === variantId);
+        const combo = v?.combinations?.map((c: any) => c.attributeValue?.name).filter(Boolean).join(' / ') || v?.variantName || v?.sku || '';
+        if (target.productId && variantId) {
+          loadLotsForProduct(target.productId, fromWhId, variantId);
+        }
+        next[lineIndex] = {
+          ...target,
+          variantId: variantId || '',
+          variantName: combo || '',
+          sku: v?.sku || p?.sku || '',
+          lotId: '',
+          lotNumber: undefined,
+          expiryDate: undefined,
+          qtySent: target.qtySent && Number(target.qtySent) > 0 ? target.qtySent : 1,
+          unitCost: v?.costPrice && Number(v.costPrice) > 0 ? Number(v.costPrice) : Number(p?.basePurchasePrice || p?.basePrice || 0),
         };
       }
       return next;
@@ -335,6 +427,14 @@ export default function StockTransfersPage() {
       showToast('error', 'Please select a product for all transfer lines or remove empty lines.');
       return;
     }
+    const missingVariantLine = transferLines.find((l) => {
+      const p = catalogProducts.find((item) => item.id === l.productId);
+      return p?.hasVariants && p?.variants && p.variants.length > 0 && !l.variantId;
+    });
+    if (missingVariantLine) {
+      showToast('error', `Harap pilih varian untuk produk "${missingVariantLine.productName}". Produk dengan varian wajib memilih varian.`);
+      return;
+    }
     if (transferLines.every((l) => Number(l.qtySent || 0) <= 0)) {
       showToast('error', 'Please ensure transfer quantity is > 0.');
       return;
@@ -351,6 +451,7 @@ export default function StockTransfersPage() {
           await api.post('/inventory/movements', {
             warehouseId: fromWhId,
             productId: line.productId,
+            variantId: line.variantId || undefined,
             lotId: line.lotId || undefined,
             movementType: 'TRANSFER_OUT',
             quantity: Number(line.qtySent || 0),
@@ -407,6 +508,7 @@ export default function StockTransfersPage() {
         await api.post('/inventory/movements', {
           warehouseId: transfer.fromWarehouseId,
           productId: line.productId,
+          variantId: line.variantId || undefined,
           lotId: line.lotId || undefined,
           movementType: 'TRANSFER_OUT',
           quantity: line.qtySent,
@@ -451,6 +553,7 @@ export default function StockTransfersPage() {
         await api.post('/inventory/movements', {
           warehouseId: selectedTransfer.toWarehouseId,
           productId: line.productId,
+          variantId: line.variantId || undefined,
           lotId: line.lotId || undefined,
           movementType: 'TRANSFER_IN',
           quantity: qtyToReceive,
@@ -784,7 +887,7 @@ export default function StockTransfersPage() {
                     if (newWhId) {
                       await fetchOriginStock(newWhId);
                       transferLines.forEach((l) => {
-                        if (l.productId) loadLotsForProduct(l.productId, newWhId);
+                        if (l.productId) loadLotsForProduct(l.productId, newWhId, l.variantId);
                       });
                     }
                   }}
@@ -891,7 +994,11 @@ export default function StockTransfersPage() {
                     </tr>
                   ) : (
                     transferLines.map((line, idx) => {
-                      const avail = originStockMap[line.productId] ?? 0;
+                      const selectedProd = catalogProducts.find((p) => p.id === line.productId);
+                      const selVariant = selectedProd?.variants?.find((v: any) => v.id === line.variantId);
+                      const avail = (line.variantId
+                        ? (originStockMap[`${line.productId}_${line.variantId}`] ?? originStockMap[line.variantId] ?? selVariant?.availableStock ?? selVariant?.quantityOnHand)
+                        : (originStockMap[line.productId] ?? selectedProd?.availableStock ?? selectedProd?.quantityOnHand)) ?? 0;
                       const isOverStock = Number(line.qtySent) > avail;
 
                       return (
@@ -899,7 +1006,7 @@ export default function StockTransfersPage() {
                           <td style={{ minWidth: '240px' }}>
                             <SearchableSelect
                               options={catalogProducts.map((p) => {
-                                const pStock = originStockMap[p.id] ?? 0;
+                                const pStock = originStockMap[p.id] ?? p.availableStock ?? p.quantityOnHand ?? 0;
                                 return {
                                   value: p.id,
                                   label: p.name,
@@ -912,24 +1019,97 @@ export default function StockTransfersPage() {
                               placeholder="-- Pilih Produk --"
                               searchPlaceholder="Cari SKU atau Nama Produk..."
                             />
-                            {line.productId ? (
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', marginTop: '4px' }}>
-                                <span
-                                  className="badge"
+
+                            {/* Variant Selector (if Product has variants) */}
+                            {selectedProd?.hasVariants && selectedProd?.variants && selectedProd.variants.length > 0 && (
+                              <div style={{ marginTop: '8px', padding: '8px', background: 'var(--bg-canvas)', borderRadius: '6px', border: '1px solid var(--border-subtle)' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                                  <label style={{ fontSize: '11px', fontWeight: 700, color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '4px', margin: 0 }}>
+                                    <span>🧩 Pilih Varian Produk *</span>
+                                    <span className="badge badge-warning" style={{ fontSize: '9px', padding: '1px 5px' }}>Wajib</span>
+                                  </label>
+                                  {line.variantId && (
+                                    <span style={{ fontSize: '11px', fontWeight: 700, color: avail > 0 ? '#059669' : '#DC2626' }}>
+                                      Stok Varian: {avail} pcs
+                                    </span>
+                                  )}
+                                </div>
+                                <select
+                                  className="form-control form-control-sm"
                                   style={{
-                                    backgroundColor: avail > 0 ? 'rgba(5, 150, 105, 0.15)' : 'rgba(220, 38, 38, 0.15)',
-                                    color: avail > 0 ? '#059669' : '#DC2626',
+                                    fontSize: '12px',
+                                    padding: '5px 8px',
+                                    borderColor: !line.variantId ? '#f59e0b' : 'var(--border-subtle)',
+                                    backgroundColor: !line.variantId ? 'rgba(245, 158, 11, 0.08)' : 'var(--bg-surface)',
+                                    color: !line.variantId ? '#d97706' : 'var(--text-main)',
                                     fontWeight: 600,
-                                    fontSize: '11px',
-                                    padding: '2px 6px',
+                                    width: '100%',
                                   }}
+                                  value={line.variantId || ''}
+                                  onChange={(e) => handleVariantChange(idx, e.target.value)}
                                 >
-                                  Stok Asal Tersedia: {avail} pcs
-                                </span>
-                                {isOverStock && avail > 0 && (
-                                  <span style={{ color: '#DC2626', fontWeight: 600 }}>
-                                    ⚠️ Melebihi stok!
+                                  <option value="">-- Pilih Spesifik Varian Produk (Wajib) --</option>
+                                  {selectedProd.variants.map((v: any) => {
+                                    const combo = v.combinations?.map((c: any) => c.attributeValue?.name).filter(Boolean).join(' / ') || v.variantName || v.sku;
+                                    const vStock = originStockMap[`${selectedProd.id}_${v.id}`] ?? originStockMap[v.id] ?? v.availableStock ?? v.quantityOnHand ?? 0;
+                                    return (
+                                      <option key={v.id} value={v.id}>
+                                        🧩 {combo} ({v.sku}) • Stok Tersedia: {vStock} pcs {v.costPrice ? `• HPP: Rp ${Number(v.costPrice).toLocaleString('id-ID')}` : ''}
+                                      </option>
+                                    );
+                                  })}
+                                </select>
+                                {!line.variantId && (
+                                  <div style={{ fontSize: '11px', color: '#d97706', marginTop: '4px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                    <span>⚠️</span>
+                                    <span>Produk memiliki varian. Harap pilih varian untuk melihat kuantitas stok yang tersedia.</span>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+
+                            {line.productId ? (
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', marginTop: '6px', flexWrap: 'wrap' }}>
+                                {selectedProd?.hasVariants && !line.variantId ? (
+                                  <span
+                                    className="badge"
+                                    style={{
+                                      backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                                      color: '#d97706',
+                                      fontWeight: 700,
+                                      fontSize: '11px',
+                                      padding: '3px 8px',
+                                      border: '1px solid rgba(245, 158, 11, 0.3)',
+                                    }}
+                                  >
+                                    ⚠️ Pilih varian produk di atas untuk melihat stok gudang asal
                                   </span>
+                                ) : (
+                                  <>
+                                    <span
+                                      className="badge"
+                                      style={{
+                                        backgroundColor: avail > 0 ? 'rgba(5, 150, 105, 0.15)' : 'rgba(220, 38, 38, 0.15)',
+                                        color: avail > 0 ? '#059669' : '#DC2626',
+                                        fontWeight: 700,
+                                        fontSize: '11px',
+                                        padding: '3px 8px',
+                                        border: `1px solid ${avail > 0 ? 'rgba(5, 150, 105, 0.3)' : 'rgba(220, 38, 38, 0.3)'}`,
+                                      }}
+                                    >
+                                      📦 Stok Tersedia: {avail} pcs {line.variantName ? `(Varian: ${line.variantName})` : ''}
+                                    </span>
+                                    {isOverStock && avail > 0 && (
+                                      <span style={{ color: '#DC2626', fontWeight: 700 }}>
+                                        ⚠️ Melebihi stok gudang asal!
+                                      </span>
+                                    )}
+                                    {avail <= 0 && (
+                                      <span style={{ color: '#DC2626', fontWeight: 600 }}>
+                                        ⚠️ Stok varian kosong di gudang asal
+                                      </span>
+                                    )}
+                                  </>
                                 )}
                               </div>
                             ) : (
@@ -937,7 +1117,7 @@ export default function StockTransfersPage() {
                                 ℹ️ Pilih produk untuk melihat stok gudang asal
                               </span>
                             )}
-                            {line.productId && (productLotsMap[line.productId]?.length ?? 0) > 0 && (
+                            {line.productId && ((productLotsMap[line.variantId ? `${line.productId}_${line.variantId}` : line.productId]?.length ?? 0) > 0 || (productLotsMap[line.productId]?.length ?? 0) > 0) && (
                               <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                 <span style={{ fontSize: '11px', color: 'var(--text-muted)', whiteSpace: 'nowrap', fontWeight: 600 }}>🏷️ Lot:</span>
                                 <select
@@ -945,7 +1125,8 @@ export default function StockTransfersPage() {
                                   value={line.lotId || ''}
                                   onChange={(e) => {
                                     const val = e.target.value;
-                                    const selLot = productLotsMap[line.productId]?.find((lot: any) => lot.lotId === val);
+                                    const lotPool = productLotsMap[line.variantId ? `${line.productId}_${line.variantId}` : line.productId] || productLotsMap[line.productId] || [];
+                                    const selLot = lotPool.find((lot: any) => lot.lotId === val);
                                     setTransferLines((prev) =>
                                       prev.map((item, i) => (i === idx ? {
                                         ...item,
@@ -957,10 +1138,10 @@ export default function StockTransfersPage() {
                                   }}
                                   style={{ fontSize: '11px', padding: '2px 6px', height: '28px', flex: 1 }}
                                 >
-                                  <option value="">⚡ Auto {productPolicyMap[line.productId] ?? 'FIFO'} (Otomatis)</option>
-                                  {productLotsMap[line.productId]?.map((lot: any) => (
+                                  <option value="">⚡ Auto {productPolicyMap[line.variantId ? `${line.productId}_${line.variantId}` : line.productId] ?? productPolicyMap[line.productId] ?? 'FIFO'} (Otomatis)</option>
+                                  {(productLotsMap[line.variantId ? `${line.productId}_${line.variantId}` : line.productId] || productLotsMap[line.productId] || []).map((lot: any) => (
                                     <option key={lot.lotId} value={lot.lotId}>
-                                      Lot: {lot.lotNumber} • Exp: {lot.expiryDate ? new Date(lot.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US') : '-'} • Sisa: {lot.qtyAvailable ?? lot.qtyOnHand ?? 0}
+                                      Lot: {lot.lotNumber} • Exp: {formatDateDisplay(lot.expiryDate)} • Sisa: {lot.qtyAvailable ?? lot.qtyOnHand ?? 0}
                                     </option>
                                   ))}
                                 </select>
@@ -1118,7 +1299,16 @@ export default function StockTransfersPage() {
                 <tbody>
                   {receiveLines.map((line, idx) => (
                     <tr key={line.id}>
-                      <td style={{ fontWeight: 600 }}>{line.productName}</td>
+                      <td style={{ fontWeight: 600 }}>
+                        {line.productName}
+                        {line.variantName && (
+                          <div style={{ marginTop: '3px' }}>
+                            <span className="badge badge-secondary" style={{ fontSize: '11px', padding: '2px 8px', background: 'var(--brand-ocean-subtle)', color: 'var(--brand-ocean)', border: '1px solid var(--brand-ocean)' }}>
+                              🧩 {line.variantName}
+                            </span>
+                          </div>
+                        )}
+                      </td>
                       <td><code>{line.sku}</code></td>
                       <td>{line.qtySent}</td>
                       <td>
@@ -1267,10 +1457,17 @@ export default function StockTransfersPage() {
                     <tr key={line.id}>
                       <td style={{ fontWeight: 600 }}>
                         {line.productName}
+                        {line.variantName && (
+                          <div style={{ marginTop: '3px' }}>
+                            <span className="badge badge-secondary" style={{ fontSize: '11px', padding: '2px 8px', background: 'var(--brand-ocean-subtle)', color: 'var(--brand-ocean)', border: '1px solid var(--brand-ocean)' }}>
+                              🧩 {line.variantName}
+                            </span>
+                          </div>
+                        )}
                         {line.lotNumber && (
                           <div style={{ marginTop: '3px' }}>
                             <span className="badge badge-primary" style={{ fontSize: '10px', padding: '1px 6px' }}>
-                              🏷️ Lot: {line.lotNumber} {line.expiryDate ? `(Exp: ${new Date(line.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')})` : ''}
+                              🏷️ Lot: {line.lotNumber} {line.expiryDate ? `(Exp: ${formatDateDisplay(line.expiryDate)})` : ''}
                             </span>
                           </div>
                         )}
