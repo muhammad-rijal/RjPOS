@@ -1825,7 +1825,7 @@ export class LogisticsService {
         id: { in: dto.transferIds },
         organizationId,
         direction: 'OUT',
-        sourceWarehouseId: batch.sourceWarehouseId,
+        fromWarehouseId: batch.sourceWarehouseId,
         status: { in: ['DRAFT', 'READY_TO_DISPATCH'] },
       },
       data: { deliveryBatchId: batch.id },
