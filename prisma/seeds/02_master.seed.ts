@@ -133,6 +133,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
   const defaultDocTypes = [
     'SALES_INVOICE', 'PURCHASE_ORDER', 'STOCK_TRANSFER', 'STOCK_ADJUSTMENT',
     'STOCK_RECEIPT', 'CREDIT_NOTE', 'STOCK_OPNAME', 'SALES_RETURN',
+    'STOCK_REQUISITION', 'DELIVERY_BATCH',
   ];
   for (const ot of activeOutlets) {
     for (const docType of defaultDocTypes) {

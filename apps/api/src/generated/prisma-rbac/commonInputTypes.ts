@@ -734,11 +734,28 @@ export type EnumOpnameStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumOpnameStatusFilter<$PrismaModel>
 }
 
+export type EnumTransferDirectionFilter<$PrismaModel = never> = {
+  equals?: $Enums.TransferDirection | Prisma.EnumTransferDirectionFieldRefInput<$PrismaModel>
+  in?: $Enums.TransferDirection[]
+  notIn?: $Enums.TransferDirection[]
+  not?: Prisma.NestedEnumTransferDirectionFilter<$PrismaModel> | $Enums.TransferDirection
+}
+
 export type EnumTransferStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.TransferStatus | Prisma.EnumTransferStatusFieldRefInput<$PrismaModel>
   in?: $Enums.TransferStatus[]
   notIn?: $Enums.TransferStatus[]
   not?: Prisma.NestedEnumTransferStatusFilter<$PrismaModel> | $Enums.TransferStatus
+}
+
+export type EnumTransferDirectionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TransferDirection | Prisma.EnumTransferDirectionFieldRefInput<$PrismaModel>
+  in?: $Enums.TransferDirection[]
+  notIn?: $Enums.TransferDirection[]
+  not?: Prisma.NestedEnumTransferDirectionWithAggregatesFilter<$PrismaModel> | $Enums.TransferDirection
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTransferDirectionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTransferDirectionFilter<$PrismaModel>
 }
 
 export type EnumTransferStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -749,6 +766,40 @@ export type EnumTransferStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumTransferStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumTransferStatusFilter<$PrismaModel>
+}
+
+export type EnumRequisitionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.RequisitionStatus | Prisma.EnumRequisitionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.RequisitionStatus[]
+  notIn?: $Enums.RequisitionStatus[]
+  not?: Prisma.NestedEnumRequisitionStatusFilter<$PrismaModel> | $Enums.RequisitionStatus
+}
+
+export type EnumRequisitionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RequisitionStatus | Prisma.EnumRequisitionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.RequisitionStatus[]
+  notIn?: $Enums.RequisitionStatus[]
+  not?: Prisma.NestedEnumRequisitionStatusWithAggregatesFilter<$PrismaModel> | $Enums.RequisitionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRequisitionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRequisitionStatusFilter<$PrismaModel>
+}
+
+export type EnumDeliveryBatchStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.DeliveryBatchStatus | Prisma.EnumDeliveryBatchStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DeliveryBatchStatus[]
+  notIn?: $Enums.DeliveryBatchStatus[]
+  not?: Prisma.NestedEnumDeliveryBatchStatusFilter<$PrismaModel> | $Enums.DeliveryBatchStatus
+}
+
+export type EnumDeliveryBatchStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DeliveryBatchStatus | Prisma.EnumDeliveryBatchStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DeliveryBatchStatus[]
+  notIn?: $Enums.DeliveryBatchStatus[]
+  not?: Prisma.NestedEnumDeliveryBatchStatusWithAggregatesFilter<$PrismaModel> | $Enums.DeliveryBatchStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDeliveryBatchStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDeliveryBatchStatusFilter<$PrismaModel>
 }
 
 export type EnumPosSessionStatusFilter<$PrismaModel = never> = {
@@ -1818,11 +1869,28 @@ export type NestedEnumOpnameStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumOpnameStatusFilter<$PrismaModel>
 }
 
+export type NestedEnumTransferDirectionFilter<$PrismaModel = never> = {
+  equals?: $Enums.TransferDirection | Prisma.EnumTransferDirectionFieldRefInput<$PrismaModel>
+  in?: $Enums.TransferDirection[]
+  notIn?: $Enums.TransferDirection[]
+  not?: Prisma.NestedEnumTransferDirectionFilter<$PrismaModel> | $Enums.TransferDirection
+}
+
 export type NestedEnumTransferStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.TransferStatus | Prisma.EnumTransferStatusFieldRefInput<$PrismaModel>
   in?: $Enums.TransferStatus[]
   notIn?: $Enums.TransferStatus[]
   not?: Prisma.NestedEnumTransferStatusFilter<$PrismaModel> | $Enums.TransferStatus
+}
+
+export type NestedEnumTransferDirectionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TransferDirection | Prisma.EnumTransferDirectionFieldRefInput<$PrismaModel>
+  in?: $Enums.TransferDirection[]
+  notIn?: $Enums.TransferDirection[]
+  not?: Prisma.NestedEnumTransferDirectionWithAggregatesFilter<$PrismaModel> | $Enums.TransferDirection
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTransferDirectionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTransferDirectionFilter<$PrismaModel>
 }
 
 export type NestedEnumTransferStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -1833,6 +1901,40 @@ export type NestedEnumTransferStatusWithAggregatesFilter<$PrismaModel = never> =
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumTransferStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumTransferStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumRequisitionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.RequisitionStatus | Prisma.EnumRequisitionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.RequisitionStatus[]
+  notIn?: $Enums.RequisitionStatus[]
+  not?: Prisma.NestedEnumRequisitionStatusFilter<$PrismaModel> | $Enums.RequisitionStatus
+}
+
+export type NestedEnumRequisitionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RequisitionStatus | Prisma.EnumRequisitionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.RequisitionStatus[]
+  notIn?: $Enums.RequisitionStatus[]
+  not?: Prisma.NestedEnumRequisitionStatusWithAggregatesFilter<$PrismaModel> | $Enums.RequisitionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRequisitionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRequisitionStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumDeliveryBatchStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.DeliveryBatchStatus | Prisma.EnumDeliveryBatchStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DeliveryBatchStatus[]
+  notIn?: $Enums.DeliveryBatchStatus[]
+  not?: Prisma.NestedEnumDeliveryBatchStatusFilter<$PrismaModel> | $Enums.DeliveryBatchStatus
+}
+
+export type NestedEnumDeliveryBatchStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DeliveryBatchStatus | Prisma.EnumDeliveryBatchStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DeliveryBatchStatus[]
+  notIn?: $Enums.DeliveryBatchStatus[]
+  not?: Prisma.NestedEnumDeliveryBatchStatusWithAggregatesFilter<$PrismaModel> | $Enums.DeliveryBatchStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDeliveryBatchStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDeliveryBatchStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumPosSessionStatusFilter<$PrismaModel = never> = {

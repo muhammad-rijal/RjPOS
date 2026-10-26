@@ -161,10 +161,35 @@ enum OpnameStatus {
 enum TransferStatus {
   DRAFT
   WAITING_APPROVAL
+  READY_TO_DISPATCH
   IN_TRANSIT
   PARTIALLY_RECEIVED
   RECEIVED
   CANCELLED
+}
+
+enum RequisitionStatus {
+  DRAFT
+  WAITING_REQUESTER_APPROVAL
+  WAITING_SENDER_APPROVAL
+  APPROVED
+  PARTIALLY_FULFILLED
+  FULFILLED
+  REJECTED
+  CANCELLED
+}
+
+enum DeliveryBatchStatus {
+  DRAFT
+  READY_TO_DISPATCH
+  IN_TRANSIT
+  COMPLETED
+  CANCELLED
+}
+
+enum TransferDirection {
+  OUT
+  IN
 }
 
 enum PosSessionStatus {
@@ -321,6 +346,8 @@ model Organization {
   stockAdjustments  StockAdjustment[]
   stockOpnames      StockOpname[]
   stockTransfers    StockTransfer[]
+  stockRequisitions StockRequisition[]
+  deliveryBatches   DeliveryBatch[]
   posSessions       PosSession[]
   posCarts          PosCart[]
   salesOrders       SalesOrder[]
@@ -368,9 +395,16 @@ model User {
   receiptsReceived PurchaseReceipt[]
   adjCreated     StockAdjustment[]     @relation("AdjCreatedBy")
   adjApproved    StockAdjustment[]     @relation("AdjApprovedBy")
-  opnamesCreated StockOpname[]
-  transfersCreated StockTransfer[]
-  posSessions    PosSession[]          @relation("CashierSessions")
+  opnamesCreated    StockOpname[]
+  transfersCreated  StockTransfer[]       @relation("TransferCreatedBy")
+  transfersFailed   StockTransfer[]       @relation("TransferFailedBy")
+  requisitionsCreated  StockRequisition[] @relation("RequisitionCreatedBy")
+  requisitionsApprReq  StockRequisition[] @relation("RequisitionApprovedRequester")
+  requisitionsApprSnd  StockRequisition[] @relation("RequisitionApprovedSender")
+  requisitionsRejected StockRequisition[] @relation("RequisitionRejectedBy")
+  batchesCreated    DeliveryBatch[]       @relation("DeliveryBatchCreatedBy")
+  batchesDispatched DeliveryBatch[]      @relation("DeliveryBatchDispatchedBy")
+  posSessions       PosSession[]          @relation("CashierSessions")
   posSessionsApproved PosSession[]     @relation("SupervisorApprovedSessions")
   posSessionsReconciled PosSession[]   @relation("ReconciledSessions")
   posCarts       PosCart[]
@@ -488,6 +522,7 @@ model Outlet {
   consolidatedBillings ConsolidatedBilling[]
   purchaseOrders    PurchaseOrder[]
   purchaseInvoices  PurchaseInvoice[]
+  requisitions      StockRequisition[]
   promotionScopes   PromotionOutletScope[]
   productPrices     ProductOutletPrice[]
   variantOutletPrices ProductVariantOutletPrice[]
@@ -525,9 +560,12 @@ model Warehouse {
   purchaseReceipts PurchaseReceipt[]
   stockAdjustments StockAdjustment[]
   stockOpnames    StockOpname[]
-  transfersSent   StockTransfer[]    @relation("TransferFromWarehouse")
-  transfersReceived StockTransfer[]  @relation("TransferToWarehouse")
-  posSessions     PosSession[]
+  transfersSent     StockTransfer[]    @relation("TransferFromWarehouse")
+  transfersReceived StockTransfer[]    @relation("TransferToWarehouse")
+  requisitionsSent  StockRequisition[] @relation("RequisitionFromWarehouse")
+  requisitionsReceived StockRequisition[] @relation("RequisitionToWarehouse")
+  deliveryBatches   DeliveryBatch[]    @relation("DeliveryBatchSourceWarehouse")
+  posSessions       PosSession[]
   posCarts        PosCart[]
   salesOrders     SalesOrder[]
   salesInvoices   SalesInvoice[]
@@ -625,6 +663,7 @@ model Uom {
   salesOrderLines    SalesOrderLine[]
   salesInvoiceLines  SalesInvoiceLine[]
   salesReturnLines   SalesReturnLine[]
+  requisitionLines   StockRequisitionLine[]
 
   @@unique([organizationId, code])
   @@map("uoms")
@@ -676,6 +715,7 @@ model Product {
   adjustmentLines   StockAdjustmentLine[]
   opnameLines       StockOpnameLine[]
   transferLines     StockTransferLine[]
+  requisitionLines  StockRequisitionLine[]
   posCartLines      PosCartLine[]
   salesOrderLines   SalesOrderLine[]
   salesInvoiceLines SalesInvoiceLine[]
@@ -873,6 +913,7 @@ model ProductVariant {
   adjustmentLines   StockAdjustmentLine[]
   opnameLines       StockOpnameLine[]
   transferLines     StockTransferLine[]
+  requisitionLines  StockRequisitionLine[]
   posCartLines      PosCartLine[]
   salesOrderLines   SalesOrderLine[]
   salesInvoiceLines SalesInvoiceLine[]
@@ -1481,25 +1522,41 @@ model StockOpnameLine {
 }
 
 model StockTransfer {
-  id              String              @id @default(cuid())
-  organizationId  String
-  transferNumber  String              @db.VarChar(100)
-  fromWarehouseId String
-  toWarehouseId   String
-  status          TransferStatus      @default(DRAFT)
-  dispatchDate    DateTime?
-  receiveDate     DateTime?
-  notes           String?             @db.Text
-  createdById     String
-  createdAt       DateTime            @default(now())
-  updatedAt       DateTime            @updatedAt
-  organization    Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  fromWarehouse   Warehouse           @relation("TransferFromWarehouse", fields: [fromWarehouseId], references: [id], onDelete: Restrict)
-  toWarehouse     Warehouse           @relation("TransferToWarehouse", fields: [toWarehouseId], references: [id], onDelete: Restrict)
-  createdBy       User                @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  lines           StockTransferLine[]
+  id               String              @id @default(cuid())
+  organizationId   String
+  transferNumber   String              @db.VarChar(100)
+  fromWarehouseId  String
+  toWarehouseId    String
+  direction        TransferDirection   @default(OUT)
+  status           TransferStatus      @default(DRAFT)
+  requisitionId    String?
+  deliveryBatchId  String?
+  linkedTransferId String?
+  isReturnTransfer Boolean             @default(false)
+  deliveryFailed   Boolean             @default(false)
+  failureReason    String?             @db.Text
+  failedAt         DateTime?
+  failedById       String?
+  dispatchDate     DateTime?
+  receiveDate      DateTime?
+  notes            String?             @db.Text
+  createdById      String
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  organization     Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  fromWarehouse    Warehouse           @relation("TransferFromWarehouse", fields: [fromWarehouseId], references: [id], onDelete: Restrict)
+  toWarehouse      Warehouse           @relation("TransferToWarehouse", fields: [toWarehouseId], references: [id], onDelete: Restrict)
+  createdBy        User                @relation("TransferCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  failedBy         User?               @relation("TransferFailedBy", fields: [failedById], references: [id], onDelete: SetNull)
+  requisition      StockRequisition?   @relation(fields: [requisitionId], references: [id], onDelete: SetNull)
+  deliveryBatch    DeliveryBatch?      @relation(fields: [deliveryBatchId], references: [id], onDelete: SetNull)
+  linkedTransfer   StockTransfer?      @relation("PairedTransfers", fields: [linkedTransferId], references: [id], onDelete: SetNull)
+  pairedTransfers  StockTransfer[]     @relation("PairedTransfers")
+  lines            StockTransferLine[]
 
   @@unique([organizationId, transferNumber])
+  @@index([organizationId, fromWarehouseId, status])
+  @@index([organizationId, toWarehouseId, status])
   @@map("stock_transfers")
 }
 
@@ -1511,13 +1568,101 @@ model StockTransferLine {
   lotId         String?
   qtySent       Float
   qtyReceived   Float           @default(0)
+  qtyFailed     Float           @default(0)
+  failureReason String?         @db.VarChar(255)
   unitCost      Float           @default(0)
-  stockTransfer StockTransfer   @relation(fields: [transferId], references: [id], onDelete: Restrict)
+  stockTransfer StockTransfer   @relation(fields: [transferId], references: [id], onDelete: Cascade)
   product       Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
   variant       ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
   lot           ProductLot?     @relation(fields: [lotId], references: [id], onDelete: Restrict)
 
   @@map("stock_transfer_lines")
+}
+
+model StockRequisition {
+  id                    String                 @id @default(cuid())
+  organizationId        String
+  requisitionNumber     String                 @db.VarChar(100)
+  fromWarehouseId       String                 // Gudang Sumber (DC)
+  toWarehouseId         String                 // Gudang Peminta (Toko)
+  toOutletId            String                 // Outlet Peminta
+  requestDate           DateTime               @default(now())
+  neededDate            DateTime?
+  status                RequisitionStatus      @default(DRAFT)
+  notes                 String?                @db.Text
+  createdById           String
+  approvedRequesterById String?
+  approvedRequesterAt   DateTime?
+  approvedSenderById    String?
+  approvedSenderAt      DateTime?
+  rejectedById          String?
+  rejectedAt            DateTime?
+  rejectionReason       String?                @db.Text
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+
+  organization          Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  fromWarehouse         Warehouse              @relation("RequisitionFromWarehouse", fields: [fromWarehouseId], references: [id], onDelete: Restrict)
+  toWarehouse           Warehouse              @relation("RequisitionToWarehouse", fields: [toWarehouseId], references: [id], onDelete: Restrict)
+  toOutlet              Outlet                 @relation(fields: [toOutletId], references: [id], onDelete: Restrict)
+  createdBy             User                   @relation("RequisitionCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  approvedRequesterBy   User?                  @relation("RequisitionApprovedRequester", fields: [approvedRequesterById], references: [id], onDelete: Restrict)
+  approvedSenderBy      User?                  @relation("RequisitionApprovedSender", fields: [approvedSenderById], references: [id], onDelete: Restrict)
+  rejectedBy            User?                  @relation("RequisitionRejectedBy", fields: [rejectedById], references: [id], onDelete: Restrict)
+  lines                 StockRequisitionLine[]
+  transfers             StockTransfer[]
+
+  @@unique([organizationId, requisitionNumber])
+  @@index([organizationId, toOutletId, status])
+  @@map("stock_requisitions")
+}
+
+model StockRequisitionLine {
+  id            String           @id @default(cuid())
+  requisitionId String
+  productId     String
+  variantId     String?
+  uomId         String
+  qtyRequested  Float
+  qtyApproved   Float            @default(0)
+  notes         String?          @db.VarChar(255)
+  requisition   StockRequisition @relation(fields: [requisitionId], references: [id], onDelete: Cascade)
+  product       Product          @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant       ProductVariant?  @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  uom           Uom              @relation(fields: [uomId], references: [id], onDelete: Restrict)
+
+  @@map("stock_requisition_lines")
+}
+
+model DeliveryBatch {
+  id                String              @id @default(cuid())
+  organizationId    String
+  sourceWarehouseId String              // DC Asal
+  batchNumber       String              @db.VarChar(100)
+  vehicleType       String              @db.VarChar(50)  // Truk Box, Blind Van, Pick Up, dll
+  vehicleNumber     String              @db.VarChar(50)  // Plat Polisi (B 1234 ABC)
+  driverName        String              @db.VarChar(100)
+  driverPhone       String?             @db.VarChar(50)
+  helperName        String?             @db.VarChar(100)
+  status            DeliveryBatchStatus @default(DRAFT)
+  departureTime     DateTime?
+  estimatedArrival  DateTime?
+  completedTime     DateTime?
+  notes             String?             @db.Text
+  createdById       String
+  dispatchedById    String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  organization      Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  sourceWarehouse   Warehouse           @relation("DeliveryBatchSourceWarehouse", fields: [sourceWarehouseId], references: [id], onDelete: Restrict)
+  createdBy         User                @relation("DeliveryBatchCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  dispatchedBy      User?               @relation("DeliveryBatchDispatchedBy", fields: [dispatchedById], references: [id], onDelete: Restrict)
+  transfers         StockTransfer[]
+
+  @@unique([organizationId, batchNumber])
+  @@index([organizationId, sourceWarehouseId, status])
+  @@map("delivery_batches")
 }
 
 model PosSession {

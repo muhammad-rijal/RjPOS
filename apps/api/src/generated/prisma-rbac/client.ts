@@ -312,6 +312,21 @@ export type StockTransfer = Prisma.StockTransferModel
  */
 export type StockTransferLine = Prisma.StockTransferLineModel
 /**
+ * Model StockRequisition
+ * 
+ */
+export type StockRequisition = Prisma.StockRequisitionModel
+/**
+ * Model StockRequisitionLine
+ * 
+ */
+export type StockRequisitionLine = Prisma.StockRequisitionLineModel
+/**
+ * Model DeliveryBatch
+ * 
+ */
+export type DeliveryBatch = Prisma.DeliveryBatchModel
+/**
  * Model PosSession
  * 
  */
@@ -510,6 +525,15 @@ export const OpnameStatus = $Enums.OpnameStatus
 
 export type TransferStatus = $Enums.TransferStatus
 export const TransferStatus = $Enums.TransferStatus
+
+export type RequisitionStatus = $Enums.RequisitionStatus
+export const RequisitionStatus = $Enums.RequisitionStatus
+
+export type DeliveryBatchStatus = $Enums.DeliveryBatchStatus
+export const DeliveryBatchStatus = $Enums.DeliveryBatchStatus
+
+export type TransferDirection = $Enums.TransferDirection
+export const TransferDirection = $Enums.TransferDirection
 
 export type PosSessionStatus = $Enums.PosSessionStatus
 export const PosSessionStatus = $Enums.PosSessionStatus

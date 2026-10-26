@@ -29,7 +29,16 @@ export type StockTransferMinAggregateOutputType = {
   transferNumber: string | null
   fromWarehouseId: string | null
   toWarehouseId: string | null
+  direction: $Enums.TransferDirection | null
   status: $Enums.TransferStatus | null
+  requisitionId: string | null
+  deliveryBatchId: string | null
+  linkedTransferId: string | null
+  isReturnTransfer: boolean | null
+  deliveryFailed: boolean | null
+  failureReason: string | null
+  failedAt: Date | null
+  failedById: string | null
   dispatchDate: Date | null
   receiveDate: Date | null
   notes: string | null
@@ -44,7 +53,16 @@ export type StockTransferMaxAggregateOutputType = {
   transferNumber: string | null
   fromWarehouseId: string | null
   toWarehouseId: string | null
+  direction: $Enums.TransferDirection | null
   status: $Enums.TransferStatus | null
+  requisitionId: string | null
+  deliveryBatchId: string | null
+  linkedTransferId: string | null
+  isReturnTransfer: boolean | null
+  deliveryFailed: boolean | null
+  failureReason: string | null
+  failedAt: Date | null
+  failedById: string | null
   dispatchDate: Date | null
   receiveDate: Date | null
   notes: string | null
@@ -59,7 +77,16 @@ export type StockTransferCountAggregateOutputType = {
   transferNumber: number
   fromWarehouseId: number
   toWarehouseId: number
+  direction: number
   status: number
+  requisitionId: number
+  deliveryBatchId: number
+  linkedTransferId: number
+  isReturnTransfer: number
+  deliveryFailed: number
+  failureReason: number
+  failedAt: number
+  failedById: number
   dispatchDate: number
   receiveDate: number
   notes: number
@@ -76,7 +103,16 @@ export type StockTransferMinAggregateInputType = {
   transferNumber?: true
   fromWarehouseId?: true
   toWarehouseId?: true
+  direction?: true
   status?: true
+  requisitionId?: true
+  deliveryBatchId?: true
+  linkedTransferId?: true
+  isReturnTransfer?: true
+  deliveryFailed?: true
+  failureReason?: true
+  failedAt?: true
+  failedById?: true
   dispatchDate?: true
   receiveDate?: true
   notes?: true
@@ -91,7 +127,16 @@ export type StockTransferMaxAggregateInputType = {
   transferNumber?: true
   fromWarehouseId?: true
   toWarehouseId?: true
+  direction?: true
   status?: true
+  requisitionId?: true
+  deliveryBatchId?: true
+  linkedTransferId?: true
+  isReturnTransfer?: true
+  deliveryFailed?: true
+  failureReason?: true
+  failedAt?: true
+  failedById?: true
   dispatchDate?: true
   receiveDate?: true
   notes?: true
@@ -106,7 +151,16 @@ export type StockTransferCountAggregateInputType = {
   transferNumber?: true
   fromWarehouseId?: true
   toWarehouseId?: true
+  direction?: true
   status?: true
+  requisitionId?: true
+  deliveryBatchId?: true
+  linkedTransferId?: true
+  isReturnTransfer?: true
+  deliveryFailed?: true
+  failureReason?: true
+  failedAt?: true
+  failedById?: true
   dispatchDate?: true
   receiveDate?: true
   notes?: true
@@ -194,7 +248,16 @@ export type StockTransferGroupByOutputType = {
   transferNumber: string
   fromWarehouseId: string
   toWarehouseId: string
+  direction: $Enums.TransferDirection
   status: $Enums.TransferStatus
+  requisitionId: string | null
+  deliveryBatchId: string | null
+  linkedTransferId: string | null
+  isReturnTransfer: boolean
+  deliveryFailed: boolean
+  failureReason: string | null
+  failedAt: Date | null
+  failedById: string | null
   dispatchDate: Date | null
   receiveDate: Date | null
   notes: string | null
@@ -230,7 +293,16 @@ export type StockTransferWhereInput = {
   transferNumber?: Prisma.StringFilter<"StockTransfer"> | string
   fromWarehouseId?: Prisma.StringFilter<"StockTransfer"> | string
   toWarehouseId?: Prisma.StringFilter<"StockTransfer"> | string
+  direction?: Prisma.EnumTransferDirectionFilter<"StockTransfer"> | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFilter<"StockTransfer"> | $Enums.TransferStatus
+  requisitionId?: Prisma.StringNullableFilter<"StockTransfer"> | string | null
+  deliveryBatchId?: Prisma.StringNullableFilter<"StockTransfer"> | string | null
+  linkedTransferId?: Prisma.StringNullableFilter<"StockTransfer"> | string | null
+  isReturnTransfer?: Prisma.BoolFilter<"StockTransfer"> | boolean
+  deliveryFailed?: Prisma.BoolFilter<"StockTransfer"> | boolean
+  failureReason?: Prisma.StringNullableFilter<"StockTransfer"> | string | null
+  failedAt?: Prisma.DateTimeNullableFilter<"StockTransfer"> | Date | string | null
+  failedById?: Prisma.StringNullableFilter<"StockTransfer"> | string | null
   dispatchDate?: Prisma.DateTimeNullableFilter<"StockTransfer"> | Date | string | null
   receiveDate?: Prisma.DateTimeNullableFilter<"StockTransfer"> | Date | string | null
   notes?: Prisma.StringNullableFilter<"StockTransfer"> | string | null
@@ -241,6 +313,11 @@ export type StockTransferWhereInput = {
   fromWarehouse?: Prisma.XOR<Prisma.WarehouseScalarRelationFilter, Prisma.WarehouseWhereInput>
   toWarehouse?: Prisma.XOR<Prisma.WarehouseScalarRelationFilter, Prisma.WarehouseWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  failedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  requisition?: Prisma.XOR<Prisma.StockRequisitionNullableScalarRelationFilter, Prisma.StockRequisitionWhereInput> | null
+  deliveryBatch?: Prisma.XOR<Prisma.DeliveryBatchNullableScalarRelationFilter, Prisma.DeliveryBatchWhereInput> | null
+  linkedTransfer?: Prisma.XOR<Prisma.StockTransferNullableScalarRelationFilter, Prisma.StockTransferWhereInput> | null
+  pairedTransfers?: Prisma.StockTransferListRelationFilter
   lines?: Prisma.StockTransferLineListRelationFilter
 }
 
@@ -250,7 +327,16 @@ export type StockTransferOrderByWithRelationInput = {
   transferNumber?: Prisma.SortOrder
   fromWarehouseId?: Prisma.SortOrder
   toWarehouseId?: Prisma.SortOrder
+  direction?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  requisitionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveryBatchId?: Prisma.SortOrderInput | Prisma.SortOrder
+  linkedTransferId?: Prisma.SortOrderInput | Prisma.SortOrder
+  isReturnTransfer?: Prisma.SortOrder
+  deliveryFailed?: Prisma.SortOrder
+  failureReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  failedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  failedById?: Prisma.SortOrderInput | Prisma.SortOrder
   dispatchDate?: Prisma.SortOrderInput | Prisma.SortOrder
   receiveDate?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -261,6 +347,11 @@ export type StockTransferOrderByWithRelationInput = {
   fromWarehouse?: Prisma.WarehouseOrderByWithRelationInput
   toWarehouse?: Prisma.WarehouseOrderByWithRelationInput
   createdBy?: Prisma.UserOrderByWithRelationInput
+  failedBy?: Prisma.UserOrderByWithRelationInput
+  requisition?: Prisma.StockRequisitionOrderByWithRelationInput
+  deliveryBatch?: Prisma.DeliveryBatchOrderByWithRelationInput
+  linkedTransfer?: Prisma.StockTransferOrderByWithRelationInput
+  pairedTransfers?: Prisma.StockTransferOrderByRelationAggregateInput
   lines?: Prisma.StockTransferLineOrderByRelationAggregateInput
   _relevance?: Prisma.StockTransferOrderByRelevanceInput
 }
@@ -275,7 +366,16 @@ export type StockTransferWhereUniqueInput = Prisma.AtLeast<{
   transferNumber?: Prisma.StringFilter<"StockTransfer"> | string
   fromWarehouseId?: Prisma.StringFilter<"StockTransfer"> | string
   toWarehouseId?: Prisma.StringFilter<"StockTransfer"> | string
+  direction?: Prisma.EnumTransferDirectionFilter<"StockTransfer"> | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFilter<"StockTransfer"> | $Enums.TransferStatus
+  requisitionId?: Prisma.StringNullableFilter<"StockTransfer"> | string | null
+  deliveryBatchId?: Prisma.StringNullableFilter<"StockTransfer"> | string | null
+  linkedTransferId?: Prisma.StringNullableFilter<"StockTransfer"> | string | null
+  isReturnTransfer?: Prisma.BoolFilter<"StockTransfer"> | boolean
+  deliveryFailed?: Prisma.BoolFilter<"StockTransfer"> | boolean
+  failureReason?: Prisma.StringNullableFilter<"StockTransfer"> | string | null
+  failedAt?: Prisma.DateTimeNullableFilter<"StockTransfer"> | Date | string | null
+  failedById?: Prisma.StringNullableFilter<"StockTransfer"> | string | null
   dispatchDate?: Prisma.DateTimeNullableFilter<"StockTransfer"> | Date | string | null
   receiveDate?: Prisma.DateTimeNullableFilter<"StockTransfer"> | Date | string | null
   notes?: Prisma.StringNullableFilter<"StockTransfer"> | string | null
@@ -286,6 +386,11 @@ export type StockTransferWhereUniqueInput = Prisma.AtLeast<{
   fromWarehouse?: Prisma.XOR<Prisma.WarehouseScalarRelationFilter, Prisma.WarehouseWhereInput>
   toWarehouse?: Prisma.XOR<Prisma.WarehouseScalarRelationFilter, Prisma.WarehouseWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  failedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  requisition?: Prisma.XOR<Prisma.StockRequisitionNullableScalarRelationFilter, Prisma.StockRequisitionWhereInput> | null
+  deliveryBatch?: Prisma.XOR<Prisma.DeliveryBatchNullableScalarRelationFilter, Prisma.DeliveryBatchWhereInput> | null
+  linkedTransfer?: Prisma.XOR<Prisma.StockTransferNullableScalarRelationFilter, Prisma.StockTransferWhereInput> | null
+  pairedTransfers?: Prisma.StockTransferListRelationFilter
   lines?: Prisma.StockTransferLineListRelationFilter
 }, "id" | "organizationId_transferNumber">
 
@@ -295,7 +400,16 @@ export type StockTransferOrderByWithAggregationInput = {
   transferNumber?: Prisma.SortOrder
   fromWarehouseId?: Prisma.SortOrder
   toWarehouseId?: Prisma.SortOrder
+  direction?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  requisitionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveryBatchId?: Prisma.SortOrderInput | Prisma.SortOrder
+  linkedTransferId?: Prisma.SortOrderInput | Prisma.SortOrder
+  isReturnTransfer?: Prisma.SortOrder
+  deliveryFailed?: Prisma.SortOrder
+  failureReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  failedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  failedById?: Prisma.SortOrderInput | Prisma.SortOrder
   dispatchDate?: Prisma.SortOrderInput | Prisma.SortOrder
   receiveDate?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -316,7 +430,16 @@ export type StockTransferScalarWhereWithAggregatesInput = {
   transferNumber?: Prisma.StringWithAggregatesFilter<"StockTransfer"> | string
   fromWarehouseId?: Prisma.StringWithAggregatesFilter<"StockTransfer"> | string
   toWarehouseId?: Prisma.StringWithAggregatesFilter<"StockTransfer"> | string
+  direction?: Prisma.EnumTransferDirectionWithAggregatesFilter<"StockTransfer"> | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusWithAggregatesFilter<"StockTransfer"> | $Enums.TransferStatus
+  requisitionId?: Prisma.StringNullableWithAggregatesFilter<"StockTransfer"> | string | null
+  deliveryBatchId?: Prisma.StringNullableWithAggregatesFilter<"StockTransfer"> | string | null
+  linkedTransferId?: Prisma.StringNullableWithAggregatesFilter<"StockTransfer"> | string | null
+  isReturnTransfer?: Prisma.BoolWithAggregatesFilter<"StockTransfer"> | boolean
+  deliveryFailed?: Prisma.BoolWithAggregatesFilter<"StockTransfer"> | boolean
+  failureReason?: Prisma.StringNullableWithAggregatesFilter<"StockTransfer"> | string | null
+  failedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"StockTransfer"> | Date | string | null
+  failedById?: Prisma.StringNullableWithAggregatesFilter<"StockTransfer"> | string | null
   dispatchDate?: Prisma.DateTimeNullableWithAggregatesFilter<"StockTransfer"> | Date | string | null
   receiveDate?: Prisma.DateTimeNullableWithAggregatesFilter<"StockTransfer"> | Date | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"StockTransfer"> | string | null
@@ -328,7 +451,12 @@ export type StockTransferScalarWhereWithAggregatesInput = {
 export type StockTransferCreateInput = {
   id?: string
   transferNumber: string
+  direction?: $Enums.TransferDirection
   status?: $Enums.TransferStatus
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
   dispatchDate?: Date | string | null
   receiveDate?: Date | string | null
   notes?: string | null
@@ -338,6 +466,11 @@ export type StockTransferCreateInput = {
   fromWarehouse: Prisma.WarehouseCreateNestedOneWithoutTransfersSentInput
   toWarehouse: Prisma.WarehouseCreateNestedOneWithoutTransfersReceivedInput
   createdBy: Prisma.UserCreateNestedOneWithoutTransfersCreatedInput
+  failedBy?: Prisma.UserCreateNestedOneWithoutTransfersFailedInput
+  requisition?: Prisma.StockRequisitionCreateNestedOneWithoutTransfersInput
+  deliveryBatch?: Prisma.DeliveryBatchCreateNestedOneWithoutTransfersInput
+  linkedTransfer?: Prisma.StockTransferCreateNestedOneWithoutPairedTransfersInput
+  pairedTransfers?: Prisma.StockTransferCreateNestedManyWithoutLinkedTransferInput
   lines?: Prisma.StockTransferLineCreateNestedManyWithoutStockTransferInput
 }
 
@@ -347,20 +480,35 @@ export type StockTransferUncheckedCreateInput = {
   transferNumber: string
   fromWarehouseId: string
   toWarehouseId: string
+  direction?: $Enums.TransferDirection
   status?: $Enums.TransferStatus
+  requisitionId?: string | null
+  deliveryBatchId?: string | null
+  linkedTransferId?: string | null
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  failedById?: string | null
   dispatchDate?: Date | string | null
   receiveDate?: Date | string | null
   notes?: string | null
   createdById: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pairedTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutLinkedTransferInput
   lines?: Prisma.StockTransferLineUncheckedCreateNestedManyWithoutStockTransferInput
 }
 
 export type StockTransferUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -370,6 +518,11 @@ export type StockTransferUpdateInput = {
   fromWarehouse?: Prisma.WarehouseUpdateOneRequiredWithoutTransfersSentNestedInput
   toWarehouse?: Prisma.WarehouseUpdateOneRequiredWithoutTransfersReceivedNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutTransfersCreatedNestedInput
+  failedBy?: Prisma.UserUpdateOneWithoutTransfersFailedNestedInput
+  requisition?: Prisma.StockRequisitionUpdateOneWithoutTransfersNestedInput
+  deliveryBatch?: Prisma.DeliveryBatchUpdateOneWithoutTransfersNestedInput
+  linkedTransfer?: Prisma.StockTransferUpdateOneWithoutPairedTransfersNestedInput
+  pairedTransfers?: Prisma.StockTransferUpdateManyWithoutLinkedTransferNestedInput
   lines?: Prisma.StockTransferLineUpdateManyWithoutStockTransferNestedInput
 }
 
@@ -379,13 +532,23 @@ export type StockTransferUncheckedUpdateInput = {
   transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
   fromWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   toWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  requisitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkedTransferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pairedTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutLinkedTransferNestedInput
   lines?: Prisma.StockTransferLineUncheckedUpdateManyWithoutStockTransferNestedInput
 }
 
@@ -395,7 +558,16 @@ export type StockTransferCreateManyInput = {
   transferNumber: string
   fromWarehouseId: string
   toWarehouseId: string
+  direction?: $Enums.TransferDirection
   status?: $Enums.TransferStatus
+  requisitionId?: string | null
+  deliveryBatchId?: string | null
+  linkedTransferId?: string | null
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  failedById?: string | null
   dispatchDate?: Date | string | null
   receiveDate?: Date | string | null
   notes?: string | null
@@ -407,7 +579,12 @@ export type StockTransferCreateManyInput = {
 export type StockTransferUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -421,7 +598,16 @@ export type StockTransferUncheckedUpdateManyInput = {
   transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
   fromWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   toWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  requisitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkedTransferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -438,6 +624,11 @@ export type StockTransferListRelationFilter = {
 
 export type StockTransferOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type StockTransferNullableScalarRelationFilter = {
+  is?: Prisma.StockTransferWhereInput | null
+  isNot?: Prisma.StockTransferWhereInput | null
 }
 
 export type StockTransferOrderByRelevanceInput = {
@@ -457,7 +648,16 @@ export type StockTransferCountOrderByAggregateInput = {
   transferNumber?: Prisma.SortOrder
   fromWarehouseId?: Prisma.SortOrder
   toWarehouseId?: Prisma.SortOrder
+  direction?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  requisitionId?: Prisma.SortOrder
+  deliveryBatchId?: Prisma.SortOrder
+  linkedTransferId?: Prisma.SortOrder
+  isReturnTransfer?: Prisma.SortOrder
+  deliveryFailed?: Prisma.SortOrder
+  failureReason?: Prisma.SortOrder
+  failedAt?: Prisma.SortOrder
+  failedById?: Prisma.SortOrder
   dispatchDate?: Prisma.SortOrder
   receiveDate?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -472,7 +672,16 @@ export type StockTransferMaxOrderByAggregateInput = {
   transferNumber?: Prisma.SortOrder
   fromWarehouseId?: Prisma.SortOrder
   toWarehouseId?: Prisma.SortOrder
+  direction?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  requisitionId?: Prisma.SortOrder
+  deliveryBatchId?: Prisma.SortOrder
+  linkedTransferId?: Prisma.SortOrder
+  isReturnTransfer?: Prisma.SortOrder
+  deliveryFailed?: Prisma.SortOrder
+  failureReason?: Prisma.SortOrder
+  failedAt?: Prisma.SortOrder
+  failedById?: Prisma.SortOrder
   dispatchDate?: Prisma.SortOrder
   receiveDate?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -487,7 +696,16 @@ export type StockTransferMinOrderByAggregateInput = {
   transferNumber?: Prisma.SortOrder
   fromWarehouseId?: Prisma.SortOrder
   toWarehouseId?: Prisma.SortOrder
+  direction?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  requisitionId?: Prisma.SortOrder
+  deliveryBatchId?: Prisma.SortOrder
+  linkedTransferId?: Prisma.SortOrder
+  isReturnTransfer?: Prisma.SortOrder
+  deliveryFailed?: Prisma.SortOrder
+  failureReason?: Prisma.SortOrder
+  failedAt?: Prisma.SortOrder
+  failedById?: Prisma.SortOrder
   dispatchDate?: Prisma.SortOrder
   receiveDate?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -550,10 +768,24 @@ export type StockTransferCreateNestedManyWithoutCreatedByInput = {
   connect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
 }
 
+export type StockTransferCreateNestedManyWithoutFailedByInput = {
+  create?: Prisma.XOR<Prisma.StockTransferCreateWithoutFailedByInput, Prisma.StockTransferUncheckedCreateWithoutFailedByInput> | Prisma.StockTransferCreateWithoutFailedByInput[] | Prisma.StockTransferUncheckedCreateWithoutFailedByInput[]
+  connectOrCreate?: Prisma.StockTransferCreateOrConnectWithoutFailedByInput | Prisma.StockTransferCreateOrConnectWithoutFailedByInput[]
+  createMany?: Prisma.StockTransferCreateManyFailedByInputEnvelope
+  connect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+}
+
 export type StockTransferUncheckedCreateNestedManyWithoutCreatedByInput = {
   create?: Prisma.XOR<Prisma.StockTransferCreateWithoutCreatedByInput, Prisma.StockTransferUncheckedCreateWithoutCreatedByInput> | Prisma.StockTransferCreateWithoutCreatedByInput[] | Prisma.StockTransferUncheckedCreateWithoutCreatedByInput[]
   connectOrCreate?: Prisma.StockTransferCreateOrConnectWithoutCreatedByInput | Prisma.StockTransferCreateOrConnectWithoutCreatedByInput[]
   createMany?: Prisma.StockTransferCreateManyCreatedByInputEnvelope
+  connect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+}
+
+export type StockTransferUncheckedCreateNestedManyWithoutFailedByInput = {
+  create?: Prisma.XOR<Prisma.StockTransferCreateWithoutFailedByInput, Prisma.StockTransferUncheckedCreateWithoutFailedByInput> | Prisma.StockTransferCreateWithoutFailedByInput[] | Prisma.StockTransferUncheckedCreateWithoutFailedByInput[]
+  connectOrCreate?: Prisma.StockTransferCreateOrConnectWithoutFailedByInput | Prisma.StockTransferCreateOrConnectWithoutFailedByInput[]
+  createMany?: Prisma.StockTransferCreateManyFailedByInputEnvelope
   connect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
 }
 
@@ -571,6 +803,20 @@ export type StockTransferUpdateManyWithoutCreatedByNestedInput = {
   deleteMany?: Prisma.StockTransferScalarWhereInput | Prisma.StockTransferScalarWhereInput[]
 }
 
+export type StockTransferUpdateManyWithoutFailedByNestedInput = {
+  create?: Prisma.XOR<Prisma.StockTransferCreateWithoutFailedByInput, Prisma.StockTransferUncheckedCreateWithoutFailedByInput> | Prisma.StockTransferCreateWithoutFailedByInput[] | Prisma.StockTransferUncheckedCreateWithoutFailedByInput[]
+  connectOrCreate?: Prisma.StockTransferCreateOrConnectWithoutFailedByInput | Prisma.StockTransferCreateOrConnectWithoutFailedByInput[]
+  upsert?: Prisma.StockTransferUpsertWithWhereUniqueWithoutFailedByInput | Prisma.StockTransferUpsertWithWhereUniqueWithoutFailedByInput[]
+  createMany?: Prisma.StockTransferCreateManyFailedByInputEnvelope
+  set?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  disconnect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  delete?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  connect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  update?: Prisma.StockTransferUpdateWithWhereUniqueWithoutFailedByInput | Prisma.StockTransferUpdateWithWhereUniqueWithoutFailedByInput[]
+  updateMany?: Prisma.StockTransferUpdateManyWithWhereWithoutFailedByInput | Prisma.StockTransferUpdateManyWithWhereWithoutFailedByInput[]
+  deleteMany?: Prisma.StockTransferScalarWhereInput | Prisma.StockTransferScalarWhereInput[]
+}
+
 export type StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput = {
   create?: Prisma.XOR<Prisma.StockTransferCreateWithoutCreatedByInput, Prisma.StockTransferUncheckedCreateWithoutCreatedByInput> | Prisma.StockTransferCreateWithoutCreatedByInput[] | Prisma.StockTransferUncheckedCreateWithoutCreatedByInput[]
   connectOrCreate?: Prisma.StockTransferCreateOrConnectWithoutCreatedByInput | Prisma.StockTransferCreateOrConnectWithoutCreatedByInput[]
@@ -582,6 +828,20 @@ export type StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput = {
   connect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
   update?: Prisma.StockTransferUpdateWithWhereUniqueWithoutCreatedByInput | Prisma.StockTransferUpdateWithWhereUniqueWithoutCreatedByInput[]
   updateMany?: Prisma.StockTransferUpdateManyWithWhereWithoutCreatedByInput | Prisma.StockTransferUpdateManyWithWhereWithoutCreatedByInput[]
+  deleteMany?: Prisma.StockTransferScalarWhereInput | Prisma.StockTransferScalarWhereInput[]
+}
+
+export type StockTransferUncheckedUpdateManyWithoutFailedByNestedInput = {
+  create?: Prisma.XOR<Prisma.StockTransferCreateWithoutFailedByInput, Prisma.StockTransferUncheckedCreateWithoutFailedByInput> | Prisma.StockTransferCreateWithoutFailedByInput[] | Prisma.StockTransferUncheckedCreateWithoutFailedByInput[]
+  connectOrCreate?: Prisma.StockTransferCreateOrConnectWithoutFailedByInput | Prisma.StockTransferCreateOrConnectWithoutFailedByInput[]
+  upsert?: Prisma.StockTransferUpsertWithWhereUniqueWithoutFailedByInput | Prisma.StockTransferUpsertWithWhereUniqueWithoutFailedByInput[]
+  createMany?: Prisma.StockTransferCreateManyFailedByInputEnvelope
+  set?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  disconnect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  delete?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  connect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  update?: Prisma.StockTransferUpdateWithWhereUniqueWithoutFailedByInput | Prisma.StockTransferUpdateWithWhereUniqueWithoutFailedByInput[]
+  updateMany?: Prisma.StockTransferUpdateManyWithWhereWithoutFailedByInput | Prisma.StockTransferUpdateManyWithWhereWithoutFailedByInput[]
   deleteMany?: Prisma.StockTransferScalarWhereInput | Prisma.StockTransferScalarWhereInput[]
 }
 
@@ -669,8 +929,70 @@ export type StockTransferUncheckedUpdateManyWithoutToWarehouseNestedInput = {
   deleteMany?: Prisma.StockTransferScalarWhereInput | Prisma.StockTransferScalarWhereInput[]
 }
 
+export type StockTransferCreateNestedOneWithoutPairedTransfersInput = {
+  create?: Prisma.XOR<Prisma.StockTransferCreateWithoutPairedTransfersInput, Prisma.StockTransferUncheckedCreateWithoutPairedTransfersInput>
+  connectOrCreate?: Prisma.StockTransferCreateOrConnectWithoutPairedTransfersInput
+  connect?: Prisma.StockTransferWhereUniqueInput
+}
+
+export type StockTransferCreateNestedManyWithoutLinkedTransferInput = {
+  create?: Prisma.XOR<Prisma.StockTransferCreateWithoutLinkedTransferInput, Prisma.StockTransferUncheckedCreateWithoutLinkedTransferInput> | Prisma.StockTransferCreateWithoutLinkedTransferInput[] | Prisma.StockTransferUncheckedCreateWithoutLinkedTransferInput[]
+  connectOrCreate?: Prisma.StockTransferCreateOrConnectWithoutLinkedTransferInput | Prisma.StockTransferCreateOrConnectWithoutLinkedTransferInput[]
+  createMany?: Prisma.StockTransferCreateManyLinkedTransferInputEnvelope
+  connect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+}
+
+export type StockTransferUncheckedCreateNestedManyWithoutLinkedTransferInput = {
+  create?: Prisma.XOR<Prisma.StockTransferCreateWithoutLinkedTransferInput, Prisma.StockTransferUncheckedCreateWithoutLinkedTransferInput> | Prisma.StockTransferCreateWithoutLinkedTransferInput[] | Prisma.StockTransferUncheckedCreateWithoutLinkedTransferInput[]
+  connectOrCreate?: Prisma.StockTransferCreateOrConnectWithoutLinkedTransferInput | Prisma.StockTransferCreateOrConnectWithoutLinkedTransferInput[]
+  createMany?: Prisma.StockTransferCreateManyLinkedTransferInputEnvelope
+  connect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+}
+
+export type EnumTransferDirectionFieldUpdateOperationsInput = {
+  set?: $Enums.TransferDirection
+}
+
 export type EnumTransferStatusFieldUpdateOperationsInput = {
   set?: $Enums.TransferStatus
+}
+
+export type StockTransferUpdateOneWithoutPairedTransfersNestedInput = {
+  create?: Prisma.XOR<Prisma.StockTransferCreateWithoutPairedTransfersInput, Prisma.StockTransferUncheckedCreateWithoutPairedTransfersInput>
+  connectOrCreate?: Prisma.StockTransferCreateOrConnectWithoutPairedTransfersInput
+  upsert?: Prisma.StockTransferUpsertWithoutPairedTransfersInput
+  disconnect?: Prisma.StockTransferWhereInput | boolean
+  delete?: Prisma.StockTransferWhereInput | boolean
+  connect?: Prisma.StockTransferWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StockTransferUpdateToOneWithWhereWithoutPairedTransfersInput, Prisma.StockTransferUpdateWithoutPairedTransfersInput>, Prisma.StockTransferUncheckedUpdateWithoutPairedTransfersInput>
+}
+
+export type StockTransferUpdateManyWithoutLinkedTransferNestedInput = {
+  create?: Prisma.XOR<Prisma.StockTransferCreateWithoutLinkedTransferInput, Prisma.StockTransferUncheckedCreateWithoutLinkedTransferInput> | Prisma.StockTransferCreateWithoutLinkedTransferInput[] | Prisma.StockTransferUncheckedCreateWithoutLinkedTransferInput[]
+  connectOrCreate?: Prisma.StockTransferCreateOrConnectWithoutLinkedTransferInput | Prisma.StockTransferCreateOrConnectWithoutLinkedTransferInput[]
+  upsert?: Prisma.StockTransferUpsertWithWhereUniqueWithoutLinkedTransferInput | Prisma.StockTransferUpsertWithWhereUniqueWithoutLinkedTransferInput[]
+  createMany?: Prisma.StockTransferCreateManyLinkedTransferInputEnvelope
+  set?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  disconnect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  delete?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  connect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  update?: Prisma.StockTransferUpdateWithWhereUniqueWithoutLinkedTransferInput | Prisma.StockTransferUpdateWithWhereUniqueWithoutLinkedTransferInput[]
+  updateMany?: Prisma.StockTransferUpdateManyWithWhereWithoutLinkedTransferInput | Prisma.StockTransferUpdateManyWithWhereWithoutLinkedTransferInput[]
+  deleteMany?: Prisma.StockTransferScalarWhereInput | Prisma.StockTransferScalarWhereInput[]
+}
+
+export type StockTransferUncheckedUpdateManyWithoutLinkedTransferNestedInput = {
+  create?: Prisma.XOR<Prisma.StockTransferCreateWithoutLinkedTransferInput, Prisma.StockTransferUncheckedCreateWithoutLinkedTransferInput> | Prisma.StockTransferCreateWithoutLinkedTransferInput[] | Prisma.StockTransferUncheckedCreateWithoutLinkedTransferInput[]
+  connectOrCreate?: Prisma.StockTransferCreateOrConnectWithoutLinkedTransferInput | Prisma.StockTransferCreateOrConnectWithoutLinkedTransferInput[]
+  upsert?: Prisma.StockTransferUpsertWithWhereUniqueWithoutLinkedTransferInput | Prisma.StockTransferUpsertWithWhereUniqueWithoutLinkedTransferInput[]
+  createMany?: Prisma.StockTransferCreateManyLinkedTransferInputEnvelope
+  set?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  disconnect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  delete?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  connect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  update?: Prisma.StockTransferUpdateWithWhereUniqueWithoutLinkedTransferInput | Prisma.StockTransferUpdateWithWhereUniqueWithoutLinkedTransferInput[]
+  updateMany?: Prisma.StockTransferUpdateManyWithWhereWithoutLinkedTransferInput | Prisma.StockTransferUpdateManyWithWhereWithoutLinkedTransferInput[]
+  deleteMany?: Prisma.StockTransferScalarWhereInput | Prisma.StockTransferScalarWhereInput[]
 }
 
 export type StockTransferCreateNestedOneWithoutLinesInput = {
@@ -687,10 +1009,99 @@ export type StockTransferUpdateOneRequiredWithoutLinesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.StockTransferUpdateToOneWithWhereWithoutLinesInput, Prisma.StockTransferUpdateWithoutLinesInput>, Prisma.StockTransferUncheckedUpdateWithoutLinesInput>
 }
 
+export type StockTransferCreateNestedManyWithoutRequisitionInput = {
+  create?: Prisma.XOR<Prisma.StockTransferCreateWithoutRequisitionInput, Prisma.StockTransferUncheckedCreateWithoutRequisitionInput> | Prisma.StockTransferCreateWithoutRequisitionInput[] | Prisma.StockTransferUncheckedCreateWithoutRequisitionInput[]
+  connectOrCreate?: Prisma.StockTransferCreateOrConnectWithoutRequisitionInput | Prisma.StockTransferCreateOrConnectWithoutRequisitionInput[]
+  createMany?: Prisma.StockTransferCreateManyRequisitionInputEnvelope
+  connect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+}
+
+export type StockTransferUncheckedCreateNestedManyWithoutRequisitionInput = {
+  create?: Prisma.XOR<Prisma.StockTransferCreateWithoutRequisitionInput, Prisma.StockTransferUncheckedCreateWithoutRequisitionInput> | Prisma.StockTransferCreateWithoutRequisitionInput[] | Prisma.StockTransferUncheckedCreateWithoutRequisitionInput[]
+  connectOrCreate?: Prisma.StockTransferCreateOrConnectWithoutRequisitionInput | Prisma.StockTransferCreateOrConnectWithoutRequisitionInput[]
+  createMany?: Prisma.StockTransferCreateManyRequisitionInputEnvelope
+  connect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+}
+
+export type StockTransferUpdateManyWithoutRequisitionNestedInput = {
+  create?: Prisma.XOR<Prisma.StockTransferCreateWithoutRequisitionInput, Prisma.StockTransferUncheckedCreateWithoutRequisitionInput> | Prisma.StockTransferCreateWithoutRequisitionInput[] | Prisma.StockTransferUncheckedCreateWithoutRequisitionInput[]
+  connectOrCreate?: Prisma.StockTransferCreateOrConnectWithoutRequisitionInput | Prisma.StockTransferCreateOrConnectWithoutRequisitionInput[]
+  upsert?: Prisma.StockTransferUpsertWithWhereUniqueWithoutRequisitionInput | Prisma.StockTransferUpsertWithWhereUniqueWithoutRequisitionInput[]
+  createMany?: Prisma.StockTransferCreateManyRequisitionInputEnvelope
+  set?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  disconnect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  delete?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  connect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  update?: Prisma.StockTransferUpdateWithWhereUniqueWithoutRequisitionInput | Prisma.StockTransferUpdateWithWhereUniqueWithoutRequisitionInput[]
+  updateMany?: Prisma.StockTransferUpdateManyWithWhereWithoutRequisitionInput | Prisma.StockTransferUpdateManyWithWhereWithoutRequisitionInput[]
+  deleteMany?: Prisma.StockTransferScalarWhereInput | Prisma.StockTransferScalarWhereInput[]
+}
+
+export type StockTransferUncheckedUpdateManyWithoutRequisitionNestedInput = {
+  create?: Prisma.XOR<Prisma.StockTransferCreateWithoutRequisitionInput, Prisma.StockTransferUncheckedCreateWithoutRequisitionInput> | Prisma.StockTransferCreateWithoutRequisitionInput[] | Prisma.StockTransferUncheckedCreateWithoutRequisitionInput[]
+  connectOrCreate?: Prisma.StockTransferCreateOrConnectWithoutRequisitionInput | Prisma.StockTransferCreateOrConnectWithoutRequisitionInput[]
+  upsert?: Prisma.StockTransferUpsertWithWhereUniqueWithoutRequisitionInput | Prisma.StockTransferUpsertWithWhereUniqueWithoutRequisitionInput[]
+  createMany?: Prisma.StockTransferCreateManyRequisitionInputEnvelope
+  set?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  disconnect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  delete?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  connect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  update?: Prisma.StockTransferUpdateWithWhereUniqueWithoutRequisitionInput | Prisma.StockTransferUpdateWithWhereUniqueWithoutRequisitionInput[]
+  updateMany?: Prisma.StockTransferUpdateManyWithWhereWithoutRequisitionInput | Prisma.StockTransferUpdateManyWithWhereWithoutRequisitionInput[]
+  deleteMany?: Prisma.StockTransferScalarWhereInput | Prisma.StockTransferScalarWhereInput[]
+}
+
+export type StockTransferCreateNestedManyWithoutDeliveryBatchInput = {
+  create?: Prisma.XOR<Prisma.StockTransferCreateWithoutDeliveryBatchInput, Prisma.StockTransferUncheckedCreateWithoutDeliveryBatchInput> | Prisma.StockTransferCreateWithoutDeliveryBatchInput[] | Prisma.StockTransferUncheckedCreateWithoutDeliveryBatchInput[]
+  connectOrCreate?: Prisma.StockTransferCreateOrConnectWithoutDeliveryBatchInput | Prisma.StockTransferCreateOrConnectWithoutDeliveryBatchInput[]
+  createMany?: Prisma.StockTransferCreateManyDeliveryBatchInputEnvelope
+  connect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+}
+
+export type StockTransferUncheckedCreateNestedManyWithoutDeliveryBatchInput = {
+  create?: Prisma.XOR<Prisma.StockTransferCreateWithoutDeliveryBatchInput, Prisma.StockTransferUncheckedCreateWithoutDeliveryBatchInput> | Prisma.StockTransferCreateWithoutDeliveryBatchInput[] | Prisma.StockTransferUncheckedCreateWithoutDeliveryBatchInput[]
+  connectOrCreate?: Prisma.StockTransferCreateOrConnectWithoutDeliveryBatchInput | Prisma.StockTransferCreateOrConnectWithoutDeliveryBatchInput[]
+  createMany?: Prisma.StockTransferCreateManyDeliveryBatchInputEnvelope
+  connect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+}
+
+export type StockTransferUpdateManyWithoutDeliveryBatchNestedInput = {
+  create?: Prisma.XOR<Prisma.StockTransferCreateWithoutDeliveryBatchInput, Prisma.StockTransferUncheckedCreateWithoutDeliveryBatchInput> | Prisma.StockTransferCreateWithoutDeliveryBatchInput[] | Prisma.StockTransferUncheckedCreateWithoutDeliveryBatchInput[]
+  connectOrCreate?: Prisma.StockTransferCreateOrConnectWithoutDeliveryBatchInput | Prisma.StockTransferCreateOrConnectWithoutDeliveryBatchInput[]
+  upsert?: Prisma.StockTransferUpsertWithWhereUniqueWithoutDeliveryBatchInput | Prisma.StockTransferUpsertWithWhereUniqueWithoutDeliveryBatchInput[]
+  createMany?: Prisma.StockTransferCreateManyDeliveryBatchInputEnvelope
+  set?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  disconnect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  delete?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  connect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  update?: Prisma.StockTransferUpdateWithWhereUniqueWithoutDeliveryBatchInput | Prisma.StockTransferUpdateWithWhereUniqueWithoutDeliveryBatchInput[]
+  updateMany?: Prisma.StockTransferUpdateManyWithWhereWithoutDeliveryBatchInput | Prisma.StockTransferUpdateManyWithWhereWithoutDeliveryBatchInput[]
+  deleteMany?: Prisma.StockTransferScalarWhereInput | Prisma.StockTransferScalarWhereInput[]
+}
+
+export type StockTransferUncheckedUpdateManyWithoutDeliveryBatchNestedInput = {
+  create?: Prisma.XOR<Prisma.StockTransferCreateWithoutDeliveryBatchInput, Prisma.StockTransferUncheckedCreateWithoutDeliveryBatchInput> | Prisma.StockTransferCreateWithoutDeliveryBatchInput[] | Prisma.StockTransferUncheckedCreateWithoutDeliveryBatchInput[]
+  connectOrCreate?: Prisma.StockTransferCreateOrConnectWithoutDeliveryBatchInput | Prisma.StockTransferCreateOrConnectWithoutDeliveryBatchInput[]
+  upsert?: Prisma.StockTransferUpsertWithWhereUniqueWithoutDeliveryBatchInput | Prisma.StockTransferUpsertWithWhereUniqueWithoutDeliveryBatchInput[]
+  createMany?: Prisma.StockTransferCreateManyDeliveryBatchInputEnvelope
+  set?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  disconnect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  delete?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  connect?: Prisma.StockTransferWhereUniqueInput | Prisma.StockTransferWhereUniqueInput[]
+  update?: Prisma.StockTransferUpdateWithWhereUniqueWithoutDeliveryBatchInput | Prisma.StockTransferUpdateWithWhereUniqueWithoutDeliveryBatchInput[]
+  updateMany?: Prisma.StockTransferUpdateManyWithWhereWithoutDeliveryBatchInput | Prisma.StockTransferUpdateManyWithWhereWithoutDeliveryBatchInput[]
+  deleteMany?: Prisma.StockTransferScalarWhereInput | Prisma.StockTransferScalarWhereInput[]
+}
+
 export type StockTransferCreateWithoutOrganizationInput = {
   id?: string
   transferNumber: string
+  direction?: $Enums.TransferDirection
   status?: $Enums.TransferStatus
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
   dispatchDate?: Date | string | null
   receiveDate?: Date | string | null
   notes?: string | null
@@ -699,6 +1110,11 @@ export type StockTransferCreateWithoutOrganizationInput = {
   fromWarehouse: Prisma.WarehouseCreateNestedOneWithoutTransfersSentInput
   toWarehouse: Prisma.WarehouseCreateNestedOneWithoutTransfersReceivedInput
   createdBy: Prisma.UserCreateNestedOneWithoutTransfersCreatedInput
+  failedBy?: Prisma.UserCreateNestedOneWithoutTransfersFailedInput
+  requisition?: Prisma.StockRequisitionCreateNestedOneWithoutTransfersInput
+  deliveryBatch?: Prisma.DeliveryBatchCreateNestedOneWithoutTransfersInput
+  linkedTransfer?: Prisma.StockTransferCreateNestedOneWithoutPairedTransfersInput
+  pairedTransfers?: Prisma.StockTransferCreateNestedManyWithoutLinkedTransferInput
   lines?: Prisma.StockTransferLineCreateNestedManyWithoutStockTransferInput
 }
 
@@ -707,13 +1123,23 @@ export type StockTransferUncheckedCreateWithoutOrganizationInput = {
   transferNumber: string
   fromWarehouseId: string
   toWarehouseId: string
+  direction?: $Enums.TransferDirection
   status?: $Enums.TransferStatus
+  requisitionId?: string | null
+  deliveryBatchId?: string | null
+  linkedTransferId?: string | null
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  failedById?: string | null
   dispatchDate?: Date | string | null
   receiveDate?: Date | string | null
   notes?: string | null
   createdById: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pairedTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutLinkedTransferInput
   lines?: Prisma.StockTransferLineUncheckedCreateNestedManyWithoutStockTransferInput
 }
 
@@ -752,7 +1178,16 @@ export type StockTransferScalarWhereInput = {
   transferNumber?: Prisma.StringFilter<"StockTransfer"> | string
   fromWarehouseId?: Prisma.StringFilter<"StockTransfer"> | string
   toWarehouseId?: Prisma.StringFilter<"StockTransfer"> | string
+  direction?: Prisma.EnumTransferDirectionFilter<"StockTransfer"> | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFilter<"StockTransfer"> | $Enums.TransferStatus
+  requisitionId?: Prisma.StringNullableFilter<"StockTransfer"> | string | null
+  deliveryBatchId?: Prisma.StringNullableFilter<"StockTransfer"> | string | null
+  linkedTransferId?: Prisma.StringNullableFilter<"StockTransfer"> | string | null
+  isReturnTransfer?: Prisma.BoolFilter<"StockTransfer"> | boolean
+  deliveryFailed?: Prisma.BoolFilter<"StockTransfer"> | boolean
+  failureReason?: Prisma.StringNullableFilter<"StockTransfer"> | string | null
+  failedAt?: Prisma.DateTimeNullableFilter<"StockTransfer"> | Date | string | null
+  failedById?: Prisma.StringNullableFilter<"StockTransfer"> | string | null
   dispatchDate?: Prisma.DateTimeNullableFilter<"StockTransfer"> | Date | string | null
   receiveDate?: Prisma.DateTimeNullableFilter<"StockTransfer"> | Date | string | null
   notes?: Prisma.StringNullableFilter<"StockTransfer"> | string | null
@@ -764,7 +1199,12 @@ export type StockTransferScalarWhereInput = {
 export type StockTransferCreateWithoutCreatedByInput = {
   id?: string
   transferNumber: string
+  direction?: $Enums.TransferDirection
   status?: $Enums.TransferStatus
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
   dispatchDate?: Date | string | null
   receiveDate?: Date | string | null
   notes?: string | null
@@ -773,6 +1213,11 @@ export type StockTransferCreateWithoutCreatedByInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutStockTransfersInput
   fromWarehouse: Prisma.WarehouseCreateNestedOneWithoutTransfersSentInput
   toWarehouse: Prisma.WarehouseCreateNestedOneWithoutTransfersReceivedInput
+  failedBy?: Prisma.UserCreateNestedOneWithoutTransfersFailedInput
+  requisition?: Prisma.StockRequisitionCreateNestedOneWithoutTransfersInput
+  deliveryBatch?: Prisma.DeliveryBatchCreateNestedOneWithoutTransfersInput
+  linkedTransfer?: Prisma.StockTransferCreateNestedOneWithoutPairedTransfersInput
+  pairedTransfers?: Prisma.StockTransferCreateNestedManyWithoutLinkedTransferInput
   lines?: Prisma.StockTransferLineCreateNestedManyWithoutStockTransferInput
 }
 
@@ -782,12 +1227,22 @@ export type StockTransferUncheckedCreateWithoutCreatedByInput = {
   transferNumber: string
   fromWarehouseId: string
   toWarehouseId: string
+  direction?: $Enums.TransferDirection
   status?: $Enums.TransferStatus
+  requisitionId?: string | null
+  deliveryBatchId?: string | null
+  linkedTransferId?: string | null
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  failedById?: string | null
   dispatchDate?: Date | string | null
   receiveDate?: Date | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pairedTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutLinkedTransferInput
   lines?: Prisma.StockTransferLineUncheckedCreateNestedManyWithoutStockTransferInput
 }
 
@@ -798,6 +1253,66 @@ export type StockTransferCreateOrConnectWithoutCreatedByInput = {
 
 export type StockTransferCreateManyCreatedByInputEnvelope = {
   data: Prisma.StockTransferCreateManyCreatedByInput | Prisma.StockTransferCreateManyCreatedByInput[]
+  skipDuplicates?: boolean
+}
+
+export type StockTransferCreateWithoutFailedByInput = {
+  id?: string
+  transferNumber: string
+  direction?: $Enums.TransferDirection
+  status?: $Enums.TransferStatus
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  dispatchDate?: Date | string | null
+  receiveDate?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutStockTransfersInput
+  fromWarehouse: Prisma.WarehouseCreateNestedOneWithoutTransfersSentInput
+  toWarehouse: Prisma.WarehouseCreateNestedOneWithoutTransfersReceivedInput
+  createdBy: Prisma.UserCreateNestedOneWithoutTransfersCreatedInput
+  requisition?: Prisma.StockRequisitionCreateNestedOneWithoutTransfersInput
+  deliveryBatch?: Prisma.DeliveryBatchCreateNestedOneWithoutTransfersInput
+  linkedTransfer?: Prisma.StockTransferCreateNestedOneWithoutPairedTransfersInput
+  pairedTransfers?: Prisma.StockTransferCreateNestedManyWithoutLinkedTransferInput
+  lines?: Prisma.StockTransferLineCreateNestedManyWithoutStockTransferInput
+}
+
+export type StockTransferUncheckedCreateWithoutFailedByInput = {
+  id?: string
+  organizationId: string
+  transferNumber: string
+  fromWarehouseId: string
+  toWarehouseId: string
+  direction?: $Enums.TransferDirection
+  status?: $Enums.TransferStatus
+  requisitionId?: string | null
+  deliveryBatchId?: string | null
+  linkedTransferId?: string | null
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  dispatchDate?: Date | string | null
+  receiveDate?: Date | string | null
+  notes?: string | null
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  pairedTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutLinkedTransferInput
+  lines?: Prisma.StockTransferLineUncheckedCreateNestedManyWithoutStockTransferInput
+}
+
+export type StockTransferCreateOrConnectWithoutFailedByInput = {
+  where: Prisma.StockTransferWhereUniqueInput
+  create: Prisma.XOR<Prisma.StockTransferCreateWithoutFailedByInput, Prisma.StockTransferUncheckedCreateWithoutFailedByInput>
+}
+
+export type StockTransferCreateManyFailedByInputEnvelope = {
+  data: Prisma.StockTransferCreateManyFailedByInput | Prisma.StockTransferCreateManyFailedByInput[]
   skipDuplicates?: boolean
 }
 
@@ -817,10 +1332,31 @@ export type StockTransferUpdateManyWithWhereWithoutCreatedByInput = {
   data: Prisma.XOR<Prisma.StockTransferUpdateManyMutationInput, Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByInput>
 }
 
+export type StockTransferUpsertWithWhereUniqueWithoutFailedByInput = {
+  where: Prisma.StockTransferWhereUniqueInput
+  update: Prisma.XOR<Prisma.StockTransferUpdateWithoutFailedByInput, Prisma.StockTransferUncheckedUpdateWithoutFailedByInput>
+  create: Prisma.XOR<Prisma.StockTransferCreateWithoutFailedByInput, Prisma.StockTransferUncheckedCreateWithoutFailedByInput>
+}
+
+export type StockTransferUpdateWithWhereUniqueWithoutFailedByInput = {
+  where: Prisma.StockTransferWhereUniqueInput
+  data: Prisma.XOR<Prisma.StockTransferUpdateWithoutFailedByInput, Prisma.StockTransferUncheckedUpdateWithoutFailedByInput>
+}
+
+export type StockTransferUpdateManyWithWhereWithoutFailedByInput = {
+  where: Prisma.StockTransferScalarWhereInput
+  data: Prisma.XOR<Prisma.StockTransferUpdateManyMutationInput, Prisma.StockTransferUncheckedUpdateManyWithoutFailedByInput>
+}
+
 export type StockTransferCreateWithoutFromWarehouseInput = {
   id?: string
   transferNumber: string
+  direction?: $Enums.TransferDirection
   status?: $Enums.TransferStatus
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
   dispatchDate?: Date | string | null
   receiveDate?: Date | string | null
   notes?: string | null
@@ -829,6 +1365,11 @@ export type StockTransferCreateWithoutFromWarehouseInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutStockTransfersInput
   toWarehouse: Prisma.WarehouseCreateNestedOneWithoutTransfersReceivedInput
   createdBy: Prisma.UserCreateNestedOneWithoutTransfersCreatedInput
+  failedBy?: Prisma.UserCreateNestedOneWithoutTransfersFailedInput
+  requisition?: Prisma.StockRequisitionCreateNestedOneWithoutTransfersInput
+  deliveryBatch?: Prisma.DeliveryBatchCreateNestedOneWithoutTransfersInput
+  linkedTransfer?: Prisma.StockTransferCreateNestedOneWithoutPairedTransfersInput
+  pairedTransfers?: Prisma.StockTransferCreateNestedManyWithoutLinkedTransferInput
   lines?: Prisma.StockTransferLineCreateNestedManyWithoutStockTransferInput
 }
 
@@ -837,13 +1378,23 @@ export type StockTransferUncheckedCreateWithoutFromWarehouseInput = {
   organizationId: string
   transferNumber: string
   toWarehouseId: string
+  direction?: $Enums.TransferDirection
   status?: $Enums.TransferStatus
+  requisitionId?: string | null
+  deliveryBatchId?: string | null
+  linkedTransferId?: string | null
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  failedById?: string | null
   dispatchDate?: Date | string | null
   receiveDate?: Date | string | null
   notes?: string | null
   createdById: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pairedTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutLinkedTransferInput
   lines?: Prisma.StockTransferLineUncheckedCreateNestedManyWithoutStockTransferInput
 }
 
@@ -860,7 +1411,12 @@ export type StockTransferCreateManyFromWarehouseInputEnvelope = {
 export type StockTransferCreateWithoutToWarehouseInput = {
   id?: string
   transferNumber: string
+  direction?: $Enums.TransferDirection
   status?: $Enums.TransferStatus
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
   dispatchDate?: Date | string | null
   receiveDate?: Date | string | null
   notes?: string | null
@@ -869,6 +1425,11 @@ export type StockTransferCreateWithoutToWarehouseInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutStockTransfersInput
   fromWarehouse: Prisma.WarehouseCreateNestedOneWithoutTransfersSentInput
   createdBy: Prisma.UserCreateNestedOneWithoutTransfersCreatedInput
+  failedBy?: Prisma.UserCreateNestedOneWithoutTransfersFailedInput
+  requisition?: Prisma.StockRequisitionCreateNestedOneWithoutTransfersInput
+  deliveryBatch?: Prisma.DeliveryBatchCreateNestedOneWithoutTransfersInput
+  linkedTransfer?: Prisma.StockTransferCreateNestedOneWithoutPairedTransfersInput
+  pairedTransfers?: Prisma.StockTransferCreateNestedManyWithoutLinkedTransferInput
   lines?: Prisma.StockTransferLineCreateNestedManyWithoutStockTransferInput
 }
 
@@ -877,13 +1438,23 @@ export type StockTransferUncheckedCreateWithoutToWarehouseInput = {
   organizationId: string
   transferNumber: string
   fromWarehouseId: string
+  direction?: $Enums.TransferDirection
   status?: $Enums.TransferStatus
+  requisitionId?: string | null
+  deliveryBatchId?: string | null
+  linkedTransferId?: string | null
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  failedById?: string | null
   dispatchDate?: Date | string | null
   receiveDate?: Date | string | null
   notes?: string | null
   createdById: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pairedTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutLinkedTransferInput
   lines?: Prisma.StockTransferLineUncheckedCreateNestedManyWithoutStockTransferInput
 }
 
@@ -929,10 +1500,15 @@ export type StockTransferUpdateManyWithWhereWithoutToWarehouseInput = {
   data: Prisma.XOR<Prisma.StockTransferUpdateManyMutationInput, Prisma.StockTransferUncheckedUpdateManyWithoutToWarehouseInput>
 }
 
-export type StockTransferCreateWithoutLinesInput = {
+export type StockTransferCreateWithoutPairedTransfersInput = {
   id?: string
   transferNumber: string
+  direction?: $Enums.TransferDirection
   status?: $Enums.TransferStatus
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
   dispatchDate?: Date | string | null
   receiveDate?: Date | string | null
   notes?: string | null
@@ -942,6 +1518,203 @@ export type StockTransferCreateWithoutLinesInput = {
   fromWarehouse: Prisma.WarehouseCreateNestedOneWithoutTransfersSentInput
   toWarehouse: Prisma.WarehouseCreateNestedOneWithoutTransfersReceivedInput
   createdBy: Prisma.UserCreateNestedOneWithoutTransfersCreatedInput
+  failedBy?: Prisma.UserCreateNestedOneWithoutTransfersFailedInput
+  requisition?: Prisma.StockRequisitionCreateNestedOneWithoutTransfersInput
+  deliveryBatch?: Prisma.DeliveryBatchCreateNestedOneWithoutTransfersInput
+  linkedTransfer?: Prisma.StockTransferCreateNestedOneWithoutPairedTransfersInput
+  lines?: Prisma.StockTransferLineCreateNestedManyWithoutStockTransferInput
+}
+
+export type StockTransferUncheckedCreateWithoutPairedTransfersInput = {
+  id?: string
+  organizationId: string
+  transferNumber: string
+  fromWarehouseId: string
+  toWarehouseId: string
+  direction?: $Enums.TransferDirection
+  status?: $Enums.TransferStatus
+  requisitionId?: string | null
+  deliveryBatchId?: string | null
+  linkedTransferId?: string | null
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  failedById?: string | null
+  dispatchDate?: Date | string | null
+  receiveDate?: Date | string | null
+  notes?: string | null
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.StockTransferLineUncheckedCreateNestedManyWithoutStockTransferInput
+}
+
+export type StockTransferCreateOrConnectWithoutPairedTransfersInput = {
+  where: Prisma.StockTransferWhereUniqueInput
+  create: Prisma.XOR<Prisma.StockTransferCreateWithoutPairedTransfersInput, Prisma.StockTransferUncheckedCreateWithoutPairedTransfersInput>
+}
+
+export type StockTransferCreateWithoutLinkedTransferInput = {
+  id?: string
+  transferNumber: string
+  direction?: $Enums.TransferDirection
+  status?: $Enums.TransferStatus
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  dispatchDate?: Date | string | null
+  receiveDate?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutStockTransfersInput
+  fromWarehouse: Prisma.WarehouseCreateNestedOneWithoutTransfersSentInput
+  toWarehouse: Prisma.WarehouseCreateNestedOneWithoutTransfersReceivedInput
+  createdBy: Prisma.UserCreateNestedOneWithoutTransfersCreatedInput
+  failedBy?: Prisma.UserCreateNestedOneWithoutTransfersFailedInput
+  requisition?: Prisma.StockRequisitionCreateNestedOneWithoutTransfersInput
+  deliveryBatch?: Prisma.DeliveryBatchCreateNestedOneWithoutTransfersInput
+  pairedTransfers?: Prisma.StockTransferCreateNestedManyWithoutLinkedTransferInput
+  lines?: Prisma.StockTransferLineCreateNestedManyWithoutStockTransferInput
+}
+
+export type StockTransferUncheckedCreateWithoutLinkedTransferInput = {
+  id?: string
+  organizationId: string
+  transferNumber: string
+  fromWarehouseId: string
+  toWarehouseId: string
+  direction?: $Enums.TransferDirection
+  status?: $Enums.TransferStatus
+  requisitionId?: string | null
+  deliveryBatchId?: string | null
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  failedById?: string | null
+  dispatchDate?: Date | string | null
+  receiveDate?: Date | string | null
+  notes?: string | null
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  pairedTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutLinkedTransferInput
+  lines?: Prisma.StockTransferLineUncheckedCreateNestedManyWithoutStockTransferInput
+}
+
+export type StockTransferCreateOrConnectWithoutLinkedTransferInput = {
+  where: Prisma.StockTransferWhereUniqueInput
+  create: Prisma.XOR<Prisma.StockTransferCreateWithoutLinkedTransferInput, Prisma.StockTransferUncheckedCreateWithoutLinkedTransferInput>
+}
+
+export type StockTransferCreateManyLinkedTransferInputEnvelope = {
+  data: Prisma.StockTransferCreateManyLinkedTransferInput | Prisma.StockTransferCreateManyLinkedTransferInput[]
+  skipDuplicates?: boolean
+}
+
+export type StockTransferUpsertWithoutPairedTransfersInput = {
+  update: Prisma.XOR<Prisma.StockTransferUpdateWithoutPairedTransfersInput, Prisma.StockTransferUncheckedUpdateWithoutPairedTransfersInput>
+  create: Prisma.XOR<Prisma.StockTransferCreateWithoutPairedTransfersInput, Prisma.StockTransferUncheckedCreateWithoutPairedTransfersInput>
+  where?: Prisma.StockTransferWhereInput
+}
+
+export type StockTransferUpdateToOneWithWhereWithoutPairedTransfersInput = {
+  where?: Prisma.StockTransferWhereInput
+  data: Prisma.XOR<Prisma.StockTransferUpdateWithoutPairedTransfersInput, Prisma.StockTransferUncheckedUpdateWithoutPairedTransfersInput>
+}
+
+export type StockTransferUpdateWithoutPairedTransfersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
+  status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockTransfersNestedInput
+  fromWarehouse?: Prisma.WarehouseUpdateOneRequiredWithoutTransfersSentNestedInput
+  toWarehouse?: Prisma.WarehouseUpdateOneRequiredWithoutTransfersReceivedNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutTransfersCreatedNestedInput
+  failedBy?: Prisma.UserUpdateOneWithoutTransfersFailedNestedInput
+  requisition?: Prisma.StockRequisitionUpdateOneWithoutTransfersNestedInput
+  deliveryBatch?: Prisma.DeliveryBatchUpdateOneWithoutTransfersNestedInput
+  linkedTransfer?: Prisma.StockTransferUpdateOneWithoutPairedTransfersNestedInput
+  lines?: Prisma.StockTransferLineUpdateManyWithoutStockTransferNestedInput
+}
+
+export type StockTransferUncheckedUpdateWithoutPairedTransfersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fromWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  toWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
+  status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  requisitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkedTransferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.StockTransferLineUncheckedUpdateManyWithoutStockTransferNestedInput
+}
+
+export type StockTransferUpsertWithWhereUniqueWithoutLinkedTransferInput = {
+  where: Prisma.StockTransferWhereUniqueInput
+  update: Prisma.XOR<Prisma.StockTransferUpdateWithoutLinkedTransferInput, Prisma.StockTransferUncheckedUpdateWithoutLinkedTransferInput>
+  create: Prisma.XOR<Prisma.StockTransferCreateWithoutLinkedTransferInput, Prisma.StockTransferUncheckedCreateWithoutLinkedTransferInput>
+}
+
+export type StockTransferUpdateWithWhereUniqueWithoutLinkedTransferInput = {
+  where: Prisma.StockTransferWhereUniqueInput
+  data: Prisma.XOR<Prisma.StockTransferUpdateWithoutLinkedTransferInput, Prisma.StockTransferUncheckedUpdateWithoutLinkedTransferInput>
+}
+
+export type StockTransferUpdateManyWithWhereWithoutLinkedTransferInput = {
+  where: Prisma.StockTransferScalarWhereInput
+  data: Prisma.XOR<Prisma.StockTransferUpdateManyMutationInput, Prisma.StockTransferUncheckedUpdateManyWithoutLinkedTransferInput>
+}
+
+export type StockTransferCreateWithoutLinesInput = {
+  id?: string
+  transferNumber: string
+  direction?: $Enums.TransferDirection
+  status?: $Enums.TransferStatus
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  dispatchDate?: Date | string | null
+  receiveDate?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutStockTransfersInput
+  fromWarehouse: Prisma.WarehouseCreateNestedOneWithoutTransfersSentInput
+  toWarehouse: Prisma.WarehouseCreateNestedOneWithoutTransfersReceivedInput
+  createdBy: Prisma.UserCreateNestedOneWithoutTransfersCreatedInput
+  failedBy?: Prisma.UserCreateNestedOneWithoutTransfersFailedInput
+  requisition?: Prisma.StockRequisitionCreateNestedOneWithoutTransfersInput
+  deliveryBatch?: Prisma.DeliveryBatchCreateNestedOneWithoutTransfersInput
+  linkedTransfer?: Prisma.StockTransferCreateNestedOneWithoutPairedTransfersInput
+  pairedTransfers?: Prisma.StockTransferCreateNestedManyWithoutLinkedTransferInput
 }
 
 export type StockTransferUncheckedCreateWithoutLinesInput = {
@@ -950,13 +1723,23 @@ export type StockTransferUncheckedCreateWithoutLinesInput = {
   transferNumber: string
   fromWarehouseId: string
   toWarehouseId: string
+  direction?: $Enums.TransferDirection
   status?: $Enums.TransferStatus
+  requisitionId?: string | null
+  deliveryBatchId?: string | null
+  linkedTransferId?: string | null
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  failedById?: string | null
   dispatchDate?: Date | string | null
   receiveDate?: Date | string | null
   notes?: string | null
   createdById: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pairedTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutLinkedTransferInput
 }
 
 export type StockTransferCreateOrConnectWithoutLinesInput = {
@@ -978,7 +1761,12 @@ export type StockTransferUpdateToOneWithWhereWithoutLinesInput = {
 export type StockTransferUpdateWithoutLinesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -988,6 +1776,11 @@ export type StockTransferUpdateWithoutLinesInput = {
   fromWarehouse?: Prisma.WarehouseUpdateOneRequiredWithoutTransfersSentNestedInput
   toWarehouse?: Prisma.WarehouseUpdateOneRequiredWithoutTransfersReceivedNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutTransfersCreatedNestedInput
+  failedBy?: Prisma.UserUpdateOneWithoutTransfersFailedNestedInput
+  requisition?: Prisma.StockRequisitionUpdateOneWithoutTransfersNestedInput
+  deliveryBatch?: Prisma.DeliveryBatchUpdateOneWithoutTransfersNestedInput
+  linkedTransfer?: Prisma.StockTransferUpdateOneWithoutPairedTransfersNestedInput
+  pairedTransfers?: Prisma.StockTransferUpdateManyWithoutLinkedTransferNestedInput
 }
 
 export type StockTransferUncheckedUpdateWithoutLinesInput = {
@@ -996,13 +1789,175 @@ export type StockTransferUncheckedUpdateWithoutLinesInput = {
   transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
   fromWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   toWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  requisitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkedTransferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pairedTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutLinkedTransferNestedInput
+}
+
+export type StockTransferCreateWithoutRequisitionInput = {
+  id?: string
+  transferNumber: string
+  direction?: $Enums.TransferDirection
+  status?: $Enums.TransferStatus
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  dispatchDate?: Date | string | null
+  receiveDate?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutStockTransfersInput
+  fromWarehouse: Prisma.WarehouseCreateNestedOneWithoutTransfersSentInput
+  toWarehouse: Prisma.WarehouseCreateNestedOneWithoutTransfersReceivedInput
+  createdBy: Prisma.UserCreateNestedOneWithoutTransfersCreatedInput
+  failedBy?: Prisma.UserCreateNestedOneWithoutTransfersFailedInput
+  deliveryBatch?: Prisma.DeliveryBatchCreateNestedOneWithoutTransfersInput
+  linkedTransfer?: Prisma.StockTransferCreateNestedOneWithoutPairedTransfersInput
+  pairedTransfers?: Prisma.StockTransferCreateNestedManyWithoutLinkedTransferInput
+  lines?: Prisma.StockTransferLineCreateNestedManyWithoutStockTransferInput
+}
+
+export type StockTransferUncheckedCreateWithoutRequisitionInput = {
+  id?: string
+  organizationId: string
+  transferNumber: string
+  fromWarehouseId: string
+  toWarehouseId: string
+  direction?: $Enums.TransferDirection
+  status?: $Enums.TransferStatus
+  deliveryBatchId?: string | null
+  linkedTransferId?: string | null
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  failedById?: string | null
+  dispatchDate?: Date | string | null
+  receiveDate?: Date | string | null
+  notes?: string | null
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  pairedTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutLinkedTransferInput
+  lines?: Prisma.StockTransferLineUncheckedCreateNestedManyWithoutStockTransferInput
+}
+
+export type StockTransferCreateOrConnectWithoutRequisitionInput = {
+  where: Prisma.StockTransferWhereUniqueInput
+  create: Prisma.XOR<Prisma.StockTransferCreateWithoutRequisitionInput, Prisma.StockTransferUncheckedCreateWithoutRequisitionInput>
+}
+
+export type StockTransferCreateManyRequisitionInputEnvelope = {
+  data: Prisma.StockTransferCreateManyRequisitionInput | Prisma.StockTransferCreateManyRequisitionInput[]
+  skipDuplicates?: boolean
+}
+
+export type StockTransferUpsertWithWhereUniqueWithoutRequisitionInput = {
+  where: Prisma.StockTransferWhereUniqueInput
+  update: Prisma.XOR<Prisma.StockTransferUpdateWithoutRequisitionInput, Prisma.StockTransferUncheckedUpdateWithoutRequisitionInput>
+  create: Prisma.XOR<Prisma.StockTransferCreateWithoutRequisitionInput, Prisma.StockTransferUncheckedCreateWithoutRequisitionInput>
+}
+
+export type StockTransferUpdateWithWhereUniqueWithoutRequisitionInput = {
+  where: Prisma.StockTransferWhereUniqueInput
+  data: Prisma.XOR<Prisma.StockTransferUpdateWithoutRequisitionInput, Prisma.StockTransferUncheckedUpdateWithoutRequisitionInput>
+}
+
+export type StockTransferUpdateManyWithWhereWithoutRequisitionInput = {
+  where: Prisma.StockTransferScalarWhereInput
+  data: Prisma.XOR<Prisma.StockTransferUpdateManyMutationInput, Prisma.StockTransferUncheckedUpdateManyWithoutRequisitionInput>
+}
+
+export type StockTransferCreateWithoutDeliveryBatchInput = {
+  id?: string
+  transferNumber: string
+  direction?: $Enums.TransferDirection
+  status?: $Enums.TransferStatus
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  dispatchDate?: Date | string | null
+  receiveDate?: Date | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutStockTransfersInput
+  fromWarehouse: Prisma.WarehouseCreateNestedOneWithoutTransfersSentInput
+  toWarehouse: Prisma.WarehouseCreateNestedOneWithoutTransfersReceivedInput
+  createdBy: Prisma.UserCreateNestedOneWithoutTransfersCreatedInput
+  failedBy?: Prisma.UserCreateNestedOneWithoutTransfersFailedInput
+  requisition?: Prisma.StockRequisitionCreateNestedOneWithoutTransfersInput
+  linkedTransfer?: Prisma.StockTransferCreateNestedOneWithoutPairedTransfersInput
+  pairedTransfers?: Prisma.StockTransferCreateNestedManyWithoutLinkedTransferInput
+  lines?: Prisma.StockTransferLineCreateNestedManyWithoutStockTransferInput
+}
+
+export type StockTransferUncheckedCreateWithoutDeliveryBatchInput = {
+  id?: string
+  organizationId: string
+  transferNumber: string
+  fromWarehouseId: string
+  toWarehouseId: string
+  direction?: $Enums.TransferDirection
+  status?: $Enums.TransferStatus
+  requisitionId?: string | null
+  linkedTransferId?: string | null
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  failedById?: string | null
+  dispatchDate?: Date | string | null
+  receiveDate?: Date | string | null
+  notes?: string | null
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  pairedTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutLinkedTransferInput
+  lines?: Prisma.StockTransferLineUncheckedCreateNestedManyWithoutStockTransferInput
+}
+
+export type StockTransferCreateOrConnectWithoutDeliveryBatchInput = {
+  where: Prisma.StockTransferWhereUniqueInput
+  create: Prisma.XOR<Prisma.StockTransferCreateWithoutDeliveryBatchInput, Prisma.StockTransferUncheckedCreateWithoutDeliveryBatchInput>
+}
+
+export type StockTransferCreateManyDeliveryBatchInputEnvelope = {
+  data: Prisma.StockTransferCreateManyDeliveryBatchInput | Prisma.StockTransferCreateManyDeliveryBatchInput[]
+  skipDuplicates?: boolean
+}
+
+export type StockTransferUpsertWithWhereUniqueWithoutDeliveryBatchInput = {
+  where: Prisma.StockTransferWhereUniqueInput
+  update: Prisma.XOR<Prisma.StockTransferUpdateWithoutDeliveryBatchInput, Prisma.StockTransferUncheckedUpdateWithoutDeliveryBatchInput>
+  create: Prisma.XOR<Prisma.StockTransferCreateWithoutDeliveryBatchInput, Prisma.StockTransferUncheckedCreateWithoutDeliveryBatchInput>
+}
+
+export type StockTransferUpdateWithWhereUniqueWithoutDeliveryBatchInput = {
+  where: Prisma.StockTransferWhereUniqueInput
+  data: Prisma.XOR<Prisma.StockTransferUpdateWithoutDeliveryBatchInput, Prisma.StockTransferUncheckedUpdateWithoutDeliveryBatchInput>
+}
+
+export type StockTransferUpdateManyWithWhereWithoutDeliveryBatchInput = {
+  where: Prisma.StockTransferScalarWhereInput
+  data: Prisma.XOR<Prisma.StockTransferUpdateManyMutationInput, Prisma.StockTransferUncheckedUpdateManyWithoutDeliveryBatchInput>
 }
 
 export type StockTransferCreateManyOrganizationInput = {
@@ -1010,7 +1965,16 @@ export type StockTransferCreateManyOrganizationInput = {
   transferNumber: string
   fromWarehouseId: string
   toWarehouseId: string
+  direction?: $Enums.TransferDirection
   status?: $Enums.TransferStatus
+  requisitionId?: string | null
+  deliveryBatchId?: string | null
+  linkedTransferId?: string | null
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  failedById?: string | null
   dispatchDate?: Date | string | null
   receiveDate?: Date | string | null
   notes?: string | null
@@ -1022,7 +1986,12 @@ export type StockTransferCreateManyOrganizationInput = {
 export type StockTransferUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1031,6 +2000,11 @@ export type StockTransferUpdateWithoutOrganizationInput = {
   fromWarehouse?: Prisma.WarehouseUpdateOneRequiredWithoutTransfersSentNestedInput
   toWarehouse?: Prisma.WarehouseUpdateOneRequiredWithoutTransfersReceivedNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutTransfersCreatedNestedInput
+  failedBy?: Prisma.UserUpdateOneWithoutTransfersFailedNestedInput
+  requisition?: Prisma.StockRequisitionUpdateOneWithoutTransfersNestedInput
+  deliveryBatch?: Prisma.DeliveryBatchUpdateOneWithoutTransfersNestedInput
+  linkedTransfer?: Prisma.StockTransferUpdateOneWithoutPairedTransfersNestedInput
+  pairedTransfers?: Prisma.StockTransferUpdateManyWithoutLinkedTransferNestedInput
   lines?: Prisma.StockTransferLineUpdateManyWithoutStockTransferNestedInput
 }
 
@@ -1039,13 +2013,23 @@ export type StockTransferUncheckedUpdateWithoutOrganizationInput = {
   transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
   fromWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   toWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  requisitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkedTransferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pairedTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutLinkedTransferNestedInput
   lines?: Prisma.StockTransferLineUncheckedUpdateManyWithoutStockTransferNestedInput
 }
 
@@ -1054,7 +2038,16 @@ export type StockTransferUncheckedUpdateManyWithoutOrganizationInput = {
   transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
   fromWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   toWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  requisitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkedTransferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1069,7 +2062,16 @@ export type StockTransferCreateManyCreatedByInput = {
   transferNumber: string
   fromWarehouseId: string
   toWarehouseId: string
+  direction?: $Enums.TransferDirection
   status?: $Enums.TransferStatus
+  requisitionId?: string | null
+  deliveryBatchId?: string | null
+  linkedTransferId?: string | null
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  failedById?: string | null
   dispatchDate?: Date | string | null
   receiveDate?: Date | string | null
   notes?: string | null
@@ -1077,10 +2079,38 @@ export type StockTransferCreateManyCreatedByInput = {
   updatedAt?: Date | string
 }
 
+export type StockTransferCreateManyFailedByInput = {
+  id?: string
+  organizationId: string
+  transferNumber: string
+  fromWarehouseId: string
+  toWarehouseId: string
+  direction?: $Enums.TransferDirection
+  status?: $Enums.TransferStatus
+  requisitionId?: string | null
+  deliveryBatchId?: string | null
+  linkedTransferId?: string | null
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  dispatchDate?: Date | string | null
+  receiveDate?: Date | string | null
+  notes?: string | null
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
 export type StockTransferUpdateWithoutCreatedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1089,6 +2119,11 @@ export type StockTransferUpdateWithoutCreatedByInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockTransfersNestedInput
   fromWarehouse?: Prisma.WarehouseUpdateOneRequiredWithoutTransfersSentNestedInput
   toWarehouse?: Prisma.WarehouseUpdateOneRequiredWithoutTransfersReceivedNestedInput
+  failedBy?: Prisma.UserUpdateOneWithoutTransfersFailedNestedInput
+  requisition?: Prisma.StockRequisitionUpdateOneWithoutTransfersNestedInput
+  deliveryBatch?: Prisma.DeliveryBatchUpdateOneWithoutTransfersNestedInput
+  linkedTransfer?: Prisma.StockTransferUpdateOneWithoutPairedTransfersNestedInput
+  pairedTransfers?: Prisma.StockTransferUpdateManyWithoutLinkedTransferNestedInput
   lines?: Prisma.StockTransferLineUpdateManyWithoutStockTransferNestedInput
 }
 
@@ -1098,12 +2133,22 @@ export type StockTransferUncheckedUpdateWithoutCreatedByInput = {
   transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
   fromWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   toWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  requisitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkedTransferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pairedTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutLinkedTransferNestedInput
   lines?: Prisma.StockTransferLineUncheckedUpdateManyWithoutStockTransferNestedInput
 }
 
@@ -1113,10 +2158,92 @@ export type StockTransferUncheckedUpdateManyWithoutCreatedByInput = {
   transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
   fromWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
   toWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  requisitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkedTransferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StockTransferUpdateWithoutFailedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
+  status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockTransfersNestedInput
+  fromWarehouse?: Prisma.WarehouseUpdateOneRequiredWithoutTransfersSentNestedInput
+  toWarehouse?: Prisma.WarehouseUpdateOneRequiredWithoutTransfersReceivedNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutTransfersCreatedNestedInput
+  requisition?: Prisma.StockRequisitionUpdateOneWithoutTransfersNestedInput
+  deliveryBatch?: Prisma.DeliveryBatchUpdateOneWithoutTransfersNestedInput
+  linkedTransfer?: Prisma.StockTransferUpdateOneWithoutPairedTransfersNestedInput
+  pairedTransfers?: Prisma.StockTransferUpdateManyWithoutLinkedTransferNestedInput
+  lines?: Prisma.StockTransferLineUpdateManyWithoutStockTransferNestedInput
+}
+
+export type StockTransferUncheckedUpdateWithoutFailedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fromWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  toWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
+  status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  requisitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkedTransferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pairedTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutLinkedTransferNestedInput
+  lines?: Prisma.StockTransferLineUncheckedUpdateManyWithoutStockTransferNestedInput
+}
+
+export type StockTransferUncheckedUpdateManyWithoutFailedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fromWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  toWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
+  status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  requisitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkedTransferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1126,7 +2253,16 @@ export type StockTransferCreateManyFromWarehouseInput = {
   organizationId: string
   transferNumber: string
   toWarehouseId: string
+  direction?: $Enums.TransferDirection
   status?: $Enums.TransferStatus
+  requisitionId?: string | null
+  deliveryBatchId?: string | null
+  linkedTransferId?: string | null
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  failedById?: string | null
   dispatchDate?: Date | string | null
   receiveDate?: Date | string | null
   notes?: string | null
@@ -1140,7 +2276,16 @@ export type StockTransferCreateManyToWarehouseInput = {
   organizationId: string
   transferNumber: string
   fromWarehouseId: string
+  direction?: $Enums.TransferDirection
   status?: $Enums.TransferStatus
+  requisitionId?: string | null
+  deliveryBatchId?: string | null
+  linkedTransferId?: string | null
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  failedById?: string | null
   dispatchDate?: Date | string | null
   receiveDate?: Date | string | null
   notes?: string | null
@@ -1152,7 +2297,12 @@ export type StockTransferCreateManyToWarehouseInput = {
 export type StockTransferUpdateWithoutFromWarehouseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1161,6 +2311,11 @@ export type StockTransferUpdateWithoutFromWarehouseInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockTransfersNestedInput
   toWarehouse?: Prisma.WarehouseUpdateOneRequiredWithoutTransfersReceivedNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutTransfersCreatedNestedInput
+  failedBy?: Prisma.UserUpdateOneWithoutTransfersFailedNestedInput
+  requisition?: Prisma.StockRequisitionUpdateOneWithoutTransfersNestedInput
+  deliveryBatch?: Prisma.DeliveryBatchUpdateOneWithoutTransfersNestedInput
+  linkedTransfer?: Prisma.StockTransferUpdateOneWithoutPairedTransfersNestedInput
+  pairedTransfers?: Prisma.StockTransferUpdateManyWithoutLinkedTransferNestedInput
   lines?: Prisma.StockTransferLineUpdateManyWithoutStockTransferNestedInput
 }
 
@@ -1169,13 +2324,23 @@ export type StockTransferUncheckedUpdateWithoutFromWarehouseInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
   toWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  requisitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkedTransferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pairedTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutLinkedTransferNestedInput
   lines?: Prisma.StockTransferLineUncheckedUpdateManyWithoutStockTransferNestedInput
 }
 
@@ -1184,7 +2349,16 @@ export type StockTransferUncheckedUpdateManyWithoutFromWarehouseInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
   toWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  requisitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkedTransferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1196,7 +2370,12 @@ export type StockTransferUncheckedUpdateManyWithoutFromWarehouseInput = {
 export type StockTransferUpdateWithoutToWarehouseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1205,6 +2384,11 @@ export type StockTransferUpdateWithoutToWarehouseInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockTransfersNestedInput
   fromWarehouse?: Prisma.WarehouseUpdateOneRequiredWithoutTransfersSentNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutTransfersCreatedNestedInput
+  failedBy?: Prisma.UserUpdateOneWithoutTransfersFailedNestedInput
+  requisition?: Prisma.StockRequisitionUpdateOneWithoutTransfersNestedInput
+  deliveryBatch?: Prisma.DeliveryBatchUpdateOneWithoutTransfersNestedInput
+  linkedTransfer?: Prisma.StockTransferUpdateOneWithoutPairedTransfersNestedInput
+  pairedTransfers?: Prisma.StockTransferUpdateManyWithoutLinkedTransferNestedInput
   lines?: Prisma.StockTransferLineUpdateManyWithoutStockTransferNestedInput
 }
 
@@ -1213,13 +2397,23 @@ export type StockTransferUncheckedUpdateWithoutToWarehouseInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
   fromWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  requisitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkedTransferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pairedTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutLinkedTransferNestedInput
   lines?: Prisma.StockTransferLineUncheckedUpdateManyWithoutStockTransferNestedInput
 }
 
@@ -1228,7 +2422,304 @@ export type StockTransferUncheckedUpdateManyWithoutToWarehouseInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
   fromWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
   status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  requisitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkedTransferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StockTransferCreateManyLinkedTransferInput = {
+  id?: string
+  organizationId: string
+  transferNumber: string
+  fromWarehouseId: string
+  toWarehouseId: string
+  direction?: $Enums.TransferDirection
+  status?: $Enums.TransferStatus
+  requisitionId?: string | null
+  deliveryBatchId?: string | null
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  failedById?: string | null
+  dispatchDate?: Date | string | null
+  receiveDate?: Date | string | null
+  notes?: string | null
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type StockTransferUpdateWithoutLinkedTransferInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
+  status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockTransfersNestedInput
+  fromWarehouse?: Prisma.WarehouseUpdateOneRequiredWithoutTransfersSentNestedInput
+  toWarehouse?: Prisma.WarehouseUpdateOneRequiredWithoutTransfersReceivedNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutTransfersCreatedNestedInput
+  failedBy?: Prisma.UserUpdateOneWithoutTransfersFailedNestedInput
+  requisition?: Prisma.StockRequisitionUpdateOneWithoutTransfersNestedInput
+  deliveryBatch?: Prisma.DeliveryBatchUpdateOneWithoutTransfersNestedInput
+  pairedTransfers?: Prisma.StockTransferUpdateManyWithoutLinkedTransferNestedInput
+  lines?: Prisma.StockTransferLineUpdateManyWithoutStockTransferNestedInput
+}
+
+export type StockTransferUncheckedUpdateWithoutLinkedTransferInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fromWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  toWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
+  status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  requisitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pairedTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutLinkedTransferNestedInput
+  lines?: Prisma.StockTransferLineUncheckedUpdateManyWithoutStockTransferNestedInput
+}
+
+export type StockTransferUncheckedUpdateManyWithoutLinkedTransferInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fromWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  toWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
+  status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  requisitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StockTransferCreateManyRequisitionInput = {
+  id?: string
+  organizationId: string
+  transferNumber: string
+  fromWarehouseId: string
+  toWarehouseId: string
+  direction?: $Enums.TransferDirection
+  status?: $Enums.TransferStatus
+  deliveryBatchId?: string | null
+  linkedTransferId?: string | null
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  failedById?: string | null
+  dispatchDate?: Date | string | null
+  receiveDate?: Date | string | null
+  notes?: string | null
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type StockTransferUpdateWithoutRequisitionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
+  status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockTransfersNestedInput
+  fromWarehouse?: Prisma.WarehouseUpdateOneRequiredWithoutTransfersSentNestedInput
+  toWarehouse?: Prisma.WarehouseUpdateOneRequiredWithoutTransfersReceivedNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutTransfersCreatedNestedInput
+  failedBy?: Prisma.UserUpdateOneWithoutTransfersFailedNestedInput
+  deliveryBatch?: Prisma.DeliveryBatchUpdateOneWithoutTransfersNestedInput
+  linkedTransfer?: Prisma.StockTransferUpdateOneWithoutPairedTransfersNestedInput
+  pairedTransfers?: Prisma.StockTransferUpdateManyWithoutLinkedTransferNestedInput
+  lines?: Prisma.StockTransferLineUpdateManyWithoutStockTransferNestedInput
+}
+
+export type StockTransferUncheckedUpdateWithoutRequisitionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fromWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  toWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
+  status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  deliveryBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkedTransferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pairedTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutLinkedTransferNestedInput
+  lines?: Prisma.StockTransferLineUncheckedUpdateManyWithoutStockTransferNestedInput
+}
+
+export type StockTransferUncheckedUpdateManyWithoutRequisitionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fromWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  toWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
+  status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  deliveryBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkedTransferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StockTransferCreateManyDeliveryBatchInput = {
+  id?: string
+  organizationId: string
+  transferNumber: string
+  fromWarehouseId: string
+  toWarehouseId: string
+  direction?: $Enums.TransferDirection
+  status?: $Enums.TransferStatus
+  requisitionId?: string | null
+  linkedTransferId?: string | null
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: string | null
+  failedAt?: Date | string | null
+  failedById?: string | null
+  dispatchDate?: Date | string | null
+  receiveDate?: Date | string | null
+  notes?: string | null
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type StockTransferUpdateWithoutDeliveryBatchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
+  status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutStockTransfersNestedInput
+  fromWarehouse?: Prisma.WarehouseUpdateOneRequiredWithoutTransfersSentNestedInput
+  toWarehouse?: Prisma.WarehouseUpdateOneRequiredWithoutTransfersReceivedNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutTransfersCreatedNestedInput
+  failedBy?: Prisma.UserUpdateOneWithoutTransfersFailedNestedInput
+  requisition?: Prisma.StockRequisitionUpdateOneWithoutTransfersNestedInput
+  linkedTransfer?: Prisma.StockTransferUpdateOneWithoutPairedTransfersNestedInput
+  pairedTransfers?: Prisma.StockTransferUpdateManyWithoutLinkedTransferNestedInput
+  lines?: Prisma.StockTransferLineUpdateManyWithoutStockTransferNestedInput
+}
+
+export type StockTransferUncheckedUpdateWithoutDeliveryBatchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fromWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  toWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
+  status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  requisitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkedTransferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pairedTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutLinkedTransferNestedInput
+  lines?: Prisma.StockTransferLineUncheckedUpdateManyWithoutStockTransferNestedInput
+}
+
+export type StockTransferUncheckedUpdateManyWithoutDeliveryBatchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  transferNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fromWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  toWarehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumTransferDirectionFieldUpdateOperationsInput | $Enums.TransferDirection
+  status?: Prisma.EnumTransferStatusFieldUpdateOperationsInput | $Enums.TransferStatus
+  requisitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  linkedTransferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReturnTransfer?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryFailed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  failedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dispatchDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   receiveDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1243,10 +2734,12 @@ export type StockTransferUncheckedUpdateManyWithoutToWarehouseInput = {
  */
 
 export type StockTransferCountOutputType = {
+  pairedTransfers: number
   lines: number
 }
 
 export type StockTransferCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  pairedTransfers?: boolean | StockTransferCountOutputTypeCountPairedTransfersArgs
   lines?: boolean | StockTransferCountOutputTypeCountLinesArgs
 }
 
@@ -1263,6 +2756,13 @@ export type StockTransferCountOutputTypeDefaultArgs<ExtArgs extends runtime.Type
 /**
  * StockTransferCountOutputType without action
  */
+export type StockTransferCountOutputTypeCountPairedTransfersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StockTransferWhereInput
+}
+
+/**
+ * StockTransferCountOutputType without action
+ */
 export type StockTransferCountOutputTypeCountLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.StockTransferLineWhereInput
 }
@@ -1274,7 +2774,16 @@ export type StockTransferSelect<ExtArgs extends runtime.Types.Extensions.Interna
   transferNumber?: boolean
   fromWarehouseId?: boolean
   toWarehouseId?: boolean
+  direction?: boolean
   status?: boolean
+  requisitionId?: boolean
+  deliveryBatchId?: boolean
+  linkedTransferId?: boolean
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: boolean
+  failedAt?: boolean
+  failedById?: boolean
   dispatchDate?: boolean
   receiveDate?: boolean
   notes?: boolean
@@ -1285,6 +2794,11 @@ export type StockTransferSelect<ExtArgs extends runtime.Types.Extensions.Interna
   fromWarehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
   toWarehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  failedBy?: boolean | Prisma.StockTransfer$failedByArgs<ExtArgs>
+  requisition?: boolean | Prisma.StockTransfer$requisitionArgs<ExtArgs>
+  deliveryBatch?: boolean | Prisma.StockTransfer$deliveryBatchArgs<ExtArgs>
+  linkedTransfer?: boolean | Prisma.StockTransfer$linkedTransferArgs<ExtArgs>
+  pairedTransfers?: boolean | Prisma.StockTransfer$pairedTransfersArgs<ExtArgs>
   lines?: boolean | Prisma.StockTransfer$linesArgs<ExtArgs>
   _count?: boolean | Prisma.StockTransferCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["stockTransfer"]>
@@ -1297,7 +2811,16 @@ export type StockTransferSelectScalar = {
   transferNumber?: boolean
   fromWarehouseId?: boolean
   toWarehouseId?: boolean
+  direction?: boolean
   status?: boolean
+  requisitionId?: boolean
+  deliveryBatchId?: boolean
+  linkedTransferId?: boolean
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: boolean
+  failedAt?: boolean
+  failedById?: boolean
   dispatchDate?: boolean
   receiveDate?: boolean
   notes?: boolean
@@ -1306,12 +2829,17 @@ export type StockTransferSelectScalar = {
   updatedAt?: boolean
 }
 
-export type StockTransferOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "transferNumber" | "fromWarehouseId" | "toWarehouseId" | "status" | "dispatchDate" | "receiveDate" | "notes" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["stockTransfer"]>
+export type StockTransferOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "transferNumber" | "fromWarehouseId" | "toWarehouseId" | "direction" | "status" | "requisitionId" | "deliveryBatchId" | "linkedTransferId" | "isReturnTransfer" | "deliveryFailed" | "failureReason" | "failedAt" | "failedById" | "dispatchDate" | "receiveDate" | "notes" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["stockTransfer"]>
 export type StockTransferInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   fromWarehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
   toWarehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  failedBy?: boolean | Prisma.StockTransfer$failedByArgs<ExtArgs>
+  requisition?: boolean | Prisma.StockTransfer$requisitionArgs<ExtArgs>
+  deliveryBatch?: boolean | Prisma.StockTransfer$deliveryBatchArgs<ExtArgs>
+  linkedTransfer?: boolean | Prisma.StockTransfer$linkedTransferArgs<ExtArgs>
+  pairedTransfers?: boolean | Prisma.StockTransfer$pairedTransfersArgs<ExtArgs>
   lines?: boolean | Prisma.StockTransfer$linesArgs<ExtArgs>
   _count?: boolean | Prisma.StockTransferCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1323,6 +2851,11 @@ export type $StockTransferPayload<ExtArgs extends runtime.Types.Extensions.Inter
     fromWarehouse: Prisma.$WarehousePayload<ExtArgs>
     toWarehouse: Prisma.$WarehousePayload<ExtArgs>
     createdBy: Prisma.$UserPayload<ExtArgs>
+    failedBy: Prisma.$UserPayload<ExtArgs> | null
+    requisition: Prisma.$StockRequisitionPayload<ExtArgs> | null
+    deliveryBatch: Prisma.$DeliveryBatchPayload<ExtArgs> | null
+    linkedTransfer: Prisma.$StockTransferPayload<ExtArgs> | null
+    pairedTransfers: Prisma.$StockTransferPayload<ExtArgs>[]
     lines: Prisma.$StockTransferLinePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1331,7 +2864,16 @@ export type $StockTransferPayload<ExtArgs extends runtime.Types.Extensions.Inter
     transferNumber: string
     fromWarehouseId: string
     toWarehouseId: string
+    direction: $Enums.TransferDirection
     status: $Enums.TransferStatus
+    requisitionId: string | null
+    deliveryBatchId: string | null
+    linkedTransferId: string | null
+    isReturnTransfer: boolean
+    deliveryFailed: boolean
+    failureReason: string | null
+    failedAt: Date | null
+    failedById: string | null
     dispatchDate: Date | null
     receiveDate: Date | null
     notes: string | null
@@ -1682,6 +3224,11 @@ export interface Prisma__StockTransferClient<T, Null = never, ExtArgs extends ru
   fromWarehouse<T extends Prisma.WarehouseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WarehouseDefaultArgs<ExtArgs>>): Prisma.Prisma__WarehouseClient<runtime.Types.Result.GetResult<Prisma.$WarehousePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   toWarehouse<T extends Prisma.WarehouseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WarehouseDefaultArgs<ExtArgs>>): Prisma.Prisma__WarehouseClient<runtime.Types.Result.GetResult<Prisma.$WarehousePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  failedBy<T extends Prisma.StockTransfer$failedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StockTransfer$failedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  requisition<T extends Prisma.StockTransfer$requisitionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StockTransfer$requisitionArgs<ExtArgs>>): Prisma.Prisma__StockRequisitionClient<runtime.Types.Result.GetResult<Prisma.$StockRequisitionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  deliveryBatch<T extends Prisma.StockTransfer$deliveryBatchArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StockTransfer$deliveryBatchArgs<ExtArgs>>): Prisma.Prisma__DeliveryBatchClient<runtime.Types.Result.GetResult<Prisma.$DeliveryBatchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  linkedTransfer<T extends Prisma.StockTransfer$linkedTransferArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StockTransfer$linkedTransferArgs<ExtArgs>>): Prisma.Prisma__StockTransferClient<runtime.Types.Result.GetResult<Prisma.$StockTransferPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  pairedTransfers<T extends Prisma.StockTransfer$pairedTransfersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StockTransfer$pairedTransfersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockTransferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   lines<T extends Prisma.StockTransfer$linesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StockTransfer$linesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockTransferLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1717,7 +3264,16 @@ export interface StockTransferFieldRefs {
   readonly transferNumber: Prisma.FieldRef<"StockTransfer", 'String'>
   readonly fromWarehouseId: Prisma.FieldRef<"StockTransfer", 'String'>
   readonly toWarehouseId: Prisma.FieldRef<"StockTransfer", 'String'>
+  readonly direction: Prisma.FieldRef<"StockTransfer", 'TransferDirection'>
   readonly status: Prisma.FieldRef<"StockTransfer", 'TransferStatus'>
+  readonly requisitionId: Prisma.FieldRef<"StockTransfer", 'String'>
+  readonly deliveryBatchId: Prisma.FieldRef<"StockTransfer", 'String'>
+  readonly linkedTransferId: Prisma.FieldRef<"StockTransfer", 'String'>
+  readonly isReturnTransfer: Prisma.FieldRef<"StockTransfer", 'Boolean'>
+  readonly deliveryFailed: Prisma.FieldRef<"StockTransfer", 'Boolean'>
+  readonly failureReason: Prisma.FieldRef<"StockTransfer", 'String'>
+  readonly failedAt: Prisma.FieldRef<"StockTransfer", 'DateTime'>
+  readonly failedById: Prisma.FieldRef<"StockTransfer", 'String'>
   readonly dispatchDate: Prisma.FieldRef<"StockTransfer", 'DateTime'>
   readonly receiveDate: Prisma.FieldRef<"StockTransfer", 'DateTime'>
   readonly notes: Prisma.FieldRef<"StockTransfer", 'String'>
@@ -2064,6 +3620,106 @@ export type StockTransferDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many StockTransfers to delete.
    */
   limit?: number
+}
+
+/**
+ * StockTransfer.failedBy
+ */
+export type StockTransfer$failedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * StockTransfer.requisition
+ */
+export type StockTransfer$requisitionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockRequisition
+   */
+  select?: Prisma.StockRequisitionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockRequisition
+   */
+  omit?: Prisma.StockRequisitionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockRequisitionInclude<ExtArgs> | null
+  where?: Prisma.StockRequisitionWhereInput
+}
+
+/**
+ * StockTransfer.deliveryBatch
+ */
+export type StockTransfer$deliveryBatchArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DeliveryBatch
+   */
+  select?: Prisma.DeliveryBatchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DeliveryBatch
+   */
+  omit?: Prisma.DeliveryBatchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DeliveryBatchInclude<ExtArgs> | null
+  where?: Prisma.DeliveryBatchWhereInput
+}
+
+/**
+ * StockTransfer.linkedTransfer
+ */
+export type StockTransfer$linkedTransferArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockTransfer
+   */
+  select?: Prisma.StockTransferSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockTransfer
+   */
+  omit?: Prisma.StockTransferOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockTransferInclude<ExtArgs> | null
+  where?: Prisma.StockTransferWhereInput
+}
+
+/**
+ * StockTransfer.pairedTransfers
+ */
+export type StockTransfer$pairedTransfersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockTransfer
+   */
+  select?: Prisma.StockTransferSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockTransfer
+   */
+  omit?: Prisma.StockTransferOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockTransferInclude<ExtArgs> | null
+  where?: Prisma.StockTransferWhereInput
+  orderBy?: Prisma.StockTransferOrderByWithRelationInput | Prisma.StockTransferOrderByWithRelationInput[]
+  cursor?: Prisma.StockTransferWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StockTransferScalarFieldEnum | Prisma.StockTransferScalarFieldEnum[]
 }
 
 /**

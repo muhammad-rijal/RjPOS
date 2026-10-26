@@ -448,6 +448,9 @@ export const ModelName = {
   StockOpnameLine: 'StockOpnameLine',
   StockTransfer: 'StockTransfer',
   StockTransferLine: 'StockTransferLine',
+  StockRequisition: 'StockRequisition',
+  StockRequisitionLine: 'StockRequisitionLine',
+  DeliveryBatch: 'DeliveryBatch',
   PosSession: 'PosSession',
   PosSessionPaymentSummary: 'PosSessionPaymentSummary',
   PosCart: 'PosCart',
@@ -489,7 +492,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "smtpConfig" | "userOtp" | "trustedDevice" | "userSession" | "outlet" | "warehouse" | "register" | "documentSequence" | "category" | "brand" | "uom" | "product" | "productWarehouse" | "productOutletPrice" | "productVariantOutletPrice" | "productUomConversion" | "productComboItem" | "productAttribute" | "productAttributeValue" | "productAttributeLine" | "productAttributeLineValue" | "productVariant" | "productVariantCombination" | "role" | "permission" | "userRole" | "rolePermission" | "userOutletAccess" | "auditLog" | "memberLevel" | "customer" | "paymentTerm" | "supplier" | "paymentMethod" | "tax" | "salesChannel" | "productLot" | "stockMovement" | "stockBalance" | "stockReservation" | "purchaseOrder" | "purchaseOrderLine" | "purchaseReceipt" | "purchaseReceiptLine" | "purchaseInvoice" | "purchaseInvoiceLine" | "stockAdjustment" | "stockAdjustmentLine" | "stockOpname" | "stockOpnameLine" | "stockTransfer" | "stockTransferLine" | "posSession" | "posSessionPaymentSummary" | "posCart" | "posCartLine" | "salesOrder" | "salesOrderLine" | "salesInvoice" | "salesInvoiceLine" | "salesPayment" | "salesReturn" | "salesReturnLine" | "customerDebt" | "supplierDebt" | "arPaymentAllocation" | "apPaymentAllocation" | "creditNote" | "creditNoteLine" | "consolidatedBilling" | "consolidatedBillingLine" | "promotion" | "promotionChannelScope" | "promotionOutletScope" | "promotionTier" | "promotionUsage" | "loyaltyProgramConfig" | "loyaltyPointLedger"
+    modelProps: "organization" | "user" | "smtpConfig" | "userOtp" | "trustedDevice" | "userSession" | "outlet" | "warehouse" | "register" | "documentSequence" | "category" | "brand" | "uom" | "product" | "productWarehouse" | "productOutletPrice" | "productVariantOutletPrice" | "productUomConversion" | "productComboItem" | "productAttribute" | "productAttributeValue" | "productAttributeLine" | "productAttributeLineValue" | "productVariant" | "productVariantCombination" | "role" | "permission" | "userRole" | "rolePermission" | "userOutletAccess" | "auditLog" | "memberLevel" | "customer" | "paymentTerm" | "supplier" | "paymentMethod" | "tax" | "salesChannel" | "productLot" | "stockMovement" | "stockBalance" | "stockReservation" | "purchaseOrder" | "purchaseOrderLine" | "purchaseReceipt" | "purchaseReceiptLine" | "purchaseInvoice" | "purchaseInvoiceLine" | "stockAdjustment" | "stockAdjustmentLine" | "stockOpname" | "stockOpnameLine" | "stockTransfer" | "stockTransferLine" | "stockRequisition" | "stockRequisitionLine" | "deliveryBatch" | "posSession" | "posSessionPaymentSummary" | "posCart" | "posCartLine" | "salesOrder" | "salesOrderLine" | "salesInvoice" | "salesInvoiceLine" | "salesPayment" | "salesReturn" | "salesReturnLine" | "customerDebt" | "supplierDebt" | "arPaymentAllocation" | "apPaymentAllocation" | "creditNote" | "creditNoteLine" | "consolidatedBilling" | "consolidatedBillingLine" | "promotion" | "promotionChannelScope" | "promotionOutletScope" | "promotionTier" | "promotionUsage" | "loyaltyProgramConfig" | "loyaltyPointLedger"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4057,6 +4060,204 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    StockRequisition: {
+      payload: Prisma.$StockRequisitionPayload<ExtArgs>
+      fields: Prisma.StockRequisitionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StockRequisitionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StockRequisitionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionPayload>
+        }
+        findFirst: {
+          args: Prisma.StockRequisitionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StockRequisitionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionPayload>
+        }
+        findMany: {
+          args: Prisma.StockRequisitionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionPayload>[]
+        }
+        create: {
+          args: Prisma.StockRequisitionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionPayload>
+        }
+        createMany: {
+          args: Prisma.StockRequisitionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.StockRequisitionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionPayload>
+        }
+        update: {
+          args: Prisma.StockRequisitionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionPayload>
+        }
+        deleteMany: {
+          args: Prisma.StockRequisitionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StockRequisitionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.StockRequisitionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionPayload>
+        }
+        aggregate: {
+          args: Prisma.StockRequisitionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStockRequisition>
+        }
+        groupBy: {
+          args: Prisma.StockRequisitionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StockRequisitionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StockRequisitionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StockRequisitionCountAggregateOutputType> | number
+        }
+      }
+    }
+    StockRequisitionLine: {
+      payload: Prisma.$StockRequisitionLinePayload<ExtArgs>
+      fields: Prisma.StockRequisitionLineFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StockRequisitionLineFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionLinePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StockRequisitionLineFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionLinePayload>
+        }
+        findFirst: {
+          args: Prisma.StockRequisitionLineFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionLinePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StockRequisitionLineFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionLinePayload>
+        }
+        findMany: {
+          args: Prisma.StockRequisitionLineFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionLinePayload>[]
+        }
+        create: {
+          args: Prisma.StockRequisitionLineCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionLinePayload>
+        }
+        createMany: {
+          args: Prisma.StockRequisitionLineCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.StockRequisitionLineDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionLinePayload>
+        }
+        update: {
+          args: Prisma.StockRequisitionLineUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionLinePayload>
+        }
+        deleteMany: {
+          args: Prisma.StockRequisitionLineDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StockRequisitionLineUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.StockRequisitionLineUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionLinePayload>
+        }
+        aggregate: {
+          args: Prisma.StockRequisitionLineAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStockRequisitionLine>
+        }
+        groupBy: {
+          args: Prisma.StockRequisitionLineGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StockRequisitionLineGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StockRequisitionLineCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StockRequisitionLineCountAggregateOutputType> | number
+        }
+      }
+    }
+    DeliveryBatch: {
+      payload: Prisma.$DeliveryBatchPayload<ExtArgs>
+      fields: Prisma.DeliveryBatchFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DeliveryBatchFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryBatchPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DeliveryBatchFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryBatchPayload>
+        }
+        findFirst: {
+          args: Prisma.DeliveryBatchFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryBatchPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DeliveryBatchFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryBatchPayload>
+        }
+        findMany: {
+          args: Prisma.DeliveryBatchFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryBatchPayload>[]
+        }
+        create: {
+          args: Prisma.DeliveryBatchCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryBatchPayload>
+        }
+        createMany: {
+          args: Prisma.DeliveryBatchCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.DeliveryBatchDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryBatchPayload>
+        }
+        update: {
+          args: Prisma.DeliveryBatchUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryBatchPayload>
+        }
+        deleteMany: {
+          args: Prisma.DeliveryBatchDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DeliveryBatchUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.DeliveryBatchUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryBatchPayload>
+        }
+        aggregate: {
+          args: Prisma.DeliveryBatchAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDeliveryBatch>
+        }
+        groupBy: {
+          args: Prisma.DeliveryBatchGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DeliveryBatchGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DeliveryBatchCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DeliveryBatchCountAggregateOutputType> | number
+        }
+      }
+    }
     PosSession: {
       payload: Prisma.$PosSessionPayload<ExtArgs>
       fields: Prisma.PosSessionFieldRefs
@@ -6681,7 +6882,16 @@ export const StockTransferScalarFieldEnum = {
   transferNumber: 'transferNumber',
   fromWarehouseId: 'fromWarehouseId',
   toWarehouseId: 'toWarehouseId',
+  direction: 'direction',
   status: 'status',
+  requisitionId: 'requisitionId',
+  deliveryBatchId: 'deliveryBatchId',
+  linkedTransferId: 'linkedTransferId',
+  isReturnTransfer: 'isReturnTransfer',
+  deliveryFailed: 'deliveryFailed',
+  failureReason: 'failureReason',
+  failedAt: 'failedAt',
+  failedById: 'failedById',
   dispatchDate: 'dispatchDate',
   receiveDate: 'receiveDate',
   notes: 'notes',
@@ -6701,10 +6911,76 @@ export const StockTransferLineScalarFieldEnum = {
   lotId: 'lotId',
   qtySent: 'qtySent',
   qtyReceived: 'qtyReceived',
+  qtyFailed: 'qtyFailed',
+  failureReason: 'failureReason',
   unitCost: 'unitCost'
 } as const
 
 export type StockTransferLineScalarFieldEnum = (typeof StockTransferLineScalarFieldEnum)[keyof typeof StockTransferLineScalarFieldEnum]
+
+
+export const StockRequisitionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  requisitionNumber: 'requisitionNumber',
+  fromWarehouseId: 'fromWarehouseId',
+  toWarehouseId: 'toWarehouseId',
+  toOutletId: 'toOutletId',
+  requestDate: 'requestDate',
+  neededDate: 'neededDate',
+  status: 'status',
+  notes: 'notes',
+  createdById: 'createdById',
+  approvedRequesterById: 'approvedRequesterById',
+  approvedRequesterAt: 'approvedRequesterAt',
+  approvedSenderById: 'approvedSenderById',
+  approvedSenderAt: 'approvedSenderAt',
+  rejectedById: 'rejectedById',
+  rejectedAt: 'rejectedAt',
+  rejectionReason: 'rejectionReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StockRequisitionScalarFieldEnum = (typeof StockRequisitionScalarFieldEnum)[keyof typeof StockRequisitionScalarFieldEnum]
+
+
+export const StockRequisitionLineScalarFieldEnum = {
+  id: 'id',
+  requisitionId: 'requisitionId',
+  productId: 'productId',
+  variantId: 'variantId',
+  uomId: 'uomId',
+  qtyRequested: 'qtyRequested',
+  qtyApproved: 'qtyApproved',
+  notes: 'notes'
+} as const
+
+export type StockRequisitionLineScalarFieldEnum = (typeof StockRequisitionLineScalarFieldEnum)[keyof typeof StockRequisitionLineScalarFieldEnum]
+
+
+export const DeliveryBatchScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  sourceWarehouseId: 'sourceWarehouseId',
+  batchNumber: 'batchNumber',
+  vehicleType: 'vehicleType',
+  vehicleNumber: 'vehicleNumber',
+  driverName: 'driverName',
+  driverPhone: 'driverPhone',
+  helperName: 'helperName',
+  status: 'status',
+  departureTime: 'departureTime',
+  estimatedArrival: 'estimatedArrival',
+  completedTime: 'completedTime',
+  notes: 'notes',
+  createdById: 'createdById',
+  dispatchedById: 'dispatchedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DeliveryBatchScalarFieldEnum = (typeof DeliveryBatchScalarFieldEnum)[keyof typeof DeliveryBatchScalarFieldEnum]
 
 
 export const PosSessionScalarFieldEnum = {
@@ -7892,6 +8168,11 @@ export const StockTransferOrderByRelevanceFieldEnum = {
   transferNumber: 'transferNumber',
   fromWarehouseId: 'fromWarehouseId',
   toWarehouseId: 'toWarehouseId',
+  requisitionId: 'requisitionId',
+  deliveryBatchId: 'deliveryBatchId',
+  linkedTransferId: 'linkedTransferId',
+  failureReason: 'failureReason',
+  failedById: 'failedById',
   notes: 'notes',
   createdById: 'createdById'
 } as const
@@ -7904,10 +8185,59 @@ export const StockTransferLineOrderByRelevanceFieldEnum = {
   transferId: 'transferId',
   productId: 'productId',
   variantId: 'variantId',
-  lotId: 'lotId'
+  lotId: 'lotId',
+  failureReason: 'failureReason'
 } as const
 
 export type StockTransferLineOrderByRelevanceFieldEnum = (typeof StockTransferLineOrderByRelevanceFieldEnum)[keyof typeof StockTransferLineOrderByRelevanceFieldEnum]
+
+
+export const StockRequisitionOrderByRelevanceFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  requisitionNumber: 'requisitionNumber',
+  fromWarehouseId: 'fromWarehouseId',
+  toWarehouseId: 'toWarehouseId',
+  toOutletId: 'toOutletId',
+  notes: 'notes',
+  createdById: 'createdById',
+  approvedRequesterById: 'approvedRequesterById',
+  approvedSenderById: 'approvedSenderById',
+  rejectedById: 'rejectedById',
+  rejectionReason: 'rejectionReason'
+} as const
+
+export type StockRequisitionOrderByRelevanceFieldEnum = (typeof StockRequisitionOrderByRelevanceFieldEnum)[keyof typeof StockRequisitionOrderByRelevanceFieldEnum]
+
+
+export const StockRequisitionLineOrderByRelevanceFieldEnum = {
+  id: 'id',
+  requisitionId: 'requisitionId',
+  productId: 'productId',
+  variantId: 'variantId',
+  uomId: 'uomId',
+  notes: 'notes'
+} as const
+
+export type StockRequisitionLineOrderByRelevanceFieldEnum = (typeof StockRequisitionLineOrderByRelevanceFieldEnum)[keyof typeof StockRequisitionLineOrderByRelevanceFieldEnum]
+
+
+export const DeliveryBatchOrderByRelevanceFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  sourceWarehouseId: 'sourceWarehouseId',
+  batchNumber: 'batchNumber',
+  vehicleType: 'vehicleType',
+  vehicleNumber: 'vehicleNumber',
+  driverName: 'driverName',
+  driverPhone: 'driverPhone',
+  helperName: 'helperName',
+  notes: 'notes',
+  createdById: 'createdById',
+  dispatchedById: 'dispatchedById'
+} as const
+
+export type DeliveryBatchOrderByRelevanceFieldEnum = (typeof DeliveryBatchOrderByRelevanceFieldEnum)[keyof typeof DeliveryBatchOrderByRelevanceFieldEnum]
 
 
 export const PosSessionOrderByRelevanceFieldEnum = {
@@ -8468,9 +8798,30 @@ export type EnumOpnameStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pri
 
 
 /**
+ * Reference to a field of type 'TransferDirection'
+ */
+export type EnumTransferDirectionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TransferDirection'>
+    
+
+
+/**
  * Reference to a field of type 'TransferStatus'
  */
 export type EnumTransferStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TransferStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'RequisitionStatus'
+ */
+export type EnumRequisitionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RequisitionStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'DeliveryBatchStatus'
+ */
+export type EnumDeliveryBatchStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DeliveryBatchStatus'>
     
 
 
@@ -8742,6 +9093,9 @@ export type GlobalOmitConfig = {
   stockOpnameLine?: Prisma.StockOpnameLineOmit
   stockTransfer?: Prisma.StockTransferOmit
   stockTransferLine?: Prisma.StockTransferLineOmit
+  stockRequisition?: Prisma.StockRequisitionOmit
+  stockRequisitionLine?: Prisma.StockRequisitionLineOmit
+  deliveryBatch?: Prisma.DeliveryBatchOmit
   posSession?: Prisma.PosSessionOmit
   posSessionPaymentSummary?: Prisma.PosSessionPaymentSummaryOmit
   posCart?: Prisma.PosCartOmit

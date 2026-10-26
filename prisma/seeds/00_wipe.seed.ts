@@ -50,6 +50,9 @@ export async function wipeTransactionsOnly(prisma: PrismaClient, organizationId:
   await prisma.stockOpname.deleteMany({ where: { organizationId } }).catch(() => {});
   await prisma.stockTransferLine.deleteMany({}).catch(() => {});
   await prisma.stockTransfer.deleteMany({ where: { organizationId } }).catch(() => {});
+  await prisma.stockRequisitionLine.deleteMany({}).catch(() => {});
+  await prisma.stockRequisition.deleteMany({ where: { organizationId } }).catch(() => {});
+  await prisma.deliveryBatch.deleteMany({ where: { organizationId } }).catch(() => {});
 
   // 12. Purchases (Invoices, Debts, Receipts, Orders)
   await prisma.supplierDebt.deleteMany({ where: { organizationId } }).catch(() => {});

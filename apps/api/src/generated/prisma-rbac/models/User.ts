@@ -245,6 +245,13 @@ export type UserWhereInput = {
   adjApproved?: Prisma.StockAdjustmentListRelationFilter
   opnamesCreated?: Prisma.StockOpnameListRelationFilter
   transfersCreated?: Prisma.StockTransferListRelationFilter
+  transfersFailed?: Prisma.StockTransferListRelationFilter
+  requisitionsCreated?: Prisma.StockRequisitionListRelationFilter
+  requisitionsApprReq?: Prisma.StockRequisitionListRelationFilter
+  requisitionsApprSnd?: Prisma.StockRequisitionListRelationFilter
+  requisitionsRejected?: Prisma.StockRequisitionListRelationFilter
+  batchesCreated?: Prisma.DeliveryBatchListRelationFilter
+  batchesDispatched?: Prisma.DeliveryBatchListRelationFilter
   posSessions?: Prisma.PosSessionListRelationFilter
   posSessionsApproved?: Prisma.PosSessionListRelationFilter
   posSessionsReconciled?: Prisma.PosSessionListRelationFilter
@@ -284,6 +291,13 @@ export type UserOrderByWithRelationInput = {
   adjApproved?: Prisma.StockAdjustmentOrderByRelationAggregateInput
   opnamesCreated?: Prisma.StockOpnameOrderByRelationAggregateInput
   transfersCreated?: Prisma.StockTransferOrderByRelationAggregateInput
+  transfersFailed?: Prisma.StockTransferOrderByRelationAggregateInput
+  requisitionsCreated?: Prisma.StockRequisitionOrderByRelationAggregateInput
+  requisitionsApprReq?: Prisma.StockRequisitionOrderByRelationAggregateInput
+  requisitionsApprSnd?: Prisma.StockRequisitionOrderByRelationAggregateInput
+  requisitionsRejected?: Prisma.StockRequisitionOrderByRelationAggregateInput
+  batchesCreated?: Prisma.DeliveryBatchOrderByRelationAggregateInput
+  batchesDispatched?: Prisma.DeliveryBatchOrderByRelationAggregateInput
   posSessions?: Prisma.PosSessionOrderByRelationAggregateInput
   posSessionsApproved?: Prisma.PosSessionOrderByRelationAggregateInput
   posSessionsReconciled?: Prisma.PosSessionOrderByRelationAggregateInput
@@ -327,6 +341,13 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   adjApproved?: Prisma.StockAdjustmentListRelationFilter
   opnamesCreated?: Prisma.StockOpnameListRelationFilter
   transfersCreated?: Prisma.StockTransferListRelationFilter
+  transfersFailed?: Prisma.StockTransferListRelationFilter
+  requisitionsCreated?: Prisma.StockRequisitionListRelationFilter
+  requisitionsApprReq?: Prisma.StockRequisitionListRelationFilter
+  requisitionsApprSnd?: Prisma.StockRequisitionListRelationFilter
+  requisitionsRejected?: Prisma.StockRequisitionListRelationFilter
+  batchesCreated?: Prisma.DeliveryBatchListRelationFilter
+  batchesDispatched?: Prisma.DeliveryBatchListRelationFilter
   posSessions?: Prisma.PosSessionListRelationFilter
   posSessionsApproved?: Prisma.PosSessionListRelationFilter
   posSessionsReconciled?: Prisma.PosSessionListRelationFilter
@@ -399,6 +420,13 @@ export type UserCreateInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -437,6 +465,13 @@ export type UserUncheckedCreateInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -475,6 +510,13 @@ export type UserUpdateInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -513,6 +555,13 @@ export type UserUncheckedUpdateInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -887,12 +936,120 @@ export type UserCreateNestedOneWithoutTransfersCreatedInput = {
   connect?: Prisma.UserWhereUniqueInput
 }
 
+export type UserCreateNestedOneWithoutTransfersFailedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTransfersFailedInput, Prisma.UserUncheckedCreateWithoutTransfersFailedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTransfersFailedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
 export type UserUpdateOneRequiredWithoutTransfersCreatedNestedInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutTransfersCreatedInput, Prisma.UserUncheckedCreateWithoutTransfersCreatedInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutTransfersCreatedInput
   upsert?: Prisma.UserUpsertWithoutTransfersCreatedInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTransfersCreatedInput, Prisma.UserUpdateWithoutTransfersCreatedInput>, Prisma.UserUncheckedUpdateWithoutTransfersCreatedInput>
+}
+
+export type UserUpdateOneWithoutTransfersFailedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTransfersFailedInput, Prisma.UserUncheckedCreateWithoutTransfersFailedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTransfersFailedInput
+  upsert?: Prisma.UserUpsertWithoutTransfersFailedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTransfersFailedInput, Prisma.UserUpdateWithoutTransfersFailedInput>, Prisma.UserUncheckedUpdateWithoutTransfersFailedInput>
+}
+
+export type UserCreateNestedOneWithoutRequisitionsCreatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRequisitionsCreatedInput, Prisma.UserUncheckedCreateWithoutRequisitionsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRequisitionsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutRequisitionsApprReqInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRequisitionsApprReqInput, Prisma.UserUncheckedCreateWithoutRequisitionsApprReqInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRequisitionsApprReqInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutRequisitionsApprSndInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRequisitionsApprSndInput, Prisma.UserUncheckedCreateWithoutRequisitionsApprSndInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRequisitionsApprSndInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutRequisitionsRejectedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRequisitionsRejectedInput, Prisma.UserUncheckedCreateWithoutRequisitionsRejectedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRequisitionsRejectedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutRequisitionsCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRequisitionsCreatedInput, Prisma.UserUncheckedCreateWithoutRequisitionsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRequisitionsCreatedInput
+  upsert?: Prisma.UserUpsertWithoutRequisitionsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRequisitionsCreatedInput, Prisma.UserUpdateWithoutRequisitionsCreatedInput>, Prisma.UserUncheckedUpdateWithoutRequisitionsCreatedInput>
+}
+
+export type UserUpdateOneWithoutRequisitionsApprReqNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRequisitionsApprReqInput, Prisma.UserUncheckedCreateWithoutRequisitionsApprReqInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRequisitionsApprReqInput
+  upsert?: Prisma.UserUpsertWithoutRequisitionsApprReqInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRequisitionsApprReqInput, Prisma.UserUpdateWithoutRequisitionsApprReqInput>, Prisma.UserUncheckedUpdateWithoutRequisitionsApprReqInput>
+}
+
+export type UserUpdateOneWithoutRequisitionsApprSndNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRequisitionsApprSndInput, Prisma.UserUncheckedCreateWithoutRequisitionsApprSndInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRequisitionsApprSndInput
+  upsert?: Prisma.UserUpsertWithoutRequisitionsApprSndInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRequisitionsApprSndInput, Prisma.UserUpdateWithoutRequisitionsApprSndInput>, Prisma.UserUncheckedUpdateWithoutRequisitionsApprSndInput>
+}
+
+export type UserUpdateOneWithoutRequisitionsRejectedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRequisitionsRejectedInput, Prisma.UserUncheckedCreateWithoutRequisitionsRejectedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRequisitionsRejectedInput
+  upsert?: Prisma.UserUpsertWithoutRequisitionsRejectedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRequisitionsRejectedInput, Prisma.UserUpdateWithoutRequisitionsRejectedInput>, Prisma.UserUncheckedUpdateWithoutRequisitionsRejectedInput>
+}
+
+export type UserCreateNestedOneWithoutBatchesCreatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBatchesCreatedInput, Prisma.UserUncheckedCreateWithoutBatchesCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBatchesCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutBatchesDispatchedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBatchesDispatchedInput, Prisma.UserUncheckedCreateWithoutBatchesDispatchedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBatchesDispatchedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutBatchesCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBatchesCreatedInput, Prisma.UserUncheckedCreateWithoutBatchesCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBatchesCreatedInput
+  upsert?: Prisma.UserUpsertWithoutBatchesCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBatchesCreatedInput, Prisma.UserUpdateWithoutBatchesCreatedInput>, Prisma.UserUncheckedUpdateWithoutBatchesCreatedInput>
+}
+
+export type UserUpdateOneWithoutBatchesDispatchedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBatchesDispatchedInput, Prisma.UserUncheckedCreateWithoutBatchesDispatchedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBatchesDispatchedInput
+  upsert?: Prisma.UserUpsertWithoutBatchesDispatchedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBatchesDispatchedInput, Prisma.UserUpdateWithoutBatchesDispatchedInput>, Prisma.UserUncheckedUpdateWithoutBatchesDispatchedInput>
 }
 
 export type UserCreateNestedOneWithoutPosSessionsInput = {
@@ -1055,6 +1212,13 @@ export type UserCreateWithoutOrganizationInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -1092,6 +1256,13 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -1172,6 +1343,13 @@ export type UserCreateWithoutOtpsInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -1209,6 +1387,13 @@ export type UserUncheckedCreateWithoutOtpsInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -1262,6 +1447,13 @@ export type UserUpdateWithoutOtpsInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -1299,6 +1491,13 @@ export type UserUncheckedUpdateWithoutOtpsInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -1336,6 +1535,13 @@ export type UserCreateWithoutTrustedDevicesInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -1373,6 +1579,13 @@ export type UserUncheckedCreateWithoutTrustedDevicesInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -1426,6 +1639,13 @@ export type UserUpdateWithoutTrustedDevicesInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -1463,6 +1683,13 @@ export type UserUncheckedUpdateWithoutTrustedDevicesInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -1500,6 +1727,13 @@ export type UserCreateWithoutSessionsInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -1537,6 +1771,13 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -1590,6 +1831,13 @@ export type UserUpdateWithoutSessionsInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -1627,6 +1875,13 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -1664,6 +1919,13 @@ export type UserCreateWithoutRolesInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -1701,6 +1963,13 @@ export type UserUncheckedCreateWithoutRolesInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -1754,6 +2023,13 @@ export type UserUpdateWithoutRolesInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -1791,6 +2067,13 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -1828,6 +2111,13 @@ export type UserCreateWithoutOutletAccessInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -1865,6 +2155,13 @@ export type UserUncheckedCreateWithoutOutletAccessInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -1918,6 +2215,13 @@ export type UserUpdateWithoutOutletAccessInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -1955,6 +2259,13 @@ export type UserUncheckedUpdateWithoutOutletAccessInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -1992,6 +2303,13 @@ export type UserCreateWithoutAuditLogsInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -2029,6 +2347,13 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -2082,6 +2407,13 @@ export type UserUpdateWithoutAuditLogsInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -2119,6 +2451,13 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -2156,6 +2495,13 @@ export type UserCreateWithoutStockMovementsInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -2193,6 +2539,13 @@ export type UserUncheckedCreateWithoutStockMovementsInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -2246,6 +2599,13 @@ export type UserUpdateWithoutStockMovementsInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -2283,6 +2643,13 @@ export type UserUncheckedUpdateWithoutStockMovementsInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -2320,6 +2687,13 @@ export type UserCreateWithoutStockReservationsInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -2357,6 +2731,13 @@ export type UserUncheckedCreateWithoutStockReservationsInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -2410,6 +2791,13 @@ export type UserUpdateWithoutStockReservationsInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -2447,6 +2835,13 @@ export type UserUncheckedUpdateWithoutStockReservationsInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -2484,6 +2879,13 @@ export type UserCreateWithoutPoCreatedInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -2521,6 +2923,13 @@ export type UserUncheckedCreateWithoutPoCreatedInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -2563,6 +2972,13 @@ export type UserCreateWithoutPoApprovedInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -2600,6 +3016,13 @@ export type UserUncheckedCreateWithoutPoApprovedInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -2653,6 +3076,13 @@ export type UserUpdateWithoutPoCreatedInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -2690,6 +3120,13 @@ export type UserUncheckedUpdateWithoutPoCreatedInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -2738,6 +3175,13 @@ export type UserUpdateWithoutPoApprovedInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -2775,6 +3219,13 @@ export type UserUncheckedUpdateWithoutPoApprovedInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -2812,6 +3263,13 @@ export type UserCreateWithoutReceiptsReceivedInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -2849,6 +3307,13 @@ export type UserUncheckedCreateWithoutReceiptsReceivedInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -2902,6 +3367,13 @@ export type UserUpdateWithoutReceiptsReceivedInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -2939,6 +3411,13 @@ export type UserUncheckedUpdateWithoutReceiptsReceivedInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -2976,6 +3455,13 @@ export type UserCreateWithoutAdjCreatedInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -3013,6 +3499,13 @@ export type UserUncheckedCreateWithoutAdjCreatedInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -3055,6 +3548,13 @@ export type UserCreateWithoutAdjApprovedInput = {
   adjCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -3092,6 +3592,13 @@ export type UserUncheckedCreateWithoutAdjApprovedInput = {
   adjCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -3145,6 +3652,13 @@ export type UserUpdateWithoutAdjCreatedInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -3182,6 +3696,13 @@ export type UserUncheckedUpdateWithoutAdjCreatedInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -3230,6 +3751,13 @@ export type UserUpdateWithoutAdjApprovedInput = {
   adjCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -3267,6 +3795,13 @@ export type UserUncheckedUpdateWithoutAdjApprovedInput = {
   adjCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -3304,6 +3839,13 @@ export type UserCreateWithoutOpnamesCreatedInput = {
   adjCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -3341,6 +3883,13 @@ export type UserUncheckedCreateWithoutOpnamesCreatedInput = {
   adjCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -3394,6 +3943,13 @@ export type UserUpdateWithoutOpnamesCreatedInput = {
   adjCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -3431,6 +3987,13 @@ export type UserUncheckedUpdateWithoutOpnamesCreatedInput = {
   adjCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -3468,6 +4031,13 @@ export type UserCreateWithoutTransfersCreatedInput = {
   adjCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -3505,6 +4075,13 @@ export type UserUncheckedCreateWithoutTransfersCreatedInput = {
   adjCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -3519,6 +4096,99 @@ export type UserUncheckedCreateWithoutTransfersCreatedInput = {
 export type UserCreateOrConnectWithoutTransfersCreatedInput = {
   where: Prisma.UserWhereUniqueInput
   create: Prisma.XOR<Prisma.UserCreateWithoutTransfersCreatedInput, Prisma.UserUncheckedCreateWithoutTransfersCreatedInput>
+}
+
+export type UserCreateWithoutTransfersFailedInput = {
+  id?: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+}
+
+export type UserUncheckedCreateWithoutTransfersFailedInput = {
+  id?: string
+  organizationId: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpUncheckedCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+}
+
+export type UserCreateOrConnectWithoutTransfersFailedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutTransfersFailedInput, Prisma.UserUncheckedCreateWithoutTransfersFailedInput>
 }
 
 export type UserUpsertWithoutTransfersCreatedInput = {
@@ -3558,6 +4228,13 @@ export type UserUpdateWithoutTransfersCreatedInput = {
   adjCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -3595,6 +4272,1264 @@ export type UserUncheckedUpdateWithoutTransfersCreatedInput = {
   adjCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+}
+
+export type UserUpsertWithoutTransfersFailedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutTransfersFailedInput, Prisma.UserUncheckedUpdateWithoutTransfersFailedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutTransfersFailedInput, Prisma.UserUncheckedCreateWithoutTransfersFailedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutTransfersFailedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutTransfersFailedInput, Prisma.UserUncheckedUpdateWithoutTransfersFailedInput>
+}
+
+export type UserUpdateWithoutTransfersFailedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutTransfersFailedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUncheckedUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+}
+
+export type UserCreateWithoutRequisitionsCreatedInput = {
+  id?: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+}
+
+export type UserUncheckedCreateWithoutRequisitionsCreatedInput = {
+  id?: string
+  organizationId: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpUncheckedCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+}
+
+export type UserCreateOrConnectWithoutRequisitionsCreatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRequisitionsCreatedInput, Prisma.UserUncheckedCreateWithoutRequisitionsCreatedInput>
+}
+
+export type UserCreateWithoutRequisitionsApprReqInput = {
+  id?: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+}
+
+export type UserUncheckedCreateWithoutRequisitionsApprReqInput = {
+  id?: string
+  organizationId: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpUncheckedCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+}
+
+export type UserCreateOrConnectWithoutRequisitionsApprReqInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRequisitionsApprReqInput, Prisma.UserUncheckedCreateWithoutRequisitionsApprReqInput>
+}
+
+export type UserCreateWithoutRequisitionsApprSndInput = {
+  id?: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+}
+
+export type UserUncheckedCreateWithoutRequisitionsApprSndInput = {
+  id?: string
+  organizationId: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpUncheckedCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+}
+
+export type UserCreateOrConnectWithoutRequisitionsApprSndInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRequisitionsApprSndInput, Prisma.UserUncheckedCreateWithoutRequisitionsApprSndInput>
+}
+
+export type UserCreateWithoutRequisitionsRejectedInput = {
+  id?: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+}
+
+export type UserUncheckedCreateWithoutRequisitionsRejectedInput = {
+  id?: string
+  organizationId: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpUncheckedCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+}
+
+export type UserCreateOrConnectWithoutRequisitionsRejectedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRequisitionsRejectedInput, Prisma.UserUncheckedCreateWithoutRequisitionsRejectedInput>
+}
+
+export type UserUpsertWithoutRequisitionsCreatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRequisitionsCreatedInput, Prisma.UserUncheckedUpdateWithoutRequisitionsCreatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRequisitionsCreatedInput, Prisma.UserUncheckedCreateWithoutRequisitionsCreatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRequisitionsCreatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRequisitionsCreatedInput, Prisma.UserUncheckedUpdateWithoutRequisitionsCreatedInput>
+}
+
+export type UserUpdateWithoutRequisitionsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRequisitionsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUncheckedUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+}
+
+export type UserUpsertWithoutRequisitionsApprReqInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRequisitionsApprReqInput, Prisma.UserUncheckedUpdateWithoutRequisitionsApprReqInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRequisitionsApprReqInput, Prisma.UserUncheckedCreateWithoutRequisitionsApprReqInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRequisitionsApprReqInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRequisitionsApprReqInput, Prisma.UserUncheckedUpdateWithoutRequisitionsApprReqInput>
+}
+
+export type UserUpdateWithoutRequisitionsApprReqInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRequisitionsApprReqInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUncheckedUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+}
+
+export type UserUpsertWithoutRequisitionsApprSndInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRequisitionsApprSndInput, Prisma.UserUncheckedUpdateWithoutRequisitionsApprSndInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRequisitionsApprSndInput, Prisma.UserUncheckedCreateWithoutRequisitionsApprSndInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRequisitionsApprSndInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRequisitionsApprSndInput, Prisma.UserUncheckedUpdateWithoutRequisitionsApprSndInput>
+}
+
+export type UserUpdateWithoutRequisitionsApprSndInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRequisitionsApprSndInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUncheckedUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+}
+
+export type UserUpsertWithoutRequisitionsRejectedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRequisitionsRejectedInput, Prisma.UserUncheckedUpdateWithoutRequisitionsRejectedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRequisitionsRejectedInput, Prisma.UserUncheckedCreateWithoutRequisitionsRejectedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRequisitionsRejectedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRequisitionsRejectedInput, Prisma.UserUncheckedUpdateWithoutRequisitionsRejectedInput>
+}
+
+export type UserUpdateWithoutRequisitionsRejectedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRequisitionsRejectedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUncheckedUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+}
+
+export type UserCreateWithoutBatchesCreatedInput = {
+  id?: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+}
+
+export type UserUncheckedCreateWithoutBatchesCreatedInput = {
+  id?: string
+  organizationId: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpUncheckedCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+}
+
+export type UserCreateOrConnectWithoutBatchesCreatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBatchesCreatedInput, Prisma.UserUncheckedCreateWithoutBatchesCreatedInput>
+}
+
+export type UserCreateWithoutBatchesDispatchedInput = {
+  id?: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+}
+
+export type UserUncheckedCreateWithoutBatchesDispatchedInput = {
+  id?: string
+  organizationId: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpUncheckedCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+}
+
+export type UserCreateOrConnectWithoutBatchesDispatchedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBatchesDispatchedInput, Prisma.UserUncheckedCreateWithoutBatchesDispatchedInput>
+}
+
+export type UserUpsertWithoutBatchesCreatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBatchesCreatedInput, Prisma.UserUncheckedUpdateWithoutBatchesCreatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBatchesCreatedInput, Prisma.UserUncheckedCreateWithoutBatchesCreatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBatchesCreatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBatchesCreatedInput, Prisma.UserUncheckedUpdateWithoutBatchesCreatedInput>
+}
+
+export type UserUpdateWithoutBatchesCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBatchesCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUncheckedUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+}
+
+export type UserUpsertWithoutBatchesDispatchedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBatchesDispatchedInput, Prisma.UserUncheckedUpdateWithoutBatchesDispatchedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBatchesDispatchedInput, Prisma.UserUncheckedCreateWithoutBatchesDispatchedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBatchesDispatchedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBatchesDispatchedInput, Prisma.UserUncheckedUpdateWithoutBatchesDispatchedInput>
+}
+
+export type UserUpdateWithoutBatchesDispatchedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBatchesDispatchedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUncheckedUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -3633,6 +5568,13 @@ export type UserCreateWithoutPosSessionsInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutCashierInput
@@ -3670,6 +5612,13 @@ export type UserUncheckedCreateWithoutPosSessionsInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutCashierInput
@@ -3712,6 +5661,13 @@ export type UserCreateWithoutPosSessionsApprovedInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutCashierInput
@@ -3749,6 +5705,13 @@ export type UserUncheckedCreateWithoutPosSessionsApprovedInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutCashierInput
@@ -3791,6 +5754,13 @@ export type UserCreateWithoutPosSessionsReconciledInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutCashierInput
@@ -3828,6 +5798,13 @@ export type UserUncheckedCreateWithoutPosSessionsReconciledInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutCashierInput
@@ -3881,6 +5858,13 @@ export type UserUpdateWithoutPosSessionsInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutCashierNestedInput
@@ -3918,6 +5902,13 @@ export type UserUncheckedUpdateWithoutPosSessionsInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutCashierNestedInput
@@ -3966,6 +5957,13 @@ export type UserUpdateWithoutPosSessionsApprovedInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutCashierNestedInput
@@ -4003,6 +6001,13 @@ export type UserUncheckedUpdateWithoutPosSessionsApprovedInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutCashierNestedInput
@@ -4051,6 +6056,13 @@ export type UserUpdateWithoutPosSessionsReconciledInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutCashierNestedInput
@@ -4088,6 +6100,13 @@ export type UserUncheckedUpdateWithoutPosSessionsReconciledInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutCashierNestedInput
@@ -4125,6 +6144,13 @@ export type UserCreateWithoutPosCartsInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -4162,6 +6188,13 @@ export type UserUncheckedCreateWithoutPosCartsInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -4215,6 +6248,13 @@ export type UserUpdateWithoutPosCartsInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -4252,6 +6292,13 @@ export type UserUncheckedUpdateWithoutPosCartsInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -4289,6 +6336,13 @@ export type UserCreateWithoutSalesOrdersInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -4326,6 +6380,13 @@ export type UserUncheckedCreateWithoutSalesOrdersInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -4379,6 +6440,13 @@ export type UserUpdateWithoutSalesOrdersInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -4416,6 +6484,13 @@ export type UserUncheckedUpdateWithoutSalesOrdersInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -4453,6 +6528,13 @@ export type UserCreateWithoutSalesPaymentsInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -4490,6 +6572,13 @@ export type UserUncheckedCreateWithoutSalesPaymentsInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -4543,6 +6632,13 @@ export type UserUpdateWithoutSalesPaymentsInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -4580,6 +6676,13 @@ export type UserUncheckedUpdateWithoutSalesPaymentsInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -4617,6 +6720,13 @@ export type UserCreateWithoutSalesReturnsInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -4654,6 +6764,13 @@ export type UserUncheckedCreateWithoutSalesReturnsInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -4696,6 +6813,13 @@ export type UserCreateWithoutSalesReturnsApprovedInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -4733,6 +6857,13 @@ export type UserUncheckedCreateWithoutSalesReturnsApprovedInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -4786,6 +6917,13 @@ export type UserUpdateWithoutSalesReturnsInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -4823,6 +6961,13 @@ export type UserUncheckedUpdateWithoutSalesReturnsInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -4871,6 +7016,13 @@ export type UserUpdateWithoutSalesReturnsApprovedInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -4908,6 +7060,13 @@ export type UserUncheckedUpdateWithoutSalesReturnsApprovedInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -4945,6 +7104,13 @@ export type UserCreateWithoutCreditNotesApprovedInput = {
   adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
@@ -4982,6 +7148,13 @@ export type UserUncheckedCreateWithoutCreditNotesApprovedInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
   opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
   transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
   posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
@@ -5035,6 +7208,13 @@ export type UserUpdateWithoutCreditNotesApprovedInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -5072,6 +7252,13 @@ export type UserUncheckedUpdateWithoutCreditNotesApprovedInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -5121,6 +7308,13 @@ export type UserUpdateWithoutOrganizationInput = {
   adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
@@ -5158,6 +7352,13 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
   opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
   transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
   posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
   posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
@@ -5203,6 +7404,13 @@ export type UserCountOutputType = {
   adjApproved: number
   opnamesCreated: number
   transfersCreated: number
+  transfersFailed: number
+  requisitionsCreated: number
+  requisitionsApprReq: number
+  requisitionsApprSnd: number
+  requisitionsRejected: number
+  batchesCreated: number
+  batchesDispatched: number
   posSessions: number
   posSessionsApproved: number
   posSessionsReconciled: number
@@ -5230,6 +7438,13 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   adjApproved?: boolean | UserCountOutputTypeCountAdjApprovedArgs
   opnamesCreated?: boolean | UserCountOutputTypeCountOpnamesCreatedArgs
   transfersCreated?: boolean | UserCountOutputTypeCountTransfersCreatedArgs
+  transfersFailed?: boolean | UserCountOutputTypeCountTransfersFailedArgs
+  requisitionsCreated?: boolean | UserCountOutputTypeCountRequisitionsCreatedArgs
+  requisitionsApprReq?: boolean | UserCountOutputTypeCountRequisitionsApprReqArgs
+  requisitionsApprSnd?: boolean | UserCountOutputTypeCountRequisitionsApprSndArgs
+  requisitionsRejected?: boolean | UserCountOutputTypeCountRequisitionsRejectedArgs
+  batchesCreated?: boolean | UserCountOutputTypeCountBatchesCreatedArgs
+  batchesDispatched?: boolean | UserCountOutputTypeCountBatchesDispatchedArgs
   posSessions?: boolean | UserCountOutputTypeCountPosSessionsArgs
   posSessionsApproved?: boolean | UserCountOutputTypeCountPosSessionsApprovedArgs
   posSessionsReconciled?: boolean | UserCountOutputTypeCountPosSessionsReconciledArgs
@@ -5359,6 +7574,55 @@ export type UserCountOutputTypeCountTransfersCreatedArgs<ExtArgs extends runtime
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountTransfersFailedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StockTransferWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRequisitionsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StockRequisitionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRequisitionsApprReqArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StockRequisitionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRequisitionsApprSndArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StockRequisitionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRequisitionsRejectedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StockRequisitionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBatchesCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DeliveryBatchWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBatchesDispatchedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DeliveryBatchWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountPosSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PosSessionWhereInput
 }
@@ -5448,6 +7712,13 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   adjApproved?: boolean | Prisma.User$adjApprovedArgs<ExtArgs>
   opnamesCreated?: boolean | Prisma.User$opnamesCreatedArgs<ExtArgs>
   transfersCreated?: boolean | Prisma.User$transfersCreatedArgs<ExtArgs>
+  transfersFailed?: boolean | Prisma.User$transfersFailedArgs<ExtArgs>
+  requisitionsCreated?: boolean | Prisma.User$requisitionsCreatedArgs<ExtArgs>
+  requisitionsApprReq?: boolean | Prisma.User$requisitionsApprReqArgs<ExtArgs>
+  requisitionsApprSnd?: boolean | Prisma.User$requisitionsApprSndArgs<ExtArgs>
+  requisitionsRejected?: boolean | Prisma.User$requisitionsRejectedArgs<ExtArgs>
+  batchesCreated?: boolean | Prisma.User$batchesCreatedArgs<ExtArgs>
+  batchesDispatched?: boolean | Prisma.User$batchesDispatchedArgs<ExtArgs>
   posSessions?: boolean | Prisma.User$posSessionsArgs<ExtArgs>
   posSessionsApproved?: boolean | Prisma.User$posSessionsApprovedArgs<ExtArgs>
   posSessionsReconciled?: boolean | Prisma.User$posSessionsReconciledArgs<ExtArgs>
@@ -5494,6 +7765,13 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   adjApproved?: boolean | Prisma.User$adjApprovedArgs<ExtArgs>
   opnamesCreated?: boolean | Prisma.User$opnamesCreatedArgs<ExtArgs>
   transfersCreated?: boolean | Prisma.User$transfersCreatedArgs<ExtArgs>
+  transfersFailed?: boolean | Prisma.User$transfersFailedArgs<ExtArgs>
+  requisitionsCreated?: boolean | Prisma.User$requisitionsCreatedArgs<ExtArgs>
+  requisitionsApprReq?: boolean | Prisma.User$requisitionsApprReqArgs<ExtArgs>
+  requisitionsApprSnd?: boolean | Prisma.User$requisitionsApprSndArgs<ExtArgs>
+  requisitionsRejected?: boolean | Prisma.User$requisitionsRejectedArgs<ExtArgs>
+  batchesCreated?: boolean | Prisma.User$batchesCreatedArgs<ExtArgs>
+  batchesDispatched?: boolean | Prisma.User$batchesDispatchedArgs<ExtArgs>
   posSessions?: boolean | Prisma.User$posSessionsArgs<ExtArgs>
   posSessionsApproved?: boolean | Prisma.User$posSessionsApprovedArgs<ExtArgs>
   posSessionsReconciled?: boolean | Prisma.User$posSessionsReconciledArgs<ExtArgs>
@@ -5525,6 +7803,13 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     adjApproved: Prisma.$StockAdjustmentPayload<ExtArgs>[]
     opnamesCreated: Prisma.$StockOpnamePayload<ExtArgs>[]
     transfersCreated: Prisma.$StockTransferPayload<ExtArgs>[]
+    transfersFailed: Prisma.$StockTransferPayload<ExtArgs>[]
+    requisitionsCreated: Prisma.$StockRequisitionPayload<ExtArgs>[]
+    requisitionsApprReq: Prisma.$StockRequisitionPayload<ExtArgs>[]
+    requisitionsApprSnd: Prisma.$StockRequisitionPayload<ExtArgs>[]
+    requisitionsRejected: Prisma.$StockRequisitionPayload<ExtArgs>[]
+    batchesCreated: Prisma.$DeliveryBatchPayload<ExtArgs>[]
+    batchesDispatched: Prisma.$DeliveryBatchPayload<ExtArgs>[]
     posSessions: Prisma.$PosSessionPayload<ExtArgs>[]
     posSessionsApproved: Prisma.$PosSessionPayload<ExtArgs>[]
     posSessionsReconciled: Prisma.$PosSessionPayload<ExtArgs>[]
@@ -5903,6 +8188,13 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   adjApproved<T extends Prisma.User$adjApprovedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$adjApprovedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockAdjustmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   opnamesCreated<T extends Prisma.User$opnamesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$opnamesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockOpnamePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   transfersCreated<T extends Prisma.User$transfersCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$transfersCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockTransferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  transfersFailed<T extends Prisma.User$transfersFailedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$transfersFailedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockTransferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  requisitionsCreated<T extends Prisma.User$requisitionsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$requisitionsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockRequisitionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  requisitionsApprReq<T extends Prisma.User$requisitionsApprReqArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$requisitionsApprReqArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockRequisitionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  requisitionsApprSnd<T extends Prisma.User$requisitionsApprSndArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$requisitionsApprSndArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockRequisitionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  requisitionsRejected<T extends Prisma.User$requisitionsRejectedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$requisitionsRejectedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockRequisitionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  batchesCreated<T extends Prisma.User$batchesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$batchesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeliveryBatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  batchesDispatched<T extends Prisma.User$batchesDispatchedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$batchesDispatchedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeliveryBatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   posSessions<T extends Prisma.User$posSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$posSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PosSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   posSessionsApproved<T extends Prisma.User$posSessionsApprovedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$posSessionsApprovedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PosSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   posSessionsReconciled<T extends Prisma.User$posSessionsReconciledArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$posSessionsReconciledArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PosSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -6652,6 +8944,174 @@ export type User$transfersCreatedArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.StockTransferScalarFieldEnum | Prisma.StockTransferScalarFieldEnum[]
+}
+
+/**
+ * User.transfersFailed
+ */
+export type User$transfersFailedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockTransfer
+   */
+  select?: Prisma.StockTransferSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockTransfer
+   */
+  omit?: Prisma.StockTransferOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockTransferInclude<ExtArgs> | null
+  where?: Prisma.StockTransferWhereInput
+  orderBy?: Prisma.StockTransferOrderByWithRelationInput | Prisma.StockTransferOrderByWithRelationInput[]
+  cursor?: Prisma.StockTransferWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StockTransferScalarFieldEnum | Prisma.StockTransferScalarFieldEnum[]
+}
+
+/**
+ * User.requisitionsCreated
+ */
+export type User$requisitionsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockRequisition
+   */
+  select?: Prisma.StockRequisitionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockRequisition
+   */
+  omit?: Prisma.StockRequisitionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockRequisitionInclude<ExtArgs> | null
+  where?: Prisma.StockRequisitionWhereInput
+  orderBy?: Prisma.StockRequisitionOrderByWithRelationInput | Prisma.StockRequisitionOrderByWithRelationInput[]
+  cursor?: Prisma.StockRequisitionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StockRequisitionScalarFieldEnum | Prisma.StockRequisitionScalarFieldEnum[]
+}
+
+/**
+ * User.requisitionsApprReq
+ */
+export type User$requisitionsApprReqArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockRequisition
+   */
+  select?: Prisma.StockRequisitionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockRequisition
+   */
+  omit?: Prisma.StockRequisitionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockRequisitionInclude<ExtArgs> | null
+  where?: Prisma.StockRequisitionWhereInput
+  orderBy?: Prisma.StockRequisitionOrderByWithRelationInput | Prisma.StockRequisitionOrderByWithRelationInput[]
+  cursor?: Prisma.StockRequisitionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StockRequisitionScalarFieldEnum | Prisma.StockRequisitionScalarFieldEnum[]
+}
+
+/**
+ * User.requisitionsApprSnd
+ */
+export type User$requisitionsApprSndArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockRequisition
+   */
+  select?: Prisma.StockRequisitionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockRequisition
+   */
+  omit?: Prisma.StockRequisitionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockRequisitionInclude<ExtArgs> | null
+  where?: Prisma.StockRequisitionWhereInput
+  orderBy?: Prisma.StockRequisitionOrderByWithRelationInput | Prisma.StockRequisitionOrderByWithRelationInput[]
+  cursor?: Prisma.StockRequisitionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StockRequisitionScalarFieldEnum | Prisma.StockRequisitionScalarFieldEnum[]
+}
+
+/**
+ * User.requisitionsRejected
+ */
+export type User$requisitionsRejectedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockRequisition
+   */
+  select?: Prisma.StockRequisitionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockRequisition
+   */
+  omit?: Prisma.StockRequisitionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockRequisitionInclude<ExtArgs> | null
+  where?: Prisma.StockRequisitionWhereInput
+  orderBy?: Prisma.StockRequisitionOrderByWithRelationInput | Prisma.StockRequisitionOrderByWithRelationInput[]
+  cursor?: Prisma.StockRequisitionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StockRequisitionScalarFieldEnum | Prisma.StockRequisitionScalarFieldEnum[]
+}
+
+/**
+ * User.batchesCreated
+ */
+export type User$batchesCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DeliveryBatch
+   */
+  select?: Prisma.DeliveryBatchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DeliveryBatch
+   */
+  omit?: Prisma.DeliveryBatchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DeliveryBatchInclude<ExtArgs> | null
+  where?: Prisma.DeliveryBatchWhereInput
+  orderBy?: Prisma.DeliveryBatchOrderByWithRelationInput | Prisma.DeliveryBatchOrderByWithRelationInput[]
+  cursor?: Prisma.DeliveryBatchWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DeliveryBatchScalarFieldEnum | Prisma.DeliveryBatchScalarFieldEnum[]
+}
+
+/**
+ * User.batchesDispatched
+ */
+export type User$batchesDispatchedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DeliveryBatch
+   */
+  select?: Prisma.DeliveryBatchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DeliveryBatch
+   */
+  omit?: Prisma.DeliveryBatchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DeliveryBatchInclude<ExtArgs> | null
+  where?: Prisma.DeliveryBatchWhereInput
+  orderBy?: Prisma.DeliveryBatchOrderByWithRelationInput | Prisma.DeliveryBatchOrderByWithRelationInput[]
+  cursor?: Prisma.DeliveryBatchWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DeliveryBatchScalarFieldEnum | Prisma.DeliveryBatchScalarFieldEnum[]
 }
 
 /**

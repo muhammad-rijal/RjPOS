@@ -226,6 +226,7 @@ export type OpnameStatus = (typeof OpnameStatus)[keyof typeof OpnameStatus]
 export const TransferStatus = {
   DRAFT: 'DRAFT',
   WAITING_APPROVAL: 'WAITING_APPROVAL',
+  READY_TO_DISPATCH: 'READY_TO_DISPATCH',
   IN_TRANSIT: 'IN_TRANSIT',
   PARTIALLY_RECEIVED: 'PARTIALLY_RECEIVED',
   RECEIVED: 'RECEIVED',
@@ -233,6 +234,39 @@ export const TransferStatus = {
 } as const
 
 export type TransferStatus = (typeof TransferStatus)[keyof typeof TransferStatus]
+
+
+export const RequisitionStatus = {
+  DRAFT: 'DRAFT',
+  WAITING_REQUESTER_APPROVAL: 'WAITING_REQUESTER_APPROVAL',
+  WAITING_SENDER_APPROVAL: 'WAITING_SENDER_APPROVAL',
+  APPROVED: 'APPROVED',
+  PARTIALLY_FULFILLED: 'PARTIALLY_FULFILLED',
+  FULFILLED: 'FULFILLED',
+  REJECTED: 'REJECTED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type RequisitionStatus = (typeof RequisitionStatus)[keyof typeof RequisitionStatus]
+
+
+export const DeliveryBatchStatus = {
+  DRAFT: 'DRAFT',
+  READY_TO_DISPATCH: 'READY_TO_DISPATCH',
+  IN_TRANSIT: 'IN_TRANSIT',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type DeliveryBatchStatus = (typeof DeliveryBatchStatus)[keyof typeof DeliveryBatchStatus]
+
+
+export const TransferDirection = {
+  OUT: 'OUT',
+  IN: 'IN'
+} as const
+
+export type TransferDirection = (typeof TransferDirection)[keyof typeof TransferDirection]
 
 
 export const PosSessionStatus = {

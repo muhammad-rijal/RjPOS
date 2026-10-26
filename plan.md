@@ -760,15 +760,15 @@ Fase pembangunan inti (M0 hingga M8) serta peningkatan arsitektur M8.5 telah dis
 ## M11 - Rantai Pasok Terpadu: Permintaan Barang Toko ke DC, Dual Approval, Dual Document, Gagal Kirim, Retur & Batch Armada
 
 **Agent utama:** Logistics/SupplyChain Agent, Inventory Agent, Multi-Outlet Agent, QA Agent, Frontend UX Agent, Security Agent.
-**Status:** Ready to Start (Siap Dimulai)
+**Status:** Completed (Selesai)
 
-- [ ] M11-001 **Inisiasi Dokumen Permintaan Barang (*Stock Requisition*)**:
+- [x] M11-001 **Inisiasi Dokumen Permintaan Barang (*Stock Requisition*)**:
   - Pembuatan modul baru Permintaan Barang Cabang (`/inventory/requisitions`).
   - **Proteksi Kontekstual SSoT**: Kolom *Outlet Peminta (Tujuan)* dan *Gudang Tujuan* terkunci otomatis (*read-only*) sesuai sesi cabang aktif kasir/admin toko yang sedang login.
   - Petugas toko hanya memilih *Gudang Sumber (Distribution Center / HO)*, Tanggal Kebutuhan (*Needed Date*), Catatan, dan Baris Barang yang diminta (Produk, Varian, Satuan/UOM, Qty Diminta).
   - Status awal: `DRAFT` $\to$ `WAITING_REQUESTER_APPROVAL`.
 
-- [ ] M11-002 **Alur Persetujuan Ganda Berdasarkan Peran (*Dual Role Approval*)**:
+- [x] M11-002 **Alur Persetujuan Ganda Berdasarkan Peran (*Dual Role Approval*)**:
   - **Persetujuan Level 1 (Supervisor Outlet Peminta)**:
     - Validasi kebutuhan toko dan plafon anggaran stok oleh Store Manager / Supervisor toko peminta.
     - Status berubah menjadi `WAITING_SENDER_APPROVAL`.
@@ -778,7 +778,7 @@ Fase pembangunan inti (M0 hingga M8) serta peningkatan arsitektur M8.5 telah dis
     - Menolak (*Reject*) dengan alasan wajib jika stok kosong atau rute pengiriman sedang ditutup.
     - Status berubah menjadi `APPROVED`.
 
-- [ ] M11-003 **Pembentukan Otomatis Sepasang Dokumen Terpisah (*Dual Document Generation*)**:
+- [x] M11-003 **Pembentukan Otomatis Sepasang Dokumen Terpisah (*Dual Document Generation*)**:
   - Saat Persetujuan Level 2 (DC) divalidasi, sistem dalam satu transaksi atomik database langsung menerbitkan **dua dokumen terpisah yang saling terhubung**:
     1. **Dokumen Pengeluaran Barang (*Transfer OUT*)** di Gudang DC Pengirim (Nomor: `TRF-OUT/{DC_CODE}/{YYYYMM}/{SEQ}`).
     2. **Dokumen Penerimaan Barang (*Transfer IN*)** di Outlet Toko Peminta (Nomor: `TRF-IN/{STORE_CODE}/{YYYYMM}/{SEQ}`).
@@ -786,7 +786,7 @@ Fase pembangunan inti (M0 hingga M8) serta peningkatan arsitektur M8.5 telah dis
   - Transfer OUT berstatus `READY_TO_DISPATCH` untuk proses *picking* & *packing* barang di DC.
   - Transfer IN berstatus `WAITING_ARRIVAL` di sisi toko, terkunci hingga armada fisik tiba.
 
-- [ ] M11-004 **Penanganan Gagal Kirim (*Delivery Failure*) Sebelum Penerimaan Divalidasi**:
+- [x] M11-004 **Penanganan Gagal Kirim (*Delivery Failure*) Sebelum Penerimaan Divalidasi**:
   - Sebelum pihak toko memvalidasi/mengonfirmasi penerimaan barang:
   - Jika dalam perjalanan terjadi kendala (armada mogok/kecelakaan, barang rusak/bocor, atau toko tutup), pada dokumen **Transfer OUT** pengirim tersedia aksi **"Lapor Gagal Kirim"**:
     - **Gagal Kirim Parsial (Per QTY)**: Misal dikirim 100 karton, 5 karton hancur di jalan. Petugas menginput `qtyFailed = 5` dan alasan kerusakan. Sisa 95 karton tetap dilanjutkan untuk diterima toko.
@@ -794,14 +794,14 @@ Fase pembangunan inti (M0 hingga M8) serta peningkatan arsitektur M8.5 telah dis
   - Input wajib: Alasan Gagal Kirim (*Reason*) dan foto bukti kendala (opsional).
   - Dampak Stok: Barang yang dinyatakan gagal kirim otomatis dikembalikan ke saldo DC atau dibukukan ke gudang barang rusak (*Damaged Goods*) sesuai konfigurasi alasan.
 
-- [ ] M11-005 **Prosedur Retur Stok Antar-Cabang Pasca Penerimaan (*Inter-Branch Stock Return*)**:
+- [x] M11-005 **Prosedur Retur Stok Antar-Cabang Pasca Penerimaan (*Inter-Branch Stock Return*)**:
   - Apabila barang telah selesai divalidasi terima oleh toko (`Transfer IN` berstatus `RECEIVED`), barang tersebut telah resmi menjadi aset inventaris toko.
   - Pengembalian barang (kelebihan stok, mendekati masa kedaluwarsa, atau salah kirim dari pusat) wajib melalui dokumen **Retur Antar-Cabang**:
   - **Mekanisme Validasi Ganda (*Dual Validation*)**:
     1. **Validasi Pengeluaran Retur oleh Toko**: Memotong saldo stok fisik toko dan mencatat mutasi `TRANSFER_OUT` bertipe Retur.
     2. **Validasi Penerimaan Retur oleh DC**: Fisik retur diverifikasi kondisinya di gudang pusat. Hanya setelah DC menekan *"Validasi Terima Retur"*, stok gudang pusat bertambah kembali dengan mutasi `TRANSFER_IN` bertipe Retur.
 
-- [ ] M11-006 **Manajemen Batch Pengiriman Armada & Pengemudi (*Delivery Batch & Fleet Management*)**:
+- [x] M11-006 **Manajemen Batch Pengiriman Armada & Pengemudi (*Delivery Batch & Fleet Management*)**:
   - Pusat Distribusi (DC) mendistribusikan barang ke beberapa toko cabang dalam satu rute perjalanan armada kendaraan.
   - Entitas `DeliveryBatch`: Nomor Batch Surat Jalan (`BATCH/{YYYYMM}/{SEQ}`), Identitas Unit Kendaraan (Jenis Armada: Truk Box/Blind Van/Pick-up & Nomor Polisi), Identitas Pengemudi (Nama Sopir & Nomor Telepon), Jadwal Berangkat, dan Estimasi Waktu Tiba (*ETA*).
   - **Dua Metode Penambahan Dokumen Transfer OUT ke Batch**:
@@ -809,7 +809,7 @@ Fase pembangunan inti (M0 hingga M8) serta peningkatan arsitektur M8.5 telah dis
     - **Metode 2 (Dari Menu Manajemen Batch Pengiriman)**: Di menu `/inventory/delivery-batches`, admin DC membuat batch armada, lalu mengklik tombol `"+ Tambah Dokumen Transfer OUT"` yang memunculkan modal daftar seluruh Transfer OUT berstatus siap kirim untuk dicentang sekaligus (*multi-select*).
   - **Eksekusi Dispatch Batch**: Menekan tombol *"Kirim Armada (Dispatch)"* pada batch otomatis mengubah seluruh dokumen Transfer OUT di dalamnya menjadi `IN_TRANSIT` secara serentak dan menghasilkan cetakan Surat Jalan Konsolidasi (*Consolidated Delivery Manifest*).
 
-- [ ] M11-007 **Standarisasi UI/UX Logistik, Tema Dark/Light & Hak Akses RBAC**:
+- [x] M11-007 **Standarisasi UI/UX Logistik, Tema Dark/Light & Hak Akses RBAC**:
   - Dialog konfirmasi via `ConfirmationModal` dengan `ModalPortal` (Persetujuan, Lapor Gagal Kirim, Validasi Terima).
   - Notifikasi toast di kanan atas (`useToast()`).
   - Penegakan permission RBAC: `inventory:requisition:create`, `inventory:requisition:appr-req`, `inventory:requisition:appr-snd`, `inventory:transfer:fail`, `inventory:transfer:return-val`, `logistics:batch:manage`.
@@ -895,6 +895,7 @@ Sebuah task hanya boleh diubah menjadi `[x]` jika:
 | 2026-10-06 | M8.4 Deployment & UAT | Docker Compose production stack, automated backup/restore drill 91k+ records, & UAT runbook 5 role | Build API & Web 0 error, runbook disetujui | Antigravity |
 | 2026-10-08 | M8.5 AP Aging & Multi-Module UI | Modul AP Aging (`/finance/ap-aging`), penyempurnaan alur pembayaran AP/AR, faktur penjualan, retur, nota kredit, & company settings | Commit `b4fddf22`, Build API & Web OK | Antigravity |
 | 2026-10-12 | M8.5 SSoT SalesOrderType & UI Hardening | Penegakan enum `SalesOrderType` (`POS_DIRECT`, `TOP_CREDIT`, `DIRECT_SALE`), `ActionMenu` React Portal dropdown bebas clipping, Void bi-directional loyalty point rollback, dan script hardening | Typecheck API & Web 0 error | Antigravity |
+| 2026-10-26 | M11             | M11 Permintaan Barang Toko ke DC, Dual Approval, Dual Document, Gagal Kirim, Retur & Delivery Batches | Build API & Web 0 error, DB push OK | Antigravity |
 
 ## Change Log
 
@@ -935,6 +936,8 @@ Sebuah task hanya boleh diubah menjadi `[x]` jika:
 | 2026-10-12 | M8.5 SSoT SalesOrderType, ActionMenu Portal & Void Guard | Penambahan enum `SalesOrderType` (`POS_DIRECT`, `TOP_CREDIT`, `DIRECT_SALE`), migrasi `ActionMenu` ke React `createPortal` dengan proteksi viewport collision, rollback dua arah poin loyalti saat Void, dan preservasi diskon faktur | Integritas data & reliabilitas UI 100% | Project owner |
 | 2026-10-25 | M9 Perencanaan Varian, Expired & Permintaan Barang DC | Perumusan konsep dan arsitektur teknis lengkap M9: Master Atribut & Matriks Varian Otomatis dengan Price Extra (+/-), Update Tanggal Expired & Lot via Opname/Adjustment, Alur Permintaan Barang Toko ke DC dengan Dual Role Approval, Dual Document (Transfer OUT & IN), Lapor Gagal Kirim, Retur Cabang Dual Validasi, dan Delivery Batch Armada & Driver | Dokumen rencana teknis terbit di `m9_execution_plan_variants_expiry_requisitions.md` | Antigravity |
 | 2026-10-26 | M10 Pembaruan Tanggal Kedaluwarsa & Lot Baru via Opname | 1) Backend DTO & Service: Dukungan `variantId`, `newLotNumber`, dan `newExpiryDate` pada baris opname dan penyesuaian stok; pembuatan lot baru otomatis dan update `expiryDate` atomik ke `ProductLot` dengan jejak audit log (`product_lot.update_expiry`). 2) Frontend Pelaksanaan Opname (`/inventory/opname`): Dialog `+ Tambah Baris Hitung Fisik` dengan seleksi Varian Produk dan pilihan Lot Terdaftar / Buat Lot Baru; Pengeditan tanggal kedaluwarsa inline per baris lot; Tombol aksi cepat `⚡ Set Semua = Sistem` dan `🔄 Kosongkan (Blind Count)`; Filter tab selisih (`Semua`, `⚠️ Ada Selisih`, `✅ Sesuai`); Kartu ringkasan KPI selisih & valuasi dampak finansial; dan Otorisasi Supervisor dengan PIN (BR-009). | Typecheck API & Web 0 error, build lulus | Antigravity |
+| 2026-10-26 | M11 Permintaan Barang Toko ke DC, Dual Approval, Dual Document, Gagal Kirim, Retur & Delivery Batches | Implementasi modul Permintaan Barang Cabang (`/inventory/requisitions`), Otorisasi bertingkat (Level 1 Supervisor Toko, Level 2 Kepala Gudang DC), Eksekusi atomik Dual Document (Transfer OUT di DC & Transfer IN di Toko), Penanganan Gagal Kirim (parsial/total dengan pengembalian stok ke DC), Retur Antar-Cabang dengan Dual Validasi, dan Manajemen Batch Armada & Pengemudi (`/inventory/delivery-batches`) dengan cetak surat jalan konsolidasi | Memenuhi seluruh arsitektur rantai pasok multi-outlet | Project owner |
+
 
 
 

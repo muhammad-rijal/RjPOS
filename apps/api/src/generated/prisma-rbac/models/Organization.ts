@@ -276,6 +276,8 @@ export type OrganizationWhereInput = {
   stockAdjustments?: Prisma.StockAdjustmentListRelationFilter
   stockOpnames?: Prisma.StockOpnameListRelationFilter
   stockTransfers?: Prisma.StockTransferListRelationFilter
+  stockRequisitions?: Prisma.StockRequisitionListRelationFilter
+  deliveryBatches?: Prisma.DeliveryBatchListRelationFilter
   posSessions?: Prisma.PosSessionListRelationFilter
   posCarts?: Prisma.PosCartListRelationFilter
   salesOrders?: Prisma.SalesOrderListRelationFilter
@@ -340,6 +342,8 @@ export type OrganizationOrderByWithRelationInput = {
   stockAdjustments?: Prisma.StockAdjustmentOrderByRelationAggregateInput
   stockOpnames?: Prisma.StockOpnameOrderByRelationAggregateInput
   stockTransfers?: Prisma.StockTransferOrderByRelationAggregateInput
+  stockRequisitions?: Prisma.StockRequisitionOrderByRelationAggregateInput
+  deliveryBatches?: Prisma.DeliveryBatchOrderByRelationAggregateInput
   posSessions?: Prisma.PosSessionOrderByRelationAggregateInput
   posCarts?: Prisma.PosCartOrderByRelationAggregateInput
   salesOrders?: Prisma.SalesOrderOrderByRelationAggregateInput
@@ -408,6 +412,8 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   stockAdjustments?: Prisma.StockAdjustmentListRelationFilter
   stockOpnames?: Prisma.StockOpnameListRelationFilter
   stockTransfers?: Prisma.StockTransferListRelationFilter
+  stockRequisitions?: Prisma.StockRequisitionListRelationFilter
+  deliveryBatches?: Prisma.DeliveryBatchListRelationFilter
   posSessions?: Prisma.PosSessionListRelationFilter
   posCarts?: Prisma.PosCartListRelationFilter
   salesOrders?: Prisma.SalesOrderListRelationFilter
@@ -510,6 +516,8 @@ export type OrganizationCreateInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -574,6 +582,8 @@ export type OrganizationUncheckedCreateInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -638,6 +648,8 @@ export type OrganizationUpdateInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -702,6 +714,8 @@ export type OrganizationUncheckedUpdateInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1304,6 +1318,34 @@ export type OrganizationUpdateOneRequiredWithoutStockTransfersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutStockTransfersInput, Prisma.OrganizationUpdateWithoutStockTransfersInput>, Prisma.OrganizationUncheckedUpdateWithoutStockTransfersInput>
 }
 
+export type OrganizationCreateNestedOneWithoutStockRequisitionsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutStockRequisitionsInput, Prisma.OrganizationUncheckedCreateWithoutStockRequisitionsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutStockRequisitionsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutStockRequisitionsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutStockRequisitionsInput, Prisma.OrganizationUncheckedCreateWithoutStockRequisitionsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutStockRequisitionsInput
+  upsert?: Prisma.OrganizationUpsertWithoutStockRequisitionsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutStockRequisitionsInput, Prisma.OrganizationUpdateWithoutStockRequisitionsInput>, Prisma.OrganizationUncheckedUpdateWithoutStockRequisitionsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutDeliveryBatchesInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutDeliveryBatchesInput, Prisma.OrganizationUncheckedCreateWithoutDeliveryBatchesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutDeliveryBatchesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutDeliveryBatchesNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutDeliveryBatchesInput, Prisma.OrganizationUncheckedCreateWithoutDeliveryBatchesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutDeliveryBatchesInput
+  upsert?: Prisma.OrganizationUpsertWithoutDeliveryBatchesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutDeliveryBatchesInput, Prisma.OrganizationUpdateWithoutDeliveryBatchesInput>, Prisma.OrganizationUncheckedUpdateWithoutDeliveryBatchesInput>
+}
+
 export type OrganizationCreateNestedOneWithoutPosSessionsInput = {
   create?: Prisma.XOR<Prisma.OrganizationCreateWithoutPosSessionsInput, Prisma.OrganizationUncheckedCreateWithoutPosSessionsInput>
   connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutPosSessionsInput
@@ -1572,6 +1614,8 @@ export type OrganizationCreateWithoutUsersInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -1635,6 +1679,8 @@ export type OrganizationUncheckedCreateWithoutUsersInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1714,6 +1760,8 @@ export type OrganizationUpdateWithoutUsersInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -1777,6 +1825,8 @@ export type OrganizationUncheckedUpdateWithoutUsersInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1841,6 +1891,8 @@ export type OrganizationCreateWithoutSmtpConfigInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -1904,6 +1956,8 @@ export type OrganizationUncheckedCreateWithoutSmtpConfigInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1983,6 +2037,8 @@ export type OrganizationUpdateWithoutSmtpConfigInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -2046,6 +2102,8 @@ export type OrganizationUncheckedUpdateWithoutSmtpConfigInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2108,6 +2166,8 @@ export type OrganizationCreateWithoutOutletsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -2171,6 +2231,8 @@ export type OrganizationUncheckedCreateWithoutOutletsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2250,6 +2312,8 @@ export type OrganizationUpdateWithoutOutletsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -2313,6 +2377,8 @@ export type OrganizationUncheckedUpdateWithoutOutletsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2376,6 +2442,8 @@ export type OrganizationCreateWithoutWarehousesInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -2439,6 +2507,8 @@ export type OrganizationUncheckedCreateWithoutWarehousesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2518,6 +2588,8 @@ export type OrganizationUpdateWithoutWarehousesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -2581,6 +2653,8 @@ export type OrganizationUncheckedUpdateWithoutWarehousesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2644,6 +2718,8 @@ export type OrganizationCreateWithoutDocumentSequencesInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -2707,6 +2783,8 @@ export type OrganizationUncheckedCreateWithoutDocumentSequencesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2786,6 +2864,8 @@ export type OrganizationUpdateWithoutDocumentSequencesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -2849,6 +2929,8 @@ export type OrganizationUncheckedUpdateWithoutDocumentSequencesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2912,6 +2994,8 @@ export type OrganizationCreateWithoutCategoriesInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -2975,6 +3059,8 @@ export type OrganizationUncheckedCreateWithoutCategoriesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3054,6 +3140,8 @@ export type OrganizationUpdateWithoutCategoriesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -3117,6 +3205,8 @@ export type OrganizationUncheckedUpdateWithoutCategoriesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3180,6 +3270,8 @@ export type OrganizationCreateWithoutBrandsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -3243,6 +3335,8 @@ export type OrganizationUncheckedCreateWithoutBrandsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3322,6 +3416,8 @@ export type OrganizationUpdateWithoutBrandsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -3385,6 +3481,8 @@ export type OrganizationUncheckedUpdateWithoutBrandsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3448,6 +3546,8 @@ export type OrganizationCreateWithoutUomsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -3511,6 +3611,8 @@ export type OrganizationUncheckedCreateWithoutUomsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3590,6 +3692,8 @@ export type OrganizationUpdateWithoutUomsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -3653,6 +3757,8 @@ export type OrganizationUncheckedUpdateWithoutUomsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3716,6 +3822,8 @@ export type OrganizationCreateWithoutProductsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -3779,6 +3887,8 @@ export type OrganizationUncheckedCreateWithoutProductsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3858,6 +3968,8 @@ export type OrganizationUpdateWithoutProductsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -3921,6 +4033,8 @@ export type OrganizationUncheckedUpdateWithoutProductsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3984,6 +4098,8 @@ export type OrganizationCreateWithoutProductAttributesInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -4047,6 +4163,8 @@ export type OrganizationUncheckedCreateWithoutProductAttributesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4126,6 +4244,8 @@ export type OrganizationUpdateWithoutProductAttributesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -4189,6 +4309,8 @@ export type OrganizationUncheckedUpdateWithoutProductAttributesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4252,6 +4374,8 @@ export type OrganizationCreateWithoutProductAttributeValuesInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -4315,6 +4439,8 @@ export type OrganizationUncheckedCreateWithoutProductAttributeValuesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4394,6 +4520,8 @@ export type OrganizationUpdateWithoutProductAttributeValuesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -4457,6 +4585,8 @@ export type OrganizationUncheckedUpdateWithoutProductAttributeValuesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4520,6 +4650,8 @@ export type OrganizationCreateWithoutProductVariantsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -4583,6 +4715,8 @@ export type OrganizationUncheckedCreateWithoutProductVariantsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4662,6 +4796,8 @@ export type OrganizationUpdateWithoutProductVariantsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -4725,6 +4861,8 @@ export type OrganizationUncheckedUpdateWithoutProductVariantsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4788,6 +4926,8 @@ export type OrganizationCreateWithoutRolesInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -4851,6 +4991,8 @@ export type OrganizationUncheckedCreateWithoutRolesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4930,6 +5072,8 @@ export type OrganizationUpdateWithoutRolesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -4993,6 +5137,8 @@ export type OrganizationUncheckedUpdateWithoutRolesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5056,6 +5202,8 @@ export type OrganizationCreateWithoutPermissionsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -5119,6 +5267,8 @@ export type OrganizationUncheckedCreateWithoutPermissionsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5198,6 +5348,8 @@ export type OrganizationUpdateWithoutPermissionsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -5261,6 +5413,8 @@ export type OrganizationUncheckedUpdateWithoutPermissionsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5324,6 +5478,8 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -5387,6 +5543,8 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5466,6 +5624,8 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -5529,6 +5689,8 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5592,6 +5754,8 @@ export type OrganizationCreateWithoutMemberLevelsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -5655,6 +5819,8 @@ export type OrganizationUncheckedCreateWithoutMemberLevelsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5734,6 +5900,8 @@ export type OrganizationUpdateWithoutMemberLevelsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -5797,6 +5965,8 @@ export type OrganizationUncheckedUpdateWithoutMemberLevelsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5860,6 +6030,8 @@ export type OrganizationCreateWithoutCustomersInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -5923,6 +6095,8 @@ export type OrganizationUncheckedCreateWithoutCustomersInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6002,6 +6176,8 @@ export type OrganizationUpdateWithoutCustomersInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -6065,6 +6241,8 @@ export type OrganizationUncheckedUpdateWithoutCustomersInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6128,6 +6306,8 @@ export type OrganizationCreateWithoutPaymentTermsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -6191,6 +6371,8 @@ export type OrganizationUncheckedCreateWithoutPaymentTermsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6270,6 +6452,8 @@ export type OrganizationUpdateWithoutPaymentTermsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -6333,6 +6517,8 @@ export type OrganizationUncheckedUpdateWithoutPaymentTermsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6396,6 +6582,8 @@ export type OrganizationCreateWithoutSuppliersInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -6459,6 +6647,8 @@ export type OrganizationUncheckedCreateWithoutSuppliersInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6538,6 +6728,8 @@ export type OrganizationUpdateWithoutSuppliersInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -6601,6 +6793,8 @@ export type OrganizationUncheckedUpdateWithoutSuppliersInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6664,6 +6858,8 @@ export type OrganizationCreateWithoutPaymentMethodsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -6727,6 +6923,8 @@ export type OrganizationUncheckedCreateWithoutPaymentMethodsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6806,6 +7004,8 @@ export type OrganizationUpdateWithoutPaymentMethodsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -6869,6 +7069,8 @@ export type OrganizationUncheckedUpdateWithoutPaymentMethodsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6932,6 +7134,8 @@ export type OrganizationCreateWithoutTaxesInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -6995,6 +7199,8 @@ export type OrganizationUncheckedCreateWithoutTaxesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7074,6 +7280,8 @@ export type OrganizationUpdateWithoutTaxesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -7137,6 +7345,8 @@ export type OrganizationUncheckedUpdateWithoutTaxesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7200,6 +7410,8 @@ export type OrganizationCreateWithoutSalesChannelsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -7263,6 +7475,8 @@ export type OrganizationUncheckedCreateWithoutSalesChannelsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7342,6 +7556,8 @@ export type OrganizationUpdateWithoutSalesChannelsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -7405,6 +7621,8 @@ export type OrganizationUncheckedUpdateWithoutSalesChannelsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7468,6 +7686,8 @@ export type OrganizationCreateWithoutProductLotsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -7531,6 +7751,8 @@ export type OrganizationUncheckedCreateWithoutProductLotsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7610,6 +7832,8 @@ export type OrganizationUpdateWithoutProductLotsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -7673,6 +7897,8 @@ export type OrganizationUncheckedUpdateWithoutProductLotsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7736,6 +7962,8 @@ export type OrganizationCreateWithoutStockMovementsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -7799,6 +8027,8 @@ export type OrganizationUncheckedCreateWithoutStockMovementsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7878,6 +8108,8 @@ export type OrganizationUpdateWithoutStockMovementsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -7941,6 +8173,8 @@ export type OrganizationUncheckedUpdateWithoutStockMovementsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8004,6 +8238,8 @@ export type OrganizationCreateWithoutStockBalancesInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -8067,6 +8303,8 @@ export type OrganizationUncheckedCreateWithoutStockBalancesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8146,6 +8384,8 @@ export type OrganizationUpdateWithoutStockBalancesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -8209,6 +8449,8 @@ export type OrganizationUncheckedUpdateWithoutStockBalancesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8272,6 +8514,8 @@ export type OrganizationCreateWithoutStockReservationsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -8335,6 +8579,8 @@ export type OrganizationUncheckedCreateWithoutStockReservationsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8414,6 +8660,8 @@ export type OrganizationUpdateWithoutStockReservationsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -8477,6 +8725,8 @@ export type OrganizationUncheckedUpdateWithoutStockReservationsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8540,6 +8790,8 @@ export type OrganizationCreateWithoutPurchaseOrdersInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -8603,6 +8855,8 @@ export type OrganizationUncheckedCreateWithoutPurchaseOrdersInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8682,6 +8936,8 @@ export type OrganizationUpdateWithoutPurchaseOrdersInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -8745,6 +9001,8 @@ export type OrganizationUncheckedUpdateWithoutPurchaseOrdersInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8808,6 +9066,8 @@ export type OrganizationCreateWithoutPurchaseReceiptsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -8871,6 +9131,8 @@ export type OrganizationUncheckedCreateWithoutPurchaseReceiptsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8950,6 +9212,8 @@ export type OrganizationUpdateWithoutPurchaseReceiptsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -9013,6 +9277,8 @@ export type OrganizationUncheckedUpdateWithoutPurchaseReceiptsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9076,6 +9342,8 @@ export type OrganizationCreateWithoutPurchaseInvoicesInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -9139,6 +9407,8 @@ export type OrganizationUncheckedCreateWithoutPurchaseInvoicesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9218,6 +9488,8 @@ export type OrganizationUpdateWithoutPurchaseInvoicesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -9281,6 +9553,8 @@ export type OrganizationUncheckedUpdateWithoutPurchaseInvoicesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9344,6 +9618,8 @@ export type OrganizationCreateWithoutStockAdjustmentsInput = {
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -9407,6 +9683,8 @@ export type OrganizationUncheckedCreateWithoutStockAdjustmentsInput = {
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9486,6 +9764,8 @@ export type OrganizationUpdateWithoutStockAdjustmentsInput = {
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -9549,6 +9829,8 @@ export type OrganizationUncheckedUpdateWithoutStockAdjustmentsInput = {
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9612,6 +9894,8 @@ export type OrganizationCreateWithoutStockOpnamesInput = {
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOrganizationInput
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -9675,6 +9959,8 @@ export type OrganizationUncheckedCreateWithoutStockOpnamesInput = {
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9754,6 +10040,8 @@ export type OrganizationUpdateWithoutStockOpnamesInput = {
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOrganizationNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -9817,6 +10105,8 @@ export type OrganizationUncheckedUpdateWithoutStockOpnamesInput = {
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9880,6 +10170,8 @@ export type OrganizationCreateWithoutStockTransfersInput = {
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOrganizationInput
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -9943,6 +10235,8 @@ export type OrganizationUncheckedCreateWithoutStockTransfersInput = {
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10022,6 +10316,8 @@ export type OrganizationUpdateWithoutStockTransfersInput = {
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOrganizationNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -10085,6 +10381,560 @@ export type OrganizationUncheckedUpdateWithoutStockTransfersInput = {
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerDebts?: Prisma.CustomerDebtUncheckedUpdateManyWithoutOrganizationNestedInput
+  supplierDebts?: Prisma.SupplierDebtUncheckedUpdateManyWithoutOrganizationNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  apAllocations?: Prisma.ApPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOrganizationNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
+  smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutStockRequisitionsInput = {
+  id?: string
+  code: string
+  name: string
+  currency?: string
+  timezone?: string
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.OrganizationStatus
+  blockNegativeStock?: boolean
+  invoicePolicy?: $Enums.InvoicePolicy
+  allocationPolicy?: $Enums.AllocationPolicy
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  outlets?: Prisma.OutletCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleCreateNestedManyWithoutOrganizationInput
+  permissions?: Prisma.PermissionCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOrganizationInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutOrganizationInput
+  brands?: Prisma.BrandCreateNestedManyWithoutOrganizationInput
+  uoms?: Prisma.UomCreateNestedManyWithoutOrganizationInput
+  products?: Prisma.ProductCreateNestedManyWithoutOrganizationInput
+  productAttributes?: Prisma.ProductAttributeCreateNestedManyWithoutOrganizationInput
+  productAttributeValues?: Prisma.ProductAttributeValueCreateNestedManyWithoutOrganizationInput
+  productVariants?: Prisma.ProductVariantCreateNestedManyWithoutOrganizationInput
+  memberLevels?: Prisma.MemberLevelCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutOrganizationInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutOrganizationInput
+  paymentTerms?: Prisma.PaymentTermCreateNestedManyWithoutOrganizationInput
+  taxes?: Prisma.TaxCreateNestedManyWithoutOrganizationInput
+  salesChannels?: Prisma.SalesChannelCreateNestedManyWithoutOrganizationInput
+  productLots?: Prisma.ProductLotCreateNestedManyWithoutOrganizationInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutOrganizationInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutOrganizationInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutOrganizationInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOrganizationInput
+  purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutOrganizationInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOrganizationInput
+  stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
+  stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
+  stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOrganizationInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutOrganizationInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutOrganizationInput
+  customerDebts?: Prisma.CustomerDebtCreateNestedManyWithoutOrganizationInput
+  supplierDebts?: Prisma.SupplierDebtCreateNestedManyWithoutOrganizationInput
+  arAllocations?: Prisma.ArPaymentAllocationCreateNestedManyWithoutOrganizationInput
+  apAllocations?: Prisma.ApPaymentAllocationCreateNestedManyWithoutOrganizationInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOrganizationInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
+  promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
+  promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
+  smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutStockRequisitionsInput = {
+  id?: string
+  code: string
+  name: string
+  currency?: string
+  timezone?: string
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.OrganizationStatus
+  blockNegativeStock?: boolean
+  invoicePolicy?: $Enums.InvoicePolicy
+  allocationPolicy?: $Enums.AllocationPolicy
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  outlets?: Prisma.OutletUncheckedCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationInput
+  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOrganizationInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  brands?: Prisma.BrandUncheckedCreateNestedManyWithoutOrganizationInput
+  uoms?: Prisma.UomUncheckedCreateNestedManyWithoutOrganizationInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutOrganizationInput
+  productAttributes?: Prisma.ProductAttributeUncheckedCreateNestedManyWithoutOrganizationInput
+  productAttributeValues?: Prisma.ProductAttributeValueUncheckedCreateNestedManyWithoutOrganizationInput
+  productVariants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutOrganizationInput
+  memberLevels?: Prisma.MemberLevelUncheckedCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTerms?: Prisma.PaymentTermUncheckedCreateNestedManyWithoutOrganizationInput
+  taxes?: Prisma.TaxUncheckedCreateNestedManyWithoutOrganizationInput
+  salesChannels?: Prisma.SalesChannelUncheckedCreateNestedManyWithoutOrganizationInput
+  productLots?: Prisma.ProductLotUncheckedCreateNestedManyWithoutOrganizationInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutOrganizationInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutOrganizationInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
+  stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
+  stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutOrganizationInput
+  customerDebts?: Prisma.CustomerDebtUncheckedCreateNestedManyWithoutOrganizationInput
+  supplierDebts?: Prisma.SupplierDebtUncheckedCreateNestedManyWithoutOrganizationInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  apAllocations?: Prisma.ApPaymentAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOrganizationInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
+  promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
+  smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutStockRequisitionsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutStockRequisitionsInput, Prisma.OrganizationUncheckedCreateWithoutStockRequisitionsInput>
+}
+
+export type OrganizationUpsertWithoutStockRequisitionsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutStockRequisitionsInput, Prisma.OrganizationUncheckedUpdateWithoutStockRequisitionsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutStockRequisitionsInput, Prisma.OrganizationUncheckedCreateWithoutStockRequisitionsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutStockRequisitionsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutStockRequisitionsInput, Prisma.OrganizationUncheckedUpdateWithoutStockRequisitionsInput>
+}
+
+export type OrganizationUpdateWithoutStockRequisitionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  blockNegativeStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  invoicePolicy?: Prisma.EnumInvoicePolicyFieldUpdateOperationsInput | $Enums.InvoicePolicy
+  allocationPolicy?: Prisma.EnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  outlets?: Prisma.OutletUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutOrganizationNestedInput
+  permissions?: Prisma.PermissionUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOrganizationNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutOrganizationNestedInput
+  brands?: Prisma.BrandUpdateManyWithoutOrganizationNestedInput
+  uoms?: Prisma.UomUpdateManyWithoutOrganizationNestedInput
+  products?: Prisma.ProductUpdateManyWithoutOrganizationNestedInput
+  productAttributes?: Prisma.ProductAttributeUpdateManyWithoutOrganizationNestedInput
+  productAttributeValues?: Prisma.ProductAttributeValueUpdateManyWithoutOrganizationNestedInput
+  productVariants?: Prisma.ProductVariantUpdateManyWithoutOrganizationNestedInput
+  memberLevels?: Prisma.MemberLevelUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutOrganizationNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutOrganizationNestedInput
+  paymentTerms?: Prisma.PaymentTermUpdateManyWithoutOrganizationNestedInput
+  taxes?: Prisma.TaxUpdateManyWithoutOrganizationNestedInput
+  salesChannels?: Prisma.SalesChannelUpdateManyWithoutOrganizationNestedInput
+  productLots?: Prisma.ProductLotUpdateManyWithoutOrganizationNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutOrganizationNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutOrganizationNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutOrganizationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOrganizationNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutOrganizationNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOrganizationNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
+  stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
+  stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOrganizationNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutOrganizationNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutOrganizationNestedInput
+  customerDebts?: Prisma.CustomerDebtUpdateManyWithoutOrganizationNestedInput
+  supplierDebts?: Prisma.SupplierDebtUpdateManyWithoutOrganizationNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUpdateManyWithoutOrganizationNestedInput
+  apAllocations?: Prisma.ApPaymentAllocationUpdateManyWithoutOrganizationNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutOrganizationNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
+  promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
+  promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
+  smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutStockRequisitionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  blockNegativeStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  invoicePolicy?: Prisma.EnumInvoicePolicyFieldUpdateOperationsInput | $Enums.InvoicePolicy
+  allocationPolicy?: Prisma.EnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  outlets?: Prisma.OutletUncheckedUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  brands?: Prisma.BrandUncheckedUpdateManyWithoutOrganizationNestedInput
+  uoms?: Prisma.UomUncheckedUpdateManyWithoutOrganizationNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutOrganizationNestedInput
+  productAttributes?: Prisma.ProductAttributeUncheckedUpdateManyWithoutOrganizationNestedInput
+  productAttributeValues?: Prisma.ProductAttributeValueUncheckedUpdateManyWithoutOrganizationNestedInput
+  productVariants?: Prisma.ProductVariantUncheckedUpdateManyWithoutOrganizationNestedInput
+  memberLevels?: Prisma.MemberLevelUncheckedUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTerms?: Prisma.PaymentTermUncheckedUpdateManyWithoutOrganizationNestedInput
+  taxes?: Prisma.TaxUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesChannels?: Prisma.SalesChannelUncheckedUpdateManyWithoutOrganizationNestedInput
+  productLots?: Prisma.ProductLotUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerDebts?: Prisma.CustomerDebtUncheckedUpdateManyWithoutOrganizationNestedInput
+  supplierDebts?: Prisma.SupplierDebtUncheckedUpdateManyWithoutOrganizationNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  apAllocations?: Prisma.ApPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOrganizationNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
+  smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutDeliveryBatchesInput = {
+  id?: string
+  code: string
+  name: string
+  currency?: string
+  timezone?: string
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.OrganizationStatus
+  blockNegativeStock?: boolean
+  invoicePolicy?: $Enums.InvoicePolicy
+  allocationPolicy?: $Enums.AllocationPolicy
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  outlets?: Prisma.OutletCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleCreateNestedManyWithoutOrganizationInput
+  permissions?: Prisma.PermissionCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOrganizationInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutOrganizationInput
+  brands?: Prisma.BrandCreateNestedManyWithoutOrganizationInput
+  uoms?: Prisma.UomCreateNestedManyWithoutOrganizationInput
+  products?: Prisma.ProductCreateNestedManyWithoutOrganizationInput
+  productAttributes?: Prisma.ProductAttributeCreateNestedManyWithoutOrganizationInput
+  productAttributeValues?: Prisma.ProductAttributeValueCreateNestedManyWithoutOrganizationInput
+  productVariants?: Prisma.ProductVariantCreateNestedManyWithoutOrganizationInput
+  memberLevels?: Prisma.MemberLevelCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutOrganizationInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutOrganizationInput
+  paymentTerms?: Prisma.PaymentTermCreateNestedManyWithoutOrganizationInput
+  taxes?: Prisma.TaxCreateNestedManyWithoutOrganizationInput
+  salesChannels?: Prisma.SalesChannelCreateNestedManyWithoutOrganizationInput
+  productLots?: Prisma.ProductLotCreateNestedManyWithoutOrganizationInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutOrganizationInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutOrganizationInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutOrganizationInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOrganizationInput
+  purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutOrganizationInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOrganizationInput
+  stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
+  stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
+  stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOrganizationInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutOrganizationInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutOrganizationInput
+  customerDebts?: Prisma.CustomerDebtCreateNestedManyWithoutOrganizationInput
+  supplierDebts?: Prisma.SupplierDebtCreateNestedManyWithoutOrganizationInput
+  arAllocations?: Prisma.ArPaymentAllocationCreateNestedManyWithoutOrganizationInput
+  apAllocations?: Prisma.ApPaymentAllocationCreateNestedManyWithoutOrganizationInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOrganizationInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
+  promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
+  promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
+  smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutDeliveryBatchesInput = {
+  id?: string
+  code: string
+  name: string
+  currency?: string
+  timezone?: string
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.OrganizationStatus
+  blockNegativeStock?: boolean
+  invoicePolicy?: $Enums.InvoicePolicy
+  allocationPolicy?: $Enums.AllocationPolicy
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  outlets?: Prisma.OutletUncheckedCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationInput
+  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOrganizationInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  brands?: Prisma.BrandUncheckedCreateNestedManyWithoutOrganizationInput
+  uoms?: Prisma.UomUncheckedCreateNestedManyWithoutOrganizationInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutOrganizationInput
+  productAttributes?: Prisma.ProductAttributeUncheckedCreateNestedManyWithoutOrganizationInput
+  productAttributeValues?: Prisma.ProductAttributeValueUncheckedCreateNestedManyWithoutOrganizationInput
+  productVariants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutOrganizationInput
+  memberLevels?: Prisma.MemberLevelUncheckedCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTerms?: Prisma.PaymentTermUncheckedCreateNestedManyWithoutOrganizationInput
+  taxes?: Prisma.TaxUncheckedCreateNestedManyWithoutOrganizationInput
+  salesChannels?: Prisma.SalesChannelUncheckedCreateNestedManyWithoutOrganizationInput
+  productLots?: Prisma.ProductLotUncheckedCreateNestedManyWithoutOrganizationInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutOrganizationInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutOrganizationInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
+  stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
+  stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutOrganizationInput
+  customerDebts?: Prisma.CustomerDebtUncheckedCreateNestedManyWithoutOrganizationInput
+  supplierDebts?: Prisma.SupplierDebtUncheckedCreateNestedManyWithoutOrganizationInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  apAllocations?: Prisma.ApPaymentAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOrganizationInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
+  promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
+  smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutDeliveryBatchesInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutDeliveryBatchesInput, Prisma.OrganizationUncheckedCreateWithoutDeliveryBatchesInput>
+}
+
+export type OrganizationUpsertWithoutDeliveryBatchesInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutDeliveryBatchesInput, Prisma.OrganizationUncheckedUpdateWithoutDeliveryBatchesInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutDeliveryBatchesInput, Prisma.OrganizationUncheckedCreateWithoutDeliveryBatchesInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutDeliveryBatchesInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutDeliveryBatchesInput, Prisma.OrganizationUncheckedUpdateWithoutDeliveryBatchesInput>
+}
+
+export type OrganizationUpdateWithoutDeliveryBatchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  blockNegativeStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  invoicePolicy?: Prisma.EnumInvoicePolicyFieldUpdateOperationsInput | $Enums.InvoicePolicy
+  allocationPolicy?: Prisma.EnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  outlets?: Prisma.OutletUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutOrganizationNestedInput
+  permissions?: Prisma.PermissionUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOrganizationNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutOrganizationNestedInput
+  brands?: Prisma.BrandUpdateManyWithoutOrganizationNestedInput
+  uoms?: Prisma.UomUpdateManyWithoutOrganizationNestedInput
+  products?: Prisma.ProductUpdateManyWithoutOrganizationNestedInput
+  productAttributes?: Prisma.ProductAttributeUpdateManyWithoutOrganizationNestedInput
+  productAttributeValues?: Prisma.ProductAttributeValueUpdateManyWithoutOrganizationNestedInput
+  productVariants?: Prisma.ProductVariantUpdateManyWithoutOrganizationNestedInput
+  memberLevels?: Prisma.MemberLevelUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutOrganizationNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutOrganizationNestedInput
+  paymentTerms?: Prisma.PaymentTermUpdateManyWithoutOrganizationNestedInput
+  taxes?: Prisma.TaxUpdateManyWithoutOrganizationNestedInput
+  salesChannels?: Prisma.SalesChannelUpdateManyWithoutOrganizationNestedInput
+  productLots?: Prisma.ProductLotUpdateManyWithoutOrganizationNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutOrganizationNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutOrganizationNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutOrganizationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOrganizationNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutOrganizationNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOrganizationNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
+  stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
+  stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOrganizationNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutOrganizationNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutOrganizationNestedInput
+  customerDebts?: Prisma.CustomerDebtUpdateManyWithoutOrganizationNestedInput
+  supplierDebts?: Prisma.SupplierDebtUpdateManyWithoutOrganizationNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUpdateManyWithoutOrganizationNestedInput
+  apAllocations?: Prisma.ApPaymentAllocationUpdateManyWithoutOrganizationNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutOrganizationNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
+  promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
+  promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
+  smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutDeliveryBatchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  blockNegativeStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  invoicePolicy?: Prisma.EnumInvoicePolicyFieldUpdateOperationsInput | $Enums.InvoicePolicy
+  allocationPolicy?: Prisma.EnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  outlets?: Prisma.OutletUncheckedUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  brands?: Prisma.BrandUncheckedUpdateManyWithoutOrganizationNestedInput
+  uoms?: Prisma.UomUncheckedUpdateManyWithoutOrganizationNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutOrganizationNestedInput
+  productAttributes?: Prisma.ProductAttributeUncheckedUpdateManyWithoutOrganizationNestedInput
+  productAttributeValues?: Prisma.ProductAttributeValueUncheckedUpdateManyWithoutOrganizationNestedInput
+  productVariants?: Prisma.ProductVariantUncheckedUpdateManyWithoutOrganizationNestedInput
+  memberLevels?: Prisma.MemberLevelUncheckedUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTerms?: Prisma.PaymentTermUncheckedUpdateManyWithoutOrganizationNestedInput
+  taxes?: Prisma.TaxUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesChannels?: Prisma.SalesChannelUncheckedUpdateManyWithoutOrganizationNestedInput
+  productLots?: Prisma.ProductLotUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10149,6 +10999,8 @@ export type OrganizationCreateWithoutPosSessionsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
   salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOrganizationInput
@@ -10212,6 +11064,8 @@ export type OrganizationUncheckedCreateWithoutPosSessionsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
   salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10291,6 +11145,8 @@ export type OrganizationUpdateWithoutPosSessionsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
   salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOrganizationNestedInput
@@ -10354,6 +11210,8 @@ export type OrganizationUncheckedUpdateWithoutPosSessionsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
   salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10417,6 +11275,8 @@ export type OrganizationCreateWithoutPosCartsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
   salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOrganizationInput
@@ -10480,6 +11340,8 @@ export type OrganizationUncheckedCreateWithoutPosCartsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
   salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10559,6 +11421,8 @@ export type OrganizationUpdateWithoutPosCartsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
   salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOrganizationNestedInput
@@ -10622,6 +11486,8 @@ export type OrganizationUncheckedUpdateWithoutPosCartsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
   salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10685,6 +11551,8 @@ export type OrganizationCreateWithoutSalesOrdersInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOrganizationInput
@@ -10748,6 +11616,8 @@ export type OrganizationUncheckedCreateWithoutSalesOrdersInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10827,6 +11697,8 @@ export type OrganizationUpdateWithoutSalesOrdersInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOrganizationNestedInput
@@ -10890,6 +11762,8 @@ export type OrganizationUncheckedUpdateWithoutSalesOrdersInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10953,6 +11827,8 @@ export type OrganizationCreateWithoutSalesInvoicesInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -11016,6 +11892,8 @@ export type OrganizationUncheckedCreateWithoutSalesInvoicesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -11095,6 +11973,8 @@ export type OrganizationUpdateWithoutSalesInvoicesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -11158,6 +12038,8 @@ export type OrganizationUncheckedUpdateWithoutSalesInvoicesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -11221,6 +12103,8 @@ export type OrganizationCreateWithoutSalesPaymentsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -11284,6 +12168,8 @@ export type OrganizationUncheckedCreateWithoutSalesPaymentsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -11363,6 +12249,8 @@ export type OrganizationUpdateWithoutSalesPaymentsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -11426,6 +12314,8 @@ export type OrganizationUncheckedUpdateWithoutSalesPaymentsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -11489,6 +12379,8 @@ export type OrganizationCreateWithoutSalesReturnsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -11552,6 +12444,8 @@ export type OrganizationUncheckedCreateWithoutSalesReturnsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -11631,6 +12525,8 @@ export type OrganizationUpdateWithoutSalesReturnsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -11694,6 +12590,8 @@ export type OrganizationUncheckedUpdateWithoutSalesReturnsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -11757,6 +12655,8 @@ export type OrganizationCreateWithoutCustomerDebtsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -11820,6 +12720,8 @@ export type OrganizationUncheckedCreateWithoutCustomerDebtsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -11899,6 +12801,8 @@ export type OrganizationUpdateWithoutCustomerDebtsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -11962,6 +12866,8 @@ export type OrganizationUncheckedUpdateWithoutCustomerDebtsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -12025,6 +12931,8 @@ export type OrganizationCreateWithoutSupplierDebtsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -12088,6 +12996,8 @@ export type OrganizationUncheckedCreateWithoutSupplierDebtsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -12167,6 +13077,8 @@ export type OrganizationUpdateWithoutSupplierDebtsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -12230,6 +13142,8 @@ export type OrganizationUncheckedUpdateWithoutSupplierDebtsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -12293,6 +13207,8 @@ export type OrganizationCreateWithoutArAllocationsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -12356,6 +13272,8 @@ export type OrganizationUncheckedCreateWithoutArAllocationsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -12435,6 +13353,8 @@ export type OrganizationUpdateWithoutArAllocationsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -12498,6 +13418,8 @@ export type OrganizationUncheckedUpdateWithoutArAllocationsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -12561,6 +13483,8 @@ export type OrganizationCreateWithoutApAllocationsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -12624,6 +13548,8 @@ export type OrganizationUncheckedCreateWithoutApAllocationsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -12703,6 +13629,8 @@ export type OrganizationUpdateWithoutApAllocationsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -12766,6 +13694,8 @@ export type OrganizationUncheckedUpdateWithoutApAllocationsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -12829,6 +13759,8 @@ export type OrganizationCreateWithoutCreditNotesInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -12892,6 +13824,8 @@ export type OrganizationUncheckedCreateWithoutCreditNotesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -12971,6 +13905,8 @@ export type OrganizationUpdateWithoutCreditNotesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -13034,6 +13970,8 @@ export type OrganizationUncheckedUpdateWithoutCreditNotesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -13097,6 +14035,8 @@ export type OrganizationCreateWithoutConsolidatedBillingsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -13160,6 +14100,8 @@ export type OrganizationUncheckedCreateWithoutConsolidatedBillingsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -13239,6 +14181,8 @@ export type OrganizationUpdateWithoutConsolidatedBillingsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -13302,6 +14246,8 @@ export type OrganizationUncheckedUpdateWithoutConsolidatedBillingsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -13365,6 +14311,8 @@ export type OrganizationCreateWithoutPromotionsInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -13428,6 +14376,8 @@ export type OrganizationUncheckedCreateWithoutPromotionsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -13507,6 +14457,8 @@ export type OrganizationUpdateWithoutPromotionsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -13570,6 +14522,8 @@ export type OrganizationUncheckedUpdateWithoutPromotionsInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -13633,6 +14587,8 @@ export type OrganizationCreateWithoutPromotionUsagesInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -13696,6 +14652,8 @@ export type OrganizationUncheckedCreateWithoutPromotionUsagesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -13775,6 +14733,8 @@ export type OrganizationUpdateWithoutPromotionUsagesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -13838,6 +14798,8 @@ export type OrganizationUncheckedUpdateWithoutPromotionUsagesInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -13901,6 +14863,8 @@ export type OrganizationCreateWithoutLoyaltyConfigInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -13964,6 +14928,8 @@ export type OrganizationUncheckedCreateWithoutLoyaltyConfigInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -14043,6 +15009,8 @@ export type OrganizationUpdateWithoutLoyaltyConfigInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -14106,6 +15074,8 @@ export type OrganizationUncheckedUpdateWithoutLoyaltyConfigInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -14169,6 +15139,8 @@ export type OrganizationCreateWithoutLoyaltyLedgersInput = {
   stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
@@ -14232,6 +15204,8 @@ export type OrganizationUncheckedCreateWithoutLoyaltyLedgersInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
   stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
   stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
   posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
   salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
@@ -14311,6 +15285,8 @@ export type OrganizationUpdateWithoutLoyaltyLedgersInput = {
   stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
@@ -14374,6 +15350,8 @@ export type OrganizationUncheckedUpdateWithoutLoyaltyLedgersInput = {
   stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
   stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
   salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -14429,6 +15407,8 @@ export type OrganizationCountOutputType = {
   stockAdjustments: number
   stockOpnames: number
   stockTransfers: number
+  stockRequisitions: number
+  deliveryBatches: number
   posSessions: number
   posCarts: number
   salesOrders: number
@@ -14478,6 +15458,8 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   stockAdjustments?: boolean | OrganizationCountOutputTypeCountStockAdjustmentsArgs
   stockOpnames?: boolean | OrganizationCountOutputTypeCountStockOpnamesArgs
   stockTransfers?: boolean | OrganizationCountOutputTypeCountStockTransfersArgs
+  stockRequisitions?: boolean | OrganizationCountOutputTypeCountStockRequisitionsArgs
+  deliveryBatches?: boolean | OrganizationCountOutputTypeCountDeliveryBatchesArgs
   posSessions?: boolean | OrganizationCountOutputTypeCountPosSessionsArgs
   posCarts?: boolean | OrganizationCountOutputTypeCountPosCartsArgs
   salesOrders?: boolean | OrganizationCountOutputTypeCountSalesOrdersArgs
@@ -14725,6 +15707,20 @@ export type OrganizationCountOutputTypeCountStockTransfersArgs<ExtArgs extends r
 /**
  * OrganizationCountOutputType without action
  */
+export type OrganizationCountOutputTypeCountStockRequisitionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StockRequisitionWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountDeliveryBatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DeliveryBatchWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
 export type OrganizationCountOutputTypeCountPosSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PosSessionWhereInput
 }
@@ -14873,6 +15869,8 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   stockAdjustments?: boolean | Prisma.Organization$stockAdjustmentsArgs<ExtArgs>
   stockOpnames?: boolean | Prisma.Organization$stockOpnamesArgs<ExtArgs>
   stockTransfers?: boolean | Prisma.Organization$stockTransfersArgs<ExtArgs>
+  stockRequisitions?: boolean | Prisma.Organization$stockRequisitionsArgs<ExtArgs>
+  deliveryBatches?: boolean | Prisma.Organization$deliveryBatchesArgs<ExtArgs>
   posSessions?: boolean | Prisma.Organization$posSessionsArgs<ExtArgs>
   posCarts?: boolean | Prisma.Organization$posCartsArgs<ExtArgs>
   salesOrders?: boolean | Prisma.Organization$salesOrdersArgs<ExtArgs>
@@ -14944,6 +15942,8 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   stockAdjustments?: boolean | Prisma.Organization$stockAdjustmentsArgs<ExtArgs>
   stockOpnames?: boolean | Prisma.Organization$stockOpnamesArgs<ExtArgs>
   stockTransfers?: boolean | Prisma.Organization$stockTransfersArgs<ExtArgs>
+  stockRequisitions?: boolean | Prisma.Organization$stockRequisitionsArgs<ExtArgs>
+  deliveryBatches?: boolean | Prisma.Organization$deliveryBatchesArgs<ExtArgs>
   posSessions?: boolean | Prisma.Organization$posSessionsArgs<ExtArgs>
   posCarts?: boolean | Prisma.Organization$posCartsArgs<ExtArgs>
   salesOrders?: boolean | Prisma.Organization$salesOrdersArgs<ExtArgs>
@@ -14998,6 +15998,8 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     stockAdjustments: Prisma.$StockAdjustmentPayload<ExtArgs>[]
     stockOpnames: Prisma.$StockOpnamePayload<ExtArgs>[]
     stockTransfers: Prisma.$StockTransferPayload<ExtArgs>[]
+    stockRequisitions: Prisma.$StockRequisitionPayload<ExtArgs>[]
+    deliveryBatches: Prisma.$DeliveryBatchPayload<ExtArgs>[]
     posSessions: Prisma.$PosSessionPayload<ExtArgs>[]
     posCarts: Prisma.$PosCartPayload<ExtArgs>[]
     salesOrders: Prisma.$SalesOrderPayload<ExtArgs>[]
@@ -15401,6 +16403,8 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   stockAdjustments<T extends Prisma.Organization$stockAdjustmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$stockAdjustmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockAdjustmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   stockOpnames<T extends Prisma.Organization$stockOpnamesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$stockOpnamesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockOpnamePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   stockTransfers<T extends Prisma.Organization$stockTransfersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$stockTransfersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockTransferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  stockRequisitions<T extends Prisma.Organization$stockRequisitionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$stockRequisitionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockRequisitionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  deliveryBatches<T extends Prisma.Organization$deliveryBatchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$deliveryBatchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeliveryBatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   posSessions<T extends Prisma.Organization$posSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$posSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PosSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   posCarts<T extends Prisma.Organization$posCartsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$posCartsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PosCartPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   salesOrders<T extends Prisma.Organization$salesOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$salesOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -16544,6 +17548,54 @@ export type Organization$stockTransfersArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.StockTransferScalarFieldEnum | Prisma.StockTransferScalarFieldEnum[]
+}
+
+/**
+ * Organization.stockRequisitions
+ */
+export type Organization$stockRequisitionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockRequisition
+   */
+  select?: Prisma.StockRequisitionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockRequisition
+   */
+  omit?: Prisma.StockRequisitionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockRequisitionInclude<ExtArgs> | null
+  where?: Prisma.StockRequisitionWhereInput
+  orderBy?: Prisma.StockRequisitionOrderByWithRelationInput | Prisma.StockRequisitionOrderByWithRelationInput[]
+  cursor?: Prisma.StockRequisitionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StockRequisitionScalarFieldEnum | Prisma.StockRequisitionScalarFieldEnum[]
+}
+
+/**
+ * Organization.deliveryBatches
+ */
+export type Organization$deliveryBatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DeliveryBatch
+   */
+  select?: Prisma.DeliveryBatchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DeliveryBatch
+   */
+  omit?: Prisma.DeliveryBatchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DeliveryBatchInclude<ExtArgs> | null
+  where?: Prisma.DeliveryBatchWhereInput
+  orderBy?: Prisma.DeliveryBatchOrderByWithRelationInput | Prisma.DeliveryBatchOrderByWithRelationInput[]
+  cursor?: Prisma.DeliveryBatchWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DeliveryBatchScalarFieldEnum | Prisma.DeliveryBatchScalarFieldEnum[]
 }
 
 /**

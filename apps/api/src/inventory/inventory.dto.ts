@@ -65,6 +65,7 @@ export enum OpnameStatusEnum {
 export enum TransferStatusEnum {
   DRAFT = 'DRAFT',
   WAITING_APPROVAL = 'WAITING_APPROVAL',
+  READY_TO_DISPATCH = 'READY_TO_DISPATCH',
   IN_TRANSIT = 'IN_TRANSIT',
   PARTIALLY_RECEIVED = 'PARTIALLY_RECEIVED',
   RECEIVED = 'RECEIVED',
@@ -1027,3 +1028,383 @@ export class CreateStockTransferDto {
   @Type(() => StockTransferLineDto)
   lines!: StockTransferLineDto[];
 }
+
+// =========================================================================
+// MILESTONE M11: STORE-TO-DC REQUISITION, DUAL DOCUMENT, LOGISTICS & BATCH
+// =========================================================================
+
+export enum RequisitionStatusEnum {
+  DRAFT = 'DRAFT',
+  WAITING_REQUESTER_APPROVAL = 'WAITING_REQUESTER_APPROVAL',
+  WAITING_SENDER_APPROVAL = 'WAITING_SENDER_APPROVAL',
+  APPROVED = 'APPROVED',
+  PARTIALLY_FULFILLED = 'PARTIALLY_FULFILLED',
+  FULFILLED = 'FULFILLED',
+  REJECTED = 'REJECTED',
+  CANCELLED = 'CANCELLED',
+}
+
+export enum DeliveryBatchStatusEnum {
+  DRAFT = 'DRAFT',
+  READY_TO_DISPATCH = 'READY_TO_DISPATCH',
+  IN_TRANSIT = 'IN_TRANSIT',
+  COMPLETED = 'COMPLETED',
+  CANCELLED = 'CANCELLED',
+}
+
+export enum TransferDirectionEnum {
+  OUT = 'OUT',
+  IN = 'IN',
+}
+
+
+// ----- Stock Requisition DTOs -----
+
+export class StockRequisitionLineDto {
+  @ApiPropertyOptional({ type: String, description: 'Line ID' })
+  @IsString()
+  @IsOptional()
+  id?: string;
+
+  @ApiProperty({ type: String, description: 'Product ID' })
+  @IsString()
+  @IsNotEmpty()
+  productId!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Product Variant ID' })
+  @IsString()
+  @IsOptional()
+  variantId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'UOM ID (defaults to Product base UOM)' })
+  @IsString()
+  @IsOptional()
+  uomId?: string;
+
+  @ApiProperty({ type: Number, example: 50, description: 'Quantity requested by store' })
+  @IsNumber()
+  @Min(0.0001)
+  qtyRequested!: number;
+
+  @ApiPropertyOptional({ type: Number, example: 50, description: 'Quantity approved by DC sender' })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  qtyApproved?: number;
+
+  @ApiPropertyOptional({ type: String, description: 'Notes per line' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+}
+
+export class CreateStockRequisitionDto {
+  @ApiProperty({ type: String, description: 'Source DC / Warehouse ID' })
+  @IsString()
+  @IsNotEmpty()
+  fromWarehouseId!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Target Store Warehouse ID (defaults to active user default warehouse)' })
+  @IsString()
+  @IsOptional()
+  toWarehouseId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Target Outlet ID (defaults to active outlet)' })
+  @IsString()
+  @IsOptional()
+  toOutletId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Needed / Expected Date (ISO date string)' })
+  @IsString()
+  @IsOptional()
+  neededDate?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Requisition notes / remarks' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+
+  @ApiPropertyOptional({ type: Boolean, default: false, description: 'If true, stays in DRAFT. If false, submits to WAITING_REQUESTER_APPROVAL' })
+  @IsBoolean()
+  @IsOptional()
+  isDraft?: boolean;
+
+  @ApiProperty({ type: [StockRequisitionLineDto], description: 'Requested items' })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => StockRequisitionLineDto)
+  lines!: StockRequisitionLineDto[];
+}
+
+export class UpdateStockRequisitionDto {
+  @ApiPropertyOptional({ type: String, description: 'Source DC / Warehouse ID' })
+  @IsString()
+  @IsOptional()
+  fromWarehouseId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Needed / Expected Date' })
+  @IsString()
+  @IsOptional()
+  neededDate?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Notes' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+
+  @ApiPropertyOptional({ type: Boolean, description: 'Submit to supervisor approval' })
+  @IsBoolean()
+  @IsOptional()
+  submitForApproval?: boolean;
+
+  @ApiPropertyOptional({ type: [StockRequisitionLineDto], description: 'Requisition lines' })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => StockRequisitionLineDto)
+  @IsOptional()
+  lines?: StockRequisitionLineDto[];
+}
+
+export class ApproveRequisitionRequesterDto {
+  @ApiPropertyOptional({ type: String, description: 'Requester supervisor approval notes' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Supervisor PIN if authorization required' })
+  @IsString()
+  @IsOptional()
+  supervisorPin?: string;
+}
+
+export class ApproveRequisitionSenderLineDto {
+  @ApiProperty({ type: String, description: 'Requisition Line ID' })
+  @IsString()
+  @IsNotEmpty()
+  lineId!: string;
+
+  @ApiProperty({ type: Number, example: 50, description: 'Quantity approved by DC' })
+  @IsNumber()
+  @Min(0)
+  qtyApproved!: number;
+}
+
+export class ApproveRequisitionSenderDto {
+  @ApiPropertyOptional({ type: String, description: 'DC sender approval notes' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+
+  @ApiPropertyOptional({ type: [ApproveRequisitionSenderLineDto], description: 'Optional customized approved quantities per line' })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ApproveRequisitionSenderLineDto)
+  @IsOptional()
+  lines?: ApproveRequisitionSenderLineDto[];
+}
+
+export class RejectStockRequisitionDto {
+  @ApiProperty({ type: String, example: 'Stok di Distribution Center habis / rute dialihkan', description: 'Mandatory rejection reason' })
+  @IsString()
+  @IsNotEmpty()
+  reason!: string;
+}
+
+// ----- Delivery Failure & Return DTOs -----
+
+export class ReportDeliveryFailureLineDto {
+  @ApiProperty({ type: String, description: 'Transfer Line ID' })
+  @IsString()
+  @IsNotEmpty()
+  lineId!: string;
+
+  @ApiProperty({ type: Number, example: 5, description: 'Quantity failed in delivery' })
+  @IsNumber()
+  @Min(0.0001)
+  qtyFailed!: number;
+
+  @ApiPropertyOptional({ type: String, example: 'Karton basah terkena hujan / barang pecah', description: 'Specific line failure reason' })
+  @IsString()
+  @IsOptional()
+  reason?: string;
+}
+
+export class ReportDeliveryFailureDto {
+  @ApiPropertyOptional({ type: Boolean, default: false, description: 'True if entire shipment failed' })
+  @IsBoolean()
+  @IsOptional()
+  isFullFailure?: boolean;
+
+  @ApiProperty({ type: String, example: 'Kendala armada di jalan / kecelakaan / outlet tutup', description: 'Mandatory failure explanation' })
+  @IsString()
+  @IsNotEmpty()
+  reason!: string;
+
+  @ApiPropertyOptional({ type: [ReportDeliveryFailureLineDto], description: 'Specific line failure breakdown if partial' })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ReportDeliveryFailureLineDto)
+  @IsOptional()
+  lines?: ReportDeliveryFailureLineDto[];
+}
+
+export class ReceiveTransferDto {
+  @ApiPropertyOptional({ type: String, description: 'Receiving notes / condition of goods' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+}
+
+export class CreateReturnTransferDto {
+  @ApiProperty({ type: String, description: 'Returning Warehouse ID (Store)' })
+  @IsString()
+  @IsNotEmpty()
+  fromWarehouseId!: string;
+
+  @ApiProperty({ type: String, description: 'Destination Warehouse ID (DC)' })
+  @IsString()
+  @IsNotEmpty()
+  toWarehouseId!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Return reason / notes' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+
+  @ApiProperty({ type: [StockTransferLineDto], description: 'Items to return' })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => StockTransferLineDto)
+  lines!: StockTransferLineDto[];
+}
+
+export class ValidateReturnDto {
+  @ApiPropertyOptional({ type: String, description: 'Validation notes' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Supervisor PIN if authorization required' })
+  @IsString()
+  @IsOptional()
+  supervisorPin?: string;
+}
+
+// ----- Delivery Batch DTOs -----
+
+export class CreateDeliveryBatchDto {
+  @ApiProperty({ type: String, description: 'Source DC Warehouse ID' })
+  @IsString()
+  @IsNotEmpty()
+  sourceWarehouseId!: string;
+
+  @ApiProperty({ type: String, example: 'Truk Box CDE', description: 'Vehicle type' })
+  @IsString()
+  @IsNotEmpty()
+  vehicleType!: string;
+
+  @ApiProperty({ type: String, example: 'B 9481 PXZ', description: 'License plate / Vehicle registration number' })
+  @IsString()
+  @IsNotEmpty()
+  vehicleNumber!: string;
+
+  @ApiProperty({ type: String, example: 'Bambang Sutrisno', description: 'Driver full name' })
+  @IsString()
+  @IsNotEmpty()
+  driverName!: string;
+
+  @ApiPropertyOptional({ type: String, example: '081298765432', description: 'Driver contact phone number' })
+  @IsString()
+  @IsOptional()
+  driverPhone?: string;
+
+  @ApiPropertyOptional({ type: String, example: 'Agus (Kernet)', description: 'Helper / assistant name' })
+  @IsString()
+  @IsOptional()
+  helperName?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Estimated arrival time (ISO string)' })
+  @IsString()
+  @IsOptional()
+  estimatedArrival?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Trip notes / route description' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+
+  @ApiPropertyOptional({ type: [String], description: 'Initial Transfer OUT IDs to assign to this batch' })
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  transferIds?: string[];
+}
+
+export class UpdateDeliveryBatchDto {
+  @ApiPropertyOptional({ type: String, example: 'Truk Box CDE' })
+  @IsString()
+  @IsOptional()
+  vehicleType?: string;
+
+  @ApiPropertyOptional({ type: String, example: 'B 9481 PXZ' })
+  @IsString()
+  @IsOptional()
+  vehicleNumber?: string;
+
+  @ApiPropertyOptional({ type: String, example: 'Bambang Sutrisno' })
+  @IsString()
+  @IsOptional()
+  driverName?: string;
+
+  @ApiPropertyOptional({ type: String, example: '081298765432' })
+  @IsString()
+  @IsOptional()
+  driverPhone?: string;
+
+  @ApiPropertyOptional({ type: String, example: 'Agus (Kernet)' })
+  @IsString()
+  @IsOptional()
+  helperName?: string;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  estimatedArrival?: string;
+
+  @ApiPropertyOptional({ type: String })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+}
+
+export class AssignTransfersToBatchDto {
+  @ApiProperty({ type: [String], description: 'Transfer OUT IDs to assign' })
+  @IsArray()
+  @IsString({ each: true })
+  transferIds!: string[];
+}
+
+export class DispatchDeliveryBatchDto {
+  @ApiPropertyOptional({ type: String, description: 'Actual departure time (defaults to now)' })
+  @IsString()
+  @IsOptional()
+  departureTime?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Dispatch notes' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+}
+
+export class CompleteDeliveryBatchDto {
+  @ApiPropertyOptional({ type: String, description: 'Trip completion time (defaults to now)' })
+  @IsString()
+  @IsOptional()
+  completedTime?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Completion notes' })
+  @IsString()
+  @IsOptional()
+  notes?: string;
+}
+

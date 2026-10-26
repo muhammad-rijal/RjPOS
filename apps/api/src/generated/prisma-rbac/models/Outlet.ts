@@ -382,6 +382,7 @@ export type OutletWhereInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingListRelationFilter
   purchaseOrders?: Prisma.PurchaseOrderListRelationFilter
   purchaseInvoices?: Prisma.PurchaseInvoiceListRelationFilter
+  requisitions?: Prisma.StockRequisitionListRelationFilter
   promotionScopes?: Prisma.PromotionOutletScopeListRelationFilter
   productPrices?: Prisma.ProductOutletPriceListRelationFilter
   variantOutletPrices?: Prisma.ProductVariantOutletPriceListRelationFilter
@@ -427,6 +428,7 @@ export type OutletOrderByWithRelationInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingOrderByRelationAggregateInput
   purchaseOrders?: Prisma.PurchaseOrderOrderByRelationAggregateInput
   purchaseInvoices?: Prisma.PurchaseInvoiceOrderByRelationAggregateInput
+  requisitions?: Prisma.StockRequisitionOrderByRelationAggregateInput
   promotionScopes?: Prisma.PromotionOutletScopeOrderByRelationAggregateInput
   productPrices?: Prisma.ProductOutletPriceOrderByRelationAggregateInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceOrderByRelationAggregateInput
@@ -477,6 +479,7 @@ export type OutletWhereUniqueInput = Prisma.AtLeast<{
   consolidatedBillings?: Prisma.ConsolidatedBillingListRelationFilter
   purchaseOrders?: Prisma.PurchaseOrderListRelationFilter
   purchaseInvoices?: Prisma.PurchaseInvoiceListRelationFilter
+  requisitions?: Prisma.StockRequisitionListRelationFilter
   promotionScopes?: Prisma.PromotionOutletScopeListRelationFilter
   productPrices?: Prisma.ProductOutletPriceListRelationFilter
   variantOutletPrices?: Prisma.ProductVariantOutletPriceListRelationFilter
@@ -583,6 +586,7 @@ export type OutletCreateInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
@@ -627,6 +631,7 @@ export type OutletUncheckedCreateInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
@@ -671,6 +676,7 @@ export type OutletUpdateInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
@@ -715,6 +721,7 @@ export type OutletUncheckedUpdateInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
@@ -1090,6 +1097,20 @@ export type OutletUpdateOneWithoutPurchaseInvoicesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OutletUpdateToOneWithWhereWithoutPurchaseInvoicesInput, Prisma.OutletUpdateWithoutPurchaseInvoicesInput>, Prisma.OutletUncheckedUpdateWithoutPurchaseInvoicesInput>
 }
 
+export type OutletCreateNestedOneWithoutRequisitionsInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutRequisitionsInput, Prisma.OutletUncheckedCreateWithoutRequisitionsInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutRequisitionsInput
+  connect?: Prisma.OutletWhereUniqueInput
+}
+
+export type OutletUpdateOneRequiredWithoutRequisitionsNestedInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutRequisitionsInput, Prisma.OutletUncheckedCreateWithoutRequisitionsInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutRequisitionsInput
+  upsert?: Prisma.OutletUpsertWithoutRequisitionsInput
+  connect?: Prisma.OutletWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OutletUpdateToOneWithWhereWithoutRequisitionsInput, Prisma.OutletUpdateWithoutRequisitionsInput>, Prisma.OutletUncheckedUpdateWithoutRequisitionsInput>
+}
+
 export type OutletCreateNestedOneWithoutPosSessionsInput = {
   create?: Prisma.XOR<Prisma.OutletCreateWithoutPosSessionsInput, Prisma.OutletUncheckedCreateWithoutPosSessionsInput>
   connectOrCreate?: Prisma.OutletCreateOrConnectWithoutPosSessionsInput
@@ -1254,6 +1275,7 @@ export type OutletCreateWithoutOrganizationInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
@@ -1297,6 +1319,7 @@ export type OutletUncheckedCreateWithoutOrganizationInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
@@ -1396,6 +1419,7 @@ export type OutletCreateWithoutWarehousesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
@@ -1439,6 +1463,7 @@ export type OutletUncheckedCreateWithoutWarehousesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
@@ -1498,6 +1523,7 @@ export type OutletUpdateWithoutWarehousesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
@@ -1541,6 +1567,7 @@ export type OutletUncheckedUpdateWithoutWarehousesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
@@ -1584,6 +1611,7 @@ export type OutletCreateWithoutRegistersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
@@ -1627,6 +1655,7 @@ export type OutletUncheckedCreateWithoutRegistersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
@@ -1686,6 +1715,7 @@ export type OutletUpdateWithoutRegistersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
@@ -1729,6 +1759,7 @@ export type OutletUncheckedUpdateWithoutRegistersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
@@ -1772,6 +1803,7 @@ export type OutletCreateWithoutDocumentSequencesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
@@ -1815,6 +1847,7 @@ export type OutletUncheckedCreateWithoutDocumentSequencesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
@@ -1874,6 +1907,7 @@ export type OutletUpdateWithoutDocumentSequencesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
@@ -1917,6 +1951,7 @@ export type OutletUncheckedUpdateWithoutDocumentSequencesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
@@ -1961,6 +1996,7 @@ export type OutletCreateWithoutProductPricesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
 }
@@ -2004,6 +2040,7 @@ export type OutletUncheckedCreateWithoutProductPricesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
 }
@@ -2063,6 +2100,7 @@ export type OutletUpdateWithoutProductPricesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
 }
@@ -2106,6 +2144,7 @@ export type OutletUncheckedUpdateWithoutProductPricesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
 }
@@ -2149,6 +2188,7 @@ export type OutletCreateWithoutVariantOutletPricesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
 }
@@ -2192,6 +2232,7 @@ export type OutletUncheckedCreateWithoutVariantOutletPricesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
 }
@@ -2251,6 +2292,7 @@ export type OutletUpdateWithoutVariantOutletPricesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
 }
@@ -2294,6 +2336,7 @@ export type OutletUncheckedUpdateWithoutVariantOutletPricesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
 }
@@ -2336,6 +2379,7 @@ export type OutletCreateWithoutUserAccessInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
@@ -2379,6 +2423,7 @@ export type OutletUncheckedCreateWithoutUserAccessInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
@@ -2438,6 +2483,7 @@ export type OutletUpdateWithoutUserAccessInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
@@ -2481,6 +2527,7 @@ export type OutletUncheckedUpdateWithoutUserAccessInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
@@ -2524,6 +2571,7 @@ export type OutletCreateWithoutPurchaseOrdersInput = {
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOutletInput
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
@@ -2567,6 +2615,7 @@ export type OutletUncheckedCreateWithoutPurchaseOrdersInput = {
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOutletInput
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
@@ -2626,6 +2675,7 @@ export type OutletUpdateWithoutPurchaseOrdersInput = {
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutOutletNestedInput
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
@@ -2669,6 +2719,7 @@ export type OutletUncheckedUpdateWithoutPurchaseOrdersInput = {
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOutletNestedInput
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
@@ -2712,6 +2763,7 @@ export type OutletCreateWithoutPurchaseInvoicesInput = {
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOutletInput
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
@@ -2755,6 +2807,7 @@ export type OutletUncheckedCreateWithoutPurchaseInvoicesInput = {
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOutletInput
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
@@ -2814,6 +2867,7 @@ export type OutletUpdateWithoutPurchaseInvoicesInput = {
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutOutletNestedInput
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
@@ -2857,6 +2911,199 @@ export type OutletUncheckedUpdateWithoutPurchaseInvoicesInput = {
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOutletNestedInput
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
+  promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
+  productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletCreateWithoutRequisitionsInput = {
+  id?: string
+  code: string
+  name: string
+  status?: $Enums.OutletStatus
+  timezone?: string
+  logoUrl?: string | null
+  promoMediaUrl?: string | null
+  promoMediaType?: string | null
+  promoBannerText?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  socialMedia?: string | null
+  receiptHeaderNotes?: string | null
+  receiptFooter?: string | null
+  isDefault?: boolean
+  allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
+  enableCustomerRating?: boolean
+  customerRatingTimeoutSeconds?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
+  userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
+  registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
+  documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutOutletInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutOutletInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOutletInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOutletInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutOutletInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutOutletInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOutletInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
+  productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+}
+
+export type OutletUncheckedCreateWithoutRequisitionsInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  status?: $Enums.OutletStatus
+  timezone?: string
+  logoUrl?: string | null
+  promoMediaUrl?: string | null
+  promoMediaType?: string | null
+  promoBannerText?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  socialMedia?: string | null
+  receiptHeaderNotes?: string | null
+  receiptFooter?: string | null
+  isDefault?: boolean
+  allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
+  enableCustomerRating?: boolean
+  customerRatingTimeoutSeconds?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
+  registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOutletInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOutletInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOutletInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutOutletInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutOutletInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOutletInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
+  productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+}
+
+export type OutletCreateOrConnectWithoutRequisitionsInput = {
+  where: Prisma.OutletWhereUniqueInput
+  create: Prisma.XOR<Prisma.OutletCreateWithoutRequisitionsInput, Prisma.OutletUncheckedCreateWithoutRequisitionsInput>
+}
+
+export type OutletUpsertWithoutRequisitionsInput = {
+  update: Prisma.XOR<Prisma.OutletUpdateWithoutRequisitionsInput, Prisma.OutletUncheckedUpdateWithoutRequisitionsInput>
+  create: Prisma.XOR<Prisma.OutletCreateWithoutRequisitionsInput, Prisma.OutletUncheckedCreateWithoutRequisitionsInput>
+  where?: Prisma.OutletWhereInput
+}
+
+export type OutletUpdateToOneWithWhereWithoutRequisitionsInput = {
+  where?: Prisma.OutletWhereInput
+  data: Prisma.XOR<Prisma.OutletUpdateWithoutRequisitionsInput, Prisma.OutletUncheckedUpdateWithoutRequisitionsInput>
+}
+
+export type OutletUpdateWithoutRequisitionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOutletStatusFieldUpdateOperationsInput | $Enums.OutletStatus
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoBannerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialMedia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
+  userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
+  registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
+  documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutOutletNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutOutletNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutOutletNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOutletNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutOutletNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutOutletNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutOutletNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
+  productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletUncheckedUpdateWithoutRequisitionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOutletStatusFieldUpdateOperationsInput | $Enums.OutletStatus
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoBannerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialMedia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
+  registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOutletNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOutletNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOutletNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutOutletNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutOutletNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOutletNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
@@ -2900,6 +3147,7 @@ export type OutletCreateWithoutPosSessionsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
@@ -2943,6 +3191,7 @@ export type OutletUncheckedCreateWithoutPosSessionsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
@@ -3002,6 +3251,7 @@ export type OutletUpdateWithoutPosSessionsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
@@ -3045,6 +3295,7 @@ export type OutletUncheckedUpdateWithoutPosSessionsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
@@ -3088,6 +3339,7 @@ export type OutletCreateWithoutPosCartsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
@@ -3131,6 +3383,7 @@ export type OutletUncheckedCreateWithoutPosCartsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
@@ -3190,6 +3443,7 @@ export type OutletUpdateWithoutPosCartsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
@@ -3233,6 +3487,7 @@ export type OutletUncheckedUpdateWithoutPosCartsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
@@ -3276,6 +3531,7 @@ export type OutletCreateWithoutSalesOrdersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
@@ -3319,6 +3575,7 @@ export type OutletUncheckedCreateWithoutSalesOrdersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
@@ -3378,6 +3635,7 @@ export type OutletUpdateWithoutSalesOrdersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
@@ -3421,6 +3679,7 @@ export type OutletUncheckedUpdateWithoutSalesOrdersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
@@ -3464,6 +3723,7 @@ export type OutletCreateWithoutSalesInvoicesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
@@ -3507,6 +3767,7 @@ export type OutletUncheckedCreateWithoutSalesInvoicesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
@@ -3566,6 +3827,7 @@ export type OutletUpdateWithoutSalesInvoicesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
@@ -3609,6 +3871,7 @@ export type OutletUncheckedUpdateWithoutSalesInvoicesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
@@ -3652,6 +3915,7 @@ export type OutletCreateWithoutSalesPaymentsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
@@ -3695,6 +3959,7 @@ export type OutletUncheckedCreateWithoutSalesPaymentsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
@@ -3754,6 +4019,7 @@ export type OutletUpdateWithoutSalesPaymentsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
@@ -3797,6 +4063,7 @@ export type OutletUncheckedUpdateWithoutSalesPaymentsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
@@ -3840,6 +4107,7 @@ export type OutletCreateWithoutSalesReturnsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
@@ -3883,6 +4151,7 @@ export type OutletUncheckedCreateWithoutSalesReturnsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
@@ -3942,6 +4211,7 @@ export type OutletUpdateWithoutSalesReturnsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
@@ -3985,6 +4255,7 @@ export type OutletUncheckedUpdateWithoutSalesReturnsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
@@ -4028,6 +4299,7 @@ export type OutletCreateWithoutCreditNotesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
@@ -4071,6 +4343,7 @@ export type OutletUncheckedCreateWithoutCreditNotesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
@@ -4130,6 +4403,7 @@ export type OutletUpdateWithoutCreditNotesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
@@ -4173,6 +4447,7 @@ export type OutletUncheckedUpdateWithoutCreditNotesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
@@ -4216,6 +4491,7 @@ export type OutletCreateWithoutConsolidatedBillingsInput = {
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
@@ -4259,6 +4535,7 @@ export type OutletUncheckedCreateWithoutConsolidatedBillingsInput = {
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
@@ -4318,6 +4595,7 @@ export type OutletUpdateWithoutConsolidatedBillingsInput = {
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
@@ -4361,6 +4639,7 @@ export type OutletUncheckedUpdateWithoutConsolidatedBillingsInput = {
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
@@ -4405,6 +4684,7 @@ export type OutletCreateWithoutPromotionScopesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
 }
@@ -4448,6 +4728,7 @@ export type OutletUncheckedCreateWithoutPromotionScopesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
 }
@@ -4507,6 +4788,7 @@ export type OutletUpdateWithoutPromotionScopesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
 }
@@ -4550,6 +4832,7 @@ export type OutletUncheckedUpdateWithoutPromotionScopesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
 }
@@ -4618,6 +4901,7 @@ export type OutletUpdateWithoutOrganizationInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
@@ -4661,6 +4945,7 @@ export type OutletUncheckedUpdateWithoutOrganizationInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
   purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
   purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
@@ -4712,6 +4997,7 @@ export type OutletCountOutputType = {
   consolidatedBillings: number
   purchaseOrders: number
   purchaseInvoices: number
+  requisitions: number
   promotionScopes: number
   productPrices: number
   variantOutletPrices: number
@@ -4732,6 +5018,7 @@ export type OutletCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   consolidatedBillings?: boolean | OutletCountOutputTypeCountConsolidatedBillingsArgs
   purchaseOrders?: boolean | OutletCountOutputTypeCountPurchaseOrdersArgs
   purchaseInvoices?: boolean | OutletCountOutputTypeCountPurchaseInvoicesArgs
+  requisitions?: boolean | OutletCountOutputTypeCountRequisitionsArgs
   promotionScopes?: boolean | OutletCountOutputTypeCountPromotionScopesArgs
   productPrices?: boolean | OutletCountOutputTypeCountProductPricesArgs
   variantOutletPrices?: boolean | OutletCountOutputTypeCountVariantOutletPricesArgs
@@ -4848,6 +5135,13 @@ export type OutletCountOutputTypeCountPurchaseInvoicesArgs<ExtArgs extends runti
 /**
  * OutletCountOutputType without action
  */
+export type OutletCountOutputTypeCountRequisitionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StockRequisitionWhereInput
+}
+
+/**
+ * OutletCountOutputType without action
+ */
 export type OutletCountOutputTypeCountPromotionScopesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PromotionOutletScopeWhereInput
 }
@@ -4907,6 +5201,7 @@ export type OutletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   consolidatedBillings?: boolean | Prisma.Outlet$consolidatedBillingsArgs<ExtArgs>
   purchaseOrders?: boolean | Prisma.Outlet$purchaseOrdersArgs<ExtArgs>
   purchaseInvoices?: boolean | Prisma.Outlet$purchaseInvoicesArgs<ExtArgs>
+  requisitions?: boolean | Prisma.Outlet$requisitionsArgs<ExtArgs>
   promotionScopes?: boolean | Prisma.Outlet$promotionScopesArgs<ExtArgs>
   productPrices?: boolean | Prisma.Outlet$productPricesArgs<ExtArgs>
   variantOutletPrices?: boolean | Prisma.Outlet$variantOutletPricesArgs<ExtArgs>
@@ -4959,6 +5254,7 @@ export type OutletInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   consolidatedBillings?: boolean | Prisma.Outlet$consolidatedBillingsArgs<ExtArgs>
   purchaseOrders?: boolean | Prisma.Outlet$purchaseOrdersArgs<ExtArgs>
   purchaseInvoices?: boolean | Prisma.Outlet$purchaseInvoicesArgs<ExtArgs>
+  requisitions?: boolean | Prisma.Outlet$requisitionsArgs<ExtArgs>
   promotionScopes?: boolean | Prisma.Outlet$promotionScopesArgs<ExtArgs>
   productPrices?: boolean | Prisma.Outlet$productPricesArgs<ExtArgs>
   variantOutletPrices?: boolean | Prisma.Outlet$variantOutletPricesArgs<ExtArgs>
@@ -4983,6 +5279,7 @@ export type $OutletPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     consolidatedBillings: Prisma.$ConsolidatedBillingPayload<ExtArgs>[]
     purchaseOrders: Prisma.$PurchaseOrderPayload<ExtArgs>[]
     purchaseInvoices: Prisma.$PurchaseInvoicePayload<ExtArgs>[]
+    requisitions: Prisma.$StockRequisitionPayload<ExtArgs>[]
     promotionScopes: Prisma.$PromotionOutletScopePayload<ExtArgs>[]
     productPrices: Prisma.$ProductOutletPricePayload<ExtArgs>[]
     variantOutletPrices: Prisma.$ProductVariantOutletPricePayload<ExtArgs>[]
@@ -5367,6 +5664,7 @@ export interface Prisma__OutletClient<T, Null = never, ExtArgs extends runtime.T
   consolidatedBillings<T extends Prisma.Outlet$consolidatedBillingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$consolidatedBillingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConsolidatedBillingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   purchaseOrders<T extends Prisma.Outlet$purchaseOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$purchaseOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   purchaseInvoices<T extends Prisma.Outlet$purchaseInvoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$purchaseInvoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseInvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  requisitions<T extends Prisma.Outlet$requisitionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$requisitionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockRequisitionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   promotionScopes<T extends Prisma.Outlet$promotionScopesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$promotionScopesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionOutletScopePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   productPrices<T extends Prisma.Outlet$productPricesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$productPricesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductOutletPricePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   variantOutletPrices<T extends Prisma.Outlet$variantOutletPricesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$variantOutletPricesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductVariantOutletPricePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -6099,6 +6397,30 @@ export type Outlet$purchaseInvoicesArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.PurchaseInvoiceScalarFieldEnum | Prisma.PurchaseInvoiceScalarFieldEnum[]
+}
+
+/**
+ * Outlet.requisitions
+ */
+export type Outlet$requisitionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockRequisition
+   */
+  select?: Prisma.StockRequisitionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockRequisition
+   */
+  omit?: Prisma.StockRequisitionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockRequisitionInclude<ExtArgs> | null
+  where?: Prisma.StockRequisitionWhereInput
+  orderBy?: Prisma.StockRequisitionOrderByWithRelationInput | Prisma.StockRequisitionOrderByWithRelationInput[]
+  cursor?: Prisma.StockRequisitionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StockRequisitionScalarFieldEnum | Prisma.StockRequisitionScalarFieldEnum[]
 }
 
 /**

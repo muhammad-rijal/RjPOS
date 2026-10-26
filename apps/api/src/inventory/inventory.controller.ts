@@ -5,6 +5,7 @@ import {
   Get,
   Inject,
   Param,
+  Patch,
   Post,
   Put,
   Query,
@@ -14,26 +15,42 @@ import {
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { InventoryService } from './inventory.service';
 import { ProcurementService } from './procurement.service';
+import { LogisticsService } from './logistics.service';
 import { JwtAuthGuard, type AuthenticatedRequest } from '../auth/jwt-auth.guard';
 import { PermissionsGuard } from '../auth/permissions.guard';
 import { RequirePermissions } from '../auth/require-permissions.decorator';
 import { OutletAccessService } from '../auth/outlet-access.guard';
 import {
+  ApproveRequisitionRequesterDto,
+  ApproveRequisitionSenderDto,
+  AssignTransfersToBatchDto,
   BulkStockAdjustmentDto,
   ClosePurchaseOrderDto,
+  CompleteDeliveryBatchDto,
+  CreateDeliveryBatchDto,
   CreateProductLotDto,
   CreatePurchaseInvoiceDto,
   CreatePurchaseOrderDto,
   CreatePurchaseReceiptDto,
   CreatePurchaseReturnDto,
+  CreateReturnTransferDto,
   CreateStockOpnameDto,
+  CreateStockRequisitionDto,
+  CreateStockTransferDto,
+  DispatchDeliveryBatchDto,
   ImportStockOpnameDto,
-  UpdateStockOpnameDto,
-  ReconcileStockOpnameDto,
   PayPurchaseInvoiceDto,
+  ReceiveTransferDto,
+  ReconcileStockOpnameDto,
   RecordStockMovementDto,
+  RejectStockRequisitionDto,
   ReleaseReservationDto,
+  ReportDeliveryFailureDto,
   ReserveStockDto,
+  UpdateDeliveryBatchDto,
+  UpdateStockOpnameDto,
+  UpdateStockRequisitionDto,
+  ValidateReturnDto,
   VoidApPaymentDto,
   VoidPurchaseInvoiceDto,
 } from './inventory.dto';
@@ -46,6 +63,7 @@ export class InventoryController {
   constructor(
     @Inject(InventoryService) private readonly inventoryService: InventoryService,
     @Inject(ProcurementService) private readonly procurementService: ProcurementService,
+    @Inject(LogisticsService) private readonly logisticsService: LogisticsService,
     @Inject(OutletAccessService) private readonly outletAccess: OutletAccessService,
   ) {}
 
@@ -590,6 +608,376 @@ export class InventoryController {
   @ApiOperation({ summary: 'Delete or cancel uncompleted stock opname session' })
   deleteStockOpname(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
     return this.inventoryService.deleteStockOpname(req.user.organizationId, req.user.sub, id);
+  }
+
+  // =========================================================================
+  // MILESTONE M11: STOCK REQUISITIONS (PERMINTAAN BARANG TOKO KE DC)
+  // =========================================================================
+
+  @Post('inventory/requisitions')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Create new store stock requisition to DC (SSoT Outlet Context)' })
+  createRequisition(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: CreateStockRequisitionDto,
+  ) {
+    const activeOutletId = this.outletAccess.resolveWriteOutlet(req.user, dto.toOutletId);
+    return this.logisticsService.createRequisition(
+      req.user.organizationId,
+      req.user.sub,
+      dto,
+      activeOutletId,
+    );
+  }
+
+  @Get('inventory/requisitions')
+  @RequirePermissions('inventory.view')
+  @ApiOperation({ summary: 'List stock requisitions with filters' })
+  listRequisitions(
+    @Req() req: AuthenticatedRequest,
+    @Query('status') status?: string,
+    @Query('outletId') outletId?: string,
+    @Query('warehouseId') warehouseId?: string,
+    @Query('fromWarehouseId') fromWarehouseId?: string,
+    @Query('search') search?: string,
+    @Query('limit') limit?: number,
+    @Query('page') page?: number,
+  ) {
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, outletId);
+    return this.logisticsService.getRequisitions(
+      req.user.organizationId,
+      { status, outletId, warehouseId, fromWarehouseId, search, limit, page },
+      allowedOutletIds,
+    );
+  }
+
+  @Get('inventory/requisitions/:id')
+  @RequirePermissions('inventory.view')
+  @ApiOperation({ summary: 'Get stock requisition detail by ID' })
+  getRequisitionById(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.logisticsService.getRequisitionById(req.user.organizationId, id);
+  }
+
+  @Patch('inventory/requisitions/:id')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Update draft stock requisition' })
+  updateRequisition(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: UpdateStockRequisitionDto,
+  ) {
+    return this.logisticsService.updateRequisition(req.user.organizationId, id, dto);
+  }
+
+  @Post('inventory/requisitions/:id/approve-requester')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Approval Level 1: Supervisor Toko Peminta' })
+  approveRequisitionRequester(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto?: ApproveRequisitionRequesterDto,
+  ) {
+    return this.logisticsService.approveRequisitionRequester(
+      req.user.organizationId,
+      id,
+      req.user.sub,
+      dto,
+    );
+  }
+
+  @Post('inventory/requisitions/:id/approve-sender')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Approval Level 2: DC Sender & Auto-Generate Dual Documents (Transfer OUT & IN)' })
+  approveRequisitionSender(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto?: ApproveRequisitionSenderDto,
+  ) {
+    return this.logisticsService.approveRequisitionSender(
+      req.user.organizationId,
+      id,
+      req.user.sub,
+      dto,
+    );
+  }
+
+  @Post('inventory/requisitions/:id/reject')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Reject stock requisition with mandatory reason' })
+  rejectRequisition(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: RejectStockRequisitionDto,
+  ) {
+    return this.logisticsService.rejectRequisition(
+      req.user.organizationId,
+      id,
+      req.user.sub,
+      dto,
+    );
+  }
+
+  @Post('inventory/requisitions/:id/cancel')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Cancel stock requisition' })
+  cancelRequisition(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body('reason') reason?: string,
+  ) {
+    return this.logisticsService.cancelRequisition(
+      req.user.organizationId,
+      id,
+      req.user.sub,
+      reason,
+    );
+  }
+
+  // =========================================================================
+  // MILESTONE M11: STOCK TRANSFERS & DUAL DOCUMENT LOGISTICS
+  // =========================================================================
+
+  @Post('inventory/transfers')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Create manual inter-warehouse transfer' })
+  createManualTransfer(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: CreateStockTransferDto,
+  ) {
+    return this.logisticsService.createManualTransfer(
+      req.user.organizationId,
+      req.user.sub,
+      dto,
+    );
+  }
+
+  @Get('inventory/transfers')
+  @RequirePermissions('inventory.view')
+  @ApiOperation({ summary: 'List inter-warehouse stock transfers' })
+  listTransfers(
+    @Req() req: AuthenticatedRequest,
+    @Query('direction') direction?: string,
+    @Query('status') status?: string,
+    @Query('warehouseId') warehouseId?: string,
+    @Query('requisitionId') requisitionId?: string,
+    @Query('deliveryBatchId') deliveryBatchId?: string,
+    @Query('isReturn') isReturn?: boolean,
+    @Query('search') search?: string,
+    @Query('limit') limit?: number,
+    @Query('page') page?: number,
+  ) {
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user);
+    return this.logisticsService.getTransfers(
+      req.user.organizationId,
+      { direction, status, warehouseId, requisitionId, deliveryBatchId, isReturn, search, limit, page },
+      allowedOutletIds,
+    );
+  }
+
+  @Get('inventory/transfers/:id')
+  @RequirePermissions('inventory.view')
+  @ApiOperation({ summary: 'Get transfer detail with paired transfer and lines' })
+  getTransferById(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.logisticsService.getTransferById(req.user.organizationId, id);
+  }
+
+  @Post('inventory/transfers/:id/dispatch')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Dispatch Transfer OUT from DC to Store (deducts stock)' })
+  dispatchTransfer(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.logisticsService.dispatchTransfer(req.user.organizationId, id, req.user.sub);
+  }
+
+  @Post('inventory/transfers/:id/receive')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Validate received Transfer IN at Store (adds stock)' })
+  receiveTransfer(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto?: ReceiveTransferDto,
+  ) {
+    return this.logisticsService.receiveTransfer(
+      req.user.organizationId,
+      id,
+      req.user.sub,
+      dto,
+    );
+  }
+
+  @Post('inventory/transfers/:id/report-failure')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Report delivery failure on Transfer OUT and restore DC inventory' })
+  reportDeliveryFailure(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: ReportDeliveryFailureDto,
+  ) {
+    return this.logisticsService.reportDeliveryFailure(
+      req.user.organizationId,
+      id,
+      req.user.sub,
+      dto,
+    );
+  }
+
+  @Post('inventory/transfers/return')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Initiate inter-branch return from Store to DC' })
+  createReturnTransfer(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: CreateReturnTransferDto,
+  ) {
+    return this.logisticsService.createReturnTransfer(
+      req.user.organizationId,
+      req.user.sub,
+      dto,
+    );
+  }
+
+  @Post('inventory/transfers/:id/validate-return-out')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Dual Validation 1: Store validates physical return outbound' })
+  validateReturnOut(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto?: ValidateReturnDto,
+  ) {
+    return this.logisticsService.validateReturnOut(
+      req.user.organizationId,
+      id,
+      req.user.sub,
+      dto,
+    );
+  }
+
+  @Post('inventory/transfers/:id/validate-return-in')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Dual Validation 2: DC validates physical return inbound receipt' })
+  validateReturnIn(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto?: ValidateReturnDto,
+  ) {
+    return this.logisticsService.validateReturnIn(
+      req.user.organizationId,
+      id,
+      req.user.sub,
+      dto,
+    );
+  }
+
+  // =========================================================================
+  // MILESTONE M11: DELIVERY BATCH & FLEET/DRIVER MANAGEMENT
+  // =========================================================================
+
+  @Post('inventory/delivery-batches')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Create new delivery batch with fleet vehicle and driver' })
+  createDeliveryBatch(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: CreateDeliveryBatchDto,
+  ) {
+    return this.logisticsService.createDeliveryBatch(
+      req.user.organizationId,
+      req.user.sub,
+      dto,
+    );
+  }
+
+  @Get('inventory/delivery-batches')
+  @RequirePermissions('inventory.view')
+  @ApiOperation({ summary: 'List delivery batches' })
+  listDeliveryBatches(
+    @Req() req: AuthenticatedRequest,
+    @Query('status') status?: string,
+    @Query('sourceWarehouseId') sourceWarehouseId?: string,
+    @Query('search') search?: string,
+    @Query('limit') limit?: number,
+    @Query('page') page?: number,
+  ) {
+    return this.logisticsService.getDeliveryBatches(req.user.organizationId, {
+      status,
+      sourceWarehouseId,
+      search,
+      limit,
+      page,
+    });
+  }
+
+  @Get('inventory/delivery-batches/:id')
+  @RequirePermissions('inventory.view')
+  @ApiOperation({ summary: 'Get delivery batch details and manifest' })
+  getDeliveryBatchById(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.logisticsService.getDeliveryBatchById(req.user.organizationId, id);
+  }
+
+  @Patch('inventory/delivery-batches/:id')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Update delivery batch info' })
+  updateDeliveryBatch(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: UpdateDeliveryBatchDto,
+  ) {
+    return this.logisticsService.updateDeliveryBatch(req.user.organizationId, id, dto);
+  }
+
+  @Post('inventory/delivery-batches/:id/assign-transfers')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Assign Transfer OUT documents to delivery batch' })
+  assignTransfersToBatch(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: AssignTransfersToBatchDto,
+  ) {
+    return this.logisticsService.assignTransfersToBatch(req.user.organizationId, id, dto);
+  }
+
+  @Delete('inventory/delivery-batches/:id/transfers/:transferId')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Remove Transfer OUT from delivery batch' })
+  removeTransferFromBatch(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Param('transferId') transferId: string,
+  ) {
+    return this.logisticsService.removeTransferFromBatch(
+      req.user.organizationId,
+      id,
+      transferId,
+    );
+  }
+
+  @Post('inventory/delivery-batches/:id/dispatch')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Dispatch delivery batch fleet (dispatches all enclosed transfers)' })
+  dispatchDeliveryBatch(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto?: DispatchDeliveryBatchDto,
+  ) {
+    return this.logisticsService.dispatchDeliveryBatch(
+      req.user.organizationId,
+      id,
+      req.user.sub,
+      dto,
+    );
+  }
+
+  @Post('inventory/delivery-batches/:id/complete')
+  @RequirePermissions('inventory.manage')
+  @ApiOperation({ summary: 'Complete delivery batch trip' })
+  completeDeliveryBatch(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto?: CompleteDeliveryBatchDto,
+  ) {
+    return this.logisticsService.completeDeliveryBatch(
+      req.user.organizationId,
+      id,
+      req.user.sub,
+      dto,
+    );
   }
 }
 
