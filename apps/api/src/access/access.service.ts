@@ -38,6 +38,7 @@ export class AccessService {
           },
         },
         outletAccess: { include: { outlet: true } },
+        defaultOutlet: true,
       },
     });
 
@@ -48,10 +49,15 @@ export class AccessService {
           user.roles.flatMap(({ role }) => role.permissions.map(({ permission }) => permission.code)),
         ),
       ],
+      defaultOutletId: user.defaultOutletId,
+      defaultOutlet: user.defaultOutlet
+        ? { id: user.defaultOutlet.id, code: user.defaultOutlet.code, name: user.defaultOutlet.name }
+        : null,
       outlets: user.outletAccess.map(({ outlet }) => ({
         id: outlet.id,
         code: outlet.code,
         name: outlet.name,
+        isDefault: outlet.id === user.defaultOutletId,
       })),
     };
   }
@@ -137,6 +143,7 @@ export class AccessService {
       include: {
         roles: { include: { role: true } },
         outletAccess: { include: { outlet: true } },
+        defaultOutlet: true,
       },
       orderBy: { displayName: 'asc' },
     });
@@ -147,8 +154,17 @@ export class AccessService {
       displayName: user.displayName,
       status: user.status,
       twoFactorEnabled: !!user.twoFactorEnabled,
+      defaultOutletId: user.defaultOutletId,
+      defaultOutlet: user.defaultOutlet
+        ? { id: user.defaultOutlet.id, code: user.defaultOutlet.code, name: user.defaultOutlet.name }
+        : null,
       roles: user.roles.map(({ role }) => ({ id: role.id, code: role.code, name: role.name })),
-      outlets: user.outletAccess.map(({ outlet }) => ({ id: outlet.id, code: outlet.code, name: outlet.name })),
+      outlets: user.outletAccess.map(({ outlet }) => ({
+        id: outlet.id,
+        code: outlet.code,
+        name: outlet.name,
+        isDefault: outlet.id === user.defaultOutletId,
+      })),
     }));
   }
 
@@ -163,6 +179,23 @@ export class AccessService {
     const passwordHash = await argon2.hash(dto.password);
     const pinHash = dto.pin ? await argon2.hash(dto.pin) : null;
 
+    const effectiveOutletIds = dto.outletIds ? [...dto.outletIds] : [];
+    let defaultOutletId: string | null = null;
+    if (dto.defaultOutletId) {
+      const outletExists = await this.prisma.outlet.findFirst({
+        where: { id: dto.defaultOutletId, organizationId: actor.organizationId },
+      });
+      if (!outletExists) {
+        throw new NotFoundException(`Outlet default dengan ID ${dto.defaultOutletId} tidak ditemukan`);
+      }
+      defaultOutletId = dto.defaultOutletId;
+      if (!effectiveOutletIds.includes(defaultOutletId)) {
+        effectiveOutletIds.push(defaultOutletId);
+      }
+    } else if (effectiveOutletIds.length > 0) {
+      defaultOutletId = effectiveOutletIds[0] || null;
+    }
+
     const newUser = await this.prisma.user.create({
       data: {
         organizationId: actor.organizationId,
@@ -172,16 +205,18 @@ export class AccessService {
         pinHash,
         status: dto.status ?? 'ACTIVE',
         twoFactorEnabled: dto.twoFactorEnabled ?? false,
+        defaultOutletId,
         roles: dto.roleIds?.length
           ? { create: dto.roleIds.map((roleId) => ({ roleId })) }
           : undefined,
-        outletAccess: dto.outletIds?.length
-          ? { create: dto.outletIds.map((outletId) => ({ outletId })) }
+        outletAccess: effectiveOutletIds.length
+          ? { create: effectiveOutletIds.map((outletId) => ({ outletId })) }
           : undefined,
       },
       include: {
         roles: { include: { role: true } },
         outletAccess: { include: { outlet: true } },
+        defaultOutlet: true,
       },
     });
 
@@ -191,7 +226,7 @@ export class AccessService {
       action: 'access.user.create',
       entityType: 'User',
       entityId: newUser.id,
-      metadata: { email: newUser.email, displayName: newUser.displayName },
+      metadata: { email: newUser.email, displayName: newUser.displayName, defaultOutletId },
     });
 
     return {
@@ -200,8 +235,17 @@ export class AccessService {
       displayName: newUser.displayName,
       status: newUser.status,
       twoFactorEnabled: newUser.twoFactorEnabled,
+      defaultOutletId: newUser.defaultOutletId,
+      defaultOutlet: newUser.defaultOutlet
+        ? { id: newUser.defaultOutlet.id, code: newUser.defaultOutlet.code, name: newUser.defaultOutlet.name }
+        : null,
       roles: newUser.roles.map(({ role }) => ({ id: role.id, code: role.code })),
-      outlets: newUser.outletAccess.map(({ outlet }) => ({ id: outlet.id, code: outlet.code })),
+      outlets: newUser.outletAccess.map(({ outlet }) => ({
+        id: outlet.id,
+        code: outlet.code,
+        name: outlet.name,
+        isDefault: outlet.id === newUser.defaultOutletId,
+      })),
     };
   }
 
@@ -255,6 +299,7 @@ export class AccessService {
       }
     }
 
+    const newOutletIds = dto.outletIds ? [...dto.outletIds] : undefined;
     if (dto.outletIds !== undefined) {
       await this.prisma.userOutletAccess.deleteMany({ where: { userId: targetUserId } });
       if (dto.outletIds.length > 0) {
@@ -264,12 +309,40 @@ export class AccessService {
       }
     }
 
+    if (dto.defaultOutletId !== undefined) {
+      if (dto.defaultOutletId) {
+        const outletExists = await this.prisma.outlet.findFirst({
+          where: { id: dto.defaultOutletId, organizationId: actor.organizationId },
+        });
+        if (!outletExists) {
+          throw new NotFoundException(`Outlet default dengan ID ${dto.defaultOutletId} tidak ditemukan`);
+        }
+        updateData.defaultOutletId = dto.defaultOutletId;
+        if (newOutletIds && !newOutletIds.includes(dto.defaultOutletId)) {
+          await this.prisma.userOutletAccess.upsert({
+            where: { userId_outletId: { userId: targetUserId, outletId: dto.defaultOutletId } },
+            update: {},
+            create: { userId: targetUserId, outletId: dto.defaultOutletId },
+          });
+        }
+      } else {
+        updateData.defaultOutletId = null;
+      }
+    } else if (newOutletIds !== undefined) {
+      if (targetUser.defaultOutletId && !newOutletIds.includes(targetUser.defaultOutletId)) {
+        updateData.defaultOutletId = newOutletIds.length > 0 ? newOutletIds[0] : null;
+      } else if (!targetUser.defaultOutletId && newOutletIds.length > 0) {
+        updateData.defaultOutletId = newOutletIds[0];
+      }
+    }
+
     const updated = await this.prisma.user.update({
       where: { id: targetUserId },
       data: updateData,
       include: {
         roles: { include: { role: true } },
         outletAccess: { include: { outlet: true } },
+        defaultOutlet: true,
       },
     });
 
@@ -288,8 +361,17 @@ export class AccessService {
       displayName: updated.displayName,
       status: updated.status,
       twoFactorEnabled: updated.twoFactorEnabled,
+      defaultOutletId: updated.defaultOutletId,
+      defaultOutlet: updated.defaultOutlet
+        ? { id: updated.defaultOutlet.id, code: updated.defaultOutlet.code, name: updated.defaultOutlet.name }
+        : null,
       roles: updated.roles.map(({ role }) => ({ id: role.id, code: role.code })),
-      outlets: updated.outletAccess.map(({ outlet }) => ({ id: outlet.id, code: outlet.code })),
+      outlets: updated.outletAccess.map(({ outlet }) => ({
+        id: outlet.id,
+        code: outlet.code,
+        name: outlet.name,
+        isDefault: outlet.id === updated.defaultOutletId,
+      })),
     };
   }
 

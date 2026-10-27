@@ -1,6 +1,7 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../apps/api/src/generated/prisma-rbac"
+  provider      = "prisma-client"
+  output        = "../apps/api/src/generated/prisma-rbac"
+  binaryTargets = ["native", "windows", "linux-musl-openssl-3.0.x"]
 }
 
 datasource db {
@@ -379,10 +380,12 @@ model User {
   status         UserStatus         @default(ACTIVE)
   twoFactorEnabled Boolean          @default(false)
   preferredLanguage String            @default("en") @db.VarChar(10)
-  createdAt      DateTime           @default(now())
-  updatedAt      DateTime           @updatedAt
-  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  sessions       UserSession[]
+  defaultOutletId   String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  defaultOutlet     Outlet?            @relation("UserDefaultOutlet", fields: [defaultOutletId], references: [id], onDelete: SetNull)
+  sessions          UserSession[]
   roles          UserRole[]
   outletAccess   UserOutletAccess[]
   otps           UserOtp[]
@@ -415,6 +418,7 @@ model User {
   creditNotesApproved CreditNote[]     @relation("SupervisorApprovedCreditNotes")
 
   @@index([organizationId])
+  @@index([defaultOutletId])
   @@map("users")
 }
 
@@ -501,6 +505,7 @@ model Outlet {
   receiptHeaderNotes String?           @db.Text
   receiptFooter     String?            @db.Text
   isDefault         Boolean            @default(false)
+  isHeadquarters    Boolean            @default(false)
   allocationPolicy  AllocationPolicy?
   allowNegativeStockMode String?       @default("INHERIT") @db.VarChar(20)
   enableCustomerRating Boolean           @default(true)
@@ -509,6 +514,7 @@ model Outlet {
   updatedAt         DateTime           @updatedAt
   organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   userAccess        UserOutletAccess[]
+  defaultForUsers   User[]             @relation("UserDefaultOutlet")
   warehouses        Warehouse[]
   registers         Register[]
   documentSequences DocumentSequence[]
@@ -547,6 +553,7 @@ model Warehouse {
   receiptFooter   String?            @db.Text
   isDefault       Boolean            @default(false)
   isSalesWarehouse Boolean           @default(true)
+  isDistributionCenter Boolean       @default(false)
   status          WarehouseStatus    @default(ACTIVE)
   createdAt       DateTime           @default(now())
   updatedAt       DateTime           @updatedAt

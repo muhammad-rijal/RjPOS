@@ -13,6 +13,7 @@ export type AuthenticatedUser = {
   isSuperAdmin: boolean;
   allowedOutletIds: string[];
   activeOutletId: string;
+  defaultOutletId?: string | null;
   selectedOutletIds: string[];
   effectiveOutletIds: string[];
   activeWarehouseId?: string;
@@ -57,6 +58,7 @@ export class JwtAuthGuard implements CanActivate {
         email: true,
         organizationId: true,
         status: true,
+        defaultOutletId: true,
         roles: {
           select: {
             role: {
@@ -101,6 +103,8 @@ export class JwtAuthGuard implements CanActivate {
 
     if (rawHeaderOutlet && allowedOutletIds.includes(rawHeaderOutlet)) {
       activeOutletId = rawHeaderOutlet;
+    } else if (user.defaultOutletId && allowedOutletIds.includes(user.defaultOutletId)) {
+      activeOutletId = user.defaultOutletId;
     } else if (allowedOutletIds.length > 0) {
       activeOutletId = allowedOutletIds[0] || '';
     } else {
@@ -150,6 +154,7 @@ export class JwtAuthGuard implements CanActivate {
       isSuperAdmin,
       allowedOutletIds,
       activeOutletId,
+      defaultOutletId: user.defaultOutletId,
       selectedOutletIds,
       effectiveOutletIds,
       activeWarehouseId,

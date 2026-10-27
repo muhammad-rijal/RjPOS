@@ -6042,6 +6042,7 @@ export const UserScalarFieldEnum = {
   status: 'status',
   twoFactorEnabled: 'twoFactorEnabled',
   preferredLanguage: 'preferredLanguage',
+  defaultOutletId: 'defaultOutletId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -6129,6 +6130,7 @@ export const OutletScalarFieldEnum = {
   receiptHeaderNotes: 'receiptHeaderNotes',
   receiptFooter: 'receiptFooter',
   isDefault: 'isDefault',
+  isHeadquarters: 'isHeadquarters',
   allocationPolicy: 'allocationPolicy',
   allowNegativeStockMode: 'allowNegativeStockMode',
   enableCustomerRating: 'enableCustomerRating',
@@ -6156,6 +6158,7 @@ export const WarehouseScalarFieldEnum = {
   receiptFooter: 'receiptFooter',
   isDefault: 'isDefault',
   isSalesWarehouse: 'isSalesWarehouse',
+  isDistributionCenter: 'isDistributionCenter',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -7549,7 +7552,8 @@ export const UserOrderByRelevanceFieldEnum = {
   displayName: 'displayName',
   passwordHash: 'passwordHash',
   pinHash: 'pinHash',
-  preferredLanguage: 'preferredLanguage'
+  preferredLanguage: 'preferredLanguage',
+  defaultOutletId: 'defaultOutletId'
 } as const
 
 export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]

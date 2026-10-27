@@ -16,6 +16,7 @@ interface WarehouseItem {
   name: string;
   isDefault: boolean;
   isSalesWarehouse?: boolean;
+  isDistributionCenter?: boolean;
   status?: 'ACTIVE' | 'INACTIVE' | string;
 }
 
@@ -389,6 +390,7 @@ export default function OutletsPage() {
     name: '',
     isDefault: false,
     isSalesWarehouse: true,
+    isDistributionCenter: false,
   });
 
   // Modal State: Edit Warehouse
@@ -399,6 +401,7 @@ export default function OutletsPage() {
     name: string;
     isDefault: boolean;
     isSalesWarehouse: boolean;
+    isDistributionCenter: boolean;
     status: 'ACTIVE' | 'INACTIVE';
   } | null>(null);
 
@@ -610,6 +613,7 @@ export default function OutletsPage() {
       delete payload.promoImageList;
 
       if (editingOutletId) {
+        delete payload.code;
         await api.put(`/company/outlets/${editingOutletId}`, payload);
         showNotification('success', locale === 'id' ? 'Data outlet berhasil diperbarui' : 'Outlet data updated successfully');
       } else {
@@ -645,6 +649,7 @@ export default function OutletsPage() {
         name: warehouseForm.name,
         isDefault: warehouseForm.isDefault,
         isSalesWarehouse: warehouseForm.isSalesWarehouse,
+        isDistributionCenter: warehouseForm.isDistributionCenter,
       });
       showNotification('success', locale === 'id' ? 'Gudang baru berhasil ditambahkan' : 'New warehouse added successfully');
       setWarehouseModalOpen(false);
@@ -662,6 +667,7 @@ export default function OutletsPage() {
       name: w.name,
       isDefault: !!w.isDefault,
       isSalesWarehouse: w.isSalesWarehouse !== false,
+      isDistributionCenter: !!w.isDistributionCenter,
       status: (w.status as any) === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE',
     });
     setEditWarehouseModalOpen(true);
@@ -698,6 +704,7 @@ export default function OutletsPage() {
         name: editingWarehouse.name,
         isDefault: editingWarehouse.isDefault,
         isSalesWarehouse: editingWarehouse.isSalesWarehouse,
+        isDistributionCenter: editingWarehouse.isDistributionCenter,
         status: editingWarehouse.status,
       });
       showNotification('success', locale === 'id' ? 'Gudang berhasil diperbarui' : 'Warehouse updated successfully');
@@ -1038,11 +1045,6 @@ export default function OutletsPage() {
                           <strong style={{ fontSize: '15px', color: 'var(--text-main)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={o.name}>
                             {o.name}
                           </strong>
-                          {o.isDefault && (
-                            <span className="badge badge-warning" style={{ fontSize: '9px', padding: '1px 5px' }}>
-                              ⭐ {locale === 'id' ? 'Default' : 'Default'}
-                            </span>
-                          )}
                           {o.isHeadquarters && (
                             <span className="badge" style={{ fontSize: '9px', padding: '1px 5px', background: 'rgba(99, 102, 241, 0.15)', color: '#6366f1', border: '1px solid rgba(99, 102, 241, 0.3)', fontWeight: 700 }}>
                               🏢 HQ
@@ -1061,14 +1063,16 @@ export default function OutletsPage() {
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => openEditOutlet(o)}
-                      className="btn btn-ghost btn-sm"
-                      style={{ flexShrink: 0 }}
-                    >
-                      ✏️ {t('common.edit')}
-                    </button>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                      <button
+                        type="button"
+                        onClick={() => openEditOutlet(o)}
+                        className="btn btn-ghost btn-sm"
+                        style={{ flexShrink: 0 }}
+                      >
+                        ✏️ {t('common.edit')}
+                      </button>
+                    </div>
                   </div>
 
                   {/* Outlet Contact Details */}
@@ -1118,7 +1122,7 @@ export default function OutletsPage() {
                         type="button"
                         onClick={() => {
                           setTargetOutletId(o.id);
-                          setWarehouseForm({ code: `WH-${Date.now().toString().slice(-4)}`, name: '', isDefault: false, isSalesWarehouse: true });
+                          setWarehouseForm({ code: `WH-${Date.now().toString().slice(-4)}`, name: '', isDefault: false, isSalesWarehouse: true, isDistributionCenter: false });
                           setWarehouseModalOpen(true);
                         }}
                         className="btn btn-ghost btn-sm"
@@ -1159,6 +1163,11 @@ export default function OutletsPage() {
                                   {w.isDefault && (
                                     <span className="badge badge-warning" style={{ fontSize: '9px', padding: '1px 5px' }}>
                                       {locale === 'id' ? '⭐ Utama' : '⭐ Primary'}
+                                    </span>
+                                  )}
+                                  {w.isDistributionCenter && (
+                                    <span className="badge badge-primary" style={{ fontSize: '9px', padding: '1px 5px', fontWeight: 700 }} title={locale === 'id' ? 'Distribution Center (DC / Gudang Pusat)' : 'Distribution Center'}>
+                                      🏢 DC
                                     </span>
                                   )}
                                   {w.isSalesWarehouse ? (
@@ -2359,15 +2368,6 @@ export default function OutletsPage() {
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
                 <input
                   type="checkbox"
-                  checked={outletForm.isDefault}
-                  onChange={(e) => setOutletForm((prev) => ({ ...prev, isDefault: e.target.checked }))}
-                />
-                <span style={{ fontSize: '13px' }}>{locale === 'id' ? 'Jadikan Outlet Default' : 'Set as Default Outlet'}</span>
-              </label>
-
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
                   checked={outletForm.isHeadquarters}
                   onChange={(e) => setOutletForm((prev) => ({ ...prev, isHeadquarters: e.target.checked }))}
                 />
@@ -2447,6 +2447,27 @@ export default function OutletsPage() {
                 <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--brand-ocean)' }}>
                   ✓ {locale === 'id' ? 'Gudang Penjualan / Sales (Dipakai untuk cek & potong stok kasir POS)' : 'Sales Warehouse (Used for POS cashier stock checks & deductions)'}
                 </span>
+              </label>
+            </div>
+
+            <div className="form-group" style={{ marginBottom: '16px' }}>
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={warehouseForm.isDistributionCenter}
+                  onChange={(e) => setWarehouseForm((prev) => ({ ...prev, isDistributionCenter: e.target.checked }))}
+                  style={{ marginTop: '2px' }}
+                />
+                <div>
+                  <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)', display: 'block' }}>
+                    🏢 {locale === 'id' ? 'Distribution Center (DC / Gudang Pusat)' : 'Distribution Center (DC / Central Hub)'}
+                  </span>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                    {locale === 'id'
+                      ? 'Tandai gudang ini sebagai DC agar dapat diakses seluruh cabang untuk permintaan barang (Requisition) & distribusi rantai pasok.'
+                      : 'Mark as Distribution Center to allow all branches to request stock (Requisitions) and supply chain logistics.'}
+                  </span>
+                </div>
               </label>
             </div>
 
@@ -2575,6 +2596,27 @@ export default function OutletsPage() {
                   <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--brand-ocean)' }}>
                     ✓ {locale === 'id' ? 'Gudang Penjualan / Sales (Dipakai untuk cek & potong stok kasir POS)' : 'Sales Warehouse (Used for POS cashier stock checks & deductions)'}
                   </span>
+                </label>
+              </div>
+
+              <div className="form-group" style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={editingWarehouse.isDistributionCenter}
+                    onChange={(e) => setEditingWarehouse({ ...editingWarehouse, isDistributionCenter: e.target.checked })}
+                    style={{ marginTop: '2px' }}
+                  />
+                  <div>
+                    <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)', display: 'block' }}>
+                      🏢 {locale === 'id' ? 'Distribution Center (DC / Gudang Pusat)' : 'Distribution Center (DC / Central Hub)'}
+                    </span>
+                    <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                      {locale === 'id'
+                        ? 'Tandai gudang ini sebagai DC agar dapat diakses seluruh cabang untuk permintaan barang (Requisition) & distribusi rantai pasok.'
+                        : 'Mark as Distribution Center to allow all branches to request stock (Requisitions) and supply chain logistics.'}
+                    </span>
+                  </div>
                 </label>
               </div>
 

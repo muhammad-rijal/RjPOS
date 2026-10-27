@@ -28,8 +28,10 @@ interface UserItem {
   displayName: string;
   status: 'ACTIVE' | 'INACTIVE';
   twoFactorEnabled?: boolean;
+  defaultOutletId?: string | null;
+  defaultOutlet?: { id: string; code: string; name?: string } | null;
   roles: Array<{ id: string; code: string; name?: string }>;
-  outlets: Array<{ id: string; code: string; name?: string }>;
+  outlets: Array<{ id: string; code: string; name?: string; isDefault?: boolean }>;
 }
 
 export default function UsersPage() {
@@ -169,6 +171,11 @@ export default function UsersPage() {
   const openEditModal = (u: UserItem) => {
     setEditingId(u.id);
     const assignedOutletIds = u.outlets.map((o) => o.id);
+    const resolvedDefaultId =
+      u.defaultOutletId ||
+      u.outlets.find((o) => o.isDefault)?.id ||
+      assignedOutletIds[0] ||
+      (outlets[0]?.id ?? '');
     setFormData({
       displayName: u.displayName,
       email: u.email,
@@ -178,7 +185,7 @@ export default function UsersPage() {
       twoFactorEnabled: !!u.twoFactorEnabled,
       roleIds: u.roles.map((r) => r.id),
       outletIds: assignedOutletIds,
-      defaultOutletId: assignedOutletIds[0] || (outlets[0]?.id ?? ''),
+      defaultOutletId: resolvedDefaultId,
     });
     setFormError(null);
     setModalOpen(true);
@@ -227,6 +234,7 @@ export default function UsersPage() {
           twoFactorEnabled: formData.twoFactorEnabled,
           roleIds: formData.roleIds,
           outletIds: formData.outletIds,
+          defaultOutletId: formData.defaultOutletId || null,
         };
         if (formData.password) {
           payload.password = formData.password;
@@ -249,6 +257,7 @@ export default function UsersPage() {
           twoFactorEnabled: formData.twoFactorEnabled,
           roleIds: formData.roleIds,
           outletIds: formData.outletIds,
+          defaultOutletId: formData.defaultOutletId || null,
         });
 
         // Trigger Standard Success Notification Toast
@@ -637,29 +646,52 @@ export default function UsersPage() {
                     </div>
                   </td>
                   <td>
-                    {u.outlets.length === outlets.length || u.outlets.length === 0 ? (
-                      <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '6px', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-main)', fontWeight: 600 }}>
-                        🌐 {locale === 'id' ? `Seluruh Outlet (${outlets.length})` : `All Outlets (${outlets.length})`}
-                      </span>
-                    ) : (
-                      <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
-                        {u.outlets.map((ot) => (
-                          <span
-                            key={ot.id}
-                            style={{
-                              fontSize: '10px',
-                              padding: '1px 6px',
-                              borderRadius: '4px',
-                              backgroundColor: 'var(--bg-subtle)',
-                              color: 'var(--text-muted)',
-                              border: '1px solid var(--border-subtle)',
-                            }}
-                          >
-                            🏬 {ot.name || ot.code}
-                          </span>
-                        ))}
-                      </div>
-                    )}
+                    {(() => {
+                      const defaultOutletName =
+                        u.defaultOutlet?.name ||
+                        outlets.find((o) => o.id === u.defaultOutletId)?.name ||
+                        u.outlets.find((o) => o.id === u.defaultOutletId || o.isDefault)?.name;
+
+                      const isAllOutlets = u.outlets.length === outlets.length || u.outlets.length === 0;
+
+                      return (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                          {isAllOutlets ? (
+                            <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '6px', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-main)', fontWeight: 600, display: 'inline-block', width: 'fit-content' }}>
+                              🌐 {locale === 'id' ? `Seluruh Outlet (${outlets.length})` : `All Outlets (${outlets.length})`}
+                            </span>
+                          ) : (
+                            <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                              {u.outlets.map((ot) => {
+                                const isUserDefault = ot.id === u.defaultOutletId || ot.isDefault;
+                                return (
+                                  <span
+                                    key={ot.id}
+                                    style={{
+                                      fontSize: '10px',
+                                      padding: '1px 6px',
+                                      borderRadius: '4px',
+                                      backgroundColor: isUserDefault ? 'rgba(37, 99, 235, 0.12)' : 'var(--bg-subtle)',
+                                      color: isUserDefault ? 'var(--color-primary)' : 'var(--text-muted)',
+                                      border: isUserDefault ? '1px solid var(--color-primary)' : '1px solid var(--border-subtle)',
+                                      fontWeight: isUserDefault ? 700 : 500,
+                                    }}
+                                  >
+                                    {isUserDefault ? '⭐' : '🏬'} {ot.name || ot.code}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          )}
+                          {defaultOutletName && (
+                            <span style={{ fontSize: '10.5px', color: 'var(--color-primary)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                              <span>⭐ {locale === 'id' ? 'Default:' : 'Default:'}</span>
+                              <span style={{ textDecoration: 'underline' }}>{defaultOutletName}</span>
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </td>
                   <td style={{ textAlign: 'center' }}>
                     {u.twoFactorEnabled ? (

@@ -13,6 +13,7 @@ export type UserContract = {
   email: string;
   displayName: string;
   status: 'ACTIVE' | 'INACTIVE';
+  defaultOutletId?: string | null;
   createdAt: string;
   updatedAt: string;
 };

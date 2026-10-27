@@ -136,6 +136,35 @@ const DEFAULT_APPROVAL_SETTINGS = {
       allowedRoleCodes: ['OWNER', 'ADMIN', 'SUPER_ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
     },
   },
+  stockRequisition: {
+    requesterApproval: {
+      required: true,
+      mode: 'PIN_ROLE',
+      requirePin: true,
+      allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'STORE_MANAGER', 'SUPERVISOR'],
+    },
+    senderApproval: {
+      required: true,
+      mode: 'ROLE',
+      allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'],
+    },
+  },
+  interBranchReturn: {
+    storeValidation: {
+      required: true,
+      allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'STORE_MANAGER', 'SUPERVISOR'],
+    },
+    dcValidation: {
+      required: true,
+      allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'],
+    },
+  },
+  deliveryFailure: {
+    reportFailure: {
+      required: true,
+      allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'],
+    },
+  },
 };
 
 function sanitizeApprovalSettings(raw: any, fallback = DEFAULT_APPROVAL_SETTINGS) {
@@ -190,6 +219,45 @@ function sanitizeApprovalSettings(raw: any, fallback = DEFAULT_APPROVAL_SETTINGS
       discrepancyOnly: {
         required: raw.posAuth?.discrepancyOnly?.required ?? raw.posAuth?.requirePinForCashDiscrepancy ?? fallback.posAuth.discrepancyOnly.required,
         allowedRoleCodes: Array.isArray(raw.posAuth?.discrepancyOnly?.allowedRoleCodes) ? raw.posAuth.discrepancyOnly.allowedRoleCodes : fallback.posAuth.discrepancyOnly.allowedRoleCodes,
+      },
+    },
+    stockRequisition: {
+      requesterApproval: {
+        required: raw.stockRequisition?.requesterApproval?.required ?? fallback.stockRequisition.requesterApproval.required,
+        mode: raw.stockRequisition?.requesterApproval?.mode ?? fallback.stockRequisition.requesterApproval.mode,
+        requirePin: raw.stockRequisition?.requesterApproval?.requirePin ?? fallback.stockRequisition.requesterApproval.requirePin,
+        allowedRoleCodes: Array.isArray(raw.stockRequisition?.requesterApproval?.allowedRoleCodes)
+          ? raw.stockRequisition.requesterApproval.allowedRoleCodes
+          : fallback.stockRequisition.requesterApproval.allowedRoleCodes,
+      },
+      senderApproval: {
+        required: raw.stockRequisition?.senderApproval?.required ?? fallback.stockRequisition.senderApproval.required,
+        mode: raw.stockRequisition?.senderApproval?.mode ?? fallback.stockRequisition.senderApproval.mode,
+        allowedRoleCodes: Array.isArray(raw.stockRequisition?.senderApproval?.allowedRoleCodes)
+          ? raw.stockRequisition.senderApproval.allowedRoleCodes
+          : fallback.stockRequisition.senderApproval.allowedRoleCodes,
+      },
+    },
+    interBranchReturn: {
+      storeValidation: {
+        required: raw.interBranchReturn?.storeValidation?.required ?? fallback.interBranchReturn.storeValidation.required,
+        allowedRoleCodes: Array.isArray(raw.interBranchReturn?.storeValidation?.allowedRoleCodes)
+          ? raw.interBranchReturn.storeValidation.allowedRoleCodes
+          : fallback.interBranchReturn.storeValidation.allowedRoleCodes,
+      },
+      dcValidation: {
+        required: raw.interBranchReturn?.dcValidation?.required ?? fallback.interBranchReturn.dcValidation.required,
+        allowedRoleCodes: Array.isArray(raw.interBranchReturn?.dcValidation?.allowedRoleCodes)
+          ? raw.interBranchReturn.dcValidation.allowedRoleCodes
+          : fallback.interBranchReturn.dcValidation.allowedRoleCodes,
+      },
+    },
+    deliveryFailure: {
+      reportFailure: {
+        required: raw.deliveryFailure?.reportFailure?.required ?? fallback.deliveryFailure.reportFailure.required,
+        allowedRoleCodes: Array.isArray(raw.deliveryFailure?.reportFailure?.allowedRoleCodes)
+          ? raw.deliveryFailure.reportFailure.allowedRoleCodes
+          : fallback.deliveryFailure.reportFailure.allowedRoleCodes,
       },
     },
   };
@@ -2702,6 +2770,257 @@ export default function SettingsPage() {
                             )}
                           </div>
                         )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* ======================================================== */}
+                  {/* SEKSI 5: LOGISTIK, PERMINTAAN BARANG & RANTAI PASOK      */}
+                  {/* ======================================================== */}
+                  <div className="card" style={{ gridColumn: '1 / -1', marginTop: '10px', opacity: isLocked ? 0.75 : 1 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span className="badge badge-primary" style={{ fontSize: '10px' }}>LOGISTICS & SUPPLY CHAIN</span>
+                          <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>
+                            {locale === 'id' ? 'Otorisasi Rantai Pasok, Permintaan Toko ke DC & Retur Cabang' : 'Supply Chain, Store Requisitions & Branch Return Authorization'}
+                          </h3>
+                        </div>
+                        <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
+                          {locale === 'id'
+                            ? 'Konfigurasi otorisasi bertingkat (Dual Role Approval Level 1 Toko & Level 2 DC), validasi ganda retur antar-cabang, dan hak lapor gagal kirim armada.'
+                            : 'Configure multi-level dual role approvals (Level 1 Store & Level 2 DC), dual validation for returns, and fleet delivery failure incident reporting.'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px', marginTop: '12px' }}>
+                      {/* Sub-Card 1: Permintaan Barang - Level 1 Toko */}
+                      <div style={{ padding: '14px', background: 'var(--bg-surface)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
+                          <div>
+                            <span className="badge badge-warning" style={{ fontSize: '9px', marginBottom: '4px' }}>LEVEL 1 APPROVAL</span>
+                            <h4 style={{ fontSize: '13px', fontWeight: 700, margin: '2px 0' }}>
+                              {locale === 'id' ? 'Supervisor Outlet Peminta' : 'Requester Store Supervisor'}
+                            </h4>
+                            <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: 0 }}>
+                              {locale === 'id'
+                                ? 'Persetujuan internal toko peminta sebelum pengajuan diteruskan ke gudang pusat (DC).'
+                                : 'Store internal approval before request is forwarded to Distribution Center.'}
+                            </p>
+                          </div>
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer' }}>
+                            <input
+                              type="checkbox"
+                              disabled={isLocked}
+                              checked={cur.stockRequisition.requesterApproval.required}
+                              onChange={(e) =>
+                                setApprovalSettings((prev) => {
+                                  const s = sanitizeApprovalSettings(prev);
+                                  return {
+                                    ...s,
+                                    stockRequisition: {
+                                      ...s.stockRequisition,
+                                      requesterApproval: { ...s.stockRequisition.requesterApproval, required: e.target.checked },
+                                    },
+                                  };
+                                })
+                              }
+                            />
+                            <span style={{ fontSize: '12px', fontWeight: 600 }}>
+                              {cur.stockRequisition.requesterApproval.required ? (locale === 'id' ? 'Aktif' : 'Active') : (locale === 'id' ? 'Nonaktif' : 'Inactive')}
+                            </span>
+                          </label>
+                        </div>
+
+                        {cur.stockRequisition.requesterApproval.required && (
+                          <div style={{ marginTop: '12px', borderTop: '1px dashed var(--border-subtle)', paddingTop: '10px' }}>
+                            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', marginBottom: '10px' }}>
+                              <input
+                                type="checkbox"
+                                disabled={isLocked}
+                                checked={cur.stockRequisition.requesterApproval.requirePin}
+                                onChange={(e) =>
+                                  setApprovalSettings((prev) => {
+                                    const s = sanitizeApprovalSettings(prev);
+                                    return {
+                                      ...s,
+                                      stockRequisition: {
+                                        ...s.stockRequisition,
+                                        requesterApproval: { ...s.stockRequisition.requesterApproval, requirePin: e.target.checked },
+                                      },
+                                    };
+                                  })
+                                }
+                              />
+                              <span style={{ fontSize: '11.5px', fontWeight: 600 }}>
+                                🔑 {locale === 'id' ? 'Wajib Masukkan PIN Supervisor Toko' : 'Mandatory Store Supervisor PIN'}
+                              </span>
+                            </label>
+
+                            {renderRoleSelector(
+                              cur.stockRequisition.requesterApproval.allowedRoleCodes,
+                              (roles) =>
+                                setApprovalSettings((prev) => {
+                                  const s = sanitizeApprovalSettings(prev);
+                                  return {
+                                    ...s,
+                                    stockRequisition: {
+                                      ...s.stockRequisition,
+                                      requesterApproval: { ...s.stockRequisition.requesterApproval, allowedRoleCodes: roles },
+                                    },
+                                  };
+                                }),
+                              locale === 'id' ? 'Role Berhak Otorisasi Level 1:' : 'Roles Authorized for Level 1:',
+                              isLocked
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Sub-Card 2: Permintaan Barang - Level 2 DC */}
+                      <div style={{ padding: '14px', background: 'var(--bg-surface)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
+                          <div>
+                            <span className="badge badge-primary" style={{ fontSize: '9px', marginBottom: '4px' }}>LEVEL 2 APPROVAL</span>
+                            <h4 style={{ fontSize: '13px', fontWeight: 700, margin: '2px 0' }}>
+                              {locale === 'id' ? 'Kepala Gudang / Logistik DC' : 'DC Warehouse / Logistics Head'}
+                            </h4>
+                            <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: 0 }}>
+                              {locale === 'id'
+                                ? 'Pemeriksaan stok fisik pusat, alokasi qty disetujui & generate otomatis Dual Document.'
+                                : 'DC inventory availability check, approved qty allocation & atomic Dual Document generation.'}
+                            </p>
+                          </div>
+                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer' }}>
+                            <input
+                              type="checkbox"
+                              disabled={isLocked}
+                              checked={cur.stockRequisition.senderApproval.required}
+                              onChange={(e) =>
+                                setApprovalSettings((prev) => {
+                                  const s = sanitizeApprovalSettings(prev);
+                                  return {
+                                    ...s,
+                                    stockRequisition: {
+                                      ...s.stockRequisition,
+                                      senderApproval: { ...s.stockRequisition.senderApproval, required: e.target.checked },
+                                    },
+                                  };
+                                })
+                              }
+                            />
+                            <span style={{ fontSize: '12px', fontWeight: 600 }}>
+                              {cur.stockRequisition.senderApproval.required ? (locale === 'id' ? 'Aktif' : 'Active') : (locale === 'id' ? 'Nonaktif' : 'Inactive')}
+                            </span>
+                          </label>
+                        </div>
+
+                        {cur.stockRequisition.senderApproval.required && (
+                          <div style={{ marginTop: '12px', borderTop: '1px dashed var(--border-subtle)', paddingTop: '10px' }}>
+                            {renderRoleSelector(
+                              cur.stockRequisition.senderApproval.allowedRoleCodes,
+                              (roles) =>
+                                setApprovalSettings((prev) => {
+                                  const s = sanitizeApprovalSettings(prev);
+                                  return {
+                                    ...s,
+                                    stockRequisition: {
+                                      ...s.stockRequisition,
+                                      senderApproval: { ...s.stockRequisition.senderApproval, allowedRoleCodes: roles },
+                                    },
+                                  };
+                                }),
+                              locale === 'id' ? 'Role Berhak Otorisasi Level 2 (DC):' : 'Roles Authorized for Level 2 (DC):',
+                              isLocked
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Sub-Card 3: Retur Barang Antar-Cabang Dual Validation */}
+                      <div style={{ padding: '14px', background: 'var(--bg-surface)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
+                        <div>
+                          <span className="badge badge-neutral" style={{ fontSize: '9px', marginBottom: '4px' }}>DUAL VALIDATION</span>
+                          <h4 style={{ fontSize: '13px', fontWeight: 700, margin: '2px 0' }}>
+                            {locale === 'id' ? 'Retur Barang Antar-Cabang' : 'Inter-Branch Stock Return'}
+                          </h4>
+                          <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: 0 }}>
+                            {locale === 'id'
+                              ? 'Validasi ganda: Toko memotong stok saat kirim retur -> DC menambah stok saat terima fisik retur.'
+                              : 'Dual validation: Store deducts stock on return dispatch -> DC adds stock on return physical receipt.'}
+                          </p>
+                        </div>
+
+                        <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '10px', borderTop: '1px dashed var(--border-subtle)', paddingTop: '10px' }}>
+                          {renderRoleSelector(
+                            cur.interBranchReturn.storeValidation.allowedRoleCodes,
+                            (roles) =>
+                              setApprovalSettings((prev) => {
+                                const s = sanitizeApprovalSettings(prev);
+                                return {
+                                  ...s,
+                                  interBranchReturn: {
+                                    ...s.interBranchReturn,
+                                    storeValidation: { ...s.interBranchReturn.storeValidation, allowedRoleCodes: roles },
+                                  },
+                                };
+                              }),
+                            locale === 'id' ? 'Role Validasi Kirim Retur (Toko):' : 'Store Return Dispatch Validation Roles:',
+                            isLocked
+                          )}
+
+                          {renderRoleSelector(
+                            cur.interBranchReturn.dcValidation.allowedRoleCodes,
+                            (roles) =>
+                              setApprovalSettings((prev) => {
+                                const s = sanitizeApprovalSettings(prev);
+                                return {
+                                  ...s,
+                                  interBranchReturn: {
+                                    ...s.interBranchReturn,
+                                    dcValidation: { ...s.interBranchReturn.dcValidation, allowedRoleCodes: roles },
+                                  },
+                                };
+                              }),
+                            locale === 'id' ? 'Role Validasi Terima Retur (DC):' : 'DC Return Receipt Validation Roles:',
+                            isLocked
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Sub-Card 4: Lapor Gagal Kirim Armada */}
+                      <div style={{ padding: '14px', background: 'var(--bg-surface)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
+                        <div>
+                          <span className="badge badge-danger" style={{ fontSize: '9px', marginBottom: '4px' }}>INCIDENT REPORT</span>
+                          <h4 style={{ fontSize: '13px', fontWeight: 700, margin: '2px 0' }}>
+                            {locale === 'id' ? 'Pelaporan Gagal Kirim Armada' : 'Delivery Failure Incident Reporting'}
+                          </h4>
+                          <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: 0 }}>
+                            {locale === 'id'
+                              ? 'Otorisasi pelaporan barang rusak/hilang di jalan sebelum toko menerima, dengan pengembalian otomatis stok ke DC.'
+                              : 'Authorize reporting transit incidents before store receipt, auto-returning physical stock to DC.'}
+                          </p>
+                        </div>
+
+                        <div style={{ marginTop: '12px', borderTop: '1px dashed var(--border-subtle)', paddingTop: '10px' }}>
+                          {renderRoleSelector(
+                            cur.deliveryFailure.reportFailure.allowedRoleCodes,
+                            (roles) =>
+                              setApprovalSettings((prev) => {
+                                const s = sanitizeApprovalSettings(prev);
+                                return {
+                                  ...s,
+                                  deliveryFailure: {
+                                    ...s.deliveryFailure,
+                                    reportFailure: { ...s.deliveryFailure.reportFailure, allowedRoleCodes: roles },
+                                  },
+                                };
+                              }),
+                            locale === 'id' ? 'Role Berhak Melaporkan Gagal Kirim:' : 'Roles Authorized to Report Delivery Failure:',
+                            isLocked
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>

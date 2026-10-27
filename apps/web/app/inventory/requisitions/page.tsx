@@ -1,9 +1,12 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { api } from '@/lib/api';
 import { useToast } from '@/lib/toast-context';
 import { ModalPortal } from '@/components/common/Modal';
+import { ActionMenu } from '@/components/common/ActionMenu';
+import { Pagination } from '@/components/common/Pagination';
 
 interface RequisitionLine {
   id?: string;
@@ -86,7 +89,7 @@ export default function StockRequisitionsPage() {
   const [requisitions, setRequisitions] = useState<StockRequisition[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [limit] = useState(15);
+  const [limit, setLimit] = useState(15);
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [search, setSearch] = useState('');
 
@@ -116,7 +119,9 @@ export default function StockRequisitionsPage() {
   const [rejectionReason, setRejectionReason] = useState('');
 
   // Form Create State
+  const [formSourceOutletId, setFormSourceOutletId] = useState('');
   const [formSourceWhId, setFormSourceWhId] = useState('');
+  const [formTargetOutletId, setFormTargetOutletId] = useState('');
   const [formTargetWhId, setFormTargetWhId] = useState('');
   const [formNeededDate, setFormNeededDate] = useState('');
   const [formNotes, setFormNotes] = useState('');
@@ -130,6 +135,7 @@ export default function StockRequisitionsPage() {
     }>
   >([]);
   const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState('');
 
   // 1. Load initial master data & active outlet
   const loadMasterData = useCallback(async () => {
@@ -185,24 +191,52 @@ export default function StockRequisitionsPage() {
     fetchRequisitions();
   }, [fetchRequisitions]);
 
-  // Source DC Warehouses: warehouses that don't belong to current outlet or is central warehouse
-  const dcWarehouses = useMemo(() => {
-    return warehouses.filter((w) => w.outletId !== currentOutletId || w.code.includes('DC') || w.code.includes('HUB'));
-  }, [warehouses, currentOutletId]);
+  // Outlets that possess at least one Distribution Center warehouse OR is marked as Headquarters
+  const dcOutlets = useMemo(() => {
+    const dcOutletIdSet = new Set(
+      warehouses
+        .filter((w) => Boolean(w.isDistributionCenter))
+        .map((w) => w.outletId)
+    );
+    const filtered = outlets.filter((o) => o.isHeadquarters || dcOutletIdSet.has(o.id));
+    return filtered.length > 0 ? filtered : outlets;
+  }, [outlets, warehouses]);
 
-  // Current Store Warehouses
-  const storeWarehouses = useMemo(() => {
-    return warehouses.filter((w) => w.outletId === currentOutletId);
-  }, [warehouses, currentOutletId]);
+  // DC Warehouses filtered by the selected Source Outlet
+  const sourceDcWarehouses = useMemo(() => {
+    if (!formSourceOutletId) {
+      return warehouses.filter((w) => Boolean(w.isDistributionCenter));
+    }
+    const underOutlet = warehouses.filter((w) => w.outletId === formSourceOutletId);
+    const dcOnly = underOutlet.filter((w) => Boolean(w.isDistributionCenter));
+    return dcOnly.length > 0 ? dcOnly : underOutlet;
+  }, [warehouses, formSourceOutletId]);
+
+  // Target Warehouses filtered by the selected Target Outlet
+  const targetStoreWarehouses = useMemo(() => {
+    const targetOutlet = formTargetOutletId || currentOutletId;
+    return warehouses.filter((w) => w.outletId === targetOutlet);
+  }, [warehouses, formTargetOutletId, currentOutletId]);
 
   // Open Create Form with defaults
   const handleOpenCreate = () => {
-    const defaultStoreWh = storeWarehouses[0]?.id || '';
-    const defaultDcWh = dcWarehouses[0]?.id || '';
-    setFormSourceWhId(defaultDcWh);
-    setFormTargetWhId(defaultStoreWh);
+    const initialTargetOutlet = currentOutletId || outlets[0]?.id || '';
+    setFormTargetOutletId(initialTargetOutlet);
+
+    const initialTargetWhs = warehouses.filter((w) => w.outletId === initialTargetOutlet);
+    setFormTargetWhId(initialTargetWhs[0]?.id || '');
+
+    // Source DC Outlet: pick a DC outlet (prefer different from target outlet if possible)
+    const initialSourceOutlet = dcOutlets.find((o) => o.id !== initialTargetOutlet)?.id || dcOutlets[0]?.id || outlets[0]?.id || '';
+    setFormSourceOutletId(initialSourceOutlet);
+
+    const initialSourceWhs = warehouses.filter((w) => w.outletId === initialSourceOutlet && Boolean(w.isDistributionCenter));
+    const fallbackSourceWhs = warehouses.filter((w) => w.outletId === initialSourceOutlet);
+    setFormSourceWhId(initialSourceWhs[0]?.id || fallbackSourceWhs[0]?.id || '');
+
     setFormNeededDate('');
     setFormNotes('');
+    setFormError('');
     setFormLines([
       {
         productId: '',
@@ -259,17 +293,26 @@ export default function StockRequisitionsPage() {
 
   // Submit Requisition
   const handleSubmitRequisition = async (isDraft: boolean) => {
+    setFormError('');
     if (!formSourceWhId) {
+      setFormError('Pilih gudang sumber (Distribution Center).');
       showToast('Pilih gudang sumber (Distribution Center).', 'warning');
       return;
     }
     if (!formTargetWhId) {
+      setFormError('Gudang toko peminta tidak terdefinisi.');
       showToast('Gudang toko peminta tidak terdefinisi.', 'warning');
+      return;
+    }
+    if (formSourceWhId === formTargetWhId) {
+      setFormError('Gudang sumber dan gudang tujuan tidak boleh sama. Harap pilih gudang atau outlet yang berbeda.');
+      showToast('Gudang sumber dan gudang tujuan tidak boleh sama.', 'warning');
       return;
     }
 
     const validLines = formLines.filter((l) => l.productId && Number(l.qtyRequested) > 0);
     if (validLines.length === 0) {
+      setFormError('Wajib memilih produk dan kuantitas valid minimal 1 baris.');
       showToast('Wajib memilih produk dan kuantitas valid minimal 1 baris.', 'warning');
       return;
     }
@@ -278,17 +321,19 @@ export default function StockRequisitionsPage() {
     for (const l of validLines) {
       const p = products.find((prod) => prod.id === l.productId);
       if (p?.hasVariants && !l.variantId) {
+        setFormError(`Produk '${p.name}' memiliki varian. Silakan pilih varian yang diminta.`);
         showToast(`Produk '${p.name}' memiliki varian. Silakan pilih varian yang diminta.`, 'warning');
         return;
       }
     }
 
+    const effectiveTargetOutletId = formTargetOutletId || currentOutletId;
     setSubmitting(true);
     try {
       await api.post('/inventory/requisitions', {
         fromWarehouseId: formSourceWhId,
         toWarehouseId: formTargetWhId,
-        toOutletId: currentOutletId,
+        toOutletId: effectiveTargetOutletId,
         neededDate: formNeededDate ? new Date(formNeededDate).toISOString() : undefined,
         notes: formNotes.trim() || undefined,
         isDraft,
@@ -308,9 +353,12 @@ export default function StockRequisitionsPage() {
         'success',
       );
       setIsCreateOpen(false);
+      setFormError('');
       fetchRequisitions();
     } catch (err: any) {
-      showToast(err.message || 'Gagal membuat permintaan barang', 'error');
+      const msg = err.message || 'Gagal membuat permintaan barang';
+      setFormError(msg);
+      showToast(msg, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -318,6 +366,7 @@ export default function StockRequisitionsPage() {
 
   // Open Detail
   const handleOpenDetail = async (reqItem: StockRequisition) => {
+    setFormError('');
     try {
       const full = await api.get<StockRequisition>(`/inventory/requisitions/${reqItem.id}`);
       setDetailItem(full);
@@ -338,6 +387,7 @@ export default function StockRequisitionsPage() {
   // Approval Level 1: Supervisor Toko
   const handleApproveRequester = async () => {
     if (!detailItem) return;
+    setFormError('');
     setSubmitting(true);
     try {
       await api.post(`/inventory/requisitions/${detailItem.id}/approve-requester`, {
@@ -349,13 +399,16 @@ export default function StockRequisitionsPage() {
       setIsApprRequesterModal(false);
       setApprRequesterPin('');
       setApprRequesterNotes('');
+      setFormError('');
 
       // Refresh detail
       const refreshed = await api.get<StockRequisition>(`/inventory/requisitions/${detailItem.id}`);
       setDetailItem(refreshed);
       fetchRequisitions();
     } catch (err: any) {
-      showToast(err.message || 'Gagal memproses persetujuan toko', 'error');
+      const msg = err.message || 'Gagal memproses persetujuan toko';
+      setFormError(msg);
+      showToast(msg, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -364,6 +417,7 @@ export default function StockRequisitionsPage() {
   // Approval Level 2: DC Sender (Generates Dual Documents)
   const handleApproveSender = async () => {
     if (!detailItem) return;
+    setFormError('');
     setSubmitting(true);
     try {
       const linesPayload = detailItem.lines.map((l) => ({
@@ -379,12 +433,15 @@ export default function StockRequisitionsPage() {
       showToast(res.message || 'Permintaan disetujui dan dokumen transfer OUT & IN berhasil diterbitkan!', 'success');
       setIsApprSenderModal(false);
       setApprSenderNotes('');
+      setFormError('');
 
       const refreshed = await api.get<StockRequisition>(`/inventory/requisitions/${detailItem.id}`);
       setDetailItem(refreshed);
       fetchRequisitions();
     } catch (err: any) {
-      showToast(err.message || 'Gagal memproses persetujuan pengirim DC', 'error');
+      const msg = err.message || 'Gagal memproses persetujuan pengirim DC';
+      setFormError(msg);
+      showToast(msg, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -393,9 +450,11 @@ export default function StockRequisitionsPage() {
   // Reject
   const handleReject = async () => {
     if (!detailItem || !rejectionReason.trim()) {
+      setFormError('Wajib mengisi alasan penolakan permintaan.');
       showToast('Wajib mengisi alasan penolakan permintaan.', 'warning');
       return;
     }
+    setFormError('');
     setSubmitting(true);
     try {
       await api.post(`/inventory/requisitions/${detailItem.id}/reject`, {
@@ -405,12 +464,15 @@ export default function StockRequisitionsPage() {
       showToast(`Permintaan ${detailItem.requisitionNumber} telah ditolak.`, 'info');
       setIsRejectModal(false);
       setRejectionReason('');
+      setFormError('');
 
       const refreshed = await api.get<StockRequisition>(`/inventory/requisitions/${detailItem.id}`);
       setDetailItem(refreshed);
       fetchRequisitions();
     } catch (err: any) {
-      showToast(err.message || 'Gagal menolak permintaan', 'error');
+      const msg = err.message || 'Gagal menolak permintaan';
+      setFormError(msg);
+      showToast(msg, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -440,83 +502,99 @@ export default function StockRequisitionsPage() {
     }
   };
 
+  const currentOutlet = outlets.find((o) => o.id === currentOutletId);
+
   return (
-    <div className="page-container p-6 space-y-6">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-5 border-[var(--border-subtle)]">
+      <div className="page-header-container">
         <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-[var(--text-main)]">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <h1 style={{ fontSize: '24px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
               Permintaan Barang Toko ke DC
             </h1>
-            <span className="badge badge-primary text-xs font-semibold px-2 py-0.5">
-              Pull-System SSoT
+            <span className="badge badge-primary" style={{ fontSize: '11px' }}>
+              Stock Requisitions
             </span>
           </div>
-          <p className="text-sm text-[var(--text-muted)] mt-1">
-            Pengajuan stok dari toko ke Distribution Center dengan otorisasi ganda (*Dual Role Approval*) dan penerbitan dokumen berpasangan (*Dual Document*).
+          <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
+            Pengajuan stok dari toko ke Distribution Center dengan otorisasi ganda (Dual Role Approval) dan penerbitan otomatis dokumen berpasangan (Dual Document).
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="page-header-actions">
+          <Link href="/inventory/transfers" className="btn btn-secondary">
+            ⇄ Dokumen Transfer
+          </Link>
           <button
+            type="button"
             onClick={handleOpenCreate}
-            className="btn btn-primary flex items-center gap-2 shadow-sm font-medium"
+            className="btn btn-primary"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="12" y1="5" x2="12" y2="19" />
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
-            + Buat Permintaan Barang Baru
+            <span>+ Buat Permintaan Barang</span>
           </button>
         </div>
       </div>
 
-      {/* Filter Tabs & Search Bar */}
-      <div className="card p-4 space-y-4">
-        {/* Status Pills */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border-subtle)] pb-3">
-          {[
-            { id: 'ALL', label: 'Semua Status' },
-            { id: 'WAITING_REQUESTER_APPROVAL', label: '⏳ Menunggu Otorisasi Toko' },
-            { id: 'WAITING_SENDER_APPROVAL', label: '🏢 Menunggu Otorisasi DC' },
-            { id: 'APPROVED', label: '✓ Disetujui' },
-            { id: 'FULFILLED', label: '✓ Selesai' },
-            { id: 'DRAFT', label: 'Draft' },
-            { id: 'REJECTED', label: 'Ditolak' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => {
-                setStatusFilter(tab.id);
-                setPage(1);
-              }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                statusFilter === tab.id
-                  ? 'bg-[var(--brand-ocean)] text-white shadow-sm'
-                  : 'bg-[var(--bg-card)] text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-main)]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+      {/* KPI Metric Summary Cards */}
+      <div className="kpi-grid">
+        <div className="card" style={{ padding: '16px' }}>
+          <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700, letterSpacing: '0.05em' }}>
+            Total Permintaan
+          </div>
+          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-main)', marginTop: '4px' }}>
+            {total}
+          </div>
+          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+            Dokumen permintaan toko
+          </div>
         </div>
 
-        {/* Search input */}
-        <div className="flex flex-col sm:flex-row items-center gap-3">
-          <div className="relative flex-1 w-full">
-            <svg
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
+        <div className="card" style={{ padding: '16px' }}>
+          <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--warning-text, #f59e0b)', fontWeight: 700, letterSpacing: '0.05em' }}>
+            ⏳ Menunggu SPV Toko (L1)
+          </div>
+          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--warning-text, #f59e0b)', marginTop: '4px' }}>
+            {requisitions.filter((r) => r.status === 'WAITING_REQUESTER_APPROVAL').length}
+          </div>
+          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+            Otorisasi supervisor toko peminta
+          </div>
+        </div>
+
+        <div className="card" style={{ padding: '16px' }}>
+          <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--brand-ocean)', fontWeight: 700, letterSpacing: '0.05em' }}>
+            🏢 Menunggu Gudang DC (L2)
+          </div>
+          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '4px' }}>
+            {requisitions.filter((r) => r.status === 'WAITING_SENDER_APPROVAL').length}
+          </div>
+          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+            Verifikasi fisik & persetujuan DC
+          </div>
+        </div>
+
+        <div className="card" style={{ padding: '16px' }}>
+          <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--success-text, #10b981)', fontWeight: 700, letterSpacing: '0.05em' }}>
+            ✓ Disetujui & Selesai
+          </div>
+          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--success-text, #10b981)', marginTop: '4px' }}>
+            {requisitions.filter((r) => ['APPROVED', 'FULFILLED', 'PARTIALLY_FULFILLED'].includes(r.status)).length}
+          </div>
+          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+            Terbit Dual Document OUT & IN
+          </div>
+        </div>
+      </div>
+
+      {/* Filter Bar */}
+      <div className="card" style={{ padding: '16px' }}>
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div style={{ flex: '1 1 240px' }}>
             <input
               type="text"
               value={search}
@@ -524,13 +602,42 @@ export default function StockRequisitionsPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Cari nomor permintaan (REQ), nama toko peminta, gudang DC, atau catatan..."
-              className="input pl-10 w-full text-sm"
+              placeholder="🔍 Cari nomor permintaan (REQ), nama toko peminta, gudang DC, atau catatan..."
+              className="form-input"
             />
           </div>
+
+          <div style={{ minWidth: '220px' }}>
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+              className="form-select"
+            >
+              <option value="ALL">Semua Status Otorisasi</option>
+              <option value="WAITING_REQUESTER_APPROVAL">⏳ Menunggu Otorisasi Toko (Level 1)</option>
+              <option value="WAITING_SENDER_APPROVAL">🏢 Menunggu Otorisasi DC (Level 2)</option>
+              <option value="APPROVED">✓ Disetujui (Dual Document Terbit)</option>
+              <option value="FULFILLED">✓ Selesai Terpenuhi</option>
+              <option value="DRAFT">Draft</option>
+              <option value="REJECTED">Ditolak</option>
+            </select>
+          </div>
+
+          {currentOutlet && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px', background: 'var(--bg-surface)', borderRadius: '6px', border: '1px solid var(--border-subtle)', fontSize: '12px' }}>
+              <span style={{ color: 'var(--text-muted)' }}>Konteks Toko:</span>
+              <strong style={{ color: 'var(--brand-ocean)' }}>{currentOutlet.name}</strong>
+              <span className="badge badge-success" style={{ fontSize: '9px' }}>SSoT Kunci</span>
+            </div>
+          )}
+
           <button
+            type="button"
             onClick={() => fetchRequisitions()}
-            className="btn btn-secondary px-4 text-xs font-medium whitespace-nowrap"
+            className="btn btn-secondary btn-sm"
           >
             🔄 Muat Ulang
           </button>
@@ -538,137 +645,158 @@ export default function StockRequisitionsPage() {
       </div>
 
       {/* Requisitions Table */}
-      <div className="card overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="table w-full text-left text-sm">
-            <thead className="bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-[var(--text-muted)] font-medium text-xs">
+      <div className="table-container">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Nomor Permintaan</th>
+              <th>Tanggal & Kebutuhan</th>
+              <th>Outlet Peminta</th>
+              <th>Sumber (DC)</th>
+              <th style={{ textAlign: 'center' }}>Item Diminta</th>
+              <th>Status Otorisasi</th>
+              <th>Dokumen Transfer</th>
+              <th style={{ textAlign: 'right' }}>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
               <tr>
-                <th className="py-3 px-4">Nomor Permintaan</th>
-                <th className="py-3 px-4">Tanggal & Kebutuhan</th>
-                <th className="py-3 px-4">Outlet Peminta</th>
-                <th className="py-3 px-4">Sumber (DC)</th>
-                <th className="py-3 px-4 text-center">Item</th>
-                <th className="py-3 px-4">Status Otorisasi</th>
-                <th className="py-3 px-4">Dokumen Transfer</th>
-                <th className="py-3 px-4 text-right">Aksi</th>
+                <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
+                  Memuat daftar permintaan barang...
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)]">
-              {loading ? (
-                <tr>
-                  <td colSpan={8} className="py-12 text-center text-[var(--text-muted)]">
-                    <div className="inline-block animate-spin w-6 h-6 border-2 border-[var(--brand-ocean)] border-t-transparent rounded-full mb-2"></div>
-                    <div>Memuat daftar permintaan barang...</div>
-                  </td>
-                </tr>
-              ) : requisitions.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="py-12 text-center text-[var(--text-muted)]">
-                    <p className="text-base font-medium text-[var(--text-main)]">Belum ada dokumen permintaan barang</p>
-                    <p className="text-xs mt-1">Klik "+ Buat Permintaan Barang Baru" untuk memulai pengajuan stok toko.</p>
-                  </td>
-                </tr>
-              ) : (
-                requisitions.map((reqItem) => {
-                  const totalQty = reqItem.lines.reduce((acc, l) => acc + (Number(l.qtyRequested) || 0), 0);
-                  return (
-                    <tr
-                      key={reqItem.id}
-                      className="hover:bg-[var(--bg-surface)] transition-colors cursor-pointer"
-                      onClick={() => handleOpenDetail(reqItem)}
-                    >
-                      <td className="py-3.5 px-4 font-mono font-semibold text-[var(--brand-ocean)]">
+            ) : requisitions.length === 0 ? (
+              <tr>
+                <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
+                  <p style={{ fontWeight: 600, color: 'var(--text-main)', marginBottom: '4px' }}>Belum ada dokumen permintaan barang</p>
+                  <p style={{ fontSize: '12px', margin: 0 }}>Klik "+ Buat Permintaan Barang Baru" untuk memulai pengajuan stok toko.</p>
+                </td>
+              </tr>
+            ) : (
+              requisitions.map((reqItem) => {
+                const totalQty = reqItem.lines.reduce((acc, l) => acc + (Number(l.qtyRequested) || 0), 0);
+                return (
+                  <tr
+                    key={reqItem.id}
+                    onClick={() => handleOpenDetail(reqItem)}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <td>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                         {reqItem.requisitionNumber}
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <div className="text-[var(--text-main)] text-xs font-medium">
-                          {new Date(reqItem.requestDate).toLocaleDateString('id-ID', {
-                            day: 'numeric',
-                            month: 'short',
-                            year: 'numeric',
-                          })}
+                      </span>
+                    </td>
+                    <td>
+                      <div style={{ color: 'var(--text-main)', fontSize: '13px', fontWeight: 500 }}>
+                        {new Date(reqItem.requestDate).toLocaleDateString('id-ID', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
+                      </div>
+                      {reqItem.neededDate && (
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                          Butuh: {new Date(reqItem.neededDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}
                         </div>
-                        {reqItem.neededDate && (
-                          <div className="text-[11px] text-[var(--text-muted)]">
-                            Butuh: {new Date(reqItem.neededDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}
-                          </div>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <div className="font-medium text-[var(--text-main)] text-xs">{reqItem.toOutlet?.name || '-'}</div>
-                        <div className="text-[11px] text-[var(--text-muted)]">{reqItem.toWarehouse?.name || '-'}</div>
-                      </td>
-                      <td className="py-3.5 px-4 text-xs font-medium text-[var(--text-main)]">
-                        {reqItem.fromWarehouse?.name || '-'}
-                      </td>
-                      <td className="py-3.5 px-4 text-center">
-                        <span className="font-semibold text-xs text-[var(--text-main)]">
-                          {reqItem.lines.length} SKU
-                        </span>
-                        <div className="text-[11px] text-[var(--text-muted)]">({totalQty} pcs)</div>
-                      </td>
-                      <td className="py-3.5 px-4">{renderStatusBadge(reqItem.status)}</td>
-                      <td className="py-3.5 px-4 text-xs font-mono">
-                        {reqItem.transfers && reqItem.transfers.length > 0 ? (
-                          <div className="space-y-1">
-                            {reqItem.transfers.map((t) => (
-                              <span
-                                key={t.id}
-                                className={`inline-block px-1.5 py-0.5 rounded text-[11px] ${
-                                  t.direction === 'OUT' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200'
-                                }`}
-                              >
-                                {t.transferNumber}
-                              </span>
-                            ))}
-                          </div>
-                        ) : (
-                          <span className="text-[var(--text-muted)] text-[11px]">-</span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          onClick={() => handleOpenDetail(reqItem)}
-                          className="btn btn-secondary py-1 px-2.5 text-xs font-medium"
-                        >
-                          👁️ Periksa & Otorisasi
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                      )}
+                    </td>
+                    <td>
+                      <strong style={{ color: 'var(--text-main)', fontSize: '13px', display: 'block' }}>{reqItem.toOutlet?.name || '-'}</strong>
+                      <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{reqItem.toWarehouse?.name || '-'}</span>
+                    </td>
+                    <td>
+                      <span style={{ fontSize: '13px', fontWeight: 500 }}>{reqItem.fromWarehouse?.name || '-'}</span>
+                    </td>
+                    <td style={{ textAlign: 'center' }}>
+                      <strong style={{ fontSize: '13px' }}>
+                        {reqItem.lines.length} SKU
+                      </strong>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>({totalQty} pcs)</div>
+                    </td>
+                    <td>{renderStatusBadge(reqItem.status)}</td>
+                    <td>
+                      {reqItem.transfers && reqItem.transfers.length > 0 ? (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                          {reqItem.transfers.map((t) => (
+                            <span
+                              key={t.id}
+                              className={`badge ${t.direction === 'OUT' ? 'badge-primary' : 'badge-success'}`}
+                              style={{ fontSize: '10.5px', fontFamily: 'var(--font-mono)' }}
+                            >
+                              {t.direction === 'OUT' ? 'OUT: ' : 'IN: '}{t.transferNumber}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span style={{ color: 'var(--text-muted)', fontSize: '11px' }}>-</span>
+                      )}
+                    </td>
+                    <td style={{ textAlign: 'right' }} onClick={(e) => e.stopPropagation()}>
+                      <ActionMenu
+                        size="sm"
+                        align="right"
+                        actions={[
+                          {
+                            label: 'Detail Permintaan',
+                            icon: <span>👁️</span>,
+                            onClick: () => handleOpenDetail(reqItem),
+                          },
+                          ...(reqItem.status === 'WAITING_REQUESTER_APPROVAL' ? [{
+                            label: 'Otorisasi Level 1 (SPV Toko)',
+                            icon: <span>✅</span>,
+                            variant: 'success' as const,
+                            onClick: () => {
+                              setDetailItem(reqItem);
+                              setIsApprRequesterModal(true);
+                            },
+                          }] : []),
+                          ...(reqItem.status === 'WAITING_SENDER_APPROVAL' ? [{
+                            label: 'Otorisasi Level 2 (DC Sender)',
+                            icon: <span>🏢</span>,
+                            variant: 'primary' as const,
+                            onClick: () => {
+                              setDetailItem(reqItem);
+                              const initLines: Record<string, number> = {};
+                              reqItem.lines.forEach((l) => {
+                                initLines[l.id || ''] = Number(l.qtyRequested);
+                              });
+                              setSenderApprovedLines(initLines);
+                              setIsApprSenderModal(true);
+                            },
+                          }] : []),
+                          ...(['WAITING_REQUESTER_APPROVAL', 'WAITING_SENDER_APPROVAL'].includes(reqItem.status) ? [{
+                            label: 'Tolak Permintaan',
+                            icon: <span>❌</span>,
+                            variant: 'danger' as const,
+                            onClick: () => {
+                              setDetailItem(reqItem);
+                              setIsRejectModal(true);
+                            },
+                          }] : []),
+                        ]}
+                      />
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
 
-        {/* Pagination */}
-        {total > limit && (
-          <div className="p-4 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--text-muted)]">
-            <div>
-              Menampilkan {Math.min(total, (page - 1) * limit + 1)} - {Math.min(total, page * limit)} dari {total} data
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="btn btn-secondary py-1 px-3 text-xs disabled:opacity-40"
-              >
-                ← Sebelumnya
-              </button>
-              <span className="font-medium text-[var(--text-main)]">
-                {page} / {Math.ceil(total / limit)}
-              </span>
-              <button
-                disabled={page >= Math.ceil(total / limit)}
-                onClick={() => setPage((p) => p + 1)}
-                className="btn btn-secondary py-1 px-3 text-xs disabled:opacity-40"
-              >
-                Selanjutnya →
-              </button>
-            </div>
-          </div>
-        )}
+        {/* Standard Pagination */}
+        <Pagination
+          currentPage={page}
+          totalItems={total}
+          pageSize={limit}
+          onPageChange={(p) => setPage(p)}
+          onPageSizeChange={(s) => {
+            setLimit(s);
+            setPage(1);
+          }}
+          pageSizeOptions={[10, 25, 50, 100]}
+          itemLabel="permintaan"
+        />
       </div>
 
       {/* =====================================================================
@@ -676,145 +804,312 @@ export default function StockRequisitionsPage() {
          ===================================================================== */}
       <ModalPortal isOpen={isCreateOpen} onClose={() => !submitting && setIsCreateOpen(false)}>
         <div
-          className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden text-[var(--text-main)] animate-in fade-in zoom-in-95 duration-150"
+          className="modal-card modal-card-xl"
+          style={{
+            maxHeight: '92vh',
+            display: 'flex',
+            flexDirection: 'column',
+            padding: 0,
+            overflow: 'hidden',
+          }}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="p-5 border-b border-[var(--border-subtle)] flex items-center justify-between bg-[var(--bg-surface)]">
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '20px 24px',
+              borderBottom: '1px solid var(--border-subtle)',
+              background: 'var(--bg-surface)',
+            }}
+          >
             <div>
-              <h2 className="text-lg font-bold">Formulir Permintaan Barang Toko ke DC</h2>
-              <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                Alur pengajuan tarikan stok berbasis kebutuhan toko peminta (*SSoT Context Locked*).
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontSize: '18px' }}>📋</span>
+                <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+                  Formulir Permintaan Barang Toko ke DC
+                </h2>
+                <span className="badge badge-primary" style={{ fontSize: '11px' }}>SSoT Requisition</span>
+              </div>
+              <p style={{ fontSize: '12.5px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
+                Pilih outlet toko peminta dan gudang penerima, serta outlet DC sumber dan gudang Distribution Center.
               </p>
             </div>
             <button
+              type="button"
               disabled={submitting}
               onClick={() => setIsCreateOpen(false)}
-              className="text-[var(--text-muted)] hover:text-[var(--text-main)] text-xl font-bold p-1"
+              className="btn btn-ghost btn-sm"
+              style={{ width: '32px', height: '32px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             >
               ✕
             </button>
           </div>
 
           {/* Body */}
-          <div className="p-6 overflow-y-auto space-y-5 flex-1">
-            {/* Top Config Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
-              <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-                  Outlet Peminta (Toko Anda)
-                </label>
-                <input
-                  type="text"
-                  disabled
-                  value={outlets.find((o) => o.id === currentOutletId)?.name || 'Outlet Aktif'}
-                  className="input w-full text-xs bg-[var(--bg-card)] opacity-85 cursor-not-allowed font-semibold"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-                  Gudang Toko Penerima
-                </label>
-                <select
-                  value={formTargetWhId}
-                  onChange={(e) => setFormTargetWhId(e.target.value)}
-                  className="input w-full text-xs font-medium"
+          <div style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            {formError && (
+              <div
+                style={{
+                  padding: '12px 16px',
+                  borderRadius: 'var(--radius-md)',
+                  backgroundColor: 'var(--color-danger-bg)',
+                  border: '1px solid var(--color-danger)',
+                  color: 'var(--color-danger)',
+                  fontSize: '13px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '10px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span>⚠️</span>
+                  <span style={{ fontWeight: 600 }}>{formError}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFormError('')}
+                  style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontWeight: 700 }}
                 >
-                  {storeWarehouses.map((wh) => (
-                    <option key={wh.id} value={wh.id}>
-                      {wh.name} ({wh.code})
-                    </option>
-                  ))}
-                </select>
+                  ✕
+                </button>
+              </div>
+            )}
+
+            {/* Hierarchical Outlet & Warehouse Selection */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '16px' }}>
+              {/* Box Toko Peminta */}
+              <div
+                style={{
+                  padding: '16px',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--bg-canvas)',
+                  border: '1px solid var(--border-subtle)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, fontSize: '13px', color: 'var(--brand-ocean)' }}>
+                  <span>📥 Cabang & Gudang Peminta (Toko Penerima)</span>
+                </div>
+
+                <div>
+                  <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
+                    Outlet Peminta (Toko Anda) *
+                  </label>
+                  <select
+                    value={formTargetOutletId}
+                    onChange={(e) => {
+                      const nextOutletId = e.target.value;
+                      setFormTargetOutletId(nextOutletId);
+                      const whs = warehouses.filter((w) => w.outletId === nextOutletId);
+                      setFormTargetWhId(whs[0]?.id || '');
+                    }}
+                    className="form-select"
+                    style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
+                  >
+                    {outlets.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.name} ({o.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
+                    Gudang Toko Penerima *
+                  </label>
+                  <select
+                    value={formTargetWhId}
+                    onChange={(e) => setFormTargetWhId(e.target.value)}
+                    className="form-select"
+                    style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
+                    disabled={!formTargetOutletId}
+                  >
+                    {targetStoreWarehouses.length === 0 ? (
+                      <option value="">-- Belum ada gudang di outlet ini --</option>
+                    ) : (
+                      targetStoreWarehouses.map((wh) => (
+                        <option key={wh.id} value={wh.id}>
+                          {wh.name} ({wh.code})
+                        </option>
+                      ))
+                    )}
+                  </select>
+                  {targetStoreWarehouses.length === 0 && (
+                    <span style={{ fontSize: '11px', color: 'var(--color-danger-text)', marginTop: '4px', display: 'block' }}>
+                      Belum ada gudang terdaftar pada outlet peminta ini.
+                    </span>
+                  )}
+                </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-                  Gudang Sumber (Distribution Center) *
-                </label>
-                <select
-                  value={formSourceWhId}
-                  onChange={(e) => setFormSourceWhId(e.target.value)}
-                  className="input w-full text-xs font-medium border-[var(--brand-ocean)]"
-                >
-                  <option value="">-- Pilih Distribution Center --</option>
-                  {dcWarehouses.map((wh) => (
-                    <option key={wh.id} value={wh.id}>
-                      🏢 {wh.name} ({wh.code})
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {/* Box DC Sumber */}
+              <div
+                style={{
+                  padding: '16px',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--bg-canvas)',
+                  border: '1px solid var(--border-subtle)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, fontSize: '13px', color: 'var(--brand-deep, var(--brand-ocean))' }}>
+                  <span>📤 Cabang & Gudang Sumber (Pusat / DC)</span>
+                </div>
 
+                <div>
+                  <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
+                    Outlet Sumber (Pusat / DC) *
+                  </label>
+                  <select
+                    value={formSourceOutletId}
+                    onChange={(e) => {
+                      const nextOutletId = e.target.value;
+                      setFormSourceOutletId(nextOutletId);
+                      const whs = warehouses.filter((w) => w.outletId === nextOutletId);
+                      const dcWh = whs.find((w) => Boolean(w.isDistributionCenter));
+                      setFormSourceWhId(dcWh?.id || whs[0]?.id || '');
+                    }}
+                    className="form-select"
+                    style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
+                  >
+                    {dcOutlets.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.isHeadquarters ? '🏢 [HQ] ' : '🏢 '}{o.name} ({o.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
+                    Gudang Sumber (Distribution Center) *
+                  </label>
+                  <select
+                    value={formSourceWhId}
+                    onChange={(e) => setFormSourceWhId(e.target.value)}
+                    className="form-select"
+                    style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
+                    disabled={!formSourceOutletId}
+                  >
+                    {sourceDcWarehouses.length === 0 ? (
+                      <option value="">-- Tidak ada gudang DC di outlet ini --</option>
+                    ) : (
+                      sourceDcWarehouses.map((wh) => (
+                        <option key={wh.id} value={wh.id}>
+                          {wh.isDistributionCenter ? '🏢 [DC] ' : ''}{wh.name} ({wh.code})
+                        </option>
+                      ))
+                    )}
+                  </select>
+                  {sourceDcWarehouses.length === 0 && (
+                    <span style={{ fontSize: '11px', color: 'var(--color-danger-text)', marginTop: '4px', display: 'block' }}>
+                      Belum ada gudang DC pada outlet sumber ini.
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {formSourceWhId && formTargetWhId && formSourceWhId === formTargetWhId && (
+              <div style={{ padding: '10px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--color-danger-bg)', border: '1px solid rgba(239,68,68,0.25)', color: 'var(--color-danger-text)', fontSize: '12px', fontWeight: 600 }}>
+                ⚠️ Gudang sumber (DC) dan gudang toko penerima tidak boleh sama. Harap pilih gudang atau outlet yang berbeda.
+              </div>
+            )}
+
+            {/* Info Kebutuhan & Catatan Card */}
+            <div
+              style={{
+                padding: '16px',
+                borderRadius: 'var(--radius-md)',
+                background: 'var(--bg-canvas)',
+                border: '1px solid var(--border-subtle)',
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                gap: '14px',
+              }}
+            >
               <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
+                <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
                   Estimasi Tanggal Kebutuhan
                 </label>
                 <input
                   type="date"
                   value={formNeededDate}
                   onChange={(e) => setFormNeededDate(e.target.value)}
-                  className="input w-full text-xs"
+                  className="form-input"
+                  style={{ width: '100%', fontSize: '13px' }}
                 />
               </div>
 
-              <div className="md:col-span-2">
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
+              <div>
+                <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
                   Catatan Kebutuhan / Keterangan Toko
                 </label>
                 <input
                   type="text"
                   value={formNotes}
                   onChange={(e) => setFormNotes(e.target.value)}
-                  placeholder="Contoh: Stok menipis menjelang promo akhir pekan / etalase kosong"
-                  className="input w-full text-xs"
+                  placeholder="Contoh: Stok menipis menjelang promo akhir pekan / etalase kosong..."
+                  className="form-input"
+                  style={{ width: '100%', fontSize: '13px' }}
                 />
               </div>
             </div>
 
             {/* Line items dynamic table */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold flex items-center gap-2">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <h3 style={{ fontSize: '14px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span>📦 Rincian Barang yang Diminta</span>
-                  <span className="badge badge-secondary text-xs">{formLines.length} Item</span>
+                  <span className="badge badge-neutral" style={{ fontSize: '11px' }}>{formLines.length} Item</span>
                 </h3>
                 <button
                   type="button"
                   onClick={handleAddLine}
-                  className="btn btn-secondary py-1 px-3 text-xs font-medium flex items-center gap-1.5"
+                  className="btn btn-secondary btn-sm"
                 >
-                  <span>+ Tambah Baris Produk</span>
+                  + Tambah Baris Produk
                 </button>
               </div>
 
-              <div className="border border-[var(--border-subtle)] rounded-lg overflow-hidden">
-                <table className="table w-full text-left text-xs">
-                  <thead className="bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-[var(--text-muted)]">
+              <div className="table-container">
+                <table className="data-table">
+                  <thead>
                     <tr>
-                      <th className="py-2.5 px-3 w-8 text-center">#</th>
-                      <th className="py-2.5 px-3">Produk & SKU</th>
-                      <th className="py-2.5 px-3">Pilihan Varian</th>
-                      <th className="py-2.5 px-3 w-24 text-center">Satuan</th>
-                      <th className="py-2.5 px-3 w-28 text-center">Qty Diminta</th>
-                      <th className="py-2.5 px-3">Catatan Khusus</th>
-                      <th className="py-2.5 px-3 w-10 text-center">Aksi</th>
+                      <th style={{ width: '40px', textAlign: 'center' }}>#</th>
+                      <th>Produk & SKU *</th>
+                      <th style={{ width: '220px' }}>Pilihan Varian</th>
+                      <th style={{ width: '90px', textAlign: 'center' }}>Satuan</th>
+                      <th style={{ width: '110px', textAlign: 'center' }}>Qty Diminta *</th>
+                      <th>Catatan Khusus</th>
+                      <th style={{ width: '50px', textAlign: 'center' }}>Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--border-subtle)]">
+                  <tbody>
                     {formLines.map((line, idx) => {
                       const selectedProd = products.find((p) => p.id === line.productId);
                       const hasVariants = selectedProd?.hasVariants && selectedProd?.variants?.length > 0;
 
                       return (
-                        <tr key={idx} className="hover:bg-[var(--bg-surface)] transition-colors">
-                          <td className="py-2.5 px-3 text-center text-[var(--text-muted)] font-mono">{idx + 1}</td>
-                          <td className="py-2.5 px-3">
+                        <tr key={idx}>
+                          <td style={{ textAlign: 'center', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                            {idx + 1}
+                          </td>
+                          <td>
                             <select
                               value={line.productId}
                               onChange={(e) => handleLineChange(idx, 'productId', e.target.value)}
-                              className="input w-full text-xs py-1"
+                              className="form-select"
+                              style={{ fontSize: '12.5px' }}
                             >
                               <option value="">-- Pilih Produk --</option>
                               {products.map((p) => (
@@ -824,12 +1119,13 @@ export default function StockRequisitionsPage() {
                               ))}
                             </select>
                           </td>
-                          <td className="py-2.5 px-3">
+                          <td>
                             {hasVariants ? (
                               <select
                                 value={line.variantId}
                                 onChange={(e) => handleLineChange(idx, 'variantId', e.target.value)}
-                                className="input w-full text-xs py-1 border-amber-500 font-medium"
+                                className="form-select"
+                                style={{ borderColor: 'var(--color-warning)', fontWeight: 600, fontSize: '12.5px' }}
                               >
                                 <option value="">-- Wajib Pilih Varian --</option>
                                 {selectedProd.variants.map((v: any) => (
@@ -839,36 +1135,40 @@ export default function StockRequisitionsPage() {
                                 ))}
                               </select>
                             ) : (
-                              <span className="text-[var(--text-muted)] italic text-[11px]">Bukan Produk Varian</span>
+                              <span style={{ color: 'var(--text-muted)', fontStyle: 'italic', fontSize: '11.5px' }}>
+                                Bukan Produk Varian
+                              </span>
                             )}
                           </td>
-                          <td className="py-2.5 px-3 text-center font-medium">
+                          <td style={{ textAlign: 'center', fontWeight: 600 }}>
                             {selectedProd?.baseUom?.symbol || selectedProd?.baseUom?.name || 'PCS'}
                           </td>
-                          <td className="py-2.5 px-3">
+                          <td>
                             <input
                               type="number"
                               min="1"
                               step="1"
                               value={line.qtyRequested}
                               onChange={(e) => handleLineChange(idx, 'qtyRequested', Math.max(1, Number(e.target.value)))}
-                              className="input w-full text-xs py-1 text-center font-semibold text-[var(--brand-ocean)]"
+                              className="form-input"
+                              style={{ textAlign: 'center', fontWeight: 700, color: 'var(--brand-ocean)' }}
                             />
                           </td>
-                          <td className="py-2.5 px-3">
+                          <td>
                             <input
                               type="text"
                               value={line.notes}
                               onChange={(e) => handleLineChange(idx, 'notes', e.target.value)}
                               placeholder="Catatan..."
-                              className="input w-full text-xs py-1"
+                              className="form-input"
                             />
                           </td>
-                          <td className="py-2.5 px-3 text-center">
+                          <td style={{ textAlign: 'center' }}>
                             <button
                               type="button"
                               onClick={() => handleRemoveLine(idx)}
-                              className="text-red-500 hover:text-red-700 font-bold p-1"
+                              className="btn btn-ghost btn-sm"
+                              style={{ color: 'var(--color-danger)', padding: '4px 8px', fontWeight: 700 }}
                               title="Hapus Baris"
                             >
                               ✕
@@ -884,21 +1184,31 @@ export default function StockRequisitionsPage() {
           </div>
 
           {/* Footer Actions */}
-          <div className="p-4 border-t border-[var(--border-subtle)] flex items-center justify-between bg-[var(--bg-surface)]">
+          <div
+            style={{
+              padding: '16px 24px',
+              borderTop: '1px solid var(--border-subtle)',
+              background: 'var(--bg-surface)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+            }}
+          >
             <button
               type="button"
               disabled={submitting}
               onClick={() => setIsCreateOpen(false)}
-              className="btn btn-secondary text-xs"
+              className="btn btn-secondary"
             >
               Batal
             </button>
-            <div className="flex items-center gap-2">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <button
                 type="button"
                 disabled={submitting}
                 onClick={() => handleSubmitRequisition(true)}
-                className="btn btn-secondary text-xs font-medium"
+                className="btn btn-secondary"
               >
                 Simpan Sebagai Draft
               </button>
@@ -906,7 +1216,8 @@ export default function StockRequisitionsPage() {
                 type="button"
                 disabled={submitting}
                 onClick={() => handleSubmitRequisition(false)}
-                className="btn btn-primary text-xs font-bold px-4 shadow-sm"
+                className="btn btn-primary"
+                style={{ fontWeight: 700 }}
               >
                 {submitting ? 'Memproses...' : '🚀 Kirim Permintaan ke Supervisor'}
               </button>
@@ -921,120 +1232,242 @@ export default function StockRequisitionsPage() {
       <ModalPortal isOpen={isDetailOpen && Boolean(detailItem)} onClose={() => setIsDetailOpen(false)}>
         {detailItem && (
           <div
-            className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden text-[var(--text-main)] animate-in fade-in zoom-in-95 duration-150"
+            className="modal-card modal-card-xl"
+            style={{
+              maxHeight: '92vh',
+              display: 'flex',
+              flexDirection: 'column',
+              padding: 0,
+              overflow: 'hidden',
+            }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="p-5 border-b border-[var(--border-subtle)] flex items-center justify-between bg-[var(--bg-surface)]">
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '20px 24px',
+                borderBottom: '1px solid var(--border-subtle)',
+                background: 'var(--bg-surface)',
+              }}
+            >
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-lg font-bold text-[var(--brand-ocean)]">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '18px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
                     {detailItem.requisitionNumber}
                   </span>
                   {renderStatusBadge(detailItem.status)}
                 </div>
-                <p className="text-xs text-[var(--text-muted)] mt-1">
-                  Diajukan oleh: <span className="font-medium text-[var(--text-main)]">{detailItem.createdBy?.displayName}</span> •{' '}
+                <p style={{ fontSize: '12.5px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
+                  Diajukan oleh: <strong style={{ color: 'var(--text-main)' }}>{detailItem.createdBy?.displayName}</strong> •{' '}
                   {new Date(detailItem.requestDate).toLocaleString('id-ID')}
                 </p>
               </div>
-              <button onClick={() => setIsDetailOpen(false)} className="text-[var(--text-muted)] hover:text-[var(--text-main)] text-xl font-bold p-1">
+              <button
+                type="button"
+                onClick={() => setIsDetailOpen(false)}
+                className="btn btn-ghost btn-sm"
+                style={{ padding: '6px 10px', fontSize: '16px' }}
+              >
                 ✕
               </button>
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 overflow-y-auto space-y-6 flex-1">
+            <div style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              {formError && (
+                <div
+                  style={{
+                    padding: '12px 16px',
+                    borderRadius: 'var(--radius-md)',
+                    backgroundColor: 'var(--color-danger-bg)',
+                    border: '1px solid var(--color-danger)',
+                    color: 'var(--color-danger)',
+                    fontSize: '13px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '10px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span>⚠️</span>
+                    <span style={{ fontWeight: 600 }}>{formError}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setFormError('')}
+                    style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontWeight: 700 }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              )}
+
               {/* Visual Step Wizard */}
-              <div className="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-center text-xs">
+              <div
+                style={{
+                  padding: '16px',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border-subtle)',
+                }}
+              >
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+                    gap: '12px',
+                    textAlign: 'center',
+                    fontSize: '12px',
+                  }}
+                >
                   {/* Step 1: Inisiasi */}
                   <div
-                    className={`p-3 rounded-lg border ${
-                      ['WAITING_REQUESTER_APPROVAL', 'WAITING_SENDER_APPROVAL', 'APPROVED', 'FULFILLED'].includes(detailItem.status)
-                        ? 'border-emerald-500/40 bg-emerald-50/20 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 font-semibold'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-muted)]'
-                    }`}
+                    style={{
+                      padding: '12px',
+                      borderRadius: 'var(--radius-sm)',
+                      border: '1px solid var(--color-success)',
+                      background: 'var(--color-success-bg)',
+                      color: 'var(--color-success)',
+                      fontWeight: 700,
+                    }}
                   >
-                    <div className="text-base mb-1">📝</div>
+                    <div style={{ fontSize: '18px', marginBottom: '4px' }}>📝</div>
                     <div>1. Draf / Pengajuan</div>
-                    <div className="text-[10px] opacity-75 font-normal mt-0.5">Toko Peminta</div>
+                    <div style={{ fontSize: '10.5px', opacity: 0.8, fontWeight: 500, marginTop: '2px' }}>Toko Peminta</div>
                   </div>
 
                   {/* Step 2: Approval Toko */}
                   <div
-                    className={`p-3 rounded-lg border ${
-                      detailItem.approvedRequesterAt
-                        ? 'border-emerald-500/40 bg-emerald-50/20 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 font-semibold'
+                    style={{
+                      padding: '12px',
+                      borderRadius: 'var(--radius-sm)',
+                      border: detailItem.approvedRequesterAt
+                        ? '1px solid var(--color-success)'
                         : detailItem.status === 'WAITING_REQUESTER_APPROVAL'
-                        ? 'border-amber-500 bg-amber-50/30 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400 font-bold animate-pulse'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-muted)]'
-                    }`}
+                        ? '1px solid var(--color-warning)'
+                        : '1px solid var(--border-subtle)',
+                      background: detailItem.approvedRequesterAt
+                        ? 'var(--color-success-bg)'
+                        : detailItem.status === 'WAITING_REQUESTER_APPROVAL'
+                        ? 'var(--color-warning-bg)'
+                        : 'var(--bg-surface)',
+                      color: detailItem.approvedRequesterAt
+                        ? 'var(--color-success)'
+                        : detailItem.status === 'WAITING_REQUESTER_APPROVAL'
+                        ? '#D97706'
+                        : 'var(--text-muted)',
+                      fontWeight: detailItem.approvedRequesterAt || detailItem.status === 'WAITING_REQUESTER_APPROVAL' ? 700 : 500,
+                    }}
                   >
-                    <div className="text-base mb-1">🛡️</div>
+                    <div style={{ fontSize: '18px', marginBottom: '4px' }}>🛡️</div>
                     <div>2. Otorisasi Toko</div>
-                    <div className="text-[10px] opacity-75 font-normal mt-0.5">
+                    <div style={{ fontSize: '10.5px', opacity: 0.8, fontWeight: 500, marginTop: '2px' }}>
                       {detailItem.approvedRequesterBy ? `✓ ${detailItem.approvedRequesterBy.displayName}` : 'Supervisor Toko'}
                     </div>
                   </div>
 
                   {/* Step 3: Approval DC Sender */}
                   <div
-                    className={`p-3 rounded-lg border ${
-                      detailItem.approvedSenderAt
-                        ? 'border-emerald-500/40 bg-emerald-50/20 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 font-semibold'
+                    style={{
+                      padding: '12px',
+                      borderRadius: 'var(--radius-sm)',
+                      border: detailItem.approvedSenderAt
+                        ? '1px solid var(--color-success)'
                         : detailItem.status === 'WAITING_SENDER_APPROVAL'
-                        ? 'border-blue-500 bg-blue-50/30 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400 font-bold animate-pulse'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-muted)]'
-                    }`}
+                        ? '1px solid var(--brand-ocean)'
+                        : '1px solid var(--border-subtle)',
+                      background: detailItem.approvedSenderAt
+                        ? 'var(--color-success-bg)'
+                        : detailItem.status === 'WAITING_SENDER_APPROVAL'
+                        ? 'var(--color-info-bg)'
+                        : 'var(--bg-surface)',
+                      color: detailItem.approvedSenderAt
+                        ? 'var(--color-success)'
+                        : detailItem.status === 'WAITING_SENDER_APPROVAL'
+                        ? 'var(--brand-ocean)'
+                        : 'var(--text-muted)',
+                      fontWeight: detailItem.approvedSenderAt || detailItem.status === 'WAITING_SENDER_APPROVAL' ? 700 : 500,
+                    }}
                   >
-                    <div className="text-base mb-1">🏢</div>
+                    <div style={{ fontSize: '18px', marginBottom: '4px' }}>🏢</div>
                     <div>3. Otorisasi DC</div>
-                    <div className="text-[10px] opacity-75 font-normal mt-0.5">
+                    <div style={{ fontSize: '10.5px', opacity: 0.8, fontWeight: 500, marginTop: '2px' }}>
                       {detailItem.approvedSenderBy ? `✓ ${detailItem.approvedSenderBy.displayName}` : 'Kepala Gudang DC'}
                     </div>
                   </div>
 
                   {/* Step 4: Dual Document */}
                   <div
-                    className={`p-3 rounded-lg border ${
-                      detailItem.status === 'FULFILLED'
-                        ? 'border-emerald-500/40 bg-emerald-50/20 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 font-semibold'
+                    style={{
+                      padding: '12px',
+                      borderRadius: 'var(--radius-sm)',
+                      border: detailItem.status === 'FULFILLED'
+                        ? '1px solid var(--color-success)'
                         : detailItem.status === 'APPROVED'
-                        ? 'border-blue-500/40 bg-blue-50/20 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400 font-semibold'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-muted)]'
-                    }`}
+                        ? '1px solid var(--brand-ocean)'
+                        : '1px solid var(--border-subtle)',
+                      background: detailItem.status === 'FULFILLED'
+                        ? 'var(--color-success-bg)'
+                        : detailItem.status === 'APPROVED'
+                        ? 'var(--color-info-bg)'
+                        : 'var(--bg-surface)',
+                      color: detailItem.status === 'FULFILLED'
+                        ? 'var(--color-success)'
+                        : detailItem.status === 'APPROVED'
+                        ? 'var(--brand-ocean)'
+                        : 'var(--text-muted)',
+                      fontWeight: ['APPROVED', 'FULFILLED'].includes(detailItem.status) ? 700 : 500,
+                    }}
                   >
-                    <div className="text-base mb-1">🚚</div>
+                    <div style={{ fontSize: '18px', marginBottom: '4px' }}>🚚</div>
                     <div>4. Dual Document</div>
-                    <div className="text-[10px] opacity-75 font-normal mt-0.5">Transfer OUT & IN</div>
+                    <div style={{ fontSize: '10.5px', opacity: 0.8, fontWeight: 500, marginTop: '2px' }}>Transfer OUT & IN</div>
                   </div>
                 </div>
               </div>
 
               {/* Summary Metadata */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs">
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                  gap: '16px',
+                  padding: '16px',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border-subtle)',
+                  fontSize: '12.5px',
+                }}
+              >
                 <div>
-                  <div className="text-[var(--text-muted)]">Outlet Peminta</div>
-                  <div className="font-semibold text-sm mt-0.5 text-[var(--text-main)]">{detailItem.toOutlet?.name}</div>
-                  <div className="text-[11px] text-[var(--text-muted)]">{detailItem.toWarehouse?.name}</div>
+                  <div style={{ color: 'var(--text-muted)' }}>Outlet Peminta</div>
+                  <div style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text-main)', marginTop: '2px' }}>
+                    {detailItem.toOutlet?.name}
+                  </div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{detailItem.toWarehouse?.name}</div>
                 </div>
                 <div>
-                  <div className="text-[var(--text-muted)]">Gudang Sumber (DC)</div>
-                  <div className="font-semibold text-sm mt-0.5 text-[var(--text-main)]">{detailItem.fromWarehouse?.name}</div>
-                  <div className="text-[11px] text-[var(--text-muted)]">Kode: {detailItem.fromWarehouse?.code}</div>
+                  <div style={{ color: 'var(--text-muted)' }}>Gudang Sumber (DC)</div>
+                  <div style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text-main)', marginTop: '2px' }}>
+                    {detailItem.fromWarehouse?.name}
+                  </div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Kode: {detailItem.fromWarehouse?.code}</div>
                 </div>
                 <div>
-                  <div className="text-[var(--text-muted)]">Estimasi Kebutuhan</div>
-                  <div className="font-semibold text-sm mt-0.5 text-[var(--text-main)]">
+                  <div style={{ color: 'var(--text-muted)' }}>Estimasi Kebutuhan</div>
+                  <div style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text-main)', marginTop: '2px' }}>
                     {detailItem.neededDate
                       ? new Date(detailItem.neededDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
                       : 'Segera / Fleksibel'}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[var(--text-muted)]">Total Barang</div>
-                  <div className="font-semibold text-sm mt-0.5 text-[var(--brand-ocean)]">
+                  <div style={{ color: 'var(--text-muted)' }}>Total Permintaan</div>
+                  <div style={{ fontWeight: 800, fontSize: '14px', color: 'var(--brand-ocean)', marginTop: '2px' }}>
                     {detailItem.lines.length} Baris SKU
                   </div>
                 </div>
@@ -1042,65 +1475,82 @@ export default function StockRequisitionsPage() {
 
               {/* Rejection Alert if Rejected */}
               {detailItem.status === 'REJECTED' && (
-                <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs space-y-1">
-                  <div className="font-bold flex items-center gap-1.5">
-                    <span>⚠️ Permintaan Ini Telah Ditolak</span>
+                <div
+                  style={{
+                    padding: '14px 18px',
+                    borderRadius: 'var(--radius-md)',
+                    backgroundColor: 'var(--color-danger-bg)',
+                    border: '1px solid var(--color-danger)',
+                    color: 'var(--color-danger)',
+                    fontSize: '13px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '4px',
+                  }}
+                >
+                  <div style={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span>⚠️</span>
+                    <span>Permintaan Ini Telah Ditolak</span>
                   </div>
                   <div>Alasan: {detailItem.rejectionReason || 'Tidak ada alasan terdata.'}</div>
                   {detailItem.rejectedBy && (
-                    <div className="text-[11px] opacity-80">Oleh: {detailItem.rejectedBy.displayName} pada {new Date(detailItem.rejectedAt || '').toLocaleString('id-ID')}</div>
+                    <div style={{ fontSize: '11px', opacity: 0.85, marginTop: '2px' }}>
+                      Oleh: {detailItem.rejectedBy.displayName} pada {new Date(detailItem.rejectedAt || '').toLocaleString('id-ID')}
+                    </div>
                   )}
                 </div>
               )}
 
               {/* Items Table with Approved Qty adjustment support */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold flex items-center gap-2">
-                    <span>📋 Daftar Item Permintaan</span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                  <h3 style={{ fontSize: '14px', fontWeight: 700, margin: 0 }}>
+                    📋 Daftar Item Permintaan
                   </h3>
                   {detailItem.status === 'WAITING_SENDER_APPROVAL' && (
-                    <span className="text-xs text-amber-600 dark:text-amber-400 font-medium">
+                    <span style={{ fontSize: '12px', color: '#D97706', fontWeight: 600 }}>
                       💡 Kepala Gudang DC dapat menyesuaikan kuantitas yang disetujui (Approved Qty) di bawah ini.
                     </span>
                   )}
                 </div>
 
-                <div className="border border-[var(--border-subtle)] rounded-lg overflow-hidden">
-                  <table className="table w-full text-left text-xs">
-                    <thead className="bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-[var(--text-muted)]">
+                <div className="table-container">
+                  <table className="data-table">
+                    <thead>
                       <tr>
-                        <th className="py-2.5 px-3 w-8 text-center">#</th>
-                        <th className="py-2.5 px-3">Produk</th>
-                        <th className="py-2.5 px-3">Varian</th>
-                        <th className="py-2.5 px-3 w-24 text-center">Satuan</th>
-                        <th className="py-2.5 px-3 w-28 text-center">Qty Diminta</th>
-                        <th className="py-2.5 px-3 w-32 text-center">Qty Disetujui (DC)</th>
-                        <th className="py-2.5 px-3">Catatan</th>
+                        <th style={{ width: '40px', textAlign: 'center' }}>#</th>
+                        <th>Produk</th>
+                        <th>Varian</th>
+                        <th style={{ width: '90px', textAlign: 'center' }}>Satuan</th>
+                        <th style={{ width: '110px', textAlign: 'center' }}>Qty Diminta</th>
+                        <th style={{ width: '140px', textAlign: 'center' }}>Qty Disetujui (DC)</th>
+                        <th>Catatan</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[var(--border-subtle)]">
+                    <tbody>
                       {detailItem.lines.map((line, idx) => (
-                        <tr key={line.id || idx} className="hover:bg-[var(--bg-surface)]">
-                          <td className="py-2.5 px-3 text-center text-[var(--text-muted)]">{idx + 1}</td>
-                          <td className="py-2.5 px-3 font-medium text-[var(--text-main)]">
-                            {line.product?.name}
-                            <div className="text-[11px] text-[var(--text-muted)] font-mono">{line.product?.sku}</div>
+                        <tr key={line.id || idx}>
+                          <td style={{ textAlign: 'center', color: 'var(--text-muted)' }}>{idx + 1}</td>
+                          <td>
+                            <strong style={{ color: 'var(--text-main)' }}>{line.product?.name}</strong>
+                            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                              {line.product?.sku}
+                            </div>
                           </td>
-                          <td className="py-2.5 px-3">
+                          <td>
                             {line.variant ? (
-                              <span className="font-semibold text-amber-600 dark:text-amber-400">
+                              <span style={{ fontWeight: 600, color: '#D97706' }}>
                                 {line.variant.variantName}
                               </span>
                             ) : (
-                              <span className="text-[var(--text-muted)] italic">-</span>
+                              <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>-</span>
                             )}
                           </td>
-                          <td className="py-2.5 px-3 text-center">{line.uom?.name || 'PCS'}</td>
-                          <td className="py-2.5 px-3 text-center font-bold text-[var(--text-main)]">
+                          <td style={{ textAlign: 'center' }}>{line.uom?.name || 'PCS'}</td>
+                          <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--text-main)' }}>
                             {line.qtyRequested}
                           </td>
-                          <td className="py-2.5 px-3 text-center">
+                          <td style={{ textAlign: 'center' }}>
                             {detailItem.status === 'WAITING_SENDER_APPROVAL' ? (
                               <input
                                 type="number"
@@ -1118,15 +1568,16 @@ export default function StockRequisitionsPage() {
                                     [line.id || '']: val,
                                   }));
                                 }}
-                                className="input text-xs py-1 text-center font-bold text-emerald-600 w-24 mx-auto"
+                                className="form-input"
+                                style={{ width: '90px', textAlign: 'center', fontWeight: 700, color: 'var(--color-success)', margin: '0 auto' }}
                               />
                             ) : (
-                              <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                              <span style={{ fontWeight: 800, color: 'var(--color-success)' }}>
                                 {line.qtyApproved || line.qtyRequested}
                               </span>
                             )}
                           </td>
-                          <td className="py-2.5 px-3 text-[var(--text-muted)]">{line.notes || '-'}</td>
+                          <td style={{ color: 'var(--text-muted)' }}>{line.notes || '-'}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -1136,24 +1587,44 @@ export default function StockRequisitionsPage() {
 
               {/* Linked Dual Documents */}
               {detailItem.transfers && detailItem.transfers.length > 0 && (
-                <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20 space-y-3">
-                  <h4 className="text-xs font-bold text-blue-700 dark:text-blue-300 flex items-center gap-1.5">
+                <div
+                  style={{
+                    padding: '16px',
+                    borderRadius: 'var(--radius-md)',
+                    background: 'var(--color-info-bg)',
+                    border: '1px solid var(--border-subtle)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '12px',
+                  }}
+                >
+                  <h4 style={{ fontSize: '13px', fontWeight: 800, color: 'var(--brand-ocean)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span>🚚 Dokumen Transfer Berpasangan (Dual Document) yang Diterbitkan</span>
                   </h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px' }}>
                     {detailItem.transfers.map((t) => (
                       <div
                         key={t.id}
-                        className="p-3 rounded-lg bg-[var(--bg-card)] border border-[var(--border-subtle)] flex items-center justify-between"
+                        style={{
+                          padding: '12px 16px',
+                          borderRadius: 'var(--radius-sm)',
+                          background: 'var(--bg-surface)',
+                          border: '1px solid var(--border-subtle)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                        }}
                       >
                         <div>
-                          <div className="text-[10px] text-[var(--text-muted)] uppercase font-semibold">
+                          <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
                             {t.direction === 'OUT' ? 'Gudang DC Pengirim' : 'Outlet Toko Penerima'}
                           </div>
-                          <div className="font-mono font-bold text-sm text-[var(--brand-ocean)]">{t.transferNumber}</div>
+                          <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, fontSize: '14px', color: 'var(--brand-ocean)' }}>
+                            {t.transferNumber}
+                          </div>
                         </div>
-                        <div className="text-right">
-                          <span className={`badge ${t.status === 'RECEIVED' ? 'badge-success' : 'badge-warning'} text-xs`}>
+                        <div>
+                          <span className={`badge ${t.status === 'RECEIVED' ? 'badge-success' : 'badge-warning'}`}>
                             {t.status}
                           </span>
                         </div>
@@ -1165,21 +1636,36 @@ export default function StockRequisitionsPage() {
             </div>
 
             {/* Modal Actions Footer */}
-            <div className="p-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3 bg-[var(--bg-surface)]">
+            <div
+              style={{
+                padding: '16px 24px',
+                borderTop: '1px solid var(--border-subtle)',
+                background: 'var(--bg-surface)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+              }}
+            >
               <button
                 type="button"
                 onClick={() => setIsDetailOpen(false)}
-                className="btn btn-secondary text-xs"
+                className="btn btn-secondary"
               >
                 Tutup
               </button>
 
-              <div className="flex items-center gap-2">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 {/* Approval 1 Action */}
                 {detailItem.status === 'WAITING_REQUESTER_APPROVAL' && (
                   <button
-                    onClick={() => setIsApprRequesterModal(true)}
-                    className="btn btn-primary text-xs font-bold px-4 shadow-sm"
+                    type="button"
+                    onClick={() => {
+                      setFormError('');
+                      setIsApprRequesterModal(true);
+                    }}
+                    className="btn btn-primary"
+                    style={{ fontWeight: 700 }}
                   >
                     🛡️ Setujui Permintaan (Otorisasi Toko)
                   </button>
@@ -1189,14 +1675,23 @@ export default function StockRequisitionsPage() {
                 {detailItem.status === 'WAITING_SENDER_APPROVAL' && (
                   <>
                     <button
-                      onClick={() => setIsRejectModal(true)}
-                      className="btn btn-danger text-xs font-medium"
+                      type="button"
+                      onClick={() => {
+                        setFormError('');
+                        setIsRejectModal(true);
+                      }}
+                      className="btn btn-danger"
                     >
                       Tolak Permintaan
                     </button>
                     <button
-                      onClick={() => setIsApprSenderModal(true)}
-                      className="btn btn-success text-xs font-bold px-4 shadow-sm"
+                      type="button"
+                      onClick={() => {
+                        setFormError('');
+                        setIsApprSenderModal(true);
+                      }}
+                      className="btn btn-success"
+                      style={{ fontWeight: 700 }}
                     >
                       ✓ Setujui & Terbitkan Dual Document
                     </button>
@@ -1213,64 +1708,130 @@ export default function StockRequisitionsPage() {
          ===================================================================== */}
       <ModalPortal isOpen={isApprRequesterModal} onClose={() => !submitting && setIsApprRequesterModal(false)}>
         <div
-          className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl shadow-2xl w-full max-w-md p-6 space-y-4 text-[var(--text-main)] animate-in fade-in zoom-in-95 duration-150"
+          className="modal-card"
+          style={{
+            maxWidth: '480px',
+            padding: 0,
+            overflow: 'hidden',
+          }}
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center font-bold text-lg">
-              🛡️
+          <div
+            style={{
+              padding: '18px 24px',
+              borderBottom: '1px solid var(--border-subtle)',
+              background: 'var(--bg-surface)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div
+                style={{
+                  width: '38px',
+                  height: '38px',
+                  borderRadius: '10px',
+                  background: 'var(--color-warning-bg)',
+                  color: '#D97706',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '18px',
+                }}
+              >
+                🛡️
+              </div>
+              <div>
+                <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0 }}>Otorisasi Permintaan (Toko)</h3>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>Approval Level 1: Supervisor Toko</p>
+              </div>
             </div>
-            <div>
-              <h3 className="font-bold text-base">Otorisasi Permintaan (Toko)</h3>
-              <p className="text-xs text-[var(--text-muted)]">Approval Level 1: Supervisor Outlet Peminta</p>
-            </div>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => setIsApprRequesterModal(false)}
+              className="btn btn-ghost btn-sm"
+              style={{ padding: '6px 10px', fontSize: '16px' }}
+            >
+              ✕
+            </button>
           </div>
 
-          <p className="text-xs text-[var(--text-muted)]">
-            Pastikan kuantitas barang yang diminta sesuai dengan kapasitas toko dan proyeksi penjualan.
-          </p>
+          <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {formError && (
+              <div
+                style={{
+                  padding: '10px 14px',
+                  borderRadius: 'var(--radius-md)',
+                  backgroundColor: 'var(--color-danger-bg)',
+                  border: '1px solid var(--color-danger)',
+                  color: 'var(--color-danger)',
+                  fontSize: '12.5px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                }}
+              >
+                <span>⚠️</span>
+                <span>{formError}</span>
+              </div>
+            )}
 
-          <div className="space-y-3">
-            <div>
-              <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-                Catatan Otorisasi (Opsional)
-              </label>
+            <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0, lineHeight: 1.5 }}>
+              Pastikan kuantitas barang yang diminta telah sesuai dengan kapasitas rak toko dan proyeksi penjualan.
+            </p>
+
+            <div className="form-group" style={{ margin: 0 }}>
+              <label className="form-label">Catatan Otorisasi (Opsional)</label>
               <textarea
                 rows={2}
                 value={apprRequesterNotes}
                 onChange={(e) => setApprRequesterNotes(e.target.value)}
                 placeholder="Catatan supervisor toko..."
-                className="input w-full text-xs"
+                className="form-textarea"
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-                PIN Otorisasi Supervisor (Opsional)
-              </label>
+            <div className="form-group" style={{ margin: 0 }}>
+              <label className="form-label">PIN Otorisasi Supervisor (Opsional)</label>
               <input
                 type="password"
                 maxLength={6}
                 value={apprRequesterPin}
                 onChange={(e) => setApprRequesterPin(e.target.value)}
-                placeholder="Masukkan 6-digit PIN supervisor..."
-                className="input w-full text-xs font-mono text-center tracking-widest"
+                placeholder="Masukkan 6-digit PIN..."
+                className="form-input"
+                style={{ fontFamily: 'var(--font-mono)', textAlign: 'center', letterSpacing: '4px' }}
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
+          <div
+            style={{
+              padding: '16px 24px',
+              borderTop: '1px solid var(--border-subtle)',
+              background: 'var(--bg-surface)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              gap: '10px',
+            }}
+          >
             <button
+              type="button"
               disabled={submitting}
               onClick={() => setIsApprRequesterModal(false)}
-              className="btn btn-secondary text-xs"
+              className="btn btn-secondary"
             >
               Batal
             </button>
             <button
+              type="button"
               disabled={submitting}
               onClick={handleApproveRequester}
-              className="btn btn-primary text-xs font-bold px-4"
+              className="btn btn-primary"
+              style={{ fontWeight: 700 }}
             >
               {submitting ? 'Memproses...' : 'Ya, Setujui Permintaan'}
             </button>
@@ -1283,51 +1844,130 @@ export default function StockRequisitionsPage() {
          ===================================================================== */}
       <ModalPortal isOpen={isApprSenderModal} onClose={() => !submitting && setIsApprSenderModal(false)}>
         <div
-          className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl shadow-2xl w-full max-w-md p-6 space-y-4 text-[var(--text-main)] animate-in fade-in zoom-in-95 duration-150"
+          className="modal-card"
+          style={{
+            maxWidth: '520px',
+            padding: 0,
+            overflow: 'hidden',
+          }}
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold text-lg">
-              🏢
+          <div
+            style={{
+              padding: '18px 24px',
+              borderBottom: '1px solid var(--border-subtle)',
+              background: 'var(--bg-surface)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div
+                style={{
+                  width: '38px',
+                  height: '38px',
+                  borderRadius: '10px',
+                  background: 'var(--color-success-bg)',
+                  color: 'var(--color-success)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '18px',
+                }}
+              >
+                🏢
+              </div>
+              <div>
+                <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0 }}>Konfirmasi Otorisasi DC</h3>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>Approval Level 2 & Penerbitan Dual Document</p>
+              </div>
             </div>
-            <div>
-              <h3 className="font-bold text-base">Konfirmasi Otorisasi DC</h3>
-              <p className="text-xs text-[var(--text-muted)]">Approval Level 2 & Penerbitan Dokumen</p>
-            </div>
-          </div>
-
-          <div className="p-3 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs space-y-1 text-[var(--text-muted)]">
-            <div className="font-semibold text-[var(--text-main)]">Eksekusi Atomik Sistem:</div>
-            <div>• Dokumen <b>Transfer OUT</b> akan diterbitkan di Gudang DC.</div>
-            <div>• Dokumen <b>Transfer IN</b> akan diterbitkan di Outlet Toko.</div>
-            <div>• Keduanya otomatis berpasangan dan siap dijadwalkan ke armada pengiriman.</div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-              Catatan Pengirim DC (Opsional)
-            </label>
-            <textarea
-              rows={2}
-              value={apprSenderNotes}
-              onChange={(e) => setApprSenderNotes(e.target.value)}
-              placeholder="Contoh: Disetujui sesuai ketersediaan stok fisik gudang pusat..."
-              className="input w-full text-xs"
-            />
-          </div>
-
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
             <button
+              type="button"
               disabled={submitting}
               onClick={() => setIsApprSenderModal(false)}
-              className="btn btn-secondary text-xs"
+              className="btn btn-ghost btn-sm"
+              style={{ padding: '6px 10px', fontSize: '16px' }}
+            >
+              ✕
+            </button>
+          </div>
+
+          <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {formError && (
+              <div
+                style={{
+                  padding: '10px 14px',
+                  borderRadius: 'var(--radius-md)',
+                  backgroundColor: 'var(--color-danger-bg)',
+                  border: '1px solid var(--color-danger)',
+                  color: 'var(--color-danger)',
+                  fontSize: '12.5px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                }}
+              >
+                <span>⚠️</span>
+                <span>{formError}</span>
+              </div>
+            )}
+
+            <div
+              style={{
+                padding: '14px',
+                borderRadius: 'var(--radius-md)',
+                background: 'var(--bg-subtle)',
+                border: '1px solid var(--border-subtle)',
+                fontSize: '12.5px',
+                color: 'var(--text-muted)',
+                lineHeight: 1.5,
+              }}
+            >
+              <div style={{ fontWeight: 700, color: 'var(--text-main)', marginBottom: '4px' }}>Eksekusi Atomik Sistem:</div>
+              <div>• Dokumen <strong>Transfer OUT</strong> akan diterbitkan di Gudang DC.</div>
+              <div>• Dokumen <strong>Transfer IN</strong> akan diterbitkan di Outlet Toko.</div>
+              <div>• Keduanya otomatis berpasangan dan siap dialokasikan ke batch armada pengiriman.</div>
+            </div>
+
+            <div className="form-group" style={{ margin: 0 }}>
+              <label className="form-label">Catatan Pengirim DC (Opsional)</label>
+              <textarea
+                rows={2}
+                value={apprSenderNotes}
+                onChange={(e) => setApprSenderNotes(e.target.value)}
+                placeholder="Contoh: Disetujui sesuai ketersediaan stok fisik gudang pusat..."
+                className="form-textarea"
+              />
+            </div>
+          </div>
+
+          <div
+            style={{
+              padding: '16px 24px',
+              borderTop: '1px solid var(--border-subtle)',
+              background: 'var(--bg-surface)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              gap: '10px',
+            }}
+          >
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => setIsApprSenderModal(false)}
+              className="btn btn-secondary"
             >
               Batal
             </button>
             <button
+              type="button"
               disabled={submitting}
               onClick={handleApproveSender}
-              className="btn btn-success text-xs font-bold px-4"
+              className="btn btn-success"
+              style={{ fontWeight: 700 }}
             >
               {submitting ? 'Menerbitkan...' : '✓ Setujui & Terbitkan Dokumen'}
             </button>
@@ -1340,44 +1980,121 @@ export default function StockRequisitionsPage() {
          ===================================================================== */}
       <ModalPortal isOpen={isRejectModal} onClose={() => !submitting && setIsRejectModal(false)}>
         <div
-          className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl shadow-2xl w-full max-w-md p-6 space-y-4 text-[var(--text-main)] animate-in fade-in zoom-in-95 duration-150"
+          className="modal-card"
+          style={{
+            maxWidth: '480px',
+            padding: 0,
+            overflow: 'hidden',
+          }}
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-red-500/10 text-red-500 flex items-center justify-center font-bold text-lg">
-              ✕
+          <div
+            style={{
+              padding: '18px 24px',
+              borderBottom: '1px solid var(--border-subtle)',
+              background: 'var(--bg-surface)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div
+                style={{
+                  width: '38px',
+                  height: '38px',
+                  borderRadius: '10px',
+                  background: 'var(--color-danger-bg)',
+                  color: 'var(--color-danger)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '18px',
+                  fontWeight: 800,
+                }}
+              >
+                ✕
+              </div>
+              <div>
+                <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0, color: 'var(--color-danger)' }}>
+                  Tolak Permintaan Barang
+                </h3>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
+                  Pembatalan pengajuan stok dari toko
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="font-bold text-base text-red-600 dark:text-red-400">Tolak Permintaan Barang</h3>
-              <p className="text-xs text-[var(--text-muted)]">Pembatalan pengajuan stok toko</p>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-              Alasan Penolakan Wajib *
-            </label>
-            <textarea
-              rows={3}
-              value={rejectionReason}
-              onChange={(e) => setRejectionReason(e.target.value)}
-              placeholder="Tuliskan alasan penolakan secara jelas (contoh: stok DC habis / jadwal rute toko ditutup)..."
-              className="input w-full text-xs"
-            />
-          </div>
-
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
             <button
+              type="button"
               disabled={submitting}
               onClick={() => setIsRejectModal(false)}
-              className="btn btn-secondary text-xs"
+              className="btn btn-ghost btn-sm"
+              style={{ padding: '6px 10px', fontSize: '16px' }}
+            >
+              ✕
+            </button>
+          </div>
+
+          <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {formError && (
+              <div
+                style={{
+                  padding: '10px 14px',
+                  borderRadius: 'var(--radius-md)',
+                  backgroundColor: 'var(--color-danger-bg)',
+                  border: '1px solid var(--color-danger)',
+                  color: 'var(--color-danger)',
+                  fontSize: '12.5px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                }}
+              >
+                <span>⚠️</span>
+                <span>{formError}</span>
+              </div>
+            )}
+
+            <div className="form-group" style={{ margin: 0 }}>
+              <label className="form-label">
+                Alasan Penolakan Wajib <span style={{ color: 'var(--color-danger)' }}>*</span>
+              </label>
+              <textarea
+                rows={3}
+                value={rejectionReason}
+                onChange={(e) => setRejectionReason(e.target.value)}
+                placeholder="Tuliskan alasan penolakan secara jelas (contoh: stok fisik DC habis / jadwal rute armada ditutup)..."
+                className="form-textarea"
+                required
+              />
+            </div>
+          </div>
+
+          <div
+            style={{
+              padding: '16px 24px',
+              borderTop: '1px solid var(--border-subtle)',
+              background: 'var(--bg-surface)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              gap: '10px',
+            }}
+          >
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => setIsRejectModal(false)}
+              className="btn btn-secondary"
             >
               Batal
             </button>
             <button
+              type="button"
               disabled={submitting}
               onClick={handleReject}
-              className="btn btn-danger text-xs font-bold px-4"
+              className="btn btn-danger"
+              style={{ fontWeight: 700 }}
             >
               {submitting ? 'Menolak...' : 'Konfirmasi Tolak Permintaan'}
             </button>

@@ -1000,6 +1000,16 @@ export class StockTransferLineDto {
   @IsOptional()
   lotId?: string;
 
+  @ApiPropertyOptional({ type: String, description: 'New Lot Number if creating on the fly' })
+  @IsString()
+  @IsOptional()
+  newLotNumber?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'New Lot Expiry Date (YYYY-MM-DD)' })
+  @IsString()
+  @IsOptional()
+  newLotExpiryDate?: string;
+
   @ApiProperty({ type: Number, example: 20, description: 'Quantity to transfer' })
   @IsNumber()
   @Min(0.0001)
@@ -1175,6 +1185,11 @@ export class ApproveRequisitionRequesterDto {
   @IsString()
   @IsOptional()
   supervisorPin?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Supervisor User ID if known' })
+  @IsString()
+  @IsOptional()
+  supervisorUserId?: string;
 }
 
 export class ApproveRequisitionSenderLineDto {
@@ -1248,11 +1263,41 @@ export class ReportDeliveryFailureDto {
   lines?: ReportDeliveryFailureLineDto[];
 }
 
+export class ReceiveTransferLineDto {
+  @ApiProperty({ type: String, description: 'Line ID in Transfer IN' })
+  @IsString()
+  @IsNotEmpty()
+  lineId!: string;
+
+  @ApiProperty({ type: Number, description: 'Quantity actually received' })
+  @IsNumber()
+  @Min(0)
+  qtyReceived!: number;
+
+  @ApiPropertyOptional({ type: Number, description: 'Quantity failed or damaged' })
+  @IsNumber()
+  @IsOptional()
+  @Min(0)
+  qtyFailed?: number;
+
+  @ApiPropertyOptional({ type: String, description: 'Reason for failure/shortage' })
+  @IsString()
+  @IsOptional()
+  failureReason?: string;
+}
+
 export class ReceiveTransferDto {
   @ApiPropertyOptional({ type: String, description: 'Receiving notes / condition of goods' })
   @IsString()
   @IsOptional()
   notes?: string;
+
+  @ApiPropertyOptional({ type: [ReceiveTransferLineDto], description: 'Detailed received/failed quantities per line' })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ReceiveTransferLineDto)
+  @IsOptional()
+  lines?: ReceiveTransferLineDto[];
 }
 
 export class CreateReturnTransferDto {
@@ -1288,6 +1333,13 @@ export class ValidateReturnDto {
   @IsString()
   @IsOptional()
   supervisorPin?: string;
+
+  @ApiPropertyOptional({ type: [ReceiveTransferLineDto], description: 'Detailed received/failed quantities per line for return' })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ReceiveTransferLineDto)
+  @IsOptional()
+  lines?: ReceiveTransferLineDto[];
 }
 
 // ----- Delivery Batch DTOs -----

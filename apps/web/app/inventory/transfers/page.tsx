@@ -1,9 +1,14 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { api } from '@/lib/api';
 import { useToast } from '@/lib/toast-context';
+import { useAuth } from '@/lib/auth-context';
 import { ModalPortal } from '@/components/common/Modal';
+import { ActionMenu } from '@/components/common/ActionMenu';
+import { Pagination } from '@/components/common/Pagination';
+import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 
 interface TransferLine {
   id: string;
@@ -66,20 +71,35 @@ interface StockTransfer {
 
 export default function StockTransfersPage() {
   const { showToast } = useToast();
+  const { activeOutlet, selectedOutletIds } = useAuth();
 
   const [loading, setLoading] = useState(true);
   const [transfers, setTransfers] = useState<StockTransfer[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [limit] = useState(15);
+  const [limit, setLimit] = useState(15);
   const [directionFilter, setDirectionFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [search, setSearch] = useState('');
 
   // Master data
+  const [outlets, setOutlets] = useState<any[]>([]);
   const [warehouses, setWarehouses] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
   const [activeBatches, setActiveBatches] = useState<any[]>([]);
+
+  // Outlets that are checked in the topbar (or active outlet if single)
+  const checkedOutlets = useMemo(() => {
+    if (selectedOutletIds && selectedOutletIds.length > 0) {
+      const filtered = outlets.filter((o) => selectedOutletIds.includes(o.id));
+      if (filtered.length > 0) return filtered;
+    }
+    if (activeOutlet) {
+      const filtered = outlets.filter((o) => o.id === activeOutlet.id);
+      if (filtered.length > 0) return filtered;
+    }
+    return outlets;
+  }, [outlets, selectedOutletIds, activeOutlet]);
 
   // Modals
   const [isDetailOpen, setIsDetailOpen] = useState(false);
@@ -87,21 +107,59 @@ export default function StockTransfersPage() {
 
   // Manual Transfer Modal
   const [isManualModalOpen, setIsManualModalOpen] = useState(false);
+  const [manualFromOutletId, setManualFromOutletId] = useState('');
   const [manualFromWhId, setManualFromWhId] = useState('');
+  const [manualToOutletId, setManualToOutletId] = useState('');
   const [manualToWhId, setManualToWhId] = useState('');
   const [manualNotes, setManualNotes] = useState('');
   const [manualLines, setManualLines] = useState<
-    Array<{ productId: string; variantId: string; lotId: string; qtySent: number }>
+    Array<{
+      productId: string;
+      variantId?: string;
+      lotId?: string;
+      newLotNumber?: string;
+      newLotExpiryDate?: string;
+      isCustomLot?: boolean;
+      autoPolicy?: 'FEFO' | 'FIFO' | 'LIFO';
+      qtySent: number;
+    }>
   >([]);
 
   // Return Modal
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
+  const [returnFromOutletId, setReturnFromOutletId] = useState('');
   const [returnFromWhId, setReturnFromWhId] = useState('');
+  const [returnToOutletId, setReturnToOutletId] = useState('');
   const [returnToWhId, setReturnToWhId] = useState('');
   const [returnNotes, setReturnNotes] = useState('');
   const [returnLines, setReturnLines] = useState<
-    Array<{ productId: string; variantId: string; lotId: string; qtySent: number }>
+    Array<{
+      productId: string;
+      variantId?: string;
+      lotId?: string;
+      newLotNumber?: string;
+      newLotExpiryDate?: string;
+      isCustomLot?: boolean;
+      autoPolicy?: 'FEFO' | 'FIFO' | 'LIFO';
+      qtySent: number;
+    }>
   >([]);
+
+  // Lot Cache per (warehouseId_productId_variantId)
+  const [lotCache, setLotCache] = useState<
+    Record<
+      string,
+      Array<{
+        id: string;
+        lotNumber: string;
+        expiryDate?: string | null;
+        createdAt?: string;
+        qtyAvailable: number;
+        qtyOnHand: number;
+      }>
+    >
+  >({});
+  const [loadingLots, setLoadingLots] = useState<Record<string, boolean>>({});
 
   // Failure Report Modal
   const [isFailureModalOpen, setIsFailureModalOpen] = useState(false);
@@ -113,18 +171,60 @@ export default function StockTransfersPage() {
   const [isAssignBatchModalOpen, setIsAssignBatchModalOpen] = useState(false);
   const [selectedBatchId, setSelectedBatchId] = useState('');
 
+  // Receive Goods Modal (Input Qty Diterima & Qty Gagal)
+  const [isReceiveModalOpen, setIsReceiveModalOpen] = useState(false);
+  const [receiveTransferTarget, setReceiveTransferTarget] = useState<StockTransfer | null>(null);
+  const [receiveLinesData, setReceiveLinesData] = useState<
+    Record<
+      string,
+      {
+        qtyReceived: number;
+        qtyFailed: number;
+        failureReason: string;
+      }
+    >
+  >({});
+  const [receiveNotes, setReceiveNotes] = useState('');
+
   const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [confirmModal, setConfirmModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: React.ReactNode;
+    variant?: 'primary' | 'warning' | 'danger' | 'success';
+    confirmLabel?: string;
+    onConfirm: () => Promise<void> | void;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    variant: 'primary',
+    onConfirm: () => {},
+  });
 
   // 1. Load Master Data
   const loadMasterData = useCallback(async () => {
     try {
-      const [whsRes, prodsRes, batchesRes] = await Promise.all([
+      const [whsRes, outletsRes, prodsRes, batchesRes] = await Promise.all([
         api.get<any[]>('/company/warehouses').catch(() => []),
+        api.get<any[]>('/company/outlets').catch(() => []),
         api.get<any>('/catalog/products?limit=250&includeInactiveVariants=true').catch(() => ({ items: [] })),
         api.get<any>('/inventory/delivery-batches?status=DRAFT&limit=50').catch(() => ({ items: [] })),
       ]);
 
-      setWarehouses(whsRes || []);
+      const fetchedWarehouses = whsRes || [];
+      let fetchedOutlets = outletsRes || [];
+      if (fetchedOutlets.length === 0 && fetchedWarehouses.length > 0) {
+        const map = new Map<string, any>();
+        fetchedWarehouses.forEach((w: any) => {
+          if (w.outlet) map.set(w.outlet.id, w.outlet);
+        });
+        fetchedOutlets = Array.from(map.values());
+      }
+
+      setWarehouses(fetchedWarehouses);
+      setOutlets(fetchedOutlets);
       setProducts(prodsRes?.items || []);
       setActiveBatches(batchesRes?.items || []);
     } catch (err: any) {
@@ -178,12 +278,271 @@ export default function StockTransfersPage() {
     }
   };
 
+  // Fetch lots helper
+  const fetchLotsForProduct = useCallback(async (warehouseId: string, productId: string, variantId?: string) => {
+    if (!warehouseId || !productId) return [];
+    const cacheKey = `${warehouseId}_${productId}_${variantId || 'all'}`;
+    if (lotCache[cacheKey]) return lotCache[cacheKey];
+
+    setLoadingLots((prev) => ({ ...prev, [cacheKey]: true }));
+    try {
+      const q = new URLSearchParams();
+      q.set('warehouseId', warehouseId);
+      if (variantId) q.set('variantId', variantId);
+      const res = await api.get<any[]>(`/inventory/products/${productId}/lots?${q.toString()}`);
+      const lots = Array.isArray(res) ? res : [];
+      setLotCache((prev) => ({ ...prev, [cacheKey]: lots }));
+      return lots;
+    } catch (err) {
+      console.warn('Gagal memuat lot:', err);
+      return [];
+    } finally {
+      setLoadingLots((prev) => ({ ...prev, [cacheKey]: false }));
+    }
+  }, [lotCache]);
+
+  // Determine auto lot selection according to FEFO / FIFO / LIFO policy
+  const getAutoLotForProduct = (lots: any[], product: any) => {
+    if (!lots || lots.length === 0) return { lotId: '', autoPolicy: undefined };
+
+    const policy: 'FEFO' | 'FIFO' | 'LIFO' = product?.allocationPolicy || (product?.isExpiryTracked ? 'FEFO' : 'FIFO');
+
+    const sorted = [...lots].sort((a, b) => {
+      if (policy === 'FEFO') {
+        const timeA = a.expiryDate ? new Date(a.expiryDate).getTime() : Number.MAX_SAFE_INTEGER;
+        const timeB = b.expiryDate ? new Date(b.expiryDate).getTime() : Number.MAX_SAFE_INTEGER;
+        return timeA - timeB;
+      } else if (policy === 'LIFO') {
+        const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return timeB - timeA;
+      } else {
+        // FIFO
+        const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return timeA - timeB;
+      }
+    });
+
+    const bestLot = sorted.find((l) => (l.qtyAvailable ?? l.qtyOnHand) > 0) || sorted[0];
+    return {
+      lotId: bestLot?.id || '',
+      autoPolicy: policy,
+    };
+  };
+
+  // Product Selection on Form Line
+  const handleProductChangeOnLine = async (lineIdx: number, productId: string, isManual: boolean) => {
+    const fromWhId = isManual ? manualFromWhId : returnFromWhId;
+    const setLines = isManual ? setManualLines : setReturnLines;
+    const prod = products.find((p) => p.id === productId);
+
+    setLines((prev) => {
+      const copy = [...prev];
+      const cur = copy[lineIdx];
+      if (cur) {
+        cur.productId = productId;
+        cur.variantId = '';
+        cur.lotId = '';
+        cur.isCustomLot = false;
+        cur.newLotNumber = '';
+        cur.newLotExpiryDate = '';
+        cur.autoPolicy = undefined;
+      }
+      return copy;
+    });
+
+    if (prod?.isLotTracked && fromWhId && productId) {
+      const lots = await fetchLotsForProduct(fromWhId, productId);
+      const { lotId, autoPolicy } = getAutoLotForProduct(lots, prod);
+      setLines((prev) => {
+        const copy = [...prev];
+        const cur = copy[lineIdx];
+        if (cur && cur.productId === productId) {
+          cur.lotId = lotId;
+          cur.autoPolicy = autoPolicy;
+        }
+        return copy;
+      });
+    }
+  };
+
+  // Variant Selection on Form Line
+  const handleVariantChangeOnLine = async (lineIdx: number, variantId: string, isManual: boolean) => {
+    const fromWhId = isManual ? manualFromWhId : returnFromWhId;
+    const lines = isManual ? manualLines : returnLines;
+    const setLines = isManual ? setManualLines : setReturnLines;
+    const curLine = lines[lineIdx];
+    if (!curLine) return;
+
+    const prod = products.find((p) => p.id === curLine.productId);
+
+    setLines((prev) => {
+      const copy = [...prev];
+      const cur = copy[lineIdx];
+      if (cur) {
+        cur.variantId = variantId;
+        cur.lotId = '';
+        cur.isCustomLot = false;
+        cur.newLotNumber = '';
+        cur.newLotExpiryDate = '';
+      }
+      return copy;
+    });
+
+    if (prod?.isLotTracked && fromWhId && curLine.productId) {
+      const lots = await fetchLotsForProduct(fromWhId, curLine.productId, variantId);
+      const { lotId, autoPolicy } = getAutoLotForProduct(lots, prod);
+      setLines((prev) => {
+        const copy = [...prev];
+        const cur = copy[lineIdx];
+        if (cur && cur.productId === curLine.productId) {
+          cur.lotId = lotId;
+          cur.autoPolicy = autoPolicy;
+        }
+        return copy;
+      });
+    }
+  };
+
+  // Auto Split across multiple lots if qty exceeds first lot
+  const handleAutoSplitLine = (lineIndex: number, isManual: boolean) => {
+    const lines = isManual ? manualLines : returnLines;
+    const setLines = isManual ? setManualLines : setReturnLines;
+    const currentLine = lines[lineIndex];
+    if (!currentLine) return;
+
+    const fromWhId = isManual ? manualFromWhId : returnFromWhId;
+    const cacheKey = `${fromWhId}_${currentLine.productId}_${currentLine.variantId || 'all'}`;
+    const lots = lotCache[cacheKey] || [];
+    if (lots.length === 0) return;
+
+    const prod = products.find((p) => p.id === currentLine.productId);
+    const policy = prod?.allocationPolicy || (prod?.isExpiryTracked ? 'FEFO' : 'FIFO');
+
+    const sortedLots = [...lots].sort((a, b) => {
+      if (policy === 'FEFO') {
+        const timeA = a.expiryDate ? new Date(a.expiryDate).getTime() : Number.MAX_SAFE_INTEGER;
+        const timeB = b.expiryDate ? new Date(b.expiryDate).getTime() : Number.MAX_SAFE_INTEGER;
+        return timeA - timeB;
+      } else if (policy === 'LIFO') {
+        const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return timeB - timeA;
+      } else {
+        const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return timeA - timeB;
+      }
+    });
+
+    let totalNeeded = currentLine.qtySent;
+    const splitLines: typeof manualLines = [];
+
+    for (const lot of sortedLots) {
+      if (totalNeeded <= 0) break;
+      const lotStock = Math.max(0, lot.qtyAvailable ?? lot.qtyOnHand);
+      if (lotStock <= 0) continue;
+
+      const take = Math.min(totalNeeded, lotStock);
+      splitLines.push({
+        productId: currentLine.productId,
+        variantId: currentLine.variantId,
+        lotId: lot.id,
+        qtySent: take,
+        autoPolicy: policy as any,
+      });
+      totalNeeded -= take;
+    }
+
+    if (totalNeeded > 0) {
+      const last = splitLines[splitLines.length - 1];
+      if (last) {
+        last.qtySent += totalNeeded;
+      } else {
+        splitLines.push({ ...currentLine });
+      }
+    }
+
+    if (splitLines.length > 0) {
+      setLines((prev) => {
+        const copy = [...prev];
+        copy.splice(lineIndex, 1, ...splitLines);
+        return copy;
+      });
+      showToast(`Alokasi kuantitas berhasil dipecah menjadi ${splitLines.length} baris lot sesuai ${policy}.`, 'info');
+    }
+  };
+
+  // Refetch lots when manual transfer source warehouse changes
+  useEffect(() => {
+    if (!manualFromWhId || !isManualModalOpen) return;
+    manualLines.forEach((line, idx) => {
+      if (line.productId) {
+        const prod = products.find((p) => p.id === line.productId);
+        if (prod?.isLotTracked) {
+          fetchLotsForProduct(manualFromWhId, line.productId, line.variantId).then((lots) => {
+            if (!line.lotId && !line.isCustomLot) {
+              const { lotId, autoPolicy } = getAutoLotForProduct(lots, prod);
+              setManualLines((prev) => {
+                const copy = [...prev];
+                if (copy[idx]) {
+                  copy[idx].lotId = lotId;
+                  copy[idx].autoPolicy = autoPolicy;
+                }
+                return copy;
+              });
+            }
+          });
+        }
+      }
+    });
+  }, [manualFromWhId, isManualModalOpen, products, fetchLotsForProduct]);
+
+  // Refetch lots when return transfer source warehouse changes
+  useEffect(() => {
+    if (!returnFromWhId || !isReturnModalOpen) return;
+    returnLines.forEach((line, idx) => {
+      if (line.productId) {
+        const prod = products.find((p) => p.id === line.productId);
+        if (prod?.isLotTracked) {
+          fetchLotsForProduct(returnFromWhId, line.productId, line.variantId).then((lots) => {
+            if (!line.lotId && !line.isCustomLot) {
+              const { lotId, autoPolicy } = getAutoLotForProduct(lots, prod);
+              setReturnLines((prev) => {
+                const copy = [...prev];
+                if (copy[idx]) {
+                  copy[idx].lotId = lotId;
+                  copy[idx].autoPolicy = autoPolicy;
+                }
+                return copy;
+              });
+            }
+          });
+        }
+      }
+    });
+  }, [returnFromWhId, isReturnModalOpen, products, fetchLotsForProduct]);
+
   // Open Manual Transfer Modal
   const handleOpenManual = () => {
-    const fromWh = warehouses[0]?.id || '';
-    const toWh = warehouses[1]?.id || '';
-    setManualFromWhId(fromWh);
-    setManualToWhId(toWh);
+    const defaultOutletId = (activeOutlet && checkedOutlets.some((o) => o.id === activeOutlet.id))
+      ? activeOutlet.id
+      : checkedOutlets[0]?.id || outlets[0]?.id || '';
+
+    const fromOutlet = defaultOutletId;
+    const toOutlet = defaultOutletId;
+
+    const fromWhs = warehouses.filter((w) => w.outletId === fromOutlet);
+    const toWhs = warehouses.filter((w) => w.outletId === toOutlet);
+
+    const initialFromWh = fromWhs[0]?.id || warehouses[0]?.id || '';
+    const initialToWh = toWhs.find((w) => w.id !== initialFromWh)?.id || toWhs[0]?.id || warehouses[0]?.id || '';
+
+    setManualFromOutletId(fromOutlet);
+    setManualFromWhId(initialFromWh);
+    setManualToOutletId(toOutlet);
+    setManualToWhId(initialToWh);
     setManualNotes('');
     setManualLines([{ productId: '', variantId: '', lotId: '', qtySent: 1 }]);
     setIsManualModalOpen(true);
@@ -191,8 +550,12 @@ export default function StockTransfersPage() {
 
   // Submit Manual Transfer
   const handleSubmitManual = async () => {
-    if (!manualFromWhId || !manualToWhId) {
-      showToast('Pilih gudang asal dan gudang tujuan.', 'warning');
+    if (!manualFromOutletId || !manualFromWhId) {
+      showToast('Pilih outlet asal dan gudang asal pengiriman.', 'warning');
+      return;
+    }
+    if (!manualToOutletId || !manualToWhId) {
+      showToast('Pilih outlet tujuan dan gudang tujuan penerimaan.', 'warning');
       return;
     }
     if (manualFromWhId === manualToWhId) {
@@ -201,8 +564,21 @@ export default function StockTransfersPage() {
     }
     const validLines = manualLines.filter((l) => l.productId && l.qtySent > 0);
     if (validLines.length === 0) {
-      showToast('Wajib memasukkan minimal 1 baris item.', 'warning');
+      showToast('Wajib memasukkan minimal 1 baris item dengan kuantitas valid.', 'warning');
       return;
+    }
+
+    // Lot validation check
+    for (let i = 0; i < validLines.length; i++) {
+      const l = validLines[i];
+      if (!l) continue;
+      const prod = products.find((p) => p.id === l.productId);
+      if (prod?.isLotTracked) {
+        if (!l.lotId && !l.newLotNumber?.trim()) {
+          showToast(`Item #${i + 1} (${prod.name}) wajib memilih nomor lot yang ada atau memasukkan nomor lot baru.`, 'warning');
+          return;
+        }
+      }
     }
 
     setSubmitting(true);
@@ -215,6 +591,8 @@ export default function StockTransfersPage() {
           productId: l.productId,
           variantId: l.variantId || undefined,
           lotId: l.lotId || undefined,
+          newLotNumber: l.newLotNumber?.trim() || undefined,
+          newLotExpiryDate: l.newLotExpiryDate || undefined,
           qtySent: Number(l.qtySent),
         })),
       });
@@ -231,10 +609,19 @@ export default function StockTransfersPage() {
 
   // Open Return Modal
   const handleOpenReturn = () => {
-    const fromWh = warehouses[1]?.id || warehouses[0]?.id || '';
-    const toWh = warehouses.find((w) => w.code.includes('DC') || w.code.includes('HUB'))?.id || warehouses[0]?.id || '';
-    setReturnFromWhId(fromWh);
-    setReturnToWhId(toWh);
+    const storeOutlet = (activeOutlet && checkedOutlets.some((o) => o.id === activeOutlet.id))
+      ? activeOutlet.id
+      : checkedOutlets[0]?.id || outlets[0]?.id || '';
+    const storeWhs = warehouses.filter((w) => w.outletId === storeOutlet);
+
+    const dcWh = warehouses.find((w) => Boolean(w.isDistributionCenter)) || warehouses[0];
+    const dcOutlet = dcWh?.outletId || outlets[0]?.id || warehouses[0]?.outletId || '';
+    const dcWhs = warehouses.filter((w) => w.outletId === dcOutlet);
+
+    setReturnFromOutletId(storeOutlet);
+    setReturnFromWhId(storeWhs[0]?.id || warehouses[0]?.id || '');
+    setReturnToOutletId(dcOutlet);
+    setReturnToWhId(dcWhs.find((w) => Boolean(w.isDistributionCenter))?.id || dcWhs[0]?.id || warehouses[0]?.id || '');
     setReturnNotes('');
     setReturnLines([{ productId: '', variantId: '', lotId: '', qtySent: 1 }]);
     setIsReturnModalOpen(true);
@@ -242,14 +629,35 @@ export default function StockTransfersPage() {
 
   // Submit Return Transfer
   const handleSubmitReturn = async () => {
-    if (!returnFromWhId || !returnToWhId) {
-      showToast('Pilih gudang toko dan gudang DC tujuan retur.', 'warning');
+    if (!returnFromOutletId || !returnFromWhId) {
+      showToast('Pilih outlet toko dan gudang toko pengirim retur.', 'warning');
+      return;
+    }
+    if (!returnToOutletId || !returnToWhId) {
+      showToast('Pilih outlet DC dan gudang DC tujuan retur.', 'warning');
+      return;
+    }
+    if (returnFromWhId === returnToWhId) {
+      showToast('Gudang toko dan gudang DC tujuan retur tidak boleh sama.', 'warning');
       return;
     }
     const validLines = returnLines.filter((l) => l.productId && l.qtySent > 0);
     if (validLines.length === 0) {
-      showToast('Pilih minimal 1 item retur.', 'warning');
+      showToast('Pilih minimal 1 item retur dengan kuantitas valid.', 'warning');
       return;
+    }
+
+    // Lot validation check
+    for (let i = 0; i < validLines.length; i++) {
+      const l = validLines[i];
+      if (!l) continue;
+      const prod = products.find((p) => p.id === l.productId);
+      if (prod?.isLotTracked) {
+        if (!l.lotId && !l.newLotNumber?.trim()) {
+          showToast(`Item #${i + 1} (${prod.name}) wajib memilih nomor lot yang ada atau memasukkan nomor lot baru.`, 'warning');
+          return;
+        }
+      }
     }
 
     setSubmitting(true);
@@ -262,6 +670,8 @@ export default function StockTransfersPage() {
           productId: l.productId,
           variantId: l.variantId || undefined,
           lotId: l.lotId || undefined,
+          newLotNumber: l.newLotNumber?.trim() || undefined,
+          newLotExpiryDate: l.newLotExpiryDate || undefined,
           qtySent: Number(l.qtySent),
         })),
       });
@@ -277,43 +687,105 @@ export default function StockTransfersPage() {
   };
 
   // Dispatch Action
-  const handleDispatch = async () => {
+  const handleDispatch = () => {
     if (!detailItem) return;
-    if (!confirm(`Konfirmasi pengiriman Transfer OUT ${detailItem.transferNumber}?\n\nStok gudang asal (${detailItem.fromWarehouse?.name}) akan dipotong secara permanen.`)) return;
+    setConfirmModal({
+      isOpen: true,
+      title: 'Konfirmasi Pengiriman Transfer OUT',
+      message: `Kirim dokumen Transfer OUT ${detailItem.transferNumber}? Stok gudang asal (${detailItem.fromWarehouse?.name}) akan dipotong secara permanen dan status berpindah ke IN_TRANSIT.`,
+      variant: 'primary',
+      confirmLabel: '🚀 Ya, Kirim Sekarang',
+      onConfirm: async () => {
+        setSubmitting(true);
+        try {
+          await api.post(`/inventory/transfers/${detailItem.id}/dispatch`);
+          showToast(`Transfer OUT ${detailItem.transferNumber} berhasil dikirim (IN_TRANSIT).`, 'success');
+          setConfirmModal((prev) => ({ ...prev, isOpen: false }));
+
+          const refreshed = await api.get<StockTransfer>(`/inventory/transfers/${detailItem.id}`);
+          setDetailItem(refreshed);
+          fetchTransfers();
+        } catch (err: any) {
+          showToast(err.message || 'Gagal mengirim transfer', 'error');
+        } finally {
+          setSubmitting(false);
+        }
+      },
+    });
+  };
+
+  // Open Receive Goods Modal
+  const handleOpenReceiveModal = async (transfer: StockTransfer) => {
+    try {
+      const full = await api.get<StockTransfer>(`/inventory/transfers/${transfer.id}`);
+      setReceiveTransferTarget(full);
+      setReceiveNotes('');
+      const initial: Record<string, { qtyReceived: number; qtyFailed: number; failureReason: string }> = {};
+      full.lines.forEach((l) => {
+        initial[l.id] = {
+          qtyReceived: l.qtySent,
+          qtyFailed: 0,
+          failureReason: '',
+        };
+      });
+      setReceiveLinesData(initial);
+      setIsReceiveModalOpen(true);
+    } catch (err: any) {
+      showToast(err.message || 'Gagal memuat dokumen untuk penerimaan', 'error');
+    }
+  };
+
+  // Submit Receive Goods Form
+  const handleSubmitReceive = async () => {
+    if (!receiveTransferTarget) return;
+
+    const payloadLines = Object.entries(receiveLinesData).map(([lineId, data]) => ({
+      lineId,
+      qtyReceived: Number(data.qtyReceived) || 0,
+      qtyFailed: Number(data.qtyFailed) || 0,
+      failureReason: data.failureReason?.trim() || undefined,
+    }));
+
+    for (const pl of payloadLines) {
+      if (pl.qtyFailed > 0 && !pl.failureReason) {
+        showToast('Wajib memberikan alasan kendala untuk barang yang memiliki Qty Gagal / Belum Diterima.', 'warning');
+        return;
+      }
+    }
 
     setSubmitting(true);
     try {
-      await api.post(`/inventory/transfers/${detailItem.id}/dispatch`);
-      showToast(`Transfer OUT ${detailItem.transferNumber} berhasil dikirim (IN_TRANSIT).`, 'success');
+      const endpoint = receiveTransferTarget.isReturnTransfer
+        ? `/inventory/transfers/${receiveTransferTarget.id}/validate-return-in`
+        : `/inventory/transfers/${receiveTransferTarget.id}/receive`;
 
-      const refreshed = await api.get<StockTransfer>(`/inventory/transfers/${detailItem.id}`);
-      setDetailItem(refreshed);
+      const res = await api.post<any>(endpoint, {
+        notes: receiveNotes.trim() || undefined,
+        lines: payloadLines,
+      });
+
+      showToast(
+        res?.message || `Penerimaan transfer ${receiveTransferTarget.transferNumber} berhasil divalidasi dan stok telah disesuaikan!`,
+        'success'
+      );
+      setIsReceiveModalOpen(false);
+
+      if (detailItem && detailItem.id === receiveTransferTarget.id) {
+        const refreshed = await api.get<StockTransfer>(`/inventory/transfers/${receiveTransferTarget.id}`);
+        setDetailItem(refreshed);
+      }
       fetchTransfers();
     } catch (err: any) {
-      showToast(err.message || 'Gagal mengirim transfer', 'error');
+      showToast(err.message || 'Gagal memproses penerimaan barang', 'error');
     } finally {
       setSubmitting(false);
     }
   };
 
-  // Receive Action
-  const handleReceive = async () => {
+  // Receive Action from Detail Modal
+  const handleReceive = () => {
     if (!detailItem) return;
-    if (!confirm(`Konfirmasi validasi penerimaan barang di toko (${detailItem.toWarehouse?.name})?\n\nStok fisik toko akan langsung bertambah.`)) return;
-
-    setSubmitting(true);
-    try {
-      await api.post(`/inventory/transfers/${detailItem.id}/receive`);
-      showToast(`Transfer IN ${detailItem.transferNumber} berhasil diterima dan stok bertambah!`, 'success');
-
-      const refreshed = await api.get<StockTransfer>(`/inventory/transfers/${detailItem.id}`);
-      setDetailItem(refreshed);
-      fetchTransfers();
-    } catch (err: any) {
-      showToast(err.message || 'Gagal memvalidasi penerimaan', 'error');
-    } finally {
-      setSubmitting(false);
-    }
+    handleOpenReceiveModal(detailItem);
   };
 
   // Open Report Failure Modal
@@ -374,43 +846,37 @@ export default function StockTransfersPage() {
   };
 
   // Validate Return OUT (Toko)
-  const handleValidateReturnOut = async () => {
+  const handleValidateReturnOut = () => {
     if (!detailItem) return;
-    if (!confirm('Validasi pengeluaran fisik barang retur dari toko?')) return;
+    setConfirmModal({
+      isOpen: true,
+      title: 'Validasi Pengeluaran Retur Toko',
+      message: `Validasi pengeluaran fisik barang retur dari toko (${detailItem.fromWarehouse?.name})? Stok fisik toko akan langsung dipotong.`,
+      variant: 'warning',
+      confirmLabel: 'Kirim Retur Toko',
+      onConfirm: async () => {
+        setSubmitting(true);
+        try {
+          const res = await api.post<any>(`/inventory/transfers/${detailItem.id}/validate-return-out`);
+          showToast(res.message || 'Fisik retur berhasil divalidasi keluar toko.', 'success');
+          setConfirmModal((prev) => ({ ...prev, isOpen: false }));
 
-    setSubmitting(true);
-    try {
-      const res = await api.post<any>(`/inventory/transfers/${detailItem.id}/validate-return-out`);
-      showToast(res.message || 'Fisik retur berhasil divalidasi keluar toko.', 'success');
-
-      const refreshed = await api.get<StockTransfer>(`/inventory/transfers/${detailItem.id}`);
-      setDetailItem(refreshed);
-      fetchTransfers();
-    } catch (err: any) {
-      showToast(err.message || 'Gagal memvalidasi keluar retur', 'error');
-    } finally {
-      setSubmitting(false);
-    }
+          const refreshed = await api.get<StockTransfer>(`/inventory/transfers/${detailItem.id}`);
+          setDetailItem(refreshed);
+          fetchTransfers();
+        } catch (err: any) {
+          showToast(err.message || 'Gagal memvalidasi keluar retur', 'error');
+        } finally {
+          setSubmitting(false);
+        }
+      },
+    });
   };
 
-  // Validate Return IN (DC)
-  const handleValidateReturnIn = async () => {
+  // Validate Return IN (DC) from Detail Modal
+  const handleValidateReturnIn = () => {
     if (!detailItem) return;
-    if (!confirm('Validasi fisik barang retur tiba di gudang pusat DC?')) return;
-
-    setSubmitting(true);
-    try {
-      const res = await api.post<any>(`/inventory/transfers/${detailItem.id}/validate-return-in`);
-      showToast(res.message || 'Fisik retur diterima di DC dan stok bertambah.', 'success');
-
-      const refreshed = await api.get<StockTransfer>(`/inventory/transfers/${detailItem.id}`);
-      setDetailItem(refreshed);
-      fetchTransfers();
-    } catch (err: any) {
-      showToast(err.message || 'Gagal memvalidasi terima retur', 'error');
-    } finally {
-      setSubmitting(false);
-    }
+    handleOpenReceiveModal(detailItem);
   };
 
   // Assign to Batch
@@ -437,6 +903,91 @@ export default function StockTransfersPage() {
     }
   };
 
+  // Quick Action Helpers from Table Row
+  const handleQuickDispatch = (t: StockTransfer) => {
+    setConfirmModal({
+      isOpen: true,
+      title: 'Konfirmasi Pengiriman Transfer OUT',
+      message: `Kirim dokumen Transfer OUT ${t.transferNumber}? Stok gudang pengirim (${t.fromWarehouse?.name}) akan langsung berkurang dan status berpindah ke IN_TRANSIT.`,
+      variant: 'primary',
+      confirmLabel: '🚀 Ya, Kirim Sekarang',
+      onConfirm: async () => {
+        setSubmitting(true);
+        try {
+          await api.post(`/inventory/transfers/${t.id}/dispatch`);
+          showToast(`Transfer OUT ${t.transferNumber} berhasil diberangkatkan!`, 'success');
+          setConfirmModal((prev) => ({ ...prev, isOpen: false }));
+          fetchTransfers();
+        } catch (err: any) {
+          showToast(err.message || 'Gagal mengirim transfer', 'error');
+        } finally {
+          setSubmitting(false);
+        }
+      },
+    });
+  };
+
+  const handleQuickReceive = (t: StockTransfer) => {
+    handleOpenReceiveModal(t);
+  };
+
+  const handleQuickFailure = async (t: StockTransfer) => {
+    try {
+      const full = await api.get<StockTransfer>(`/inventory/transfers/${t.id}`);
+      setDetailItem(full);
+      setFormError('');
+      setIsFullFailure(true);
+      setFailureReason('');
+      const initialPartial: Record<string, { qty: number; reason: string }> = {};
+      full.lines.forEach((l) => {
+        initialPartial[l.id] = { qty: 0, reason: '' };
+      });
+      setPartialFailureLines(initialPartial);
+      setIsFailureModalOpen(true);
+    } catch (err: any) {
+      showToast(err.message || 'Gagal memuat transfer', 'error');
+    }
+  };
+
+  const handleQuickAssignBatch = async (t: StockTransfer) => {
+    try {
+      const full = await api.get<StockTransfer>(`/inventory/transfers/${t.id}`);
+      setDetailItem(full);
+      setSelectedBatchId('');
+      setFormError('');
+      setIsAssignBatchModalOpen(true);
+    } catch (err: any) {
+      showToast(err.message || 'Gagal memuat transfer', 'error');
+    }
+  };
+
+  const handleQuickValidateReturnOut = (t: StockTransfer) => {
+    setConfirmModal({
+      isOpen: true,
+      title: 'Validasi Pengeluaran Retur Toko',
+      message: `Validasi pengeluaran fisik barang retur dari toko (${t.fromWarehouse?.name})?`,
+      variant: 'warning',
+      confirmLabel: 'Kirim Retur',
+      onConfirm: async () => {
+        setSubmitting(true);
+        try {
+          const res = await api.post<any>(`/inventory/transfers/${t.id}/validate-return-out`);
+          showToast(res.message || 'Fisik retur berhasil divalidasi keluar toko.', 'success');
+          setConfirmModal((prev) => ({ ...prev, isOpen: false }));
+          fetchTransfers();
+        } catch (err: any) {
+          showToast(err.message || 'Gagal memvalidasi keluar retur', 'error');
+        } finally {
+          setSubmitting(false);
+        }
+      },
+    });
+  };
+
+  const handleQuickValidateReturnIn = (t: StockTransfer) => {
+    handleOpenReceiveModal(t);
+  };
+
   // Status Badge UI
   const renderStatusBadge = (status: string, isFailed?: boolean) => {
     if (isFailed) {
@@ -450,7 +1001,7 @@ export default function StockTransfersPage() {
       case 'READY_TO_DISPATCH':
         return <span className="badge badge-info font-medium">Siap Kirim</span>;
       case 'IN_TRANSIT':
-        return <span className="badge badge-primary animate-pulse font-medium">🚚 Dalam Perjalanan</span>;
+        return <span className="badge badge-primary font-medium animate-pulse">🚚 Dalam Perjalanan</span>;
       case 'RECEIVED':
         return <span className="badge badge-success font-medium">✓ Diterima</span>;
       case 'CANCELLED':
@@ -460,299 +1011,471 @@ export default function StockTransfersPage() {
     }
   };
 
+  // Computed KPIs
+  const totalOut = transfers.filter((t) => t.direction === 'OUT').length;
+  const totalIn = transfers.filter((t) => t.direction === 'IN').length;
+  const totalInTransit = transfers.filter((t) => t.status === 'IN_TRANSIT').length;
+  const totalReturns = transfers.filter((t) => t.isReturnTransfer).length;
+
   return (
-    <div className="page-container p-6 space-y-6">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-5 border-[var(--border-subtle)]">
+      <div className="page-header-container">
         <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-[var(--text-main)]">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', fontSize: '13px', color: 'var(--text-muted)' }}>
+            <span>Inventori & Pergudangan</span>
+            <span>/</span>
+            <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>Transfer Stok & Dual Document</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <h1 style={{ fontSize: '24px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
               Transfer Stok Antar-Cabang & Dual Document
             </h1>
-            <span className="badge badge-primary text-xs font-semibold px-2 py-0.5">
+            <span className="badge badge-primary" style={{ fontSize: '11px' }}>
               Dual Document SSoT
             </span>
           </div>
-          <p className="text-sm text-[var(--text-muted)] mt-1">
-            Pengelolaan mutasi stok fisik berpasangan (Transfer OUT di pengirim & Transfer IN di penerima), penanganan gagal kirim, dan retur dual validasi.
+          <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
+            Pengelolaan mutasi stok fisik berpasangan (Transfer OUT di pengirim & Transfer IN di penerima), penanganan gagal kirim armada, dan retur dual validasi.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="page-header-actions">
+          <Link href="/inventory/requisitions" className="btn btn-secondary">
+            📋 Permintaan Toko
+          </Link>
+          <Link href="/inventory/delivery-batches" className="btn btn-secondary">
+            🚚 Batch Armada
+          </Link>
           <button
+            type="button"
             onClick={handleOpenReturn}
-            className="btn btn-secondary flex items-center gap-2 text-xs font-medium"
+            className="btn btn-secondary"
           >
             <span>🔄 + Retur Cabang ke DC</span>
           </button>
           <button
+            type="button"
             onClick={handleOpenManual}
-            className="btn btn-primary flex items-center gap-2 shadow-sm font-medium text-xs"
+            className="btn btn-primary"
           >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
             <span>+ Buat Transfer Manual</span>
           </button>
         </div>
       </div>
 
-      {/* Filter Tabs & Search Bar */}
-      <div className="card p-4 space-y-4">
-        {/* Direction & Return Tabs */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border-subtle)] pb-3">
-          {[
-            { id: 'ALL', label: 'Semua Transfer' },
-            { id: 'OUT', label: '📤 Transfer OUT (Keluar / Pengirim)' },
-            { id: 'IN', label: '📥 Transfer IN (Masuk / Penerima)' },
-            { id: 'RETURN', label: '🔄 Retur Antar-Cabang' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => {
-                setDirectionFilter(tab.id);
-                setPage(1);
-              }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                directionFilter === tab.id
-                  ? 'bg-[var(--brand-ocean)] text-white shadow-sm'
-                  : 'bg-[var(--bg-card)] text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-main)]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Status Pills */}
-        <div className="flex flex-wrap items-center gap-2">
-          {[
-            { id: 'ALL', label: 'Semua Status' },
-            { id: 'READY_TO_DISPATCH', label: 'Siap Kirim' },
-            { id: 'IN_TRANSIT', label: 'Dalam Perjalanan' },
-            { id: 'RECEIVED', label: 'Selesai Diterima' },
-            { id: 'CANCELLED', label: 'Dibatalkan / Gagal' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => {
-                setStatusFilter(tab.id);
-                setPage(1);
-              }}
-              className={`px-2.5 py-1 rounded text-xs transition-colors ${
-                statusFilter === tab.id
-                  ? 'bg-neutral-800 text-white dark:bg-neutral-200 dark:text-neutral-900 font-bold'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Search Input */}
-        <div className="flex flex-col sm:flex-row items-center gap-3">
-          <div className="relative flex-1 w-full">
-            <svg
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Cari nomor dokumen (TRF/RET), nama gudang asal, gudang tujuan, atau catatan..."
-              className="input pl-10 w-full text-sm"
-            />
+      {/* KPI Metrics */}
+      <div className="kpi-grid">
+        <div className="card" style={{ padding: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700, letterSpacing: '0.05em' }}>
+              Total Dokumen Transfer
+            </span>
+            <span style={{ fontSize: '16px' }}>📦</span>
           </div>
-          <button
-            onClick={() => fetchTransfers()}
-            className="btn btn-secondary px-4 text-xs font-medium whitespace-nowrap"
-          >
-            🔄 Muat Ulang
-          </button>
+          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '6px' }}>
+            {total}
+          </div>
+          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+            {transfers.length} termuat pada halaman ini
+          </div>
+        </div>
+
+        <div className="card" style={{ padding: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--brand-ocean)', fontWeight: 700, letterSpacing: '0.05em' }}>
+              📤 Transfer OUT (Keluar)
+            </span>
+            <span style={{ fontSize: '16px' }}>📤</span>
+          </div>
+          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '6px' }}>
+            {totalOut}
+          </div>
+          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+            Dokumen sisi gudang pengirim
+          </div>
+        </div>
+
+        <div className="card" style={{ padding: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--success-text, #10b981)', fontWeight: 700, letterSpacing: '0.05em' }}>
+              📥 Transfer IN (Masuk)
+            </span>
+            <span style={{ fontSize: '16px' }}>📥</span>
+          </div>
+          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--success-text, #10b981)', marginTop: '6px' }}>
+            {totalIn}
+          </div>
+          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+            Dokumen sisi outlet penerima
+          </div>
+        </div>
+
+        <div className="card" style={{ padding: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--warning-text, #f59e0b)', fontWeight: 700, letterSpacing: '0.05em' }}>
+              🚚 Dalam Perjalanan & Retur
+            </span>
+            <span style={{ fontSize: '16px' }}>🚚</span>
+          </div>
+          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--warning-text, #f59e0b)', marginTop: '6px' }}>
+            {totalInTransit}{' '}
+            <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-muted)' }}>
+              ({totalReturns} retur)
+            </span>
+          </div>
+          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+            Armada sedang kirim / validasi
+          </div>
         </div>
       </div>
 
-      {/* Table */}
-      <div className="card overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="table w-full text-left text-sm">
-            <thead className="bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-[var(--text-muted)] font-medium text-xs">
-              <tr>
-                <th className="py-3 px-4">Nomor Transfer</th>
-                <th className="py-3 px-4">Arah Dokumen</th>
-                <th className="py-3 px-4">Gudang Asal</th>
-                <th className="py-3 px-4">Gudang Tujuan</th>
-                <th className="py-3 px-4 text-center">Item</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4">Permintaan / Batch</th>
-                <th className="py-3 px-4 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)]">
-              {loading ? (
-                <tr>
-                  <td colSpan={8} className="py-12 text-center text-[var(--text-muted)]">
-                    <div className="inline-block animate-spin w-6 h-6 border-2 border-[var(--brand-ocean)] border-t-transparent rounded-full mb-2"></div>
-                    <div>Memuat daftar transfer stok...</div>
-                  </td>
-                </tr>
-              ) : transfers.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="py-12 text-center text-[var(--text-muted)]">
-                    <p className="text-base font-medium text-[var(--text-main)]">Tidak ada dokumen transfer yang cocok</p>
-                    <p className="text-xs mt-1">Dokumen transfer otomatis diterbitkan saat Permintaan Barang disetujui DC, atau dapat dibuat manual di atas.</p>
-                  </td>
-                </tr>
-              ) : (
-                transfers.map((t) => {
-                  const totalQty = t.lines.reduce((acc, l) => acc + (Number(l.qtySent) || 0), 0);
-                  return (
-                    <tr
-                      key={t.id}
-                      className="hover:bg-[var(--bg-surface)] transition-colors cursor-pointer"
-                      onClick={() => handleOpenDetail(t)}
-                    >
-                      <td className="py-3.5 px-4 font-mono font-semibold text-[var(--brand-ocean)]">
-                        {t.transferNumber}
-                        {t.isReturnTransfer && (
-                          <span className="badge badge-warning text-[10px] ml-2">Retur</span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span
-                          className={`badge text-[11px] font-bold ${
-                            t.direction === 'OUT'
-                              ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200'
-                              : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200'
-                          }`}
-                        >
-                          {t.direction === 'OUT' ? '📤 Transfer OUT' : '📥 Transfer IN'}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 text-xs font-medium text-[var(--text-main)]">
-                        {t.fromWarehouse?.name}
-                      </td>
-                      <td className="py-3.5 px-4 text-xs font-medium text-[var(--text-main)]">
-                        {t.toWarehouse?.name}
-                      </td>
-                      <td className="py-3.5 px-4 text-center">
-                        <span className="font-bold text-xs">{t.lines.length} SKU</span>
-                        <div className="text-[11px] text-[var(--text-muted)]">({totalQty} pcs)</div>
-                      </td>
-                      <td className="py-3.5 px-4">{renderStatusBadge(t.status, t.deliveryFailed)}</td>
-                      <td className="py-3.5 px-4 text-xs">
-                        {t.requisition?.requisitionNumber && (
-                          <div className="font-mono text-[11px] text-[var(--text-muted)]">
-                            Req: {t.requisition.requisitionNumber}
-                          </div>
-                        )}
-                        {t.deliveryBatch?.batchNumber && (
-                          <div className="font-mono text-[11px] text-amber-600 dark:text-amber-400">
-                            Batch: {t.deliveryBatch.batchNumber}
-                          </div>
-                        )}
-                        {!t.requisition && !t.deliveryBatch && (
-                          <span className="text-[var(--text-muted)] italic text-[11px]">Transfer Langsung</span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          onClick={() => handleOpenDetail(t)}
-                          className="btn btn-secondary py-1 px-2.5 text-xs font-medium"
-                        >
-                          👁️ Periksa
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {total > limit && (
-          <div className="p-4 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--text-muted)]">
-            <div>
-              Menampilkan {Math.min(total, (page - 1) * limit + 1)} - {Math.min(total, page * limit)} dari {total} transfer
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="btn btn-secondary py-1 px-3 text-xs disabled:opacity-40"
-              >
-                ← Sebelumnya
-              </button>
-              <span className="font-medium text-[var(--text-main)]">
-                {page} / {Math.ceil(total / limit)}
-              </span>
-              <button
-                disabled={page >= Math.ceil(total / limit)}
-                onClick={() => setPage((p) => p + 1)}
-                className="btn btn-secondary py-1 px-3 text-xs disabled:opacity-40"
-              >
-                Selanjutnya →
-              </button>
-            </div>
+      {/* Filter Card */}
+      <div className="card" style={{ padding: '16px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          {/* Direction Tabs */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
+            {[
+              { id: 'ALL', label: 'Semua Transfer' },
+              { id: 'OUT', label: '📤 Transfer OUT (Pengirim)' },
+              { id: 'IN', label: '📥 Transfer IN (Penerima)' },
+              { id: 'RETURN', label: '🔄 Retur Antar-Cabang' },
+            ].map((tab) => {
+              const isActive = directionFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setDirectionFilter(tab.id);
+                    setPage(1);
+                  }}
+                  className={`btn btn-sm ${isActive ? 'btn-primary' : 'btn-secondary'}`}
+                  style={{
+                    fontSize: '12px',
+                    borderRadius: 'var(--radius-full)',
+                    padding: '5px 14px',
+                    fontWeight: isActive ? 700 : 500,
+                  }}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
-        )}
+
+          {/* Search and Select Filters */}
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <div style={{ flex: '1 1 260px' }}>
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="🔍 Cari nomor dokumen (TRF/RET), nama gudang asal, tujuan, atau catatan..."
+                className="form-input"
+              />
+            </div>
+
+            <div style={{ minWidth: '220px' }}>
+              <select
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value);
+                  setPage(1);
+                }}
+                className="form-select"
+              >
+                <option value="ALL">Semua Status Mutasi</option>
+                <option value="READY_TO_DISPATCH">Siap Kirim</option>
+                <option value="IN_TRANSIT">🚚 Dalam Perjalanan</option>
+                <option value="RECEIVED">✓ Selesai Diterima</option>
+                <option value="WAITING_APPROVAL">Menunggu Validasi Retur</option>
+                <option value="CANCELLED">Dibatalkan / Gagal Kirim</option>
+              </select>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => fetchTransfers()}
+              className="btn btn-secondary btn-sm"
+            >
+              🔄 Muat Ulang
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Table Container */}
+      <div className="table-container">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Nomor Transfer</th>
+              <th>Arah Dokumen</th>
+              <th>Gudang Asal</th>
+              <th>Gudang Tujuan</th>
+              <th style={{ textAlign: 'center' }}>Item</th>
+              <th>Status</th>
+              <th>Permintaan / Batch</th>
+              <th style={{ textAlign: 'right' }}>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr>
+                <td colSpan={8} style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--text-muted)' }}>
+                  <div style={{ fontSize: '28px', marginBottom: '8px', animation: 'spin 1.5s infinite linear' }}>🔄</div>
+                  <p style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '13px', margin: 0 }}>
+                    Memuat daftar transfer stok...
+                  </p>
+                </td>
+              </tr>
+            ) : transfers.length === 0 ? (
+              <tr>
+                <td colSpan={8} style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--text-muted)' }}>
+                  <div style={{ fontSize: '36px', marginBottom: '8px' }}>📦</div>
+                  <p style={{ fontWeight: 700, color: 'var(--text-main)', fontSize: '14px', marginBottom: '4px' }}>
+                    Tidak ada dokumen transfer yang cocok
+                  </p>
+                  <p style={{ fontSize: '12px', margin: 0, color: 'var(--text-muted)' }}>
+                    Dokumen transfer otomatis diterbitkan saat Permintaan Barang disetujui DC, atau dapat dibuat manual melalui tombol di atas.
+                  </p>
+                </td>
+              </tr>
+            ) : (
+              transfers.map((t) => {
+                const totalQty = t.lines.reduce((acc, l) => acc + (Number(l.qtySent) || 0), 0);
+                const totalReceived = t.lines.reduce((acc, l) => acc + (Number(l.qtyReceived) || 0), 0);
+                const totalFailed = t.lines.reduce((acc, l) => acc + (Number(l.qtyFailed) || 0), 0);
+                return (
+                  <tr
+                    key={t.id}
+                    onClick={() => handleOpenDetail(t)}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <td>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                        {t.transferNumber}
+                      </span>
+                      {t.isReturnTransfer && (
+                        <span className="badge badge-warning" style={{ fontSize: '9.5px', marginLeft: '6px' }}>
+                          Retur
+                        </span>
+                      )}
+                    </td>
+                    <td>
+                      <span
+                        className={`badge ${t.direction === 'OUT' ? 'badge-primary' : 'badge-success'}`}
+                        style={{ fontSize: '11px', fontWeight: 700 }}
+                      >
+                        {t.direction === 'OUT' ? '📤 OUT (Pengirim)' : '📥 IN (Penerima)'}
+                      </span>
+                    </td>
+                    <td>
+                      <strong style={{ color: 'var(--text-main)', fontSize: '13px', display: 'block' }}>
+                        {t.fromWarehouse?.name || '-'}
+                      </strong>
+                      <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                        {t.fromWarehouse?.code || '-'}
+                      </span>
+                    </td>
+                    <td>
+                      <strong style={{ color: 'var(--text-main)', fontSize: '13px', display: 'block' }}>
+                        {t.toWarehouse?.name || '-'}
+                      </strong>
+                      <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                        {t.toWarehouse?.code || '-'}
+                      </span>
+                    </td>
+                    <td style={{ textAlign: 'center' }}>
+                      <strong style={{ fontSize: '13px' }}>{t.lines.length} SKU</strong>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{totalQty} pcs dikirim</div>
+                      {['RECEIVED', 'PARTIALLY_RECEIVED'].includes(t.status) && (
+                        <div style={{ fontSize: '10.5px', marginTop: '2px', fontWeight: 700, color: totalFailed > 0 ? 'var(--color-warning-text)' : 'var(--color-success-text)' }}>
+                          ✓ {totalReceived} diterima {totalFailed > 0 ? `• ⚠️ ${totalFailed} gagal/retur` : ''}
+                        </div>
+                      )}
+                    </td>
+                    <td>{renderStatusBadge(t.status, t.deliveryFailed)}</td>
+                    <td>
+                      {t.requisition?.requisitionNumber && (
+                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-muted)' }}>
+                          Req: {t.requisition.requisitionNumber}
+                        </div>
+                      )}
+                      {t.deliveryBatch?.batchNumber && (
+                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--warning-text, #f59e0b)', fontWeight: 600 }}>
+                          Batch: {t.deliveryBatch.batchNumber}
+                        </div>
+                      )}
+                      {!t.requisition && !t.deliveryBatch && (
+                        <span style={{ color: 'var(--text-muted)', fontStyle: 'italic', fontSize: '11px' }}>
+                          Transfer Langsung
+                        </span>
+                      )}
+                    </td>
+                    <td style={{ textAlign: 'right' }} onClick={(e) => e.stopPropagation()}>
+                      <ActionMenu
+                        size="sm"
+                        align="right"
+                        actions={[
+                          {
+                            label: 'Detail & Surat Jalan',
+                            icon: <span>👁️</span>,
+                            onClick: () => handleOpenDetail(t),
+                          },
+                          ...(t.direction === 'OUT' && !t.isReturnTransfer && ['DRAFT', 'READY_TO_DISPATCH'].includes(t.status) ? [{
+                            label: 'Kirim Sekarang (Dispatch OUT)',
+                            icon: <span>🚀</span>,
+                            variant: 'primary' as const,
+                            onClick: () => handleQuickDispatch(t),
+                          }] : []),
+                          ...(t.direction === 'IN' && !t.isReturnTransfer && ['IN_TRANSIT', 'PARTIALLY_RECEIVED'].includes(t.status) ? [{
+                            label: 'Validasi Terima Barang (Toko)',
+                            icon: <span>✓</span>,
+                            variant: 'success' as const,
+                            onClick: () => handleQuickReceive(t),
+                          }] : []),
+                          ...(t.direction === 'OUT' && !t.isReturnTransfer && ['DRAFT', 'READY_TO_DISPATCH'].includes(t.status) && !t.deliveryBatchId ? [{
+                            label: 'Masukkan ke Batch Armada',
+                            icon: <span>🚚</span>,
+                            onClick: () => handleQuickAssignBatch(t),
+                          }] : []),
+                          ...(t.direction === 'OUT' && t.status === 'IN_TRANSIT' && !t.deliveryFailed ? [{
+                            label: 'Lapor Kendala / Gagal Kirim',
+                            icon: <span>⚠️</span>,
+                            variant: 'danger' as const,
+                            onClick: () => handleQuickFailure(t),
+                          }] : []),
+                          ...(t.isReturnTransfer && t.direction === 'OUT' && t.status === 'WAITING_APPROVAL' ? [{
+                            label: 'Validasi Keluar Retur (Toko)',
+                            icon: <span>🛡️</span>,
+                            variant: 'primary' as const,
+                            onClick: () => handleQuickValidateReturnOut(t),
+                          }] : []),
+                          ...(t.isReturnTransfer && t.direction === 'IN' && t.status === 'IN_TRANSIT' ? [{
+                            label: 'Validasi Terima Retur (DC)',
+                            icon: <span>🏢</span>,
+                            variant: 'success' as const,
+                            onClick: () => handleQuickValidateReturnIn(t),
+                          }] : []),
+                        ]}
+                      />
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+
+        <Pagination
+          currentPage={page}
+          totalItems={total}
+          pageSize={limit}
+          onPageChange={setPage}
+          onPageSizeChange={(newSize) => {
+            setLimit(newSize);
+            setPage(1);
+          }}
+          pageSizeOptions={[10, 25, 50, 100]}
+          itemLabel="transfer"
+        />
       </div>
 
       {/* =====================================================================
-          MODAL: DETAIL TRANSFER & DUAL DOCUMENT ACTION INSPECTOR
+          MODAL 1: DETAIL TRANSFER & DUAL DOCUMENT ACTION INSPECTOR
          ===================================================================== */}
       <ModalPortal isOpen={isDetailOpen && Boolean(detailItem)} onClose={() => setIsDetailOpen(false)}>
         {detailItem && (
           <div
-            className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden text-[var(--text-main)] animate-in fade-in zoom-in-95 duration-150"
+            className="modal-card modal-card-lg"
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              maxHeight: '92vh',
+              padding: 0,
+              overflow: 'hidden',
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border-subtle)',
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: 'var(--shadow-xl)',
+              color: 'var(--text-main)',
+            }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="p-5 border-b border-[var(--border-subtle)] flex items-center justify-between bg-[var(--bg-surface)]">
+            <div
+              className="card-header"
+              style={{
+                padding: '18px 24px',
+                margin: 0,
+                borderBottom: '1px solid var(--border-subtle)',
+                background: 'var(--bg-surface)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-lg font-bold text-[var(--brand-ocean)]">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '18px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
                     {detailItem.transferNumber}
                   </span>
                   <span
-                    className={`badge text-xs font-bold ${
-                      detailItem.direction === 'OUT'
-                        ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200'
-                        : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200'
-                    }`}
+                    className="badge"
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      background: detailItem.direction === 'OUT' ? 'var(--color-info-bg)' : 'var(--color-success-bg)',
+                      color: detailItem.direction === 'OUT' ? 'var(--brand-ocean)' : 'var(--color-success-text)',
+                      border: `1px solid ${detailItem.direction === 'OUT' ? 'rgba(37,99,235,0.2)' : 'rgba(16,185,129,0.2)'}`,
+                    }}
                   >
                     {detailItem.direction === 'OUT' ? '📤 Dokumen Transfer OUT' : '📥 Dokumen Transfer IN'}
                   </span>
                   {renderStatusBadge(detailItem.status, detailItem.deliveryFailed)}
                 </div>
-                <p className="text-xs text-[var(--text-muted)] mt-1">
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
                   Dibuat pada: {new Date(detailItem.createdAt).toLocaleString('id-ID')}
                 </p>
               </div>
-              <button onClick={() => setIsDetailOpen(false)} className="text-xl font-bold p-1">
+              <button
+                type="button"
+                onClick={() => setIsDetailOpen(false)}
+                className="btn btn-ghost btn-sm"
+                style={{ width: '32px', height: '32px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              >
                 ✕
               </button>
             </div>
 
             {/* Body */}
-            <div className="p-6 overflow-y-auto space-y-6 flex-1">
+            <div style={{ padding: '24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '20px', flex: 1 }}>
               {/* Linked Pair Notification Banner */}
               {detailItem.linkedTransfer && (
-                <div className="p-3.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between text-xs">
+                <div
+                  style={{
+                    padding: '14px 18px',
+                    borderRadius: 'var(--radius-md)',
+                    background: 'var(--bg-surface)',
+                    border: '1px solid var(--border-subtle)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    fontSize: '12.5px',
+                  }}
+                >
                   <div>
-                    <span className="text-[var(--text-muted)]">Dokumen Pasangan (Dual Document): </span>
-                    <span className="font-mono font-bold text-[var(--brand-ocean)]">
+                    <span style={{ color: 'var(--text-muted)' }}>Dokumen Pasangan (Dual Document): </span>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, color: 'var(--brand-ocean)' }}>
                       {detailItem.linkedTransfer.transferNumber}
                     </span>{' '}
                     ({detailItem.linkedTransfer.direction === 'OUT' ? 'Gudang Pengirim' : 'Toko Penerima'})
@@ -763,96 +1486,229 @@ export default function StockTransfersPage() {
                 </div>
               )}
 
-              {/* Failure Alert Banner */}
-              {detailItem.deliveryFailed && (
-                <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs space-y-1">
-                  <div className="font-bold flex items-center gap-1.5">
-                    <span>⚠️ Kendala Pengiriman Terdata (Gagal Kirim)</span>
+              {/* Failure Alert Banner / Penanda Pengirim & Penerima */}
+              {(detailItem.deliveryFailed || detailItem.lines.some((l) => Number(l.qtyFailed) > 0)) && (
+                <div
+                  style={{
+                    padding: '16px',
+                    borderRadius: 'var(--radius-md)',
+                    background: 'var(--color-danger-bg)',
+                    border: '1px solid rgba(239,68,68,0.25)',
+                    color: 'var(--color-danger-text)',
+                    fontSize: '12.5px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '6px',
+                  }}
+                >
+                  <div style={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span>⚠️ Penanda Barang: Ada Kendala / Gagal Kirim / Selisih Terima</span>
                   </div>
-                  <div>Alasan: {detailItem.failureReason || 'Kendala armada di jalan'}</div>
+                  <div>Alasan: {detailItem.failureReason || 'Sebagian barang tidak diterima di gudang tujuan'}</div>
                   {detailItem.failedAt && (
-                    <div className="text-[11px] opacity-80">Waktu: {new Date(detailItem.failedAt).toLocaleString('id-ID')}</div>
+                    <div style={{ fontSize: '11px', opacity: 0.85 }}>
+                      Waktu Pelaporan/Validasi: {new Date(detailItem.failedAt).toLocaleString('id-ID')}
+                    </div>
                   )}
+                  <div style={{ fontSize: '11.5px', marginTop: '2px', padding: '6px 10px', background: 'rgba(239,68,68,0.08)', borderRadius: 'var(--radius-sm)' }}>
+                    💡 <strong>Penanda Pihak Pengirim ({detailItem.fromWarehouse?.name}):</strong> Qty barang yang gagal/selisih otomatis dicatat untuk diretur, dan saldo fisik inventaris gudang pengirim telah disesuaikan/direverse.
+                  </div>
                 </div>
               )}
 
               {/* Origin and Destination Details */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs">
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                  gap: '16px',
+                  padding: '16px 18px',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--bg-surface)',
+                  border: '1px solid var(--border-subtle)',
+                  fontSize: '12.5px',
+                }}
+              >
                 <div>
-                  <div className="text-[var(--text-muted)]">Gudang Asal (Pengirim)</div>
-                  <div className="font-bold text-sm text-[var(--text-main)] mt-0.5">{detailItem.fromWarehouse?.name}</div>
-                  <div className="text-[11px] text-[var(--text-muted)]">Kode: {detailItem.fromWarehouse?.code}</div>
-                </div>
-                <div>
-                  <div className="text-[var(--text-muted)]">Gudang Tujuan (Penerima)</div>
-                  <div className="font-bold text-sm text-[var(--text-main)] mt-0.5">{detailItem.toWarehouse?.name}</div>
-                  <div className="text-[11px] text-[var(--text-muted)]">Kode: {detailItem.toWarehouse?.code}</div>
-                </div>
-                <div>
-                  <div className="text-[var(--text-muted)]">Waktu Pengiriman</div>
-                  <div className="font-medium text-xs mt-0.5">
-                    {detailItem.dispatchDate ? new Date(detailItem.dispatchDate).toLocaleString('id-ID') : 'Belum Berangkat'}
+                  <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>
+                    📤 Gudang Asal (Pengirim)
+                  </div>
+                  <div style={{ fontWeight: 800, fontSize: '14.5px', color: 'var(--text-main)', marginTop: '4px' }}>
+                    {detailItem.fromWarehouse?.name}
+                  </div>
+                  <div style={{ fontSize: '12px', color: 'var(--brand-ocean)', fontWeight: 600, marginTop: '2px' }}>
+                    🏢 Outlet: {warehouses.find((w) => w.id === detailItem.fromWarehouseId)?.outlet?.name || detailItem.fromWarehouse?.code}
+                  </div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', marginTop: '1px' }}>
+                    Kode Gudang: {detailItem.fromWarehouse?.code}
                   </div>
                 </div>
+
                 <div>
-                  <div className="text-[var(--text-muted)]">Waktu Penerimaan</div>
-                  <div className="font-medium text-xs mt-0.5">
-                    {detailItem.receiveDate ? new Date(detailItem.receiveDate).toLocaleString('id-ID') : 'Belum Diterima'}
+                  <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>
+                    📥 Gudang Tujuan (Penerima)
+                  </div>
+                  <div style={{ fontWeight: 800, fontSize: '14.5px', color: 'var(--text-main)', marginTop: '4px' }}>
+                    {detailItem.toWarehouse?.name}
+                  </div>
+                  <div style={{ fontSize: '12px', color: 'var(--brand-ocean)', fontWeight: 600, marginTop: '2px' }}>
+                    🏢 Outlet: {warehouses.find((w) => w.id === detailItem.toWarehouseId)?.outlet?.name || detailItem.toWarehouse?.code}
+                  </div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', marginTop: '1px' }}>
+                    Kode Gudang: {detailItem.toWarehouse?.code}
+                  </div>
+                </div>
+
+                <div>
+                  <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>
+                    Waktu Keberangkatan
+                  </div>
+                  <div style={{ fontWeight: 600, fontSize: '13px', marginTop: '4px' }}>
+                    {detailItem.dispatchDate ? (
+                      <span style={{ color: 'var(--brand-ocean)', fontWeight: 700 }}>
+                        {new Date(detailItem.dispatchDate).toLocaleString('id-ID')}
+                      </span>
+                    ) : (
+                      <span style={{ color: 'var(--text-muted)' }}>Belum Berangkat</span>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>
+                    Waktu Penerimaan
+                  </div>
+                  <div style={{ fontWeight: 600, fontSize: '13px', marginTop: '4px' }}>
+                    {detailItem.receiveDate ? (
+                      <span style={{ color: 'var(--color-success-text, #10b981)', fontWeight: 700 }}>
+                        {new Date(detailItem.receiveDate).toLocaleString('id-ID')}
+                      </span>
+                    ) : (
+                      <span style={{ color: 'var(--text-muted)' }}>Belum Diterima</span>
+                    )}
                   </div>
                 </div>
               </div>
 
               {/* Items Table */}
-              <div className="space-y-3">
-                <h3 className="text-sm font-bold flex items-center gap-2">
-                  <span>📦 Rincian Barang Fisik</span>
-                  <span className="badge badge-secondary text-xs">{detailItem.lines.length} Baris SKU</span>
-                </h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <h3 style={{ fontSize: '14px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span>📦 Rincian Barang Fisik</span>
+                  </h3>
+                  <span className="badge badge-secondary" style={{ fontSize: '11px' }}>
+                    {detailItem.lines.length} Baris SKU
+                  </span>
+                </div>
 
-                <div className="border border-[var(--border-subtle)] rounded-lg overflow-hidden">
-                  <table className="table w-full text-left text-xs">
-                    <thead className="bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-[var(--text-muted)]">
+                <div className="table-container" style={{ margin: 0 }}>
+                  <table className="data-table">
+                    <thead>
                       <tr>
-                        <th className="py-2.5 px-3 w-8 text-center">#</th>
-                        <th className="py-2.5 px-3">Produk & SKU</th>
-                        <th className="py-2.5 px-3">Varian</th>
-                        <th className="py-2.5 px-3">Lot / Batch</th>
-                        <th className="py-2.5 px-3 w-24 text-center">Qty Dikirim</th>
-                        <th className="py-2.5 px-3 w-24 text-center">Qty Diterima</th>
-                        <th className="py-2.5 px-3 w-24 text-center">Qty Gagal</th>
+                        <th style={{ width: '36px', textAlign: 'center' }}>#</th>
+                        <th>Produk & SKU</th>
+                        <th>Varian</th>
+                        <th>Lot / Batch</th>
+                        <th style={{ width: '90px', textAlign: 'center' }}>Qty Dikirim</th>
+                        <th style={{ width: '100px', textAlign: 'center' }}>Qty Diterima</th>
+                        <th style={{ width: '130px', textAlign: 'center' }}>Qty Gagal & Retur</th>
+                        <th style={{ width: '130px', textAlign: 'center' }}>Status Baris</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[var(--border-subtle)]">
-                      {detailItem.lines.map((line, idx) => (
-                        <tr key={line.id} className="hover:bg-[var(--bg-surface)]">
-                          <td className="py-2.5 px-3 text-center text-[var(--text-muted)]">{idx + 1}</td>
-                          <td className="py-2.5 px-3 font-medium text-[var(--text-main)]">
-                            {line.product?.name}
-                            <div className="text-[11px] text-[var(--text-muted)] font-mono">{line.product?.sku}</div>
-                          </td>
-                          <td className="py-2.5 px-3">
-                            {line.variant ? (
-                              <span className="font-semibold text-amber-600 dark:text-amber-400">
-                                {line.variant.variantName}
-                              </span>
-                            ) : (
-                              <span className="text-[var(--text-muted)] italic">-</span>
-                            )}
-                          </td>
-                          <td className="py-2.5 px-3 font-mono">
-                            {line.lot ? line.lot.lotNumber : <span className="text-[var(--text-muted)]">-</span>}
-                          </td>
-                          <td className="py-2.5 px-3 text-center font-bold text-[var(--text-main)]">
-                            {line.qtySent}
-                          </td>
-                          <td className="py-2.5 px-3 text-center font-bold text-emerald-600">
-                            {line.qtyReceived || 0}
-                          </td>
-                          <td className="py-2.5 px-3 text-center font-bold text-red-500">
-                            {line.qtyFailed || 0}
-                          </td>
-                        </tr>
-                      ))}
+                    <tbody>
+                      {detailItem.lines.map((line, idx) => {
+                        const isReceivedState = ['RECEIVED', 'PARTIALLY_RECEIVED'].includes(detailItem.status);
+                        const hasFailed = Number(line.qtyFailed) > 0;
+                        const isFull = isReceivedState && Number(line.qtyReceived) === Number(line.qtySent) && !hasFailed;
+
+                        return (
+                          <tr key={line.id}>
+                            <td style={{ textAlign: 'center', color: 'var(--text-muted)' }}>{idx + 1}</td>
+                            <td>
+                              <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>{line.product?.name}</div>
+                              <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>{line.product?.sku}</div>
+                            </td>
+                            <td>
+                              {line.variant ? (
+                                <span style={{ fontWeight: 700, color: 'var(--color-warning-text)' }}>
+                                  {line.variant.variantName}
+                                </span>
+                              ) : (
+                                <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>-</span>
+                              )}
+                            </td>
+                            <td style={{ fontFamily: 'var(--font-mono)' }}>
+                              {line.lot ? `Lot #${line.lot.lotNumber}` : <span style={{ color: 'var(--text-muted)' }}>-</span>}
+                            </td>
+                            <td style={{ textAlign: 'center', fontWeight: 800, color: 'var(--text-main)', fontSize: '13px' }}>
+                              {line.qtySent}
+                            </td>
+                            <td style={{ textAlign: 'center' }}>
+                              {isReceivedState ? (
+                                <span
+                                  className="badge badge-success"
+                                  style={{ fontWeight: 800, fontSize: '12px' }}
+                                >
+                                  ✓ {line.qtyReceived || 0}
+                                </span>
+                              ) : (
+                                <span style={{ color: 'var(--text-muted)' }}>-</span>
+                              )}
+                            </td>
+                            <td style={{ textAlign: 'center' }}>
+                              {hasFailed ? (
+                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}>
+                                  <span className="badge badge-danger" style={{ fontWeight: 800, fontSize: '11px' }}>
+                                    ⚠️ {line.qtyFailed} pcs
+                                  </span>
+                                  {line.failureReason && (
+                                    <span style={{ fontSize: '10px', color: 'var(--color-danger-text)', fontStyle: 'italic' }}>
+                                      "{line.failureReason}"
+                                    </span>
+                                  )}
+                                  <span style={{ fontSize: '9.5px', color: 'var(--text-muted)' }}>
+                                    🔄 Diretur ke pengirim
+                                  </span>
+                                </div>
+                              ) : (
+                                <span style={{ color: 'var(--text-muted)' }}>0</span>
+                              )}
+                            </td>
+                            <td style={{ textAlign: 'center' }}>
+                              {isFull && (
+                                <span className="badge badge-success" style={{ fontSize: '10.5px' }}>
+                                  ✓ Diterima Penuh
+                                </span>
+                              )}
+                              {isReceivedState && hasFailed && Number(line.qtyReceived) > 0 && (
+                                <span className="badge badge-warning" style={{ fontSize: '10.5px' }}>
+                                  ⚠️ Terima Sebagian
+                                </span>
+                              )}
+                              {isReceivedState && hasFailed && Number(line.qtyReceived) === 0 && (
+                                <span className="badge badge-danger" style={{ fontSize: '10.5px' }}>
+                                  ❌ Ditolak Total
+                                </span>
+                              )}
+                              {detailItem.status === 'IN_TRANSIT' && (
+                                <span className="badge badge-info" style={{ fontSize: '10.5px' }}>
+                                  ⏳ Dalam Perjalanan
+                                </span>
+                              )}
+                              {['DRAFT', 'READY_TO_DISPATCH', 'WAITING_APPROVAL'].includes(detailItem.status) && (
+                                <span className="badge badge-secondary" style={{ fontSize: '10.5px' }}>
+                                  📦 Menunggu Kirim
+                                </span>
+                              )}
+                              {detailItem.status === 'CANCELLED' && (
+                                <span className="badge badge-danger" style={{ fontSize: '10.5px' }}>
+                                  ❌ Dibatalkan
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -860,24 +1716,36 @@ export default function StockTransfersPage() {
             </div>
 
             {/* Footer Actions */}
-            <div className="p-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3 bg-[var(--bg-surface)]">
+            <div
+              style={{
+                padding: '16px 24px',
+                borderTop: '1px solid var(--border-subtle)',
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+                background: 'var(--bg-surface)',
+              }}
+            >
               <button
                 type="button"
                 onClick={() => setIsDetailOpen(false)}
-                className="btn btn-secondary text-xs"
+                className="btn btn-secondary"
               >
                 Tutup
               </button>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
                 {/* 1. Transfer OUT Actions */}
                 {detailItem.direction === 'OUT' && !detailItem.isReturnTransfer && (
                   <>
                     {/* Add to batch if ready and not yet in batch */}
                     {['DRAFT', 'READY_TO_DISPATCH'].includes(detailItem.status) && !detailItem.deliveryBatchId && (
                       <button
+                        type="button"
                         onClick={() => setIsAssignBatchModalOpen(true)}
-                        className="btn btn-secondary text-xs font-medium"
+                        className="btn btn-secondary"
                       >
                         🚚 Masukkan ke Batch Armada
                       </button>
@@ -886,9 +1754,11 @@ export default function StockTransfersPage() {
                     {/* Dispatch Transfer OUT */}
                     {['DRAFT', 'READY_TO_DISPATCH'].includes(detailItem.status) && (
                       <button
+                        type="button"
                         disabled={submitting}
                         onClick={handleDispatch}
-                        className="btn btn-primary text-xs font-bold px-4 shadow-sm"
+                        className="btn btn-primary"
+                        style={{ fontWeight: 700 }}
                       >
                         🚀 Kirim Sekarang (Dispatch OUT)
                       </button>
@@ -897,8 +1767,9 @@ export default function StockTransfersPage() {
                     {/* Report Failure if In Transit */}
                     {detailItem.status === 'IN_TRANSIT' && !detailItem.deliveryFailed && (
                       <button
+                        type="button"
                         onClick={handleOpenFailureModal}
-                        className="btn btn-danger text-xs font-medium"
+                        className="btn btn-danger"
                       >
                         ⚠️ Lapor Gagal Kirim
                       </button>
@@ -911,9 +1782,11 @@ export default function StockTransfersPage() {
                   <>
                     {['IN_TRANSIT', 'PARTIALLY_RECEIVED'].includes(detailItem.status) && (
                       <button
+                        type="button"
                         disabled={submitting}
                         onClick={handleReceive}
-                        className="btn btn-success text-xs font-bold px-4 shadow-sm"
+                        className="btn btn-primary"
+                        style={{ background: 'var(--color-success)', borderColor: 'var(--color-success)', fontWeight: 700 }}
                       >
                         ✓ Validasi Terima Barang (Toko)
                       </button>
@@ -926,9 +1799,11 @@ export default function StockTransfersPage() {
                   <>
                     {detailItem.direction === 'OUT' && detailItem.status === 'WAITING_APPROVAL' && (
                       <button
+                        type="button"
                         disabled={submitting}
                         onClick={handleValidateReturnOut}
-                        className="btn btn-primary text-xs font-bold px-4"
+                        className="btn btn-primary"
+                        style={{ fontWeight: 700 }}
                       >
                         🛡️ Validasi Keluar Retur (Toko)
                       </button>
@@ -936,9 +1811,11 @@ export default function StockTransfersPage() {
 
                     {detailItem.direction === 'IN' && detailItem.status === 'IN_TRANSIT' && (
                       <button
+                        type="button"
                         disabled={submitting}
                         onClick={handleValidateReturnIn}
-                        className="btn btn-success text-xs font-bold px-4"
+                        className="btn btn-primary"
+                        style={{ background: 'var(--color-success)', borderColor: 'var(--color-success)', fontWeight: 700 }}
                       >
                         🏢 Validasi Terima Retur (DC)
                       </button>
@@ -956,104 +1833,201 @@ export default function StockTransfersPage() {
          ===================================================================== */}
       <ModalPortal isOpen={isFailureModalOpen} onClose={() => !submitting && setIsFailureModalOpen(false)}>
         <div
-          className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl shadow-2xl w-full max-w-lg p-6 space-y-4 text-[var(--text-main)] animate-in fade-in zoom-in-95 duration-150"
+          className="modal-card"
+          style={{
+            width: '100%',
+            maxWidth: '560px',
+            maxHeight: '90vh',
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+            padding: 0,
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-xl)',
+            color: 'var(--text-main)',
+          }}
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-red-500/10 text-red-500 flex items-center justify-center font-bold text-lg">
-              ⚠️
-            </div>
-            <div>
-              <h3 className="font-bold text-base text-red-600 dark:text-red-400">Lapor Kendala Pengiriman (Gagal Kirim)</h3>
-              <p className="text-xs text-[var(--text-muted)]">Pengembalian saldo stok DC otomatis</p>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex items-center gap-4 text-xs">
-              <label className="flex items-center gap-2 cursor-pointer font-medium">
-                <input
-                  type="radio"
-                  name="failureMode"
-                  checked={isFullFailure}
-                  onChange={() => setIsFullFailure(true)}
-                  className="radio"
-                />
-                Gagal Kirim Total (Seluruh Pengiriman Dibatalkan)
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer font-medium">
-                <input
-                  type="radio"
-                  name="failureMode"
-                  checked={!isFullFailure}
-                  onChange={() => setIsFullFailure(false)}
-                  className="radio"
-                />
-                Gagal Kirim Parsial (Sebagian Item Rusak / Hilang)
-              </label>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-                Alasan Kendala Pengiriman Wajib *
-              </label>
-              <textarea
-                rows={2}
-                value={failureReason}
-                onChange={(e) => setFailureReason(e.target.value)}
-                placeholder="Contoh: Armada mengalami kendala mesin / barang basah / toko tutup..."
-                className="input w-full text-xs"
-              />
-            </div>
-
-            {/* Partial breakdown */}
-            {!isFullFailure && detailItem && (
-              <div className="space-y-2 border-t pt-2 border-[var(--border-subtle)]">
-                <label className="text-xs font-bold text-[var(--text-main)]">
-                  Input Kuantitas Gagal per Baris:
-                </label>
-                <div className="max-h-48 overflow-y-auto divide-y divide-[var(--border-subtle)] border rounded-lg">
-                  {detailItem.lines.map((l) => (
-                    <div key={l.id} className="p-2.5 flex items-center justify-between text-xs gap-3">
-                      <div className="flex-1">
-                        <div className="font-medium">{l.product?.name}</div>
-                        <div className="text-[11px] text-[var(--text-muted)]">Dikirim: {l.qtySent} pcs</div>
-                      </div>
-                      <div className="w-24">
-                        <input
-                          type="number"
-                          min="0"
-                          max={l.qtySent}
-                          value={partialFailureLines[l.id]?.qty || 0}
-                          onChange={(e) => {
-                            const val = Math.min(l.qtySent, Math.max(0, Number(e.target.value)));
-                            setPartialFailureLines((prev) => ({
-                              ...prev,
-                              [l.id]: { qty: val, reason: prev[l.id]?.reason || '' },
-                            }));
-                          }}
-                          className="input w-full text-xs text-center font-bold text-red-500 py-1"
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+          {/* Header */}
+          <div
+            className="card-header"
+            style={{
+              padding: '16px 20px',
+              margin: 0,
+              borderBottom: '1px solid var(--border-subtle)',
+              background: 'var(--bg-surface)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--color-danger-bg)',
+                  color: 'var(--color-danger-text)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '18px',
+                  flexShrink: 0,
+                }}
+              >
+                ⚠️
               </div>
-            )}
-          </div>
-
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
+              <div>
+                <h3 style={{ fontSize: '15px', fontWeight: 800, color: 'var(--color-danger-text)', margin: 0 }}>
+                  Lapor Kendala Pengiriman (Gagal Kirim)
+                </h3>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
+                  Stok DC otomatis disesuaikan sesuai laporan kendala.
+                </p>
+              </div>
+            </div>
             <button
+              type="button"
               disabled={submitting}
               onClick={() => setIsFailureModalOpen(false)}
-              className="btn btn-secondary text-xs"
+              className="btn btn-ghost btn-sm"
+              style={{ padding: '6px 10px', height: '32px', minHeight: 'unset' }}
+            >
+              ✕
+            </button>
+          </div>
+
+          {/* Body */}
+          <div style={{ padding: '20px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '16px', flex: 1 }}>
+            {formError && (
+              <div
+                style={{
+                  padding: '12px 14px',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--color-danger-bg)',
+                  border: '1px solid rgba(239,68,68,0.25)',
+                  color: 'var(--color-danger-text)',
+                  fontSize: '12.5px',
+                  fontWeight: 600,
+                }}
+              >
+                {formError}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 600 }}>
+                  <input
+                    type="radio"
+                    name="failureMode"
+                    checked={isFullFailure}
+                    onChange={() => setIsFullFailure(true)}
+                  />
+                  Gagal Kirim Total (Seluruh Pengiriman Dibatalkan)
+                </label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 600 }}>
+                  <input
+                    type="radio"
+                    name="failureMode"
+                    checked={!isFullFailure}
+                    onChange={() => setIsFullFailure(false)}
+                  />
+                  Gagal Kirim Parsial (Sebagian Item Rusak / Hilang)
+                </label>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
+                  Alasan Kendala Pengiriman Wajib *
+                </label>
+                <textarea
+                  rows={3}
+                  value={failureReason}
+                  onChange={(e) => setFailureReason(e.target.value)}
+                  placeholder="Contoh: Armada mengalami kendala mesin / barang basah / toko tutup..."
+                  className="form-input"
+                  style={{ width: '100%', fontSize: '13px' }}
+                />
+              </div>
+
+              {/* Partial breakdown */}
+              {!isFullFailure && detailItem && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderTop: '1px solid var(--border-subtle)', paddingTop: '10px' }}>
+                  <label style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--text-main)' }}>
+                    Input Kuantitas Gagal per Baris:
+                  </label>
+                  <div style={{ maxHeight: '180px', overflowY: 'auto', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)' }}>
+                    {detailItem.lines.map((l) => (
+                      <div
+                        key={l.id}
+                        style={{
+                          padding: '10px 14px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          fontSize: '12.5px',
+                          borderBottom: '1px solid var(--border-subtle)',
+                        }}
+                      >
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontWeight: 600 }}>{l.product?.name}</div>
+                          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Dikirim: {l.qtySent} pcs</div>
+                        </div>
+                        <div style={{ width: '100px' }}>
+                          <input
+                            type="number"
+                            min="0"
+                            max={l.qtySent}
+                            value={partialFailureLines[l.id]?.qty || 0}
+                            onChange={(e) => {
+                              const val = Math.min(l.qtySent, Math.max(0, Number(e.target.value)));
+                              setPartialFailureLines((prev) => ({
+                                ...prev,
+                                [l.id]: { qty: val, reason: prev[l.id]?.reason || '' },
+                              }));
+                            }}
+                            className="form-input"
+                            style={{ width: '100%', textAlign: 'center', fontWeight: 800, color: 'var(--color-danger-text)' }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Footer */}
+          <div
+            style={{
+              padding: '16px 20px',
+              borderTop: '1px solid var(--border-subtle)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              gap: '12px',
+              background: 'var(--bg-surface)',
+            }}
+          >
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => setIsFailureModalOpen(false)}
+              className="btn btn-secondary"
             >
               Batal
             </button>
             <button
+              type="button"
               disabled={submitting}
               onClick={handleSubmitFailure}
-              className="btn btn-danger text-xs font-bold px-4"
+              className="btn btn-danger"
+              style={{ fontWeight: 700 }}
             >
               {submitting ? 'Memproses...' : 'Konfirmasi Lapor Gagal Kirim'}
             </button>
@@ -1066,37 +2040,117 @@ export default function StockTransfersPage() {
          ===================================================================== */}
       <ModalPortal isOpen={isAssignBatchModalOpen} onClose={() => setIsAssignBatchModalOpen(false)}>
         <div
-          className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl shadow-2xl w-full max-w-md p-6 space-y-4 text-[var(--text-main)] animate-in fade-in zoom-in-95 duration-150"
+          className="modal-card"
+          style={{
+            width: '100%',
+            maxWidth: '500px',
+            maxHeight: '90vh',
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+            padding: 0,
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-xl)',
+            color: 'var(--text-main)',
+          }}
           onClick={(e) => e.stopPropagation()}
         >
-          <h3 className="font-bold text-base">Masukkan Dokumen OUT ke Batch Armada</h3>
-          <p className="text-xs text-[var(--text-muted)]">
-            Pilih batch pengiriman aktif yang sedang dalam persiapan muat:
-          </p>
-
-          <div>
-            <select
-              value={selectedBatchId}
-              onChange={(e) => setSelectedBatchId(e.target.value)}
-              className="input w-full text-xs font-medium"
+          {/* Header */}
+          <div
+            className="card-header"
+            style={{
+              padding: '16px 20px',
+              margin: 0,
+              borderBottom: '1px solid var(--border-subtle)',
+              background: 'var(--bg-surface)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div>
+              <h3 style={{ fontSize: '15px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+                Masukkan Dokumen OUT ke Batch Armada
+              </h3>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
+                Pilih batch armada pengiriman aktif yang sedang dalam persiapan muat
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsAssignBatchModalOpen(false)}
+              className="btn btn-ghost btn-sm"
+              style={{ padding: '6px 10px', height: '32px', minHeight: 'unset' }}
             >
-              <option value="">-- Pilih Batch Armada Aktif --</option>
-              {activeBatches.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.batchNumber} - {b.vehicleNumber} ({b.driverName})
-                </option>
-              ))}
-            </select>
+              ✕
+            </button>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
-            <button onClick={() => setIsAssignBatchModalOpen(false)} className="btn btn-secondary text-xs">
+          {/* Body */}
+          <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {formError && (
+              <div
+                style={{
+                  padding: '10px 14px',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--color-danger-bg)',
+                  border: '1px solid rgba(239,68,68,0.25)',
+                  color: 'var(--color-danger-text)',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                }}
+              >
+                {formError}
+              </div>
+            )}
+
+            <div>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
+                Pilih Batch Armada Aktif *
+              </label>
+              <select
+                value={selectedBatchId}
+                onChange={(e) => setSelectedBatchId(e.target.value)}
+                className="form-select"
+                style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
+              >
+                <option value="">-- Pilih Batch Armada Aktif --</option>
+                {activeBatches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.batchNumber} - {b.vehicleNumber} ({b.driverName})
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Footer */}
+          <div
+            style={{
+              padding: '16px 20px',
+              borderTop: '1px solid var(--border-subtle)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              gap: '12px',
+              background: 'var(--bg-surface)',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setIsAssignBatchModalOpen(false)}
+              className="btn btn-secondary"
+            >
               Batal
             </button>
             <button
+              type="button"
               disabled={submitting || !selectedBatchId}
               onClick={handleAssignToBatch}
-              className="btn btn-primary text-xs font-bold px-4"
+              className="btn btn-primary"
+              style={{ fontWeight: 700 }}
             >
               Simpan ke Batch
             </button>
@@ -1105,154 +2159,601 @@ export default function StockTransfersPage() {
       </ModalPortal>
 
       {/* =====================================================================
-          SUB-MODAL: FORM TRANSFER MANUAL
+          MODAL 4: FORM TRANSFER STOK MANUAL (OUTLET -> GUDANG)
          ===================================================================== */}
       <ModalPortal isOpen={isManualModalOpen} onClose={() => !submitting && setIsManualModalOpen(false)}>
         <div
-          className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden text-[var(--text-main)] animate-in fade-in zoom-in-95 duration-150"
+          className="modal-card modal-card-lg"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            maxHeight: '92vh',
+            padding: 0,
+            overflow: 'hidden',
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-xl)',
+            color: 'var(--text-main)',
+          }}
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="p-5 border-b border-[var(--border-subtle)] flex items-center justify-between bg-[var(--bg-surface)]">
-            <h2 className="text-base font-bold">Buat Dokumen Transfer Stok Manual</h2>
-            <button onClick={() => setIsManualModalOpen(false)} className="text-xl font-bold p-1">
+          {/* Header */}
+          <div
+            className="card-header"
+            style={{
+              padding: '18px 24px',
+              margin: 0,
+              borderBottom: '1px solid var(--border-subtle)',
+              background: 'var(--bg-surface)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontSize: '18px' }}>📤</span>
+                <h2 style={{ fontSize: '17px', fontWeight: 800, margin: 0 }}>Buat Dokumen Transfer Stok Manual</h2>
+                <span className="badge badge-primary" style={{ fontSize: '11px' }}>Dual Document OUT/IN</span>
+              </div>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
+                Pindahkan stok antar-outlet atau antar-gudang cabang dengan hierarki pemilihan outlet terlebih dahulu.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => setIsManualModalOpen(false)}
+              className="btn btn-ghost btn-sm"
+              style={{ width: '32px', height: '32px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            >
               ✕
             </button>
           </div>
 
-          <div className="p-6 overflow-y-auto space-y-4 flex-1">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">Gudang Asal *</label>
-                <select
-                  value={manualFromWhId}
-                  onChange={(e) => setManualFromWhId(e.target.value)}
-                  className="input w-full text-xs font-medium"
-                >
-                  {warehouses.map((wh) => (
-                    <option key={wh.id} value={wh.id}>
-                      {wh.name} ({wh.code})
-                    </option>
-                  ))}
-                </select>
+          {/* Body */}
+          <div style={{ padding: '24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '20px', flex: 1 }}>
+            {/* Hierarchical Outlet & Warehouse Selection */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '16px' }}>
+              {/* Box Asal */}
+              <div
+                style={{
+                  padding: '16px',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--bg-canvas)',
+                  border: '1px solid var(--border-subtle)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, fontSize: '13px', color: 'var(--brand-ocean)' }}>
+                  <span>📤 Cabang & Gudang Asal (Pengirim)</span>
+                </div>
+
+                <div>
+                  <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
+                    Outlet Asal *
+                  </label>
+                  <select
+                    value={manualFromOutletId}
+                    onChange={(e) => {
+                      const nextOutletId = e.target.value;
+                      setManualFromOutletId(nextOutletId);
+                      const filteredWhs = warehouses.filter((w) => w.outletId === nextOutletId);
+                      const newFromWh = filteredWhs[0]?.id || '';
+                      setManualFromWhId(newFromWh);
+                      if (manualToOutletId === nextOutletId && manualToWhId === newFromWh) {
+                        const altWh = filteredWhs.find((w) => w.id !== newFromWh)?.id || '';
+                        setManualToWhId(altWh);
+                      }
+                    }}
+                    className="form-select"
+                    style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
+                  >
+                    {checkedOutlets.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.name} ({o.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
+                    Gudang Asal *
+                  </label>
+                  <select
+                    value={manualFromWhId}
+                    onChange={(e) => {
+                      const nextWhId = e.target.value;
+                      setManualFromWhId(nextWhId);
+                      if (manualFromOutletId === manualToOutletId && manualToWhId === nextWhId) {
+                        const altWh = warehouses.filter((w) => w.outletId === manualToOutletId).find((w) => w.id !== nextWhId)?.id || '';
+                        setManualToWhId(altWh);
+                      }
+                    }}
+                    className="form-select"
+                    style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
+                  >
+                    {warehouses
+                      .filter((w) => w.outletId === manualFromOutletId)
+                      .map((wh) => (
+                        <option key={wh.id} value={wh.id}>
+                          {wh.isDistributionCenter ? '🏢 [DC] ' : ''}{wh.name} ({wh.code})
+                        </option>
+                      ))}
+                  </select>
+                  {warehouses.filter((w) => w.outletId === manualFromOutletId).length === 0 && (
+                    <span style={{ fontSize: '11px', color: 'var(--color-danger-text)', marginTop: '4px', display: 'block' }}>
+                      Belum ada gudang terdaftar pada outlet ini.
+                    </span>
+                  )}
+                </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">Gudang Tujuan *</label>
-                <select
-                  value={manualToWhId}
-                  onChange={(e) => setManualToWhId(e.target.value)}
-                  className="input w-full text-xs font-medium"
-                >
-                  {warehouses.map((wh) => (
-                    <option key={wh.id} value={wh.id}>
-                      {wh.name} ({wh.code})
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {/* Box Tujuan */}
+              <div
+                style={{
+                  padding: '16px',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--bg-canvas)',
+                  border: '1px solid var(--border-subtle)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, fontSize: '13px', color: 'var(--color-success-text, #10b981)' }}>
+                  <span>📥 Cabang & Gudang Tujuan (Penerima)</span>
+                </div>
 
-              <div className="col-span-2">
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">Catatan</label>
-                <input
-                  type="text"
-                  value={manualNotes}
-                  onChange={(e) => setManualNotes(e.target.value)}
-                  placeholder="Catatan transfer manual..."
-                  className="input w-full text-xs"
-                />
+                <div>
+                  <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
+                    Outlet Tujuan *
+                  </label>
+                  <select
+                    value={manualToOutletId}
+                    onChange={(e) => {
+                      const nextOutletId = e.target.value;
+                      setManualToOutletId(nextOutletId);
+                      const filteredWhs = warehouses.filter((w) => w.outletId === nextOutletId);
+                      const altWh = filteredWhs.find((w) => w.id !== manualFromWhId)?.id || filteredWhs[0]?.id || '';
+                      setManualToWhId(altWh);
+                    }}
+                    className="form-select"
+                    style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
+                  >
+                    {checkedOutlets.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.name} ({o.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
+                    Gudang Tujuan *
+                  </label>
+                  <select
+                    value={manualToWhId}
+                    onChange={(e) => setManualToWhId(e.target.value)}
+                    className="form-select"
+                    style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
+                  >
+                    {warehouses
+                      .filter((w) => w.outletId === manualToOutletId)
+                      .map((wh) => (
+                        <option key={wh.id} value={wh.id}>
+                          {wh.isDistributionCenter ? '🏢 [DC] ' : ''}{wh.name} ({wh.code})
+                        </option>
+                      ))}
+                  </select>
+                  {warehouses.filter((w) => w.outletId === manualToOutletId).length === 0 && (
+                    <span style={{ fontSize: '11px', color: 'var(--color-danger-text)', marginTop: '4px', display: 'block' }}>
+                      Belum ada gudang terdaftar pada outlet ini.
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
 
-            {/* Lines */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold">Baris Produk:</label>
+            {manualFromOutletId === manualToOutletId && (
+              <div style={{ padding: '8px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--color-info-bg)', border: '1px solid var(--border-subtle)', color: 'var(--color-info-text)', fontSize: '11.5px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span>ℹ️</span>
+                <span>Transfer internal antar-gudang pada cabang yang sama (misal: pemindahan dari gudang penyimpanan ke gudang display/toko).</span>
+              </div>
+            )}
+
+            {manualFromWhId && manualToWhId && manualFromWhId === manualToWhId && (
+              <div style={{ padding: '10px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--color-danger-bg)', border: '1px solid rgba(239,68,68,0.25)', color: 'var(--color-danger-text)', fontSize: '12px', fontWeight: 600 }}>
+                ⚠️ Gudang asal dan gudang tujuan tidak boleh sama. Harap pilih gudang yang berbeda (misal: dari Gudang Penyimpanan ke Gudang Display/Toko).
+              </div>
+            )}
+
+            {/* Catatan Transfer */}
+            <div>
+              <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
+                Catatan / Keterangan Transfer (Opsional)
+              </label>
+              <input
+                type="text"
+                value={manualNotes}
+                onChange={(e) => setManualNotes(e.target.value)}
+                placeholder="Contoh: Pemenuhan stok mendesak akhir pekan..."
+                className="form-input"
+                style={{ width: '100%', fontSize: '13px' }}
+              />
+            </div>
+
+            {/* Item Lines Container */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <label style={{ fontSize: '13px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span>📦 Baris Produk yang Ditransfer</span>
+                  <span className="badge badge-secondary" style={{ fontSize: '11px' }}>
+                    {manualLines.length} Item
+                  </span>
+                </label>
                 <button
                   type="button"
                   onClick={() => setManualLines((prev) => [...prev, { productId: '', variantId: '', lotId: '', qtySent: 1 }])}
-                  className="btn btn-secondary py-0.5 px-2 text-xs"
+                  className="btn btn-secondary btn-sm"
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600 }}
                 >
-                  + Tambah Baris
+                  <span>+ Tambah Baris</span>
                 </button>
               </div>
 
-              <div className="space-y-2">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {manualLines.map((line, idx) => {
                   const prod = products.find((p) => p.id === line.productId);
                   return (
-                    <div key={idx} className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-2">
-                      <div className="flex items-center gap-2">
-                        <select
-                          value={line.productId}
-                          onChange={(e) => {
-                            setManualLines((prev) => {
-                              const updated = [...prev];
-                              const cur = updated[idx];
-                              if (cur) {
-                                cur.productId = e.target.value;
-                                cur.variantId = '';
-                              }
-                              return updated;
-                            });
+                    <div
+                      key={idx}
+                      style={{
+                        padding: '14px 16px',
+                        borderRadius: 'var(--radius-md)',
+                        border: '1px solid var(--border-subtle)',
+                        background: 'var(--bg-canvas)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '10px',
+                        position: 'relative',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            borderRadius: '50%',
+                            background: 'var(--bg-surface)',
+                            border: '1px solid var(--border-subtle)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            color: 'var(--text-muted)',
+                            flexShrink: 0,
                           }}
-                          className="input flex-1 text-xs"
                         >
-                          <option value="">-- Pilih Produk --</option>
-                          {products.map((p) => (
-                            <option key={p.id} value={p.id}>
-                              {p.name} ({p.sku})
-                            </option>
-                          ))}
-                        </select>
-                        <input
-                          type="number"
-                          min="1"
-                          value={line.qtySent}
-                          onChange={(e) => {
-                            setManualLines((prev) => {
-                              const updated = [...prev];
-                              const cur = updated[idx];
-                              if (cur) {
-                                cur.qtySent = Math.max(1, Number(e.target.value));
-                              }
-                              return updated;
-                            });
-                          }}
-                          className="input w-24 text-xs text-center font-bold"
-                          placeholder="Qty"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setManualLines((prev) => prev.filter((_, i) => i !== idx))}
-                          className="text-red-500 font-bold p-1"
-                        >
-                          ✕
-                        </button>
-                      </div>
+                          {idx + 1}
+                        </span>
 
-                      {prod?.hasVariants && (
-                        <div className="pl-2 border-l-2 border-amber-500">
+                        <div style={{ flex: 1 }}>
                           <select
-                            value={line.variantId}
+                            value={line.productId}
+                            onChange={(e) => {
+                              handleProductChangeOnLine(idx, e.target.value, true);
+                            }}
+                            className="form-select"
+                            style={{ width: '100%', fontSize: '13px' }}
+                          >
+                            <option value="">-- Pilih Produk / SKU --</option>
+                            {products.map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.name} ({p.sku}) {p.isLotTracked ? '🏷️ [Wajib Lot]' : ''}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div style={{ width: '100px', flexShrink: 0 }}>
+                          <input
+                            type="number"
+                            min="1"
+                            value={line.qtySent}
                             onChange={(e) => {
                               setManualLines((prev) => {
                                 const updated = [...prev];
                                 const cur = updated[idx];
                                 if (cur) {
-                                  cur.variantId = e.target.value;
+                                  cur.qtySent = Math.max(1, Number(e.target.value));
                                 }
                                 return updated;
                               });
                             }}
-                            className="input w-full text-xs"
+                            className="form-input"
+                            style={{ width: '100%', textAlign: 'center', fontWeight: 800, fontSize: '13px' }}
+                            placeholder="Qty"
+                          />
+                        </div>
+
+                        {manualLines.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => setManualLines((prev) => prev.filter((_, i) => i !== idx))}
+                            className="btn btn-ghost btn-sm"
+                            title="Hapus Baris"
+                            style={{ color: 'var(--color-danger-text)', padding: '6px 8px' }}
                           >
-                            <option value="">-- Pilih Varian Wajib --</option>
-                            {prod.variants?.map((v: any) => (
-                              <option key={v.id} value={v.id}>
-                                {v.variantName} ({v.sku})
-                              </option>
-                            ))}
-                          </select>
+                            🗑️
+                          </button>
+                        )}
+                      </div>
+
+                      {prod?.hasVariants && (
+                        <div style={{ paddingLeft: '34px' }}>
+                          <div style={{ padding: '8px 12px', background: 'var(--bg-canvas)', borderRadius: 'var(--radius-sm)', border: '1px dashed var(--border-subtle)', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-warning-text)' }}>
+                              Pilih Varian *:
+                            </span>
+                            <select
+                              value={line.variantId || ''}
+                              onChange={(e) => {
+                                handleVariantChangeOnLine(idx, e.target.value, true);
+                              }}
+                              className="form-select"
+                              style={{ flex: 1, fontSize: '12px' }}
+                            >
+                              <option value="">-- Pilih Varian Wajib --</option>
+                              {prod.variants?.map((v: any) => (
+                                <option key={v.id} value={v.id}>
+                                  {v.variantName} ({v.sku})
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+                      )}
+
+                      {prod?.isLotTracked && (
+                        <div style={{ paddingLeft: '34px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                          <div
+                            style={{
+                              padding: '10px 14px',
+                              background: 'var(--bg-surface)',
+                              borderRadius: 'var(--radius-sm)',
+                              border: '1px solid var(--border-subtle)',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '8px',
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)' }}>
+                                  🏷️ Nomor Lot / Batch *:
+                                </span>
+                                {line.autoPolicy && !line.isCustomLot && line.lotId && (
+                                  <span
+                                    className="badge badge-success"
+                                    style={{ fontSize: '10.5px', padding: '2px 6px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                                    title={`Terpilih otomatis berdasarkan strategi alokasi ${line.autoPolicy}`}
+                                  >
+                                    <span>⚡ Terpilih Otomatis ({line.autoPolicy})</span>
+                                  </span>
+                                )}
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setManualLines((prev) => {
+                                    const updated = [...prev];
+                                    const cur = updated[idx];
+                                    if (cur) {
+                                      cur.isCustomLot = !cur.isCustomLot;
+                                      if (cur.isCustomLot) {
+                                        cur.lotId = '';
+                                        cur.newLotNumber = cur.newLotNumber || '';
+                                      } else {
+                                        const cacheKey = `${manualFromWhId}_${cur.productId}_${cur.variantId || 'all'}`;
+                                        const lots = lotCache[cacheKey] || [];
+                                        const auto = getAutoLotForProduct(lots, prod);
+                                        cur.lotId = auto.lotId;
+                                        cur.autoPolicy = auto.autoPolicy;
+                                      }
+                                    }
+                                    return updated;
+                                  });
+                                }}
+                                className="btn btn-ghost btn-sm"
+                                style={{ fontSize: '11px', padding: '2px 6px', textDecoration: 'underline', color: 'var(--color-primary)' }}
+                              >
+                                {line.isCustomLot ? '← Pilih Lot yang Ada di Gudang' : '➕ Input Nomor Lot Baru'}
+                              </button>
+                            </div>
+
+                            {line.isCustomLot ? (
+                              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '8px' }}>
+                                <div>
+                                  <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: '3px' }}>
+                                    Nomor Lot Baru *
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={line.newLotNumber || ''}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setManualLines((prev) => {
+                                        const updated = [...prev];
+                                        if (updated[idx]) updated[idx].newLotNumber = val;
+                                        return updated;
+                                      });
+                                    }}
+                                    placeholder="Contoh: LOT-2026-X1"
+                                    className="form-input"
+                                    style={{ width: '100%', fontSize: '12px' }}
+                                  />
+                                </div>
+                                <div>
+                                  <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: '3px' }}>
+                                    Tanggal Kedaluwarsa (Opsional)
+                                  </label>
+                                  <input
+                                    type="date"
+                                    value={line.newLotExpiryDate || ''}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setManualLines((prev) => {
+                                        const updated = [...prev];
+                                        if (updated[idx]) updated[idx].newLotExpiryDate = val;
+                                        return updated;
+                                      });
+                                    }}
+                                    className="form-input"
+                                    style={{ width: '100%', fontSize: '12px' }}
+                                  />
+                                </div>
+                              </div>
+                            ) : (
+                              <div>
+                                {(() => {
+                                  const cacheKey = `${manualFromWhId}_${line.productId}_${line.variantId || 'all'}`;
+                                  const lots = lotCache[cacheKey] || [];
+                                  const isLoading = loadingLots[cacheKey];
+                                  const selectedLot = lots.find((l) => l.id === line.lotId);
+                                  const isExceedingStock = selectedLot && line.qtySent > (selectedLot.qtyAvailable ?? selectedLot.qtyOnHand);
+
+                                  return (
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                      <select
+                                        value={line.lotId || ''}
+                                        onChange={(e) => {
+                                          const val = e.target.value;
+                                          if (val === '__NEW__') {
+                                            setManualLines((prev) => {
+                                              const updated = [...prev];
+                                              if (updated[idx]) {
+                                                updated[idx].isCustomLot = true;
+                                                updated[idx].lotId = '';
+                                              }
+                                              return updated;
+                                            });
+                                          } else {
+                                            setManualLines((prev) => {
+                                              const updated = [...prev];
+                                              if (updated[idx]) {
+                                                updated[idx].lotId = val;
+                                                updated[idx].autoPolicy = undefined;
+                                              }
+                                              return updated;
+                                            });
+                                          }
+                                        }}
+                                        className="form-select"
+                                        style={{ width: '100%', fontSize: '12.5px', fontWeight: 600 }}
+                                        disabled={isLoading}
+                                      >
+                                        <option value="">{isLoading ? '⏳ Memuat daftar lot...' : '-- Pilih Nomor Lot --'}</option>
+                                        {lots.map((l) => {
+                                          const avail = l.qtyAvailable ?? l.qtyOnHand;
+                                          const expStr = l.expiryDate ? ` | Exp: ${new Date(l.expiryDate).toLocaleDateString('id-ID')}` : '';
+                                          return (
+                                            <option key={l.id} value={l.id}>
+                                              Lot #{l.lotNumber} (Tersedia: {avail} pcs{expStr})
+                                            </option>
+                                          );
+                                        })}
+                                        <option value="__NEW__">➕ + Masukkan Nomor Lot Baru (Lot Manual)...</option>
+                                      </select>
+
+                                      {selectedLot && (
+                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', fontSize: '11px', color: 'var(--text-muted)' }}>
+                                          <span>
+                                            Stok Tersedia di Lot ini: <strong style={{ color: 'var(--text-main)' }}>{selectedLot.qtyAvailable ?? selectedLot.qtyOnHand} pcs</strong>
+                                            {selectedLot.expiryDate && (
+                                              <span> • Kadaluwarsa: {new Date(selectedLot.expiryDate).toLocaleDateString('id-ID')}</span>
+                                            )}
+                                          </span>
+                                        </div>
+                                      )}
+
+                                      {isExceedingStock && (
+                                        <div
+                                          style={{
+                                            padding: '8px 10px',
+                                            background: 'var(--color-warning-bg)',
+                                            border: '1px solid rgba(245,158,11,0.25)',
+                                            borderRadius: 'var(--radius-sm)',
+                                            color: 'var(--color-warning-text)',
+                                            fontSize: '11.5px',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            flexWrap: 'wrap',
+                                            gap: '6px',
+                                          }}
+                                        >
+                                          <span>
+                                            ⚠️ Qty transfer ({line.qtySent}) melebihi stok yang tersedia di lot ini ({selectedLot.qtyAvailable ?? selectedLot.qtyOnHand} pcs).
+                                          </span>
+                                          {lots.length > 1 && (
+                                            <button
+                                              type="button"
+                                              onClick={() => handleAutoSplitLine(idx, true)}
+                                              className="btn btn-warning btn-sm"
+                                              style={{ padding: '2px 8px', fontSize: '11px', fontWeight: 700 }}
+                                            >
+                                              ⚡ Pecah Lot Otomatis ({line.autoPolicy || 'FEFO/FIFO'})
+                                            </button>
+                                          )}
+                                        </div>
+                                      )}
+
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '2px', flexWrap: 'wrap' }}>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setManualLines((prev) => {
+                                              const copy = [...prev];
+                                              copy.splice(idx + 1, 0, {
+                                                productId: line.productId,
+                                                variantId: line.variantId,
+                                                lotId: '',
+                                                qtySent: 1,
+                                              });
+                                              return copy;
+                                            });
+                                          }}
+                                          className="btn btn-ghost btn-sm"
+                                          style={{ fontSize: '11px', padding: '2px 6px', color: 'var(--color-primary)', fontWeight: 600 }}
+                                        >
+                                          + Tambah Lot Lain untuk Produk Ini (Beda Lot / Multi-Lot)
+                                        </button>
+                                        {lots.length > 1 && !isExceedingStock && line.qtySent > 1 && (
+                                          <button
+                                            type="button"
+                                            onClick={() => handleAutoSplitLine(idx, true)}
+                                            className="btn btn-ghost btn-sm"
+                                            style={{ fontSize: '11px', padding: '2px 6px', color: 'var(--text-muted)' }}
+                                            title="Bagi alokasi kuantitas ini ke beberapa lot berdasarkan FEFO/FIFO"
+                                          >
+                                            ⚡ Auto-Split Multi-Lot
+                                          </button>
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
+                                })()}
+                              </div>
+                            )}
+                          </div>
                         </div>
                       )}
                     </div>
@@ -1262,173 +2763,615 @@ export default function StockTransfersPage() {
             </div>
           </div>
 
-          <div className="p-4 border-t border-[var(--border-subtle)] flex items-center justify-between bg-[var(--bg-surface)]">
-            <button onClick={() => setIsManualModalOpen(false)} className="btn btn-secondary text-xs">
+          {/* Footer */}
+          <div
+            style={{
+              padding: '16px 24px',
+              borderTop: '1px solid var(--border-subtle)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              background: 'var(--bg-surface)',
+            }}
+          >
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => setIsManualModalOpen(false)}
+              className="btn btn-secondary"
+            >
               Batal
             </button>
             <button
+              type="button"
               disabled={submitting}
               onClick={handleSubmitManual}
-              className="btn btn-primary text-xs font-bold px-4"
+              className="btn btn-primary"
+              style={{ fontWeight: 700 }}
             >
-              {submitting ? 'Memproses...' : 'Terbitkan Dokumen Transfer'}
+              {submitting ? 'Memproses...' : '🚀 Terbitkan Dokumen Transfer'}
             </button>
           </div>
         </div>
       </ModalPortal>
 
       {/* =====================================================================
-          SUB-MODAL: FORM PENGAJUAN RETUR CABANG
+          MODAL 5: FORM PENGAJUAN RETUR CABANG KE DC (OUTLET -> GUDANG)
          ===================================================================== */}
       <ModalPortal isOpen={isReturnModalOpen} onClose={() => !submitting && setIsReturnModalOpen(false)}>
         <div
-          className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden text-[var(--text-main)] animate-in fade-in zoom-in-95 duration-150"
+          className="modal-card modal-card-lg"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            maxHeight: '92vh',
+            padding: 0,
+            overflow: 'hidden',
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-xl)',
+            color: 'var(--text-main)',
+          }}
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="p-5 border-b border-[var(--border-subtle)] flex items-center justify-between bg-[var(--bg-surface)]">
+          {/* Header */}
+          <div
+            className="card-header"
+            style={{
+              padding: '18px 24px',
+              margin: 0,
+              borderBottom: '1px solid var(--border-subtle)',
+              background: 'var(--bg-surface)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
             <div>
-              <h2 className="text-base font-bold text-amber-600 dark:text-amber-400">Pengajuan Retur Stok Cabang ke DC</h2>
-              <p className="text-xs text-[var(--text-muted)] mt-0.5">Wajib melalui validasi ganda toko dan pusat (*Dual Validation*).</p>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontSize: '18px' }}>🔄</span>
+                <h2 style={{ fontSize: '17px', fontWeight: 800, color: 'var(--color-warning-text)', margin: 0 }}>
+                  Pengajuan Retur Stok Cabang ke DC
+                </h2>
+                <span className="badge badge-warning" style={{ fontSize: '11px' }}>Dual Validation Retur</span>
+              </div>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
+                Pilih outlet toko dan gudang pengirim, serta outlet DC tujuan untuk alur retur stok fisik.
+              </p>
             </div>
-            <button onClick={() => setIsReturnModalOpen(false)} className="text-xl font-bold p-1">
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => setIsReturnModalOpen(false)}
+              className="btn btn-ghost btn-sm"
+              style={{ width: '32px', height: '32px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            >
               ✕
             </button>
           </div>
 
-          <div className="p-6 overflow-y-auto space-y-4 flex-1">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">Gudang Toko Pengirim Retur *</label>
-                <select
-                  value={returnFromWhId}
-                  onChange={(e) => setReturnFromWhId(e.target.value)}
-                  className="input w-full text-xs font-medium"
-                >
-                  {warehouses.map((wh) => (
-                    <option key={wh.id} value={wh.id}>
-                      {wh.name} ({wh.code})
-                    </option>
-                  ))}
-                </select>
+          {/* Body */}
+          <div style={{ padding: '24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '20px', flex: 1 }}>
+            {/* Hierarchical Outlet & Warehouse Selection */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '16px' }}>
+              {/* Box Toko Pengirim */}
+              <div
+                style={{
+                  padding: '16px',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--bg-canvas)',
+                  border: '1px solid var(--border-subtle)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, fontSize: '13px', color: 'var(--color-warning-text)' }}>
+                  <span>🏪 Outlet & Gudang Toko (Pengirim Retur)</span>
+                </div>
+
+                <div>
+                  <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
+                    Outlet Toko Pengirim *
+                  </label>
+                  <select
+                    value={returnFromOutletId}
+                    onChange={(e) => {
+                      const nextOutletId = e.target.value;
+                      setReturnFromOutletId(nextOutletId);
+                      const filteredWhs = warehouses.filter((w) => w.outletId === nextOutletId);
+                      setReturnFromWhId(filteredWhs[0]?.id || '');
+                    }}
+                    className="form-select"
+                    style={{ width: '100%', fontSize: '13px' }}
+                  >
+                    {outlets.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.name} ({o.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
+                    Gudang Toko Pengirim *
+                  </label>
+                  <select
+                    value={returnFromWhId}
+                    onChange={(e) => setReturnFromWhId(e.target.value)}
+                    className="form-select"
+                    style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
+                  >
+                    {warehouses
+                      .filter((w) => w.outletId === returnFromOutletId)
+                      .map((wh) => (
+                        <option key={wh.id} value={wh.id}>
+                          {wh.name} ({wh.code})
+                        </option>
+                      ))}
+                  </select>
+                  {warehouses.filter((w) => w.outletId === returnFromOutletId).length === 0 && (
+                    <span style={{ fontSize: '11px', color: 'var(--color-danger-text)', marginTop: '4px', display: 'block' }}>
+                      Belum ada gudang terdaftar pada outlet ini.
+                    </span>
+                  )}
+                </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">Gudang DC Tujuan Retur *</label>
-                <select
-                  value={returnToWhId}
-                  onChange={(e) => setReturnToWhId(e.target.value)}
-                  className="input w-full text-xs font-medium"
-                >
-                  {warehouses.map((wh) => (
-                    <option key={wh.id} value={wh.id}>
-                      {wh.name} ({wh.code})
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {/* Box DC Penerima */}
+              <div
+                style={{
+                  padding: '16px',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--bg-canvas)',
+                  border: '1px solid var(--border-subtle)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, fontSize: '13px', color: 'var(--brand-ocean)' }}>
+                  <span>🏢 Outlet & Gudang DC Logistik (Penerima Retur)</span>
+                </div>
 
-              <div className="col-span-2">
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">Alasan Retur Barang *</label>
-                <input
-                  type="text"
-                  value={returnNotes}
-                  onChange={(e) => setReturnNotes(e.target.value)}
-                  placeholder="Contoh: Kelebihan alokasi stok / retur mendekati expired..."
-                  className="input w-full text-xs"
-                />
+                <div>
+                  <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
+                    Outlet DC Penerima *
+                  </label>
+                  <select
+                    value={returnToOutletId}
+                    onChange={(e) => {
+                      const nextOutletId = e.target.value;
+                      setReturnToOutletId(nextOutletId);
+                      const filteredWhs = warehouses.filter((w) => w.outletId === nextOutletId);
+                      setReturnToWhId(filteredWhs.find((w) => Boolean(w.isDistributionCenter))?.id || filteredWhs[0]?.id || '');
+                    }}
+                    className="form-select"
+                    style={{ width: '100%', fontSize: '13px' }}
+                  >
+                    {outlets.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.name} ({o.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
+                    Gudang DC Penerima *
+                  </label>
+                  <select
+                    value={returnToWhId}
+                    onChange={(e) => setReturnToWhId(e.target.value)}
+                    className="form-select"
+                    style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
+                  >
+                    {warehouses
+                      .filter((w) => w.outletId === returnToOutletId)
+                      .map((wh) => (
+                        <option key={wh.id} value={wh.id}>
+                          {wh.name} ({wh.code})
+                        </option>
+                      ))}
+                  </select>
+                  {warehouses.filter((w) => w.outletId === returnToOutletId).length === 0 && (
+                    <span style={{ fontSize: '11px', color: 'var(--color-danger-text)', marginTop: '4px', display: 'block' }}>
+                      Belum ada gudang terdaftar pada outlet ini.
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
 
+            {returnFromWhId && returnToWhId && returnFromWhId === returnToWhId && (
+              <div style={{ padding: '10px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--color-danger-bg)', border: '1px solid rgba(239,68,68,0.25)', color: 'var(--color-danger-text)', fontSize: '12px', fontWeight: 600 }}>
+                ⚠️ Gudang toko pengirim dan gudang DC tujuan retur tidak boleh sama. Harap pilih gudang atau outlet yang berbeda.
+              </div>
+            )}
+
+            {/* Alasan Retur */}
+            <div>
+              <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
+                Alasan Retur Barang *
+              </label>
+              <input
+                type="text"
+                value={returnNotes}
+                onChange={(e) => setReturnNotes(e.target.value)}
+                placeholder="Contoh: Kelebihan alokasi stok / retur mendekati expired..."
+                className="form-input"
+                style={{ width: '100%', fontSize: '13px' }}
+              />
+            </div>
+
             {/* Lines */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold">Item yang Diretur:</label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <label style={{ fontSize: '13px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span>📦 Item Produk yang Diretur</span>
+                  <span className="badge badge-warning" style={{ fontSize: '11px' }}>
+                    {returnLines.length} Item
+                  </span>
+                </label>
                 <button
                   type="button"
                   onClick={() => setReturnLines((prev) => [...prev, { productId: '', variantId: '', lotId: '', qtySent: 1 }])}
-                  className="btn btn-secondary py-0.5 px-2 text-xs"
+                  className="btn btn-secondary btn-sm"
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600 }}
                 >
-                  + Tambah Baris
+                  <span>+ Tambah Baris</span>
                 </button>
               </div>
 
-              <div className="space-y-2">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {returnLines.map((line, idx) => {
                   const prod = products.find((p) => p.id === line.productId);
                   return (
-                    <div key={idx} className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-2">
-                      <div className="flex items-center gap-2">
-                        <select
-                          value={line.productId}
-                          onChange={(e) => {
-                            setReturnLines((prev) => {
-                              const updated = [...prev];
-                              const cur = updated[idx];
-                              if (cur) {
-                                cur.productId = e.target.value;
-                                cur.variantId = '';
-                              }
-                              return updated;
-                            });
+                    <div
+                      key={idx}
+                      style={{
+                        padding: '14px 16px',
+                        borderRadius: 'var(--radius-md)',
+                        border: '1px solid var(--border-subtle)',
+                        background: 'var(--bg-canvas)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '10px',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span
+                          style={{
+                            width: '24px',
+                            height: '24px',
+                            borderRadius: '50%',
+                            background: 'var(--bg-surface)',
+                            border: '1px solid var(--border-subtle)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            color: 'var(--text-muted)',
+                            flexShrink: 0,
                           }}
-                          className="input flex-1 text-xs"
                         >
-                          <option value="">-- Pilih Produk --</option>
-                          {products.map((p) => (
-                            <option key={p.id} value={p.id}>
-                              {p.name} ({p.sku})
-                            </option>
-                          ))}
-                        </select>
-                        <input
-                          type="number"
-                          min="1"
-                          value={line.qtySent}
-                          onChange={(e) => {
-                            setReturnLines((prev) => {
-                              const updated = [...prev];
-                              const cur = updated[idx];
-                              if (cur) {
-                                cur.qtySent = Math.max(1, Number(e.target.value));
-                              }
-                              return updated;
-                            });
-                          }}
-                          className="input w-24 text-xs text-center font-bold text-amber-600"
-                          placeholder="Qty"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setReturnLines((prev) => prev.filter((_, i) => i !== idx))}
-                          className="text-red-500 font-bold p-1"
-                        >
-                          ✕
-                        </button>
-                      </div>
+                          {idx + 1}
+                        </span>
 
-                      {prod?.hasVariants && (
-                        <div className="pl-2 border-l-2 border-amber-500">
+                        <div style={{ flex: 1 }}>
                           <select
-                            value={line.variantId}
+                            value={line.productId}
+                            onChange={(e) => {
+                              handleProductChangeOnLine(idx, e.target.value, false);
+                            }}
+                            className="form-select"
+                            style={{ width: '100%', fontSize: '13px' }}
+                          >
+                            <option value="">-- Pilih Produk / SKU --</option>
+                            {products.map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.name} ({p.sku}) {p.isLotTracked ? '🏷️ [Wajib Lot]' : ''}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div style={{ width: '100px', flexShrink: 0 }}>
+                          <input
+                            type="number"
+                            min="1"
+                            value={line.qtySent}
                             onChange={(e) => {
                               setReturnLines((prev) => {
                                 const updated = [...prev];
                                 const cur = updated[idx];
                                 if (cur) {
-                                  cur.variantId = e.target.value;
+                                  cur.qtySent = Math.max(1, Number(e.target.value));
                                 }
                                 return updated;
                               });
                             }}
-                            className="input w-full text-xs"
+                            className="form-input"
+                            style={{ width: '100%', textAlign: 'center', fontWeight: 800, fontSize: '13px', color: 'var(--color-warning-text)' }}
+                            placeholder="Qty"
+                          />
+                        </div>
+
+                        {returnLines.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => setReturnLines((prev) => prev.filter((_, i) => i !== idx))}
+                            className="btn btn-ghost btn-sm"
+                            title="Hapus Baris"
+                            style={{ color: 'var(--color-danger-text)', padding: '6px 8px' }}
                           >
-                            <option value="">-- Pilih Varian Wajib --</option>
-                            {prod.variants?.map((v: any) => (
-                              <option key={v.id} value={v.id}>
-                                {v.variantName} ({v.sku})
-                              </option>
-                            ))}
-                          </select>
+                            🗑️
+                          </button>
+                        )}
+                      </div>
+
+                      {prod?.hasVariants && (
+                        <div style={{ paddingLeft: '34px' }}>
+                          <div style={{ padding: '8px 12px', background: 'var(--bg-surface)', borderRadius: 'var(--radius-sm)', border: '1px dashed var(--border-subtle)', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-warning-text)' }}>
+                              Pilih Varian *:
+                            </span>
+                            <select
+                              value={line.variantId || ''}
+                              onChange={(e) => {
+                                handleVariantChangeOnLine(idx, e.target.value, false);
+                              }}
+                              className="form-select"
+                              style={{ flex: 1, fontSize: '12px' }}
+                            >
+                              <option value="">-- Pilih Varian Wajib --</option>
+                              {prod.variants?.map((v: any) => (
+                                <option key={v.id} value={v.id}>
+                                  {v.variantName} ({v.sku})
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+                      )}
+
+                      {prod?.isLotTracked && (
+                        <div style={{ paddingLeft: '34px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                          <div
+                            style={{
+                              padding: '10px 14px',
+                              background: 'var(--bg-surface)',
+                              borderRadius: 'var(--radius-sm)',
+                              border: '1px solid var(--border-subtle)',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '8px',
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)' }}>
+                                  🏷️ Nomor Lot / Batch *:
+                                </span>
+                                {line.autoPolicy && !line.isCustomLot && line.lotId && (
+                                  <span
+                                    className="badge badge-success"
+                                    style={{ fontSize: '10.5px', padding: '2px 6px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                                    title={`Terpilih otomatis berdasarkan strategi alokasi ${line.autoPolicy}`}
+                                  >
+                                    <span>⚡ Terpilih Otomatis ({line.autoPolicy})</span>
+                                  </span>
+                                )}
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setReturnLines((prev) => {
+                                    const updated = [...prev];
+                                    const cur = updated[idx];
+                                    if (cur) {
+                                      cur.isCustomLot = !cur.isCustomLot;
+                                      if (cur.isCustomLot) {
+                                        cur.lotId = '';
+                                        cur.newLotNumber = cur.newLotNumber || '';
+                                      } else {
+                                        const cacheKey = `${returnFromWhId}_${cur.productId}_${cur.variantId || 'all'}`;
+                                        const lots = lotCache[cacheKey] || [];
+                                        const auto = getAutoLotForProduct(lots, prod);
+                                        cur.lotId = auto.lotId;
+                                        cur.autoPolicy = auto.autoPolicy;
+                                      }
+                                    }
+                                    return updated;
+                                  });
+                                }}
+                                className="btn btn-ghost btn-sm"
+                                style={{ fontSize: '11px', padding: '2px 6px', textDecoration: 'underline', color: 'var(--color-primary)' }}
+                              >
+                                {line.isCustomLot ? '← Pilih Lot yang Ada di Gudang' : '➕ Input Nomor Lot Baru'}
+                              </button>
+                            </div>
+
+                            {line.isCustomLot ? (
+                              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '8px' }}>
+                                <div>
+                                  <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: '3px' }}>
+                                    Nomor Lot Baru *
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={line.newLotNumber || ''}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setReturnLines((prev) => {
+                                        const updated = [...prev];
+                                        if (updated[idx]) updated[idx].newLotNumber = val;
+                                        return updated;
+                                      });
+                                    }}
+                                    placeholder="Contoh: LOT-2026-X1"
+                                    className="form-input"
+                                    style={{ width: '100%', fontSize: '12px' }}
+                                  />
+                                </div>
+                                <div>
+                                  <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: '3px' }}>
+                                    Tanggal Kedaluwarsa (Opsional)
+                                  </label>
+                                  <input
+                                    type="date"
+                                    value={line.newLotExpiryDate || ''}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setReturnLines((prev) => {
+                                        const updated = [...prev];
+                                        if (updated[idx]) updated[idx].newLotExpiryDate = val;
+                                        return updated;
+                                      });
+                                    }}
+                                    className="form-input"
+                                    style={{ width: '100%', fontSize: '12px' }}
+                                  />
+                                </div>
+                              </div>
+                            ) : (
+                              <div>
+                                {(() => {
+                                  const cacheKey = `${returnFromWhId}_${line.productId}_${line.variantId || 'all'}`;
+                                  const lots = lotCache[cacheKey] || [];
+                                  const isLoading = loadingLots[cacheKey];
+                                  const selectedLot = lots.find((l) => l.id === line.lotId);
+                                  const isExceedingStock = selectedLot && line.qtySent > (selectedLot.qtyAvailable ?? selectedLot.qtyOnHand);
+
+                                  return (
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                      <select
+                                        value={line.lotId || ''}
+                                        onChange={(e) => {
+                                          const val = e.target.value;
+                                          if (val === '__NEW__') {
+                                            setReturnLines((prev) => {
+                                              const updated = [...prev];
+                                              if (updated[idx]) {
+                                                updated[idx].isCustomLot = true;
+                                                updated[idx].lotId = '';
+                                              }
+                                              return updated;
+                                            });
+                                          } else {
+                                            setReturnLines((prev) => {
+                                              const updated = [...prev];
+                                              if (updated[idx]) {
+                                                updated[idx].lotId = val;
+                                                updated[idx].autoPolicy = undefined;
+                                              }
+                                              return updated;
+                                            });
+                                          }
+                                        }}
+                                        className="form-select"
+                                        style={{ width: '100%', fontSize: '12.5px', fontWeight: 600 }}
+                                        disabled={isLoading}
+                                      >
+                                        <option value="">{isLoading ? '⏳ Memuat daftar lot...' : '-- Pilih Nomor Lot --'}</option>
+                                        {lots.map((l) => {
+                                          const avail = l.qtyAvailable ?? l.qtyOnHand;
+                                          const expStr = l.expiryDate ? ` | Exp: ${new Date(l.expiryDate).toLocaleDateString('id-ID')}` : '';
+                                          return (
+                                            <option key={l.id} value={l.id}>
+                                              Lot #{l.lotNumber} (Tersedia: {avail} pcs{expStr})
+                                            </option>
+                                          );
+                                        })}
+                                        <option value="__NEW__">➕ + Masukkan Nomor Lot Baru (Lot Manual)...</option>
+                                      </select>
+
+                                      {selectedLot && (
+                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', fontSize: '11px', color: 'var(--text-muted)' }}>
+                                          <span>
+                                            Stok Tersedia di Lot ini: <strong style={{ color: 'var(--text-main)' }}>{selectedLot.qtyAvailable ?? selectedLot.qtyOnHand} pcs</strong>
+                                            {selectedLot.expiryDate && (
+                                              <span> • Kadaluwarsa: {new Date(selectedLot.expiryDate).toLocaleDateString('id-ID')}</span>
+                                            )}
+                                          </span>
+                                        </div>
+                                      )}
+
+                                      {isExceedingStock && (
+                                        <div
+                                          style={{
+                                            padding: '8px 10px',
+                                            background: 'var(--color-warning-bg)',
+                                            border: '1px solid rgba(245,158,11,0.25)',
+                                            borderRadius: 'var(--radius-sm)',
+                                            color: 'var(--color-warning-text)',
+                                            fontSize: '11.5px',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            flexWrap: 'wrap',
+                                            gap: '6px',
+                                          }}
+                                        >
+                                          <span>
+                                            ⚠️ Qty retur ({line.qtySent}) melebihi stok yang tersedia di lot ini ({selectedLot.qtyAvailable ?? selectedLot.qtyOnHand} pcs).
+                                          </span>
+                                          {lots.length > 1 && (
+                                            <button
+                                              type="button"
+                                              onClick={() => handleAutoSplitLine(idx, false)}
+                                              className="btn btn-warning btn-sm"
+                                              style={{ padding: '2px 8px', fontSize: '11px', fontWeight: 700 }}
+                                            >
+                                              ⚡ Pecah Lot Otomatis ({line.autoPolicy || 'FEFO/FIFO'})
+                                            </button>
+                                          )}
+                                        </div>
+                                      )}
+
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '2px', flexWrap: 'wrap' }}>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setReturnLines((prev) => {
+                                              const copy = [...prev];
+                                              copy.splice(idx + 1, 0, {
+                                                productId: line.productId,
+                                                variantId: line.variantId,
+                                                lotId: '',
+                                                qtySent: 1,
+                                              });
+                                              return copy;
+                                            });
+                                          }}
+                                          className="btn btn-ghost btn-sm"
+                                          style={{ fontSize: '11px', padding: '2px 6px', color: 'var(--color-primary)', fontWeight: 600 }}
+                                        >
+                                          + Tambah Lot Lain untuk Produk Ini (Beda Lot / Multi-Lot)
+                                        </button>
+                                        {lots.length > 1 && !isExceedingStock && line.qtySent > 1 && (
+                                          <button
+                                            type="button"
+                                            onClick={() => handleAutoSplitLine(idx, false)}
+                                            className="btn btn-ghost btn-sm"
+                                            style={{ fontSize: '11px', padding: '2px 6px', color: 'var(--text-muted)' }}
+                                            title="Bagi alokasi kuantitas ini ke beberapa lot berdasarkan FEFO/FIFO"
+                                          >
+                                            ⚡ Auto-Split Multi-Lot
+                                          </button>
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
+                                })()}
+                              </div>
+                            )}
+                          </div>
                         </div>
                       )}
                     </div>
@@ -1438,20 +3381,311 @@ export default function StockTransfersPage() {
             </div>
           </div>
 
-          <div className="p-4 border-t border-[var(--border-subtle)] flex items-center justify-between bg-[var(--bg-surface)]">
-            <button onClick={() => setIsReturnModalOpen(false)} className="btn btn-secondary text-xs">
+          {/* Footer */}
+          <div
+            style={{
+              padding: '16px 24px',
+              borderTop: '1px solid var(--border-subtle)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              background: 'var(--bg-surface)',
+            }}
+          >
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => setIsReturnModalOpen(false)}
+              className="btn btn-secondary"
+            >
               Batal
             </button>
             <button
+              type="button"
               disabled={submitting}
               onClick={handleSubmitReturn}
-              className="btn btn-warning text-xs font-bold px-4"
+              className="btn btn-primary"
+              style={{ background: 'var(--color-warning)', borderColor: 'var(--color-warning)', fontWeight: 700 }}
             >
-              {submitting ? 'Mengajukan...' : 'Ajukan Retur Cabang'}
+              {submitting ? 'Mengajukan...' : '🔄 Ajukan Retur Cabang'}
             </button>
           </div>
         </div>
       </ModalPortal>
+
+      {/* =====================================================================
+          MODAL 6: FORM VALIDASI PENERIMAAN BARANG FISIK (INPUT QTY DITERIMA & GAGAL)
+         ===================================================================== */}
+      <ModalPortal isOpen={isReceiveModalOpen && Boolean(receiveTransferTarget)} onClose={() => !submitting && setIsReceiveModalOpen(false)}>
+        {receiveTransferTarget && (
+          <div
+            className="modal-card modal-card-lg"
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              maxHeight: '92vh',
+              padding: 0,
+              overflow: 'hidden',
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border-subtle)',
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: 'var(--shadow-xl)',
+              color: 'var(--text-main)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div
+              style={{
+                padding: '18px 24px',
+                borderBottom: '1px solid var(--border-subtle)',
+                background: 'var(--bg-surface)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '16px', fontWeight: 800 }}>
+                    📦 Validasi Fisik Penerimaan Barang Masuk
+                  </span>
+                  <span className="badge badge-success" style={{ fontFamily: 'var(--font-mono)' }}>
+                    {receiveTransferTarget.transferNumber}
+                  </span>
+                </div>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
+                  Dari: <strong>{receiveTransferTarget.fromWarehouse?.name}</strong> ➔ Masuk Ke Gudang:{' '}
+                  <strong>{receiveTransferTarget.toWarehouse?.name}</strong>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => !submitting && setIsReceiveModalOpen(false)}
+                className="btn btn-ghost btn-sm"
+                style={{ width: '32px', height: '32px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Body */}
+            <div style={{ padding: '20px 24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '16px', flex: 1 }}>
+              <div
+                style={{
+                  padding: '12px 14px',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--color-info-bg)',
+                  border: '1px solid var(--border-subtle)',
+                  color: 'var(--color-info-text)',
+                  fontSize: '12px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '4px',
+                }}
+              >
+                <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span>ℹ️ Petunjuk Input Validasi Fisik:</span>
+                </div>
+                <div>
+                  Masukkan jumlah <strong>Qty Diterima</strong> sesuai kondisi fisik barang yang benar-benar sampai. Jika terdapat barang yang rusak, pecah, atau kurang, kurangi Qty Diterima dan tuliskan alasan kendalanya.
+                </div>
+                <div style={{ fontSize: '11.5px', opacity: 0.9 }}>
+                  Penanda Qty Diterima dan Qty Gagal akan langsung tersinkronisasi ke pihak pengirim (Transfer OUT), dan stok yang gagal diterima otomatis dicatat untuk diretur ke pengirim.
+                </div>
+              </div>
+
+              {/* Quick Actions */}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)' }}>
+                  Daftar Baris Barang ({receiveTransferTarget.lines.length} SKU):
+                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const updated: Record<string, { qtyReceived: number; qtyFailed: number; failureReason: string }> = {};
+                      receiveTransferTarget.lines.forEach((l) => {
+                        updated[l.id] = {
+                          qtyReceived: l.qtySent,
+                          qtyFailed: 0,
+                          failureReason: '',
+                        };
+                      });
+                      setReceiveLinesData(updated);
+                    }}
+                    className="btn btn-secondary btn-sm"
+                    style={{ fontSize: '11px', fontWeight: 600 }}
+                  >
+                    ✓ Set Semua Diterima Penuh
+                  </button>
+                </div>
+              </div>
+
+              {/* Lines Table */}
+              <div className="table-container" style={{ margin: 0 }}>
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: '36px', textAlign: 'center' }}>#</th>
+                      <th>Produk & SKU</th>
+                      <th>Lot / Batch</th>
+                      <th style={{ width: '90px', textAlign: 'center' }}>Qty Dikirim</th>
+                      <th style={{ width: '110px', textAlign: 'center' }}>Qty Diterima *</th>
+                      <th style={{ width: '100px', textAlign: 'center' }}>Qty Gagal</th>
+                      <th>Alasan Kendala / Gagal Kirim</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {receiveTransferTarget.lines.map((line, idx) => {
+                      const lineState = receiveLinesData[line.id] || {
+                        qtyReceived: line.qtySent,
+                        qtyFailed: 0,
+                        failureReason: '',
+                      };
+                      const hasFail = lineState.qtyFailed > 0;
+
+                      return (
+                        <tr key={line.id}>
+                          <td style={{ textAlign: 'center', color: 'var(--text-muted)' }}>{idx + 1}</td>
+                          <td>
+                            <div style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '13px' }}>
+                              {line.product?.name}
+                            </div>
+                            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                              {line.product?.sku}
+                              {line.variant && <span style={{ marginLeft: '6px', color: 'var(--color-warning-text)' }}>({line.variant.variantName})</span>}
+                            </div>
+                          </td>
+                          <td style={{ fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
+                            {line.lot ? `Lot #${line.lot.lotNumber}` : '-'}
+                          </td>
+                          <td style={{ textAlign: 'center', fontWeight: 800, fontSize: '13px' }}>
+                            {line.qtySent}
+                          </td>
+                          <td style={{ textAlign: 'center' }}>
+                            <input
+                              type="number"
+                              min="0"
+                              max={line.qtySent}
+                              value={lineState.qtyReceived}
+                              onChange={(e) => {
+                                const val = Math.max(0, Math.min(line.qtySent, Number(e.target.value) || 0));
+                                const failed = Math.max(0, line.qtySent - val);
+                                setReceiveLinesData((prev) => ({
+                                  ...prev,
+                                  [line.id]: {
+                                    qtyReceived: val,
+                                    qtyFailed: failed,
+                                    failureReason: failed === 0 ? '' : prev[line.id]?.failureReason || '',
+                                  },
+                                }));
+                              }}
+                              className="form-input"
+                              style={{ width: '80px', textAlign: 'center', fontWeight: 800, fontSize: '13px', margin: '0 auto' }}
+                            />
+                          </td>
+                          <td style={{ textAlign: 'center' }}>
+                            {hasFail ? (
+                              <span className="badge badge-danger" style={{ fontWeight: 800, fontSize: '12px' }}>
+                                ⚠️ {lineState.qtyFailed}
+                              </span>
+                            ) : (
+                              <span style={{ color: 'var(--text-muted)' }}>0</span>
+                            )}
+                          </td>
+                          <td>
+                            {hasFail ? (
+                              <input
+                                type="text"
+                                value={lineState.failureReason}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setReceiveLinesData((prev) => ({
+                                    ...prev,
+                                    [line.id]: {
+                                      ...(prev[line.id] || { qtyReceived: line.qtySent, qtyFailed: 0, failureReason: '' }),
+                                      failureReason: val,
+                                    },
+                                  }));
+                                }}
+                                placeholder="Contoh: Kemasan rusak / bocor / kurang..."
+                                className="form-input"
+                                style={{ width: '100%', fontSize: '12px', border: '1px solid var(--color-danger)' }}
+                              />
+                            ) : (
+                              <span style={{ color: 'var(--color-success-text)', fontSize: '11.5px', fontWeight: 600 }}>
+                                ✓ Diterima Baik
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Notes */}
+              <div>
+                <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
+                  Catatan Penerimaan / Berita Acara Fisik (Opsional)
+                </label>
+                <input
+                  type="text"
+                  value={receiveNotes}
+                  onChange={(e) => setReceiveNotes(e.target.value)}
+                  placeholder="Contoh: Diterima oleh staf gudang toko, box dalam keadaan tersegel..."
+                  className="form-input"
+                  style={{ width: '100%', fontSize: '12.5px' }}
+                />
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div
+              style={{
+                padding: '16px 24px',
+                borderTop: '1px solid var(--border-subtle)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                background: 'var(--bg-surface)',
+              }}
+            >
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => setIsReceiveModalOpen(false)}
+                className="btn btn-secondary"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={handleSubmitReceive}
+                className="btn btn-primary"
+                style={{ fontWeight: 700 }}
+              >
+                {submitting ? 'Menyimpan...' : '✓ Konfirmasi Penerimaan & Sinkronkan Pengirim'}
+              </button>
+            </div>
+          </div>
+        )}
+      </ModalPortal>
+
+      {/* Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={confirmModal.isOpen}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        variant={confirmModal.variant}
+        confirmLabel={confirmModal.confirmLabel}
+        isLoading={submitting}
+        onConfirm={confirmModal.onConfirm}
+        onCancel={() => !submitting && setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
+      />
     </div>
   );
 }

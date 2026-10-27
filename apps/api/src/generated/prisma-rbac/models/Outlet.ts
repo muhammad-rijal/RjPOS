@@ -52,6 +52,7 @@ export type OutletMinAggregateOutputType = {
   receiptHeaderNotes: string | null
   receiptFooter: string | null
   isDefault: boolean | null
+  isHeadquarters: boolean | null
   allocationPolicy: $Enums.AllocationPolicy | null
   allowNegativeStockMode: string | null
   enableCustomerRating: boolean | null
@@ -79,6 +80,7 @@ export type OutletMaxAggregateOutputType = {
   receiptHeaderNotes: string | null
   receiptFooter: string | null
   isDefault: boolean | null
+  isHeadquarters: boolean | null
   allocationPolicy: $Enums.AllocationPolicy | null
   allowNegativeStockMode: string | null
   enableCustomerRating: boolean | null
@@ -106,6 +108,7 @@ export type OutletCountAggregateOutputType = {
   receiptHeaderNotes: number
   receiptFooter: number
   isDefault: number
+  isHeadquarters: number
   allocationPolicy: number
   allowNegativeStockMode: number
   enableCustomerRating: number
@@ -143,6 +146,7 @@ export type OutletMinAggregateInputType = {
   receiptHeaderNotes?: true
   receiptFooter?: true
   isDefault?: true
+  isHeadquarters?: true
   allocationPolicy?: true
   allowNegativeStockMode?: true
   enableCustomerRating?: true
@@ -170,6 +174,7 @@ export type OutletMaxAggregateInputType = {
   receiptHeaderNotes?: true
   receiptFooter?: true
   isDefault?: true
+  isHeadquarters?: true
   allocationPolicy?: true
   allowNegativeStockMode?: true
   enableCustomerRating?: true
@@ -197,6 +202,7 @@ export type OutletCountAggregateInputType = {
   receiptHeaderNotes?: true
   receiptFooter?: true
   isDefault?: true
+  isHeadquarters?: true
   allocationPolicy?: true
   allowNegativeStockMode?: true
   enableCustomerRating?: true
@@ -311,6 +317,7 @@ export type OutletGroupByOutputType = {
   receiptHeaderNotes: string | null
   receiptFooter: string | null
   isDefault: boolean
+  isHeadquarters: boolean
   allocationPolicy: $Enums.AllocationPolicy | null
   allowNegativeStockMode: string | null
   enableCustomerRating: boolean
@@ -361,6 +368,7 @@ export type OutletWhereInput = {
   receiptHeaderNotes?: Prisma.StringNullableFilter<"Outlet"> | string | null
   receiptFooter?: Prisma.StringNullableFilter<"Outlet"> | string | null
   isDefault?: Prisma.BoolFilter<"Outlet"> | boolean
+  isHeadquarters?: Prisma.BoolFilter<"Outlet"> | boolean
   allocationPolicy?: Prisma.EnumAllocationPolicyNullableFilter<"Outlet"> | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.StringNullableFilter<"Outlet"> | string | null
   enableCustomerRating?: Prisma.BoolFilter<"Outlet"> | boolean
@@ -369,6 +377,7 @@ export type OutletWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Outlet"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   userAccess?: Prisma.UserOutletAccessListRelationFilter
+  defaultForUsers?: Prisma.UserListRelationFilter
   warehouses?: Prisma.WarehouseListRelationFilter
   registers?: Prisma.RegisterListRelationFilter
   documentSequences?: Prisma.DocumentSequenceListRelationFilter
@@ -407,6 +416,7 @@ export type OutletOrderByWithRelationInput = {
   receiptHeaderNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   receiptFooter?: Prisma.SortOrderInput | Prisma.SortOrder
   isDefault?: Prisma.SortOrder
+  isHeadquarters?: Prisma.SortOrder
   allocationPolicy?: Prisma.SortOrderInput | Prisma.SortOrder
   allowNegativeStockMode?: Prisma.SortOrderInput | Prisma.SortOrder
   enableCustomerRating?: Prisma.SortOrder
@@ -415,6 +425,7 @@ export type OutletOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   userAccess?: Prisma.UserOutletAccessOrderByRelationAggregateInput
+  defaultForUsers?: Prisma.UserOrderByRelationAggregateInput
   warehouses?: Prisma.WarehouseOrderByRelationAggregateInput
   registers?: Prisma.RegisterOrderByRelationAggregateInput
   documentSequences?: Prisma.DocumentSequenceOrderByRelationAggregateInput
@@ -458,6 +469,7 @@ export type OutletWhereUniqueInput = Prisma.AtLeast<{
   receiptHeaderNotes?: Prisma.StringNullableFilter<"Outlet"> | string | null
   receiptFooter?: Prisma.StringNullableFilter<"Outlet"> | string | null
   isDefault?: Prisma.BoolFilter<"Outlet"> | boolean
+  isHeadquarters?: Prisma.BoolFilter<"Outlet"> | boolean
   allocationPolicy?: Prisma.EnumAllocationPolicyNullableFilter<"Outlet"> | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.StringNullableFilter<"Outlet"> | string | null
   enableCustomerRating?: Prisma.BoolFilter<"Outlet"> | boolean
@@ -466,6 +478,7 @@ export type OutletWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Outlet"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   userAccess?: Prisma.UserOutletAccessListRelationFilter
+  defaultForUsers?: Prisma.UserListRelationFilter
   warehouses?: Prisma.WarehouseListRelationFilter
   registers?: Prisma.RegisterListRelationFilter
   documentSequences?: Prisma.DocumentSequenceListRelationFilter
@@ -504,6 +517,7 @@ export type OutletOrderByWithAggregationInput = {
   receiptHeaderNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   receiptFooter?: Prisma.SortOrderInput | Prisma.SortOrder
   isDefault?: Prisma.SortOrder
+  isHeadquarters?: Prisma.SortOrder
   allocationPolicy?: Prisma.SortOrderInput | Prisma.SortOrder
   allowNegativeStockMode?: Prisma.SortOrderInput | Prisma.SortOrder
   enableCustomerRating?: Prisma.SortOrder
@@ -539,6 +553,7 @@ export type OutletScalarWhereWithAggregatesInput = {
   receiptHeaderNotes?: Prisma.StringNullableWithAggregatesFilter<"Outlet"> | string | null
   receiptFooter?: Prisma.StringNullableWithAggregatesFilter<"Outlet"> | string | null
   isDefault?: Prisma.BoolWithAggregatesFilter<"Outlet"> | boolean
+  isHeadquarters?: Prisma.BoolWithAggregatesFilter<"Outlet"> | boolean
   allocationPolicy?: Prisma.EnumAllocationPolicyNullableWithAggregatesFilter<"Outlet"> | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.StringNullableWithAggregatesFilter<"Outlet"> | string | null
   enableCustomerRating?: Prisma.BoolWithAggregatesFilter<"Outlet"> | boolean
@@ -565,6 +580,7 @@ export type OutletCreateInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -573,6 +589,7 @@ export type OutletCreateInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
   userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
@@ -611,6 +628,7 @@ export type OutletUncheckedCreateInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -618,6 +636,7 @@ export type OutletUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
@@ -655,6 +674,7 @@ export type OutletUpdateInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -663,6 +683,7 @@ export type OutletUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
   userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
@@ -701,6 +722,7 @@ export type OutletUncheckedUpdateInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -708,6 +730,7 @@ export type OutletUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
@@ -746,6 +769,7 @@ export type OutletCreateManyInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -772,6 +796,7 @@ export type OutletUpdateManyMutationInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -799,6 +824,7 @@ export type OutletUncheckedUpdateManyInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -815,6 +841,11 @@ export type OutletListRelationFilter = {
 
 export type OutletOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type OutletNullableScalarRelationFilter = {
+  is?: Prisma.OutletWhereInput | null
+  isNot?: Prisma.OutletWhereInput | null
 }
 
 export type OutletOrderByRelevanceInput = {
@@ -847,6 +878,7 @@ export type OutletCountOrderByAggregateInput = {
   receiptHeaderNotes?: Prisma.SortOrder
   receiptFooter?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
+  isHeadquarters?: Prisma.SortOrder
   allocationPolicy?: Prisma.SortOrder
   allowNegativeStockMode?: Prisma.SortOrder
   enableCustomerRating?: Prisma.SortOrder
@@ -878,6 +910,7 @@ export type OutletMaxOrderByAggregateInput = {
   receiptHeaderNotes?: Prisma.SortOrder
   receiptFooter?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
+  isHeadquarters?: Prisma.SortOrder
   allocationPolicy?: Prisma.SortOrder
   allowNegativeStockMode?: Prisma.SortOrder
   enableCustomerRating?: Prisma.SortOrder
@@ -905,6 +938,7 @@ export type OutletMinOrderByAggregateInput = {
   receiptHeaderNotes?: Prisma.SortOrder
   receiptFooter?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
+  isHeadquarters?: Prisma.SortOrder
   allocationPolicy?: Prisma.SortOrder
   allowNegativeStockMode?: Prisma.SortOrder
   enableCustomerRating?: Prisma.SortOrder
@@ -915,11 +949,6 @@ export type OutletMinOrderByAggregateInput = {
 
 export type OutletSumOrderByAggregateInput = {
   customerRatingTimeoutSeconds?: Prisma.SortOrder
-}
-
-export type OutletNullableScalarRelationFilter = {
-  is?: Prisma.OutletWhereInput | null
-  isNot?: Prisma.OutletWhereInput | null
 }
 
 export type OutletScalarRelationFilter = {
@@ -967,6 +996,22 @@ export type OutletUncheckedUpdateManyWithoutOrganizationNestedInput = {
   update?: Prisma.OutletUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.OutletUpdateWithWhereUniqueWithoutOrganizationInput[]
   updateMany?: Prisma.OutletUpdateManyWithWhereWithoutOrganizationInput | Prisma.OutletUpdateManyWithWhereWithoutOrganizationInput[]
   deleteMany?: Prisma.OutletScalarWhereInput | Prisma.OutletScalarWhereInput[]
+}
+
+export type OutletCreateNestedOneWithoutDefaultForUsersInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutDefaultForUsersInput, Prisma.OutletUncheckedCreateWithoutDefaultForUsersInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutDefaultForUsersInput
+  connect?: Prisma.OutletWhereUniqueInput
+}
+
+export type OutletUpdateOneWithoutDefaultForUsersNestedInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutDefaultForUsersInput, Prisma.OutletUncheckedCreateWithoutDefaultForUsersInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutDefaultForUsersInput
+  upsert?: Prisma.OutletUpsertWithoutDefaultForUsersInput
+  disconnect?: Prisma.OutletWhereInput | boolean
+  delete?: Prisma.OutletWhereInput | boolean
+  connect?: Prisma.OutletWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OutletUpdateToOneWithWhereWithoutDefaultForUsersInput, Prisma.OutletUpdateWithoutDefaultForUsersInput>, Prisma.OutletUncheckedUpdateWithoutDefaultForUsersInput>
 }
 
 export type EnumOutletStatusFieldUpdateOperationsInput = {
@@ -1255,6 +1300,7 @@ export type OutletCreateWithoutOrganizationInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -1262,6 +1308,7 @@ export type OutletCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
@@ -1299,6 +1346,7 @@ export type OutletUncheckedCreateWithoutOrganizationInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -1306,6 +1354,7 @@ export type OutletUncheckedCreateWithoutOrganizationInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
@@ -1373,12 +1422,213 @@ export type OutletScalarWhereInput = {
   receiptHeaderNotes?: Prisma.StringNullableFilter<"Outlet"> | string | null
   receiptFooter?: Prisma.StringNullableFilter<"Outlet"> | string | null
   isDefault?: Prisma.BoolFilter<"Outlet"> | boolean
+  isHeadquarters?: Prisma.BoolFilter<"Outlet"> | boolean
   allocationPolicy?: Prisma.EnumAllocationPolicyNullableFilter<"Outlet"> | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.StringNullableFilter<"Outlet"> | string | null
   enableCustomerRating?: Prisma.BoolFilter<"Outlet"> | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFilter<"Outlet"> | number
   createdAt?: Prisma.DateTimeFilter<"Outlet"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Outlet"> | Date | string
+}
+
+export type OutletCreateWithoutDefaultForUsersInput = {
+  id?: string
+  code: string
+  name: string
+  status?: $Enums.OutletStatus
+  timezone?: string
+  logoUrl?: string | null
+  promoMediaUrl?: string | null
+  promoMediaType?: string | null
+  promoBannerText?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  socialMedia?: string | null
+  receiptHeaderNotes?: string | null
+  receiptFooter?: string | null
+  isDefault?: boolean
+  isHeadquarters?: boolean
+  allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
+  enableCustomerRating?: boolean
+  customerRatingTimeoutSeconds?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
+  userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
+  registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
+  documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutOutletInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutOutletInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOutletInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOutletInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutOutletInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutOutletInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOutletInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
+  promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
+  productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+}
+
+export type OutletUncheckedCreateWithoutDefaultForUsersInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  status?: $Enums.OutletStatus
+  timezone?: string
+  logoUrl?: string | null
+  promoMediaUrl?: string | null
+  promoMediaType?: string | null
+  promoBannerText?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  socialMedia?: string | null
+  receiptHeaderNotes?: string | null
+  receiptFooter?: string | null
+  isDefault?: boolean
+  isHeadquarters?: boolean
+  allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
+  enableCustomerRating?: boolean
+  customerRatingTimeoutSeconds?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
+  registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOutletInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOutletInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOutletInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutOutletInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutOutletInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOutletInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
+  promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
+  productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+}
+
+export type OutletCreateOrConnectWithoutDefaultForUsersInput = {
+  where: Prisma.OutletWhereUniqueInput
+  create: Prisma.XOR<Prisma.OutletCreateWithoutDefaultForUsersInput, Prisma.OutletUncheckedCreateWithoutDefaultForUsersInput>
+}
+
+export type OutletUpsertWithoutDefaultForUsersInput = {
+  update: Prisma.XOR<Prisma.OutletUpdateWithoutDefaultForUsersInput, Prisma.OutletUncheckedUpdateWithoutDefaultForUsersInput>
+  create: Prisma.XOR<Prisma.OutletCreateWithoutDefaultForUsersInput, Prisma.OutletUncheckedCreateWithoutDefaultForUsersInput>
+  where?: Prisma.OutletWhereInput
+}
+
+export type OutletUpdateToOneWithWhereWithoutDefaultForUsersInput = {
+  where?: Prisma.OutletWhereInput
+  data: Prisma.XOR<Prisma.OutletUpdateWithoutDefaultForUsersInput, Prisma.OutletUncheckedUpdateWithoutDefaultForUsersInput>
+}
+
+export type OutletUpdateWithoutDefaultForUsersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOutletStatusFieldUpdateOperationsInput | $Enums.OutletStatus
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoBannerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialMedia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
+  userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
+  registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
+  documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutOutletNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutOutletNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutOutletNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOutletNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutOutletNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutOutletNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutOutletNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
+  promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
+  productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletUncheckedUpdateWithoutDefaultForUsersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOutletStatusFieldUpdateOperationsInput | $Enums.OutletStatus
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoBannerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialMedia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
+  registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOutletNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOutletNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOutletNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutOutletNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutOutletNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOutletNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
+  promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
+  productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutWarehousesInput = {
@@ -1399,6 +1649,7 @@ export type OutletCreateWithoutWarehousesInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -1407,6 +1658,7 @@ export type OutletCreateWithoutWarehousesInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
   userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
   registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOutletInput
@@ -1444,6 +1696,7 @@ export type OutletUncheckedCreateWithoutWarehousesInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -1451,6 +1704,7 @@ export type OutletUncheckedCreateWithoutWarehousesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
   registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOutletInput
@@ -1503,6 +1757,7 @@ export type OutletUpdateWithoutWarehousesInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1511,6 +1766,7 @@ export type OutletUpdateWithoutWarehousesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
   userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
   registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOutletNestedInput
@@ -1548,6 +1804,7 @@ export type OutletUncheckedUpdateWithoutWarehousesInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1555,6 +1812,7 @@ export type OutletUncheckedUpdateWithoutWarehousesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
   registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOutletNestedInput
@@ -1591,6 +1849,7 @@ export type OutletCreateWithoutRegistersInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -1599,6 +1858,7 @@ export type OutletCreateWithoutRegistersInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
   userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOutletInput
@@ -1636,6 +1896,7 @@ export type OutletUncheckedCreateWithoutRegistersInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -1643,6 +1904,7 @@ export type OutletUncheckedCreateWithoutRegistersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOutletInput
@@ -1695,6 +1957,7 @@ export type OutletUpdateWithoutRegistersInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1703,6 +1966,7 @@ export type OutletUpdateWithoutRegistersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
   userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOutletNestedInput
@@ -1740,6 +2004,7 @@ export type OutletUncheckedUpdateWithoutRegistersInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1747,6 +2012,7 @@ export type OutletUncheckedUpdateWithoutRegistersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOutletNestedInput
@@ -1783,6 +2049,7 @@ export type OutletCreateWithoutDocumentSequencesInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -1791,6 +2058,7 @@ export type OutletCreateWithoutDocumentSequencesInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
   userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
   posSessions?: Prisma.PosSessionCreateNestedManyWithoutOutletInput
@@ -1828,6 +2096,7 @@ export type OutletUncheckedCreateWithoutDocumentSequencesInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -1835,6 +2104,7 @@ export type OutletUncheckedCreateWithoutDocumentSequencesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
   posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOutletInput
@@ -1887,6 +2157,7 @@ export type OutletUpdateWithoutDocumentSequencesInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1895,6 +2166,7 @@ export type OutletUpdateWithoutDocumentSequencesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
   userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
   posSessions?: Prisma.PosSessionUpdateManyWithoutOutletNestedInput
@@ -1932,6 +2204,7 @@ export type OutletUncheckedUpdateWithoutDocumentSequencesInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1939,6 +2212,7 @@ export type OutletUncheckedUpdateWithoutDocumentSequencesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
   posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOutletNestedInput
@@ -1975,6 +2249,7 @@ export type OutletCreateWithoutProductPricesInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -1983,6 +2258,7 @@ export type OutletCreateWithoutProductPricesInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
   userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
@@ -2020,6 +2296,7 @@ export type OutletUncheckedCreateWithoutProductPricesInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -2027,6 +2304,7 @@ export type OutletUncheckedCreateWithoutProductPricesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
@@ -2079,6 +2357,7 @@ export type OutletUpdateWithoutProductPricesInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2087,6 +2366,7 @@ export type OutletUpdateWithoutProductPricesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
   userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
@@ -2124,6 +2404,7 @@ export type OutletUncheckedUpdateWithoutProductPricesInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2131,6 +2412,7 @@ export type OutletUncheckedUpdateWithoutProductPricesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
@@ -2167,6 +2449,7 @@ export type OutletCreateWithoutVariantOutletPricesInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -2175,6 +2458,7 @@ export type OutletCreateWithoutVariantOutletPricesInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
   userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
@@ -2212,6 +2496,7 @@ export type OutletUncheckedCreateWithoutVariantOutletPricesInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -2219,6 +2504,7 @@ export type OutletUncheckedCreateWithoutVariantOutletPricesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
@@ -2271,6 +2557,7 @@ export type OutletUpdateWithoutVariantOutletPricesInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2279,6 +2566,7 @@ export type OutletUpdateWithoutVariantOutletPricesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
   userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
@@ -2316,6 +2604,7 @@ export type OutletUncheckedUpdateWithoutVariantOutletPricesInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2323,6 +2612,7 @@ export type OutletUncheckedUpdateWithoutVariantOutletPricesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
@@ -2359,6 +2649,7 @@ export type OutletCreateWithoutUserAccessInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -2366,6 +2657,7 @@ export type OutletCreateWithoutUserAccessInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
@@ -2404,12 +2696,14 @@ export type OutletUncheckedCreateWithoutUserAccessInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
@@ -2463,6 +2757,7 @@ export type OutletUpdateWithoutUserAccessInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2470,6 +2765,7 @@ export type OutletUpdateWithoutUserAccessInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
@@ -2508,12 +2804,14 @@ export type OutletUncheckedUpdateWithoutUserAccessInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
@@ -2551,6 +2849,7 @@ export type OutletCreateWithoutPurchaseOrdersInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -2559,6 +2858,7 @@ export type OutletCreateWithoutPurchaseOrdersInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
   userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
@@ -2596,6 +2896,7 @@ export type OutletUncheckedCreateWithoutPurchaseOrdersInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -2603,6 +2904,7 @@ export type OutletUncheckedCreateWithoutPurchaseOrdersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
@@ -2655,6 +2957,7 @@ export type OutletUpdateWithoutPurchaseOrdersInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2663,6 +2966,7 @@ export type OutletUpdateWithoutPurchaseOrdersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
   userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
@@ -2700,6 +3004,7 @@ export type OutletUncheckedUpdateWithoutPurchaseOrdersInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2707,6 +3012,7 @@ export type OutletUncheckedUpdateWithoutPurchaseOrdersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
@@ -2743,6 +3049,7 @@ export type OutletCreateWithoutPurchaseInvoicesInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -2751,6 +3058,7 @@ export type OutletCreateWithoutPurchaseInvoicesInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
   userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
@@ -2788,6 +3096,7 @@ export type OutletUncheckedCreateWithoutPurchaseInvoicesInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -2795,6 +3104,7 @@ export type OutletUncheckedCreateWithoutPurchaseInvoicesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
@@ -2847,6 +3157,7 @@ export type OutletUpdateWithoutPurchaseInvoicesInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2855,6 +3166,7 @@ export type OutletUpdateWithoutPurchaseInvoicesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
   userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
@@ -2892,6 +3204,7 @@ export type OutletUncheckedUpdateWithoutPurchaseInvoicesInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2899,6 +3212,7 @@ export type OutletUncheckedUpdateWithoutPurchaseInvoicesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
@@ -2935,6 +3249,7 @@ export type OutletCreateWithoutRequisitionsInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -2943,6 +3258,7 @@ export type OutletCreateWithoutRequisitionsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
   userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
@@ -2980,6 +3296,7 @@ export type OutletUncheckedCreateWithoutRequisitionsInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -2987,6 +3304,7 @@ export type OutletUncheckedCreateWithoutRequisitionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
@@ -3039,6 +3357,7 @@ export type OutletUpdateWithoutRequisitionsInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3047,6 +3366,7 @@ export type OutletUpdateWithoutRequisitionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
   userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
@@ -3084,6 +3404,7 @@ export type OutletUncheckedUpdateWithoutRequisitionsInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3091,6 +3412,7 @@ export type OutletUncheckedUpdateWithoutRequisitionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
@@ -3127,6 +3449,7 @@ export type OutletCreateWithoutPosSessionsInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -3135,6 +3458,7 @@ export type OutletCreateWithoutPosSessionsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
   userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
@@ -3172,6 +3496,7 @@ export type OutletUncheckedCreateWithoutPosSessionsInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -3179,6 +3504,7 @@ export type OutletUncheckedCreateWithoutPosSessionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
@@ -3231,6 +3557,7 @@ export type OutletUpdateWithoutPosSessionsInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3239,6 +3566,7 @@ export type OutletUpdateWithoutPosSessionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
   userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
@@ -3276,6 +3604,7 @@ export type OutletUncheckedUpdateWithoutPosSessionsInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3283,6 +3612,7 @@ export type OutletUncheckedUpdateWithoutPosSessionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
@@ -3319,6 +3649,7 @@ export type OutletCreateWithoutPosCartsInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -3327,6 +3658,7 @@ export type OutletCreateWithoutPosCartsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
   userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
@@ -3364,6 +3696,7 @@ export type OutletUncheckedCreateWithoutPosCartsInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -3371,6 +3704,7 @@ export type OutletUncheckedCreateWithoutPosCartsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
@@ -3423,6 +3757,7 @@ export type OutletUpdateWithoutPosCartsInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3431,6 +3766,7 @@ export type OutletUpdateWithoutPosCartsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
   userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
@@ -3468,6 +3804,7 @@ export type OutletUncheckedUpdateWithoutPosCartsInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3475,6 +3812,7 @@ export type OutletUncheckedUpdateWithoutPosCartsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
@@ -3511,6 +3849,7 @@ export type OutletCreateWithoutSalesOrdersInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -3519,6 +3858,7 @@ export type OutletCreateWithoutSalesOrdersInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
   userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
@@ -3556,6 +3896,7 @@ export type OutletUncheckedCreateWithoutSalesOrdersInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -3563,6 +3904,7 @@ export type OutletUncheckedCreateWithoutSalesOrdersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
@@ -3615,6 +3957,7 @@ export type OutletUpdateWithoutSalesOrdersInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3623,6 +3966,7 @@ export type OutletUpdateWithoutSalesOrdersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
   userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
@@ -3660,6 +4004,7 @@ export type OutletUncheckedUpdateWithoutSalesOrdersInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3667,6 +4012,7 @@ export type OutletUncheckedUpdateWithoutSalesOrdersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
@@ -3703,6 +4049,7 @@ export type OutletCreateWithoutSalesInvoicesInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -3711,6 +4058,7 @@ export type OutletCreateWithoutSalesInvoicesInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
   userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
@@ -3748,6 +4096,7 @@ export type OutletUncheckedCreateWithoutSalesInvoicesInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -3755,6 +4104,7 @@ export type OutletUncheckedCreateWithoutSalesInvoicesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
@@ -3807,6 +4157,7 @@ export type OutletUpdateWithoutSalesInvoicesInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3815,6 +4166,7 @@ export type OutletUpdateWithoutSalesInvoicesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
   userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
@@ -3852,6 +4204,7 @@ export type OutletUncheckedUpdateWithoutSalesInvoicesInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3859,6 +4212,7 @@ export type OutletUncheckedUpdateWithoutSalesInvoicesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
@@ -3895,6 +4249,7 @@ export type OutletCreateWithoutSalesPaymentsInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -3903,6 +4258,7 @@ export type OutletCreateWithoutSalesPaymentsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
   userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
@@ -3940,6 +4296,7 @@ export type OutletUncheckedCreateWithoutSalesPaymentsInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -3947,6 +4304,7 @@ export type OutletUncheckedCreateWithoutSalesPaymentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
@@ -3999,6 +4357,7 @@ export type OutletUpdateWithoutSalesPaymentsInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4007,6 +4366,7 @@ export type OutletUpdateWithoutSalesPaymentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
   userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
@@ -4044,6 +4404,7 @@ export type OutletUncheckedUpdateWithoutSalesPaymentsInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4051,6 +4412,7 @@ export type OutletUncheckedUpdateWithoutSalesPaymentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
@@ -4087,6 +4449,7 @@ export type OutletCreateWithoutSalesReturnsInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -4095,6 +4458,7 @@ export type OutletCreateWithoutSalesReturnsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
   userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
@@ -4132,6 +4496,7 @@ export type OutletUncheckedCreateWithoutSalesReturnsInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -4139,6 +4504,7 @@ export type OutletUncheckedCreateWithoutSalesReturnsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
@@ -4191,6 +4557,7 @@ export type OutletUpdateWithoutSalesReturnsInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4199,6 +4566,7 @@ export type OutletUpdateWithoutSalesReturnsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
   userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
@@ -4236,6 +4604,7 @@ export type OutletUncheckedUpdateWithoutSalesReturnsInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4243,6 +4612,7 @@ export type OutletUncheckedUpdateWithoutSalesReturnsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
@@ -4279,6 +4649,7 @@ export type OutletCreateWithoutCreditNotesInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -4287,6 +4658,7 @@ export type OutletCreateWithoutCreditNotesInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
   userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
@@ -4324,6 +4696,7 @@ export type OutletUncheckedCreateWithoutCreditNotesInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -4331,6 +4704,7 @@ export type OutletUncheckedCreateWithoutCreditNotesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
@@ -4383,6 +4757,7 @@ export type OutletUpdateWithoutCreditNotesInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4391,6 +4766,7 @@ export type OutletUpdateWithoutCreditNotesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
   userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
@@ -4428,6 +4804,7 @@ export type OutletUncheckedUpdateWithoutCreditNotesInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4435,6 +4812,7 @@ export type OutletUncheckedUpdateWithoutCreditNotesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
@@ -4471,6 +4849,7 @@ export type OutletCreateWithoutConsolidatedBillingsInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -4479,6 +4858,7 @@ export type OutletCreateWithoutConsolidatedBillingsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
   userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
@@ -4516,6 +4896,7 @@ export type OutletUncheckedCreateWithoutConsolidatedBillingsInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -4523,6 +4904,7 @@ export type OutletUncheckedCreateWithoutConsolidatedBillingsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
@@ -4575,6 +4957,7 @@ export type OutletUpdateWithoutConsolidatedBillingsInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4583,6 +4966,7 @@ export type OutletUpdateWithoutConsolidatedBillingsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
   userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
@@ -4620,6 +5004,7 @@ export type OutletUncheckedUpdateWithoutConsolidatedBillingsInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4627,6 +5012,7 @@ export type OutletUncheckedUpdateWithoutConsolidatedBillingsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
@@ -4663,6 +5049,7 @@ export type OutletCreateWithoutPromotionScopesInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -4671,6 +5058,7 @@ export type OutletCreateWithoutPromotionScopesInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
   userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
@@ -4708,6 +5096,7 @@ export type OutletUncheckedCreateWithoutPromotionScopesInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -4715,6 +5104,7 @@ export type OutletUncheckedCreateWithoutPromotionScopesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
   warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
   registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
   documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
@@ -4767,6 +5157,7 @@ export type OutletUpdateWithoutPromotionScopesInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4775,6 +5166,7 @@ export type OutletUpdateWithoutPromotionScopesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
   userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
@@ -4812,6 +5204,7 @@ export type OutletUncheckedUpdateWithoutPromotionScopesInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4819,6 +5212,7 @@ export type OutletUncheckedUpdateWithoutPromotionScopesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
@@ -4855,6 +5249,7 @@ export type OutletCreateManyOrganizationInput = {
   receiptHeaderNotes?: string | null
   receiptFooter?: string | null
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -4881,6 +5276,7 @@ export type OutletUpdateWithoutOrganizationInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4888,6 +5284,7 @@ export type OutletUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
@@ -4925,6 +5322,7 @@ export type OutletUncheckedUpdateWithoutOrganizationInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4932,6 +5330,7 @@ export type OutletUncheckedUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
   warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
   registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
   documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
@@ -4969,6 +5368,7 @@ export type OutletUncheckedUpdateManyWithoutOrganizationInput = {
   receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4984,6 +5384,7 @@ export type OutletUncheckedUpdateManyWithoutOrganizationInput = {
 
 export type OutletCountOutputType = {
   userAccess: number
+  defaultForUsers: number
   warehouses: number
   registers: number
   documentSequences: number
@@ -5005,6 +5406,7 @@ export type OutletCountOutputType = {
 
 export type OutletCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   userAccess?: boolean | OutletCountOutputTypeCountUserAccessArgs
+  defaultForUsers?: boolean | OutletCountOutputTypeCountDefaultForUsersArgs
   warehouses?: boolean | OutletCountOutputTypeCountWarehousesArgs
   registers?: boolean | OutletCountOutputTypeCountRegistersArgs
   documentSequences?: boolean | OutletCountOutputTypeCountDocumentSequencesArgs
@@ -5039,6 +5441,13 @@ export type OutletCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exten
  */
 export type OutletCountOutputTypeCountUserAccessArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.UserOutletAccessWhereInput
+}
+
+/**
+ * OutletCountOutputType without action
+ */
+export type OutletCountOutputTypeCountDefaultForUsersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserWhereInput
 }
 
 /**
@@ -5180,6 +5589,7 @@ export type OutletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   receiptHeaderNotes?: boolean
   receiptFooter?: boolean
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: boolean
   allowNegativeStockMode?: boolean
   enableCustomerRating?: boolean
@@ -5188,6 +5598,7 @@ export type OutletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   userAccess?: boolean | Prisma.Outlet$userAccessArgs<ExtArgs>
+  defaultForUsers?: boolean | Prisma.Outlet$defaultForUsersArgs<ExtArgs>
   warehouses?: boolean | Prisma.Outlet$warehousesArgs<ExtArgs>
   registers?: boolean | Prisma.Outlet$registersArgs<ExtArgs>
   documentSequences?: boolean | Prisma.Outlet$documentSequencesArgs<ExtArgs>
@@ -5229,6 +5640,7 @@ export type OutletSelectScalar = {
   receiptHeaderNotes?: boolean
   receiptFooter?: boolean
   isDefault?: boolean
+  isHeadquarters?: boolean
   allocationPolicy?: boolean
   allowNegativeStockMode?: boolean
   enableCustomerRating?: boolean
@@ -5237,10 +5649,11 @@ export type OutletSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OutletOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "status" | "timezone" | "logoUrl" | "promoMediaUrl" | "promoMediaType" | "promoBannerText" | "address" | "phone" | "email" | "website" | "socialMedia" | "receiptHeaderNotes" | "receiptFooter" | "isDefault" | "allocationPolicy" | "allowNegativeStockMode" | "enableCustomerRating" | "customerRatingTimeoutSeconds" | "createdAt" | "updatedAt", ExtArgs["result"]["outlet"]>
+export type OutletOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "status" | "timezone" | "logoUrl" | "promoMediaUrl" | "promoMediaType" | "promoBannerText" | "address" | "phone" | "email" | "website" | "socialMedia" | "receiptHeaderNotes" | "receiptFooter" | "isDefault" | "isHeadquarters" | "allocationPolicy" | "allowNegativeStockMode" | "enableCustomerRating" | "customerRatingTimeoutSeconds" | "createdAt" | "updatedAt", ExtArgs["result"]["outlet"]>
 export type OutletInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   userAccess?: boolean | Prisma.Outlet$userAccessArgs<ExtArgs>
+  defaultForUsers?: boolean | Prisma.Outlet$defaultForUsersArgs<ExtArgs>
   warehouses?: boolean | Prisma.Outlet$warehousesArgs<ExtArgs>
   registers?: boolean | Prisma.Outlet$registersArgs<ExtArgs>
   documentSequences?: boolean | Prisma.Outlet$documentSequencesArgs<ExtArgs>
@@ -5266,6 +5679,7 @@ export type $OutletPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
     userAccess: Prisma.$UserOutletAccessPayload<ExtArgs>[]
+    defaultForUsers: Prisma.$UserPayload<ExtArgs>[]
     warehouses: Prisma.$WarehousePayload<ExtArgs>[]
     registers: Prisma.$RegisterPayload<ExtArgs>[]
     documentSequences: Prisma.$DocumentSequencePayload<ExtArgs>[]
@@ -5303,6 +5717,7 @@ export type $OutletPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     receiptHeaderNotes: string | null
     receiptFooter: string | null
     isDefault: boolean
+    isHeadquarters: boolean
     allocationPolicy: $Enums.AllocationPolicy | null
     allowNegativeStockMode: string | null
     enableCustomerRating: boolean
@@ -5651,6 +6066,7 @@ export interface Prisma__OutletClient<T, Null = never, ExtArgs extends runtime.T
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   userAccess<T extends Prisma.Outlet$userAccessArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$userAccessArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserOutletAccessPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  defaultForUsers<T extends Prisma.Outlet$defaultForUsersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$defaultForUsersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   warehouses<T extends Prisma.Outlet$warehousesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$warehousesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WarehousePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   registers<T extends Prisma.Outlet$registersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$registersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegisterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   documentSequences<T extends Prisma.Outlet$documentSequencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$documentSequencesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentSequencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -5715,6 +6131,7 @@ export interface OutletFieldRefs {
   readonly receiptHeaderNotes: Prisma.FieldRef<"Outlet", 'String'>
   readonly receiptFooter: Prisma.FieldRef<"Outlet", 'String'>
   readonly isDefault: Prisma.FieldRef<"Outlet", 'Boolean'>
+  readonly isHeadquarters: Prisma.FieldRef<"Outlet", 'Boolean'>
   readonly allocationPolicy: Prisma.FieldRef<"Outlet", 'AllocationPolicy'>
   readonly allowNegativeStockMode: Prisma.FieldRef<"Outlet", 'String'>
   readonly enableCustomerRating: Prisma.FieldRef<"Outlet", 'Boolean'>
@@ -6085,6 +6502,30 @@ export type Outlet$userAccessArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.UserOutletAccessScalarFieldEnum | Prisma.UserOutletAccessScalarFieldEnum[]
+}
+
+/**
+ * Outlet.defaultForUsers
+ */
+export type Outlet$defaultForUsersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+  orderBy?: Prisma.UserOrderByWithRelationInput | Prisma.UserOrderByWithRelationInput[]
+  cursor?: Prisma.UserWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
 }
 
 /**

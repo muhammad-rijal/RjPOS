@@ -406,16 +406,32 @@ export class LogisticsService {
       );
     }
 
-    // Optional PIN verification
-    if (dto?.supervisorPin) {
-      const allowedRoles = ['ADMIN', 'STORE_MANAGER', 'SUPERVISOR'];
-      const authResult = await this.companyService.verifyRolePin(
-        organizationId,
-        dto.supervisorPin,
-        allowedRoles,
-      );
-      if (!authResult.authorized) {
-        throw new ForbiddenException('PIN Supervisor toko tidak valid.');
+    // Check requester approval policy from Company & System Settings
+    const policy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    const reqApproval = (policy as any).stockRequisition?.requesterApproval;
+    const allowedRoles = reqApproval?.allowedRoleCodes && reqApproval.allowedRoleCodes.length > 0
+      ? reqApproval.allowedRoleCodes
+      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'STORE_MANAGER', 'SUPERVISOR'];
+
+    if (reqApproval?.required !== false) {
+      if (reqApproval?.requirePin && !dto?.supervisorPin) {
+        throw new BadRequestException('PIN Supervisor toko wajib diisi sesuai kebijakan approval sistem.');
+      }
+      if (dto?.supervisorPin) {
+        const authResult = await this.companyService.verifyRolePin(
+          organizationId,
+          dto.supervisorPin,
+          allowedRoles,
+          dto.supervisorUserId,
+        );
+        if (!authResult.authorized) {
+          throw new ForbiddenException('PIN Supervisor toko tidak valid atau tidak memiliki hak otorisasi.');
+        }
+      } else {
+        const userCheck = await this.companyService.verifyRolePin(organizationId, undefined, allowedRoles, userId);
+        if (!userCheck.authorized) {
+          throw new ForbiddenException('Pengguna tidak memiliki role yang diizinkan untuk menyetujui permintaan toko.');
+        }
       }
     }
 
@@ -472,6 +488,19 @@ export class LogisticsService {
       throw new BadRequestException(
         `Permintaan barang harus berstatus 'Menunggu Persetujuan Pengirim' (status saat ini: ${requisition.status}).`,
       );
+    }
+
+    // Check DC sender approval policy from Company & System Settings
+    const policy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    const sndApproval = (policy as any).stockRequisition?.senderApproval;
+    if (sndApproval?.required !== false) {
+      const allowedRoles = sndApproval?.allowedRoleCodes && sndApproval.allowedRoleCodes.length > 0
+        ? sndApproval.allowedRoleCodes
+        : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'];
+      const userCheck = await this.companyService.verifyRolePin(organizationId, undefined, allowedRoles, userId);
+      if (!userCheck.authorized) {
+        throw new ForbiddenException('Pengguna tidak memiliki role yang diizinkan untuk menyetujui pengiriman DC.');
+      }
     }
 
     // ATOMIC TRANSACTION: Dual Document Generation
@@ -883,6 +912,33 @@ export class LogisticsService {
     const trfOutNum = `TRF-OUT-${yyyy}${mm}-${String(count + 1).padStart(4, '0')}`;
     const trfInNum = `TRF-IN-${yyyy}${mm}-${String(count + 2).padStart(4, '0')}`;
 
+    // Resolve lots (if newLotNumber provided, create or find lot)
+    const resolvedLines: Array<{
+      productId: string;
+      variantId?: string | null;
+      lotId?: string | null;
+      qtySent: number;
+    }> = [];
+
+    for (const l of dto.lines) {
+      let lotId = l.lotId || null;
+      if (!lotId && l.newLotNumber?.trim()) {
+        const newLot = await this.inventoryService.createLot(organizationId, userId, {
+          productId: l.productId,
+          variantId: l.variantId || undefined,
+          lotNumber: l.newLotNumber.trim(),
+          expiryDate: l.newLotExpiryDate?.trim() || undefined,
+        });
+        lotId = newLot.id;
+      }
+      resolvedLines.push({
+        productId: l.productId,
+        variantId: l.variantId || null,
+        lotId,
+        qtySent: Number(l.qtySent),
+      });
+    }
+
     return this.db.$transaction(async (tx) => {
       const transferOut = await tx.stockTransfer.create({
         data: {
@@ -895,11 +951,11 @@ export class LogisticsService {
           createdById: userId,
           notes: dto.notes || `Transfer Manual ${fromWh.name} ke ${toWh.name}`,
           lines: {
-            create: dto.lines.map((l) => ({
+            create: resolvedLines.map((l) => ({
               productId: l.productId,
               variantId: l.variantId || null,
               lotId: l.lotId || null,
-              qtySent: Number(l.qtySent),
+              qtySent: l.qtySent,
               qtyReceived: 0,
             })),
           },
@@ -918,11 +974,11 @@ export class LogisticsService {
           createdById: userId,
           notes: dto.notes || `Transfer Masuk Manual dari ${fromWh.name}`,
           lines: {
-            create: dto.lines.map((l) => ({
+            create: resolvedLines.map((l) => ({
               productId: l.productId,
               variantId: l.variantId || null,
               lotId: l.lotId || null,
-              qtySent: Number(l.qtySent),
+              qtySent: l.qtySent,
               qtyReceived: 0,
             })),
           },
@@ -977,22 +1033,74 @@ export class LogisticsService {
     return this.db.$transaction(async (tx) => {
       // 1. Deduct stock from source DC warehouse for each line
       for (const line of transfer.lines) {
-        await this.inventoryService.recordMovement(
-          organizationId,
-          userId,
-          {
-            warehouseId: transfer.fromWarehouseId,
-            productId: line.productId,
-            variantId: line.variantId || undefined,
-            lotId: line.lotId || undefined,
-            movementType: StockMovementTypeEnum.TRANSFER_OUT,
-            quantity: line.qtySent,
-            referenceType: 'STOCK_TRANSFER',
-            referenceId: transfer.transferNumber,
-            notes: `Dispatch Transfer OUT ${transfer.transferNumber} ke gudang tujuan`,
-          },
-          tx as any,
-        );
+        if (!line.lotId && line.product.isLotTracked) {
+          // Automatic FEFO / FIFO / LIFO allocation if lot was not selected
+          const allocs = await this.inventoryService.allocateStock(
+            organizationId,
+            transfer.fromWarehouseId,
+            line.productId,
+            line.qtySent,
+            line.variantId,
+          );
+          for (const alloc of allocs) {
+            await this.inventoryService.recordMovement(
+              organizationId,
+              userId,
+              {
+                warehouseId: transfer.fromWarehouseId,
+                productId: line.productId,
+                variantId: line.variantId || undefined,
+                lotId: alloc.lotId || undefined,
+                movementType: StockMovementTypeEnum.TRANSFER_OUT,
+                quantity: alloc.qtyAllocated,
+                referenceType: 'STOCK_TRANSFER',
+                referenceId: transfer.transferNumber,
+                notes: `Dispatch Transfer OUT ${transfer.transferNumber} ke gudang tujuan`,
+              },
+              tx as any,
+            );
+          }
+          const singleAlloc = allocs[0];
+          if (allocs.length === 1 && singleAlloc?.lotId) {
+            await tx.stockTransferLine.update({
+              where: { id: line.id },
+              data: { lotId: singleAlloc.lotId },
+            });
+            if (transfer.linkedTransferId) {
+              const pairedLine = await tx.stockTransferLine.findFirst({
+                where: {
+                  transferId: transfer.linkedTransferId,
+                  productId: line.productId,
+                  variantId: line.variantId || null,
+                  qtySent: line.qtySent,
+                },
+              });
+              if (pairedLine) {
+                await tx.stockTransferLine.update({
+                  where: { id: pairedLine.id },
+                  data: { lotId: singleAlloc.lotId },
+                });
+              }
+            }
+          }
+        } else {
+          await this.inventoryService.recordMovement(
+            organizationId,
+            userId,
+            {
+              warehouseId: transfer.fromWarehouseId,
+              productId: line.productId,
+              variantId: line.variantId || undefined,
+              lotId: line.lotId || undefined,
+              movementType: StockMovementTypeEnum.TRANSFER_OUT,
+              quantity: line.qtySent,
+              referenceType: 'STOCK_TRANSFER',
+              referenceId: transfer.transferNumber,
+              notes: `Dispatch Transfer OUT ${transfer.transferNumber} ke gudang tujuan`,
+            },
+            tx as any,
+          );
+        }
       }
 
       // 2. Update Transfer OUT status
@@ -1065,12 +1173,42 @@ export class LogisticsService {
 
     return this.db.$transaction(async (tx) => {
       const now = new Date();
+      let totalReceived = 0;
+      let totalFailed = 0;
+      let hasAnyFailure = false;
+      let failureSummaryReason = '';
 
-      // 1. Add stock to destination Store warehouse for each line
+      // 1. Process each line
       for (const line of transfer.lines) {
-        const netQtyToReceive = Math.max(0, line.qtySent - line.qtyFailed);
+        const inputLine = dto?.lines?.find((dl) => dl.lineId === line.id);
 
-        if (netQtyToReceive > 0) {
+        let qtyReceived = line.qtySent;
+        let qtyFailed = 0;
+        let lineReason: string | undefined = undefined;
+
+        if (inputLine) {
+          qtyReceived = Math.max(0, Math.min(line.qtySent, Number(inputLine.qtyReceived)));
+          qtyFailed = inputLine.qtyFailed !== undefined
+            ? Math.max(0, Number(inputLine.qtyFailed))
+            : Math.max(0, line.qtySent - qtyReceived);
+          lineReason = inputLine.failureReason?.trim();
+        } else {
+          qtyFailed = line.qtyFailed || 0;
+          qtyReceived = Math.max(0, line.qtySent - qtyFailed);
+          lineReason = line.failureReason || undefined;
+        }
+
+        totalReceived += qtyReceived;
+        totalFailed += qtyFailed;
+        if (qtyFailed > 0) {
+          hasAnyFailure = true;
+          if (!failureSummaryReason && lineReason) {
+            failureSummaryReason = lineReason;
+          }
+        }
+
+        // Add received portion to destination store warehouse
+        if (qtyReceived > 0) {
           await this.inventoryService.recordMovement(
             organizationId,
             userId,
@@ -1080,7 +1218,7 @@ export class LogisticsService {
               variantId: line.variantId || undefined,
               lotId: line.lotId || undefined,
               movementType: StockMovementTypeEnum.TRANSFER_IN,
-              quantity: netQtyToReceive,
+              quantity: qtyReceived,
               referenceType: 'STOCK_TRANSFER',
               referenceId: transfer.transferNumber,
               notes: `Penerimaan Transfer IN ${transfer.transferNumber} dari DC`,
@@ -1089,38 +1227,106 @@ export class LogisticsService {
           );
         }
 
+        // If some quantity failed / was not received, return the failed portion back to DC warehouse
+        if (qtyFailed > 0) {
+          await this.inventoryService.recordMovement(
+            organizationId,
+            userId,
+            {
+              warehouseId: transfer.fromWarehouseId,
+              productId: line.productId,
+              variantId: line.variantId || undefined,
+              lotId: line.lotId || undefined,
+              movementType: StockMovementTypeEnum.TRANSFER_IN,
+              quantity: qtyFailed,
+              referenceType: 'STOCK_TRANSFER',
+              referenceId: `FAIL-RET-${transfer.transferNumber}`,
+              notes: `Retur otomatis stok gagal kirim/rusak (${transfer.transferNumber}): ${lineReason || 'Barang tidak diterima toko'}`,
+            },
+            tx as any,
+          );
+        }
+
+        // Update Transfer IN line
         await tx.stockTransferLine.update({
           where: { id: line.id },
-          data: { qtyReceived: netQtyToReceive },
+          data: {
+            qtyReceived,
+            qtyFailed,
+            failureReason: lineReason || null,
+          },
         });
+
+        // 2. SINKRONISASI KE PENGIRIM (Paired Transfer OUT Line)
+        if (transfer.linkedTransferId) {
+          const pairedLine = await tx.stockTransferLine.findFirst({
+            where: {
+              transferId: transfer.linkedTransferId,
+              productId: line.productId,
+              variantId: line.variantId || null,
+              lotId: line.lotId || null,
+            },
+          });
+          if (pairedLine) {
+            await tx.stockTransferLine.update({
+              where: { id: pairedLine.id },
+              data: {
+                qtyReceived,
+                qtyFailed,
+                failureReason: lineReason || null,
+              },
+            });
+          }
+        }
       }
 
-      // 2. Mark Transfer IN as RECEIVED
+      // Determine final status
+      let finalStatus: 'RECEIVED' | 'PARTIALLY_RECEIVED' | 'CANCELLED' = 'RECEIVED';
+      if (totalReceived === 0 && totalFailed > 0) {
+        finalStatus = 'CANCELLED';
+      } else if (hasAnyFailure) {
+        finalStatus = 'PARTIALLY_RECEIVED';
+      }
+
+      const receivingNotes = dto?.notes?.trim();
+      const updatedNotes = receivingNotes
+        ? `${transfer.notes || ''}\n[Penerima]: ${receivingNotes}`.trim()
+        : transfer.notes;
+
+      // 3. Update Transfer IN header
       const updatedIn = await tx.stockTransfer.update({
         where: { id: transferId },
         data: {
-          status: 'RECEIVED',
+          status: finalStatus,
           receiveDate: now,
-          notes: dto?.notes ? `${transfer.notes || ''}\n[Penerima]: ${dto.notes}`.trim() : transfer.notes,
+          deliveryFailed: hasAnyFailure,
+          failureReason: hasAnyFailure ? (failureSummaryReason || 'Sebagian barang tidak diterima toko') : null,
+          failedAt: hasAnyFailure ? now : null,
+          failedById: hasAnyFailure ? userId : null,
+          notes: updatedNotes,
         },
       });
 
-      // 3. Mark paired Transfer OUT as RECEIVED
+      // 4. Update Paired Transfer OUT header
       if (transfer.linkedTransferId) {
         await tx.stockTransfer.update({
           where: { id: transfer.linkedTransferId },
           data: {
-            status: 'RECEIVED',
+            status: finalStatus,
             receiveDate: now,
+            deliveryFailed: hasAnyFailure,
+            failureReason: hasAnyFailure ? (failureSummaryReason || 'Sebagian barang tidak diterima toko') : null,
+            failedAt: hasAnyFailure ? now : null,
+            failedById: hasAnyFailure ? userId : null,
           },
         });
       }
 
-      // 4. Update Requisition status to FULFILLED
+      // 5. Update Requisition status
       if (transfer.requisitionId) {
         await tx.stockRequisition.update({
           where: { id: transfer.requisitionId },
-          data: { status: 'FULFILLED' },
+          data: { status: finalStatus === 'CANCELLED' ? 'CANCELLED' : 'FULFILLED' },
         });
       }
 
@@ -1133,6 +1339,9 @@ export class LogisticsService {
         metadata: {
           transferNumber: transfer.transferNumber,
           receivedAt: now,
+          totalReceived,
+          totalFailed,
+          status: finalStatus,
           notes: dto?.notes,
         },
       });
@@ -1168,6 +1377,19 @@ export class LogisticsService {
 
     if (transfer.status !== 'IN_TRANSIT') {
       throw new BadRequestException('Laporan gagal kirim hanya berlaku saat barang dalam perjalanan (IN_TRANSIT).');
+    }
+
+    // Check delivery failure reporting policy from Company & System Settings
+    const policy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    const failVal = (policy as any).deliveryFailure?.reportFailure;
+    if (failVal?.required !== false) {
+      const allowedRoles = failVal?.allowedRoleCodes && failVal.allowedRoleCodes.length > 0
+        ? failVal.allowedRoleCodes
+        : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'];
+      const userCheck = await this.companyService.verifyRolePin(organizationId, undefined, allowedRoles, userId);
+      if (!userCheck.authorized) {
+        throw new ForbiddenException('Pengguna tidak memiliki hak role untuk melaporkan kendala gagal kirim.');
+      }
     }
 
     return this.db.$transaction(async (tx) => {
@@ -1335,6 +1557,33 @@ export class LogisticsService {
       throw new NotFoundException('Gudang asal atau tujuan retur tidak ditemukan.');
     }
 
+    // Resolve lots (if newLotNumber provided, create or find lot)
+    const resolvedLines: Array<{
+      productId: string;
+      variantId?: string | null;
+      lotId?: string | null;
+      qtySent: number;
+    }> = [];
+
+    for (const l of dto.lines) {
+      let lotId = l.lotId || null;
+      if (!lotId && l.newLotNumber?.trim()) {
+        const newLot = await this.inventoryService.createLot(organizationId, userId, {
+          productId: l.productId,
+          variantId: l.variantId || undefined,
+          lotNumber: l.newLotNumber.trim(),
+          expiryDate: l.newLotExpiryDate?.trim() || undefined,
+        });
+        lotId = newLot.id;
+      }
+      resolvedLines.push({
+        productId: l.productId,
+        variantId: l.variantId || null,
+        lotId,
+        qtySent: Number(l.qtySent),
+      });
+    }
+
     return this.db.$transaction(async (tx) => {
       const now = new Date();
       const yyyy = now.getFullYear();
@@ -1356,11 +1605,11 @@ export class LogisticsService {
           createdById: userId,
           notes: dto.notes ? `Retur Cabang: ${dto.notes}` : 'Retur Barang Cabang ke DC',
           lines: {
-            create: dto.lines.map((l) => ({
+            create: resolvedLines.map((l) => ({
               productId: l.productId,
               variantId: l.variantId || null,
               lotId: l.lotId || null,
-              qtySent: Number(l.qtySent),
+              qtySent: l.qtySent,
               qtyReceived: 0,
             })),
           },
@@ -1381,11 +1630,11 @@ export class LogisticsService {
           createdById: userId,
           notes: dto.notes ? `Retur Masuk Cabang: ${dto.notes}` : 'Retur Masuk Barang Cabang dari Toko',
           lines: {
-            create: dto.lines.map((l) => ({
+            create: resolvedLines.map((l) => ({
               productId: l.productId,
               variantId: l.variantId || null,
               lotId: l.lotId || null,
-              qtySent: Number(l.qtySent),
+              qtySent: l.qtySent,
               qtyReceived: 0,
             })),
           },
@@ -1427,7 +1676,7 @@ export class LogisticsService {
   ) {
     const returnTransfer = await this.db.stockTransfer.findFirst({
       where: { id: returnTransferId, organizationId, isReturnTransfer: true },
-      include: { lines: true },
+      include: { lines: { include: { product: true, variant: true } } },
     });
 
     if (!returnTransfer) {
@@ -1442,25 +1691,89 @@ export class LogisticsService {
       throw new BadRequestException(`Retur tidak dalam status menunggu validasi (status: ${returnTransfer.status}).`);
     }
 
+    // Check store return sender validation policy from Company & System Settings
+    const policy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    const storeVal = (policy as any).interBranchReturn?.storeValidation;
+    if (storeVal?.required !== false) {
+      const allowedRoles = storeVal?.allowedRoleCodes && storeVal.allowedRoleCodes.length > 0
+        ? storeVal.allowedRoleCodes
+        : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'STORE_MANAGER', 'SUPERVISOR'];
+      const userCheck = await this.companyService.verifyRolePin(organizationId, undefined, allowedRoles, userId);
+      if (!userCheck.authorized) {
+        throw new ForbiddenException('Pengguna tidak memiliki hak role untuk memvalidasi pengeluaran retur toko.');
+      }
+    }
+
     return this.db.$transaction(async (tx) => {
       // 1. Deduct stock from store
       for (const line of returnTransfer.lines) {
-        await this.inventoryService.recordMovement(
-          organizationId,
-          userId,
-          {
-            warehouseId: returnTransfer.fromWarehouseId,
-            productId: line.productId,
-            variantId: line.variantId || undefined,
-            lotId: line.lotId || undefined,
-            movementType: StockMovementTypeEnum.TRANSFER_OUT,
-            quantity: line.qtySent,
-            referenceType: 'STOCK_TRANSFER',
-            referenceId: returnTransfer.transferNumber,
-            notes: `Validasi Keluar Retur Cabang ${returnTransfer.transferNumber}`,
-          },
-          tx as any,
-        );
+        if (!line.lotId && line.product.isLotTracked) {
+          const allocs = await this.inventoryService.allocateStock(
+            organizationId,
+            returnTransfer.fromWarehouseId,
+            line.productId,
+            line.qtySent,
+            line.variantId,
+          );
+          for (const alloc of allocs) {
+            await this.inventoryService.recordMovement(
+              organizationId,
+              userId,
+              {
+                warehouseId: returnTransfer.fromWarehouseId,
+                productId: line.productId,
+                variantId: line.variantId || undefined,
+                lotId: alloc.lotId || undefined,
+                movementType: StockMovementTypeEnum.TRANSFER_OUT,
+                quantity: alloc.qtyAllocated,
+                referenceType: 'STOCK_TRANSFER',
+                referenceId: returnTransfer.transferNumber,
+                notes: `Validasi Keluar Retur Cabang ${returnTransfer.transferNumber}`,
+              },
+              tx as any,
+            );
+          }
+          const singleAlloc = allocs[0];
+          if (allocs.length === 1 && singleAlloc?.lotId) {
+            await tx.stockTransferLine.update({
+              where: { id: line.id },
+              data: { lotId: singleAlloc.lotId },
+            });
+            if (returnTransfer.linkedTransferId) {
+              const pairedLine = await tx.stockTransferLine.findFirst({
+                where: {
+                  transferId: returnTransfer.linkedTransferId,
+                  productId: line.productId,
+                  variantId: line.variantId || null,
+                  qtySent: line.qtySent,
+                },
+              });
+              if (pairedLine) {
+                await tx.stockTransferLine.update({
+                  where: { id: pairedLine.id },
+                  data: { lotId: singleAlloc.lotId },
+                });
+              }
+            }
+          }
+        } else {
+          await this.inventoryService.recordMovement(
+            organizationId,
+            userId,
+            {
+              warehouseId: returnTransfer.fromWarehouseId,
+              productId: line.productId,
+              variantId: line.variantId || undefined,
+              lotId: line.lotId || undefined,
+              movementType: StockMovementTypeEnum.TRANSFER_OUT,
+              quantity: line.qtySent,
+              referenceType: 'STOCK_TRANSFER',
+              referenceId: returnTransfer.transferNumber,
+              notes: `Validasi Keluar Retur Cabang ${returnTransfer.transferNumber}`,
+            },
+            tx as any,
+          );
+        }
       }
 
       const now = new Date();
@@ -1521,38 +1834,143 @@ export class LogisticsService {
       throw new BadRequestException(`Retur belum divalidasi keluar oleh toko (status: ${returnTransfer.status}).`);
     }
 
+    // Check DC return receiver validation policy from Company & System Settings
+    const policy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    const dcVal = (policy as any).interBranchReturn?.dcValidation;
+    if (dcVal?.required !== false) {
+      const allowedRoles = dcVal?.allowedRoleCodes && dcVal.allowedRoleCodes.length > 0
+        ? dcVal.allowedRoleCodes
+        : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'];
+      const userCheck = await this.companyService.verifyRolePin(organizationId, undefined, allowedRoles, userId);
+      if (!userCheck.authorized) {
+        throw new ForbiddenException('Pengguna tidak memiliki hak role untuk memvalidasi penerimaan retur DC.');
+      }
+    }
+
     return this.db.$transaction(async (tx) => {
-      // 1. Add stock back to DC
+      const now = new Date();
+      let totalReceived = 0;
+      let totalFailed = 0;
+      let hasAnyFailure = false;
+      let failureSummaryReason = '';
+
+      // 1. Add stock back to DC for received quantity
       for (const line of returnTransfer.lines) {
-        await this.inventoryService.recordMovement(
-          organizationId,
-          userId,
-          {
-            warehouseId: returnTransfer.toWarehouseId,
-            productId: line.productId,
-            variantId: line.variantId || undefined,
-            lotId: line.lotId || undefined,
-            movementType: StockMovementTypeEnum.TRANSFER_IN,
-            quantity: line.qtySent,
-            referenceType: 'STOCK_TRANSFER',
-            referenceId: returnTransfer.transferNumber,
-            notes: `Validasi Terima Retur Cabang ${returnTransfer.transferNumber} di DC`,
-          },
-          tx as any,
-        );
+        const inputLine = _dto?.lines?.find((dl) => dl.lineId === line.id);
+
+        let qtyReceived = line.qtySent;
+        let qtyFailed = 0;
+        let lineReason: string | undefined = undefined;
+
+        if (inputLine) {
+          qtyReceived = Math.max(0, Math.min(line.qtySent, Number(inputLine.qtyReceived)));
+          qtyFailed = inputLine.qtyFailed !== undefined
+            ? Math.max(0, Number(inputLine.qtyFailed))
+            : Math.max(0, line.qtySent - qtyReceived);
+          lineReason = inputLine.failureReason?.trim();
+        } else {
+          qtyFailed = line.qtyFailed || 0;
+          qtyReceived = Math.max(0, line.qtySent - qtyFailed);
+          lineReason = line.failureReason || undefined;
+        }
+
+        totalReceived += qtyReceived;
+        totalFailed += qtyFailed;
+        if (qtyFailed > 0) {
+          hasAnyFailure = true;
+          if (!failureSummaryReason && lineReason) {
+            failureSummaryReason = lineReason;
+          }
+        }
+
+        if (qtyReceived > 0) {
+          await this.inventoryService.recordMovement(
+            organizationId,
+            userId,
+            {
+              warehouseId: returnTransfer.toWarehouseId,
+              productId: line.productId,
+              variantId: line.variantId || undefined,
+              lotId: line.lotId || undefined,
+              movementType: StockMovementTypeEnum.TRANSFER_IN,
+              quantity: qtyReceived,
+              referenceType: 'STOCK_TRANSFER',
+              referenceId: returnTransfer.transferNumber,
+              notes: `Validasi Terima Retur Cabang ${returnTransfer.transferNumber} di DC`,
+            },
+            tx as any,
+          );
+        }
+
+        // If some quantity failed to reach DC, return failed portion back to Store
+        if (qtyFailed > 0) {
+          await this.inventoryService.recordMovement(
+            organizationId,
+            userId,
+            {
+              warehouseId: returnTransfer.fromWarehouseId,
+              productId: line.productId,
+              variantId: line.variantId || undefined,
+              lotId: line.lotId || undefined,
+              movementType: StockMovementTypeEnum.TRANSFER_IN,
+              quantity: qtyFailed,
+              referenceType: 'STOCK_TRANSFER',
+              referenceId: `FAIL-RETIN-${returnTransfer.transferNumber}`,
+              notes: `Pengembalian fisik retur cabang gagal diterima di DC (${returnTransfer.transferNumber}): ${lineReason || 'Ditolak/rusak di jalan'}`,
+            },
+            tx as any,
+          );
+        }
 
         await tx.stockTransferLine.update({
           where: { id: line.id },
-          data: { qtyReceived: line.qtySent },
+          data: {
+            qtyReceived,
+            qtyFailed,
+            failureReason: lineReason || null,
+          },
         });
+
+        // Sync to Store Return OUT line
+        if (returnTransfer.linkedTransferId) {
+          const pairedLine = await tx.stockTransferLine.findFirst({
+            where: {
+              transferId: returnTransfer.linkedTransferId,
+              productId: line.productId,
+              variantId: line.variantId || null,
+              lotId: line.lotId || null,
+            },
+          });
+          if (pairedLine) {
+            await tx.stockTransferLine.update({
+              where: { id: pairedLine.id },
+              data: {
+                qtyReceived,
+                qtyFailed,
+                failureReason: lineReason || null,
+              },
+            });
+          }
+        }
       }
 
-      const now = new Date();
+      let finalStatus: 'RECEIVED' | 'PARTIALLY_RECEIVED' | 'CANCELLED' = 'RECEIVED';
+      if (totalReceived === 0 && totalFailed > 0) {
+        finalStatus = 'CANCELLED';
+      } else if (hasAnyFailure) {
+        finalStatus = 'PARTIALLY_RECEIVED';
+      }
+
       await tx.stockTransfer.update({
         where: { id: returnTransferId },
         data: {
-          status: 'RECEIVED',
+          status: finalStatus,
           receiveDate: now,
+          deliveryFailed: hasAnyFailure,
+          failureReason: hasAnyFailure ? (failureSummaryReason || 'Sebagian retur cabang tidak diterima di DC') : null,
+          failedAt: hasAnyFailure ? now : null,
+          failedById: hasAnyFailure ? userId : null,
+          notes: _dto?.notes ? `${returnTransfer.notes || ''}\n[Penerima DC]: ${_dto.notes}`.trim() : returnTransfer.notes,
         },
       });
 
@@ -1560,8 +1978,12 @@ export class LogisticsService {
         await tx.stockTransfer.update({
           where: { id: returnTransfer.linkedTransferId },
           data: {
-            status: 'RECEIVED',
+            status: finalStatus,
             receiveDate: now,
+            deliveryFailed: hasAnyFailure,
+            failureReason: hasAnyFailure ? (failureSummaryReason || 'Sebagian retur cabang tidak diterima di DC') : null,
+            failedAt: hasAnyFailure ? now : null,
+            failedById: hasAnyFailure ? userId : null,
           },
         });
       }
@@ -1572,12 +1994,17 @@ export class LogisticsService {
         action: 'stock_return.validate_in',
         entityType: 'StockTransfer',
         entityId: returnTransferId,
-        metadata: { returnNumber: returnTransfer.transferNumber },
+        metadata: {
+          returnNumber: returnTransfer.transferNumber,
+          totalReceived,
+          totalFailed,
+          status: finalStatus,
+        },
       });
 
       return {
         success: true,
-        message: `Fisik retur cabang berhasil diterima dan saldo inventaris gudang pusat telah bertambah.`,
+        message: `Fisik retur cabang berhasil diterima (${totalReceived} pcs) dan saldo inventaris gudang pusat telah bertambah.${hasAnyFailure ? ` (${totalFailed} pcs gagal/ditolak).` : ''}`,
       };
     });
   }

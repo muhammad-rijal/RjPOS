@@ -23,6 +23,7 @@ export type LoginResult = {
     displayName: string;
     organizationId: string;
     preferredLanguage?: string;
+    defaultOutletId?: string | null;
     roles?: string[];
     permissions?: string[];
   };
@@ -566,6 +567,7 @@ export class AuthService {
         displayName: user.displayName,
         organizationId: user.organizationId,
         preferredLanguage: user.preferredLanguage || 'id',
+        defaultOutletId: userWithRoles?.defaultOutletId || null,
         roles,
         permissions,
       },
@@ -579,6 +581,7 @@ export class AuthService {
         organization: { select: { id: true, name: true, code: true } },
         roles: { include: { role: true } },
         outletAccess: { include: { outlet: true } },
+        defaultOutlet: true,
       },
     });
 
@@ -590,9 +593,18 @@ export class AuthService {
       status: user.status,
       twoFactorEnabled: user.twoFactorEnabled,
       hasPin: Boolean(user.pinHash),
+      defaultOutletId: user.defaultOutletId,
+      defaultOutlet: user.defaultOutlet
+        ? { id: user.defaultOutlet.id, code: user.defaultOutlet.code, name: user.defaultOutlet.name }
+        : null,
       organization: user.organization,
       roles: user.roles.map((r) => ({ id: r.role.id, code: r.role.code, name: r.role.name })),
-      outlets: user.outletAccess.map((o) => ({ id: o.outlet.id, code: o.outlet.code, name: o.outlet.name })),
+      outlets: user.outletAccess.map((o) => ({
+        id: o.outlet.id,
+        code: o.outlet.code,
+        name: o.outlet.name,
+        isDefault: o.outlet.id === user.defaultOutletId,
+      })),
       createdAt: user.createdAt,
     };
   }

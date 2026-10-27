@@ -22,6 +22,9 @@
   --bg-canvas: #F4F8FA;
   --bg-surface: #FFFFFF;
   --bg-subtle: #EBF3F7;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F8FAFC;
+  --bg-card-subtle: #F1F5F9;
 
   /* Sidebar Tokens in Light Mode (Crisp, Fresh, Modern) */
   --bg-sidebar: #FFFFFF;
@@ -46,12 +49,16 @@
   /* Semantic Feedback */
   --color-success: #10B981;
   --color-success-bg: #ECFDF5;
+  --color-success-text: #059669;
   --color-warning: #F59E0B;
   --color-warning-bg: #FFFBEB;
+  --color-warning-text: #D97706;
   --color-danger: #EF4444;
   --color-danger-bg: #FEF2F2;
+  --color-danger-text: #DC2626;
   --color-info: #258DCB;
   --color-info-bg: #F0F9FF;
+  --color-info-text: #258DCB;
 
   /* Elevations & Radii */
   --radius-sm: 6px;
@@ -74,6 +81,9 @@
   --bg-canvas: #0C1A24;
   --bg-surface: #132736;
   --bg-subtle: #1C364B;
+  --bg-card: #132736;
+  --bg-card-hover: #1A3448;
+  --bg-card-subtle: #0C1A24;
 
   /* Sidebar Tokens in Dark Mode */
   --bg-sidebar: #0F2231;
@@ -100,10 +110,18 @@
   --brand-ice: #BAE6FD;
   --brand-blue: #38BDF8;
 
+  --color-success: #10B981;
   --color-success-bg: rgba(16, 185, 129, 0.16);
+  --color-success-text: #34D399;
+  --color-warning: #F59E0B;
   --color-warning-bg: rgba(245, 158, 11, 0.16);
+  --color-warning-text: #FBBF24;
+  --color-danger: #EF4444;
   --color-danger-bg: rgba(239, 68, 68, 0.16);
+  --color-danger-text: #F87171;
+  --color-info: #38BDF8;
   --color-info-bg: rgba(37, 141, 203, 0.16);
+  --color-info-text: #38BDF8;
 
   --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.4);
   --shadow-md: 0 4px 10px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.4);
@@ -758,6 +776,37 @@ input[type="number"] {
   min-width: 0;
   width: 100%;
   box-sizing: border-box;
+}
+
+/* Modal Card Global Theme Styles */
+.modal-card {
+  background: var(--bg-surface) !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl, 0 20px 25px -5px rgba(0, 0, 0, 0.4));
+  position: relative;
+  box-sizing: border-box;
+}
+
+.modal-card-sm {
+  width: 100%;
+  max-width: 440px;
+}
+
+.modal-card-md {
+  width: 100%;
+  max-width: 580px;
+}
+
+.modal-card-lg {
+  width: 100%;
+  max-width: 780px;
+}
+
+.modal-card-xl {
+  width: 100%;
+  max-width: 980px;
 }
 
 /* Responsive Grid Helper Classes with minmax(0, 1fr) for safe flex/grid shrinkage */

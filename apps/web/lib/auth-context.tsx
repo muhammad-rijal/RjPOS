@@ -40,6 +40,7 @@ export interface AuthUser {
   email: string;
   displayName: string;
   organizationId: string;
+  defaultOutletId?: string | null;
   roles: UserRole[];
   permissions: string[];
   outlets?: UserOutlet[];
@@ -113,6 +114,7 @@ function sanitizeUserForStorage(u: AuthUser | null): AuthUser | null {
     email: u.email,
     displayName: u.displayName,
     organizationId: u.organizationId,
+    defaultOutletId: u.defaultOutletId,
     roles: u.roles,
     permissions: u.permissions,
   };
@@ -185,17 +187,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const fetchUserResources = async () => {
     try {
+      let resolvedDefaultOutletId = user?.defaultOutletId;
       // Sync access & roles
       try {
         const accessData = await api.get<{
           roles: string[];
           permissions: string[];
           outlets: UserOutlet[];
+          defaultOutletId?: string | null;
         }>('/access/me');
 
         if (accessData && user) {
+          resolvedDefaultOutletId = accessData.defaultOutletId || user.defaultOutletId;
           const updatedUser: AuthUser = {
             ...user,
+            defaultOutletId: resolvedDefaultOutletId,
             roles: (accessData.roles || []).map((r) => ({ id: r, code: r, name: r })),
             permissions: accessData.permissions || [],
           };
@@ -213,7 +219,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setActiveOutletState((prev) => {
           const isValid = prev && outletsData.some((o) => o.id === prev.id);
           if (!isValid && outletsData.length > 0) {
-            const defaultOutlet = outletsData[0] || null;
+            const userDefault = resolvedDefaultOutletId
+              ? outletsData.find((o) => o.id === resolvedDefaultOutletId)
+              : null;
+            const defaultOutlet = userDefault || outletsData[0] || null;
             safeLocalStorage.setItem('rjpos_active_outlet', JSON.stringify(sanitizeOutletForStorage(defaultOutlet)));
             return defaultOutlet;
           }
@@ -278,6 +287,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email: rawUser.email,
         displayName: rawUser.displayName,
         organizationId: rawUser.organizationId,
+        defaultOutletId: rawUser.defaultOutletId || null,
         roles: Array.isArray(rawUser.roles)
           ? rawUser.roles.map((r: any) =>
               typeof r === 'string' ? { id: r, code: r, name: r } : r,
@@ -321,6 +331,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email: rawUser.email,
         displayName: rawUser.displayName,
         organizationId: rawUser.organizationId,
+        defaultOutletId: rawUser.defaultOutletId || null,
         roles: Array.isArray(rawUser.roles)
           ? rawUser.roles.map((r: any) =>
               typeof r === 'string' ? { id: r, code: r, name: r } : r,

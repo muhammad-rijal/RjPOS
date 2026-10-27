@@ -39,6 +39,7 @@ export type WarehouseMinAggregateOutputType = {
   receiptFooter: string | null
   isDefault: boolean | null
   isSalesWarehouse: boolean | null
+  isDistributionCenter: boolean | null
   status: $Enums.WarehouseStatus | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -60,6 +61,7 @@ export type WarehouseMaxAggregateOutputType = {
   receiptFooter: string | null
   isDefault: boolean | null
   isSalesWarehouse: boolean | null
+  isDistributionCenter: boolean | null
   status: $Enums.WarehouseStatus | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -81,6 +83,7 @@ export type WarehouseCountAggregateOutputType = {
   receiptFooter: number
   isDefault: number
   isSalesWarehouse: number
+  isDistributionCenter: number
   status: number
   createdAt: number
   updatedAt: number
@@ -104,6 +107,7 @@ export type WarehouseMinAggregateInputType = {
   receiptFooter?: true
   isDefault?: true
   isSalesWarehouse?: true
+  isDistributionCenter?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -125,6 +129,7 @@ export type WarehouseMaxAggregateInputType = {
   receiptFooter?: true
   isDefault?: true
   isSalesWarehouse?: true
+  isDistributionCenter?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -146,6 +151,7 @@ export type WarehouseCountAggregateInputType = {
   receiptFooter?: true
   isDefault?: true
   isSalesWarehouse?: true
+  isDistributionCenter?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -240,6 +246,7 @@ export type WarehouseGroupByOutputType = {
   receiptFooter: string | null
   isDefault: boolean
   isSalesWarehouse: boolean
+  isDistributionCenter: boolean
   status: $Enums.WarehouseStatus
   createdAt: Date
   updatedAt: Date
@@ -282,6 +289,7 @@ export type WarehouseWhereInput = {
   receiptFooter?: Prisma.StringNullableFilter<"Warehouse"> | string | null
   isDefault?: Prisma.BoolFilter<"Warehouse"> | boolean
   isSalesWarehouse?: Prisma.BoolFilter<"Warehouse"> | boolean
+  isDistributionCenter?: Prisma.BoolFilter<"Warehouse"> | boolean
   status?: Prisma.EnumWarehouseStatusFilter<"Warehouse"> | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFilter<"Warehouse"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Warehouse"> | Date | string
@@ -323,6 +331,7 @@ export type WarehouseOrderByWithRelationInput = {
   receiptFooter?: Prisma.SortOrderInput | Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   isSalesWarehouse?: Prisma.SortOrder
+  isDistributionCenter?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -369,6 +378,7 @@ export type WarehouseWhereUniqueInput = Prisma.AtLeast<{
   receiptFooter?: Prisma.StringNullableFilter<"Warehouse"> | string | null
   isDefault?: Prisma.BoolFilter<"Warehouse"> | boolean
   isSalesWarehouse?: Prisma.BoolFilter<"Warehouse"> | boolean
+  isDistributionCenter?: Prisma.BoolFilter<"Warehouse"> | boolean
   status?: Prisma.EnumWarehouseStatusFilter<"Warehouse"> | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFilter<"Warehouse"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Warehouse"> | Date | string
@@ -410,6 +420,7 @@ export type WarehouseOrderByWithAggregationInput = {
   receiptFooter?: Prisma.SortOrderInput | Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   isSalesWarehouse?: Prisma.SortOrder
+  isDistributionCenter?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -437,6 +448,7 @@ export type WarehouseScalarWhereWithAggregatesInput = {
   receiptFooter?: Prisma.StringNullableWithAggregatesFilter<"Warehouse"> | string | null
   isDefault?: Prisma.BoolWithAggregatesFilter<"Warehouse"> | boolean
   isSalesWarehouse?: Prisma.BoolWithAggregatesFilter<"Warehouse"> | boolean
+  isDistributionCenter?: Prisma.BoolWithAggregatesFilter<"Warehouse"> | boolean
   status?: Prisma.EnumWarehouseStatusWithAggregatesFilter<"Warehouse"> | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Warehouse"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Warehouse"> | Date | string
@@ -456,6 +468,7 @@ export type WarehouseCreateInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -497,6 +510,7 @@ export type WarehouseUncheckedCreateInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -534,6 +548,7 @@ export type WarehouseUpdateInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -575,6 +590,7 @@ export type WarehouseUncheckedUpdateInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -614,6 +630,7 @@ export type WarehouseCreateManyInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -633,6 +650,7 @@ export type WarehouseUpdateManyMutationInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -654,6 +672,7 @@ export type WarehouseUncheckedUpdateManyInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -696,6 +715,7 @@ export type WarehouseCountOrderByAggregateInput = {
   receiptFooter?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   isSalesWarehouse?: Prisma.SortOrder
+  isDistributionCenter?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -717,6 +737,7 @@ export type WarehouseMaxOrderByAggregateInput = {
   receiptFooter?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   isSalesWarehouse?: Prisma.SortOrder
+  isDistributionCenter?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -738,6 +759,7 @@ export type WarehouseMinOrderByAggregateInput = {
   receiptFooter?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   isSalesWarehouse?: Prisma.SortOrder
+  isDistributionCenter?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1109,6 +1131,7 @@ export type WarehouseCreateWithoutOrganizationInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1148,6 +1171,7 @@ export type WarehouseUncheckedCreateWithoutOrganizationInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1216,6 +1240,7 @@ export type WarehouseScalarWhereInput = {
   receiptFooter?: Prisma.StringNullableFilter<"Warehouse"> | string | null
   isDefault?: Prisma.BoolFilter<"Warehouse"> | boolean
   isSalesWarehouse?: Prisma.BoolFilter<"Warehouse"> | boolean
+  isDistributionCenter?: Prisma.BoolFilter<"Warehouse"> | boolean
   status?: Prisma.EnumWarehouseStatusFilter<"Warehouse"> | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFilter<"Warehouse"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Warehouse"> | Date | string
@@ -1235,6 +1260,7 @@ export type WarehouseCreateWithoutOutletInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1274,6 +1300,7 @@ export type WarehouseUncheckedCreateWithoutOutletInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1337,6 +1364,7 @@ export type WarehouseCreateWithoutProductSettingsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1377,6 +1405,7 @@ export type WarehouseUncheckedCreateWithoutProductSettingsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1429,6 +1458,7 @@ export type WarehouseUpdateWithoutProductSettingsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1469,6 +1499,7 @@ export type WarehouseUncheckedUpdateWithoutProductSettingsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1505,6 +1536,7 @@ export type WarehouseCreateWithoutStockMovementsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1545,6 +1577,7 @@ export type WarehouseUncheckedCreateWithoutStockMovementsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1597,6 +1630,7 @@ export type WarehouseUpdateWithoutStockMovementsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1637,6 +1671,7 @@ export type WarehouseUncheckedUpdateWithoutStockMovementsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1673,6 +1708,7 @@ export type WarehouseCreateWithoutStockBalancesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1713,6 +1749,7 @@ export type WarehouseUncheckedCreateWithoutStockBalancesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1765,6 +1802,7 @@ export type WarehouseUpdateWithoutStockBalancesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1805,6 +1843,7 @@ export type WarehouseUncheckedUpdateWithoutStockBalancesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1841,6 +1880,7 @@ export type WarehouseCreateWithoutStockReservationsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1881,6 +1921,7 @@ export type WarehouseUncheckedCreateWithoutStockReservationsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1933,6 +1974,7 @@ export type WarehouseUpdateWithoutStockReservationsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1973,6 +2015,7 @@ export type WarehouseUncheckedUpdateWithoutStockReservationsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2009,6 +2052,7 @@ export type WarehouseCreateWithoutPurchaseOrdersInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2049,6 +2093,7 @@ export type WarehouseUncheckedCreateWithoutPurchaseOrdersInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2101,6 +2146,7 @@ export type WarehouseUpdateWithoutPurchaseOrdersInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2141,6 +2187,7 @@ export type WarehouseUncheckedUpdateWithoutPurchaseOrdersInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2177,6 +2224,7 @@ export type WarehouseCreateWithoutPurchaseReceiptsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2217,6 +2265,7 @@ export type WarehouseUncheckedCreateWithoutPurchaseReceiptsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2269,6 +2318,7 @@ export type WarehouseUpdateWithoutPurchaseReceiptsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2309,6 +2359,7 @@ export type WarehouseUncheckedUpdateWithoutPurchaseReceiptsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2345,6 +2396,7 @@ export type WarehouseCreateWithoutStockAdjustmentsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2385,6 +2437,7 @@ export type WarehouseUncheckedCreateWithoutStockAdjustmentsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2437,6 +2490,7 @@ export type WarehouseUpdateWithoutStockAdjustmentsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2477,6 +2531,7 @@ export type WarehouseUncheckedUpdateWithoutStockAdjustmentsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2513,6 +2568,7 @@ export type WarehouseCreateWithoutStockOpnamesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2553,6 +2609,7 @@ export type WarehouseUncheckedCreateWithoutStockOpnamesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2605,6 +2662,7 @@ export type WarehouseUpdateWithoutStockOpnamesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2645,6 +2703,7 @@ export type WarehouseUncheckedUpdateWithoutStockOpnamesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2681,6 +2740,7 @@ export type WarehouseCreateWithoutTransfersSentInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2721,6 +2781,7 @@ export type WarehouseUncheckedCreateWithoutTransfersSentInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2762,6 +2823,7 @@ export type WarehouseCreateWithoutTransfersReceivedInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2802,6 +2864,7 @@ export type WarehouseUncheckedCreateWithoutTransfersReceivedInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2854,6 +2917,7 @@ export type WarehouseUpdateWithoutTransfersSentInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2894,6 +2958,7 @@ export type WarehouseUncheckedUpdateWithoutTransfersSentInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2941,6 +3006,7 @@ export type WarehouseUpdateWithoutTransfersReceivedInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2981,6 +3047,7 @@ export type WarehouseUncheckedUpdateWithoutTransfersReceivedInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3017,6 +3084,7 @@ export type WarehouseCreateWithoutRequisitionsSentInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3057,6 +3125,7 @@ export type WarehouseUncheckedCreateWithoutRequisitionsSentInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3098,6 +3167,7 @@ export type WarehouseCreateWithoutRequisitionsReceivedInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3138,6 +3208,7 @@ export type WarehouseUncheckedCreateWithoutRequisitionsReceivedInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3190,6 +3261,7 @@ export type WarehouseUpdateWithoutRequisitionsSentInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3230,6 +3302,7 @@ export type WarehouseUncheckedUpdateWithoutRequisitionsSentInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3277,6 +3350,7 @@ export type WarehouseUpdateWithoutRequisitionsReceivedInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3317,6 +3391,7 @@ export type WarehouseUncheckedUpdateWithoutRequisitionsReceivedInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3353,6 +3428,7 @@ export type WarehouseCreateWithoutDeliveryBatchesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3393,6 +3469,7 @@ export type WarehouseUncheckedCreateWithoutDeliveryBatchesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3445,6 +3522,7 @@ export type WarehouseUpdateWithoutDeliveryBatchesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3485,6 +3563,7 @@ export type WarehouseUncheckedUpdateWithoutDeliveryBatchesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3521,6 +3600,7 @@ export type WarehouseCreateWithoutPosSessionsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3561,6 +3641,7 @@ export type WarehouseUncheckedCreateWithoutPosSessionsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3613,6 +3694,7 @@ export type WarehouseUpdateWithoutPosSessionsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3653,6 +3735,7 @@ export type WarehouseUncheckedUpdateWithoutPosSessionsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3689,6 +3772,7 @@ export type WarehouseCreateWithoutPosCartsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3729,6 +3813,7 @@ export type WarehouseUncheckedCreateWithoutPosCartsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3781,6 +3866,7 @@ export type WarehouseUpdateWithoutPosCartsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3821,6 +3907,7 @@ export type WarehouseUncheckedUpdateWithoutPosCartsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3857,6 +3944,7 @@ export type WarehouseCreateWithoutSalesOrdersInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3897,6 +3985,7 @@ export type WarehouseUncheckedCreateWithoutSalesOrdersInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3949,6 +4038,7 @@ export type WarehouseUpdateWithoutSalesOrdersInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3989,6 +4079,7 @@ export type WarehouseUncheckedUpdateWithoutSalesOrdersInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4025,6 +4116,7 @@ export type WarehouseCreateWithoutSalesInvoicesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4065,6 +4157,7 @@ export type WarehouseUncheckedCreateWithoutSalesInvoicesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4117,6 +4210,7 @@ export type WarehouseUpdateWithoutSalesInvoicesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4157,6 +4251,7 @@ export type WarehouseUncheckedUpdateWithoutSalesInvoicesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4193,6 +4288,7 @@ export type WarehouseCreateWithoutSalesReturnsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4233,6 +4329,7 @@ export type WarehouseUncheckedCreateWithoutSalesReturnsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4285,6 +4382,7 @@ export type WarehouseUpdateWithoutSalesReturnsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4325,6 +4423,7 @@ export type WarehouseUncheckedUpdateWithoutSalesReturnsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4362,6 +4461,7 @@ export type WarehouseCreateManyOrganizationInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4381,6 +4481,7 @@ export type WarehouseUpdateWithoutOrganizationInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4420,6 +4521,7 @@ export type WarehouseUncheckedUpdateWithoutOrganizationInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4458,6 +4560,7 @@ export type WarehouseUncheckedUpdateManyWithoutOrganizationInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4478,6 +4581,7 @@ export type WarehouseCreateManyOutletInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: $Enums.WarehouseStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4497,6 +4601,7 @@ export type WarehouseUpdateWithoutOutletInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4536,6 +4641,7 @@ export type WarehouseUncheckedUpdateWithoutOutletInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4574,6 +4680,7 @@ export type WarehouseUncheckedUpdateManyWithoutOutletInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isSalesWarehouse?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDistributionCenter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumWarehouseStatusFieldUpdateOperationsInput | $Enums.WarehouseStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4779,6 +4886,7 @@ export type WarehouseSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   receiptFooter?: boolean
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -4823,12 +4931,13 @@ export type WarehouseSelectScalar = {
   receiptFooter?: boolean
   isDefault?: boolean
   isSalesWarehouse?: boolean
+  isDistributionCenter?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type WarehouseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "code" | "name" | "logoUrl" | "address" | "phone" | "email" | "website" | "socialMedia" | "receiptHeaderNotes" | "receiptFooter" | "isDefault" | "isSalesWarehouse" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["warehouse"]>
+export type WarehouseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "code" | "name" | "logoUrl" | "address" | "phone" | "email" | "website" | "socialMedia" | "receiptHeaderNotes" | "receiptFooter" | "isDefault" | "isSalesWarehouse" | "isDistributionCenter" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["warehouse"]>
 export type WarehouseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   outlet?: boolean | Prisma.Warehouse$outletArgs<ExtArgs>
@@ -4893,6 +5002,7 @@ export type $WarehousePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     receiptFooter: string | null
     isDefault: boolean
     isSalesWarehouse: boolean
+    isDistributionCenter: boolean
     status: $Enums.WarehouseStatus
     createdAt: Date
     updatedAt: Date
@@ -5300,6 +5410,7 @@ export interface WarehouseFieldRefs {
   readonly receiptFooter: Prisma.FieldRef<"Warehouse", 'String'>
   readonly isDefault: Prisma.FieldRef<"Warehouse", 'Boolean'>
   readonly isSalesWarehouse: Prisma.FieldRef<"Warehouse", 'Boolean'>
+  readonly isDistributionCenter: Prisma.FieldRef<"Warehouse", 'Boolean'>
   readonly status: Prisma.FieldRef<"Warehouse", 'WarehouseStatus'>
   readonly createdAt: Prisma.FieldRef<"Warehouse", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Warehouse", 'DateTime'>

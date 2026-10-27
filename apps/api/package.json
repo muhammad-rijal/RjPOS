@@ -9,6 +9,7 @@
     "test": "npm run test:auth && npm run test:access && npm run test:company && npm run test:catalog && npm run test:contacts && npm run test:pricing && npm run test:inventory && npm run test:procurement && npm run test:pos-session && npm run test:pos-cart && npm run test:pos-sales && npm run test:pos-e2e && npm run test:finance && npm run test:contract && npm run test:security && npm run test:sensitivity && npm run test:sast && npm run test:quality && npm run test:standards",
     "test:auth": "tsx test/auth-smoke.ts",
     "test:outlet-isolation": "tsx test/outlet-isolation-smoke.ts",
+    "test:user-default-outlet": "tsx test/user-default-outlet-smoke.ts",
     "test:access": "tsx test/access-smoke.ts",
     "test:company": "tsx test/company-smoke.ts",
     "test:catalog": "tsx test/catalog-smoke.ts",

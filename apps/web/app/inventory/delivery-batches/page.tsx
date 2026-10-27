@@ -1,9 +1,13 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { api } from '@/lib/api';
 import { useToast } from '@/lib/toast-context';
 import { ModalPortal } from '@/components/common/Modal';
+import { ActionMenu } from '@/components/common/ActionMenu';
+import { Pagination } from '@/components/common/Pagination';
+import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 
 interface TransferSummary {
   id: string;
@@ -11,7 +15,13 @@ interface TransferSummary {
   direction: 'OUT' | 'IN';
   status: string;
   deliveryFailed?: boolean;
-  toWarehouse: { id: string; name: string; code: string };
+  toWarehouseId?: string;
+  toWarehouse: {
+    id: string;
+    name: string;
+    code: string;
+    outlet?: { id: string; name: string; code: string } | null;
+  };
   requisition?: {
     id: string;
     requisitionNumber: string;
@@ -45,7 +55,12 @@ interface DeliveryBatch {
   createdById: string;
   dispatchedById?: string | null;
   createdAt: string;
-  sourceWarehouse: { id: string; name: string; code: string };
+  sourceWarehouse: {
+    id: string;
+    name: string;
+    code: string;
+    outlet?: { id: string; name: string; code: string } | null;
+  };
   createdBy: { id: string; displayName: string };
   dispatchedBy?: { id: string; displayName: string } | null;
   transfers: TransferSummary[];
@@ -58,11 +73,12 @@ export default function DeliveryBatchesPage() {
   const [batches, setBatches] = useState<DeliveryBatch[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [limit] = useState(15);
+  const [limit, setLimit] = useState(15);
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [search, setSearch] = useState('');
 
-  // Master warehouses
+  // Master data
+  const [outlets, setOutlets] = useState<any[]>([]);
   const [warehouses, setWarehouses] = useState<any[]>([]);
 
   // Modals
@@ -76,6 +92,7 @@ export default function DeliveryBatchesPage() {
   const [selectedTransferIdsToAdd, setSelectedTransferIdsToAdd] = useState<string[]>([]);
 
   // Form Create State
+  const [formSourceOutletId, setFormSourceOutletId] = useState('');
   const [formSourceWhId, setFormSourceWhId] = useState('');
   const [formVehicleType, setFormVehicleType] = useState('Truk Box CDE');
   const [formVehicleNumber, setFormVehicleNumber] = useState('');
@@ -87,13 +104,45 @@ export default function DeliveryBatchesPage() {
   const [formInitialTransferIds, setFormInitialTransferIds] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
+  // Confirmation modal state
+  const [confirmModal, setConfirmModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    variant?: 'primary' | 'danger' | 'warning' | 'success';
+    confirmLabel?: string;
+    onConfirm: () => Promise<void> | void;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: () => {},
+  });
+
   // Load master data
   const loadWarehouses = useCallback(async () => {
     try {
-      const whs = await api.get<any[]>('/company/warehouses').catch(() => []);
-      setWarehouses(whs || []);
-      if (whs && whs.length > 0 && !formSourceWhId) {
-        setFormSourceWhId(whs[0].id);
+      const [whsRes, outletsRes] = await Promise.all([
+        api.get<any[]>('/company/warehouses').catch(() => []),
+        api.get<any[]>('/company/outlets').catch(() => []),
+      ]);
+
+      const fetchedWhs = whsRes || [];
+      let fetchedOutlets = outletsRes || [];
+      if (fetchedOutlets.length === 0 && fetchedWhs.length > 0) {
+        const map = new Map<string, any>();
+        fetchedWhs.forEach((w: any) => {
+          if (w.outlet) map.set(w.outlet.id, w.outlet);
+        });
+        fetchedOutlets = Array.from(map.values());
+      }
+
+      setWarehouses(fetchedWhs);
+      setOutlets(fetchedOutlets);
+      if (fetchedWhs && fetchedWhs.length > 0 && !formSourceWhId) {
+        const dcWh = fetchedWhs.find((w: any) => Boolean(w.isDistributionCenter)) || fetchedWhs[0];
+        setFormSourceOutletId(dcWh.outletId || fetchedOutlets[0]?.id || '');
+        setFormSourceWhId(dcWh.id);
       }
     } catch (err: any) {
       showToast(err.message || 'Gagal memuat daftar gudang', 'error');
@@ -146,8 +195,12 @@ export default function DeliveryBatchesPage() {
 
   // Open Create Modal
   const handleOpenCreate = () => {
-    const dcWh = warehouses.find((w) => w.code.includes('DC') || w.code.includes('HUB')) || warehouses[0];
-    const initialWhId = dcWh?.id || '';
+    const dcWh = warehouses.find((w) => Boolean(w.isDistributionCenter)) || warehouses[0];
+    const initialOutletId = dcWh?.outletId || outlets[0]?.id || '';
+    const outletWhs = warehouses.filter((w) => w.outletId === initialOutletId);
+    const initialWhId = dcWh && dcWh.outletId === initialOutletId ? dcWh.id : (outletWhs[0]?.id || warehouses[0]?.id || '');
+
+    setFormSourceOutletId(initialOutletId);
     setFormSourceWhId(initialWhId);
     setFormVehicleType('Truk Box CDE');
     setFormVehicleNumber('');
@@ -160,14 +213,16 @@ export default function DeliveryBatchesPage() {
 
     if (initialWhId) {
       loadAvailableTransfers(initialWhId);
+    } else {
+      setAvailableTransfers([]);
     }
     setIsCreateOpen(true);
   };
 
   // Submit Create Batch
   const handleSubmitBatch = async () => {
-    if (!formSourceWhId) {
-      showToast('Pilih gudang sumber DC.', 'warning');
+    if (!formSourceOutletId || !formSourceWhId) {
+      showToast('Pilih outlet dan gudang sumber (DC).', 'warning');
       return;
     }
     if (!formVehicleNumber.trim()) {
@@ -260,53 +315,139 @@ export default function DeliveryBatchesPage() {
   };
 
   // Dispatch Batch
-  const handleDispatchBatch = async () => {
+  const handleDispatchBatch = () => {
     if (!detailItem) return;
     if (!detailItem.transfers || detailItem.transfers.length === 0) {
       showToast('Batch wajib berisi minimal 1 dokumen transfer sebelum dikirim.', 'warning');
       return;
     }
 
-    if (
-      !confirm(
-        `Konfirmasi pengiriman armada ${detailItem.vehicleNumber} (${detailItem.driverName})?\n\nSemua ${detailItem.transfers.length} dokumen transfer OUT akan otomatis di-dispatch dan stok DC akan terpotong secara serentak.`,
-      )
-    ) {
-      return;
-    }
+    setConfirmModal({
+      isOpen: true,
+      title: 'Konfirmasi Keberangkatan Armada Batch',
+      message: `Konfirmasi pengiriman armada ${detailItem.vehicleNumber} (${detailItem.driverName})?\n\nSemua ${detailItem.transfers.length} dokumen transfer OUT akan otomatis di-dispatch dan stok DC akan terpotong secara serentak.`,
+      variant: 'primary',
+      confirmLabel: '🚀 Ya, Kirim Sekarang',
+      onConfirm: async () => {
+        setSubmitting(true);
+        try {
+          await api.post(`/inventory/delivery-batches/${detailItem.id}/dispatch`);
+          showToast(`Batch ${detailItem.batchNumber} berhasil dikirim! Seluruh transfer sekarang IN_TRANSIT.`, 'success');
+          setConfirmModal((prev) => ({ ...prev, isOpen: false }));
 
-    setSubmitting(true);
-    try {
-      await api.post(`/inventory/delivery-batches/${detailItem.id}/dispatch`);
-      showToast(`Batch ${detailItem.batchNumber} berhasil dikirim! Seluruh transfer sekarang IN_TRANSIT.`, 'success');
-
-      const refreshed = await api.get<DeliveryBatch>(`/inventory/delivery-batches/${detailItem.id}`);
-      setDetailItem(refreshed);
-      fetchBatches();
-    } catch (err: any) {
-      showToast(err.message || 'Gagal mengirim armada batch', 'error');
-    } finally {
-      setSubmitting(false);
-    }
+          const refreshed = await api.get<DeliveryBatch>(`/inventory/delivery-batches/${detailItem.id}`);
+          setDetailItem(refreshed);
+          fetchBatches();
+        } catch (err: any) {
+          showToast(err.message || 'Gagal mengirim armada batch', 'error');
+        } finally {
+          setSubmitting(false);
+        }
+      },
+    });
   };
 
   // Complete Batch
-  const handleCompleteBatch = async () => {
+  const handleCompleteBatch = () => {
     if (!detailItem) return;
-    if (!confirm(`Selesaikan perjalanan pengiriman untuk batch ${detailItem.batchNumber}?`)) return;
+    setConfirmModal({
+      isOpen: true,
+      title: 'Selesaikan Perjalanan Pengiriman',
+      message: `Selesaikan perjalanan pengiriman untuk batch ${detailItem.batchNumber}? Status batch akan berubah menjadi COMPLETED.`,
+      variant: 'success',
+      confirmLabel: '✓ Ya, Selesaikan Batch',
+      onConfirm: async () => {
+        setSubmitting(true);
+        try {
+          await api.post(`/inventory/delivery-batches/${detailItem.id}/complete`);
+          showToast(`Perjalanan batch ${detailItem.batchNumber} selesai.`, 'success');
+          setConfirmModal((prev) => ({ ...prev, isOpen: false }));
 
-    setSubmitting(true);
+          const refreshed = await api.get<DeliveryBatch>(`/inventory/delivery-batches/${detailItem.id}`);
+          setDetailItem(refreshed);
+          fetchBatches();
+        } catch (err: any) {
+          showToast(err.message || 'Gagal menyelesaikan batch', 'error');
+        } finally {
+          setSubmitting(false);
+        }
+      },
+    });
+  };
+
+  // Quick row action helpers
+  const handleRowDispatch = (batch: DeliveryBatch) => {
+    if (!batch.transfers || batch.transfers.length === 0) {
+      showToast('Batch wajib berisi minimal 1 dokumen transfer sebelum dikirim.', 'warning');
+      return;
+    }
+    setConfirmModal({
+      isOpen: true,
+      title: 'Konfirmasi Keberangkatan Armada Batch',
+      message: `Konfirmasi kirim (dispatch) armada ${batch.vehicleNumber} (${batch.driverName})?\n\nSemua ${batch.transfers.length} dokumen transfer OUT akan otomatis di-dispatch dan memotong stok gudang DC.`,
+      variant: 'primary',
+      confirmLabel: '🚀 Ya, Kirim Sekarang',
+      onConfirm: async () => {
+        setSubmitting(true);
+        try {
+          await api.post(`/inventory/delivery-batches/${batch.id}/dispatch`);
+          showToast(`Batch ${batch.batchNumber} berhasil diberangkatkan! Seluruh transfer kini IN_TRANSIT.`, 'success');
+          setConfirmModal((prev) => ({ ...prev, isOpen: false }));
+          fetchBatches();
+        } catch (err: any) {
+          showToast(err.message || 'Gagal mengirim armada batch', 'error');
+        } finally {
+          setSubmitting(false);
+        }
+      },
+    });
+  };
+
+  const handleRowComplete = (batch: DeliveryBatch) => {
+    setConfirmModal({
+      isOpen: true,
+      title: 'Selesaikan Perjalanan Pengiriman',
+      message: `Selesaikan perjalanan pengiriman armada batch ${batch.batchNumber}?`,
+      variant: 'success',
+      confirmLabel: '✓ Ya, Selesaikan Batch',
+      onConfirm: async () => {
+        setSubmitting(true);
+        try {
+          await api.post(`/inventory/delivery-batches/${batch.id}/complete`);
+          showToast(`Perjalanan batch ${batch.batchNumber} selesai.`, 'success');
+          setConfirmModal((prev) => ({ ...prev, isOpen: false }));
+          fetchBatches();
+        } catch (err: any) {
+          showToast(err.message || 'Gagal menyelesaikan batch', 'error');
+        } finally {
+          setSubmitting(false);
+        }
+      },
+    });
+  };
+
+  const handleRowAddTransfers = async (batch: DeliveryBatch) => {
     try {
-      await api.post(`/inventory/delivery-batches/${detailItem.id}/complete`);
-      showToast(`Perjalanan batch ${detailItem.batchNumber} selesai.`, 'success');
-
-      const refreshed = await api.get<DeliveryBatch>(`/inventory/delivery-batches/${detailItem.id}`);
-      setDetailItem(refreshed);
-      fetchBatches();
+      const full = await api.get<DeliveryBatch>(`/inventory/delivery-batches/${batch.id}`);
+      setDetailItem(full);
+      setSelectedTransferIdsToAdd([]);
+      await loadAvailableTransfers(full.sourceWarehouseId);
+      setIsAddTransferModalOpen(true);
     } catch (err: any) {
-      showToast(err.message || 'Gagal menyelesaikan batch', 'error');
-    } finally {
-      setSubmitting(false);
+      showToast(err.message || 'Gagal memuat batch', 'error');
+    }
+  };
+
+  const handleRowPrint = async (batch: DeliveryBatch) => {
+    try {
+      const full = await api.get<DeliveryBatch>(`/inventory/delivery-batches/${batch.id}`);
+      setDetailItem(full);
+      setIsDetailOpen(true);
+      setTimeout(() => {
+        window.print();
+      }, 300);
+    } catch (err: any) {
+      showToast(err.message || 'Gagal memuat batch', 'error');
     }
   };
 
@@ -318,9 +459,9 @@ export default function DeliveryBatchesPage() {
       case 'READY_TO_DISPATCH':
         return <span className="badge badge-warning">Siap Berangkat</span>;
       case 'IN_TRANSIT':
-        return <span className="badge badge-primary animate-pulse">🚚 Dalam Perjalanan</span>;
+        return <span className="badge badge-primary font-medium animate-pulse">🚚 Dalam Perjalanan</span>;
       case 'COMPLETED':
-        return <span className="badge badge-success">✓ Selesai Terkirim</span>;
+        return <span className="badge badge-success font-medium">✓ Selesai Terkirim</span>;
       case 'CANCELLED':
         return <span className="badge badge-danger">Dibatalkan</span>;
       default:
@@ -328,79 +469,122 @@ export default function DeliveryBatchesPage() {
     }
   };
 
+  // Computed KPIs
+  const totalReady = batches.filter((b) => ['DRAFT', 'READY_TO_DISPATCH'].includes(b.status)).length;
+  const totalInTransit = batches.filter((b) => b.status === 'IN_TRANSIT').length;
+  const totalCompleted = batches.filter((b) => b.status === 'COMPLETED').length;
+
   return (
-    <div className="page-container p-6 space-y-6">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-5 border-[var(--border-subtle)]">
+      <div className="page-header-container">
         <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-[var(--text-main)]">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', fontSize: '13px', color: 'var(--text-muted)' }}>
+            <span>Inventori & Pergudangan</span>
+            <span>/</span>
+            <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>Batch Pengiriman Armada</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <h1 style={{ fontSize: '24px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
               Manajemen Batch Pengiriman Armada & Sopir
             </h1>
-            <span className="badge badge-primary text-xs font-semibold px-2 py-0.5">
+            <span className="badge badge-primary" style={{ fontSize: '11px' }}>
               Logistik DC
             </span>
           </div>
-          <p className="text-sm text-[var(--text-muted)] mt-1">
+          <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
             Pengelompokan rute pengiriman dokumen Transfer OUT ke berbagai outlet cabang dalam satu unit armada kendaraan dan sopir.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="page-header-actions">
+          <Link href="/inventory/transfers" className="btn btn-secondary">
+            ⇄ Dokumen Transfer
+          </Link>
+          <Link href="/inventory/requisitions" className="btn btn-secondary">
+            📋 Permintaan Toko
+          </Link>
           <button
+            type="button"
             onClick={handleOpenCreate}
-            className="btn btn-primary flex items-center gap-2 shadow-sm font-medium"
+            className="btn btn-primary"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="12" y1="5" x2="12" y2="19" />
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
-            + Buat Batch Pengiriman Baru
+            <span>+ Buat Batch Pengiriman Baru</span>
           </button>
         </div>
       </div>
 
-      {/* Filter Tabs & Search Bar */}
-      <div className="card p-4 space-y-4">
-        <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border-subtle)] pb-3">
-          {[
-            { id: 'ALL', label: 'Semua Status' },
-            { id: 'DRAFT', label: 'Draft / Persiapan Muat' },
-            { id: 'IN_TRANSIT', label: '🚚 Dalam Perjalanan' },
-            { id: 'COMPLETED', label: '✓ Selesai Terkirim' },
-            { id: 'CANCELLED', label: 'Dibatalkan' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => {
-                setStatusFilter(tab.id);
-                setPage(1);
-              }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                statusFilter === tab.id
-                  ? 'bg-[var(--brand-ocean)] text-white shadow-sm'
-                  : 'bg-[var(--bg-card)] text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-main)]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+      {/* KPI Metrics */}
+      <div className="kpi-grid">
+        <div className="card" style={{ padding: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700, letterSpacing: '0.05em' }}>
+              Total Batch Armada
+            </span>
+            <span style={{ fontSize: '16px' }}>📋</span>
+          </div>
+          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '6px' }}>
+            {total}
+          </div>
+          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+            {batches.length} batch terdaftar pada filter ini
+          </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center gap-3">
-          <div className="relative flex-1 w-full">
-            <svg
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
+        <div className="card" style={{ padding: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--warning-text, #f59e0b)', fontWeight: 700, letterSpacing: '0.05em' }}>
+              📦 Siap Berangkat / Muat
+            </span>
+            <span style={{ fontSize: '16px' }}>⏳</span>
+          </div>
+          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--warning-text, #f59e0b)', marginTop: '6px' }}>
+            {totalReady}
+          </div>
+          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+            Draft & persiapan manifes muatan
+          </div>
+        </div>
+
+        <div className="card" style={{ padding: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--brand-ocean)', fontWeight: 700, letterSpacing: '0.05em' }}>
+              🚚 Sedang di Jalan (In Transit)
+            </span>
+            <span style={{ fontSize: '16px' }}>🚚</span>
+          </div>
+          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '6px' }}>
+            {totalInTransit}
+          </div>
+          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+            Armada sedang kirim ke outlet cabang
+          </div>
+        </div>
+
+        <div className="card" style={{ padding: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--success-text, #10b981)', fontWeight: 700, letterSpacing: '0.05em' }}>
+              ✓ Selesai Terkirim
+            </span>
+            <span style={{ fontSize: '16px' }}>✓</span>
+          </div>
+          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--success-text, #10b981)', marginTop: '6px' }}>
+            {totalCompleted}
+          </div>
+          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+            Seluruh surat jalan tuntas diterima
+          </div>
+        </div>
+      </div>
+
+      {/* Filter Card */}
+      <div className="card" style={{ padding: '16px' }}>
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div style={{ flex: '1 1 260px' }}>
             <input
               type="text"
               value={search}
@@ -408,141 +592,196 @@ export default function DeliveryBatchesPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Cari nomor batch (BATCH), plat nomor polisi, nama pengemudi / sopir..."
-              className="input pl-10 w-full text-sm"
+              placeholder="🔍 Cari nomor batch (BATCH), nomor plat polisi, nama pengemudi / sopir..."
+              className="form-input"
             />
           </div>
+
+          <div style={{ minWidth: '220px' }}>
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+              className="form-select"
+            >
+              <option value="ALL">Semua Status Pengiriman</option>
+              <option value="DRAFT">Draft / Persiapan Muat</option>
+              <option value="READY_TO_DISPATCH">Siap Berangkat</option>
+              <option value="IN_TRANSIT">🚚 Dalam Perjalanan</option>
+              <option value="COMPLETED">✓ Selesai Terkirim</option>
+              <option value="CANCELLED">Dibatalkan</option>
+            </select>
+          </div>
+
           <button
+            type="button"
             onClick={() => fetchBatches()}
-            className="btn btn-secondary px-4 text-xs font-medium whitespace-nowrap"
+            className="btn btn-secondary btn-sm"
           >
             🔄 Muat Ulang
           </button>
         </div>
       </div>
 
-      {/* Batches Table */}
-      <div className="card overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="table w-full text-left text-sm">
-            <thead className="bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-[var(--text-muted)] font-medium text-xs">
+      {/* Batches Table Container */}
+      <div className="table-container">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Nomor Batch</th>
+              <th>DC Asal</th>
+              <th>Unit Armada & Plat Polisi</th>
+              <th>Sopir / Pengemudi</th>
+              <th style={{ textAlign: 'center' }}>Dokumen & Toko</th>
+              <th>Status Pengiriman</th>
+              <th>Jadwal Keberangkatan</th>
+              <th style={{ textAlign: 'right' }}>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
               <tr>
-                <th className="py-3 px-4">Nomor Batch</th>
-                <th className="py-3 px-4">DC Asal</th>
-                <th className="py-3 px-4">Unit Armada & Plat Polisi</th>
-                <th className="py-3 px-4">Sopir / Pengemudi</th>
-                <th className="py-3 px-4 text-center">Dokumen & Toko</th>
-                <th className="py-3 px-4">Status Pengiriman</th>
-                <th className="py-3 px-4">Jadwal Keberangkatan</th>
-                <th className="py-3 px-4 text-right">Aksi</th>
+                <td colSpan={8} style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--text-muted)' }}>
+                  <div style={{ fontSize: '28px', marginBottom: '8px', animation: 'spin 1.5s infinite linear' }}>🔄</div>
+                  <p style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '13px', margin: 0 }}>
+                    Memuat daftar batch armada pengiriman...
+                  </p>
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)]">
-              {loading ? (
-                <tr>
-                  <td colSpan={8} className="py-12 text-center text-[var(--text-muted)]">
-                    <div className="inline-block animate-spin w-6 h-6 border-2 border-[var(--brand-ocean)] border-t-transparent rounded-full mb-2"></div>
-                    <div>Memuat batch armada pengiriman...</div>
-                  </td>
-                </tr>
-              ) : batches.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="py-12 text-center text-[var(--text-muted)]">
-                    <p className="text-base font-medium text-[var(--text-main)]">Belum ada batch pengiriman armada</p>
-                    <p className="text-xs mt-1">Klik "+ Buat Batch Pengiriman Baru" untuk mengelompokkan dokumen jalan transfer.</p>
-                  </td>
-                </tr>
-              ) : (
-                batches.map((batch) => {
-                  return (
-                    <tr
-                      key={batch.id}
-                      className="hover:bg-[var(--bg-surface)] transition-colors cursor-pointer"
-                      onClick={() => handleOpenDetail(batch)}
-                    >
-                      <td className="py-3.5 px-4 font-mono font-semibold text-[var(--brand-ocean)]">
+            ) : batches.length === 0 ? (
+              <tr>
+                <td colSpan={8} style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--text-muted)' }}>
+                  <div style={{ fontSize: '36px', marginBottom: '8px' }}>🚚</div>
+                  <p style={{ fontWeight: 700, color: 'var(--text-main)', fontSize: '14px', marginBottom: '4px' }}>
+                    Belum ada batch pengiriman armada
+                  </p>
+                  <p style={{ fontSize: '12px', margin: 0, color: 'var(--text-muted)' }}>
+                    Klik "+ Buat Batch Pengiriman Baru" di atas untuk mengelompokkan dokumen jalan transfer ke satu armada kendaraan.
+                  </p>
+                </td>
+              </tr>
+            ) : (
+              batches.map((batch) => {
+                return (
+                  <tr
+                    key={batch.id}
+                    onClick={() => handleOpenDetail(batch)}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <td>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                         {batch.batchNumber}
-                      </td>
-                      <td className="py-3.5 px-4 text-xs font-medium text-[var(--text-main)]">
-                        {batch.sourceWarehouse?.name}
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <div className="font-semibold text-xs text-[var(--text-main)]">{batch.vehicleNumber}</div>
-                        <div className="text-[11px] text-[var(--text-muted)]">{batch.vehicleType}</div>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <div className="font-medium text-xs text-[var(--text-main)]">{batch.driverName}</div>
-                        {batch.driverPhone && (
-                          <div className="text-[11px] text-[var(--text-muted)] font-mono">{batch.driverPhone}</div>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4 text-center">
-                        <span className="font-bold text-xs text-[var(--text-main)]">
-                          {batch.transfers?.length || 0} Surat Jalan
+                      </span>
+                    </td>
+                    <td>
+                      <strong style={{ color: 'var(--text-main)', fontSize: '13px', display: 'block' }}>
+                        {batch.sourceWarehouse?.name || '-'}
+                      </strong>
+                      <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                        {batch.sourceWarehouse?.code || '-'}
+                      </span>
+                    </td>
+                    <td>
+                      <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '13px', color: 'var(--text-main)' }}>
+                        {batch.vehicleNumber}
+                      </div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                        {batch.vehicleType}
+                      </div>
+                    </td>
+                    <td>
+                      <strong style={{ color: 'var(--text-main)', fontSize: '13px', display: 'block' }}>
+                        {batch.driverName}
+                      </strong>
+                      {batch.driverPhone && (
+                        <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                          {batch.driverPhone}
                         </span>
-                      </td>
-                      <td className="py-3.5 px-4">{renderStatusBadge(batch.status)}</td>
-                      <td className="py-3.5 px-4 text-xs text-[var(--text-muted)]">
-                        {batch.departureTime ? (
-                          <div>
-                            Berangkat:{' '}
-                            <span className="text-[var(--text-main)] font-medium">
-                              {new Date(batch.departureTime).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
-                            </span>
-                          </div>
-                        ) : batch.estimatedArrival ? (
-                          <div>
-                            ETA:{' '}
-                            <span className="text-[var(--text-main)]">
-                              {new Date(batch.estimatedArrival).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
-                            </span>
-                          </div>
-                        ) : (
-                          <span>Belum Dijadwalkan</span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          onClick={() => handleOpenDetail(batch)}
-                          className="btn btn-secondary py-1 px-2.5 text-xs font-medium"
-                        >
-                          👁️ Manifes & Aksi
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                      )}
+                    </td>
+                    <td style={{ textAlign: 'center' }}>
+                      <span className="badge badge-primary" style={{ fontSize: '11px', fontWeight: 700 }}>
+                        {batch.transfers?.length || 0} Surat Jalan
+                      </span>
+                    </td>
+                    <td>{renderStatusBadge(batch.status)}</td>
+                    <td>
+                      {batch.departureTime ? (
+                        <div>
+                          <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Berangkat: </span>
+                          <strong style={{ color: 'var(--text-main)', fontSize: '12px' }}>
+                            {new Date(batch.departureTime).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
+                          </strong>
+                        </div>
+                      ) : batch.estimatedArrival ? (
+                        <div>
+                          <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>ETA: </span>
+                          <span style={{ color: 'var(--text-main)', fontSize: '12px' }}>
+                            {new Date(batch.estimatedArrival).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        </div>
+                      ) : (
+                        <span style={{ color: 'var(--text-muted)', fontSize: '11px', fontStyle: 'italic' }}>
+                          Belum Dijadwalkan
+                        </span>
+                      )}
+                    </td>
+                    <td style={{ textAlign: 'right' }} onClick={(e) => e.stopPropagation()}>
+                      <ActionMenu
+                        size="sm"
+                        align="right"
+                        actions={[
+                          {
+                            label: 'Detail & Manifes Jalan',
+                            icon: <span>👁️</span>,
+                            onClick: () => handleOpenDetail(batch),
+                          },
+                          ...(['DRAFT', 'READY_TO_DISPATCH'].includes(batch.status) ? [{
+                            label: 'Tambah Dokumen Transfer OUT',
+                            icon: <span>➕</span>,
+                            onClick: () => handleRowAddTransfers(batch),
+                          }] : []),
+                          ...(['DRAFT', 'READY_TO_DISPATCH'].includes(batch.status) ? [{
+                            label: 'Kirim Armada (Dispatch OUT)',
+                            icon: <span>🚀</span>,
+                            variant: 'primary' as const,
+                            onClick: () => handleRowDispatch(batch),
+                          }] : []),
+                          ...(batch.status === 'IN_TRANSIT' ? [{
+                            label: 'Selesaikan Pengiriman',
+                            icon: <span>✓</span>,
+                            variant: 'success' as const,
+                            onClick: () => handleRowComplete(batch),
+                          }] : []),
+                          {
+                            label: 'Cetak Manifes Jalan (A4)',
+                            icon: <span>🖨️</span>,
+                            onClick: () => handleRowPrint(batch),
+                          },
+                        ]}
+                      />
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
 
-        {total > limit && (
-          <div className="p-4 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--text-muted)]">
-            <div>
-              Menampilkan {Math.min(total, (page - 1) * limit + 1)} - {Math.min(total, page * limit)} dari {total} batch
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="btn btn-secondary py-1 px-3 text-xs disabled:opacity-40"
-              >
-                ← Sebelumnya
-              </button>
-              <span className="font-medium text-[var(--text-main)]">
-                {page} / {Math.ceil(total / limit)}
-              </span>
-              <button
-                disabled={page >= Math.ceil(total / limit)}
-                onClick={() => setPage((p) => p + 1)}
-                className="btn btn-secondary py-1 px-3 text-xs disabled:opacity-40"
-              >
-                Selanjutnya →
-              </button>
-            </div>
-          </div>
-        )}
+        <Pagination
+          currentPage={page}
+          totalItems={total}
+          pageSize={limit}
+          onPageChange={setPage}
+          onPageSizeChange={(newSize) => {
+            setLimit(newSize);
+            setPage(1);
+          }}
+          pageSizeOptions={[10, 25, 50, 100]}
+          itemLabel="batch"
+        />
       </div>
 
       {/* =====================================================================
@@ -550,133 +789,247 @@ export default function DeliveryBatchesPage() {
          ===================================================================== */}
       <ModalPortal isOpen={isCreateOpen} onClose={() => !submitting && setIsCreateOpen(false)}>
         <div
-          className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden text-[var(--text-main)] animate-in fade-in zoom-in-95 duration-150"
+          className="modal-card modal-card-lg"
+          style={{
+            width: '100%',
+            maxWidth: '820px',
+            maxHeight: '90vh',
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+            padding: 0,
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-xl)',
+            color: 'var(--text-main)',
+          }}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="p-5 border-b border-[var(--border-subtle)] flex items-center justify-between bg-[var(--bg-surface)]">
+          <div
+            className="card-header"
+            style={{
+              padding: '18px 24px',
+              margin: 0,
+              borderBottom: '1px solid var(--border-subtle)',
+              background: 'var(--bg-surface)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
             <div>
-              <h2 className="text-lg font-bold">Buat Batch Pengiriman Armada & Sopir</h2>
-              <p className="text-xs text-[var(--text-muted)] mt-0.5">
+              <h2 style={{ fontSize: '16px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+                Buat Batch Pengiriman Armada & Sopir
+              </h2>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
                 Alokasi armada kendaraan dan sopir untuk mengantarkan transfer barang ke outlet-outlet cabang.
               </p>
             </div>
             <button
+              type="button"
               disabled={submitting}
               onClick={() => setIsCreateOpen(false)}
-              className="text-[var(--text-muted)] hover:text-[var(--text-main)] text-xl font-bold p-1"
+              className="btn btn-ghost btn-sm"
+              style={{ padding: '6px 12px', minHeight: 'unset', height: '32px' }}
             >
               ✕
             </button>
           </div>
 
           {/* Body */}
-          <div className="p-6 overflow-y-auto space-y-5 flex-1">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-                  Gudang Sumber (DC) *
-                </label>
-                <select
-                  value={formSourceWhId}
-                  onChange={(e) => {
-                    setFormSourceWhId(e.target.value);
-                    loadAvailableTransfers(e.target.value);
-                  }}
-                  className="input w-full text-xs font-medium"
-                >
-                  {warehouses.map((wh) => (
-                    <option key={wh.id} value={wh.id}>
-                      {wh.name} ({wh.code})
-                    </option>
-                  ))}
-                </select>
+          <div style={{ padding: '24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '20px', flex: 1 }}>
+            {/* Origin Outlet & Warehouse Card */}
+            <div
+              style={{
+                padding: '16px',
+                borderRadius: 'var(--radius-md)',
+                background: 'var(--bg-canvas)',
+                border: '1px solid var(--border-subtle)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                <span>🏢 Lokasi Asal Pengiriman (Outlet & Gudang DC)</span>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
+                    Outlet Sumber (DC / Asal) *
+                  </label>
+                  <select
+                    value={formSourceOutletId}
+                    onChange={(e) => {
+                      const nextOutletId = e.target.value;
+                      setFormSourceOutletId(nextOutletId);
+                      const filteredWhs = warehouses.filter((w) => w.outletId === nextOutletId);
+                      const nextWhId = filteredWhs[0]?.id || '';
+                      setFormSourceWhId(nextWhId);
+                      setFormInitialTransferIds([]);
+                      if (nextWhId) {
+                        loadAvailableTransfers(nextWhId);
+                      } else {
+                        setAvailableTransfers([]);
+                      }
+                    }}
+                    className="form-select"
+                    style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
+                  >
+                    <option value="">-- Pilih Outlet Asal --</option>
+                    {outlets.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.name} ({o.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
+                    Gudang Sumber (DC) *
+                  </label>
+                  <select
+                    value={formSourceWhId}
+                    onChange={(e) => {
+                      const nextWhId = e.target.value;
+                      setFormSourceWhId(nextWhId);
+                      setFormInitialTransferIds([]);
+                      if (nextWhId) {
+                        loadAvailableTransfers(nextWhId);
+                      } else {
+                        setAvailableTransfers([]);
+                      }
+                    }}
+                    className="form-select"
+                    style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
+                    disabled={!formSourceOutletId}
+                  >
+                    {warehouses.filter((w) => !formSourceOutletId || w.outletId === formSourceOutletId).length === 0 ? (
+                      <option value="">-- Tidak ada gudang di outlet ini --</option>
+                    ) : (
+                      warehouses
+                        .filter((w) => !formSourceOutletId || w.outletId === formSourceOutletId)
+                        .map((wh) => (
+                          <option key={wh.id} value={wh.id}>
+                            {wh.name} ({wh.code})
+                          </option>
+                        ))
+                    )}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Armada & Driver Details Card */}
+            <div
+              style={{
+                padding: '16px',
+                borderRadius: 'var(--radius-md)',
+                background: 'var(--bg-canvas)',
+                border: '1px solid var(--border-subtle)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '14px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 800, color: 'var(--text-main)' }}>
+                <span>🚚 Identitas Armada & Pengemudi</span>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
+                    Tipe Armada Kendaraan *
+                  </label>
+                  <select
+                    value={formVehicleType}
+                    onChange={(e) => setFormVehicleType(e.target.value)}
+                    className="form-select"
+                    style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
+                  >
+                    <option value="Truk Box CDE">Truk Box CDE (4 Roda)</option>
+                    <option value="Grand Max Blind Van">Grand Max Blind Van</option>
+                    <option value="Pick Up Box">Pick Up Box</option>
+                    <option value="Truk Box CDD">Truk Box CDD (6 Roda)</option>
+                    <option value="Truk Fuso">Truk Fuso</option>
+                    <option value="Motor Roda 3">Motor Roda 3 / Kurir Instan</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
+                    Nomor Polisi / Plat Kendaraan *
+                  </label>
+                  <input
+                    type="text"
+                    value={formVehicleNumber}
+                    onChange={(e) => setFormVehicleNumber(e.target.value.toUpperCase())}
+                    placeholder="Contoh: B 9481 PXZ"
+                    className="form-input"
+                    style={{ width: '100%', fontSize: '13px', fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.05em' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
+                    Nama Sopir / Pengemudi *
+                  </label>
+                  <input
+                    type="text"
+                    value={formDriverName}
+                    onChange={(e) => setFormDriverName(e.target.value)}
+                    placeholder="Nama lengkap sopir..."
+                    className="form-input"
+                    style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
+                    No. Telepon / WhatsApp Sopir
+                  </label>
+                  <input
+                    type="text"
+                    value={formDriverPhone}
+                    onChange={(e) => setFormDriverPhone(e.target.value)}
+                    placeholder="081234567890"
+                    className="form-input"
+                    style={{ width: '100%', fontSize: '13px', fontFamily: 'var(--font-mono)' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
+                    Nama Kernet / Helper (Opsional)
+                  </label>
+                  <input
+                    type="text"
+                    value={formHelperName}
+                    onChange={(e) => setFormHelperName(e.target.value)}
+                    placeholder="Nama asisten / kernet..."
+                    className="form-input"
+                    style={{ width: '100%', fontSize: '13px' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
+                    Estimasi Waktu Tiba (ETA)
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={formEta}
+                    onChange={(e) => setFormEta(e.target.value)}
+                    className="form-input"
+                    style={{ width: '100%', fontSize: '13px' }}
+                  />
+                </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-                  Tipe Armada Kendaraan *
-                </label>
-                <select
-                  value={formVehicleType}
-                  onChange={(e) => setFormVehicleType(e.target.value)}
-                  className="input w-full text-xs font-medium"
-                >
-                  <option value="Truk Box CDE">Truk Box CDE (4 Roda)</option>
-                  <option value="Grand Max Blind Van">Grand Max Blind Van</option>
-                  <option value="Pick Up Box">Pick Up Box</option>
-                  <option value="Truk Box CDD">Truk Box CDD (6 Roda)</option>
-                  <option value="Truk Fuso">Truk Fuso</option>
-                  <option value="Motor Roda 3">Motor Roda 3 / Kurir Instan</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-                  Nomor Polisi / Plat Kendaraan *
-                </label>
-                <input
-                  type="text"
-                  value={formVehicleNumber}
-                  onChange={(e) => setFormVehicleNumber(e.target.value.toUpperCase())}
-                  placeholder="Contoh: B 9481 PXZ"
-                  className="input w-full text-xs font-mono font-bold tracking-wider uppercase"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-                  Nama Sopir / Pengemudi *
-                </label>
-                <input
-                  type="text"
-                  value={formDriverName}
-                  onChange={(e) => setFormDriverName(e.target.value)}
-                  placeholder="Nama lengkap sopir..."
-                  className="input w-full text-xs font-medium"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-                  No. Telepon / WhatsApp Sopir
-                </label>
-                <input
-                  type="text"
-                  value={formDriverPhone}
-                  onChange={(e) => setFormDriverPhone(e.target.value)}
-                  placeholder="081234567890"
-                  className="input w-full text-xs font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-                  Nama Kernet / Helper (Opsional)
-                </label>
-                <input
-                  type="text"
-                  value={formHelperName}
-                  onChange={(e) => setFormHelperName(e.target.value)}
-                  placeholder="Nama asisten / kernet..."
-                  className="input w-full text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-                  Estimasi Waktu Tiba (ETA)
-                </label>
-                <input
-                  type="datetime-local"
-                  value={formEta}
-                  onChange={(e) => setFormEta(e.target.value)}
-                  className="input w-full text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
                   Catatan Rute / Instruksi Pengiriman
                 </label>
                 <input
@@ -684,36 +1037,73 @@ export default function DeliveryBatchesPage() {
                   value={formNotes}
                   onChange={(e) => setFormNotes(e.target.value)}
                   placeholder="Contoh: Rute Jakarta Selatan - BSD..."
-                  className="input w-full text-xs"
+                  className="form-input"
+                  style={{ width: '100%', fontSize: '13px' }}
                 />
               </div>
             </div>
 
-            {/* Transfer OUT Selection */}
-            <div className="space-y-2 pt-2 border-t border-[var(--border-subtle)]">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-[var(--text-main)] flex items-center gap-2">
-                  <span>📦 Pilih Dokumen Transfer OUT untuk Dimasukkan ke Rute Ini:</span>
-                  <span className="badge badge-primary text-xs">{formInitialTransferIds.length} Dipilih</span>
+            {/* Transfer OUT Selection Card */}
+            <div
+              style={{
+                padding: '16px',
+                borderRadius: 'var(--radius-md)',
+                background: 'var(--bg-canvas)',
+                border: '1px solid var(--border-subtle)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <label style={{ fontSize: '13px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
+                  <span>📦 Muatan Dokumen Transfer OUT Siap Kirim</span>
+                  <span className="badge badge-primary" style={{ fontSize: '11px' }}>{formInitialTransferIds.length} Dipilih</span>
                 </label>
               </div>
 
               {availableTransfers.length === 0 ? (
-                <div className="p-4 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs text-center text-[var(--text-muted)]">
-                  Tidak ada dokumen Transfer OUT berstatus SIAP KIRIM (*READY_TO_DISPATCH*) yang belum masuk batch pada gudang ini.
+                <div
+                  style={{
+                    padding: '20px',
+                    borderRadius: 'var(--radius-sm)',
+                    background: 'var(--bg-surface)',
+                    border: '1px dashed var(--border-subtle)',
+                    fontSize: '12.5px',
+                    textAlign: 'center',
+                    color: 'var(--text-muted)',
+                  }}
+                >
+                  Tidak ada dokumen Transfer OUT berstatus SIAP KIRIM (<i>READY_TO_DISPATCH</i>) pada gudang ini.
                 </div>
               ) : (
-                <div className="max-h-48 overflow-y-auto border border-[var(--border-subtle)] rounded-lg divide-y divide-[var(--border-subtle)]">
+                <div
+                  style={{
+                    maxHeight: '220px',
+                    overflowY: 'auto',
+                    border: '1px solid var(--border-subtle)',
+                    borderRadius: 'var(--radius-sm)',
+                    background: 'var(--bg-surface)',
+                  }}
+                >
                   {availableTransfers.map((t) => {
                     const isChecked = formInitialTransferIds.includes(t.id);
+                    const toOutletName = t.toWarehouse?.outlet?.name || warehouses.find((w) => w.id === t.toWarehouseId)?.outlet?.name;
                     return (
                       <label
                         key={t.id}
-                        className={`p-3 flex items-center justify-between text-xs cursor-pointer hover:bg-[var(--bg-surface)] transition-colors ${
-                          isChecked ? 'bg-blue-50/20 dark:bg-blue-950/20' : ''
-                        }`}
+                        style={{
+                          padding: '12px 14px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          fontSize: '12.5px',
+                          cursor: 'pointer',
+                          borderBottom: '1px solid var(--border-subtle)',
+                          background: isChecked ? 'var(--brand-gradient-subtle)' : 'transparent',
+                        }}
                       >
-                        <div className="flex items-center gap-3">
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                           <input
                             type="checkbox"
                             checked={isChecked}
@@ -724,17 +1114,25 @@ export default function DeliveryBatchesPage() {
                                 setFormInitialTransferIds((prev) => prev.filter((id) => id !== t.id));
                               }
                             }}
-                            className="checkbox"
                           />
                           <div>
-                            <span className="font-mono font-bold text-[var(--brand-ocean)]">{t.transferNumber}</span>
-                            <span className="text-[var(--text-muted)] ml-2">
-                              Tujuan: <b className="text-[var(--text-main)]">{t.toWarehouse?.name}</b>
-                            </span>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                                {t.transferNumber}
+                              </span>
+                              {t.requisition?.requisitionNumber && (
+                                <span className="badge" style={{ fontSize: '10px' }}>
+                                  Req: {t.requisition.requisitionNumber}
+                                </span>
+                              )}
+                            </div>
+                            <div style={{ color: 'var(--text-muted)', fontSize: '11.5px', marginTop: '2px' }}>
+                              Tujuan: <b style={{ color: 'var(--text-main)' }}>{toOutletName ? `${toOutletName} — ` : ''}{t.toWarehouse?.name}</b>
+                            </div>
                           </div>
                         </div>
-                        <div className="text-[var(--text-muted)] text-[11px]">
-                          {t.lines?.length || 0} Item
+                        <div style={{ color: 'var(--text-muted)', fontSize: '11.5px', fontWeight: 600 }}>
+                          {t.lines?.length || 0} SKU
                         </div>
                       </label>
                     );
@@ -745,18 +1143,30 @@ export default function DeliveryBatchesPage() {
           </div>
 
           {/* Footer */}
-          <div className="p-4 border-t border-[var(--border-subtle)] flex items-center justify-between bg-[var(--bg-surface)]">
+          <div
+            style={{
+              padding: '16px 24px',
+              borderTop: '1px solid var(--border-subtle)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              background: 'var(--bg-surface)',
+            }}
+          >
             <button
+              type="button"
               disabled={submitting}
               onClick={() => setIsCreateOpen(false)}
-              className="btn btn-secondary text-xs"
+              className="btn btn-secondary"
             >
               Batal
             </button>
             <button
+              type="button"
               disabled={submitting}
               onClick={handleSubmitBatch}
-              className="btn btn-primary text-xs font-bold px-4 shadow-sm"
+              className="btn btn-primary"
+              style={{ fontWeight: 700 }}
             >
               {submitting ? 'Memproses...' : '✓ Simpan Batch Pengiriman'}
             </button>
@@ -770,71 +1180,115 @@ export default function DeliveryBatchesPage() {
       <ModalPortal isOpen={isDetailOpen && Boolean(detailItem)} onClose={() => setIsDetailOpen(false)}>
         {detailItem && (
           <div
-            className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden text-[var(--text-main)] animate-in fade-in zoom-in-95 duration-150"
+            className="modal-card modal-card-lg"
+            style={{
+              width: '100%',
+              maxWidth: '920px',
+              maxHeight: '92vh',
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
+              padding: 0,
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border-subtle)',
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: 'var(--shadow-xl)',
+              color: 'var(--text-main)',
+            }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="p-5 border-b border-[var(--border-subtle)] flex items-center justify-between bg-[var(--bg-surface)]">
+            <div
+              className="card-header"
+              style={{
+                padding: '18px 24px',
+                margin: 0,
+                borderBottom: '1px solid var(--border-subtle)',
+                background: 'var(--bg-surface)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-lg font-bold text-[var(--brand-ocean)]">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '18px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
                     {detailItem.batchNumber}
                   </span>
                   {renderStatusBadge(detailItem.status)}
                 </div>
-                <p className="text-xs text-[var(--text-muted)] mt-1">
-                  Gudang DC: <span className="font-medium text-[var(--text-main)]">{detailItem.sourceWarehouse?.name}</span> • Dibuat: {new Date(detailItem.createdAt).toLocaleString('id-ID')}
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
+                  Asal Pengiriman: <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>{detailItem.sourceWarehouse?.outlet?.name ? `${detailItem.sourceWarehouse.outlet.name} — ` : ''}{detailItem.sourceWarehouse?.name}</span> • Dibuat: {new Date(detailItem.createdAt).toLocaleString('id-ID')}
                 </p>
               </div>
-              <button onClick={() => setIsDetailOpen(false)} className="text-[var(--text-muted)] hover:text-[var(--text-main)] text-xl font-bold p-1">
+              <button
+                type="button"
+                onClick={() => setIsDetailOpen(false)}
+                className="btn btn-ghost btn-sm"
+                style={{ padding: '6px 12px', minHeight: 'unset', height: '32px' }}
+              >
                 ✕
               </button>
             </div>
 
             {/* Body */}
-            <div className="p-6 overflow-y-auto space-y-6 flex-1">
+            <div style={{ padding: '24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '20px', flex: 1 }}>
               {/* Fleet & Driver KPI Card */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs">
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                  gap: '16px',
+                  padding: '16px',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--bg-surface)',
+                  border: '1px solid var(--border-subtle)',
+                  fontSize: '12.5px',
+                }}
+              >
                 <div>
-                  <div className="text-[var(--text-muted)]">Unit Kendaraan</div>
-                  <div className="font-mono font-bold text-sm text-[var(--text-main)] mt-0.5">{detailItem.vehicleNumber}</div>
-                  <div className="text-[11px] text-[var(--text-muted)]">{detailItem.vehicleType}</div>
+                  <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', fontWeight: 600 }}>Unit Kendaraan</div>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, fontSize: '14px', color: 'var(--text-main)', marginTop: '2px' }}>
+                    {detailItem.vehicleNumber}
+                  </div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{detailItem.vehicleType}</div>
                 </div>
 
                 <div>
-                  <div className="text-[var(--text-muted)]">Sopir / Driver</div>
-                  <div className="font-bold text-sm text-[var(--text-main)] mt-0.5">{detailItem.driverName}</div>
-                  <div className="text-[11px] text-[var(--text-muted)] font-mono">{detailItem.driverPhone || 'No telp -'}</div>
+                  <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', fontWeight: 600 }}>Sopir / Driver</div>
+                  <div style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text-main)', marginTop: '2px' }}>{detailItem.driverName}</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>{detailItem.driverPhone || 'No telp -'}</div>
                 </div>
 
                 <div>
-                  <div className="text-[var(--text-muted)]">Waktu Keberangkatan</div>
-                  <div className="font-semibold text-sm text-[var(--text-main)] mt-0.5">
+                  <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', fontWeight: 600 }}>Waktu Keberangkatan</div>
+                  <div style={{ fontWeight: 600, fontSize: '13px', color: 'var(--text-main)', marginTop: '2px' }}>
                     {detailItem.departureTime ? new Date(detailItem.departureTime).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : 'Belum Berangkat'}
                   </div>
                   {detailItem.dispatchedBy && (
-                    <div className="text-[11px] text-[var(--text-muted)]">Oleh: {detailItem.dispatchedBy.displayName}</div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Oleh: {detailItem.dispatchedBy.displayName}</div>
                   )}
                 </div>
 
                 <div>
-                  <div className="text-[var(--text-muted)]">Muatan Surat Jalan</div>
-                  <div className="font-bold text-sm text-[var(--brand-ocean)] mt-0.5">
+                  <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', fontWeight: 600 }}>Muatan Surat Jalan</div>
+                  <div style={{ fontWeight: 800, fontSize: '14px', color: 'var(--brand-ocean)', marginTop: '2px' }}>
                     {detailItem.transfers?.length || 0} Dokumen OUT
                   </div>
                 </div>
               </div>
 
               {/* Manifest Transfer OUT Documents List */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold flex items-center gap-2">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <h3 style={{ fontSize: '14px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span>📋 Manifes Surat Jalan Transfer OUT dalam Batch Ini</span>
                   </h3>
                   {['DRAFT', 'READY_TO_DISPATCH'].includes(detailItem.status) && (
                     <button
+                      type="button"
                       onClick={handleOpenAddTransfers}
-                      className="btn btn-secondary py-1 px-3 text-xs font-medium"
+                      className="btn btn-secondary btn-sm"
                     >
                       + Tambah Dokumen Transfer OUT
                     </button>
@@ -842,57 +1296,83 @@ export default function DeliveryBatchesPage() {
                 </div>
 
                 {(!detailItem.transfers || detailItem.transfers.length === 0) ? (
-                  <div className="p-6 text-center text-xs text-[var(--text-muted)] border border-dashed rounded-lg">
+                  <div
+                    style={{
+                      padding: '24px',
+                      textAlign: 'center',
+                      fontSize: '12.5px',
+                      color: 'var(--text-muted)',
+                      border: '1px dashed var(--border-subtle)',
+                      borderRadius: 'var(--radius-md)',
+                    }}
+                  >
                     Batch ini belum memiliki dokumen Transfer OUT. Klik "+ Tambah Dokumen Transfer OUT" di atas untuk memasukkan muatan.
                   </div>
                 ) : (
-                  <div className="border border-[var(--border-subtle)] rounded-lg overflow-hidden">
-                    <table className="table w-full text-left text-xs">
-                      <thead className="bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] text-[var(--text-muted)]">
+                  <div className="table-container" style={{ margin: 0 }}>
+                    <table className="data-table">
+                      <thead>
                         <tr>
-                          <th className="py-2.5 px-3">No. Transfer OUT</th>
-                          <th className="py-2.5 px-3">Tujuan (Toko/Outlet)</th>
-                          <th className="py-2.5 px-3">Permintaan Asal</th>
-                          <th className="py-2.5 px-3 text-center">Total Item</th>
-                          <th className="py-2.5 px-3">Status</th>
+                          <th>No. Transfer OUT</th>
+                          <th>Outlet Tujuan</th>
+                          <th>Gudang Tujuan</th>
+                          <th>Permintaan Asal</th>
+                          <th style={{ textAlign: 'center' }}>Total Item</th>
+                          <th>Status</th>
                           {['DRAFT', 'READY_TO_DISPATCH'].includes(detailItem.status) && (
-                            <th className="py-2.5 px-3 text-right">Aksi</th>
+                            <th style={{ textAlign: 'right' }}>Aksi</th>
                           )}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[var(--border-subtle)]">
-                        {detailItem.transfers.map((t) => (
-                          <tr key={t.id} className="hover:bg-[var(--bg-surface)]">
-                            <td className="py-2.5 px-3 font-mono font-bold text-[var(--brand-ocean)]">
-                              {t.transferNumber}
-                            </td>
-                            <td className="py-2.5 px-3 font-medium text-[var(--text-main)]">
-                              {t.toWarehouse?.name}
-                            </td>
-                            <td className="py-2.5 px-3 text-[var(--text-muted)]">
-                              {t.requisition?.requisitionNumber || 'Transfer Manual'}
-                            </td>
-                            <td className="py-2.5 px-3 text-center font-bold">
-                              {t.lines?.length || 0} SKU
-                            </td>
-                            <td className="py-2.5 px-3">
-                              <span className={`badge ${t.status === 'RECEIVED' ? 'badge-success' : 'badge-warning'} text-[11px]`}>
-                                {t.status}
-                              </span>
-                            </td>
-                            {['DRAFT', 'READY_TO_DISPATCH'].includes(detailItem.status) && (
-                              <td className="py-2.5 px-3 text-right">
-                                <button
-                                  onClick={() => handleRemoveTransfer(t.id)}
-                                  className="text-red-500 hover:text-red-700 font-semibold p-1"
-                                  title="Keluarkan dari batch"
-                                >
-                                  ✕ Lepas
-                                </button>
+                      <tbody>
+                        {detailItem.transfers.map((t) => {
+                          const toOutlet = t.toWarehouse?.outlet?.name || warehouses.find((w) => w.id === t.toWarehouse?.id)?.outlet?.name || '-';
+                          return (
+                            <tr key={t.id}>
+                              <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                                {t.transferNumber}
                               </td>
-                            )}
-                          </tr>
-                        ))}
+                              <td style={{ fontWeight: 700, color: 'var(--text-main)' }}>
+                                {toOutlet}
+                              </td>
+                              <td style={{ color: 'var(--text-muted)', fontSize: '12px' }}>
+                                {t.toWarehouse?.name || '-'}
+                              </td>
+                              <td style={{ color: 'var(--text-muted)' }}>
+                                {t.requisition?.requisitionNumber || 'Transfer Manual'}
+                              </td>
+                              <td style={{ textAlign: 'center', fontWeight: 800 }}>
+                                {t.lines?.length || 0} SKU
+                              </td>
+                              <td>
+                                <span
+                                  className="badge"
+                                  style={{
+                                    fontSize: '11px',
+                                    fontWeight: 700,
+                                    background: t.status === 'RECEIVED' ? 'var(--color-success-bg)' : 'var(--color-warning-bg)',
+                                    color: t.status === 'RECEIVED' ? 'var(--color-success-text)' : 'var(--color-warning-text)',
+                                  }}
+                                >
+                                  {t.status}
+                                </span>
+                              </td>
+                              {['DRAFT', 'READY_TO_DISPATCH'].includes(detailItem.status) && (
+                                <td style={{ textAlign: 'right' }}>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveTransfer(t.id)}
+                                    className="btn btn-ghost btn-sm"
+                                    style={{ color: 'var(--color-danger-text)', padding: '4px 8px', height: '28px', minHeight: 'unset', fontSize: '11px' }}
+                                    title="Keluarkan dari batch"
+                                  >
+                                    ✕ Lepas
+                                  </button>
+                                </td>
+                              )}
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
@@ -901,42 +1381,54 @@ export default function DeliveryBatchesPage() {
             </div>
 
             {/* Footer Actions */}
-            <div className="p-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3 bg-[var(--bg-surface)]">
+            <div
+              style={{
+                padding: '16px 24px',
+                borderTop: '1px solid var(--border-subtle)',
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+                background: 'var(--bg-surface)',
+              }}
+            >
               <button
                 type="button"
                 onClick={() => setIsDetailOpen(false)}
-                className="btn btn-secondary text-xs"
+                className="btn btn-secondary"
               >
                 Tutup
               </button>
 
-              <div className="flex items-center gap-2">
-                {/* Print Manifest button */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="btn btn-secondary text-xs font-medium"
+                  className="btn btn-secondary"
                 >
                   🖨️ Cetak Manifes Jalan (A4)
                 </button>
 
-                {/* Dispatch Batch Action */}
                 {['DRAFT', 'READY_TO_DISPATCH'].includes(detailItem.status) && (
                   <button
+                    type="button"
                     disabled={submitting || !detailItem.transfers?.length}
                     onClick={handleDispatchBatch}
-                    className="btn btn-primary text-xs font-bold px-4 shadow-sm"
+                    className="btn btn-primary"
+                    style={{ fontWeight: 700 }}
                   >
                     🚀 Kirim Armada (Dispatch Sekaligus)
                   </button>
                 )}
 
-                {/* Complete Batch Action */}
                 {detailItem.status === 'IN_TRANSIT' && (
                   <button
+                    type="button"
                     disabled={submitting}
                     onClick={handleCompleteBatch}
-                    className="btn btn-success text-xs font-bold px-4 shadow-sm"
+                    className="btn btn-primary"
+                    style={{ background: 'var(--color-success)', borderColor: 'var(--color-success)', fontWeight: 700 }}
                   >
                     ✓ Selesaikan Perjalanan Batch
                   </button>
@@ -952,76 +1444,167 @@ export default function DeliveryBatchesPage() {
          ===================================================================== */}
       <ModalPortal isOpen={isAddTransferModalOpen} onClose={() => setIsAddTransferModalOpen(false)}>
         <div
-          className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl shadow-2xl w-full max-w-lg p-6 space-y-4 text-[var(--text-main)] animate-in fade-in zoom-in-95 duration-150"
+          className="modal-card"
+          style={{
+            width: '100%',
+            maxWidth: '580px',
+            maxHeight: '90vh',
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+            padding: 0,
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-xl)',
+            color: 'var(--text-main)',
+          }}
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex items-center justify-between border-b pb-3 border-[var(--border-subtle)]">
-            <h3 className="font-bold text-base">Tambah Dokumen Transfer ke Batch</h3>
-            <button onClick={() => setIsAddTransferModalOpen(false)} className="text-xl font-bold p-1">
+          <div
+            className="card-header"
+            style={{
+              padding: '16px 20px',
+              margin: 0,
+              borderBottom: '1px solid var(--border-subtle)',
+              background: 'var(--bg-surface)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div>
+              <h3 style={{ fontSize: '15px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+                Tambah Dokumen Transfer ke Batch
+              </h3>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
+                Centang dokumen Transfer OUT yang ingin dimasukkan ke dalam rute armada ini
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsAddTransferModalOpen(false)}
+              className="btn btn-ghost btn-sm"
+              style={{ padding: '6px 10px', height: '32px', minHeight: 'unset' }}
+            >
               ✕
             </button>
           </div>
 
-          <p className="text-xs text-[var(--text-muted)]">
-            Centang dokumen Transfer OUT yang ingin dimasukkan ke dalam rute armada ini:
-          </p>
-
-          {availableTransfers.length === 0 ? (
-            <div className="p-4 rounded-lg bg-[var(--bg-surface)] text-xs text-center text-[var(--text-muted)]">
-              Tidak ada dokumen Transfer OUT siap kirim yang tersedia.
-            </div>
-          ) : (
-            <div className="max-h-60 overflow-y-auto divide-y divide-[var(--border-subtle)] border rounded-lg">
-              {availableTransfers.map((t) => {
-                const isChecked = selectedTransferIdsToAdd.includes(t.id);
-                return (
-                  <label
-                    key={t.id}
-                    className={`p-3 flex items-center justify-between text-xs cursor-pointer hover:bg-[var(--bg-surface)] ${
-                      isChecked ? 'bg-blue-50/20 dark:bg-blue-950/20' : ''
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setSelectedTransferIdsToAdd((prev) => [...prev, t.id]);
-                          } else {
-                            setSelectedTransferIdsToAdd((prev) => prev.filter((id) => id !== t.id));
-                          }
-                        }}
-                        className="checkbox"
-                      />
-                      <div>
-                        <div className="font-mono font-bold text-[var(--brand-ocean)]">{t.transferNumber}</div>
-                        <div className="text-[var(--text-muted)]">Tujuan: {t.toWarehouse?.name}</div>
+          <div style={{ padding: '20px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '14px', flex: 1 }}>
+            {availableTransfers.length === 0 ? (
+              <div
+                style={{
+                  padding: '24px',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--bg-surface)',
+                  border: '1px dashed var(--border-subtle)',
+                  fontSize: '12.5px',
+                  textAlign: 'center',
+                  color: 'var(--text-muted)',
+                }}
+              >
+                Tidak ada dokumen Transfer OUT siap kirim yang tersedia pada DC ini.
+              </div>
+            ) : (
+              <div
+                style={{
+                  maxHeight: '300px',
+                  overflowY: 'auto',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: 'var(--radius-md)',
+                }}
+              >
+                {availableTransfers.map((t) => {
+                  const isChecked = selectedTransferIdsToAdd.includes(t.id);
+                  const toOutletName = t.toWarehouse?.outlet?.name || warehouses.find((w) => w.id === t.toWarehouseId)?.outlet?.name;
+                  return (
+                    <label
+                      key={t.id}
+                      style={{
+                        padding: '12px 14px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        fontSize: '12.5px',
+                        cursor: 'pointer',
+                        borderBottom: '1px solid var(--border-subtle)',
+                        background: isChecked ? 'rgba(37,99,235,0.06)' : 'transparent',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSelectedTransferIdsToAdd((prev) => [...prev, t.id]);
+                            } else {
+                              setSelectedTransferIdsToAdd((prev) => prev.filter((id) => id !== t.id));
+                            }
+                          }}
+                        />
+                        <div>
+                          <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                            {t.transferNumber}
+                          </div>
+                          <div style={{ color: 'var(--text-muted)', fontSize: '11.5px', marginTop: '2px' }}>
+                            Tujuan: <b style={{ color: 'var(--text-main)' }}>{toOutletName ? `${toOutletName} — ` : ''}{t.toWarehouse?.name}</b>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                    <div className="text-[var(--text-muted)] font-medium">
-                      {t.lines?.length || 0} SKU
-                    </div>
-                  </label>
-                );
-              })}
-            </div>
-          )}
+                      <div style={{ color: 'var(--text-muted)', fontWeight: 600, fontSize: '11.5px' }}>
+                        {t.lines?.length || 0} SKU
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
-            <button onClick={() => setIsAddTransferModalOpen(false)} className="btn btn-secondary text-xs">
+          <div
+            style={{
+              padding: '16px 20px',
+              borderTop: '1px solid var(--border-subtle)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              background: 'var(--bg-surface)',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setIsAddTransferModalOpen(false)}
+              className="btn btn-secondary"
+            >
               Batal
             </button>
             <button
+              type="button"
               disabled={submitting || selectedTransferIdsToAdd.length === 0}
               onClick={handleConfirmAssignTransfers}
-              className="btn btn-primary text-xs font-bold px-4"
+              className="btn btn-primary"
+              style={{ fontWeight: 700 }}
             >
               Tambahkan {selectedTransferIdsToAdd.length} Dokumen
             </button>
           </div>
         </div>
       </ModalPortal>
+
+      {/* Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={confirmModal.isOpen}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        variant={confirmModal.variant}
+        confirmLabel={confirmModal.confirmLabel}
+        isLoading={submitting}
+        onConfirm={confirmModal.onConfirm}
+        onCancel={() => !submitting && setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
+      />
     </div>
   );
 }

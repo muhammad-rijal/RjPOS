@@ -94,7 +94,33 @@ export class CompanyService {
       });
     }
 
-    return actor.outletAccess.map((oa) => oa.outlet);
+    // For store staff/restricted users, return their assigned outlets PLUS any DC/Headquarters outlets
+    const dcOutlets = await this.prisma.outlet.findMany({
+      where: {
+        organizationId: actor.organizationId,
+        OR: [
+          { isHeadquarters: true },
+          {
+            warehouses: {
+              some: {
+                isDistributionCenter: true,
+              },
+            },
+          },
+        ],
+      },
+      include: {
+        warehouses: true,
+        registers: true,
+      },
+      orderBy: { code: 'asc' },
+    });
+
+    const userOutlets = actor.outletAccess.map((oa) => oa.outlet);
+    const outletMap = new Map<string, any>();
+    userOutlets.forEach((o) => outletMap.set(o.id, o));
+    dcOutlets.forEach((o) => outletMap.set(o.id, o));
+    return Array.from(outletMap.values());
   }
 
   async createOutlet(actorUserId: string, dto: CreateOutletDto) {
@@ -119,6 +145,13 @@ export class CompanyService {
       });
     }
 
+    if (dto.isHeadquarters) {
+      await this.prisma.outlet.updateMany({
+        where: { organizationId: actor.organizationId },
+        data: { isHeadquarters: false },
+      });
+    }
+
     const outlet = await this.prisma.outlet.create({
       data: {
         organizationId: actor.organizationId,
@@ -138,6 +171,7 @@ export class CompanyService {
         receiptHeaderNotes: dto.receiptHeaderNotes,
         receiptFooter: dto.receiptFooter,
         isDefault: dto.isDefault ?? false,
+        isHeadquarters: dto.isHeadquarters ?? false,
         allocationPolicy: dto.allocationPolicy as any,
         allowNegativeStockMode: dto.allowNegativeStockMode ?? 'INHERIT',
         enableCustomerRating: dto.enableCustomerRating ?? true,
@@ -187,6 +221,20 @@ export class CompanyService {
       }
     }
 
+    if (dto.isDefault) {
+      await this.prisma.outlet.updateMany({
+        where: { organizationId: actor.organizationId, id: { not: outletId } },
+        data: { isDefault: false },
+      });
+    }
+
+    if (dto.isHeadquarters) {
+      await this.prisma.outlet.updateMany({
+        where: { organizationId: actor.organizationId, id: { not: outletId } },
+        data: { isHeadquarters: false },
+      });
+    }
+
     const updated = await this.prisma.outlet.update({
       where: { id: outletId },
       data: {
@@ -205,6 +253,7 @@ export class CompanyService {
         receiptHeaderNotes: dto.receiptHeaderNotes,
         receiptFooter: dto.receiptFooter,
         isDefault: dto.isDefault,
+        isHeadquarters: dto.isHeadquarters,
         allocationPolicy: dto.allocationPolicy as any,
         allowNegativeStockMode: dto.allowNegativeStockMode,
         enableCustomerRating: dto.enableCustomerRating,
@@ -294,7 +343,11 @@ export class CompanyService {
     } else if (options?.effectiveOutletIds && options.effectiveOutletIds.length > 0) {
       where.outletId = { in: options.effectiveOutletIds };
     } else if (userAllowedIds && userAllowedIds.length > 0) {
-      where.outletId = { in: userAllowedIds };
+      // Allow user's assigned outlets PLUS any Distribution Center (DC) warehouses for inter-outlet logistics
+      where.OR = [
+        { outletId: { in: userAllowedIds } },
+        { isDistributionCenter: true },
+      ];
     }
 
     return this.prisma.warehouse.findMany({
@@ -342,6 +395,7 @@ export class CompanyService {
         receiptFooter: dto.receiptFooter,
         isDefault: dto.isDefault ?? false,
         isSalesWarehouse: dto.isSalesWarehouse ?? true,
+        isDistributionCenter: dto.isDistributionCenter ?? false,
         status: dto.status ?? 'ACTIVE',
       },
       include: { outlet: true },
@@ -403,6 +457,7 @@ export class CompanyService {
         receiptFooter: dto.receiptFooter,
         isDefault: dto.isDefault,
         isSalesWarehouse: dto.isSalesWarehouse,
+        isDistributionCenter: dto.isDistributionCenter,
         status: dto.status as any,
       },
       include: { outlet: true },
@@ -897,6 +952,35 @@ export class CompanyService {
           allowedRoleCodes: ['OWNER', 'MANAGER', 'SUPERVISOR', 'ADMIN', 'SUPER_ADMIN', 'STORE_MANAGER'],
         },
       },
+      stockRequisition: {
+        requesterApproval: {
+          required: true,
+          mode: 'PIN_ROLE',
+          requirePin: true,
+          allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'STORE_MANAGER', 'SUPERVISOR'],
+        },
+        senderApproval: {
+          required: true,
+          mode: 'ROLE',
+          allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'],
+        },
+      },
+      interBranchReturn: {
+        storeValidation: {
+          required: true,
+          allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'STORE_MANAGER', 'SUPERVISOR'],
+        },
+        dcValidation: {
+          required: true,
+          allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'],
+        },
+      },
+      deliveryFailure: {
+        reportFailure: {
+          required: true,
+          allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'],
+        },
+      },
     };
   }
 
@@ -968,6 +1052,45 @@ export class CompanyService {
               allowedRoleCodes: Array.isArray(outletStored.posAuth?.discrepancyOnly?.allowedRoleCodes) ? outletStored.posAuth.discrepancyOnly.allowedRoleCodes : base.posAuth.discrepancyOnly.allowedRoleCodes,
             },
           },
+          stockRequisition: {
+            requesterApproval: {
+              required: outletStored.stockRequisition?.requesterApproval?.required ?? base.stockRequisition.requesterApproval.required,
+              mode: outletStored.stockRequisition?.requesterApproval?.mode ?? base.stockRequisition.requesterApproval.mode,
+              requirePin: outletStored.stockRequisition?.requesterApproval?.requirePin ?? base.stockRequisition.requesterApproval.requirePin,
+              allowedRoleCodes: Array.isArray(outletStored.stockRequisition?.requesterApproval?.allowedRoleCodes)
+                ? outletStored.stockRequisition.requesterApproval.allowedRoleCodes
+                : base.stockRequisition.requesterApproval.allowedRoleCodes,
+            },
+            senderApproval: {
+              required: outletStored.stockRequisition?.senderApproval?.required ?? base.stockRequisition.senderApproval.required,
+              mode: outletStored.stockRequisition?.senderApproval?.mode ?? base.stockRequisition.senderApproval.mode,
+              allowedRoleCodes: Array.isArray(outletStored.stockRequisition?.senderApproval?.allowedRoleCodes)
+                ? outletStored.stockRequisition.senderApproval.allowedRoleCodes
+                : base.stockRequisition.senderApproval.allowedRoleCodes,
+            },
+          },
+          interBranchReturn: {
+            storeValidation: {
+              required: outletStored.interBranchReturn?.storeValidation?.required ?? base.interBranchReturn.storeValidation.required,
+              allowedRoleCodes: Array.isArray(outletStored.interBranchReturn?.storeValidation?.allowedRoleCodes)
+                ? outletStored.interBranchReturn.storeValidation.allowedRoleCodes
+                : base.interBranchReturn.storeValidation.allowedRoleCodes,
+            },
+            dcValidation: {
+              required: outletStored.interBranchReturn?.dcValidation?.required ?? base.interBranchReturn.dcValidation.required,
+              allowedRoleCodes: Array.isArray(outletStored.interBranchReturn?.dcValidation?.allowedRoleCodes)
+                ? outletStored.interBranchReturn.dcValidation.allowedRoleCodes
+                : base.interBranchReturn.dcValidation.allowedRoleCodes,
+            },
+          },
+          deliveryFailure: {
+            reportFailure: {
+              required: outletStored.deliveryFailure?.reportFailure?.required ?? base.deliveryFailure.reportFailure.required,
+              allowedRoleCodes: Array.isArray(outletStored.deliveryFailure?.reportFailure?.allowedRoleCodes)
+                ? outletStored.deliveryFailure.reportFailure.allowedRoleCodes
+                : base.deliveryFailure.reportFailure.allowedRoleCodes,
+            },
+          },
         };
       }
 
@@ -1036,6 +1159,45 @@ export class CompanyService {
         discrepancyOnly: {
           required: stored.posAuth?.discrepancyOnly?.required ?? stored.posAuth?.requirePinForCashDiscrepancy ?? defaults.posAuth.discrepancyOnly.required,
           allowedRoleCodes: Array.isArray(stored.posAuth?.discrepancyOnly?.allowedRoleCodes) ? stored.posAuth.discrepancyOnly.allowedRoleCodes : defaults.posAuth.discrepancyOnly.allowedRoleCodes,
+        },
+      },
+      stockRequisition: {
+        requesterApproval: {
+          required: stored.stockRequisition?.requesterApproval?.required ?? defaults.stockRequisition.requesterApproval.required,
+          mode: stored.stockRequisition?.requesterApproval?.mode ?? defaults.stockRequisition.requesterApproval.mode,
+          requirePin: stored.stockRequisition?.requesterApproval?.requirePin ?? defaults.stockRequisition.requesterApproval.requirePin,
+          allowedRoleCodes: Array.isArray(stored.stockRequisition?.requesterApproval?.allowedRoleCodes)
+            ? stored.stockRequisition.requesterApproval.allowedRoleCodes
+            : defaults.stockRequisition.requesterApproval.allowedRoleCodes,
+        },
+        senderApproval: {
+          required: stored.stockRequisition?.senderApproval?.required ?? defaults.stockRequisition.senderApproval.required,
+          mode: stored.stockRequisition?.senderApproval?.mode ?? defaults.stockRequisition.senderApproval.mode,
+          allowedRoleCodes: Array.isArray(stored.stockRequisition?.senderApproval?.allowedRoleCodes)
+            ? stored.stockRequisition.senderApproval.allowedRoleCodes
+            : defaults.stockRequisition.senderApproval.allowedRoleCodes,
+        },
+      },
+      interBranchReturn: {
+        storeValidation: {
+          required: stored.interBranchReturn?.storeValidation?.required ?? defaults.interBranchReturn.storeValidation.required,
+          allowedRoleCodes: Array.isArray(stored.interBranchReturn?.storeValidation?.allowedRoleCodes)
+            ? stored.interBranchReturn.storeValidation.allowedRoleCodes
+            : defaults.interBranchReturn.storeValidation.allowedRoleCodes,
+        },
+        dcValidation: {
+          required: stored.interBranchReturn?.dcValidation?.required ?? defaults.interBranchReturn.dcValidation.required,
+          allowedRoleCodes: Array.isArray(stored.interBranchReturn?.dcValidation?.allowedRoleCodes)
+            ? stored.interBranchReturn.dcValidation.allowedRoleCodes
+            : defaults.interBranchReturn.dcValidation.allowedRoleCodes,
+        },
+      },
+      deliveryFailure: {
+        reportFailure: {
+          required: stored.deliveryFailure?.reportFailure?.required ?? defaults.deliveryFailure.reportFailure.required,
+          allowedRoleCodes: Array.isArray(stored.deliveryFailure?.reportFailure?.allowedRoleCodes)
+            ? stored.deliveryFailure.reportFailure.allowedRoleCodes
+            : defaults.deliveryFailure.reportFailure.allowedRoleCodes,
         },
       },
     };

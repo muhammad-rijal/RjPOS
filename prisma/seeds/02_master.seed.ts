@@ -69,7 +69,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
 
   const whCentral = await prisma.warehouse.upsert({
     where: { organizationId_code: { organizationId, code: 'WH_CENTRAL' } },
-    update: { name: 'Gudang Utama Distribusi Pusat', isDefault: false, isSalesWarehouse: false, status: 'ACTIVE', outletId: outletGI.id },
+    update: { name: 'Gudang Utama Distribusi Pusat', isDefault: false, isSalesWarehouse: false, isDistributionCenter: true, status: 'ACTIVE', outletId: outletGI.id },
     create: {
       organizationId,
       outletId: outletGI.id,
@@ -77,6 +77,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       name: 'Gudang Utama Distribusi Pusat',
       isDefault: false,
       isSalesWarehouse: false,
+      isDistributionCenter: true,
       status: 'ACTIVE',
     },
   });
@@ -206,6 +207,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
         pinHash,
         status: 'ACTIVE',
         organizationId,
+        defaultOutletId: activeOutlets[0]?.id || null,
       },
       create: {
         organizationId,
@@ -214,6 +216,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
         passwordHash: defaultPasswordHash,
         pinHash,
         status: 'ACTIVE',
+        defaultOutletId: activeOutlets[0]?.id || null,
       },
     });
 

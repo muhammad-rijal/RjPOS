@@ -155,6 +155,11 @@ export class CreateOutletDto {
   @IsOptional()
   isDefault?: boolean;
 
+  @ApiPropertyOptional({ type: Boolean, default: false, description: 'Designate this outlet as Headquarters / Main Office (HQ)' })
+  @IsBoolean()
+  @IsOptional()
+  isHeadquarters?: boolean;
+
   @ApiPropertyOptional({ enum: OutletStatusEnum, default: OutletStatusEnum.ACTIVE, description: 'Operational status of the outlet (ACTIVE, RENOVATION, TEMPORARILY_CLOSED, COMING_SOON, INACTIVE)' })
   @IsEnum(OutletStatusEnum)
   @IsOptional()
@@ -182,6 +187,11 @@ export class CreateOutletDto {
 }
 
 export class UpdateOutletDto {
+  @ApiPropertyOptional({ type: String, example: 'OUT-001' })
+  @IsString()
+  @IsOptional()
+  code?: string;
+
   @ApiPropertyOptional({ type: String, example: 'Outlet Sudirman Center' })
   @IsString()
   @IsOptional()
@@ -256,6 +266,11 @@ export class UpdateOutletDto {
   @IsBoolean()
   @IsOptional()
   isDefault?: boolean;
+
+  @ApiPropertyOptional({ type: Boolean, description: 'Designate this outlet as Headquarters / Main Office (HQ)' })
+  @IsBoolean()
+  @IsOptional()
+  isHeadquarters?: boolean;
 
   @ApiPropertyOptional({ enum: AllocationPolicyEnum, description: 'Stock Allocation Policy override for this outlet' })
   @IsEnum(AllocationPolicyEnum)
@@ -344,6 +359,11 @@ export class CreateWarehouseDto {
   @IsOptional()
   isSalesWarehouse?: boolean;
 
+  @ApiPropertyOptional({ type: Boolean, default: false, description: 'Designate this warehouse as Distribution Center (DC / Central Warehouse)' })
+  @IsBoolean()
+  @IsOptional()
+  isDistributionCenter?: boolean;
+
   @ApiPropertyOptional({ enum: WarehouseStatusEnum, default: WarehouseStatusEnum.ACTIVE })
   @IsEnum(WarehouseStatusEnum)
   @IsOptional()
@@ -355,6 +375,12 @@ export class UpdateWarehouseDto {
   @IsBoolean()
   @IsOptional()
   isSalesWarehouse?: boolean;
+
+  @ApiPropertyOptional({ type: Boolean, description: 'Designate this warehouse as Distribution Center (DC / Central Warehouse)' })
+  @IsBoolean()
+  @IsOptional()
+  isDistributionCenter?: boolean;
+
   @ApiPropertyOptional({ type: String, example: 'Gudang Logistik Utama' })
   @IsString()
   @IsOptional()

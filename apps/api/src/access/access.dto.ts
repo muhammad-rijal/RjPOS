@@ -49,6 +49,11 @@ export class CreateUserDto {
   @IsOptional()
   outletIds?: string[];
 
+  @ApiPropertyOptional({ type: String, description: 'Designated Default Outlet ID' })
+  @IsString()
+  @IsOptional()
+  defaultOutletId?: string;
+
   @ApiPropertyOptional({ type: Boolean, default: false, description: 'Enable 2FA / OTP verification for this user' })
   @IsOptional()
   twoFactorEnabled?: boolean;
@@ -96,6 +101,11 @@ export class UpdateUserDto {
   @IsString({ each: true })
   @IsOptional()
   outletIds?: string[];
+
+  @ApiPropertyOptional({ type: String, description: 'Designated Default Outlet ID' })
+  @IsString()
+  @IsOptional()
+  defaultOutletId?: string;
 
   @ApiPropertyOptional({ type: Boolean, description: 'Enable 2FA / OTP verification for this user' })
   @IsOptional()

@@ -33,6 +33,7 @@ export type UserMinAggregateOutputType = {
   status: $Enums.UserStatus | null
   twoFactorEnabled: boolean | null
   preferredLanguage: string | null
+  defaultOutletId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -47,6 +48,7 @@ export type UserMaxAggregateOutputType = {
   status: $Enums.UserStatus | null
   twoFactorEnabled: boolean | null
   preferredLanguage: string | null
+  defaultOutletId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -61,6 +63,7 @@ export type UserCountAggregateOutputType = {
   status: number
   twoFactorEnabled: number
   preferredLanguage: number
+  defaultOutletId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -77,6 +80,7 @@ export type UserMinAggregateInputType = {
   status?: true
   twoFactorEnabled?: true
   preferredLanguage?: true
+  defaultOutletId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -91,6 +95,7 @@ export type UserMaxAggregateInputType = {
   status?: true
   twoFactorEnabled?: true
   preferredLanguage?: true
+  defaultOutletId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -105,6 +110,7 @@ export type UserCountAggregateInputType = {
   status?: true
   twoFactorEnabled?: true
   preferredLanguage?: true
+  defaultOutletId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -192,6 +198,7 @@ export type UserGroupByOutputType = {
   status: $Enums.UserStatus
   twoFactorEnabled: boolean
   preferredLanguage: string
+  defaultOutletId: string | null
   createdAt: Date
   updatedAt: Date
   _count: UserCountAggregateOutputType | null
@@ -227,9 +234,11 @@ export type UserWhereInput = {
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFilter<"User"> | boolean
   preferredLanguage?: Prisma.StringFilter<"User"> | string
+  defaultOutletId?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  defaultOutlet?: Prisma.XOR<Prisma.OutletNullableScalarRelationFilter, Prisma.OutletWhereInput> | null
   sessions?: Prisma.UserSessionListRelationFilter
   roles?: Prisma.UserRoleListRelationFilter
   outletAccess?: Prisma.UserOutletAccessListRelationFilter
@@ -273,9 +282,11 @@ export type UserOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   twoFactorEnabled?: Prisma.SortOrder
   preferredLanguage?: Prisma.SortOrder
+  defaultOutletId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
+  defaultOutlet?: Prisma.OutletOrderByWithRelationInput
   sessions?: Prisma.UserSessionOrderByRelationAggregateInput
   roles?: Prisma.UserRoleOrderByRelationAggregateInput
   outletAccess?: Prisma.UserOutletAccessOrderByRelationAggregateInput
@@ -323,9 +334,11 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFilter<"User"> | boolean
   preferredLanguage?: Prisma.StringFilter<"User"> | string
+  defaultOutletId?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
+  defaultOutlet?: Prisma.XOR<Prisma.OutletNullableScalarRelationFilter, Prisma.OutletWhereInput> | null
   sessions?: Prisma.UserSessionListRelationFilter
   roles?: Prisma.UserRoleListRelationFilter
   outletAccess?: Prisma.UserOutletAccessListRelationFilter
@@ -369,6 +382,7 @@ export type UserOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   twoFactorEnabled?: Prisma.SortOrder
   preferredLanguage?: Prisma.SortOrder
+  defaultOutletId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
@@ -389,6 +403,7 @@ export type UserScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumUserStatusWithAggregatesFilter<"User"> | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   preferredLanguage?: Prisma.StringWithAggregatesFilter<"User"> | string
+  defaultOutletId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
 }
@@ -405,6 +420,7 @@ export type UserCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -448,6 +464,7 @@ export type UserUncheckedCreateInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -495,6 +512,7 @@ export type UserUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -538,6 +556,7 @@ export type UserUncheckedUpdateInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -583,6 +602,7 @@ export type UserCreateManyInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -610,6 +630,7 @@ export type UserUncheckedUpdateManyInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -640,6 +661,7 @@ export type UserCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   twoFactorEnabled?: Prisma.SortOrder
   preferredLanguage?: Prisma.SortOrder
+  defaultOutletId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -654,6 +676,7 @@ export type UserMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   twoFactorEnabled?: Prisma.SortOrder
   preferredLanguage?: Prisma.SortOrder
+  defaultOutletId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -668,6 +691,7 @@ export type UserMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   twoFactorEnabled?: Prisma.SortOrder
   preferredLanguage?: Prisma.SortOrder
+  defaultOutletId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -768,6 +792,48 @@ export type UserUpdateOneRequiredWithoutSessionsNestedInput = {
   upsert?: Prisma.UserUpsertWithoutSessionsInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSessionsInput, Prisma.UserUpdateWithoutSessionsInput>, Prisma.UserUncheckedUpdateWithoutSessionsInput>
+}
+
+export type UserCreateNestedManyWithoutDefaultOutletInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDefaultOutletInput, Prisma.UserUncheckedCreateWithoutDefaultOutletInput> | Prisma.UserCreateWithoutDefaultOutletInput[] | Prisma.UserUncheckedCreateWithoutDefaultOutletInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDefaultOutletInput | Prisma.UserCreateOrConnectWithoutDefaultOutletInput[]
+  createMany?: Prisma.UserCreateManyDefaultOutletInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUncheckedCreateNestedManyWithoutDefaultOutletInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDefaultOutletInput, Prisma.UserUncheckedCreateWithoutDefaultOutletInput> | Prisma.UserCreateWithoutDefaultOutletInput[] | Prisma.UserUncheckedCreateWithoutDefaultOutletInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDefaultOutletInput | Prisma.UserCreateOrConnectWithoutDefaultOutletInput[]
+  createMany?: Prisma.UserCreateManyDefaultOutletInputEnvelope
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+}
+
+export type UserUpdateManyWithoutDefaultOutletNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDefaultOutletInput, Prisma.UserUncheckedCreateWithoutDefaultOutletInput> | Prisma.UserCreateWithoutDefaultOutletInput[] | Prisma.UserUncheckedCreateWithoutDefaultOutletInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDefaultOutletInput | Prisma.UserCreateOrConnectWithoutDefaultOutletInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutDefaultOutletInput | Prisma.UserUpsertWithWhereUniqueWithoutDefaultOutletInput[]
+  createMany?: Prisma.UserCreateManyDefaultOutletInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutDefaultOutletInput | Prisma.UserUpdateWithWhereUniqueWithoutDefaultOutletInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutDefaultOutletInput | Prisma.UserUpdateManyWithWhereWithoutDefaultOutletInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
+}
+
+export type UserUncheckedUpdateManyWithoutDefaultOutletNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDefaultOutletInput, Prisma.UserUncheckedCreateWithoutDefaultOutletInput> | Prisma.UserCreateWithoutDefaultOutletInput[] | Prisma.UserUncheckedCreateWithoutDefaultOutletInput[]
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDefaultOutletInput | Prisma.UserCreateOrConnectWithoutDefaultOutletInput[]
+  upsert?: Prisma.UserUpsertWithWhereUniqueWithoutDefaultOutletInput | Prisma.UserUpsertWithWhereUniqueWithoutDefaultOutletInput[]
+  createMany?: Prisma.UserCreateManyDefaultOutletInputEnvelope
+  set?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  disconnect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  delete?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  connect?: Prisma.UserWhereUniqueInput | Prisma.UserWhereUniqueInput[]
+  update?: Prisma.UserUpdateWithWhereUniqueWithoutDefaultOutletInput | Prisma.UserUpdateWithWhereUniqueWithoutDefaultOutletInput[]
+  updateMany?: Prisma.UserUpdateManyWithWhereWithoutDefaultOutletInput | Prisma.UserUpdateManyWithWhereWithoutDefaultOutletInput[]
+  deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
 }
 
 export type UserCreateNestedOneWithoutRolesInput = {
@@ -1197,6 +1263,7 @@ export type UserCreateWithoutOrganizationInput = {
   preferredLanguage?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -1239,6 +1306,7 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -1313,6 +1381,7 @@ export type UserScalarWhereInput = {
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFilter<"User"> | boolean
   preferredLanguage?: Prisma.StringFilter<"User"> | string
+  defaultOutletId?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
 }
@@ -1329,6 +1398,7 @@ export type UserCreateWithoutOtpsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -1371,6 +1441,7 @@ export type UserUncheckedCreateWithoutOtpsInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -1433,6 +1504,7 @@ export type UserUpdateWithoutOtpsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -1475,6 +1547,7 @@ export type UserUncheckedUpdateWithoutOtpsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -1521,6 +1594,7 @@ export type UserCreateWithoutTrustedDevicesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -1563,6 +1637,7 @@ export type UserUncheckedCreateWithoutTrustedDevicesInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -1625,6 +1700,7 @@ export type UserUpdateWithoutTrustedDevicesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -1667,6 +1743,7 @@ export type UserUncheckedUpdateWithoutTrustedDevicesInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -1713,6 +1790,7 @@ export type UserCreateWithoutSessionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
   otps?: Prisma.UserOtpCreateNestedManyWithoutUserInput
@@ -1755,6 +1833,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
@@ -1817,6 +1896,7 @@ export type UserUpdateWithoutSessionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
   otps?: Prisma.UserOtpUpdateManyWithoutUserNestedInput
@@ -1859,6 +1939,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
@@ -1893,6 +1974,122 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
 }
 
+export type UserCreateWithoutDefaultOutletInput = {
+  id?: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+}
+
+export type UserUncheckedCreateWithoutDefaultOutletInput = {
+  id?: string
+  organizationId: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpUncheckedCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+}
+
+export type UserCreateOrConnectWithoutDefaultOutletInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDefaultOutletInput, Prisma.UserUncheckedCreateWithoutDefaultOutletInput>
+}
+
+export type UserCreateManyDefaultOutletInputEnvelope = {
+  data: Prisma.UserCreateManyDefaultOutletInput | Prisma.UserCreateManyDefaultOutletInput[]
+  skipDuplicates?: boolean
+}
+
+export type UserUpsertWithWhereUniqueWithoutDefaultOutletInput = {
+  where: Prisma.UserWhereUniqueInput
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDefaultOutletInput, Prisma.UserUncheckedUpdateWithoutDefaultOutletInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDefaultOutletInput, Prisma.UserUncheckedCreateWithoutDefaultOutletInput>
+}
+
+export type UserUpdateWithWhereUniqueWithoutDefaultOutletInput = {
+  where: Prisma.UserWhereUniqueInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDefaultOutletInput, Prisma.UserUncheckedUpdateWithoutDefaultOutletInput>
+}
+
+export type UserUpdateManyWithWhereWithoutDefaultOutletInput = {
+  where: Prisma.UserScalarWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutDefaultOutletInput>
+}
+
 export type UserCreateWithoutRolesInput = {
   id?: string
   email: string
@@ -1905,6 +2102,7 @@ export type UserCreateWithoutRolesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
   otps?: Prisma.UserOtpCreateNestedManyWithoutUserInput
@@ -1947,6 +2145,7 @@ export type UserUncheckedCreateWithoutRolesInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -2009,6 +2208,7 @@ export type UserUpdateWithoutRolesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
   otps?: Prisma.UserOtpUpdateManyWithoutUserNestedInput
@@ -2051,6 +2251,7 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -2097,6 +2298,7 @@ export type UserCreateWithoutOutletAccessInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   otps?: Prisma.UserOtpCreateNestedManyWithoutUserInput
@@ -2139,6 +2341,7 @@ export type UserUncheckedCreateWithoutOutletAccessInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -2201,6 +2404,7 @@ export type UserUpdateWithoutOutletAccessInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   otps?: Prisma.UserOtpUpdateManyWithoutUserNestedInput
@@ -2243,6 +2447,7 @@ export type UserUncheckedUpdateWithoutOutletAccessInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -2289,6 +2494,7 @@ export type UserCreateWithoutAuditLogsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -2331,6 +2537,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -2393,6 +2600,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -2435,6 +2643,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -2481,6 +2690,7 @@ export type UserCreateWithoutStockMovementsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -2523,6 +2733,7 @@ export type UserUncheckedCreateWithoutStockMovementsInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -2585,6 +2796,7 @@ export type UserUpdateWithoutStockMovementsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -2627,6 +2839,7 @@ export type UserUncheckedUpdateWithoutStockMovementsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -2673,6 +2886,7 @@ export type UserCreateWithoutStockReservationsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -2715,6 +2929,7 @@ export type UserUncheckedCreateWithoutStockReservationsInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -2777,6 +2992,7 @@ export type UserUpdateWithoutStockReservationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -2819,6 +3035,7 @@ export type UserUncheckedUpdateWithoutStockReservationsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -2865,6 +3082,7 @@ export type UserCreateWithoutPoCreatedInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -2907,6 +3125,7 @@ export type UserUncheckedCreateWithoutPoCreatedInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -2958,6 +3177,7 @@ export type UserCreateWithoutPoApprovedInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -3000,6 +3220,7 @@ export type UserUncheckedCreateWithoutPoApprovedInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -3062,6 +3283,7 @@ export type UserUpdateWithoutPoCreatedInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -3104,6 +3326,7 @@ export type UserUncheckedUpdateWithoutPoCreatedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -3161,6 +3384,7 @@ export type UserUpdateWithoutPoApprovedInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -3203,6 +3427,7 @@ export type UserUncheckedUpdateWithoutPoApprovedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -3249,6 +3474,7 @@ export type UserCreateWithoutReceiptsReceivedInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -3291,6 +3517,7 @@ export type UserUncheckedCreateWithoutReceiptsReceivedInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -3353,6 +3580,7 @@ export type UserUpdateWithoutReceiptsReceivedInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -3395,6 +3623,7 @@ export type UserUncheckedUpdateWithoutReceiptsReceivedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -3441,6 +3670,7 @@ export type UserCreateWithoutAdjCreatedInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -3483,6 +3713,7 @@ export type UserUncheckedCreateWithoutAdjCreatedInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -3534,6 +3765,7 @@ export type UserCreateWithoutAdjApprovedInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -3576,6 +3808,7 @@ export type UserUncheckedCreateWithoutAdjApprovedInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -3638,6 +3871,7 @@ export type UserUpdateWithoutAdjCreatedInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -3680,6 +3914,7 @@ export type UserUncheckedUpdateWithoutAdjCreatedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -3737,6 +3972,7 @@ export type UserUpdateWithoutAdjApprovedInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -3779,6 +4015,7 @@ export type UserUncheckedUpdateWithoutAdjApprovedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -3825,6 +4062,7 @@ export type UserCreateWithoutOpnamesCreatedInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -3867,6 +4105,7 @@ export type UserUncheckedCreateWithoutOpnamesCreatedInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -3929,6 +4168,7 @@ export type UserUpdateWithoutOpnamesCreatedInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -3971,6 +4211,7 @@ export type UserUncheckedUpdateWithoutOpnamesCreatedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -4017,6 +4258,7 @@ export type UserCreateWithoutTransfersCreatedInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -4059,6 +4301,7 @@ export type UserUncheckedCreateWithoutTransfersCreatedInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -4110,6 +4353,7 @@ export type UserCreateWithoutTransfersFailedInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -4152,6 +4396,7 @@ export type UserUncheckedCreateWithoutTransfersFailedInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -4214,6 +4459,7 @@ export type UserUpdateWithoutTransfersCreatedInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -4256,6 +4502,7 @@ export type UserUncheckedUpdateWithoutTransfersCreatedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -4313,6 +4560,7 @@ export type UserUpdateWithoutTransfersFailedInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -4355,6 +4603,7 @@ export type UserUncheckedUpdateWithoutTransfersFailedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -4401,6 +4650,7 @@ export type UserCreateWithoutRequisitionsCreatedInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -4443,6 +4693,7 @@ export type UserUncheckedCreateWithoutRequisitionsCreatedInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -4494,6 +4745,7 @@ export type UserCreateWithoutRequisitionsApprReqInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -4536,6 +4788,7 @@ export type UserUncheckedCreateWithoutRequisitionsApprReqInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -4587,6 +4840,7 @@ export type UserCreateWithoutRequisitionsApprSndInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -4629,6 +4883,7 @@ export type UserUncheckedCreateWithoutRequisitionsApprSndInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -4680,6 +4935,7 @@ export type UserCreateWithoutRequisitionsRejectedInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -4722,6 +4978,7 @@ export type UserUncheckedCreateWithoutRequisitionsRejectedInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -4784,6 +5041,7 @@ export type UserUpdateWithoutRequisitionsCreatedInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -4826,6 +5084,7 @@ export type UserUncheckedUpdateWithoutRequisitionsCreatedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -4883,6 +5142,7 @@ export type UserUpdateWithoutRequisitionsApprReqInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -4925,6 +5185,7 @@ export type UserUncheckedUpdateWithoutRequisitionsApprReqInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -4982,6 +5243,7 @@ export type UserUpdateWithoutRequisitionsApprSndInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -5024,6 +5286,7 @@ export type UserUncheckedUpdateWithoutRequisitionsApprSndInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -5081,6 +5344,7 @@ export type UserUpdateWithoutRequisitionsRejectedInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -5123,6 +5387,7 @@ export type UserUncheckedUpdateWithoutRequisitionsRejectedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -5169,6 +5434,7 @@ export type UserCreateWithoutBatchesCreatedInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -5211,6 +5477,7 @@ export type UserUncheckedCreateWithoutBatchesCreatedInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -5262,6 +5529,7 @@ export type UserCreateWithoutBatchesDispatchedInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -5304,6 +5572,7 @@ export type UserUncheckedCreateWithoutBatchesDispatchedInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -5366,6 +5635,7 @@ export type UserUpdateWithoutBatchesCreatedInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -5408,6 +5678,7 @@ export type UserUncheckedUpdateWithoutBatchesCreatedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -5465,6 +5736,7 @@ export type UserUpdateWithoutBatchesDispatchedInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -5507,6 +5779,7 @@ export type UserUncheckedUpdateWithoutBatchesDispatchedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -5553,6 +5826,7 @@ export type UserCreateWithoutPosSessionsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -5595,6 +5869,7 @@ export type UserUncheckedCreateWithoutPosSessionsInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -5646,6 +5921,7 @@ export type UserCreateWithoutPosSessionsApprovedInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -5688,6 +5964,7 @@ export type UserUncheckedCreateWithoutPosSessionsApprovedInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -5739,6 +6016,7 @@ export type UserCreateWithoutPosSessionsReconciledInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -5781,6 +6059,7 @@ export type UserUncheckedCreateWithoutPosSessionsReconciledInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -5843,6 +6122,7 @@ export type UserUpdateWithoutPosSessionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -5885,6 +6165,7 @@ export type UserUncheckedUpdateWithoutPosSessionsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -5942,6 +6223,7 @@ export type UserUpdateWithoutPosSessionsApprovedInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -5984,6 +6266,7 @@ export type UserUncheckedUpdateWithoutPosSessionsApprovedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -6041,6 +6324,7 @@ export type UserUpdateWithoutPosSessionsReconciledInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -6083,6 +6367,7 @@ export type UserUncheckedUpdateWithoutPosSessionsReconciledInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -6129,6 +6414,7 @@ export type UserCreateWithoutPosCartsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -6171,6 +6457,7 @@ export type UserUncheckedCreateWithoutPosCartsInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -6233,6 +6520,7 @@ export type UserUpdateWithoutPosCartsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -6275,6 +6563,7 @@ export type UserUncheckedUpdateWithoutPosCartsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -6321,6 +6610,7 @@ export type UserCreateWithoutSalesOrdersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -6363,6 +6653,7 @@ export type UserUncheckedCreateWithoutSalesOrdersInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -6425,6 +6716,7 @@ export type UserUpdateWithoutSalesOrdersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -6467,6 +6759,7 @@ export type UserUncheckedUpdateWithoutSalesOrdersInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -6513,6 +6806,7 @@ export type UserCreateWithoutSalesPaymentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -6555,6 +6849,7 @@ export type UserUncheckedCreateWithoutSalesPaymentsInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -6617,6 +6912,7 @@ export type UserUpdateWithoutSalesPaymentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -6659,6 +6955,7 @@ export type UserUncheckedUpdateWithoutSalesPaymentsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -6705,6 +7002,7 @@ export type UserCreateWithoutSalesReturnsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -6747,6 +7045,7 @@ export type UserUncheckedCreateWithoutSalesReturnsInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -6798,6 +7097,7 @@ export type UserCreateWithoutSalesReturnsApprovedInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -6840,6 +7140,7 @@ export type UserUncheckedCreateWithoutSalesReturnsApprovedInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -6902,6 +7203,7 @@ export type UserUpdateWithoutSalesReturnsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -6944,6 +7246,7 @@ export type UserUncheckedUpdateWithoutSalesReturnsInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -7001,6 +7304,7 @@ export type UserUpdateWithoutSalesReturnsApprovedInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -7043,6 +7347,7 @@ export type UserUncheckedUpdateWithoutSalesReturnsApprovedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -7089,6 +7394,7 @@ export type UserCreateWithoutCreditNotesApprovedInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
   outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
@@ -7131,6 +7437,7 @@ export type UserUncheckedCreateWithoutCreditNotesApprovedInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -7193,6 +7500,7 @@ export type UserUpdateWithoutCreditNotesApprovedInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -7235,6 +7543,7 @@ export type UserUncheckedUpdateWithoutCreditNotesApprovedInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -7278,6 +7587,7 @@ export type UserCreateManyOrganizationInput = {
   status?: $Enums.UserStatus
   twoFactorEnabled?: boolean
   preferredLanguage?: string
+  defaultOutletId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -7293,6 +7603,7 @@ export type UserUpdateWithoutOrganizationInput = {
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
   outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
@@ -7335,6 +7646,7 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -7372,6 +7684,125 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
 
 export type UserUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type UserCreateManyDefaultOutletInput = {
+  id?: string
+  organizationId: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type UserUpdateWithoutDefaultOutletInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDefaultOutletInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUncheckedUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+}
+
+export type UserUncheckedUpdateManyWithoutDefaultOutletInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
@@ -7694,9 +8125,11 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   status?: boolean
   twoFactorEnabled?: boolean
   preferredLanguage?: boolean
+  defaultOutletId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  defaultOutlet?: boolean | Prisma.User$defaultOutletArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   roles?: boolean | Prisma.User$rolesArgs<ExtArgs>
   outletAccess?: boolean | Prisma.User$outletAccessArgs<ExtArgs>
@@ -7743,13 +8176,15 @@ export type UserSelectScalar = {
   status?: boolean
   twoFactorEnabled?: boolean
   preferredLanguage?: boolean
+  defaultOutletId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "email" | "displayName" | "passwordHash" | "pinHash" | "status" | "twoFactorEnabled" | "preferredLanguage" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "email" | "displayName" | "passwordHash" | "pinHash" | "status" | "twoFactorEnabled" | "preferredLanguage" | "defaultOutletId" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  defaultOutlet?: boolean | Prisma.User$defaultOutletArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   roles?: boolean | Prisma.User$rolesArgs<ExtArgs>
   outletAccess?: boolean | Prisma.User$outletAccessArgs<ExtArgs>
@@ -7788,6 +8223,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name: "User"
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
+    defaultOutlet: Prisma.$OutletPayload<ExtArgs> | null
     sessions: Prisma.$UserSessionPayload<ExtArgs>[]
     roles: Prisma.$UserRolePayload<ExtArgs>[]
     outletAccess: Prisma.$UserOutletAccessPayload<ExtArgs>[]
@@ -7830,6 +8266,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     status: $Enums.UserStatus
     twoFactorEnabled: boolean
     preferredLanguage: string
+    defaultOutletId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["user"]>
@@ -8173,6 +8610,7 @@ readonly fields: UserFieldRefs;
 export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  defaultOutlet<T extends Prisma.User$defaultOutletArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$defaultOutletArgs<ExtArgs>>): Prisma.Prisma__OutletClient<runtime.Types.Result.GetResult<Prisma.$OutletPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   roles<T extends Prisma.User$rolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$rolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   outletAccess<T extends Prisma.User$outletAccessArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$outletAccessArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserOutletAccessPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -8242,6 +8680,7 @@ export interface UserFieldRefs {
   readonly status: Prisma.FieldRef<"User", 'UserStatus'>
   readonly twoFactorEnabled: Prisma.FieldRef<"User", 'Boolean'>
   readonly preferredLanguage: Prisma.FieldRef<"User", 'String'>
+  readonly defaultOutletId: Prisma.FieldRef<"User", 'String'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
 }
@@ -8584,6 +9023,25 @@ export type UserDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Limit how many Users to delete.
    */
   limit?: number
+}
+
+/**
+ * User.defaultOutlet
+ */
+export type User$defaultOutletArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Outlet
+   */
+  select?: Prisma.OutletSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Outlet
+   */
+  omit?: Prisma.OutletOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OutletInclude<ExtArgs> | null
+  where?: Prisma.OutletWhereInput
 }
 
 /**
