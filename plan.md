@@ -16,11 +16,11 @@
 | ------------------ | ----------------------------------------------------- |
 | Project            | RjPOS                                                 |
 | Current phase      | M9 - Matriks Varian Produk & Penyesuaian Harga Dinamis |
-| Overall status     | In progress (M0 s/d M8.5 Selesai 100% -> Masuk Tahap 1: M9 Varian Produk) |
+| Overall status     | In progress (M0 s/d M11 Selesai; M12 Perencanaan Mode Restoran & KDS Terbit) |
 | Owner              | Project Owner                                         |
 | Target MVP         | POS, Inventory, Procurement, Master Data, Audit Trail |
-| Last updated       | 2026-10-25 (Pemisahan Tahapan Kerja: M9 Varian Produk, M10 Update Expired Opname, M11 Permintaan Barang DC) |
-| Source requirement | `rencana awal.txt` dan dokumen Word awal              |
+| Last updated       | 2026-10-27 (Penerbitan Rencana Teknis Terpisah M12: Mode Restoran, Meja, Waiter, KDS & BoM KiT) |
+| Source requirement | `rencana awal.txt`, dokumen Word awal, dan spesifikasi Mode Restoran |
 
 ## Rules for Updating This File
 
@@ -818,6 +818,29 @@ Fase pembangunan inti (M0 hingga M8) serta peningkatan arsitektur M8.5 telah dis
 
 ---
 
+## M12 - Mode Operasional Restoran, Manajemen Meja, Alur Waiter & Kitchen Station (BoM KiT)
+
+> **Catatan Arsitektur:** Seluruh rincian teknis, DDL skema Prisma, state machine status dapur, UI specs, dan acceptance criteria untuk Mode Restoran dikelola dalam dokumen rencana terpisah:  
+> 📄 **[`docs/plans/restaurant_mode_plan.md`](file:///d:/Project/RjPOS/docs/plans/restaurant_mode_plan.md)**
+
+**Prinsip Utama:** *Strict Feature Flag Isolation & Zero Retail Regression*. Seluruh logika restoran hanya aktif jika `enableRestaurantMode` bernilai `true` (di level Organization dengan override per Outlet). Jika nonaktif, RjPOS beroperasi 100% sebagai Retail standar tanpa overhead.
+
+**Agent utama:** Restaurant/F&B Agent, POS Agent, Inventory/Kitchen Agent, UI/UX Agent, QA Agent.  
+**Status:** Planned / Ready for Execution
+
+### Ringkasan Rencana Kerja M12:
+- [ ] **M12-001 s/d M12-003**: Foundation, Feature Flag (`enableRestaurantMode` di Organization & Outlet), Schema Migration (model terpisah), & Backend `RestaurantModeGuard`.
+- [ ] **M12-004 s/d M12-006**: Master BoM KiT (Made-to-Order / Consumable) & BoM MANUFACTURE (WIP / Batch Storable dengan Nomor Lot & Tanggal Kedaluwarsa otomatis serta pola kondimen meja habis pakai).
+- [ ] **M12-007 s/d M12-009**: Master Section & Meja, Visual Floor Layout Editor (koordinat X/Y, kapasitas, bentuk meja), & Status Ketersediaan Meja (Available, Occupied, Reserved, Cleaning).
+- [ ] **M12-010 s/d M12-012**: Channel Penjualan & Biaya Kemasan Takeaway (`takeawayPackagingFee` di Master Produk & kalkulasi Base Price + Takeaway Fee di Sales Channel).
+- [ ] **M12-013 s/d M12-015**: Alur Pemesanan Waiter (Open Bill, Kitchen Notes, dilarang bayar) & **Delta Additional Orders Routing** (hanya menu tambahan yang dikirim ke dapur dengan penanda badge `[TAMBAHAN / ROUND #2]`).
+- [ ] **M12-016 s/d M12-019**: Master Kitchen Station (`KITCHEN` KDS potong stok saat masak, `PRINT` thermal printer, `CHECKER_PRINT` expediter) dengan Rule Routing Menu (Kategori, Pengecualian Kategori, Produk Spesifik) & Food Waste Logging untuk void menu masak.
+- [ ] **M12-020 s/d M12-022**: Operasional Meja Lanjutan: Pindah Meja (*Transfer Table*), Gabung Meja (*Merge Tables*), & Pisah Tagihan (*Split Bill by Item* dan *Split Evenly*).
+- [ ] **M12-023 s/d M12-024**: Kasir Settlement, Cetak Struk Sementara (*Guest Check Bill*), Pembayaran Lunas, Audit `waiterUserId` & `cashierUserId`, serta Pelepasan Meja.
+- [ ] **M12-025 s/d M12-026**: Automated Regression Test Suite (memastikan 100% alur retail tidak terganggu saat mode restoran mati) & UAT End-to-End Restoran.
+
+---
+
 ## Agent RACI Ringkas
 
 | Area                  | Responsible            | Reviewer/Approver              |
@@ -937,6 +960,7 @@ Sebuah task hanya boleh diubah menjadi `[x]` jika:
 | 2026-10-25 | M9 Perencanaan Varian, Expired & Permintaan Barang DC | Perumusan konsep dan arsitektur teknis lengkap M9: Master Atribut & Matriks Varian Otomatis dengan Price Extra (+/-), Update Tanggal Expired & Lot via Opname/Adjustment, Alur Permintaan Barang Toko ke DC dengan Dual Role Approval, Dual Document (Transfer OUT & IN), Lapor Gagal Kirim, Retur Cabang Dual Validasi, dan Delivery Batch Armada & Driver | Dokumen rencana teknis terbit di `m9_execution_plan_variants_expiry_requisitions.md` | Antigravity |
 | 2026-10-26 | M10 Pembaruan Tanggal Kedaluwarsa & Lot Baru via Opname | 1) Backend DTO & Service: Dukungan `variantId`, `newLotNumber`, dan `newExpiryDate` pada baris opname dan penyesuaian stok; pembuatan lot baru otomatis dan update `expiryDate` atomik ke `ProductLot` dengan jejak audit log (`product_lot.update_expiry`). 2) Frontend Pelaksanaan Opname (`/inventory/opname`): Dialog `+ Tambah Baris Hitung Fisik` dengan seleksi Varian Produk dan pilihan Lot Terdaftar / Buat Lot Baru; Pengeditan tanggal kedaluwarsa inline per baris lot; Tombol aksi cepat `⚡ Set Semua = Sistem` dan `🔄 Kosongkan (Blind Count)`; Filter tab selisih (`Semua`, `⚠️ Ada Selisih`, `✅ Sesuai`); Kartu ringkasan KPI selisih & valuasi dampak finansial; dan Otorisasi Supervisor dengan PIN (BR-009). | Typecheck API & Web 0 error, build lulus | Antigravity |
 | 2026-10-26 | M11 Permintaan Barang Toko ke DC, Dual Approval, Dual Document, Gagal Kirim, Retur & Delivery Batches | Implementasi modul Permintaan Barang Cabang (`/inventory/requisitions`), Otorisasi bertingkat (Level 1 Supervisor Toko, Level 2 Kepala Gudang DC), Eksekusi atomik Dual Document (Transfer OUT di DC & Transfer IN di Toko), Penanganan Gagal Kirim (parsial/total dengan pengembalian stok ke DC), Retur Antar-Cabang dengan Dual Validasi, dan Manajemen Batch Armada & Pengemudi (`/inventory/delivery-batches`) dengan cetak surat jalan konsolidasi | Memenuhi seluruh arsitektur rantai pasok multi-outlet | Project owner |
+| 2026-10-27 | M12 Perencanaan Mode Restoran, Meja, Waiter, KDS & BoM Multi-Output | Penerbitan blueprint arsitektur & eksekusi terpisah `docs/plans/restaurant_mode_plan.md`: Isolasi total Company & Outlet flag (`enableRestaurantMode`), BoM KiT (Made-to-order / Consumable) & BoM MANUFACTURE (WIP Storable & Floor Consumable), Multi-Output Production dengan Persentase HPP Moving Average, Auto-Expiry Lot (`shelfLifeDays`), Manajemen Meja Visual & Status Ketersediaan, Channel Dine-in vs Takeaway Fee (`takeawayPackagingFee`), Alur Waiter (Open Bill) vs Kasir, Delta Add-on Orders Routing (hanya menu baru dikirim ke dapur), Master Kitchen Stations & Dynamic Item Routing, KDS Status Workflow, Food Waste Logging, Operasional Meja (Transfer, Merge, Split Bill), dan Guest Check Bill | Perencanaan arsitektur disetujui & siap dieksekusi | Project owner |
 
 
 
