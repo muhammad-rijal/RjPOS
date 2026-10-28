@@ -38,12 +38,12 @@ export { Prisma }
 
 
 // file annotations for bundling tools to include these files
-path.join(__dirname, "libquery_engine-linux-musl-openssl-3.0.x.so.node")
-path.join(process.cwd(), "apps/api/src/generated/prisma-rbac/libquery_engine-linux-musl-openssl-3.0.x.so.node")
-
-// file annotations for bundling tools to include these files
 path.join(__dirname, "query_engine-windows.dll.node")
 path.join(process.cwd(), "apps/api/src/generated/prisma-rbac/query_engine-windows.dll.node")
+
+// file annotations for bundling tools to include these files
+path.join(__dirname, "libquery_engine-linux-musl-openssl-3.0.x.so.node")
+path.join(process.cwd(), "apps/api/src/generated/prisma-rbac/libquery_engine-linux-musl-openssl-3.0.x.so.node")
 
 /**
  * Model Organization
@@ -460,6 +460,71 @@ export type LoyaltyProgramConfig = Prisma.LoyaltyProgramConfigModel
  * 
  */
 export type LoyaltyPointLedger = Prisma.LoyaltyPointLedgerModel
+/**
+ * Model RestaurantSection
+ * 
+ */
+export type RestaurantSection = Prisma.RestaurantSectionModel
+/**
+ * Model RestaurantTable
+ * 
+ */
+export type RestaurantTable = Prisma.RestaurantTableModel
+/**
+ * Model BillOfMaterial
+ * 
+ */
+export type BillOfMaterial = Prisma.BillOfMaterialModel
+/**
+ * Model BillOfMaterialItem
+ * 
+ */
+export type BillOfMaterialItem = Prisma.BillOfMaterialItemModel
+/**
+ * Model BillOfMaterialOutput
+ * 
+ */
+export type BillOfMaterialOutput = Prisma.BillOfMaterialOutputModel
+/**
+ * Model ManufacturingOrder
+ * 
+ */
+export type ManufacturingOrder = Prisma.ManufacturingOrderModel
+/**
+ * Model ManufacturingOrderLine
+ * 
+ */
+export type ManufacturingOrderLine = Prisma.ManufacturingOrderLineModel
+/**
+ * Model ManufacturingOrderOutput
+ * 
+ */
+export type ManufacturingOrderOutput = Prisma.ManufacturingOrderOutputModel
+/**
+ * Model KitchenStation
+ * 
+ */
+export type KitchenStation = Prisma.KitchenStationModel
+/**
+ * Model KitchenTicket
+ * 
+ */
+export type KitchenTicket = Prisma.KitchenTicketModel
+/**
+ * Model KitchenTicketItem
+ * 
+ */
+export type KitchenTicketItem = Prisma.KitchenTicketItemModel
+/**
+ * Model FoodWasteLog
+ * 
+ */
+export type FoodWasteLog = Prisma.FoodWasteLogModel
+/**
+ * Model RestaurantReservation
+ * 
+ */
+export type RestaurantReservation = Prisma.RestaurantReservationModel
 
 export type UserStatus = $Enums.UserStatus
 export const UserStatus = $Enums.UserStatus
@@ -583,6 +648,54 @@ export const TwoFactorMode = $Enums.TwoFactorMode
 
 export type OtpPurpose = $Enums.OtpPurpose
 export const OtpPurpose = $Enums.OtpPurpose
+
+export type OutletType = $Enums.OutletType
+export const OutletType = $Enums.OutletType
+
+export type RestaurantPaymentTiming = $Enums.RestaurantPaymentTiming
+export const RestaurantPaymentTiming = $Enums.RestaurantPaymentTiming
+
+export type ServiceChargeScope = $Enums.ServiceChargeScope
+export const ServiceChargeScope = $Enums.ServiceChargeScope
+
+export type TaxCalculationBase = $Enums.TaxCalculationBase
+export const TaxCalculationBase = $Enums.TaxCalculationBase
+
+export type ChannelBasePriceMode = $Enums.ChannelBasePriceMode
+export const ChannelBasePriceMode = $Enums.ChannelBasePriceMode
+
+export type DiningType = $Enums.DiningType
+export const DiningType = $Enums.DiningType
+
+export type TableOrderStatus = $Enums.TableOrderStatus
+export const TableOrderStatus = $Enums.TableOrderStatus
+
+export type LineKitchenStatus = $Enums.LineKitchenStatus
+export const LineKitchenStatus = $Enums.LineKitchenStatus
+
+export type TableShape = $Enums.TableShape
+export const TableShape = $Enums.TableShape
+
+export type TableStatus = $Enums.TableStatus
+export const TableStatus = $Enums.TableStatus
+
+export type BomType = $Enums.BomType
+export const BomType = $Enums.BomType
+
+export type ManufacturingOrderStatus = $Enums.ManufacturingOrderStatus
+export const ManufacturingOrderStatus = $Enums.ManufacturingOrderStatus
+
+export type KitchenStationType = $Enums.KitchenStationType
+export const KitchenStationType = $Enums.KitchenStationType
+
+export type StockDeductTrigger = $Enums.StockDeductTrigger
+export const StockDeductTrigger = $Enums.StockDeductTrigger
+
+export type KitchenItemStatus = $Enums.KitchenItemStatus
+export const KitchenItemStatus = $Enums.KitchenItemStatus
+
+export type TableReservationStatus = $Enums.TableReservationStatus
+export const TableReservationStatus = $Enums.TableReservationStatus
 
 export type PromotionType = $Enums.PromotionType
 export const PromotionType = $Enums.PromotionType

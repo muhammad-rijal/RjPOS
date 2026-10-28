@@ -26,6 +26,14 @@ interface ProductItem {
   salesTaxIds?: string[];
   purchaseTaxIds?: string[];
   isLotTracked: boolean;
+  isExpiryTracked?: boolean;
+  isAddon?: boolean;
+  takeawayPackagingFee?: number;
+  shelfLifeDays?: number | null;
+  isSoldOut?: boolean;
+  hasActiveKitBom?: boolean;
+  availableStock?: number;
+  quantityOnHand?: number;
   blockNegativeStock?: boolean | null;
   allocationPolicy?: 'FIFO' | 'FEFO' | 'LIFO' | null;
   isArchived: boolean;
@@ -174,6 +182,7 @@ interface OutletPriceFormItem {
   minStock: number | '';
   maxStock: number | '';
   isActive: boolean;
+  isSoldOut?: boolean;
 }
 
 export interface ProductUomConversionFormItem {
@@ -790,6 +799,10 @@ export default function ProductsPage() {
     salesTaxIds: string[];
     purchaseTaxIds: string[];
     isLotTracked: boolean;
+    isExpiryTracked: boolean;
+    isAddon: boolean;
+    takeawayPackagingFee: number;
+    shelfLifeDays: number | '';
     isActive: boolean;
     negativeStockMode: 'INHERIT' | 'ALLOW' | 'BLOCK';
     allocationPolicy: string;
@@ -818,6 +831,10 @@ export default function ProductsPage() {
     salesTaxIds: [],
     purchaseTaxIds: [],
     isLotTracked: false,
+    isExpiryTracked: false,
+    isAddon: false,
+    takeawayPackagingFee: 0,
+    shelfLifeDays: '',
     isActive: true,
     negativeStockMode: 'INHERIT',
     allocationPolicy: '',
@@ -1292,6 +1309,7 @@ export default function ProductsPage() {
       minStock: '',
       maxStock: '',
       isActive: true,
+      isSoldOut: false,
     }));
 
     setFormData({
@@ -1310,6 +1328,10 @@ export default function ProductsPage() {
       salesTaxIds: [],
       purchaseTaxIds: [],
       isLotTracked: false,
+      isExpiryTracked: false,
+      isAddon: false,
+      takeawayPackagingFee: 0,
+      shelfLifeDays: '',
       isActive: true,
       negativeStockMode: 'INHERIT',
       allocationPolicy: '',
@@ -1364,6 +1386,7 @@ export default function ProductsPage() {
       minStock: '',
       maxStock: '',
       isActive: true,
+      isSoldOut: false,
     }));
 
     const initialConversions: ProductUomConversionFormItem[] = (p.uomConversions || []).map((c) => ({
@@ -1391,6 +1414,10 @@ export default function ProductsPage() {
       salesTaxIds: Array.isArray(p.salesTaxIds) ? p.salesTaxIds : [],
       purchaseTaxIds: Array.isArray(p.purchaseTaxIds) ? p.purchaseTaxIds : [],
       isLotTracked: p.isLotTracked,
+      isExpiryTracked: Boolean(p.isExpiryTracked),
+      isAddon: Boolean(p.isAddon),
+      takeawayPackagingFee: Number(p.takeawayPackagingFee || 0),
+      shelfLifeDays: p.shelfLifeDays != null ? Number(p.shelfLifeDays) : '',
       isActive: !p.isArchived,
       negativeStockMode: mode,
       allocationPolicy: p.allocationPolicy || '',
@@ -1432,6 +1459,7 @@ export default function ProductsPage() {
             minStock: found && found.minStock !== null && found.minStock !== undefined ? found.minStock : '',
             maxStock: found && found.maxStock !== null && found.maxStock !== undefined ? found.maxStock : '',
             isActive: found && found.isActive !== undefined ? Boolean(found.isActive) : true,
+            isSoldOut: found && found.isSoldOut !== undefined ? Boolean(found.isSoldOut) : false,
           };
         });
 
@@ -1488,6 +1516,10 @@ export default function ProductsPage() {
           barcode: full.barcode !== undefined ? (full.barcode || '') : prev.barcode,
           description: full.description !== undefined ? (full.description || '') : prev.description,
           isActive: full.isArchived !== undefined ? !full.isArchived : prev.isActive,
+          isExpiryTracked: full.isExpiryTracked !== undefined ? Boolean(full.isExpiryTracked) : prev.isExpiryTracked,
+          isAddon: full.isAddon !== undefined ? Boolean(full.isAddon) : prev.isAddon,
+          takeawayPackagingFee: full.takeawayPackagingFee !== undefined ? Number(full.takeawayPackagingFee || 0) : prev.takeawayPackagingFee,
+          shelfLifeDays: full.shelfLifeDays !== undefined ? (full.shelfLifeDays != null ? Number(full.shelfLifeDays) : '') : prev.shelfLifeDays,
           negativeStockMode: fullMode,
           allocationPolicy: full.allocationPolicy !== undefined ? (full.allocationPolicy || '') : prev.allocationPolicy,
           salesTaxIds: Array.isArray(full.salesTaxIds) ? full.salesTaxIds : prev.salesTaxIds,
@@ -1602,6 +1634,10 @@ export default function ProductsPage() {
         salesTaxIds: formData.salesTaxIds,
         purchaseTaxIds: formData.purchaseTaxIds,
         isLotTracked: Boolean(formData.isLotTracked),
+        isExpiryTracked: Boolean(formData.isExpiryTracked),
+        isAddon: Boolean(formData.isAddon),
+        takeawayPackagingFee: Number(formData.takeawayPackagingFee) || 0,
+        shelfLifeDays: formData.shelfLifeDays !== '' ? Number(formData.shelfLifeDays) : null,
         isArchived: !formData.isActive,
         allocationPolicy: formData.allocationPolicy ? formData.allocationPolicy : null,
         blockNegativeStock:
@@ -1619,6 +1655,7 @@ export default function ProductsPage() {
           minStock: op.minStock !== '' ? Number(op.minStock) : null,
           maxStock: op.maxStock !== '' ? Number(op.maxStock) : null,
           isActive: Boolean(op.isActive),
+          isSoldOut: Boolean(op.isSoldOut),
         })),
         warehouseOverrides: formData.warehouseOverrides
           .filter(
@@ -2080,6 +2117,60 @@ export default function ProductsPage() {
                           }}
                         >
                           🧩 {p.variants?.length ? `${p.variants.length} Varian` : 'Multi-Varian'}
+                        </span>
+                      )}
+                      {p.isAddon && (
+                        <span
+                          className="badge"
+                          style={{
+                            backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                            color: '#059669',
+                            fontSize: '10px',
+                            padding: '2px 7px',
+                            fontWeight: 700,
+                            borderRadius: '12px',
+                          }}
+                        >
+                          ➕ Add-on / Topping
+                        </span>
+                      )}
+                      {p.hasActiveKitBom && (
+                        <span
+                          className="badge"
+                          style={{
+                            backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                            color: '#B45309',
+                            fontSize: '10px',
+                            padding: '2px 7px',
+                            fontWeight: 700,
+                            borderRadius: '12px',
+                          }}
+                          title={`Estimasi porsi tersedia: ${p.availableStock ?? 0}`}
+                        >
+                          🍲 Resep BoM ({p.availableStock ?? 0} porsi)
+                        </span>
+                      )}
+                      {Number(p.takeawayPackagingFee || 0) > 0 && (
+                        <span
+                          className="badge"
+                          style={{
+                            backgroundColor: 'rgba(99, 102, 241, 0.12)',
+                            color: '#4F46E5',
+                            fontSize: '10px',
+                            padding: '2px 7px',
+                            fontWeight: 700,
+                            borderRadius: '12px',
+                          }}
+                        >
+                          🥡 Kemasan +Rp {Number(p.takeawayPackagingFee).toLocaleString(currencyLocale)}
+                        </span>
+                      )}
+                      {p.isSoldOut && (
+                        <span
+                          className="badge badge-danger"
+                          style={{ fontSize: '10px', padding: '2px 7px', fontWeight: 800, borderRadius: '12px' }}
+                        >
+                          ⛔ 86 Habis
                         </span>
                       )}
                     </div>
@@ -3161,6 +3252,9 @@ export default function ProductsPage() {
                           backgroundColor: 'var(--bg-subtle)',
                           border: '1px solid var(--border-subtle)',
                           marginBottom: '16px',
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                          gap: '12px',
                         }}
                       >
                         <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
@@ -3179,6 +3273,126 @@ export default function ProductsPage() {
                             </span>
                           </div>
                         </label>
+
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
+                          <input
+                            type="checkbox"
+                            checked={formData.isExpiryTracked}
+                            onChange={(e) =>
+                              setFormData((prev) => ({
+                                ...prev,
+                                isExpiryTracked: e.target.checked,
+                                isLotTracked: e.target.checked ? true : prev.isLotTracked,
+                              }))
+                            }
+                            style={{ width: '16px', height: '16px', accentColor: 'var(--brand-ocean)', cursor: 'pointer' }}
+                          />
+                          <div>
+                            <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)' }}>
+                              📅 Lacak Tanggal Kedaluwarsa (Expiry Tracked)
+                            </span>
+                            <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginTop: '1px' }}>
+                              Wajib catat tanggal expired per batch/lot (FEFO).
+                            </span>
+                          </div>
+                        </label>
+                      </div>
+
+                      {/* Restaurant, Packaging Fee & Kitchen Shelf-Life Configuration */}
+                      <div
+                        style={{
+                          padding: '16px',
+                          borderRadius: '10px',
+                          backgroundColor: 'rgba(245, 158, 11, 0.05)',
+                          border: '1px solid rgba(245, 158, 11, 0.3)',
+                          marginBottom: '16px',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
+                          <h4 style={{ fontSize: '13px', fontWeight: 700, margin: 0, color: '#B45309', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <span>🍽️</span> Pengaturan Menu Restoran, Kemasan Takeaway & Masa Simpan Dapur (WIP)
+                          </h4>
+                          <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                            Opsional — aktif pada POS Restoran & Produksi Dapur (MO)
+                          </span>
+                        </div>
+
+                        <div className="grid-3" style={{ gap: '12px', alignItems: 'start' }}>
+                          {/* Is Add-on / Modifier Flag */}
+                          <div
+                            style={{
+                              padding: '10px 12px',
+                              borderRadius: '8px',
+                              backgroundColor: 'var(--bg-surface)',
+                              border: formData.isAddon ? '2px solid #059669' : '1px solid var(--border-subtle)',
+                            }}
+                          >
+                            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', cursor: 'pointer' }}>
+                              <input
+                                type="checkbox"
+                                checked={formData.isAddon}
+                                onChange={(e) => setFormData((prev) => ({ ...prev, isAddon: e.target.checked }))}
+                                style={{ width: '16px', height: '16px', marginTop: '2px', accentColor: '#059669', cursor: 'pointer' }}
+                              />
+                              <div>
+                                <span style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--text-main)', display: 'block' }}>
+                                  ➕ Menu Add-on / Topping
+                                </span>
+                                <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginTop: '2px' }}>
+                                  Tampil di pilihan ekstra/topping POS Restoran & tetap bisa dijual terpisah.
+                                </span>
+                              </div>
+                            </label>
+                          </div>
+
+                          {/* Takeaway Packaging Fee */}
+                          <div className="form-group" style={{ margin: 0 }}>
+                            <label className="form-label" style={{ fontSize: '12px', fontWeight: 700 }}>
+                              🥡 Biaya Kemasan Takeaway / Porsi (Rp)
+                            </label>
+                            <input
+                              type="number"
+                              min="0"
+                              step="any"
+                              className="form-input"
+                              placeholder="0"
+                              value={formData.takeawayPackagingFee}
+                              onChange={(e) =>
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  takeawayPackagingFee: Math.max(0, parseFloat(e.target.value) || 0),
+                                }))
+                              }
+                            />
+                            <span style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block', marginTop: '3px' }}>
+                              Otomatis ditambahkan saat Takeaway atau Delivery (BASE_PLUS_TAKEAWAY_FEE).
+                            </span>
+                          </div>
+
+                          {/* Default Shelf-Life Days for WIP Manufacturing */}
+                          <div className="form-group" style={{ margin: 0 }}>
+                            <label className="form-label" style={{ fontSize: '12px', fontWeight: 700 }}>
+                              ⏳ Masa Simpan Produksi Dapur (Hari)
+                            </label>
+                            <input
+                              type="number"
+                              min="0"
+                              step="1"
+                              className="form-input"
+                              placeholder="Contoh: 3 (hari)"
+                              value={formData.shelfLifeDays}
+                              onChange={(e) =>
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  shelfLifeDays: e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10) || 0),
+                                }))
+                              }
+                            />
+                            <span style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block', marginTop: '3px' }}>
+                              Otomatis mengisi tanggal kedaluwarsa Lot saat selesai diproduksi di MO.
+                            </span>
+                          </div>
+                        </div>
                       </div>
 
                       {/* Description */}
@@ -3488,6 +3702,32 @@ export default function ProductsPage() {
                                   style={{ cursor: 'pointer' }}
                                 />
                                 {op.isActive ? '🟢 Aktif di Outlet Ini' : '🔴 Non-Aktif di Outlet Ini'}
+                              </label>
+
+                              {/* 86 / Sold Out per Outlet Toggle */}
+                              <label
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '6px',
+                                  padding: '4px 12px',
+                                  borderRadius: '20px',
+                                  backgroundColor: op.isSoldOut ? 'rgba(239, 68, 68, 0.15)' : 'var(--bg-surface)',
+                                  border: op.isSoldOut ? '1px solid rgba(239, 68, 68, 0.4)' : '1px solid var(--border-subtle)',
+                                  cursor: 'pointer',
+                                  fontSize: '12px',
+                                  fontWeight: 700,
+                                  color: op.isSoldOut ? '#B91C1C' : 'var(--text-muted)',
+                                }}
+                                title="Tandai 86 / Habis sementara di outlet ini tanpa menonaktifkan produk permanen"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={Boolean(op.isSoldOut)}
+                                  onChange={(e) => updateCurrentOutletField('isSoldOut', e.target.checked)}
+                                  style={{ cursor: 'pointer', accentColor: '#EF4444' }}
+                                />
+                                {op.isSoldOut ? '⛔ Status: 86 / Habis di Outlet Ini' : '🍽️ Tersedia (Tidak 86)'}
                               </label>
                             </div>
 

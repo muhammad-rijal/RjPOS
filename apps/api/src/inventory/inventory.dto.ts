@@ -24,6 +24,10 @@ export enum StockMovementTypeEnum {
   PO_RECEIPT = 'PO_RECEIPT',
   POS_SALE = 'POS_SALE',
   POS_RETURN = 'POS_RETURN',
+  MANUFACTURE_OUT = 'MANUFACTURE_OUT',
+  MANUFACTURE_IN = 'MANUFACTURE_IN',
+  KITCHEN_CONSUME = 'KITCHEN_CONSUME',
+  FOOD_WASTE = 'FOOD_WASTE',
 }
 
 export enum PurchaseOrderStatusEnum {

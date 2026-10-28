@@ -26,10 +26,12 @@ export type AggregateOutlet = {
 }
 
 export type OutletAvgAggregateOutputType = {
+  serviceChargeRate: number | null
   customerRatingTimeoutSeconds: number | null
 }
 
 export type OutletSumAggregateOutputType = {
+  serviceChargeRate: number | null
   customerRatingTimeoutSeconds: number | null
 }
 
@@ -53,6 +55,12 @@ export type OutletMinAggregateOutputType = {
   receiptFooter: string | null
   isDefault: boolean | null
   isHeadquarters: boolean | null
+  outletType: $Enums.OutletType | null
+  restaurantPaymentTiming: $Enums.RestaurantPaymentTiming | null
+  enableServiceCharge: boolean | null
+  serviceChargeRate: number | null
+  serviceChargeScope: $Enums.ServiceChargeScope | null
+  taxCalculationBase: $Enums.TaxCalculationBase | null
   allocationPolicy: $Enums.AllocationPolicy | null
   allowNegativeStockMode: string | null
   enableCustomerRating: boolean | null
@@ -81,6 +89,12 @@ export type OutletMaxAggregateOutputType = {
   receiptFooter: string | null
   isDefault: boolean | null
   isHeadquarters: boolean | null
+  outletType: $Enums.OutletType | null
+  restaurantPaymentTiming: $Enums.RestaurantPaymentTiming | null
+  enableServiceCharge: boolean | null
+  serviceChargeRate: number | null
+  serviceChargeScope: $Enums.ServiceChargeScope | null
+  taxCalculationBase: $Enums.TaxCalculationBase | null
   allocationPolicy: $Enums.AllocationPolicy | null
   allowNegativeStockMode: string | null
   enableCustomerRating: boolean | null
@@ -109,6 +123,12 @@ export type OutletCountAggregateOutputType = {
   receiptFooter: number
   isDefault: number
   isHeadquarters: number
+  outletType: number
+  restaurantPaymentTiming: number
+  enableServiceCharge: number
+  serviceChargeRate: number
+  serviceChargeScope: number
+  taxCalculationBase: number
   allocationPolicy: number
   allowNegativeStockMode: number
   enableCustomerRating: number
@@ -120,10 +140,12 @@ export type OutletCountAggregateOutputType = {
 
 
 export type OutletAvgAggregateInputType = {
+  serviceChargeRate?: true
   customerRatingTimeoutSeconds?: true
 }
 
 export type OutletSumAggregateInputType = {
+  serviceChargeRate?: true
   customerRatingTimeoutSeconds?: true
 }
 
@@ -147,6 +169,12 @@ export type OutletMinAggregateInputType = {
   receiptFooter?: true
   isDefault?: true
   isHeadquarters?: true
+  outletType?: true
+  restaurantPaymentTiming?: true
+  enableServiceCharge?: true
+  serviceChargeRate?: true
+  serviceChargeScope?: true
+  taxCalculationBase?: true
   allocationPolicy?: true
   allowNegativeStockMode?: true
   enableCustomerRating?: true
@@ -175,6 +203,12 @@ export type OutletMaxAggregateInputType = {
   receiptFooter?: true
   isDefault?: true
   isHeadquarters?: true
+  outletType?: true
+  restaurantPaymentTiming?: true
+  enableServiceCharge?: true
+  serviceChargeRate?: true
+  serviceChargeScope?: true
+  taxCalculationBase?: true
   allocationPolicy?: true
   allowNegativeStockMode?: true
   enableCustomerRating?: true
@@ -203,6 +237,12 @@ export type OutletCountAggregateInputType = {
   receiptFooter?: true
   isDefault?: true
   isHeadquarters?: true
+  outletType?: true
+  restaurantPaymentTiming?: true
+  enableServiceCharge?: true
+  serviceChargeRate?: true
+  serviceChargeScope?: true
+  taxCalculationBase?: true
   allocationPolicy?: true
   allowNegativeStockMode?: true
   enableCustomerRating?: true
@@ -318,6 +358,12 @@ export type OutletGroupByOutputType = {
   receiptFooter: string | null
   isDefault: boolean
   isHeadquarters: boolean
+  outletType: $Enums.OutletType
+  restaurantPaymentTiming: $Enums.RestaurantPaymentTiming
+  enableServiceCharge: boolean
+  serviceChargeRate: number
+  serviceChargeScope: $Enums.ServiceChargeScope
+  taxCalculationBase: $Enums.TaxCalculationBase
   allocationPolicy: $Enums.AllocationPolicy | null
   allowNegativeStockMode: string | null
   enableCustomerRating: boolean
@@ -369,6 +415,12 @@ export type OutletWhereInput = {
   receiptFooter?: Prisma.StringNullableFilter<"Outlet"> | string | null
   isDefault?: Prisma.BoolFilter<"Outlet"> | boolean
   isHeadquarters?: Prisma.BoolFilter<"Outlet"> | boolean
+  outletType?: Prisma.EnumOutletTypeFilter<"Outlet"> | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFilter<"Outlet"> | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFilter<"Outlet"> | boolean
+  serviceChargeRate?: Prisma.FloatFilter<"Outlet"> | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFilter<"Outlet"> | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFilter<"Outlet"> | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.EnumAllocationPolicyNullableFilter<"Outlet"> | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.StringNullableFilter<"Outlet"> | string | null
   enableCustomerRating?: Prisma.BoolFilter<"Outlet"> | boolean
@@ -395,6 +447,12 @@ export type OutletWhereInput = {
   promotionScopes?: Prisma.PromotionOutletScopeListRelationFilter
   productPrices?: Prisma.ProductOutletPriceListRelationFilter
   variantOutletPrices?: Prisma.ProductVariantOutletPriceListRelationFilter
+  restaurantSections?: Prisma.RestaurantSectionListRelationFilter
+  restaurantTables?: Prisma.RestaurantTableListRelationFilter
+  restaurantReservations?: Prisma.RestaurantReservationListRelationFilter
+  kitchenStations?: Prisma.KitchenStationListRelationFilter
+  manufacturingOrders?: Prisma.ManufacturingOrderListRelationFilter
+  foodWasteLogs?: Prisma.FoodWasteLogListRelationFilter
 }
 
 export type OutletOrderByWithRelationInput = {
@@ -417,6 +475,12 @@ export type OutletOrderByWithRelationInput = {
   receiptFooter?: Prisma.SortOrderInput | Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   isHeadquarters?: Prisma.SortOrder
+  outletType?: Prisma.SortOrder
+  restaurantPaymentTiming?: Prisma.SortOrder
+  enableServiceCharge?: Prisma.SortOrder
+  serviceChargeRate?: Prisma.SortOrder
+  serviceChargeScope?: Prisma.SortOrder
+  taxCalculationBase?: Prisma.SortOrder
   allocationPolicy?: Prisma.SortOrderInput | Prisma.SortOrder
   allowNegativeStockMode?: Prisma.SortOrderInput | Prisma.SortOrder
   enableCustomerRating?: Prisma.SortOrder
@@ -443,6 +507,12 @@ export type OutletOrderByWithRelationInput = {
   promotionScopes?: Prisma.PromotionOutletScopeOrderByRelationAggregateInput
   productPrices?: Prisma.ProductOutletPriceOrderByRelationAggregateInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceOrderByRelationAggregateInput
+  restaurantSections?: Prisma.RestaurantSectionOrderByRelationAggregateInput
+  restaurantTables?: Prisma.RestaurantTableOrderByRelationAggregateInput
+  restaurantReservations?: Prisma.RestaurantReservationOrderByRelationAggregateInput
+  kitchenStations?: Prisma.KitchenStationOrderByRelationAggregateInput
+  manufacturingOrders?: Prisma.ManufacturingOrderOrderByRelationAggregateInput
+  foodWasteLogs?: Prisma.FoodWasteLogOrderByRelationAggregateInput
   _relevance?: Prisma.OutletOrderByRelevanceInput
 }
 
@@ -470,6 +540,12 @@ export type OutletWhereUniqueInput = Prisma.AtLeast<{
   receiptFooter?: Prisma.StringNullableFilter<"Outlet"> | string | null
   isDefault?: Prisma.BoolFilter<"Outlet"> | boolean
   isHeadquarters?: Prisma.BoolFilter<"Outlet"> | boolean
+  outletType?: Prisma.EnumOutletTypeFilter<"Outlet"> | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFilter<"Outlet"> | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFilter<"Outlet"> | boolean
+  serviceChargeRate?: Prisma.FloatFilter<"Outlet"> | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFilter<"Outlet"> | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFilter<"Outlet"> | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.EnumAllocationPolicyNullableFilter<"Outlet"> | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.StringNullableFilter<"Outlet"> | string | null
   enableCustomerRating?: Prisma.BoolFilter<"Outlet"> | boolean
@@ -496,6 +572,12 @@ export type OutletWhereUniqueInput = Prisma.AtLeast<{
   promotionScopes?: Prisma.PromotionOutletScopeListRelationFilter
   productPrices?: Prisma.ProductOutletPriceListRelationFilter
   variantOutletPrices?: Prisma.ProductVariantOutletPriceListRelationFilter
+  restaurantSections?: Prisma.RestaurantSectionListRelationFilter
+  restaurantTables?: Prisma.RestaurantTableListRelationFilter
+  restaurantReservations?: Prisma.RestaurantReservationListRelationFilter
+  kitchenStations?: Prisma.KitchenStationListRelationFilter
+  manufacturingOrders?: Prisma.ManufacturingOrderListRelationFilter
+  foodWasteLogs?: Prisma.FoodWasteLogListRelationFilter
 }, "id" | "organizationId_code">
 
 export type OutletOrderByWithAggregationInput = {
@@ -518,6 +600,12 @@ export type OutletOrderByWithAggregationInput = {
   receiptFooter?: Prisma.SortOrderInput | Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   isHeadquarters?: Prisma.SortOrder
+  outletType?: Prisma.SortOrder
+  restaurantPaymentTiming?: Prisma.SortOrder
+  enableServiceCharge?: Prisma.SortOrder
+  serviceChargeRate?: Prisma.SortOrder
+  serviceChargeScope?: Prisma.SortOrder
+  taxCalculationBase?: Prisma.SortOrder
   allocationPolicy?: Prisma.SortOrderInput | Prisma.SortOrder
   allowNegativeStockMode?: Prisma.SortOrderInput | Prisma.SortOrder
   enableCustomerRating?: Prisma.SortOrder
@@ -554,6 +642,12 @@ export type OutletScalarWhereWithAggregatesInput = {
   receiptFooter?: Prisma.StringNullableWithAggregatesFilter<"Outlet"> | string | null
   isDefault?: Prisma.BoolWithAggregatesFilter<"Outlet"> | boolean
   isHeadquarters?: Prisma.BoolWithAggregatesFilter<"Outlet"> | boolean
+  outletType?: Prisma.EnumOutletTypeWithAggregatesFilter<"Outlet"> | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingWithAggregatesFilter<"Outlet"> | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolWithAggregatesFilter<"Outlet"> | boolean
+  serviceChargeRate?: Prisma.FloatWithAggregatesFilter<"Outlet"> | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeWithAggregatesFilter<"Outlet"> | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseWithAggregatesFilter<"Outlet"> | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.EnumAllocationPolicyNullableWithAggregatesFilter<"Outlet"> | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.StringNullableWithAggregatesFilter<"Outlet"> | string | null
   enableCustomerRating?: Prisma.BoolWithAggregatesFilter<"Outlet"> | boolean
@@ -581,6 +675,12 @@ export type OutletCreateInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -607,6 +707,12 @@ export type OutletCreateInput = {
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateInput = {
@@ -629,6 +735,12 @@ export type OutletUncheckedCreateInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -654,6 +766,12 @@ export type OutletUncheckedCreateInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUpdateInput = {
@@ -675,6 +793,12 @@ export type OutletUpdateInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -701,6 +825,12 @@ export type OutletUpdateInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateInput = {
@@ -723,6 +853,12 @@ export type OutletUncheckedUpdateInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -748,6 +884,12 @@ export type OutletUncheckedUpdateInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateManyInput = {
@@ -770,6 +912,12 @@ export type OutletCreateManyInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -797,6 +945,12 @@ export type OutletUpdateManyMutationInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -825,6 +979,12 @@ export type OutletUncheckedUpdateManyInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -879,6 +1039,12 @@ export type OutletCountOrderByAggregateInput = {
   receiptFooter?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   isHeadquarters?: Prisma.SortOrder
+  outletType?: Prisma.SortOrder
+  restaurantPaymentTiming?: Prisma.SortOrder
+  enableServiceCharge?: Prisma.SortOrder
+  serviceChargeRate?: Prisma.SortOrder
+  serviceChargeScope?: Prisma.SortOrder
+  taxCalculationBase?: Prisma.SortOrder
   allocationPolicy?: Prisma.SortOrder
   allowNegativeStockMode?: Prisma.SortOrder
   enableCustomerRating?: Prisma.SortOrder
@@ -888,6 +1054,7 @@ export type OutletCountOrderByAggregateInput = {
 }
 
 export type OutletAvgOrderByAggregateInput = {
+  serviceChargeRate?: Prisma.SortOrder
   customerRatingTimeoutSeconds?: Prisma.SortOrder
 }
 
@@ -911,6 +1078,12 @@ export type OutletMaxOrderByAggregateInput = {
   receiptFooter?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   isHeadquarters?: Prisma.SortOrder
+  outletType?: Prisma.SortOrder
+  restaurantPaymentTiming?: Prisma.SortOrder
+  enableServiceCharge?: Prisma.SortOrder
+  serviceChargeRate?: Prisma.SortOrder
+  serviceChargeScope?: Prisma.SortOrder
+  taxCalculationBase?: Prisma.SortOrder
   allocationPolicy?: Prisma.SortOrder
   allowNegativeStockMode?: Prisma.SortOrder
   enableCustomerRating?: Prisma.SortOrder
@@ -939,6 +1112,12 @@ export type OutletMinOrderByAggregateInput = {
   receiptFooter?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   isHeadquarters?: Prisma.SortOrder
+  outletType?: Prisma.SortOrder
+  restaurantPaymentTiming?: Prisma.SortOrder
+  enableServiceCharge?: Prisma.SortOrder
+  serviceChargeRate?: Prisma.SortOrder
+  serviceChargeScope?: Prisma.SortOrder
+  taxCalculationBase?: Prisma.SortOrder
   allocationPolicy?: Prisma.SortOrder
   allowNegativeStockMode?: Prisma.SortOrder
   enableCustomerRating?: Prisma.SortOrder
@@ -948,6 +1127,7 @@ export type OutletMinOrderByAggregateInput = {
 }
 
 export type OutletSumOrderByAggregateInput = {
+  serviceChargeRate?: Prisma.SortOrder
   customerRatingTimeoutSeconds?: Prisma.SortOrder
 }
 
@@ -1016,6 +1196,30 @@ export type OutletUpdateOneWithoutDefaultForUsersNestedInput = {
 
 export type EnumOutletStatusFieldUpdateOperationsInput = {
   set?: $Enums.OutletStatus
+}
+
+export type EnumOutletTypeFieldUpdateOperationsInput = {
+  set?: $Enums.OutletType
+}
+
+export type EnumRestaurantPaymentTimingFieldUpdateOperationsInput = {
+  set?: $Enums.RestaurantPaymentTiming
+}
+
+export type FloatFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type EnumServiceChargeScopeFieldUpdateOperationsInput = {
+  set?: $Enums.ServiceChargeScope
+}
+
+export type EnumTaxCalculationBaseFieldUpdateOperationsInput = {
+  set?: $Enums.TaxCalculationBase
 }
 
 export type NullableEnumAllocationPolicyFieldUpdateOperationsInput = {
@@ -1282,6 +1486,90 @@ export type OutletUpdateOneRequiredWithoutPromotionScopesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OutletUpdateToOneWithWhereWithoutPromotionScopesInput, Prisma.OutletUpdateWithoutPromotionScopesInput>, Prisma.OutletUncheckedUpdateWithoutPromotionScopesInput>
 }
 
+export type OutletCreateNestedOneWithoutRestaurantSectionsInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutRestaurantSectionsInput, Prisma.OutletUncheckedCreateWithoutRestaurantSectionsInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutRestaurantSectionsInput
+  connect?: Prisma.OutletWhereUniqueInput
+}
+
+export type OutletUpdateOneRequiredWithoutRestaurantSectionsNestedInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutRestaurantSectionsInput, Prisma.OutletUncheckedCreateWithoutRestaurantSectionsInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutRestaurantSectionsInput
+  upsert?: Prisma.OutletUpsertWithoutRestaurantSectionsInput
+  connect?: Prisma.OutletWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OutletUpdateToOneWithWhereWithoutRestaurantSectionsInput, Prisma.OutletUpdateWithoutRestaurantSectionsInput>, Prisma.OutletUncheckedUpdateWithoutRestaurantSectionsInput>
+}
+
+export type OutletCreateNestedOneWithoutRestaurantTablesInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutRestaurantTablesInput, Prisma.OutletUncheckedCreateWithoutRestaurantTablesInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutRestaurantTablesInput
+  connect?: Prisma.OutletWhereUniqueInput
+}
+
+export type OutletUpdateOneRequiredWithoutRestaurantTablesNestedInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutRestaurantTablesInput, Prisma.OutletUncheckedCreateWithoutRestaurantTablesInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutRestaurantTablesInput
+  upsert?: Prisma.OutletUpsertWithoutRestaurantTablesInput
+  connect?: Prisma.OutletWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OutletUpdateToOneWithWhereWithoutRestaurantTablesInput, Prisma.OutletUpdateWithoutRestaurantTablesInput>, Prisma.OutletUncheckedUpdateWithoutRestaurantTablesInput>
+}
+
+export type OutletCreateNestedOneWithoutManufacturingOrdersInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutManufacturingOrdersInput, Prisma.OutletUncheckedCreateWithoutManufacturingOrdersInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutManufacturingOrdersInput
+  connect?: Prisma.OutletWhereUniqueInput
+}
+
+export type OutletUpdateOneRequiredWithoutManufacturingOrdersNestedInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutManufacturingOrdersInput, Prisma.OutletUncheckedCreateWithoutManufacturingOrdersInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutManufacturingOrdersInput
+  upsert?: Prisma.OutletUpsertWithoutManufacturingOrdersInput
+  connect?: Prisma.OutletWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OutletUpdateToOneWithWhereWithoutManufacturingOrdersInput, Prisma.OutletUpdateWithoutManufacturingOrdersInput>, Prisma.OutletUncheckedUpdateWithoutManufacturingOrdersInput>
+}
+
+export type OutletCreateNestedOneWithoutKitchenStationsInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutKitchenStationsInput, Prisma.OutletUncheckedCreateWithoutKitchenStationsInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutKitchenStationsInput
+  connect?: Prisma.OutletWhereUniqueInput
+}
+
+export type OutletUpdateOneRequiredWithoutKitchenStationsNestedInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutKitchenStationsInput, Prisma.OutletUncheckedCreateWithoutKitchenStationsInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutKitchenStationsInput
+  upsert?: Prisma.OutletUpsertWithoutKitchenStationsInput
+  connect?: Prisma.OutletWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OutletUpdateToOneWithWhereWithoutKitchenStationsInput, Prisma.OutletUpdateWithoutKitchenStationsInput>, Prisma.OutletUncheckedUpdateWithoutKitchenStationsInput>
+}
+
+export type OutletCreateNestedOneWithoutFoodWasteLogsInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutFoodWasteLogsInput, Prisma.OutletUncheckedCreateWithoutFoodWasteLogsInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutFoodWasteLogsInput
+  connect?: Prisma.OutletWhereUniqueInput
+}
+
+export type OutletUpdateOneRequiredWithoutFoodWasteLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutFoodWasteLogsInput, Prisma.OutletUncheckedCreateWithoutFoodWasteLogsInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutFoodWasteLogsInput
+  upsert?: Prisma.OutletUpsertWithoutFoodWasteLogsInput
+  connect?: Prisma.OutletWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OutletUpdateToOneWithWhereWithoutFoodWasteLogsInput, Prisma.OutletUpdateWithoutFoodWasteLogsInput>, Prisma.OutletUncheckedUpdateWithoutFoodWasteLogsInput>
+}
+
+export type OutletCreateNestedOneWithoutRestaurantReservationsInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutRestaurantReservationsInput, Prisma.OutletUncheckedCreateWithoutRestaurantReservationsInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutRestaurantReservationsInput
+  connect?: Prisma.OutletWhereUniqueInput
+}
+
+export type OutletUpdateOneRequiredWithoutRestaurantReservationsNestedInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutRestaurantReservationsInput, Prisma.OutletUncheckedCreateWithoutRestaurantReservationsInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutRestaurantReservationsInput
+  upsert?: Prisma.OutletUpsertWithoutRestaurantReservationsInput
+  connect?: Prisma.OutletWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OutletUpdateToOneWithWhereWithoutRestaurantReservationsInput, Prisma.OutletUpdateWithoutRestaurantReservationsInput>, Prisma.OutletUncheckedUpdateWithoutRestaurantReservationsInput>
+}
+
 export type OutletCreateWithoutOrganizationInput = {
   id?: string
   code: string
@@ -1301,6 +1589,12 @@ export type OutletCreateWithoutOrganizationInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -1326,6 +1620,12 @@ export type OutletCreateWithoutOrganizationInput = {
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutOrganizationInput = {
@@ -1347,6 +1647,12 @@ export type OutletUncheckedCreateWithoutOrganizationInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -1372,6 +1678,12 @@ export type OutletUncheckedCreateWithoutOrganizationInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutOrganizationInput = {
@@ -1423,6 +1735,12 @@ export type OutletScalarWhereInput = {
   receiptFooter?: Prisma.StringNullableFilter<"Outlet"> | string | null
   isDefault?: Prisma.BoolFilter<"Outlet"> | boolean
   isHeadquarters?: Prisma.BoolFilter<"Outlet"> | boolean
+  outletType?: Prisma.EnumOutletTypeFilter<"Outlet"> | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFilter<"Outlet"> | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFilter<"Outlet"> | boolean
+  serviceChargeRate?: Prisma.FloatFilter<"Outlet"> | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFilter<"Outlet"> | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFilter<"Outlet"> | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.EnumAllocationPolicyNullableFilter<"Outlet"> | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.StringNullableFilter<"Outlet"> | string | null
   enableCustomerRating?: Prisma.BoolFilter<"Outlet"> | boolean
@@ -1450,6 +1768,12 @@ export type OutletCreateWithoutDefaultForUsersInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -1475,6 +1799,12 @@ export type OutletCreateWithoutDefaultForUsersInput = {
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutDefaultForUsersInput = {
@@ -1497,6 +1827,12 @@ export type OutletUncheckedCreateWithoutDefaultForUsersInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -1521,6 +1857,12 @@ export type OutletUncheckedCreateWithoutDefaultForUsersInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutDefaultForUsersInput = {
@@ -1558,6 +1900,12 @@ export type OutletUpdateWithoutDefaultForUsersInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1583,6 +1931,12 @@ export type OutletUpdateWithoutDefaultForUsersInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutDefaultForUsersInput = {
@@ -1605,6 +1959,12 @@ export type OutletUncheckedUpdateWithoutDefaultForUsersInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1629,6 +1989,12 @@ export type OutletUncheckedUpdateWithoutDefaultForUsersInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutWarehousesInput = {
@@ -1650,6 +2016,12 @@ export type OutletCreateWithoutWarehousesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -1675,6 +2047,12 @@ export type OutletCreateWithoutWarehousesInput = {
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutWarehousesInput = {
@@ -1697,6 +2075,12 @@ export type OutletUncheckedCreateWithoutWarehousesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -1721,6 +2105,12 @@ export type OutletUncheckedCreateWithoutWarehousesInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutWarehousesInput = {
@@ -1758,6 +2148,12 @@ export type OutletUpdateWithoutWarehousesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1783,6 +2179,12 @@ export type OutletUpdateWithoutWarehousesInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutWarehousesInput = {
@@ -1805,6 +2207,12 @@ export type OutletUncheckedUpdateWithoutWarehousesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1829,6 +2237,12 @@ export type OutletUncheckedUpdateWithoutWarehousesInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutRegistersInput = {
@@ -1850,6 +2264,12 @@ export type OutletCreateWithoutRegistersInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -1875,6 +2295,12 @@ export type OutletCreateWithoutRegistersInput = {
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutRegistersInput = {
@@ -1897,6 +2323,12 @@ export type OutletUncheckedCreateWithoutRegistersInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -1921,6 +2353,12 @@ export type OutletUncheckedCreateWithoutRegistersInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutRegistersInput = {
@@ -1958,6 +2396,12 @@ export type OutletUpdateWithoutRegistersInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1983,6 +2427,12 @@ export type OutletUpdateWithoutRegistersInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutRegistersInput = {
@@ -2005,6 +2455,12 @@ export type OutletUncheckedUpdateWithoutRegistersInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2029,6 +2485,12 @@ export type OutletUncheckedUpdateWithoutRegistersInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutDocumentSequencesInput = {
@@ -2050,6 +2512,12 @@ export type OutletCreateWithoutDocumentSequencesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -2075,6 +2543,12 @@ export type OutletCreateWithoutDocumentSequencesInput = {
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutDocumentSequencesInput = {
@@ -2097,6 +2571,12 @@ export type OutletUncheckedCreateWithoutDocumentSequencesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -2121,6 +2601,12 @@ export type OutletUncheckedCreateWithoutDocumentSequencesInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutDocumentSequencesInput = {
@@ -2158,6 +2644,12 @@ export type OutletUpdateWithoutDocumentSequencesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2183,6 +2675,12 @@ export type OutletUpdateWithoutDocumentSequencesInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutDocumentSequencesInput = {
@@ -2205,6 +2703,12 @@ export type OutletUncheckedUpdateWithoutDocumentSequencesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2229,6 +2733,12 @@ export type OutletUncheckedUpdateWithoutDocumentSequencesInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutProductPricesInput = {
@@ -2250,6 +2760,12 @@ export type OutletCreateWithoutProductPricesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -2275,6 +2791,12 @@ export type OutletCreateWithoutProductPricesInput = {
   requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutProductPricesInput = {
@@ -2297,6 +2819,12 @@ export type OutletUncheckedCreateWithoutProductPricesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -2321,6 +2849,12 @@ export type OutletUncheckedCreateWithoutProductPricesInput = {
   requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutProductPricesInput = {
@@ -2358,6 +2892,12 @@ export type OutletUpdateWithoutProductPricesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2383,6 +2923,12 @@ export type OutletUpdateWithoutProductPricesInput = {
   requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutProductPricesInput = {
@@ -2405,6 +2951,12 @@ export type OutletUncheckedUpdateWithoutProductPricesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2429,6 +2981,12 @@ export type OutletUncheckedUpdateWithoutProductPricesInput = {
   requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutVariantOutletPricesInput = {
@@ -2450,6 +3008,12 @@ export type OutletCreateWithoutVariantOutletPricesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -2475,6 +3039,12 @@ export type OutletCreateWithoutVariantOutletPricesInput = {
   requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutVariantOutletPricesInput = {
@@ -2497,6 +3067,12 @@ export type OutletUncheckedCreateWithoutVariantOutletPricesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -2521,6 +3097,12 @@ export type OutletUncheckedCreateWithoutVariantOutletPricesInput = {
   requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutVariantOutletPricesInput = {
@@ -2558,6 +3140,12 @@ export type OutletUpdateWithoutVariantOutletPricesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2583,6 +3171,12 @@ export type OutletUpdateWithoutVariantOutletPricesInput = {
   requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutVariantOutletPricesInput = {
@@ -2605,6 +3199,12 @@ export type OutletUncheckedUpdateWithoutVariantOutletPricesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2629,6 +3229,12 @@ export type OutletUncheckedUpdateWithoutVariantOutletPricesInput = {
   requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutUserAccessInput = {
@@ -2650,6 +3256,12 @@ export type OutletCreateWithoutUserAccessInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -2675,6 +3287,12 @@ export type OutletCreateWithoutUserAccessInput = {
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutUserAccessInput = {
@@ -2697,6 +3315,12 @@ export type OutletUncheckedCreateWithoutUserAccessInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -2721,6 +3345,12 @@ export type OutletUncheckedCreateWithoutUserAccessInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutUserAccessInput = {
@@ -2758,6 +3388,12 @@ export type OutletUpdateWithoutUserAccessInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2783,6 +3419,12 @@ export type OutletUpdateWithoutUserAccessInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutUserAccessInput = {
@@ -2805,6 +3447,12 @@ export type OutletUncheckedUpdateWithoutUserAccessInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2829,6 +3477,12 @@ export type OutletUncheckedUpdateWithoutUserAccessInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutPurchaseOrdersInput = {
@@ -2850,6 +3504,12 @@ export type OutletCreateWithoutPurchaseOrdersInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -2875,6 +3535,12 @@ export type OutletCreateWithoutPurchaseOrdersInput = {
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutPurchaseOrdersInput = {
@@ -2897,6 +3563,12 @@ export type OutletUncheckedCreateWithoutPurchaseOrdersInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -2921,6 +3593,12 @@ export type OutletUncheckedCreateWithoutPurchaseOrdersInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutPurchaseOrdersInput = {
@@ -2958,6 +3636,12 @@ export type OutletUpdateWithoutPurchaseOrdersInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2983,6 +3667,12 @@ export type OutletUpdateWithoutPurchaseOrdersInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutPurchaseOrdersInput = {
@@ -3005,6 +3695,12 @@ export type OutletUncheckedUpdateWithoutPurchaseOrdersInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3029,6 +3725,12 @@ export type OutletUncheckedUpdateWithoutPurchaseOrdersInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutPurchaseInvoicesInput = {
@@ -3050,6 +3752,12 @@ export type OutletCreateWithoutPurchaseInvoicesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -3075,6 +3783,12 @@ export type OutletCreateWithoutPurchaseInvoicesInput = {
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutPurchaseInvoicesInput = {
@@ -3097,6 +3811,12 @@ export type OutletUncheckedCreateWithoutPurchaseInvoicesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -3121,6 +3841,12 @@ export type OutletUncheckedCreateWithoutPurchaseInvoicesInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutPurchaseInvoicesInput = {
@@ -3158,6 +3884,12 @@ export type OutletUpdateWithoutPurchaseInvoicesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3183,6 +3915,12 @@ export type OutletUpdateWithoutPurchaseInvoicesInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutPurchaseInvoicesInput = {
@@ -3205,6 +3943,12 @@ export type OutletUncheckedUpdateWithoutPurchaseInvoicesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3229,6 +3973,12 @@ export type OutletUncheckedUpdateWithoutPurchaseInvoicesInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutRequisitionsInput = {
@@ -3250,6 +4000,12 @@ export type OutletCreateWithoutRequisitionsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -3275,6 +4031,12 @@ export type OutletCreateWithoutRequisitionsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutRequisitionsInput = {
@@ -3297,6 +4059,12 @@ export type OutletUncheckedCreateWithoutRequisitionsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -3321,6 +4089,12 @@ export type OutletUncheckedCreateWithoutRequisitionsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutRequisitionsInput = {
@@ -3358,6 +4132,12 @@ export type OutletUpdateWithoutRequisitionsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3383,6 +4163,12 @@ export type OutletUpdateWithoutRequisitionsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutRequisitionsInput = {
@@ -3405,6 +4191,12 @@ export type OutletUncheckedUpdateWithoutRequisitionsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3429,6 +4221,12 @@ export type OutletUncheckedUpdateWithoutRequisitionsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutPosSessionsInput = {
@@ -3450,6 +4248,12 @@ export type OutletCreateWithoutPosSessionsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -3475,6 +4279,12 @@ export type OutletCreateWithoutPosSessionsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutPosSessionsInput = {
@@ -3497,6 +4307,12 @@ export type OutletUncheckedCreateWithoutPosSessionsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -3521,6 +4337,12 @@ export type OutletUncheckedCreateWithoutPosSessionsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutPosSessionsInput = {
@@ -3558,6 +4380,12 @@ export type OutletUpdateWithoutPosSessionsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3583,6 +4411,12 @@ export type OutletUpdateWithoutPosSessionsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutPosSessionsInput = {
@@ -3605,6 +4439,12 @@ export type OutletUncheckedUpdateWithoutPosSessionsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3629,6 +4469,12 @@ export type OutletUncheckedUpdateWithoutPosSessionsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutPosCartsInput = {
@@ -3650,6 +4496,12 @@ export type OutletCreateWithoutPosCartsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -3675,6 +4527,12 @@ export type OutletCreateWithoutPosCartsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutPosCartsInput = {
@@ -3697,6 +4555,12 @@ export type OutletUncheckedCreateWithoutPosCartsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -3721,6 +4585,12 @@ export type OutletUncheckedCreateWithoutPosCartsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutPosCartsInput = {
@@ -3758,6 +4628,12 @@ export type OutletUpdateWithoutPosCartsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3783,6 +4659,12 @@ export type OutletUpdateWithoutPosCartsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutPosCartsInput = {
@@ -3805,6 +4687,12 @@ export type OutletUncheckedUpdateWithoutPosCartsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3829,6 +4717,12 @@ export type OutletUncheckedUpdateWithoutPosCartsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutSalesOrdersInput = {
@@ -3850,6 +4744,12 @@ export type OutletCreateWithoutSalesOrdersInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -3875,6 +4775,12 @@ export type OutletCreateWithoutSalesOrdersInput = {
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutSalesOrdersInput = {
@@ -3897,6 +4803,12 @@ export type OutletUncheckedCreateWithoutSalesOrdersInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -3921,6 +4833,12 @@ export type OutletUncheckedCreateWithoutSalesOrdersInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutSalesOrdersInput = {
@@ -3958,6 +4876,12 @@ export type OutletUpdateWithoutSalesOrdersInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3983,6 +4907,12 @@ export type OutletUpdateWithoutSalesOrdersInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutSalesOrdersInput = {
@@ -4005,6 +4935,12 @@ export type OutletUncheckedUpdateWithoutSalesOrdersInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4029,6 +4965,12 @@ export type OutletUncheckedUpdateWithoutSalesOrdersInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutSalesInvoicesInput = {
@@ -4050,6 +4992,12 @@ export type OutletCreateWithoutSalesInvoicesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -4075,6 +5023,12 @@ export type OutletCreateWithoutSalesInvoicesInput = {
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutSalesInvoicesInput = {
@@ -4097,6 +5051,12 @@ export type OutletUncheckedCreateWithoutSalesInvoicesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -4121,6 +5081,12 @@ export type OutletUncheckedCreateWithoutSalesInvoicesInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutSalesInvoicesInput = {
@@ -4158,6 +5124,12 @@ export type OutletUpdateWithoutSalesInvoicesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4183,6 +5155,12 @@ export type OutletUpdateWithoutSalesInvoicesInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutSalesInvoicesInput = {
@@ -4205,6 +5183,12 @@ export type OutletUncheckedUpdateWithoutSalesInvoicesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4229,6 +5213,12 @@ export type OutletUncheckedUpdateWithoutSalesInvoicesInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutSalesPaymentsInput = {
@@ -4250,6 +5240,12 @@ export type OutletCreateWithoutSalesPaymentsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -4275,6 +5271,12 @@ export type OutletCreateWithoutSalesPaymentsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutSalesPaymentsInput = {
@@ -4297,6 +5299,12 @@ export type OutletUncheckedCreateWithoutSalesPaymentsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -4321,6 +5329,12 @@ export type OutletUncheckedCreateWithoutSalesPaymentsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutSalesPaymentsInput = {
@@ -4358,6 +5372,12 @@ export type OutletUpdateWithoutSalesPaymentsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4383,6 +5403,12 @@ export type OutletUpdateWithoutSalesPaymentsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutSalesPaymentsInput = {
@@ -4405,6 +5431,12 @@ export type OutletUncheckedUpdateWithoutSalesPaymentsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4429,6 +5461,12 @@ export type OutletUncheckedUpdateWithoutSalesPaymentsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutSalesReturnsInput = {
@@ -4450,6 +5488,12 @@ export type OutletCreateWithoutSalesReturnsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -4475,6 +5519,12 @@ export type OutletCreateWithoutSalesReturnsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutSalesReturnsInput = {
@@ -4497,6 +5547,12 @@ export type OutletUncheckedCreateWithoutSalesReturnsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -4521,6 +5577,12 @@ export type OutletUncheckedCreateWithoutSalesReturnsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutSalesReturnsInput = {
@@ -4558,6 +5620,12 @@ export type OutletUpdateWithoutSalesReturnsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4583,6 +5651,12 @@ export type OutletUpdateWithoutSalesReturnsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutSalesReturnsInput = {
@@ -4605,6 +5679,12 @@ export type OutletUncheckedUpdateWithoutSalesReturnsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4629,6 +5709,12 @@ export type OutletUncheckedUpdateWithoutSalesReturnsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutCreditNotesInput = {
@@ -4650,6 +5736,12 @@ export type OutletCreateWithoutCreditNotesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -4675,6 +5767,12 @@ export type OutletCreateWithoutCreditNotesInput = {
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutCreditNotesInput = {
@@ -4697,6 +5795,12 @@ export type OutletUncheckedCreateWithoutCreditNotesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -4721,6 +5825,12 @@ export type OutletUncheckedCreateWithoutCreditNotesInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutCreditNotesInput = {
@@ -4758,6 +5868,12 @@ export type OutletUpdateWithoutCreditNotesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4783,6 +5899,12 @@ export type OutletUpdateWithoutCreditNotesInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutCreditNotesInput = {
@@ -4805,6 +5927,12 @@ export type OutletUncheckedUpdateWithoutCreditNotesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4829,6 +5957,12 @@ export type OutletUncheckedUpdateWithoutCreditNotesInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutConsolidatedBillingsInput = {
@@ -4850,6 +5984,12 @@ export type OutletCreateWithoutConsolidatedBillingsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -4875,6 +6015,12 @@ export type OutletCreateWithoutConsolidatedBillingsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutConsolidatedBillingsInput = {
@@ -4897,6 +6043,12 @@ export type OutletUncheckedCreateWithoutConsolidatedBillingsInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -4921,6 +6073,12 @@ export type OutletUncheckedCreateWithoutConsolidatedBillingsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutConsolidatedBillingsInput = {
@@ -4958,6 +6116,12 @@ export type OutletUpdateWithoutConsolidatedBillingsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4983,6 +6147,12 @@ export type OutletUpdateWithoutConsolidatedBillingsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutConsolidatedBillingsInput = {
@@ -5005,6 +6175,12 @@ export type OutletUncheckedUpdateWithoutConsolidatedBillingsInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5029,6 +6205,12 @@ export type OutletUncheckedUpdateWithoutConsolidatedBillingsInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutPromotionScopesInput = {
@@ -5050,6 +6232,12 @@ export type OutletCreateWithoutPromotionScopesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -5075,6 +6263,12 @@ export type OutletCreateWithoutPromotionScopesInput = {
   requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
   productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutPromotionScopesInput = {
@@ -5097,6 +6291,12 @@ export type OutletUncheckedCreateWithoutPromotionScopesInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -5121,6 +6321,12 @@ export type OutletUncheckedCreateWithoutPromotionScopesInput = {
   requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
   productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutPromotionScopesInput = {
@@ -5158,6 +6364,12 @@ export type OutletUpdateWithoutPromotionScopesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5183,6 +6395,12 @@ export type OutletUpdateWithoutPromotionScopesInput = {
   requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutPromotionScopesInput = {
@@ -5205,6 +6423,12 @@ export type OutletUncheckedUpdateWithoutPromotionScopesInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5229,6 +6453,1500 @@ export type OutletUncheckedUpdateWithoutPromotionScopesInput = {
   requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletCreateWithoutRestaurantSectionsInput = {
+  id?: string
+  code: string
+  name: string
+  status?: $Enums.OutletStatus
+  timezone?: string
+  logoUrl?: string | null
+  promoMediaUrl?: string | null
+  promoMediaType?: string | null
+  promoBannerText?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  socialMedia?: string | null
+  receiptHeaderNotes?: string | null
+  receiptFooter?: string | null
+  isDefault?: boolean
+  isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
+  allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
+  enableCustomerRating?: boolean
+  customerRatingTimeoutSeconds?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
+  userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
+  registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
+  documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutOutletInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutOutletInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOutletInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOutletInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutOutletInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutOutletInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOutletInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
+  promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
+  productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+}
+
+export type OutletUncheckedCreateWithoutRestaurantSectionsInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  status?: $Enums.OutletStatus
+  timezone?: string
+  logoUrl?: string | null
+  promoMediaUrl?: string | null
+  promoMediaType?: string | null
+  promoBannerText?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  socialMedia?: string | null
+  receiptHeaderNotes?: string | null
+  receiptFooter?: string | null
+  isDefault?: boolean
+  isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
+  allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
+  enableCustomerRating?: boolean
+  customerRatingTimeoutSeconds?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
+  registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOutletInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOutletInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOutletInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutOutletInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutOutletInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOutletInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
+  promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
+  productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+}
+
+export type OutletCreateOrConnectWithoutRestaurantSectionsInput = {
+  where: Prisma.OutletWhereUniqueInput
+  create: Prisma.XOR<Prisma.OutletCreateWithoutRestaurantSectionsInput, Prisma.OutletUncheckedCreateWithoutRestaurantSectionsInput>
+}
+
+export type OutletUpsertWithoutRestaurantSectionsInput = {
+  update: Prisma.XOR<Prisma.OutletUpdateWithoutRestaurantSectionsInput, Prisma.OutletUncheckedUpdateWithoutRestaurantSectionsInput>
+  create: Prisma.XOR<Prisma.OutletCreateWithoutRestaurantSectionsInput, Prisma.OutletUncheckedCreateWithoutRestaurantSectionsInput>
+  where?: Prisma.OutletWhereInput
+}
+
+export type OutletUpdateToOneWithWhereWithoutRestaurantSectionsInput = {
+  where?: Prisma.OutletWhereInput
+  data: Prisma.XOR<Prisma.OutletUpdateWithoutRestaurantSectionsInput, Prisma.OutletUncheckedUpdateWithoutRestaurantSectionsInput>
+}
+
+export type OutletUpdateWithoutRestaurantSectionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOutletStatusFieldUpdateOperationsInput | $Enums.OutletStatus
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoBannerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialMedia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
+  allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
+  userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
+  registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
+  documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutOutletNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutOutletNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutOutletNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOutletNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutOutletNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutOutletNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutOutletNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
+  promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
+  productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletUncheckedUpdateWithoutRestaurantSectionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOutletStatusFieldUpdateOperationsInput | $Enums.OutletStatus
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoBannerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialMedia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
+  allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
+  registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOutletNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOutletNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOutletNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutOutletNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutOutletNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOutletNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
+  promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
+  productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletCreateWithoutRestaurantTablesInput = {
+  id?: string
+  code: string
+  name: string
+  status?: $Enums.OutletStatus
+  timezone?: string
+  logoUrl?: string | null
+  promoMediaUrl?: string | null
+  promoMediaType?: string | null
+  promoBannerText?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  socialMedia?: string | null
+  receiptHeaderNotes?: string | null
+  receiptFooter?: string | null
+  isDefault?: boolean
+  isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
+  allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
+  enableCustomerRating?: boolean
+  customerRatingTimeoutSeconds?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
+  userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
+  registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
+  documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutOutletInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutOutletInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOutletInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOutletInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutOutletInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutOutletInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOutletInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
+  promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
+  productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+}
+
+export type OutletUncheckedCreateWithoutRestaurantTablesInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  status?: $Enums.OutletStatus
+  timezone?: string
+  logoUrl?: string | null
+  promoMediaUrl?: string | null
+  promoMediaType?: string | null
+  promoBannerText?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  socialMedia?: string | null
+  receiptHeaderNotes?: string | null
+  receiptFooter?: string | null
+  isDefault?: boolean
+  isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
+  allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
+  enableCustomerRating?: boolean
+  customerRatingTimeoutSeconds?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
+  registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOutletInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOutletInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOutletInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutOutletInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutOutletInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOutletInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
+  promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
+  productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+}
+
+export type OutletCreateOrConnectWithoutRestaurantTablesInput = {
+  where: Prisma.OutletWhereUniqueInput
+  create: Prisma.XOR<Prisma.OutletCreateWithoutRestaurantTablesInput, Prisma.OutletUncheckedCreateWithoutRestaurantTablesInput>
+}
+
+export type OutletUpsertWithoutRestaurantTablesInput = {
+  update: Prisma.XOR<Prisma.OutletUpdateWithoutRestaurantTablesInput, Prisma.OutletUncheckedUpdateWithoutRestaurantTablesInput>
+  create: Prisma.XOR<Prisma.OutletCreateWithoutRestaurantTablesInput, Prisma.OutletUncheckedCreateWithoutRestaurantTablesInput>
+  where?: Prisma.OutletWhereInput
+}
+
+export type OutletUpdateToOneWithWhereWithoutRestaurantTablesInput = {
+  where?: Prisma.OutletWhereInput
+  data: Prisma.XOR<Prisma.OutletUpdateWithoutRestaurantTablesInput, Prisma.OutletUncheckedUpdateWithoutRestaurantTablesInput>
+}
+
+export type OutletUpdateWithoutRestaurantTablesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOutletStatusFieldUpdateOperationsInput | $Enums.OutletStatus
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoBannerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialMedia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
+  allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
+  userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
+  registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
+  documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutOutletNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutOutletNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutOutletNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOutletNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutOutletNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutOutletNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutOutletNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
+  promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
+  productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletUncheckedUpdateWithoutRestaurantTablesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOutletStatusFieldUpdateOperationsInput | $Enums.OutletStatus
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoBannerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialMedia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
+  allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
+  registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOutletNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOutletNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOutletNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutOutletNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutOutletNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOutletNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
+  promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
+  productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletCreateWithoutManufacturingOrdersInput = {
+  id?: string
+  code: string
+  name: string
+  status?: $Enums.OutletStatus
+  timezone?: string
+  logoUrl?: string | null
+  promoMediaUrl?: string | null
+  promoMediaType?: string | null
+  promoBannerText?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  socialMedia?: string | null
+  receiptHeaderNotes?: string | null
+  receiptFooter?: string | null
+  isDefault?: boolean
+  isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
+  allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
+  enableCustomerRating?: boolean
+  customerRatingTimeoutSeconds?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
+  userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
+  registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
+  documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutOutletInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutOutletInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOutletInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOutletInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutOutletInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutOutletInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOutletInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
+  promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
+  productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+}
+
+export type OutletUncheckedCreateWithoutManufacturingOrdersInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  status?: $Enums.OutletStatus
+  timezone?: string
+  logoUrl?: string | null
+  promoMediaUrl?: string | null
+  promoMediaType?: string | null
+  promoBannerText?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  socialMedia?: string | null
+  receiptHeaderNotes?: string | null
+  receiptFooter?: string | null
+  isDefault?: boolean
+  isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
+  allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
+  enableCustomerRating?: boolean
+  customerRatingTimeoutSeconds?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
+  registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOutletInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOutletInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOutletInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutOutletInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutOutletInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOutletInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
+  promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
+  productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+}
+
+export type OutletCreateOrConnectWithoutManufacturingOrdersInput = {
+  where: Prisma.OutletWhereUniqueInput
+  create: Prisma.XOR<Prisma.OutletCreateWithoutManufacturingOrdersInput, Prisma.OutletUncheckedCreateWithoutManufacturingOrdersInput>
+}
+
+export type OutletUpsertWithoutManufacturingOrdersInput = {
+  update: Prisma.XOR<Prisma.OutletUpdateWithoutManufacturingOrdersInput, Prisma.OutletUncheckedUpdateWithoutManufacturingOrdersInput>
+  create: Prisma.XOR<Prisma.OutletCreateWithoutManufacturingOrdersInput, Prisma.OutletUncheckedCreateWithoutManufacturingOrdersInput>
+  where?: Prisma.OutletWhereInput
+}
+
+export type OutletUpdateToOneWithWhereWithoutManufacturingOrdersInput = {
+  where?: Prisma.OutletWhereInput
+  data: Prisma.XOR<Prisma.OutletUpdateWithoutManufacturingOrdersInput, Prisma.OutletUncheckedUpdateWithoutManufacturingOrdersInput>
+}
+
+export type OutletUpdateWithoutManufacturingOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOutletStatusFieldUpdateOperationsInput | $Enums.OutletStatus
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoBannerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialMedia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
+  allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
+  userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
+  registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
+  documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutOutletNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutOutletNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutOutletNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOutletNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutOutletNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutOutletNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutOutletNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
+  promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
+  productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletUncheckedUpdateWithoutManufacturingOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOutletStatusFieldUpdateOperationsInput | $Enums.OutletStatus
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoBannerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialMedia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
+  allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
+  registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOutletNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOutletNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOutletNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutOutletNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutOutletNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOutletNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
+  promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
+  productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletCreateWithoutKitchenStationsInput = {
+  id?: string
+  code: string
+  name: string
+  status?: $Enums.OutletStatus
+  timezone?: string
+  logoUrl?: string | null
+  promoMediaUrl?: string | null
+  promoMediaType?: string | null
+  promoBannerText?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  socialMedia?: string | null
+  receiptHeaderNotes?: string | null
+  receiptFooter?: string | null
+  isDefault?: boolean
+  isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
+  allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
+  enableCustomerRating?: boolean
+  customerRatingTimeoutSeconds?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
+  userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
+  registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
+  documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutOutletInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutOutletInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOutletInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOutletInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutOutletInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutOutletInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOutletInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
+  promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
+  productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+}
+
+export type OutletUncheckedCreateWithoutKitchenStationsInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  status?: $Enums.OutletStatus
+  timezone?: string
+  logoUrl?: string | null
+  promoMediaUrl?: string | null
+  promoMediaType?: string | null
+  promoBannerText?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  socialMedia?: string | null
+  receiptHeaderNotes?: string | null
+  receiptFooter?: string | null
+  isDefault?: boolean
+  isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
+  allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
+  enableCustomerRating?: boolean
+  customerRatingTimeoutSeconds?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
+  registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOutletInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOutletInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOutletInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutOutletInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutOutletInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOutletInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
+  promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
+  productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+}
+
+export type OutletCreateOrConnectWithoutKitchenStationsInput = {
+  where: Prisma.OutletWhereUniqueInput
+  create: Prisma.XOR<Prisma.OutletCreateWithoutKitchenStationsInput, Prisma.OutletUncheckedCreateWithoutKitchenStationsInput>
+}
+
+export type OutletUpsertWithoutKitchenStationsInput = {
+  update: Prisma.XOR<Prisma.OutletUpdateWithoutKitchenStationsInput, Prisma.OutletUncheckedUpdateWithoutKitchenStationsInput>
+  create: Prisma.XOR<Prisma.OutletCreateWithoutKitchenStationsInput, Prisma.OutletUncheckedCreateWithoutKitchenStationsInput>
+  where?: Prisma.OutletWhereInput
+}
+
+export type OutletUpdateToOneWithWhereWithoutKitchenStationsInput = {
+  where?: Prisma.OutletWhereInput
+  data: Prisma.XOR<Prisma.OutletUpdateWithoutKitchenStationsInput, Prisma.OutletUncheckedUpdateWithoutKitchenStationsInput>
+}
+
+export type OutletUpdateWithoutKitchenStationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOutletStatusFieldUpdateOperationsInput | $Enums.OutletStatus
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoBannerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialMedia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
+  allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
+  userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
+  registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
+  documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutOutletNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutOutletNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutOutletNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOutletNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutOutletNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutOutletNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutOutletNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
+  promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
+  productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletUncheckedUpdateWithoutKitchenStationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOutletStatusFieldUpdateOperationsInput | $Enums.OutletStatus
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoBannerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialMedia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
+  allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
+  registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOutletNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOutletNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOutletNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutOutletNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutOutletNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOutletNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
+  promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
+  productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletCreateWithoutFoodWasteLogsInput = {
+  id?: string
+  code: string
+  name: string
+  status?: $Enums.OutletStatus
+  timezone?: string
+  logoUrl?: string | null
+  promoMediaUrl?: string | null
+  promoMediaType?: string | null
+  promoBannerText?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  socialMedia?: string | null
+  receiptHeaderNotes?: string | null
+  receiptFooter?: string | null
+  isDefault?: boolean
+  isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
+  allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
+  enableCustomerRating?: boolean
+  customerRatingTimeoutSeconds?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
+  userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
+  registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
+  documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutOutletInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutOutletInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOutletInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOutletInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutOutletInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutOutletInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOutletInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
+  promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
+  productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+}
+
+export type OutletUncheckedCreateWithoutFoodWasteLogsInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  status?: $Enums.OutletStatus
+  timezone?: string
+  logoUrl?: string | null
+  promoMediaUrl?: string | null
+  promoMediaType?: string | null
+  promoBannerText?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  socialMedia?: string | null
+  receiptHeaderNotes?: string | null
+  receiptFooter?: string | null
+  isDefault?: boolean
+  isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
+  allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
+  enableCustomerRating?: boolean
+  customerRatingTimeoutSeconds?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
+  registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOutletInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOutletInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOutletInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutOutletInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutOutletInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOutletInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
+  promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
+  productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+}
+
+export type OutletCreateOrConnectWithoutFoodWasteLogsInput = {
+  where: Prisma.OutletWhereUniqueInput
+  create: Prisma.XOR<Prisma.OutletCreateWithoutFoodWasteLogsInput, Prisma.OutletUncheckedCreateWithoutFoodWasteLogsInput>
+}
+
+export type OutletUpsertWithoutFoodWasteLogsInput = {
+  update: Prisma.XOR<Prisma.OutletUpdateWithoutFoodWasteLogsInput, Prisma.OutletUncheckedUpdateWithoutFoodWasteLogsInput>
+  create: Prisma.XOR<Prisma.OutletCreateWithoutFoodWasteLogsInput, Prisma.OutletUncheckedCreateWithoutFoodWasteLogsInput>
+  where?: Prisma.OutletWhereInput
+}
+
+export type OutletUpdateToOneWithWhereWithoutFoodWasteLogsInput = {
+  where?: Prisma.OutletWhereInput
+  data: Prisma.XOR<Prisma.OutletUpdateWithoutFoodWasteLogsInput, Prisma.OutletUncheckedUpdateWithoutFoodWasteLogsInput>
+}
+
+export type OutletUpdateWithoutFoodWasteLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOutletStatusFieldUpdateOperationsInput | $Enums.OutletStatus
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoBannerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialMedia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
+  allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
+  userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
+  registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
+  documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutOutletNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutOutletNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutOutletNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOutletNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutOutletNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutOutletNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutOutletNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
+  promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
+  productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletUncheckedUpdateWithoutFoodWasteLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOutletStatusFieldUpdateOperationsInput | $Enums.OutletStatus
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoBannerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialMedia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
+  allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
+  registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOutletNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOutletNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOutletNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutOutletNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutOutletNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOutletNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
+  promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
+  productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletCreateWithoutRestaurantReservationsInput = {
+  id?: string
+  code: string
+  name: string
+  status?: $Enums.OutletStatus
+  timezone?: string
+  logoUrl?: string | null
+  promoMediaUrl?: string | null
+  promoMediaType?: string | null
+  promoBannerText?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  socialMedia?: string | null
+  receiptHeaderNotes?: string | null
+  receiptFooter?: string | null
+  isDefault?: boolean
+  isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
+  allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
+  enableCustomerRating?: boolean
+  customerRatingTimeoutSeconds?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
+  userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
+  registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
+  documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutOutletInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutOutletInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOutletInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOutletInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutOutletInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutOutletInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOutletInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
+  promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
+  productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+}
+
+export type OutletUncheckedCreateWithoutRestaurantReservationsInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  status?: $Enums.OutletStatus
+  timezone?: string
+  logoUrl?: string | null
+  promoMediaUrl?: string | null
+  promoMediaType?: string | null
+  promoBannerText?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  socialMedia?: string | null
+  receiptHeaderNotes?: string | null
+  receiptFooter?: string | null
+  isDefault?: boolean
+  isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
+  allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
+  enableCustomerRating?: boolean
+  customerRatingTimeoutSeconds?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
+  registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOutletInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOutletInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOutletInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutOutletInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutOutletInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOutletInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
+  promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
+  productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+}
+
+export type OutletCreateOrConnectWithoutRestaurantReservationsInput = {
+  where: Prisma.OutletWhereUniqueInput
+  create: Prisma.XOR<Prisma.OutletCreateWithoutRestaurantReservationsInput, Prisma.OutletUncheckedCreateWithoutRestaurantReservationsInput>
+}
+
+export type OutletUpsertWithoutRestaurantReservationsInput = {
+  update: Prisma.XOR<Prisma.OutletUpdateWithoutRestaurantReservationsInput, Prisma.OutletUncheckedUpdateWithoutRestaurantReservationsInput>
+  create: Prisma.XOR<Prisma.OutletCreateWithoutRestaurantReservationsInput, Prisma.OutletUncheckedCreateWithoutRestaurantReservationsInput>
+  where?: Prisma.OutletWhereInput
+}
+
+export type OutletUpdateToOneWithWhereWithoutRestaurantReservationsInput = {
+  where?: Prisma.OutletWhereInput
+  data: Prisma.XOR<Prisma.OutletUpdateWithoutRestaurantReservationsInput, Prisma.OutletUncheckedUpdateWithoutRestaurantReservationsInput>
+}
+
+export type OutletUpdateWithoutRestaurantReservationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOutletStatusFieldUpdateOperationsInput | $Enums.OutletStatus
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoBannerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialMedia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
+  allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
+  userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
+  registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
+  documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutOutletNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutOutletNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutOutletNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOutletNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutOutletNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutOutletNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutOutletNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
+  promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
+  productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletUncheckedUpdateWithoutRestaurantReservationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOutletStatusFieldUpdateOperationsInput | $Enums.OutletStatus
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoBannerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialMedia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
+  allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
+  registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOutletNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOutletNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOutletNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutOutletNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutOutletNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOutletNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
+  promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
+  productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateManyOrganizationInput = {
@@ -5250,6 +7968,12 @@ export type OutletCreateManyOrganizationInput = {
   receiptFooter?: string | null
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
   allocationPolicy?: $Enums.AllocationPolicy | null
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
@@ -5277,6 +8001,12 @@ export type OutletUpdateWithoutOrganizationInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5302,6 +8032,12 @@ export type OutletUpdateWithoutOrganizationInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutOrganizationInput = {
@@ -5323,6 +8059,12 @@ export type OutletUncheckedUpdateWithoutOrganizationInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5348,6 +8090,12 @@ export type OutletUncheckedUpdateWithoutOrganizationInput = {
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateManyWithoutOrganizationInput = {
@@ -5369,6 +8117,12 @@ export type OutletUncheckedUpdateManyWithoutOrganizationInput = {
   receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
   allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5402,6 +8156,12 @@ export type OutletCountOutputType = {
   promotionScopes: number
   productPrices: number
   variantOutletPrices: number
+  restaurantSections: number
+  restaurantTables: number
+  restaurantReservations: number
+  kitchenStations: number
+  manufacturingOrders: number
+  foodWasteLogs: number
 }
 
 export type OutletCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5424,6 +8184,12 @@ export type OutletCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   promotionScopes?: boolean | OutletCountOutputTypeCountPromotionScopesArgs
   productPrices?: boolean | OutletCountOutputTypeCountProductPricesArgs
   variantOutletPrices?: boolean | OutletCountOutputTypeCountVariantOutletPricesArgs
+  restaurantSections?: boolean | OutletCountOutputTypeCountRestaurantSectionsArgs
+  restaurantTables?: boolean | OutletCountOutputTypeCountRestaurantTablesArgs
+  restaurantReservations?: boolean | OutletCountOutputTypeCountRestaurantReservationsArgs
+  kitchenStations?: boolean | OutletCountOutputTypeCountKitchenStationsArgs
+  manufacturingOrders?: boolean | OutletCountOutputTypeCountManufacturingOrdersArgs
+  foodWasteLogs?: boolean | OutletCountOutputTypeCountFoodWasteLogsArgs
 }
 
 /**
@@ -5569,6 +8335,48 @@ export type OutletCountOutputTypeCountVariantOutletPricesArgs<ExtArgs extends ru
   where?: Prisma.ProductVariantOutletPriceWhereInput
 }
 
+/**
+ * OutletCountOutputType without action
+ */
+export type OutletCountOutputTypeCountRestaurantSectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RestaurantSectionWhereInput
+}
+
+/**
+ * OutletCountOutputType without action
+ */
+export type OutletCountOutputTypeCountRestaurantTablesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RestaurantTableWhereInput
+}
+
+/**
+ * OutletCountOutputType without action
+ */
+export type OutletCountOutputTypeCountRestaurantReservationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RestaurantReservationWhereInput
+}
+
+/**
+ * OutletCountOutputType without action
+ */
+export type OutletCountOutputTypeCountKitchenStationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.KitchenStationWhereInput
+}
+
+/**
+ * OutletCountOutputType without action
+ */
+export type OutletCountOutputTypeCountManufacturingOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ManufacturingOrderWhereInput
+}
+
+/**
+ * OutletCountOutputType without action
+ */
+export type OutletCountOutputTypeCountFoodWasteLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FoodWasteLogWhereInput
+}
+
 
 export type OutletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -5590,6 +8398,12 @@ export type OutletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   receiptFooter?: boolean
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: boolean
+  restaurantPaymentTiming?: boolean
+  enableServiceCharge?: boolean
+  serviceChargeRate?: boolean
+  serviceChargeScope?: boolean
+  taxCalculationBase?: boolean
   allocationPolicy?: boolean
   allowNegativeStockMode?: boolean
   enableCustomerRating?: boolean
@@ -5616,6 +8430,12 @@ export type OutletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   promotionScopes?: boolean | Prisma.Outlet$promotionScopesArgs<ExtArgs>
   productPrices?: boolean | Prisma.Outlet$productPricesArgs<ExtArgs>
   variantOutletPrices?: boolean | Prisma.Outlet$variantOutletPricesArgs<ExtArgs>
+  restaurantSections?: boolean | Prisma.Outlet$restaurantSectionsArgs<ExtArgs>
+  restaurantTables?: boolean | Prisma.Outlet$restaurantTablesArgs<ExtArgs>
+  restaurantReservations?: boolean | Prisma.Outlet$restaurantReservationsArgs<ExtArgs>
+  kitchenStations?: boolean | Prisma.Outlet$kitchenStationsArgs<ExtArgs>
+  manufacturingOrders?: boolean | Prisma.Outlet$manufacturingOrdersArgs<ExtArgs>
+  foodWasteLogs?: boolean | Prisma.Outlet$foodWasteLogsArgs<ExtArgs>
   _count?: boolean | Prisma.OutletCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["outlet"]>
 
@@ -5641,6 +8461,12 @@ export type OutletSelectScalar = {
   receiptFooter?: boolean
   isDefault?: boolean
   isHeadquarters?: boolean
+  outletType?: boolean
+  restaurantPaymentTiming?: boolean
+  enableServiceCharge?: boolean
+  serviceChargeRate?: boolean
+  serviceChargeScope?: boolean
+  taxCalculationBase?: boolean
   allocationPolicy?: boolean
   allowNegativeStockMode?: boolean
   enableCustomerRating?: boolean
@@ -5649,7 +8475,7 @@ export type OutletSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OutletOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "status" | "timezone" | "logoUrl" | "promoMediaUrl" | "promoMediaType" | "promoBannerText" | "address" | "phone" | "email" | "website" | "socialMedia" | "receiptHeaderNotes" | "receiptFooter" | "isDefault" | "isHeadquarters" | "allocationPolicy" | "allowNegativeStockMode" | "enableCustomerRating" | "customerRatingTimeoutSeconds" | "createdAt" | "updatedAt", ExtArgs["result"]["outlet"]>
+export type OutletOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "status" | "timezone" | "logoUrl" | "promoMediaUrl" | "promoMediaType" | "promoBannerText" | "address" | "phone" | "email" | "website" | "socialMedia" | "receiptHeaderNotes" | "receiptFooter" | "isDefault" | "isHeadquarters" | "outletType" | "restaurantPaymentTiming" | "enableServiceCharge" | "serviceChargeRate" | "serviceChargeScope" | "taxCalculationBase" | "allocationPolicy" | "allowNegativeStockMode" | "enableCustomerRating" | "customerRatingTimeoutSeconds" | "createdAt" | "updatedAt", ExtArgs["result"]["outlet"]>
 export type OutletInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   userAccess?: boolean | Prisma.Outlet$userAccessArgs<ExtArgs>
@@ -5671,6 +8497,12 @@ export type OutletInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   promotionScopes?: boolean | Prisma.Outlet$promotionScopesArgs<ExtArgs>
   productPrices?: boolean | Prisma.Outlet$productPricesArgs<ExtArgs>
   variantOutletPrices?: boolean | Prisma.Outlet$variantOutletPricesArgs<ExtArgs>
+  restaurantSections?: boolean | Prisma.Outlet$restaurantSectionsArgs<ExtArgs>
+  restaurantTables?: boolean | Prisma.Outlet$restaurantTablesArgs<ExtArgs>
+  restaurantReservations?: boolean | Prisma.Outlet$restaurantReservationsArgs<ExtArgs>
+  kitchenStations?: boolean | Prisma.Outlet$kitchenStationsArgs<ExtArgs>
+  manufacturingOrders?: boolean | Prisma.Outlet$manufacturingOrdersArgs<ExtArgs>
+  foodWasteLogs?: boolean | Prisma.Outlet$foodWasteLogsArgs<ExtArgs>
   _count?: boolean | Prisma.OutletCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -5697,6 +8529,12 @@ export type $OutletPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     promotionScopes: Prisma.$PromotionOutletScopePayload<ExtArgs>[]
     productPrices: Prisma.$ProductOutletPricePayload<ExtArgs>[]
     variantOutletPrices: Prisma.$ProductVariantOutletPricePayload<ExtArgs>[]
+    restaurantSections: Prisma.$RestaurantSectionPayload<ExtArgs>[]
+    restaurantTables: Prisma.$RestaurantTablePayload<ExtArgs>[]
+    restaurantReservations: Prisma.$RestaurantReservationPayload<ExtArgs>[]
+    kitchenStations: Prisma.$KitchenStationPayload<ExtArgs>[]
+    manufacturingOrders: Prisma.$ManufacturingOrderPayload<ExtArgs>[]
+    foodWasteLogs: Prisma.$FoodWasteLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -5718,6 +8556,12 @@ export type $OutletPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     receiptFooter: string | null
     isDefault: boolean
     isHeadquarters: boolean
+    outletType: $Enums.OutletType
+    restaurantPaymentTiming: $Enums.RestaurantPaymentTiming
+    enableServiceCharge: boolean
+    serviceChargeRate: number
+    serviceChargeScope: $Enums.ServiceChargeScope
+    taxCalculationBase: $Enums.TaxCalculationBase
     allocationPolicy: $Enums.AllocationPolicy | null
     allowNegativeStockMode: string | null
     enableCustomerRating: boolean
@@ -6084,6 +8928,12 @@ export interface Prisma__OutletClient<T, Null = never, ExtArgs extends runtime.T
   promotionScopes<T extends Prisma.Outlet$promotionScopesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$promotionScopesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionOutletScopePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   productPrices<T extends Prisma.Outlet$productPricesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$productPricesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductOutletPricePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   variantOutletPrices<T extends Prisma.Outlet$variantOutletPricesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$variantOutletPricesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductVariantOutletPricePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  restaurantSections<T extends Prisma.Outlet$restaurantSectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$restaurantSectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RestaurantSectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  restaurantTables<T extends Prisma.Outlet$restaurantTablesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$restaurantTablesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RestaurantTablePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  restaurantReservations<T extends Prisma.Outlet$restaurantReservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$restaurantReservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RestaurantReservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  kitchenStations<T extends Prisma.Outlet$kitchenStationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$kitchenStationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KitchenStationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  manufacturingOrders<T extends Prisma.Outlet$manufacturingOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$manufacturingOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ManufacturingOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  foodWasteLogs<T extends Prisma.Outlet$foodWasteLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$foodWasteLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FoodWasteLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6132,6 +8982,12 @@ export interface OutletFieldRefs {
   readonly receiptFooter: Prisma.FieldRef<"Outlet", 'String'>
   readonly isDefault: Prisma.FieldRef<"Outlet", 'Boolean'>
   readonly isHeadquarters: Prisma.FieldRef<"Outlet", 'Boolean'>
+  readonly outletType: Prisma.FieldRef<"Outlet", 'OutletType'>
+  readonly restaurantPaymentTiming: Prisma.FieldRef<"Outlet", 'RestaurantPaymentTiming'>
+  readonly enableServiceCharge: Prisma.FieldRef<"Outlet", 'Boolean'>
+  readonly serviceChargeRate: Prisma.FieldRef<"Outlet", 'Float'>
+  readonly serviceChargeScope: Prisma.FieldRef<"Outlet", 'ServiceChargeScope'>
+  readonly taxCalculationBase: Prisma.FieldRef<"Outlet", 'TaxCalculationBase'>
   readonly allocationPolicy: Prisma.FieldRef<"Outlet", 'AllocationPolicy'>
   readonly allowNegativeStockMode: Prisma.FieldRef<"Outlet", 'String'>
   readonly enableCustomerRating: Prisma.FieldRef<"Outlet", 'Boolean'>
@@ -6934,6 +9790,150 @@ export type Outlet$variantOutletPricesArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.ProductVariantOutletPriceScalarFieldEnum | Prisma.ProductVariantOutletPriceScalarFieldEnum[]
+}
+
+/**
+ * Outlet.restaurantSections
+ */
+export type Outlet$restaurantSectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RestaurantSection
+   */
+  select?: Prisma.RestaurantSectionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RestaurantSection
+   */
+  omit?: Prisma.RestaurantSectionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RestaurantSectionInclude<ExtArgs> | null
+  where?: Prisma.RestaurantSectionWhereInput
+  orderBy?: Prisma.RestaurantSectionOrderByWithRelationInput | Prisma.RestaurantSectionOrderByWithRelationInput[]
+  cursor?: Prisma.RestaurantSectionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RestaurantSectionScalarFieldEnum | Prisma.RestaurantSectionScalarFieldEnum[]
+}
+
+/**
+ * Outlet.restaurantTables
+ */
+export type Outlet$restaurantTablesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RestaurantTable
+   */
+  select?: Prisma.RestaurantTableSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RestaurantTable
+   */
+  omit?: Prisma.RestaurantTableOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RestaurantTableInclude<ExtArgs> | null
+  where?: Prisma.RestaurantTableWhereInput
+  orderBy?: Prisma.RestaurantTableOrderByWithRelationInput | Prisma.RestaurantTableOrderByWithRelationInput[]
+  cursor?: Prisma.RestaurantTableWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RestaurantTableScalarFieldEnum | Prisma.RestaurantTableScalarFieldEnum[]
+}
+
+/**
+ * Outlet.restaurantReservations
+ */
+export type Outlet$restaurantReservationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RestaurantReservation
+   */
+  select?: Prisma.RestaurantReservationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RestaurantReservation
+   */
+  omit?: Prisma.RestaurantReservationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RestaurantReservationInclude<ExtArgs> | null
+  where?: Prisma.RestaurantReservationWhereInput
+  orderBy?: Prisma.RestaurantReservationOrderByWithRelationInput | Prisma.RestaurantReservationOrderByWithRelationInput[]
+  cursor?: Prisma.RestaurantReservationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RestaurantReservationScalarFieldEnum | Prisma.RestaurantReservationScalarFieldEnum[]
+}
+
+/**
+ * Outlet.kitchenStations
+ */
+export type Outlet$kitchenStationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the KitchenStation
+   */
+  select?: Prisma.KitchenStationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the KitchenStation
+   */
+  omit?: Prisma.KitchenStationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KitchenStationInclude<ExtArgs> | null
+  where?: Prisma.KitchenStationWhereInput
+  orderBy?: Prisma.KitchenStationOrderByWithRelationInput | Prisma.KitchenStationOrderByWithRelationInput[]
+  cursor?: Prisma.KitchenStationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.KitchenStationScalarFieldEnum | Prisma.KitchenStationScalarFieldEnum[]
+}
+
+/**
+ * Outlet.manufacturingOrders
+ */
+export type Outlet$manufacturingOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ManufacturingOrder
+   */
+  select?: Prisma.ManufacturingOrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ManufacturingOrder
+   */
+  omit?: Prisma.ManufacturingOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ManufacturingOrderInclude<ExtArgs> | null
+  where?: Prisma.ManufacturingOrderWhereInput
+  orderBy?: Prisma.ManufacturingOrderOrderByWithRelationInput | Prisma.ManufacturingOrderOrderByWithRelationInput[]
+  cursor?: Prisma.ManufacturingOrderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ManufacturingOrderScalarFieldEnum | Prisma.ManufacturingOrderScalarFieldEnum[]
+}
+
+/**
+ * Outlet.foodWasteLogs
+ */
+export type Outlet$foodWasteLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FoodWasteLog
+   */
+  select?: Prisma.FoodWasteLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FoodWasteLog
+   */
+  omit?: Prisma.FoodWasteLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FoodWasteLogInclude<ExtArgs> | null
+  where?: Prisma.FoodWasteLogWhereInput
+  orderBy?: Prisma.FoodWasteLogOrderByWithRelationInput | Prisma.FoodWasteLogOrderByWithRelationInput[]
+  cursor?: Prisma.FoodWasteLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FoodWasteLogScalarFieldEnum | Prisma.FoodWasteLogScalarFieldEnum[]
 }
 
 /**

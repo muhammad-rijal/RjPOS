@@ -4,6 +4,7 @@ import {
   IsEnum,
   IsInt,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsString,
   Min,
@@ -15,6 +16,26 @@ export enum OutletStatusEnum {
   TEMPORARILY_CLOSED = 'TEMPORARILY_CLOSED',
   COMING_SOON = 'COMING_SOON',
   INACTIVE = 'INACTIVE',
+}
+
+export enum OutletTypeEnum {
+  RETAIL = 'RETAIL',
+  RESTAURANT = 'RESTAURANT',
+}
+
+export enum RestaurantPaymentTimingEnum {
+  PAY_LATER = 'PAY_LATER',
+  PAY_FIRST = 'PAY_FIRST',
+}
+
+export enum ServiceChargeScopeEnum {
+  DINE_IN_ONLY = 'DINE_IN_ONLY',
+  DINE_IN_AND_TAKEAWAY = 'DINE_IN_AND_TAKEAWAY',
+}
+
+export enum TaxCalculationBaseEnum {
+  AFTER_SERVICE_CHARGE = 'AFTER_SERVICE_CHARGE',
+  BEFORE_SERVICE_CHARGE = 'BEFORE_SERVICE_CHARGE',
 }
 
 export enum WarehouseStatusEnum {
@@ -184,6 +205,37 @@ export class CreateOutletDto {
   @IsInt()
   @IsOptional()
   customerRatingTimeoutSeconds?: number;
+
+  @ApiPropertyOptional({ enum: OutletTypeEnum, default: OutletTypeEnum.RETAIL, description: 'Operational type of the outlet (RETAIL or RESTAURANT)' })
+  @IsEnum(OutletTypeEnum)
+  @IsOptional()
+  outletType?: OutletTypeEnum;
+
+  @ApiPropertyOptional({ enum: RestaurantPaymentTimingEnum, default: RestaurantPaymentTimingEnum.PAY_LATER, description: 'Restaurant payment timing mode (PAY_LATER / Open Bill vs PAY_FIRST / Counter Service)' })
+  @IsEnum(RestaurantPaymentTimingEnum)
+  @IsOptional()
+  restaurantPaymentTiming?: RestaurantPaymentTimingEnum;
+
+  @ApiPropertyOptional({ type: Boolean, default: false, description: 'Enable restaurant service charge' })
+  @IsBoolean()
+  @IsOptional()
+  enableServiceCharge?: boolean;
+
+  @ApiPropertyOptional({ type: Number, default: 0, description: 'Service charge percentage rate (e.g. 5 or 7.5)' })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  serviceChargeRate?: number;
+
+  @ApiPropertyOptional({ enum: ServiceChargeScopeEnum, default: ServiceChargeScopeEnum.DINE_IN_ONLY, description: 'Whether service charge applies to Dine-In only or Dine-In + Takeaway' })
+  @IsEnum(ServiceChargeScopeEnum)
+  @IsOptional()
+  serviceChargeScope?: ServiceChargeScopeEnum;
+
+  @ApiPropertyOptional({ enum: TaxCalculationBaseEnum, default: TaxCalculationBaseEnum.AFTER_SERVICE_CHARGE, description: 'Tax calculation base: AFTER_SERVICE_CHARGE (Subtotal - Discount + SC) or BEFORE_SERVICE_CHARGE (Subtotal - Discount)' })
+  @IsEnum(TaxCalculationBaseEnum)
+  @IsOptional()
+  taxCalculationBase?: TaxCalculationBaseEnum;
 }
 
 export class UpdateOutletDto {
@@ -291,6 +343,37 @@ export class UpdateOutletDto {
   @IsInt()
   @IsOptional()
   customerRatingTimeoutSeconds?: number;
+
+  @ApiPropertyOptional({ enum: OutletTypeEnum, description: 'Operational type of the outlet (RETAIL or RESTAURANT)' })
+  @IsEnum(OutletTypeEnum)
+  @IsOptional()
+  outletType?: OutletTypeEnum;
+
+  @ApiPropertyOptional({ enum: RestaurantPaymentTimingEnum, description: 'Restaurant payment timing mode (PAY_LATER vs PAY_FIRST)' })
+  @IsEnum(RestaurantPaymentTimingEnum)
+  @IsOptional()
+  restaurantPaymentTiming?: RestaurantPaymentTimingEnum;
+
+  @ApiPropertyOptional({ type: Boolean, description: 'Enable restaurant service charge' })
+  @IsBoolean()
+  @IsOptional()
+  enableServiceCharge?: boolean;
+
+  @ApiPropertyOptional({ type: Number, description: 'Service charge percentage rate (e.g. 5 or 7.5)' })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  serviceChargeRate?: number;
+
+  @ApiPropertyOptional({ enum: ServiceChargeScopeEnum, description: 'Whether service charge applies to Dine-In only or Dine-In + Takeaway' })
+  @IsEnum(ServiceChargeScopeEnum)
+  @IsOptional()
+  serviceChargeScope?: ServiceChargeScopeEnum;
+
+  @ApiPropertyOptional({ enum: TaxCalculationBaseEnum, description: 'Tax calculation base: AFTER_SERVICE_CHARGE or BEFORE_SERVICE_CHARGE' })
+  @IsEnum(TaxCalculationBaseEnum)
+  @IsOptional()
+  taxCalculationBase?: TaxCalculationBaseEnum;
 }
 
 export class CreateWarehouseDto {

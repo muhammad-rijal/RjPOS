@@ -112,6 +112,10 @@ enum StockMovementType {
   PO_RECEIPT
   POS_SALE
   POS_RETURN
+  MANUFACTURE_OUT
+  MANUFACTURE_IN
+  KITCHEN_CONSUME
+  FOOD_WASTE
 }
 
 enum ReservationStatus {
@@ -300,6 +304,107 @@ enum OtpPurpose {
   TRANSACTION_AUTHORIZATION
 }
 
+enum OutletType {
+  RETAIL
+  RESTAURANT
+}
+
+enum RestaurantPaymentTiming {
+  PAY_LATER
+  PAY_FIRST
+}
+
+enum ServiceChargeScope {
+  DINE_IN_ONLY
+  DINE_IN_AND_TAKEAWAY
+}
+
+enum TaxCalculationBase {
+  AFTER_SERVICE_CHARGE
+  BEFORE_SERVICE_CHARGE
+}
+
+enum ChannelBasePriceMode {
+  BASE_ONLY
+  BASE_PLUS_TAKEAWAY_FEE
+}
+
+enum DiningType {
+  DINE_IN
+  TAKE_AWAY
+  DELIVERY
+}
+
+enum TableOrderStatus {
+  DRAFT
+  ORDERED
+  SERVED
+  COMPLETED
+  CANCELLED
+}
+
+enum LineKitchenStatus {
+  UNSENT
+  SENT
+  COOKING
+  SERVED
+  VOIDED
+}
+
+enum TableShape {
+  RECTANGLE
+  SQUARE
+  ROUND
+}
+
+enum TableStatus {
+  AVAILABLE
+  OCCUPIED
+  RESERVED
+  CLEANING
+  BLOCKED
+}
+
+enum BomType {
+  KIT
+  MANUFACTURE
+}
+
+enum ManufacturingOrderStatus {
+  DRAFT
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum KitchenStationType {
+  KITCHEN
+  PRINT
+  CHECKER_PRINT
+}
+
+enum StockDeductTrigger {
+  ON_START_COOKING
+  ON_SEND_ORDER
+  ON_PAYMENT
+}
+
+enum KitchenItemStatus {
+  NEW
+  COOKING
+  DONE
+  CHECKED
+  VOIDED
+}
+
+enum TableReservationStatus {
+  PENDING
+  CONFIRMED
+  SEATED
+  CANCELLED
+  NO_SHOW
+}
+
 
 
 model Organization {
@@ -366,6 +471,13 @@ model Organization {
   loyaltyConfig     LoyaltyProgramConfig?
   loyaltyLedgers    LoyaltyPointLedger[]
   smtpConfig        SmtpConfig?
+  restaurantSections RestaurantSection[]
+  restaurantTables  RestaurantTable[]
+  restaurantReservations RestaurantReservation[]
+  kitchenStations   KitchenStation[]
+  boms              BillOfMaterial[]
+  manufacturingOrders ManufacturingOrder[]
+  foodWasteLogs     FoodWasteLog[]
 
   @@map("organizations")
 }
@@ -416,6 +528,11 @@ model User {
   salesReturns   SalesReturn[]
   salesReturnsApproved SalesReturn[]   @relation("SupervisorApprovedReturns")
   creditNotesApproved CreditNote[]     @relation("SupervisorApprovedCreditNotes")
+  waiterPosCarts    PosCart[]          @relation("WaiterPosCarts")
+  waiterSalesOrders SalesOrder[]       @relation("WaiterSalesOrders")
+  manufacturingCreated ManufacturingOrder[] @relation("MOCreatedBy")
+  foodWasteLogged   FoodWasteLog[]     @relation("FoodWasteLoggedBy")
+  createdReservations RestaurantReservation[] @relation("CreatedReservations")
 
   @@index([organizationId])
   @@index([defaultOutletId])
@@ -506,6 +623,12 @@ model Outlet {
   receiptFooter     String?            @db.Text
   isDefault         Boolean            @default(false)
   isHeadquarters    Boolean            @default(false)
+  outletType        OutletType         @default(RETAIL)
+  restaurantPaymentTiming RestaurantPaymentTiming @default(PAY_LATER)
+  enableServiceCharge Boolean          @default(false)
+  serviceChargeRate Float              @default(0)
+  serviceChargeScope ServiceChargeScope @default(DINE_IN_ONLY)
+  taxCalculationBase TaxCalculationBase @default(AFTER_SERVICE_CHARGE)
   allocationPolicy  AllocationPolicy?
   allowNegativeStockMode String?       @default("INHERIT") @db.VarChar(20)
   enableCustomerRating Boolean           @default(true)
@@ -532,6 +655,12 @@ model Outlet {
   promotionScopes   PromotionOutletScope[]
   productPrices     ProductOutletPrice[]
   variantOutletPrices ProductVariantOutletPrice[]
+  restaurantSections RestaurantSection[]
+  restaurantTables  RestaurantTable[]
+  restaurantReservations RestaurantReservation[]
+  kitchenStations   KitchenStation[]
+  manufacturingOrders ManufacturingOrder[]
+  foodWasteLogs     FoodWasteLog[]
 
   @@unique([organizationId, code])
   @@map("outlets")
@@ -577,6 +706,9 @@ model Warehouse {
   salesOrders     SalesOrder[]
   salesInvoices   SalesInvoice[]
   salesReturns    SalesReturn[]
+  kitchenStations KitchenStation[]
+  manufacturingOrders ManufacturingOrder[]
+  foodWasteLogs   FoodWasteLog[]
 
   @@unique([organizationId, code])
   @@map("warehouses")
@@ -671,6 +803,10 @@ model Uom {
   salesInvoiceLines  SalesInvoiceLine[]
   salesReturnLines   SalesReturnLine[]
   requisitionLines   StockRequisitionLine[]
+  bomItems           BillOfMaterialItem[]
+  bomOutputs         BillOfMaterialOutput[]
+  moLines            ManufacturingOrderLine[]
+  moOutputs          ManufacturingOrderOutput[]
 
   @@unique([organizationId, code])
   @@map("uoms")
@@ -699,6 +835,9 @@ model Product {
   isLotTracked      Boolean                @default(false)
   isExpiryTracked   Boolean                @default(false)
   hasVariants       Boolean                @default(false)
+  isAddon           Boolean                @default(false)
+  takeawayPackagingFee Float               @default(0)
+  shelfLifeDays     Int?                   @default(0)
   isArchived        Boolean                @default(false)
   archivedAt        DateTime?
   createdAt         DateTime               @default(now())
@@ -729,6 +868,12 @@ model Product {
   salesReturnLines  SalesReturnLine[]
   comboItems        ProductComboItem[]     @relation("ComboParent")
   partOfCombos      ProductComboItem[]     @relation("ComboComponent")
+  bomParent         BillOfMaterial?        @relation("BomFinishedProduct")
+  bomOutputs        BillOfMaterialOutput[] @relation("BomOutputProduct")
+  bomItems          BillOfMaterialItem[]   @relation("BomComponentProduct")
+  moLines           ManufacturingOrderLine[]
+  moOutputs         ManufacturingOrderOutput[]
+  foodWasteLogs     FoodWasteLog[]
 
   @@unique([organizationId, sku])
   @@unique([organizationId, barcode])
@@ -771,6 +916,7 @@ model ProductOutletPrice {
   minStock      Float?
   maxStock      Float?
   isActive      Boolean  @default(true)
+  isSoldOut     Boolean  @default(false)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   product       Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
@@ -926,6 +1072,10 @@ model ProductVariant {
   salesInvoiceLines SalesInvoiceLine[]
   salesReturnLines  SalesReturnLine[]
   outletPrices      ProductVariantOutletPrice[]
+  bomItems          BillOfMaterialItem[]
+  bomOutputs        BillOfMaterialOutput[]
+  moLines           ManufacturingOrderLine[]
+  moOutputs         ManufacturingOrderOutput[]
 
   @@unique([organizationId, sku])
   @@unique([organizationId, barcode])
@@ -1079,6 +1229,7 @@ model Customer {
   consolidatedBillings   ConsolidatedBilling[]
   promotionUsages        PromotionUsage[]
   loyaltyLedgers         LoyaltyPointLedger[]
+  restaurantReservations RestaurantReservation[]
 
   @@unique([organizationId, code])
   @@index([organizationId, status])
@@ -1175,12 +1326,13 @@ model Tax {
 }
 
 model SalesChannel {
-  id              String            @id @default(cuid())
+  id              String               @id @default(cuid())
   organizationId  String
-  code            String            @db.VarChar(50)
-  name            String            @db.VarChar(150)
-  channelType     SalesChannelType  @default(STORE)
-  markupPercent   Float             @default(0)
+  code            String               @db.VarChar(50)
+  name            String               @db.VarChar(150)
+  channelType     SalesChannelType     @default(STORE)
+  basePriceMode   ChannelBasePriceMode @default(BASE_ONLY)
+  markupPercent   Float                @default(0)
   markupAmount    Float             @default(0)
   taxId           String?
   isActive        Boolean           @default(true)
@@ -1742,17 +1894,24 @@ model PosCart {
   voucherCode           String?       @db.VarChar(100)
   loyaltyPointsRedeemed Float         @default(0)
   loyaltyDiscountAmount Float         @default(0)
+  diningType            DiningType?
+  tableId               String?
+  waiterUserId          String?
+  guestCount            Int?          @default(1)
+  customerName          String?       @db.VarChar(150)
   notes                 String?       @db.Text
   createdAt             DateTime      @default(now())
   updatedAt             DateTime      @updatedAt
-  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  outlet         Outlet        @relation(fields: [outletId], references: [id], onDelete: Restrict)
-  warehouse      Warehouse     @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
-  register       Register      @relation(fields: [registerId], references: [id], onDelete: Restrict)
-  cashier        User          @relation(fields: [cashierUserId], references: [id], onDelete: Restrict)
-  posSession     PosSession    @relation(fields: [posSessionId], references: [id], onDelete: Restrict)
-  customer       Customer?     @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  salesChannel   SalesChannel? @relation(fields: [salesChannelId], references: [id], onDelete: Restrict)
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet         Outlet           @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  warehouse      Warehouse        @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  register       Register         @relation(fields: [registerId], references: [id], onDelete: Restrict)
+  cashier        User             @relation(fields: [cashierUserId], references: [id], onDelete: Restrict)
+  posSession     PosSession       @relation(fields: [posSessionId], references: [id], onDelete: Restrict)
+  customer       Customer?        @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  salesChannel   SalesChannel?    @relation(fields: [salesChannelId], references: [id], onDelete: Restrict)
+  table          RestaurantTable? @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  waiter         User?            @relation("WaiterPosCarts", fields: [waiterUserId], references: [id], onDelete: SetNull)
   lines          PosCartLine[]
 
   @@unique([organizationId, cartNumber])
@@ -1760,26 +1919,31 @@ model PosCart {
 }
 
 model PosCartLine {
-  id             String          @id @default(cuid())
+  id             String            @id @default(cuid())
   cartId         String
   productId      String
   variantId      String?
   lotId          String?
   uomId          String
+  parentLineId   String?
   quantity       Float
-  unitPrice      Float           @default(0)
-  discountAmount Float           @default(0)
-  taxRate        Float           @default(0)
-  taxAmount      Float           @default(0)
-  subtotal       Float           @default(0)
-  notes          String?         @db.Text
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  cart           PosCart         @relation(fields: [cartId], references: [id], onDelete: Restrict)
-  product        Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
-  variant        ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
-  lot            ProductLot?     @relation(fields: [lotId], references: [id], onDelete: Restrict)
-  uom            Uom             @relation(fields: [uomId], references: [id], onDelete: Restrict)
+  unitPrice      Float             @default(0)
+  packagingFee   Float             @default(0)
+  discountAmount Float             @default(0)
+  taxRate        Float             @default(0)
+  taxAmount      Float             @default(0)
+  subtotal       Float             @default(0)
+  kitchenStatus  LineKitchenStatus @default(UNSENT)
+  kitchenNotes   String?           @db.VarChar(255)
+  batchRound     Int               @default(1)
+  notes          String?           @db.Text
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  cart           PosCart           @relation(fields: [cartId], references: [id], onDelete: Restrict)
+  product        Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant        ProductVariant?   @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  lot            ProductLot?       @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  uom            Uom               @relation(fields: [uomId], references: [id], onDelete: Restrict)
 
   @@map("pos_cart_lines")
 }
@@ -1798,8 +1962,16 @@ model SalesOrder {
   orderDate         DateTime          @default(now())
   status            SalesOrderStatus  @default(COMPLETED)
   orderType         SalesOrderType    @default(POS_DIRECT)
+  diningType        DiningType?
+  tableId           String?
+  waiterUserId      String?
+  guestCount        Int?              @default(1)
+  customerName      String?           @db.VarChar(150)
+  tableOrderStatus  TableOrderStatus?
   subtotal          Float             @default(0)
   discountAmount        Float             @default(0)
+  serviceChargeAmount   Float             @default(0)
+  packagingFeeAmount    Float             @default(0)
   taxAmount             Float             @default(0)
   roundingAmount        Float             @default(0)
   totalAmount           Float             @default(0)
@@ -1828,37 +2000,46 @@ model SalesOrder {
   cashier               User              @relation(fields: [cashierUserId], references: [id], onDelete: Restrict)
   customer              Customer?         @relation(fields: [customerId], references: [id], onDelete: Restrict)
   salesChannel          SalesChannel?     @relation(fields: [salesChannelId], references: [id], onDelete: Restrict)
+  table                 RestaurantTable?  @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  waiter                User?             @relation("WaiterSalesOrders", fields: [waiterUserId], references: [id], onDelete: SetNull)
   lines                 SalesOrderLine[]
   invoices              SalesInvoice[]
   payments              SalesPayment[]
   returns               SalesReturn[]
   promotionUsages       PromotionUsage[]
   loyaltyLedgers        LoyaltyPointLedger[]
+  kitchenTickets        KitchenTicket[]
 
   @@unique([organizationId, orderNumber])
   @@map("sales_orders")
 }
 
 model SalesOrderLine {
-  id             String          @id @default(cuid())
+  id             String            @id @default(cuid())
   salesOrderId   String
   productId      String
   variantId      String?
   lotId          String?
   uomId          String
+  parentLineId   String?
   quantity       Float
-  unitPrice      Float           @default(0)
-  unitCost       Float           @default(0)
-  discountAmount Float           @default(0)
-  taxRate        Float           @default(0)
-  taxAmount      Float           @default(0)
-  subtotal       Float           @default(0)
-  notes          String?         @db.Text
-  salesOrder     SalesOrder      @relation(fields: [salesOrderId], references: [id], onDelete: Restrict)
-  product        Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
-  variant        ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
-  lot            ProductLot?     @relation(fields: [lotId], references: [id], onDelete: Restrict)
-  uom            Uom             @relation(fields: [uomId], references: [id], onDelete: Restrict)
+  unitPrice      Float             @default(0)
+  packagingFee   Float             @default(0)
+  unitCost       Float             @default(0)
+  discountAmount Float             @default(0)
+  taxRate        Float             @default(0)
+  taxAmount      Float             @default(0)
+  subtotal       Float             @default(0)
+  kitchenStatus  LineKitchenStatus @default(UNSENT)
+  kitchenNotes   String?           @db.VarChar(255)
+  batchRound     Int               @default(1)
+  notes          String?           @db.Text
+  salesOrder     SalesOrder        @relation(fields: [salesOrderId], references: [id], onDelete: Restrict)
+  product        Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant        ProductVariant?   @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  lot            ProductLot?       @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  uom            Uom               @relation(fields: [uomId], references: [id], onDelete: Restrict)
+  ticketItems    KitchenTicketItem[]
 
   @@map("sales_order_lines")
 }
@@ -2387,5 +2568,308 @@ model LoyaltyPointLedger {
   @@index([organizationId, type])
   @@map("loyalty_point_ledgers")
 }
+
+// ==========================================
+// M12: RESTAURANT MODE, KDS & BoM MODELS
+// ==========================================
+
+model RestaurantSection {
+  id             String            @id @default(cuid())
+  organizationId String
+  outletId       String
+  name           String            @db.VarChar(100)
+  sortOrder      Int               @default(0)
+  isActive       Boolean           @default(true)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet         Outlet            @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  tables         RestaurantTable[]
+
+  @@index([organizationId, outletId])
+  @@map("restaurant_sections")
+}
+
+model RestaurantTable {
+  id             String            @id @default(cuid())
+  organizationId String
+  outletId       String
+  sectionId      String
+  code           String            @db.VarChar(50)
+  name           String?           @db.VarChar(100)
+  capacity       Int               @default(4)
+  shape          TableShape        @default(SQUARE)
+  posX           Float             @default(0)
+  posY           Float             @default(0)
+  width          Float             @default(80)
+  height         Float             @default(80)
+  status         TableStatus       @default(AVAILABLE)
+  currentOrderId String?           @db.VarChar(100)
+  occupiedSince  DateTime?
+  isActive       Boolean           @default(true)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet         Outlet            @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  section        RestaurantSection @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  posCarts       PosCart[]
+  orders         SalesOrder[]
+  reservations   RestaurantReservation[]
+
+  @@unique([outletId, code])
+  @@index([organizationId, outletId, status])
+  @@map("restaurant_tables")
+}
+
+model BillOfMaterial {
+  id                  String                 @id @default(cuid())
+  organizationId      String
+  code                String                 @db.VarChar(50)
+  name                String                 @db.VarChar(150)
+  bomType             BomType                @default(KIT)
+  productId           String?                @unique
+  yieldQuantity       Float                  @default(1)
+  expenseOnCompletion Boolean                @default(false)
+  notes               String?                @db.Text
+  isActive            Boolean                @default(true)
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+  organization        Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  product             Product?               @relation("BomFinishedProduct", fields: [productId], references: [id], onDelete: Restrict)
+  items               BillOfMaterialItem[]
+  outputs             BillOfMaterialOutput[]
+  manufacturingOrders ManufacturingOrder[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, bomType])
+  @@map("bill_of_materials")
+}
+
+model BillOfMaterialItem {
+  id        String          @id @default(cuid())
+  bomId     String
+  productId String
+  variantId String?
+  quantity  Float
+  uomId     String
+  notes     String?         @db.VarChar(255)
+  bom       BillOfMaterial  @relation(fields: [bomId], references: [id], onDelete: Cascade)
+  product   Product         @relation("BomComponentProduct", fields: [productId], references: [id], onDelete: Restrict)
+  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  uom       Uom             @relation(fields: [uomId], references: [id], onDelete: Restrict)
+
+  @@map("bill_of_material_items")
+}
+
+model BillOfMaterialOutput {
+  id                    String          @id @default(cuid())
+  bomId                 String
+  productId             String
+  variantId             String?
+  uomId                 String
+  targetQuantity        Float           @default(1)
+  costAllocationPercent Float           @default(100)
+  isByProduct           Boolean         @default(false)
+  bom                   BillOfMaterial  @relation(fields: [bomId], references: [id], onDelete: Cascade)
+  product               Product         @relation("BomOutputProduct", fields: [productId], references: [id], onDelete: Restrict)
+  variant               ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  uom                   Uom             @relation(fields: [uomId], references: [id], onDelete: Restrict)
+
+  @@map("bill_of_material_outputs")
+}
+
+model ManufacturingOrder {
+  id                  String                     @id @default(cuid())
+  organizationId      String
+  outletId            String
+  warehouseId         String
+  moNumber            String                     @db.VarChar(100)
+  bomId               String
+  status              ManufacturingOrderStatus   @default(DRAFT)
+  batchMultiplier     Float                      @default(1)
+  totalMaterialCost   Float                      @default(0)
+  expenseOnCompletion Boolean                    @default(false)
+  notes               String?                    @db.Text
+  createdById         String
+  completedAt         DateTime?
+  createdAt           DateTime                   @default(now())
+  updatedAt           DateTime                   @updatedAt
+  organization        Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet              Outlet                     @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  warehouse           Warehouse                  @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  bom                 BillOfMaterial             @relation(fields: [bomId], references: [id], onDelete: Restrict)
+  createdBy           User                       @relation("MOCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  lines               ManufacturingOrderLine[]
+  outputs             ManufacturingOrderOutput[]
+
+  @@unique([organizationId, moNumber])
+  @@index([organizationId, outletId, status])
+  @@map("manufacturing_orders")
+}
+
+model ManufacturingOrderLine {
+  id                   String             @id @default(cuid())
+  manufacturingOrderId String
+  productId            String
+  variantId            String?
+  uomId                String
+  qtyRequired          Float
+  qtyConsumed          Float              @default(0)
+  unitCost             Float              @default(0)
+  totalCost            Float              @default(0)
+  manufacturingOrder   ManufacturingOrder @relation(fields: [manufacturingOrderId], references: [id], onDelete: Cascade)
+  product              Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant              ProductVariant?    @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  uom                  Uom                @relation(fields: [uomId], references: [id], onDelete: Restrict)
+
+  @@map("manufacturing_order_lines")
+}
+
+model ManufacturingOrderOutput {
+  id                    String             @id @default(cuid())
+  manufacturingOrderId  String
+  productId             String
+  variantId             String?
+  uomId                 String
+  targetQuantity        Float              @default(1)
+  actualQuantity        Float              @default(1)
+  costAllocationPercent Float              @default(100)
+  allocatedTotalCost    Float              @default(0)
+  unitCost              Float              @default(0)
+  lotId                 String?
+  lotNumber             String?            @db.VarChar(100)
+  expiryDate            DateTime?
+  manufacturingOrder    ManufacturingOrder @relation(fields: [manufacturingOrderId], references: [id], onDelete: Cascade)
+  product               Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant               ProductVariant?    @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  uom                   Uom                @relation(fields: [uomId], references: [id], onDelete: Restrict)
+
+  @@map("manufacturing_order_outputs")
+}
+
+model KitchenStation {
+  id                  String             @id @default(cuid())
+  organizationId      String
+  outletId            String
+  warehouseId         String?
+  code                String             @db.VarChar(50)
+  name                String             @db.VarChar(100)
+  stationType         KitchenStationType @default(KITCHEN)
+  deductTrigger       StockDeductTrigger @default(ON_START_COOKING)
+  printerIp           String?            @db.VarChar(100)
+  printerPort         Int?               @default(9100)
+  includedCategoryIds Json?
+  excludedCategoryIds Json?
+  includedProductIds  Json?
+  excludedProductIds  Json?
+  isActive            Boolean            @default(true)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  organization        Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet              Outlet             @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  warehouse           Warehouse?         @relation(fields: [warehouseId], references: [id], onDelete: SetNull)
+  tickets             KitchenTicket[]
+
+  @@unique([outletId, code])
+  @@index([organizationId, outletId])
+  @@map("kitchen_stations")
+}
+
+model KitchenTicket {
+  id           String              @id @default(cuid())
+  salesOrderId String
+  stationId    String
+  ticketNumber String              @db.VarChar(100)
+  roundNumber  Int                 @default(1)
+  isAdditional Boolean             @default(false)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  salesOrder   SalesOrder          @relation(fields: [salesOrderId], references: [id], onDelete: Cascade)
+  station      KitchenStation      @relation(fields: [stationId], references: [id], onDelete: Restrict)
+  items        KitchenTicketItem[]
+
+  @@index([stationId, createdAt])
+  @@map("kitchen_tickets")
+}
+
+model KitchenTicketItem {
+  id               String            @id @default(cuid())
+  ticketId         String
+  salesOrderLineId String
+  productId        String
+  variantId        String?
+  parentLineId     String?
+  quantity         Float
+  notes            String?           @db.VarChar(255)
+  status           KitchenItemStatus @default(NEW)
+  cookingStartedAt DateTime?
+  doneAt           DateTime?
+  checkedAt        DateTime?
+  ticket           KitchenTicket     @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  salesOrderLine   SalesOrderLine    @relation(fields: [salesOrderLineId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, status])
+  @@map("kitchen_ticket_items")
+}
+
+model FoodWasteLog {
+  id             String       @id @default(cuid())
+  organizationId String
+  outletId       String
+  warehouseId    String?
+  salesOrderId   String?      @db.VarChar(100)
+  productId      String
+  variantId      String?      @db.VarChar(100)
+  quantity       Float
+  unitCost       Float        @default(0)
+  totalCost      Float        @default(0)
+  reason         String       @db.VarChar(255)
+  loggedByUserId String
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet         Outlet       @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  warehouse      Warehouse?   @relation(fields: [warehouseId], references: [id], onDelete: SetNull)
+  product        Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
+  loggedBy       User         @relation("FoodWasteLoggedBy", fields: [loggedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, outletId, createdAt])
+  @@map("food_waste_logs")
+}
+
+model RestaurantReservation {
+  id              String                 @id @default(cuid())
+  organizationId  String
+  outletId        String
+  tableId         String?
+  customerId      String?
+  reservationNo   String                 @db.VarChar(50)
+  customerName    String                 @db.VarChar(150)
+  customerPhone   String                 @db.VarChar(50)
+  customerEmail   String?                @db.VarChar(150)
+  reservationTime DateTime
+  durationMinutes Int                    @default(120)
+  guestCount      Int                    @default(2)
+  status          TableReservationStatus @default(CONFIRMED)
+  depositAmount   Float                  @default(0)
+  depositPaid     Boolean                @default(false)
+  notes           String?                @db.Text
+  specialRequests String?                @db.VarChar(255)
+  createdById     String?
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+
+  organization    Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet          Outlet                 @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  table           RestaurantTable?       @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  customer        Customer?              @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  createdBy       User?                  @relation("CreatedReservations", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, reservationNo])
+  @@index([organizationId, outletId, reservationTime])
+  @@index([tableId, reservationTime])
+  @@map("restaurant_reservations")
+}
+
+
 
 

@@ -624,6 +624,11 @@ export class CreateSalesChannelDto {
   @IsOptional()
   channelType?: 'STORE' | 'MARKETPLACE' | 'OTHER';
 
+  @ApiPropertyOptional({ enum: ['BASE_ONLY', 'BASE_PLUS_TAKEAWAY_FEE'], default: 'BASE_ONLY' })
+  @IsEnum(['BASE_ONLY', 'BASE_PLUS_TAKEAWAY_FEE'])
+  @IsOptional()
+  basePriceMode?: 'BASE_ONLY' | 'BASE_PLUS_TAKEAWAY_FEE';
+
   @ApiPropertyOptional({ type: Number, example: 5, default: 0, description: 'Channel markup percentage' })
   @IsNumber()
   @Min(0)
@@ -657,6 +662,11 @@ export class UpdateSalesChannelDto {
   @IsEnum(['STORE', 'MARKETPLACE', 'OTHER'])
   @IsOptional()
   channelType?: 'STORE' | 'MARKETPLACE' | 'OTHER';
+
+  @ApiPropertyOptional({ enum: ['BASE_ONLY', 'BASE_PLUS_TAKEAWAY_FEE'] })
+  @IsEnum(['BASE_ONLY', 'BASE_PLUS_TAKEAWAY_FEE'])
+  @IsOptional()
+  basePriceMode?: 'BASE_ONLY' | 'BASE_PLUS_TAKEAWAY_FEE';
 
   @ApiPropertyOptional({ type: Number, example: 7 })
   @IsNumber()

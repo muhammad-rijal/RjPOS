@@ -225,6 +225,16 @@ export class AddCartItemDto {
   @IsString()
   @IsOptional()
   notes?: string;
+
+  @ApiPropertyOptional({ type: String, example: 'cuid_parent_line_01', description: 'Parent Cart Line ID for Add-on / Modifier items' })
+  @IsString()
+  @IsOptional()
+  parentLineId?: string;
+
+  @ApiPropertyOptional({ type: String, example: 'Pedas level 3, kuah pisah', description: 'Kitchen special instructions' })
+  @IsString()
+  @IsOptional()
+  kitchenNotes?: string;
 }
 
 export class UpdateCartLineDto {
@@ -254,6 +264,82 @@ export class UpdateCartLineDto {
   @IsString()
   @IsOptional()
   notes?: string;
+
+  @ApiPropertyOptional({ type: String, example: 'cuid_parent_line_01', description: 'Updated parent line ID' })
+  @IsString()
+  @IsOptional()
+  parentLineId?: string | null;
+
+  @ApiPropertyOptional({ type: String, example: 'Tidak pakai bawang goreng', description: 'Updated kitchen notes' })
+  @IsString()
+  @IsOptional()
+  kitchenNotes?: string;
+}
+
+export class UpdateCartRestaurantContextDto {
+  @ApiPropertyOptional({ enum: ['DINE_IN', 'TAKE_AWAY', 'DELIVERY'], example: 'DINE_IN' })
+  @IsEnum(['DINE_IN', 'TAKE_AWAY', 'DELIVERY'])
+  @IsOptional()
+  diningType?: 'DINE_IN' | 'TAKE_AWAY' | 'DELIVERY';
+
+  @ApiPropertyOptional({ type: String, example: 'cuid_table_01', description: 'Restaurant Table ID or null' })
+  @IsString()
+  @IsOptional()
+  tableId?: string | null;
+
+  @ApiPropertyOptional({ type: Number, example: 4, description: 'Number of guests (Pax)' })
+  @IsNumber()
+  @IsOptional()
+  @Min(1)
+  guestCount?: number;
+
+  @ApiPropertyOptional({ type: String, example: 'Bpk. Budi / Antrean #12', description: 'Walk-in guest or queue name' })
+  @IsString()
+  @IsOptional()
+  customerName?: string | null;
+
+  @ApiPropertyOptional({ type: String, example: 'cuid_waiter_01', description: 'Waiter User ID' })
+  @IsString()
+  @IsOptional()
+  waiterUserId?: string | null;
+
+  @ApiPropertyOptional({ type: String, example: 'VIP Guest' })
+  @IsString()
+  @IsOptional()
+  notes?: string | null;
+}
+
+export class OpenTableCartDto {
+  @ApiPropertyOptional({ type: String, example: 'cuid_session_01', description: 'POS Session ID (optional if waiter uses active outlet session)' })
+  @IsString()
+  @IsOptional()
+  posSessionId?: string;
+
+  @ApiPropertyOptional({ type: String, example: 'cuid_outlet_01', description: 'Outlet ID' })
+  @IsString()
+  @IsOptional()
+  outletId?: string;
+
+  @ApiProperty({ type: String, example: 'cuid_table_01', description: 'Restaurant Table ID to open or resume' })
+  @IsString()
+  @IsNotEmpty()
+  tableId!: string;
+
+  @ApiPropertyOptional({ type: Number, example: 2, description: 'Guest count (Pax)' })
+  @IsNumber()
+  @IsOptional()
+  @Min(1)
+  guestCount?: number;
+
+  @ApiPropertyOptional({ type: String, example: 'Ibu Sari', description: 'Customer / Guest Name' })
+  @IsString()
+  @IsOptional()
+  customerName?: string;
+
+  @ApiPropertyOptional({ type: String, example: 'cuid_channel_01', description: 'Sales Channel ID' })
+  @IsString()
+  @IsOptional()
+  salesChannelId?: string;
 }
 
 

@@ -363,6 +363,9 @@ export class CatalogService {
     if (query?.hasVariants !== undefined) {
       where.hasVariants = String(query.hasVariants) === 'true' || query.hasVariants === true;
     }
+    if (query?.isAddon !== undefined && query.isAddon !== '') {
+      where.isAddon = String(query.isAddon) === 'true' || query.isAddon === true;
+    }
     if (query?.search) {
       where.OR = [
         { name: { contains: query.search } },
@@ -435,23 +438,60 @@ export class CatalogService {
               },
             },
           },
+          bomParent: {
+            include: {
+              items: {
+                include: {
+                  product: {
+                    include: {
+                      baseUom: true,
+                      stockBalances: stockBalancesWhere ? { where: stockBalancesWhere } : true,
+                    },
+                  },
+                },
+              },
+              outputs: true,
+            },
+          },
         },
       }),
       this.prisma.product.count({ where }),
     ]);
 
     const mappedItems = items.map((prod) => {
-      const outletPrice = query?.outletId
-        ? prod.outletPrices?.find((op) => op.outletId === query.outletId)?.sellingPrice
+      const activeOutletPriceObj = query?.outletId
+        ? prod.outletPrices?.find((op) => op.outletId === query.outletId)
         : (targetOutletScope && targetOutletScope.length > 0)
-        ? prod.outletPrices?.find((op) => targetOutletScope.includes(op.outletId))?.sellingPrice
+        ? prod.outletPrices?.find((op) => targetOutletScope.includes(op.outletId))
         : undefined;
+      const outletPrice = activeOutletPriceObj?.sellingPrice;
       const effectivePrice = outletPrice ?? prod.baseSellingPrice ?? 0;
+      const isSoldOut = Boolean(activeOutletPriceObj?.isSoldOut);
 
       let availableStock = 0;
       let quantityOnHand = 0;
+      const rawBomParent = (prod as any).bomParent;
+      const activeKitBom = rawBomParent && rawBomParent.bomType === 'KIT' && rawBomParent.isActive ? rawBomParent : null;
 
-      if (prod.type === 'COMBO' && prod.comboItems && prod.comboItems.length > 0) {
+      if (activeKitBom && activeKitBom.items && activeKitBom.items.length > 0) {
+        const compAvail = activeKitBom.items.map((bi: any) => {
+          const compStock = bi.product?.stockBalances?.reduce(
+            (sum: number, sb: any) => sum + (sb.qtyAvailable ?? sb.qtyOnHand ?? 0),
+            0,
+          ) ?? 0;
+          return bi.quantity > 0 ? Math.floor(compStock / bi.quantity) : 0;
+        });
+        availableStock = compAvail.length > 0 ? Math.min(...compAvail) : 0;
+
+        const compOnHand = activeKitBom.items.map((bi: any) => {
+          const compStock = bi.product?.stockBalances?.reduce(
+            (sum: number, sb: any) => sum + (sb.qtyOnHand ?? 0),
+            0,
+          ) ?? 0;
+          return bi.quantity > 0 ? Math.floor(compStock / bi.quantity) : 0;
+        });
+        quantityOnHand = compOnHand.length > 0 ? Math.min(...compOnHand) : 0;
+      } else if (prod.type === 'COMBO' && prod.comboItems && prod.comboItems.length > 0) {
         const compAvail = prod.comboItems.map((ci) => {
           const compStock = ci.componentProduct?.stockBalances?.reduce(
             (sum, sb) => sum + (sb.qtyAvailable ?? sb.qtyOnHand ?? 0),
@@ -503,6 +543,8 @@ export class CatalogService {
         baseSellingPrice: prod.baseSellingPrice,
         availableStock,
         quantityOnHand,
+        isSoldOut,
+        hasActiveKitBom: Boolean(activeKitBom),
         variants,
       };
     });
@@ -572,14 +614,49 @@ export class CatalogService {
             },
           },
         },
+        bomParent: {
+          include: {
+            items: {
+              include: {
+                product: {
+                  include: {
+                    baseUom: true,
+                    stockBalances: warehouseId ? { where: { warehouseId } } : true,
+                  },
+                },
+              },
+            },
+            outputs: true,
+          },
+        },
       },
     });
     if (!product) throw new NotFoundException(`Product with ID ${productId} not found`);
 
     let availableStock = 0;
     let quantityOnHand = 0;
+    const rawBomParent = (product as any).bomParent;
+    const activeKitBom = rawBomParent && rawBomParent.bomType === 'KIT' && rawBomParent.isActive ? rawBomParent : null;
 
-    if (product.type === 'COMBO' && product.comboItems && product.comboItems.length > 0) {
+    if (activeKitBom && activeKitBom.items && activeKitBom.items.length > 0) {
+      const compAvail = activeKitBom.items.map((bi: any) => {
+        const compStock = bi.product?.stockBalances?.reduce(
+          (sum: number, sb: any) => sum + (sb.qtyAvailable ?? sb.qtyOnHand ?? 0),
+          0,
+        ) ?? 0;
+        return bi.quantity > 0 ? Math.floor(compStock / bi.quantity) : 0;
+      });
+      availableStock = compAvail.length > 0 ? Math.min(...compAvail) : 0;
+
+      const compOnHand = activeKitBom.items.map((bi: any) => {
+        const compStock = bi.product?.stockBalances?.reduce(
+          (sum: number, sb: any) => sum + (sb.qtyOnHand ?? 0),
+          0,
+        ) ?? 0;
+        return bi.quantity > 0 ? Math.floor(compStock / bi.quantity) : 0;
+      });
+      quantityOnHand = compOnHand.length > 0 ? Math.min(...compOnHand) : 0;
+    } else if (product.type === 'COMBO' && product.comboItems && product.comboItems.length > 0) {
       const compAvail = product.comboItems.map((ci) => {
         const compStock = ci.componentProduct?.stockBalances?.reduce(
           (sum, sb) => sum + (sb.qtyAvailable ?? sb.qtyOnHand ?? 0),
@@ -903,6 +980,9 @@ export class CatalogService {
         allocationPolicy: (dto.allocationPolicy as any) ?? null,
         isLotTracked: dto.isLotTracked ? Boolean(dto.isLotTracked) : false,
         isExpiryTracked: dto.isExpiryTracked ? Boolean(dto.isExpiryTracked) : false,
+        isAddon: dto.isAddon ? Boolean(dto.isAddon) : false,
+        takeawayPackagingFee: dto.takeawayPackagingFee !== undefined ? Number(dto.takeawayPackagingFee) : 0,
+        shelfLifeDays: dto.shelfLifeDays !== undefined && dto.shelfLifeDays !== null ? Number(dto.shelfLifeDays) : null,
         isArchived: dto.isArchived !== undefined ? Boolean(dto.isArchived) : false,
         archivedAt: dto.isArchived ? new Date() : null,
         hasVariants: dto.hasVariants ? Boolean(dto.hasVariants) : false,
@@ -941,6 +1021,7 @@ export class CatalogService {
             minStock: op.minStock != null ? Number(op.minStock) : null,
             maxStock: op.maxStock != null ? Number(op.maxStock) : null,
             isActive: op.isActive !== undefined ? Boolean(op.isActive) : true,
+            isSoldOut: op.isSoldOut !== undefined ? Boolean(op.isSoldOut) : false,
           },
           update: {
             purchasePrice: op.purchasePrice != null ? Number(op.purchasePrice) : Number(dto.basePurchasePrice ?? 0),
@@ -952,6 +1033,7 @@ export class CatalogService {
             minStock: op.minStock != null ? Number(op.minStock) : null,
             maxStock: op.maxStock != null ? Number(op.maxStock) : null,
             isActive: op.isActive !== undefined ? Boolean(op.isActive) : true,
+            isSoldOut: op.isSoldOut !== undefined ? Boolean(op.isSoldOut) : undefined,
           },
         });
       }
@@ -1153,6 +1235,9 @@ export class CatalogService {
         purchaseTaxIds: (dto.purchaseTaxIds as any) ?? undefined,
         isLotTracked: dto.isLotTracked !== undefined ? Boolean(dto.isLotTracked) : undefined,
         isExpiryTracked: dto.isExpiryTracked !== undefined ? Boolean(dto.isExpiryTracked) : undefined,
+        isAddon: dto.isAddon !== undefined ? Boolean(dto.isAddon) : undefined,
+        takeawayPackagingFee: dto.takeawayPackagingFee !== undefined ? Number(dto.takeawayPackagingFee) : undefined,
+        shelfLifeDays: dto.shelfLifeDays !== undefined ? (dto.shelfLifeDays !== null ? Number(dto.shelfLifeDays) : null) : undefined,
         isArchived: dto.isArchived !== undefined ? Boolean(dto.isArchived) : undefined,
         archivedAt: dto.isArchived !== undefined ? (dto.isArchived ? new Date() : null) : undefined,
         hasVariants: dto.hasVariants !== undefined ? Boolean(dto.hasVariants) : undefined,
@@ -1197,6 +1282,7 @@ export class CatalogService {
             minStock: op.minStock != null ? Number(op.minStock) : null,
             maxStock: op.maxStock != null ? Number(op.maxStock) : null,
             isActive: op.isActive !== undefined ? Boolean(op.isActive) : true,
+            isSoldOut: op.isSoldOut !== undefined ? Boolean(op.isSoldOut) : false,
           },
           update: {
             purchasePrice: op.purchasePrice !== undefined ? (op.purchasePrice != null ? Number(op.purchasePrice) : null) : undefined,
@@ -1208,6 +1294,7 @@ export class CatalogService {
             minStock: op.minStock !== undefined ? (op.minStock != null ? Number(op.minStock) : null) : undefined,
             maxStock: op.maxStock !== undefined ? (op.maxStock != null ? Number(op.maxStock) : null) : undefined,
             isActive: op.isActive !== undefined ? Boolean(op.isActive) : undefined,
+            isSoldOut: op.isSoldOut !== undefined ? Boolean(op.isSoldOut) : undefined,
           },
         });
       }
@@ -1570,6 +1657,7 @@ export class CatalogService {
         minStock: dto.minStock !== undefined ? (dto.minStock !== null ? Number(dto.minStock) : null) : undefined,
         maxStock: dto.maxStock !== undefined ? (dto.maxStock !== null ? Number(dto.maxStock) : null) : undefined,
         isActive: dto.isActive !== undefined ? Boolean(dto.isActive) : undefined,
+        isSoldOut: dto.isSoldOut !== undefined ? Boolean(dto.isSoldOut) : undefined,
       },
       create: {
         productId,
@@ -1583,6 +1671,7 @@ export class CatalogService {
         minStock: dto.minStock !== undefined && dto.minStock !== null ? Number(dto.minStock) : null,
         maxStock: dto.maxStock !== undefined && dto.maxStock !== null ? Number(dto.maxStock) : null,
         isActive: dto.isActive !== undefined ? Boolean(dto.isActive) : true,
+        isSoldOut: dto.isSoldOut !== undefined ? Boolean(dto.isSoldOut) : false,
       },
       include: { outlet: true },
     });
@@ -1634,6 +1723,7 @@ export class CatalogService {
       else if (dto.fieldName === 'salesTaxIds') valueToCopy = product.salesTaxIds;
       else if (dto.fieldName === 'purchaseTaxIds') valueToCopy = product.purchaseTaxIds;
       else if (dto.fieldName === 'isActive') valueToCopy = true;
+      else if (dto.fieldName === 'isSoldOut') valueToCopy = false;
       else valueToCopy = null;
     }
 

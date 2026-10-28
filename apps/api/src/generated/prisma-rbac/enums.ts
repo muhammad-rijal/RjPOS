@@ -154,7 +154,11 @@ export const StockMovementType = {
   OPNAME_ADJUSTMENT: 'OPNAME_ADJUSTMENT',
   PO_RECEIPT: 'PO_RECEIPT',
   POS_SALE: 'POS_SALE',
-  POS_RETURN: 'POS_RETURN'
+  POS_RETURN: 'POS_RETURN',
+  MANUFACTURE_OUT: 'MANUFACTURE_OUT',
+  MANUFACTURE_IN: 'MANUFACTURE_IN',
+  KITCHEN_CONSUME: 'KITCHEN_CONSUME',
+  FOOD_WASTE: 'FOOD_WASTE'
 } as const
 
 export type StockMovementType = (typeof StockMovementType)[keyof typeof StockMovementType]
@@ -419,6 +423,155 @@ export const OtpPurpose = {
 } as const
 
 export type OtpPurpose = (typeof OtpPurpose)[keyof typeof OtpPurpose]
+
+
+export const OutletType = {
+  RETAIL: 'RETAIL',
+  RESTAURANT: 'RESTAURANT'
+} as const
+
+export type OutletType = (typeof OutletType)[keyof typeof OutletType]
+
+
+export const RestaurantPaymentTiming = {
+  PAY_LATER: 'PAY_LATER',
+  PAY_FIRST: 'PAY_FIRST'
+} as const
+
+export type RestaurantPaymentTiming = (typeof RestaurantPaymentTiming)[keyof typeof RestaurantPaymentTiming]
+
+
+export const ServiceChargeScope = {
+  DINE_IN_ONLY: 'DINE_IN_ONLY',
+  DINE_IN_AND_TAKEAWAY: 'DINE_IN_AND_TAKEAWAY'
+} as const
+
+export type ServiceChargeScope = (typeof ServiceChargeScope)[keyof typeof ServiceChargeScope]
+
+
+export const TaxCalculationBase = {
+  AFTER_SERVICE_CHARGE: 'AFTER_SERVICE_CHARGE',
+  BEFORE_SERVICE_CHARGE: 'BEFORE_SERVICE_CHARGE'
+} as const
+
+export type TaxCalculationBase = (typeof TaxCalculationBase)[keyof typeof TaxCalculationBase]
+
+
+export const ChannelBasePriceMode = {
+  BASE_ONLY: 'BASE_ONLY',
+  BASE_PLUS_TAKEAWAY_FEE: 'BASE_PLUS_TAKEAWAY_FEE'
+} as const
+
+export type ChannelBasePriceMode = (typeof ChannelBasePriceMode)[keyof typeof ChannelBasePriceMode]
+
+
+export const DiningType = {
+  DINE_IN: 'DINE_IN',
+  TAKE_AWAY: 'TAKE_AWAY',
+  DELIVERY: 'DELIVERY'
+} as const
+
+export type DiningType = (typeof DiningType)[keyof typeof DiningType]
+
+
+export const TableOrderStatus = {
+  DRAFT: 'DRAFT',
+  ORDERED: 'ORDERED',
+  SERVED: 'SERVED',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type TableOrderStatus = (typeof TableOrderStatus)[keyof typeof TableOrderStatus]
+
+
+export const LineKitchenStatus = {
+  UNSENT: 'UNSENT',
+  SENT: 'SENT',
+  COOKING: 'COOKING',
+  SERVED: 'SERVED',
+  VOIDED: 'VOIDED'
+} as const
+
+export type LineKitchenStatus = (typeof LineKitchenStatus)[keyof typeof LineKitchenStatus]
+
+
+export const TableShape = {
+  RECTANGLE: 'RECTANGLE',
+  SQUARE: 'SQUARE',
+  ROUND: 'ROUND'
+} as const
+
+export type TableShape = (typeof TableShape)[keyof typeof TableShape]
+
+
+export const TableStatus = {
+  AVAILABLE: 'AVAILABLE',
+  OCCUPIED: 'OCCUPIED',
+  RESERVED: 'RESERVED',
+  CLEANING: 'CLEANING',
+  BLOCKED: 'BLOCKED'
+} as const
+
+export type TableStatus = (typeof TableStatus)[keyof typeof TableStatus]
+
+
+export const BomType = {
+  KIT: 'KIT',
+  MANUFACTURE: 'MANUFACTURE'
+} as const
+
+export type BomType = (typeof BomType)[keyof typeof BomType]
+
+
+export const ManufacturingOrderStatus = {
+  DRAFT: 'DRAFT',
+  IN_PROGRESS: 'IN_PROGRESS',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type ManufacturingOrderStatus = (typeof ManufacturingOrderStatus)[keyof typeof ManufacturingOrderStatus]
+
+
+export const KitchenStationType = {
+  KITCHEN: 'KITCHEN',
+  PRINT: 'PRINT',
+  CHECKER_PRINT: 'CHECKER_PRINT'
+} as const
+
+export type KitchenStationType = (typeof KitchenStationType)[keyof typeof KitchenStationType]
+
+
+export const StockDeductTrigger = {
+  ON_START_COOKING: 'ON_START_COOKING',
+  ON_SEND_ORDER: 'ON_SEND_ORDER',
+  ON_PAYMENT: 'ON_PAYMENT'
+} as const
+
+export type StockDeductTrigger = (typeof StockDeductTrigger)[keyof typeof StockDeductTrigger]
+
+
+export const KitchenItemStatus = {
+  NEW: 'NEW',
+  COOKING: 'COOKING',
+  DONE: 'DONE',
+  CHECKED: 'CHECKED',
+  VOIDED: 'VOIDED'
+} as const
+
+export type KitchenItemStatus = (typeof KitchenItemStatus)[keyof typeof KitchenItemStatus]
+
+
+export const TableReservationStatus = {
+  PENDING: 'PENDING',
+  CONFIRMED: 'CONFIRMED',
+  SEATED: 'SEATED',
+  CANCELLED: 'CANCELLED',
+  NO_SHOW: 'NO_SHOW'
+} as const
+
+export type TableReservationStatus = (typeof TableReservationStatus)[keyof typeof TableReservationStatus]
 
 
 export const PromotionType = {

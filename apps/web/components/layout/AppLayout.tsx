@@ -58,6 +58,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
   }
 
+  // KDS Kiosk Mode: authenticated but 100% clean full-screen viewport (no sidebar/header)
+  if (pathname.startsWith('/restaurant/kds/kiosk')) {
+    return <>{children}</>;
+  }
+
   const isPosTerminal = pathname === '/pos';
 
   // Main authenticated application shell

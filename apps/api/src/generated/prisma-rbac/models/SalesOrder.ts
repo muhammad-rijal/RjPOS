@@ -26,8 +26,11 @@ export type AggregateSalesOrder = {
 }
 
 export type SalesOrderAvgAggregateOutputType = {
+  guestCount: number | null
   subtotal: number | null
   discountAmount: number | null
+  serviceChargeAmount: number | null
+  packagingFeeAmount: number | null
   taxAmount: number | null
   roundingAmount: number | null
   totalAmount: number | null
@@ -41,8 +44,11 @@ export type SalesOrderAvgAggregateOutputType = {
 }
 
 export type SalesOrderSumAggregateOutputType = {
+  guestCount: number | null
   subtotal: number | null
   discountAmount: number | null
+  serviceChargeAmount: number | null
+  packagingFeeAmount: number | null
   taxAmount: number | null
   roundingAmount: number | null
   totalAmount: number | null
@@ -69,8 +75,16 @@ export type SalesOrderMinAggregateOutputType = {
   orderDate: Date | null
   status: $Enums.SalesOrderStatus | null
   orderType: $Enums.SalesOrderType | null
+  diningType: $Enums.DiningType | null
+  tableId: string | null
+  waiterUserId: string | null
+  guestCount: number | null
+  customerName: string | null
+  tableOrderStatus: $Enums.TableOrderStatus | null
   subtotal: number | null
   discountAmount: number | null
+  serviceChargeAmount: number | null
+  packagingFeeAmount: number | null
   taxAmount: number | null
   roundingAmount: number | null
   totalAmount: number | null
@@ -107,8 +121,16 @@ export type SalesOrderMaxAggregateOutputType = {
   orderDate: Date | null
   status: $Enums.SalesOrderStatus | null
   orderType: $Enums.SalesOrderType | null
+  diningType: $Enums.DiningType | null
+  tableId: string | null
+  waiterUserId: string | null
+  guestCount: number | null
+  customerName: string | null
+  tableOrderStatus: $Enums.TableOrderStatus | null
   subtotal: number | null
   discountAmount: number | null
+  serviceChargeAmount: number | null
+  packagingFeeAmount: number | null
   taxAmount: number | null
   roundingAmount: number | null
   totalAmount: number | null
@@ -145,8 +167,16 @@ export type SalesOrderCountAggregateOutputType = {
   orderDate: number
   status: number
   orderType: number
+  diningType: number
+  tableId: number
+  waiterUserId: number
+  guestCount: number
+  customerName: number
+  tableOrderStatus: number
   subtotal: number
   discountAmount: number
+  serviceChargeAmount: number
+  packagingFeeAmount: number
   taxAmount: number
   roundingAmount: number
   totalAmount: number
@@ -172,8 +202,11 @@ export type SalesOrderCountAggregateOutputType = {
 
 
 export type SalesOrderAvgAggregateInputType = {
+  guestCount?: true
   subtotal?: true
   discountAmount?: true
+  serviceChargeAmount?: true
+  packagingFeeAmount?: true
   taxAmount?: true
   roundingAmount?: true
   totalAmount?: true
@@ -187,8 +220,11 @@ export type SalesOrderAvgAggregateInputType = {
 }
 
 export type SalesOrderSumAggregateInputType = {
+  guestCount?: true
   subtotal?: true
   discountAmount?: true
+  serviceChargeAmount?: true
+  packagingFeeAmount?: true
   taxAmount?: true
   roundingAmount?: true
   totalAmount?: true
@@ -215,8 +251,16 @@ export type SalesOrderMinAggregateInputType = {
   orderDate?: true
   status?: true
   orderType?: true
+  diningType?: true
+  tableId?: true
+  waiterUserId?: true
+  guestCount?: true
+  customerName?: true
+  tableOrderStatus?: true
   subtotal?: true
   discountAmount?: true
+  serviceChargeAmount?: true
+  packagingFeeAmount?: true
   taxAmount?: true
   roundingAmount?: true
   totalAmount?: true
@@ -253,8 +297,16 @@ export type SalesOrderMaxAggregateInputType = {
   orderDate?: true
   status?: true
   orderType?: true
+  diningType?: true
+  tableId?: true
+  waiterUserId?: true
+  guestCount?: true
+  customerName?: true
+  tableOrderStatus?: true
   subtotal?: true
   discountAmount?: true
+  serviceChargeAmount?: true
+  packagingFeeAmount?: true
   taxAmount?: true
   roundingAmount?: true
   totalAmount?: true
@@ -291,8 +343,16 @@ export type SalesOrderCountAggregateInputType = {
   orderDate?: true
   status?: true
   orderType?: true
+  diningType?: true
+  tableId?: true
+  waiterUserId?: true
+  guestCount?: true
+  customerName?: true
+  tableOrderStatus?: true
   subtotal?: true
   discountAmount?: true
+  serviceChargeAmount?: true
+  packagingFeeAmount?: true
   taxAmount?: true
   roundingAmount?: true
   totalAmount?: true
@@ -416,8 +476,16 @@ export type SalesOrderGroupByOutputType = {
   orderDate: Date
   status: $Enums.SalesOrderStatus
   orderType: $Enums.SalesOrderType
+  diningType: $Enums.DiningType | null
+  tableId: string | null
+  waiterUserId: string | null
+  guestCount: number | null
+  customerName: string | null
+  tableOrderStatus: $Enums.TableOrderStatus | null
   subtotal: number
   discountAmount: number
+  serviceChargeAmount: number
+  packagingFeeAmount: number
   taxAmount: number
   roundingAmount: number
   totalAmount: number
@@ -477,8 +545,16 @@ export type SalesOrderWhereInput = {
   orderDate?: Prisma.DateTimeFilter<"SalesOrder"> | Date | string
   status?: Prisma.EnumSalesOrderStatusFilter<"SalesOrder"> | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFilter<"SalesOrder"> | $Enums.SalesOrderType
+  diningType?: Prisma.EnumDiningTypeNullableFilter<"SalesOrder"> | $Enums.DiningType | null
+  tableId?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  waiterUserId?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  guestCount?: Prisma.IntNullableFilter<"SalesOrder"> | number | null
+  customerName?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  tableOrderStatus?: Prisma.EnumTableOrderStatusNullableFilter<"SalesOrder"> | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFilter<"SalesOrder"> | number
   discountAmount?: Prisma.FloatFilter<"SalesOrder"> | number
+  serviceChargeAmount?: Prisma.FloatFilter<"SalesOrder"> | number
+  packagingFeeAmount?: Prisma.FloatFilter<"SalesOrder"> | number
   taxAmount?: Prisma.FloatFilter<"SalesOrder"> | number
   roundingAmount?: Prisma.FloatFilter<"SalesOrder"> | number
   totalAmount?: Prisma.FloatFilter<"SalesOrder"> | number
@@ -507,12 +583,15 @@ export type SalesOrderWhereInput = {
   cashier?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
   salesChannel?: Prisma.XOR<Prisma.SalesChannelNullableScalarRelationFilter, Prisma.SalesChannelWhereInput> | null
+  table?: Prisma.XOR<Prisma.RestaurantTableNullableScalarRelationFilter, Prisma.RestaurantTableWhereInput> | null
+  waiter?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   lines?: Prisma.SalesOrderLineListRelationFilter
   invoices?: Prisma.SalesInvoiceListRelationFilter
   payments?: Prisma.SalesPaymentListRelationFilter
   returns?: Prisma.SalesReturnListRelationFilter
   promotionUsages?: Prisma.PromotionUsageListRelationFilter
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerListRelationFilter
+  kitchenTickets?: Prisma.KitchenTicketListRelationFilter
 }
 
 export type SalesOrderOrderByWithRelationInput = {
@@ -529,8 +608,16 @@ export type SalesOrderOrderByWithRelationInput = {
   orderDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   orderType?: Prisma.SortOrder
+  diningType?: Prisma.SortOrderInput | Prisma.SortOrder
+  tableId?: Prisma.SortOrderInput | Prisma.SortOrder
+  waiterUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  guestCount?: Prisma.SortOrderInput | Prisma.SortOrder
+  customerName?: Prisma.SortOrderInput | Prisma.SortOrder
+  tableOrderStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
+  serviceChargeAmount?: Prisma.SortOrder
+  packagingFeeAmount?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
   roundingAmount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
@@ -559,12 +646,15 @@ export type SalesOrderOrderByWithRelationInput = {
   cashier?: Prisma.UserOrderByWithRelationInput
   customer?: Prisma.CustomerOrderByWithRelationInput
   salesChannel?: Prisma.SalesChannelOrderByWithRelationInput
+  table?: Prisma.RestaurantTableOrderByWithRelationInput
+  waiter?: Prisma.UserOrderByWithRelationInput
   lines?: Prisma.SalesOrderLineOrderByRelationAggregateInput
   invoices?: Prisma.SalesInvoiceOrderByRelationAggregateInput
   payments?: Prisma.SalesPaymentOrderByRelationAggregateInput
   returns?: Prisma.SalesReturnOrderByRelationAggregateInput
   promotionUsages?: Prisma.PromotionUsageOrderByRelationAggregateInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerOrderByRelationAggregateInput
+  kitchenTickets?: Prisma.KitchenTicketOrderByRelationAggregateInput
   _relevance?: Prisma.SalesOrderOrderByRelevanceInput
 }
 
@@ -586,8 +676,16 @@ export type SalesOrderWhereUniqueInput = Prisma.AtLeast<{
   orderDate?: Prisma.DateTimeFilter<"SalesOrder"> | Date | string
   status?: Prisma.EnumSalesOrderStatusFilter<"SalesOrder"> | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFilter<"SalesOrder"> | $Enums.SalesOrderType
+  diningType?: Prisma.EnumDiningTypeNullableFilter<"SalesOrder"> | $Enums.DiningType | null
+  tableId?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  waiterUserId?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  guestCount?: Prisma.IntNullableFilter<"SalesOrder"> | number | null
+  customerName?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  tableOrderStatus?: Prisma.EnumTableOrderStatusNullableFilter<"SalesOrder"> | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFilter<"SalesOrder"> | number
   discountAmount?: Prisma.FloatFilter<"SalesOrder"> | number
+  serviceChargeAmount?: Prisma.FloatFilter<"SalesOrder"> | number
+  packagingFeeAmount?: Prisma.FloatFilter<"SalesOrder"> | number
   taxAmount?: Prisma.FloatFilter<"SalesOrder"> | number
   roundingAmount?: Prisma.FloatFilter<"SalesOrder"> | number
   totalAmount?: Prisma.FloatFilter<"SalesOrder"> | number
@@ -616,12 +714,15 @@ export type SalesOrderWhereUniqueInput = Prisma.AtLeast<{
   cashier?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
   salesChannel?: Prisma.XOR<Prisma.SalesChannelNullableScalarRelationFilter, Prisma.SalesChannelWhereInput> | null
+  table?: Prisma.XOR<Prisma.RestaurantTableNullableScalarRelationFilter, Prisma.RestaurantTableWhereInput> | null
+  waiter?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   lines?: Prisma.SalesOrderLineListRelationFilter
   invoices?: Prisma.SalesInvoiceListRelationFilter
   payments?: Prisma.SalesPaymentListRelationFilter
   returns?: Prisma.SalesReturnListRelationFilter
   promotionUsages?: Prisma.PromotionUsageListRelationFilter
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerListRelationFilter
+  kitchenTickets?: Prisma.KitchenTicketListRelationFilter
 }, "id" | "organizationId_orderNumber">
 
 export type SalesOrderOrderByWithAggregationInput = {
@@ -638,8 +739,16 @@ export type SalesOrderOrderByWithAggregationInput = {
   orderDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   orderType?: Prisma.SortOrder
+  diningType?: Prisma.SortOrderInput | Prisma.SortOrder
+  tableId?: Prisma.SortOrderInput | Prisma.SortOrder
+  waiterUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  guestCount?: Prisma.SortOrderInput | Prisma.SortOrder
+  customerName?: Prisma.SortOrderInput | Prisma.SortOrder
+  tableOrderStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
+  serviceChargeAmount?: Prisma.SortOrder
+  packagingFeeAmount?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
   roundingAmount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
@@ -684,8 +793,16 @@ export type SalesOrderScalarWhereWithAggregatesInput = {
   orderDate?: Prisma.DateTimeWithAggregatesFilter<"SalesOrder"> | Date | string
   status?: Prisma.EnumSalesOrderStatusWithAggregatesFilter<"SalesOrder"> | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeWithAggregatesFilter<"SalesOrder"> | $Enums.SalesOrderType
+  diningType?: Prisma.EnumDiningTypeNullableWithAggregatesFilter<"SalesOrder"> | $Enums.DiningType | null
+  tableId?: Prisma.StringNullableWithAggregatesFilter<"SalesOrder"> | string | null
+  waiterUserId?: Prisma.StringNullableWithAggregatesFilter<"SalesOrder"> | string | null
+  guestCount?: Prisma.IntNullableWithAggregatesFilter<"SalesOrder"> | number | null
+  customerName?: Prisma.StringNullableWithAggregatesFilter<"SalesOrder"> | string | null
+  tableOrderStatus?: Prisma.EnumTableOrderStatusNullableWithAggregatesFilter<"SalesOrder"> | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatWithAggregatesFilter<"SalesOrder"> | number
   discountAmount?: Prisma.FloatWithAggregatesFilter<"SalesOrder"> | number
+  serviceChargeAmount?: Prisma.FloatWithAggregatesFilter<"SalesOrder"> | number
+  packagingFeeAmount?: Prisma.FloatWithAggregatesFilter<"SalesOrder"> | number
   taxAmount?: Prisma.FloatWithAggregatesFilter<"SalesOrder"> | number
   roundingAmount?: Prisma.FloatWithAggregatesFilter<"SalesOrder"> | number
   totalAmount?: Prisma.FloatWithAggregatesFilter<"SalesOrder"> | number
@@ -714,8 +831,14 @@ export type SalesOrderCreateInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -744,12 +867,15 @@ export type SalesOrderCreateInput = {
   cashier: Prisma.UserCreateNestedOneWithoutSalesOrdersInput
   customer?: Prisma.CustomerCreateNestedOneWithoutSalesOrdersInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutSalesOrdersInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutOrdersInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterSalesOrdersInput
   lines?: Prisma.SalesOrderLineCreateNestedManyWithoutSalesOrderInput
   invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderUncheckedCreateInput = {
@@ -766,8 +892,16 @@ export type SalesOrderUncheckedCreateInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -794,6 +928,7 @@ export type SalesOrderUncheckedCreateInput = {
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderUpdateInput = {
@@ -802,8 +937,14 @@ export type SalesOrderUpdateInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -832,12 +973,15 @@ export type SalesOrderUpdateInput = {
   cashier?: Prisma.UserUpdateOneRequiredWithoutSalesOrdersNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutSalesOrdersNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutSalesOrdersNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutOrdersNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterSalesOrdersNestedInput
   lines?: Prisma.SalesOrderLineUpdateManyWithoutSalesOrderNestedInput
   invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateInput = {
@@ -854,8 +998,16 @@ export type SalesOrderUncheckedUpdateInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -882,6 +1034,7 @@ export type SalesOrderUncheckedUpdateInput = {
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderCreateManyInput = {
@@ -898,8 +1051,16 @@ export type SalesOrderCreateManyInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -928,8 +1089,14 @@ export type SalesOrderUpdateManyMutationInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -966,8 +1133,16 @@ export type SalesOrderUncheckedUpdateManyInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1025,8 +1200,16 @@ export type SalesOrderCountOrderByAggregateInput = {
   orderDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   orderType?: Prisma.SortOrder
+  diningType?: Prisma.SortOrder
+  tableId?: Prisma.SortOrder
+  waiterUserId?: Prisma.SortOrder
+  guestCount?: Prisma.SortOrder
+  customerName?: Prisma.SortOrder
+  tableOrderStatus?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
+  serviceChargeAmount?: Prisma.SortOrder
+  packagingFeeAmount?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
   roundingAmount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
@@ -1050,8 +1233,11 @@ export type SalesOrderCountOrderByAggregateInput = {
 }
 
 export type SalesOrderAvgOrderByAggregateInput = {
+  guestCount?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
+  serviceChargeAmount?: Prisma.SortOrder
+  packagingFeeAmount?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
   roundingAmount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
@@ -1078,8 +1264,16 @@ export type SalesOrderMaxOrderByAggregateInput = {
   orderDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   orderType?: Prisma.SortOrder
+  diningType?: Prisma.SortOrder
+  tableId?: Prisma.SortOrder
+  waiterUserId?: Prisma.SortOrder
+  guestCount?: Prisma.SortOrder
+  customerName?: Prisma.SortOrder
+  tableOrderStatus?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
+  serviceChargeAmount?: Prisma.SortOrder
+  packagingFeeAmount?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
   roundingAmount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
@@ -1116,8 +1310,16 @@ export type SalesOrderMinOrderByAggregateInput = {
   orderDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   orderType?: Prisma.SortOrder
+  diningType?: Prisma.SortOrder
+  tableId?: Prisma.SortOrder
+  waiterUserId?: Prisma.SortOrder
+  guestCount?: Prisma.SortOrder
+  customerName?: Prisma.SortOrder
+  tableOrderStatus?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
+  serviceChargeAmount?: Prisma.SortOrder
+  packagingFeeAmount?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
   roundingAmount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
@@ -1141,8 +1343,11 @@ export type SalesOrderMinOrderByAggregateInput = {
 }
 
 export type SalesOrderSumOrderByAggregateInput = {
+  guestCount?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
+  serviceChargeAmount?: Prisma.SortOrder
+  packagingFeeAmount?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
   roundingAmount?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
@@ -1214,10 +1419,24 @@ export type SalesOrderCreateNestedManyWithoutCashierInput = {
   connect?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
 }
 
+export type SalesOrderCreateNestedManyWithoutWaiterInput = {
+  create?: Prisma.XOR<Prisma.SalesOrderCreateWithoutWaiterInput, Prisma.SalesOrderUncheckedCreateWithoutWaiterInput> | Prisma.SalesOrderCreateWithoutWaiterInput[] | Prisma.SalesOrderUncheckedCreateWithoutWaiterInput[]
+  connectOrCreate?: Prisma.SalesOrderCreateOrConnectWithoutWaiterInput | Prisma.SalesOrderCreateOrConnectWithoutWaiterInput[]
+  createMany?: Prisma.SalesOrderCreateManyWaiterInputEnvelope
+  connect?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
+}
+
 export type SalesOrderUncheckedCreateNestedManyWithoutCashierInput = {
   create?: Prisma.XOR<Prisma.SalesOrderCreateWithoutCashierInput, Prisma.SalesOrderUncheckedCreateWithoutCashierInput> | Prisma.SalesOrderCreateWithoutCashierInput[] | Prisma.SalesOrderUncheckedCreateWithoutCashierInput[]
   connectOrCreate?: Prisma.SalesOrderCreateOrConnectWithoutCashierInput | Prisma.SalesOrderCreateOrConnectWithoutCashierInput[]
   createMany?: Prisma.SalesOrderCreateManyCashierInputEnvelope
+  connect?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
+}
+
+export type SalesOrderUncheckedCreateNestedManyWithoutWaiterInput = {
+  create?: Prisma.XOR<Prisma.SalesOrderCreateWithoutWaiterInput, Prisma.SalesOrderUncheckedCreateWithoutWaiterInput> | Prisma.SalesOrderCreateWithoutWaiterInput[] | Prisma.SalesOrderUncheckedCreateWithoutWaiterInput[]
+  connectOrCreate?: Prisma.SalesOrderCreateOrConnectWithoutWaiterInput | Prisma.SalesOrderCreateOrConnectWithoutWaiterInput[]
+  createMany?: Prisma.SalesOrderCreateManyWaiterInputEnvelope
   connect?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
 }
 
@@ -1235,6 +1454,20 @@ export type SalesOrderUpdateManyWithoutCashierNestedInput = {
   deleteMany?: Prisma.SalesOrderScalarWhereInput | Prisma.SalesOrderScalarWhereInput[]
 }
 
+export type SalesOrderUpdateManyWithoutWaiterNestedInput = {
+  create?: Prisma.XOR<Prisma.SalesOrderCreateWithoutWaiterInput, Prisma.SalesOrderUncheckedCreateWithoutWaiterInput> | Prisma.SalesOrderCreateWithoutWaiterInput[] | Prisma.SalesOrderUncheckedCreateWithoutWaiterInput[]
+  connectOrCreate?: Prisma.SalesOrderCreateOrConnectWithoutWaiterInput | Prisma.SalesOrderCreateOrConnectWithoutWaiterInput[]
+  upsert?: Prisma.SalesOrderUpsertWithWhereUniqueWithoutWaiterInput | Prisma.SalesOrderUpsertWithWhereUniqueWithoutWaiterInput[]
+  createMany?: Prisma.SalesOrderCreateManyWaiterInputEnvelope
+  set?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
+  disconnect?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
+  delete?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
+  connect?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
+  update?: Prisma.SalesOrderUpdateWithWhereUniqueWithoutWaiterInput | Prisma.SalesOrderUpdateWithWhereUniqueWithoutWaiterInput[]
+  updateMany?: Prisma.SalesOrderUpdateManyWithWhereWithoutWaiterInput | Prisma.SalesOrderUpdateManyWithWhereWithoutWaiterInput[]
+  deleteMany?: Prisma.SalesOrderScalarWhereInput | Prisma.SalesOrderScalarWhereInput[]
+}
+
 export type SalesOrderUncheckedUpdateManyWithoutCashierNestedInput = {
   create?: Prisma.XOR<Prisma.SalesOrderCreateWithoutCashierInput, Prisma.SalesOrderUncheckedCreateWithoutCashierInput> | Prisma.SalesOrderCreateWithoutCashierInput[] | Prisma.SalesOrderUncheckedCreateWithoutCashierInput[]
   connectOrCreate?: Prisma.SalesOrderCreateOrConnectWithoutCashierInput | Prisma.SalesOrderCreateOrConnectWithoutCashierInput[]
@@ -1246,6 +1479,20 @@ export type SalesOrderUncheckedUpdateManyWithoutCashierNestedInput = {
   connect?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
   update?: Prisma.SalesOrderUpdateWithWhereUniqueWithoutCashierInput | Prisma.SalesOrderUpdateWithWhereUniqueWithoutCashierInput[]
   updateMany?: Prisma.SalesOrderUpdateManyWithWhereWithoutCashierInput | Prisma.SalesOrderUpdateManyWithWhereWithoutCashierInput[]
+  deleteMany?: Prisma.SalesOrderScalarWhereInput | Prisma.SalesOrderScalarWhereInput[]
+}
+
+export type SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput = {
+  create?: Prisma.XOR<Prisma.SalesOrderCreateWithoutWaiterInput, Prisma.SalesOrderUncheckedCreateWithoutWaiterInput> | Prisma.SalesOrderCreateWithoutWaiterInput[] | Prisma.SalesOrderUncheckedCreateWithoutWaiterInput[]
+  connectOrCreate?: Prisma.SalesOrderCreateOrConnectWithoutWaiterInput | Prisma.SalesOrderCreateOrConnectWithoutWaiterInput[]
+  upsert?: Prisma.SalesOrderUpsertWithWhereUniqueWithoutWaiterInput | Prisma.SalesOrderUpsertWithWhereUniqueWithoutWaiterInput[]
+  createMany?: Prisma.SalesOrderCreateManyWaiterInputEnvelope
+  set?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
+  disconnect?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
+  delete?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
+  connect?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
+  update?: Prisma.SalesOrderUpdateWithWhereUniqueWithoutWaiterInput | Prisma.SalesOrderUpdateWithWhereUniqueWithoutWaiterInput[]
+  updateMany?: Prisma.SalesOrderUpdateManyWithWhereWithoutWaiterInput | Prisma.SalesOrderUpdateManyWithWhereWithoutWaiterInput[]
   deleteMany?: Prisma.SalesOrderScalarWhereInput | Prisma.SalesOrderScalarWhereInput[]
 }
 
@@ -1509,16 +1756,12 @@ export type EnumSalesOrderTypeFieldUpdateOperationsInput = {
   set?: $Enums.SalesOrderType
 }
 
-export type EnumPaymentStatusFieldUpdateOperationsInput = {
-  set?: $Enums.PaymentStatus
+export type NullableEnumTableOrderStatusFieldUpdateOperationsInput = {
+  set?: $Enums.TableOrderStatus | null
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
+export type EnumPaymentStatusFieldUpdateOperationsInput = {
+  set?: $Enums.PaymentStatus
 }
 
 export type SalesOrderCreateNestedOneWithoutLinesInput = {
@@ -1613,14 +1856,76 @@ export type SalesOrderUpdateOneWithoutLoyaltyLedgersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SalesOrderUpdateToOneWithWhereWithoutLoyaltyLedgersInput, Prisma.SalesOrderUpdateWithoutLoyaltyLedgersInput>, Prisma.SalesOrderUncheckedUpdateWithoutLoyaltyLedgersInput>
 }
 
+export type SalesOrderCreateNestedManyWithoutTableInput = {
+  create?: Prisma.XOR<Prisma.SalesOrderCreateWithoutTableInput, Prisma.SalesOrderUncheckedCreateWithoutTableInput> | Prisma.SalesOrderCreateWithoutTableInput[] | Prisma.SalesOrderUncheckedCreateWithoutTableInput[]
+  connectOrCreate?: Prisma.SalesOrderCreateOrConnectWithoutTableInput | Prisma.SalesOrderCreateOrConnectWithoutTableInput[]
+  createMany?: Prisma.SalesOrderCreateManyTableInputEnvelope
+  connect?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
+}
+
+export type SalesOrderUncheckedCreateNestedManyWithoutTableInput = {
+  create?: Prisma.XOR<Prisma.SalesOrderCreateWithoutTableInput, Prisma.SalesOrderUncheckedCreateWithoutTableInput> | Prisma.SalesOrderCreateWithoutTableInput[] | Prisma.SalesOrderUncheckedCreateWithoutTableInput[]
+  connectOrCreate?: Prisma.SalesOrderCreateOrConnectWithoutTableInput | Prisma.SalesOrderCreateOrConnectWithoutTableInput[]
+  createMany?: Prisma.SalesOrderCreateManyTableInputEnvelope
+  connect?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
+}
+
+export type SalesOrderUpdateManyWithoutTableNestedInput = {
+  create?: Prisma.XOR<Prisma.SalesOrderCreateWithoutTableInput, Prisma.SalesOrderUncheckedCreateWithoutTableInput> | Prisma.SalesOrderCreateWithoutTableInput[] | Prisma.SalesOrderUncheckedCreateWithoutTableInput[]
+  connectOrCreate?: Prisma.SalesOrderCreateOrConnectWithoutTableInput | Prisma.SalesOrderCreateOrConnectWithoutTableInput[]
+  upsert?: Prisma.SalesOrderUpsertWithWhereUniqueWithoutTableInput | Prisma.SalesOrderUpsertWithWhereUniqueWithoutTableInput[]
+  createMany?: Prisma.SalesOrderCreateManyTableInputEnvelope
+  set?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
+  disconnect?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
+  delete?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
+  connect?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
+  update?: Prisma.SalesOrderUpdateWithWhereUniqueWithoutTableInput | Prisma.SalesOrderUpdateWithWhereUniqueWithoutTableInput[]
+  updateMany?: Prisma.SalesOrderUpdateManyWithWhereWithoutTableInput | Prisma.SalesOrderUpdateManyWithWhereWithoutTableInput[]
+  deleteMany?: Prisma.SalesOrderScalarWhereInput | Prisma.SalesOrderScalarWhereInput[]
+}
+
+export type SalesOrderUncheckedUpdateManyWithoutTableNestedInput = {
+  create?: Prisma.XOR<Prisma.SalesOrderCreateWithoutTableInput, Prisma.SalesOrderUncheckedCreateWithoutTableInput> | Prisma.SalesOrderCreateWithoutTableInput[] | Prisma.SalesOrderUncheckedCreateWithoutTableInput[]
+  connectOrCreate?: Prisma.SalesOrderCreateOrConnectWithoutTableInput | Prisma.SalesOrderCreateOrConnectWithoutTableInput[]
+  upsert?: Prisma.SalesOrderUpsertWithWhereUniqueWithoutTableInput | Prisma.SalesOrderUpsertWithWhereUniqueWithoutTableInput[]
+  createMany?: Prisma.SalesOrderCreateManyTableInputEnvelope
+  set?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
+  disconnect?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
+  delete?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
+  connect?: Prisma.SalesOrderWhereUniqueInput | Prisma.SalesOrderWhereUniqueInput[]
+  update?: Prisma.SalesOrderUpdateWithWhereUniqueWithoutTableInput | Prisma.SalesOrderUpdateWithWhereUniqueWithoutTableInput[]
+  updateMany?: Prisma.SalesOrderUpdateManyWithWhereWithoutTableInput | Prisma.SalesOrderUpdateManyWithWhereWithoutTableInput[]
+  deleteMany?: Prisma.SalesOrderScalarWhereInput | Prisma.SalesOrderScalarWhereInput[]
+}
+
+export type SalesOrderCreateNestedOneWithoutKitchenTicketsInput = {
+  create?: Prisma.XOR<Prisma.SalesOrderCreateWithoutKitchenTicketsInput, Prisma.SalesOrderUncheckedCreateWithoutKitchenTicketsInput>
+  connectOrCreate?: Prisma.SalesOrderCreateOrConnectWithoutKitchenTicketsInput
+  connect?: Prisma.SalesOrderWhereUniqueInput
+}
+
+export type SalesOrderUpdateOneRequiredWithoutKitchenTicketsNestedInput = {
+  create?: Prisma.XOR<Prisma.SalesOrderCreateWithoutKitchenTicketsInput, Prisma.SalesOrderUncheckedCreateWithoutKitchenTicketsInput>
+  connectOrCreate?: Prisma.SalesOrderCreateOrConnectWithoutKitchenTicketsInput
+  upsert?: Prisma.SalesOrderUpsertWithoutKitchenTicketsInput
+  connect?: Prisma.SalesOrderWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SalesOrderUpdateToOneWithWhereWithoutKitchenTicketsInput, Prisma.SalesOrderUpdateWithoutKitchenTicketsInput>, Prisma.SalesOrderUncheckedUpdateWithoutKitchenTicketsInput>
+}
+
 export type SalesOrderCreateWithoutOrganizationInput = {
   id?: string
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -1648,12 +1953,15 @@ export type SalesOrderCreateWithoutOrganizationInput = {
   cashier: Prisma.UserCreateNestedOneWithoutSalesOrdersInput
   customer?: Prisma.CustomerCreateNestedOneWithoutSalesOrdersInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutSalesOrdersInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutOrdersInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterSalesOrdersInput
   lines?: Prisma.SalesOrderLineCreateNestedManyWithoutSalesOrderInput
   invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderUncheckedCreateWithoutOrganizationInput = {
@@ -1669,8 +1977,16 @@ export type SalesOrderUncheckedCreateWithoutOrganizationInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -1697,6 +2013,7 @@ export type SalesOrderUncheckedCreateWithoutOrganizationInput = {
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderCreateOrConnectWithoutOrganizationInput = {
@@ -1742,8 +2059,16 @@ export type SalesOrderScalarWhereInput = {
   orderDate?: Prisma.DateTimeFilter<"SalesOrder"> | Date | string
   status?: Prisma.EnumSalesOrderStatusFilter<"SalesOrder"> | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFilter<"SalesOrder"> | $Enums.SalesOrderType
+  diningType?: Prisma.EnumDiningTypeNullableFilter<"SalesOrder"> | $Enums.DiningType | null
+  tableId?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  waiterUserId?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  guestCount?: Prisma.IntNullableFilter<"SalesOrder"> | number | null
+  customerName?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  tableOrderStatus?: Prisma.EnumTableOrderStatusNullableFilter<"SalesOrder"> | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFilter<"SalesOrder"> | number
   discountAmount?: Prisma.FloatFilter<"SalesOrder"> | number
+  serviceChargeAmount?: Prisma.FloatFilter<"SalesOrder"> | number
+  packagingFeeAmount?: Prisma.FloatFilter<"SalesOrder"> | number
   taxAmount?: Prisma.FloatFilter<"SalesOrder"> | number
   roundingAmount?: Prisma.FloatFilter<"SalesOrder"> | number
   totalAmount?: Prisma.FloatFilter<"SalesOrder"> | number
@@ -1772,8 +2097,14 @@ export type SalesOrderCreateWithoutCashierInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -1801,12 +2132,15 @@ export type SalesOrderCreateWithoutCashierInput = {
   posSession: Prisma.PosSessionCreateNestedOneWithoutSalesOrdersInput
   customer?: Prisma.CustomerCreateNestedOneWithoutSalesOrdersInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutSalesOrdersInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutOrdersInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterSalesOrdersInput
   lines?: Prisma.SalesOrderLineCreateNestedManyWithoutSalesOrderInput
   invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderUncheckedCreateWithoutCashierInput = {
@@ -1822,8 +2156,16 @@ export type SalesOrderUncheckedCreateWithoutCashierInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -1850,6 +2192,7 @@ export type SalesOrderUncheckedCreateWithoutCashierInput = {
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderCreateOrConnectWithoutCashierInput = {
@@ -1859,6 +2202,120 @@ export type SalesOrderCreateOrConnectWithoutCashierInput = {
 
 export type SalesOrderCreateManyCashierInputEnvelope = {
   data: Prisma.SalesOrderCreateManyCashierInput | Prisma.SalesOrderCreateManyCashierInput[]
+  skipDuplicates?: boolean
+}
+
+export type SalesOrderCreateWithoutWaiterInput = {
+  id?: string
+  orderNumber: string
+  orderDate?: Date | string
+  status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
+  subtotal?: number
+  discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
+  taxAmount?: number
+  roundingAmount?: number
+  totalAmount?: number
+  paidAmount?: number
+  changeAmount?: number
+  voucherCode?: string | null
+  loyaltyPointsRedeemed?: number
+  loyaltyDiscountAmount?: number
+  loyaltyPointsEarned?: number
+  paymentStatus?: $Enums.PaymentStatus
+  notes?: string | null
+  receiptPrintCount?: number
+  voidReason?: string | null
+  voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutSalesOrdersInput
+  outlet: Prisma.OutletCreateNestedOneWithoutSalesOrdersInput
+  warehouse: Prisma.WarehouseCreateNestedOneWithoutSalesOrdersInput
+  register: Prisma.RegisterCreateNestedOneWithoutSalesOrdersInput
+  posSession: Prisma.PosSessionCreateNestedOneWithoutSalesOrdersInput
+  cashier: Prisma.UserCreateNestedOneWithoutSalesOrdersInput
+  customer?: Prisma.CustomerCreateNestedOneWithoutSalesOrdersInput
+  salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutSalesOrdersInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutOrdersInput
+  lines?: Prisma.SalesOrderLineCreateNestedManyWithoutSalesOrderInput
+  invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
+  payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
+  returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
+  promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
+}
+
+export type SalesOrderUncheckedCreateWithoutWaiterInput = {
+  id?: string
+  organizationId: string
+  outletId: string
+  warehouseId: string
+  registerId: string
+  posSessionId: string
+  cashierUserId: string
+  customerId?: string | null
+  salesChannelId?: string | null
+  orderNumber: string
+  orderDate?: Date | string
+  status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
+  subtotal?: number
+  discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
+  taxAmount?: number
+  roundingAmount?: number
+  totalAmount?: number
+  paidAmount?: number
+  changeAmount?: number
+  voucherCode?: string | null
+  loyaltyPointsRedeemed?: number
+  loyaltyDiscountAmount?: number
+  loyaltyPointsEarned?: number
+  paymentStatus?: $Enums.PaymentStatus
+  notes?: string | null
+  receiptPrintCount?: number
+  voidReason?: string | null
+  voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutSalesOrderInput
+  invoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutSalesOrderInput
+  payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
+  returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
+}
+
+export type SalesOrderCreateOrConnectWithoutWaiterInput = {
+  where: Prisma.SalesOrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.SalesOrderCreateWithoutWaiterInput, Prisma.SalesOrderUncheckedCreateWithoutWaiterInput>
+}
+
+export type SalesOrderCreateManyWaiterInputEnvelope = {
+  data: Prisma.SalesOrderCreateManyWaiterInput | Prisma.SalesOrderCreateManyWaiterInput[]
   skipDuplicates?: boolean
 }
 
@@ -1878,14 +2335,36 @@ export type SalesOrderUpdateManyWithWhereWithoutCashierInput = {
   data: Prisma.XOR<Prisma.SalesOrderUpdateManyMutationInput, Prisma.SalesOrderUncheckedUpdateManyWithoutCashierInput>
 }
 
+export type SalesOrderUpsertWithWhereUniqueWithoutWaiterInput = {
+  where: Prisma.SalesOrderWhereUniqueInput
+  update: Prisma.XOR<Prisma.SalesOrderUpdateWithoutWaiterInput, Prisma.SalesOrderUncheckedUpdateWithoutWaiterInput>
+  create: Prisma.XOR<Prisma.SalesOrderCreateWithoutWaiterInput, Prisma.SalesOrderUncheckedCreateWithoutWaiterInput>
+}
+
+export type SalesOrderUpdateWithWhereUniqueWithoutWaiterInput = {
+  where: Prisma.SalesOrderWhereUniqueInput
+  data: Prisma.XOR<Prisma.SalesOrderUpdateWithoutWaiterInput, Prisma.SalesOrderUncheckedUpdateWithoutWaiterInput>
+}
+
+export type SalesOrderUpdateManyWithWhereWithoutWaiterInput = {
+  where: Prisma.SalesOrderScalarWhereInput
+  data: Prisma.XOR<Prisma.SalesOrderUpdateManyMutationInput, Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterInput>
+}
+
 export type SalesOrderCreateWithoutOutletInput = {
   id?: string
   orderNumber: string
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -1913,12 +2392,15 @@ export type SalesOrderCreateWithoutOutletInput = {
   cashier: Prisma.UserCreateNestedOneWithoutSalesOrdersInput
   customer?: Prisma.CustomerCreateNestedOneWithoutSalesOrdersInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutSalesOrdersInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutOrdersInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterSalesOrdersInput
   lines?: Prisma.SalesOrderLineCreateNestedManyWithoutSalesOrderInput
   invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderUncheckedCreateWithoutOutletInput = {
@@ -1934,8 +2416,16 @@ export type SalesOrderUncheckedCreateWithoutOutletInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -1962,6 +2452,7 @@ export type SalesOrderUncheckedCreateWithoutOutletInput = {
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderCreateOrConnectWithoutOutletInput = {
@@ -1996,8 +2487,14 @@ export type SalesOrderCreateWithoutWarehouseInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -2025,12 +2522,15 @@ export type SalesOrderCreateWithoutWarehouseInput = {
   cashier: Prisma.UserCreateNestedOneWithoutSalesOrdersInput
   customer?: Prisma.CustomerCreateNestedOneWithoutSalesOrdersInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutSalesOrdersInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutOrdersInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterSalesOrdersInput
   lines?: Prisma.SalesOrderLineCreateNestedManyWithoutSalesOrderInput
   invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderUncheckedCreateWithoutWarehouseInput = {
@@ -2046,8 +2546,16 @@ export type SalesOrderUncheckedCreateWithoutWarehouseInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -2074,6 +2582,7 @@ export type SalesOrderUncheckedCreateWithoutWarehouseInput = {
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderCreateOrConnectWithoutWarehouseInput = {
@@ -2108,8 +2617,14 @@ export type SalesOrderCreateWithoutRegisterInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -2137,12 +2652,15 @@ export type SalesOrderCreateWithoutRegisterInput = {
   cashier: Prisma.UserCreateNestedOneWithoutSalesOrdersInput
   customer?: Prisma.CustomerCreateNestedOneWithoutSalesOrdersInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutSalesOrdersInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutOrdersInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterSalesOrdersInput
   lines?: Prisma.SalesOrderLineCreateNestedManyWithoutSalesOrderInput
   invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderUncheckedCreateWithoutRegisterInput = {
@@ -2158,8 +2676,16 @@ export type SalesOrderUncheckedCreateWithoutRegisterInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -2186,6 +2712,7 @@ export type SalesOrderUncheckedCreateWithoutRegisterInput = {
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderCreateOrConnectWithoutRegisterInput = {
@@ -2220,8 +2747,14 @@ export type SalesOrderCreateWithoutCustomerInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -2249,12 +2782,15 @@ export type SalesOrderCreateWithoutCustomerInput = {
   posSession: Prisma.PosSessionCreateNestedOneWithoutSalesOrdersInput
   cashier: Prisma.UserCreateNestedOneWithoutSalesOrdersInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutSalesOrdersInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutOrdersInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterSalesOrdersInput
   lines?: Prisma.SalesOrderLineCreateNestedManyWithoutSalesOrderInput
   invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderUncheckedCreateWithoutCustomerInput = {
@@ -2270,8 +2806,16 @@ export type SalesOrderUncheckedCreateWithoutCustomerInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -2298,6 +2842,7 @@ export type SalesOrderUncheckedCreateWithoutCustomerInput = {
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderCreateOrConnectWithoutCustomerInput = {
@@ -2332,8 +2877,14 @@ export type SalesOrderCreateWithoutSalesChannelInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -2361,12 +2912,15 @@ export type SalesOrderCreateWithoutSalesChannelInput = {
   posSession: Prisma.PosSessionCreateNestedOneWithoutSalesOrdersInput
   cashier: Prisma.UserCreateNestedOneWithoutSalesOrdersInput
   customer?: Prisma.CustomerCreateNestedOneWithoutSalesOrdersInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutOrdersInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterSalesOrdersInput
   lines?: Prisma.SalesOrderLineCreateNestedManyWithoutSalesOrderInput
   invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderUncheckedCreateWithoutSalesChannelInput = {
@@ -2382,8 +2936,16 @@ export type SalesOrderUncheckedCreateWithoutSalesChannelInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -2410,6 +2972,7 @@ export type SalesOrderUncheckedCreateWithoutSalesChannelInput = {
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderCreateOrConnectWithoutSalesChannelInput = {
@@ -2444,8 +3007,14 @@ export type SalesOrderCreateWithoutPosSessionInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -2473,12 +3042,15 @@ export type SalesOrderCreateWithoutPosSessionInput = {
   cashier: Prisma.UserCreateNestedOneWithoutSalesOrdersInput
   customer?: Prisma.CustomerCreateNestedOneWithoutSalesOrdersInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutSalesOrdersInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutOrdersInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterSalesOrdersInput
   lines?: Prisma.SalesOrderLineCreateNestedManyWithoutSalesOrderInput
   invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderUncheckedCreateWithoutPosSessionInput = {
@@ -2494,8 +3066,16 @@ export type SalesOrderUncheckedCreateWithoutPosSessionInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -2522,6 +3102,7 @@ export type SalesOrderUncheckedCreateWithoutPosSessionInput = {
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderCreateOrConnectWithoutPosSessionInput = {
@@ -2556,8 +3137,14 @@ export type SalesOrderCreateWithoutLinesInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -2586,11 +3173,14 @@ export type SalesOrderCreateWithoutLinesInput = {
   cashier: Prisma.UserCreateNestedOneWithoutSalesOrdersInput
   customer?: Prisma.CustomerCreateNestedOneWithoutSalesOrdersInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutSalesOrdersInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutOrdersInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterSalesOrdersInput
   invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderUncheckedCreateWithoutLinesInput = {
@@ -2607,8 +3197,16 @@ export type SalesOrderUncheckedCreateWithoutLinesInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -2634,6 +3232,7 @@ export type SalesOrderUncheckedCreateWithoutLinesInput = {
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderCreateOrConnectWithoutLinesInput = {
@@ -2658,8 +3257,14 @@ export type SalesOrderUpdateWithoutLinesInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -2688,11 +3293,14 @@ export type SalesOrderUpdateWithoutLinesInput = {
   cashier?: Prisma.UserUpdateOneRequiredWithoutSalesOrdersNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutSalesOrdersNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutSalesOrdersNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutOrdersNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterSalesOrdersNestedInput
   invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateWithoutLinesInput = {
@@ -2709,8 +3317,16 @@ export type SalesOrderUncheckedUpdateWithoutLinesInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -2736,6 +3352,7 @@ export type SalesOrderUncheckedUpdateWithoutLinesInput = {
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderCreateWithoutInvoicesInput = {
@@ -2744,8 +3361,14 @@ export type SalesOrderCreateWithoutInvoicesInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -2774,11 +3397,14 @@ export type SalesOrderCreateWithoutInvoicesInput = {
   cashier: Prisma.UserCreateNestedOneWithoutSalesOrdersInput
   customer?: Prisma.CustomerCreateNestedOneWithoutSalesOrdersInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutSalesOrdersInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutOrdersInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterSalesOrdersInput
   lines?: Prisma.SalesOrderLineCreateNestedManyWithoutSalesOrderInput
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderUncheckedCreateWithoutInvoicesInput = {
@@ -2795,8 +3421,16 @@ export type SalesOrderUncheckedCreateWithoutInvoicesInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -2822,6 +3456,7 @@ export type SalesOrderUncheckedCreateWithoutInvoicesInput = {
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderCreateOrConnectWithoutInvoicesInput = {
@@ -2846,8 +3481,14 @@ export type SalesOrderUpdateWithoutInvoicesInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -2876,11 +3517,14 @@ export type SalesOrderUpdateWithoutInvoicesInput = {
   cashier?: Prisma.UserUpdateOneRequiredWithoutSalesOrdersNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutSalesOrdersNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutSalesOrdersNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutOrdersNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterSalesOrdersNestedInput
   lines?: Prisma.SalesOrderLineUpdateManyWithoutSalesOrderNestedInput
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateWithoutInvoicesInput = {
@@ -2897,8 +3541,16 @@ export type SalesOrderUncheckedUpdateWithoutInvoicesInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -2924,6 +3576,7 @@ export type SalesOrderUncheckedUpdateWithoutInvoicesInput = {
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderCreateWithoutPaymentsInput = {
@@ -2932,8 +3585,14 @@ export type SalesOrderCreateWithoutPaymentsInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -2962,11 +3621,14 @@ export type SalesOrderCreateWithoutPaymentsInput = {
   cashier: Prisma.UserCreateNestedOneWithoutSalesOrdersInput
   customer?: Prisma.CustomerCreateNestedOneWithoutSalesOrdersInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutSalesOrdersInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutOrdersInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterSalesOrdersInput
   lines?: Prisma.SalesOrderLineCreateNestedManyWithoutSalesOrderInput
   invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderUncheckedCreateWithoutPaymentsInput = {
@@ -2983,8 +3645,16 @@ export type SalesOrderUncheckedCreateWithoutPaymentsInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -3010,6 +3680,7 @@ export type SalesOrderUncheckedCreateWithoutPaymentsInput = {
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderCreateOrConnectWithoutPaymentsInput = {
@@ -3034,8 +3705,14 @@ export type SalesOrderUpdateWithoutPaymentsInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3064,11 +3741,14 @@ export type SalesOrderUpdateWithoutPaymentsInput = {
   cashier?: Prisma.UserUpdateOneRequiredWithoutSalesOrdersNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutSalesOrdersNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutSalesOrdersNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutOrdersNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterSalesOrdersNestedInput
   lines?: Prisma.SalesOrderLineUpdateManyWithoutSalesOrderNestedInput
   invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateWithoutPaymentsInput = {
@@ -3085,8 +3765,16 @@ export type SalesOrderUncheckedUpdateWithoutPaymentsInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3112,6 +3800,7 @@ export type SalesOrderUncheckedUpdateWithoutPaymentsInput = {
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderCreateWithoutReturnsInput = {
@@ -3120,8 +3809,14 @@ export type SalesOrderCreateWithoutReturnsInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -3150,11 +3845,14 @@ export type SalesOrderCreateWithoutReturnsInput = {
   cashier: Prisma.UserCreateNestedOneWithoutSalesOrdersInput
   customer?: Prisma.CustomerCreateNestedOneWithoutSalesOrdersInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutSalesOrdersInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutOrdersInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterSalesOrdersInput
   lines?: Prisma.SalesOrderLineCreateNestedManyWithoutSalesOrderInput
   invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderUncheckedCreateWithoutReturnsInput = {
@@ -3171,8 +3869,16 @@ export type SalesOrderUncheckedCreateWithoutReturnsInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -3198,6 +3904,7 @@ export type SalesOrderUncheckedCreateWithoutReturnsInput = {
   payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderCreateOrConnectWithoutReturnsInput = {
@@ -3222,8 +3929,14 @@ export type SalesOrderUpdateWithoutReturnsInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3252,11 +3965,14 @@ export type SalesOrderUpdateWithoutReturnsInput = {
   cashier?: Prisma.UserUpdateOneRequiredWithoutSalesOrdersNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutSalesOrdersNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutSalesOrdersNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutOrdersNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterSalesOrdersNestedInput
   lines?: Prisma.SalesOrderLineUpdateManyWithoutSalesOrderNestedInput
   invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateWithoutReturnsInput = {
@@ -3273,8 +3989,16 @@ export type SalesOrderUncheckedUpdateWithoutReturnsInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3300,6 +4024,7 @@ export type SalesOrderUncheckedUpdateWithoutReturnsInput = {
   payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderCreateWithoutPromotionUsagesInput = {
@@ -3308,8 +4033,14 @@ export type SalesOrderCreateWithoutPromotionUsagesInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -3338,11 +4069,14 @@ export type SalesOrderCreateWithoutPromotionUsagesInput = {
   cashier: Prisma.UserCreateNestedOneWithoutSalesOrdersInput
   customer?: Prisma.CustomerCreateNestedOneWithoutSalesOrdersInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutSalesOrdersInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutOrdersInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterSalesOrdersInput
   lines?: Prisma.SalesOrderLineCreateNestedManyWithoutSalesOrderInput
   invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderUncheckedCreateWithoutPromotionUsagesInput = {
@@ -3359,8 +4093,16 @@ export type SalesOrderUncheckedCreateWithoutPromotionUsagesInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -3386,6 +4128,7 @@ export type SalesOrderUncheckedCreateWithoutPromotionUsagesInput = {
   payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderCreateOrConnectWithoutPromotionUsagesInput = {
@@ -3410,8 +4153,14 @@ export type SalesOrderUpdateWithoutPromotionUsagesInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3440,11 +4189,14 @@ export type SalesOrderUpdateWithoutPromotionUsagesInput = {
   cashier?: Prisma.UserUpdateOneRequiredWithoutSalesOrdersNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutSalesOrdersNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutSalesOrdersNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutOrdersNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterSalesOrdersNestedInput
   lines?: Prisma.SalesOrderLineUpdateManyWithoutSalesOrderNestedInput
   invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateWithoutPromotionUsagesInput = {
@@ -3461,8 +4213,16 @@ export type SalesOrderUncheckedUpdateWithoutPromotionUsagesInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3488,6 +4248,7 @@ export type SalesOrderUncheckedUpdateWithoutPromotionUsagesInput = {
   payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderCreateWithoutLoyaltyLedgersInput = {
@@ -3496,8 +4257,14 @@ export type SalesOrderCreateWithoutLoyaltyLedgersInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -3526,11 +4293,14 @@ export type SalesOrderCreateWithoutLoyaltyLedgersInput = {
   cashier: Prisma.UserCreateNestedOneWithoutSalesOrdersInput
   customer?: Prisma.CustomerCreateNestedOneWithoutSalesOrdersInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutSalesOrdersInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutOrdersInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterSalesOrdersInput
   lines?: Prisma.SalesOrderLineCreateNestedManyWithoutSalesOrderInput
   invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderUncheckedCreateWithoutLoyaltyLedgersInput = {
@@ -3547,8 +4317,16 @@ export type SalesOrderUncheckedCreateWithoutLoyaltyLedgersInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -3574,6 +4352,7 @@ export type SalesOrderUncheckedCreateWithoutLoyaltyLedgersInput = {
   payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
 
 export type SalesOrderCreateOrConnectWithoutLoyaltyLedgersInput = {
@@ -3598,8 +4377,14 @@ export type SalesOrderUpdateWithoutLoyaltyLedgersInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3628,11 +4413,14 @@ export type SalesOrderUpdateWithoutLoyaltyLedgersInput = {
   cashier?: Prisma.UserUpdateOneRequiredWithoutSalesOrdersNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutSalesOrdersNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutSalesOrdersNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutOrdersNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterSalesOrdersNestedInput
   lines?: Prisma.SalesOrderLineUpdateManyWithoutSalesOrderNestedInput
   invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateWithoutLoyaltyLedgersInput = {
@@ -3649,8 +4437,16 @@ export type SalesOrderUncheckedUpdateWithoutLoyaltyLedgersInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3676,6 +4472,361 @@ export type SalesOrderUncheckedUpdateWithoutLoyaltyLedgersInput = {
   payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
+}
+
+export type SalesOrderCreateWithoutTableInput = {
+  id?: string
+  orderNumber: string
+  orderDate?: Date | string
+  status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
+  subtotal?: number
+  discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
+  taxAmount?: number
+  roundingAmount?: number
+  totalAmount?: number
+  paidAmount?: number
+  changeAmount?: number
+  voucherCode?: string | null
+  loyaltyPointsRedeemed?: number
+  loyaltyDiscountAmount?: number
+  loyaltyPointsEarned?: number
+  paymentStatus?: $Enums.PaymentStatus
+  notes?: string | null
+  receiptPrintCount?: number
+  voidReason?: string | null
+  voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutSalesOrdersInput
+  outlet: Prisma.OutletCreateNestedOneWithoutSalesOrdersInput
+  warehouse: Prisma.WarehouseCreateNestedOneWithoutSalesOrdersInput
+  register: Prisma.RegisterCreateNestedOneWithoutSalesOrdersInput
+  posSession: Prisma.PosSessionCreateNestedOneWithoutSalesOrdersInput
+  cashier: Prisma.UserCreateNestedOneWithoutSalesOrdersInput
+  customer?: Prisma.CustomerCreateNestedOneWithoutSalesOrdersInput
+  salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutSalesOrdersInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterSalesOrdersInput
+  lines?: Prisma.SalesOrderLineCreateNestedManyWithoutSalesOrderInput
+  invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
+  payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
+  returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
+  promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
+}
+
+export type SalesOrderUncheckedCreateWithoutTableInput = {
+  id?: string
+  organizationId: string
+  outletId: string
+  warehouseId: string
+  registerId: string
+  posSessionId: string
+  cashierUserId: string
+  customerId?: string | null
+  salesChannelId?: string | null
+  orderNumber: string
+  orderDate?: Date | string
+  status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
+  subtotal?: number
+  discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
+  taxAmount?: number
+  roundingAmount?: number
+  totalAmount?: number
+  paidAmount?: number
+  changeAmount?: number
+  voucherCode?: string | null
+  loyaltyPointsRedeemed?: number
+  loyaltyDiscountAmount?: number
+  loyaltyPointsEarned?: number
+  paymentStatus?: $Enums.PaymentStatus
+  notes?: string | null
+  receiptPrintCount?: number
+  voidReason?: string | null
+  voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutSalesOrderInput
+  invoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutSalesOrderInput
+  payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
+  returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
+}
+
+export type SalesOrderCreateOrConnectWithoutTableInput = {
+  where: Prisma.SalesOrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.SalesOrderCreateWithoutTableInput, Prisma.SalesOrderUncheckedCreateWithoutTableInput>
+}
+
+export type SalesOrderCreateManyTableInputEnvelope = {
+  data: Prisma.SalesOrderCreateManyTableInput | Prisma.SalesOrderCreateManyTableInput[]
+  skipDuplicates?: boolean
+}
+
+export type SalesOrderUpsertWithWhereUniqueWithoutTableInput = {
+  where: Prisma.SalesOrderWhereUniqueInput
+  update: Prisma.XOR<Prisma.SalesOrderUpdateWithoutTableInput, Prisma.SalesOrderUncheckedUpdateWithoutTableInput>
+  create: Prisma.XOR<Prisma.SalesOrderCreateWithoutTableInput, Prisma.SalesOrderUncheckedCreateWithoutTableInput>
+}
+
+export type SalesOrderUpdateWithWhereUniqueWithoutTableInput = {
+  where: Prisma.SalesOrderWhereUniqueInput
+  data: Prisma.XOR<Prisma.SalesOrderUpdateWithoutTableInput, Prisma.SalesOrderUncheckedUpdateWithoutTableInput>
+}
+
+export type SalesOrderUpdateManyWithWhereWithoutTableInput = {
+  where: Prisma.SalesOrderScalarWhereInput
+  data: Prisma.XOR<Prisma.SalesOrderUpdateManyMutationInput, Prisma.SalesOrderUncheckedUpdateManyWithoutTableInput>
+}
+
+export type SalesOrderCreateWithoutKitchenTicketsInput = {
+  id?: string
+  orderNumber: string
+  orderDate?: Date | string
+  status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
+  subtotal?: number
+  discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
+  taxAmount?: number
+  roundingAmount?: number
+  totalAmount?: number
+  paidAmount?: number
+  changeAmount?: number
+  voucherCode?: string | null
+  loyaltyPointsRedeemed?: number
+  loyaltyDiscountAmount?: number
+  loyaltyPointsEarned?: number
+  paymentStatus?: $Enums.PaymentStatus
+  notes?: string | null
+  receiptPrintCount?: number
+  voidReason?: string | null
+  voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutSalesOrdersInput
+  outlet: Prisma.OutletCreateNestedOneWithoutSalesOrdersInput
+  warehouse: Prisma.WarehouseCreateNestedOneWithoutSalesOrdersInput
+  register: Prisma.RegisterCreateNestedOneWithoutSalesOrdersInput
+  posSession: Prisma.PosSessionCreateNestedOneWithoutSalesOrdersInput
+  cashier: Prisma.UserCreateNestedOneWithoutSalesOrdersInput
+  customer?: Prisma.CustomerCreateNestedOneWithoutSalesOrdersInput
+  salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutSalesOrdersInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutOrdersInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterSalesOrdersInput
+  lines?: Prisma.SalesOrderLineCreateNestedManyWithoutSalesOrderInput
+  invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
+  payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
+  returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
+  promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
+}
+
+export type SalesOrderUncheckedCreateWithoutKitchenTicketsInput = {
+  id?: string
+  organizationId: string
+  outletId: string
+  warehouseId: string
+  registerId: string
+  posSessionId: string
+  cashierUserId: string
+  customerId?: string | null
+  salesChannelId?: string | null
+  orderNumber: string
+  orderDate?: Date | string
+  status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
+  subtotal?: number
+  discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
+  taxAmount?: number
+  roundingAmount?: number
+  totalAmount?: number
+  paidAmount?: number
+  changeAmount?: number
+  voucherCode?: string | null
+  loyaltyPointsRedeemed?: number
+  loyaltyDiscountAmount?: number
+  loyaltyPointsEarned?: number
+  paymentStatus?: $Enums.PaymentStatus
+  notes?: string | null
+  receiptPrintCount?: number
+  voidReason?: string | null
+  voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutSalesOrderInput
+  invoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutSalesOrderInput
+  payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
+  returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
+}
+
+export type SalesOrderCreateOrConnectWithoutKitchenTicketsInput = {
+  where: Prisma.SalesOrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.SalesOrderCreateWithoutKitchenTicketsInput, Prisma.SalesOrderUncheckedCreateWithoutKitchenTicketsInput>
+}
+
+export type SalesOrderUpsertWithoutKitchenTicketsInput = {
+  update: Prisma.XOR<Prisma.SalesOrderUpdateWithoutKitchenTicketsInput, Prisma.SalesOrderUncheckedUpdateWithoutKitchenTicketsInput>
+  create: Prisma.XOR<Prisma.SalesOrderCreateWithoutKitchenTicketsInput, Prisma.SalesOrderUncheckedCreateWithoutKitchenTicketsInput>
+  where?: Prisma.SalesOrderWhereInput
+}
+
+export type SalesOrderUpdateToOneWithWhereWithoutKitchenTicketsInput = {
+  where?: Prisma.SalesOrderWhereInput
+  data: Prisma.XOR<Prisma.SalesOrderUpdateWithoutKitchenTicketsInput, Prisma.SalesOrderUncheckedUpdateWithoutKitchenTicketsInput>
+}
+
+export type SalesOrderUpdateWithoutKitchenTicketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  paidAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  changeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyPointsEarned?: Prisma.FloatFieldUpdateOperationsInput | number
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutSalesOrdersNestedInput
+  outlet?: Prisma.OutletUpdateOneRequiredWithoutSalesOrdersNestedInput
+  warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutSalesOrdersNestedInput
+  register?: Prisma.RegisterUpdateOneRequiredWithoutSalesOrdersNestedInput
+  posSession?: Prisma.PosSessionUpdateOneRequiredWithoutSalesOrdersNestedInput
+  cashier?: Prisma.UserUpdateOneRequiredWithoutSalesOrdersNestedInput
+  customer?: Prisma.CustomerUpdateOneWithoutSalesOrdersNestedInput
+  salesChannel?: Prisma.SalesChannelUpdateOneWithoutSalesOrdersNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutOrdersNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterSalesOrdersNestedInput
+  lines?: Prisma.SalesOrderLineUpdateManyWithoutSalesOrderNestedInput
+  invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
+  payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
+  returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
+  promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
+}
+
+export type SalesOrderUncheckedUpdateWithoutKitchenTicketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  registerId?: Prisma.StringFieldUpdateOperationsInput | string
+  posSessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  salesChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  paidAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  changeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyPointsEarned?: Prisma.FloatFieldUpdateOperationsInput | number
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutSalesOrderNestedInput
+  invoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutSalesOrderNestedInput
+  payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
+  returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderCreateManyOrganizationInput = {
@@ -3691,8 +4842,16 @@ export type SalesOrderCreateManyOrganizationInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -3721,8 +4880,14 @@ export type SalesOrderUpdateWithoutOrganizationInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3750,12 +4915,15 @@ export type SalesOrderUpdateWithoutOrganizationInput = {
   cashier?: Prisma.UserUpdateOneRequiredWithoutSalesOrdersNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutSalesOrdersNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutSalesOrdersNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutOrdersNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterSalesOrdersNestedInput
   lines?: Prisma.SalesOrderLineUpdateManyWithoutSalesOrderNestedInput
   invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateWithoutOrganizationInput = {
@@ -3771,8 +4939,16 @@ export type SalesOrderUncheckedUpdateWithoutOrganizationInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3799,6 +4975,7 @@ export type SalesOrderUncheckedUpdateWithoutOrganizationInput = {
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateManyWithoutOrganizationInput = {
@@ -3814,8 +4991,16 @@ export type SalesOrderUncheckedUpdateManyWithoutOrganizationInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3851,8 +5036,61 @@ export type SalesOrderCreateManyCashierInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
+  taxAmount?: number
+  roundingAmount?: number
+  totalAmount?: number
+  paidAmount?: number
+  changeAmount?: number
+  voucherCode?: string | null
+  loyaltyPointsRedeemed?: number
+  loyaltyDiscountAmount?: number
+  loyaltyPointsEarned?: number
+  paymentStatus?: $Enums.PaymentStatus
+  notes?: string | null
+  receiptPrintCount?: number
+  voidReason?: string | null
+  voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type SalesOrderCreateManyWaiterInput = {
+  id?: string
+  organizationId: string
+  outletId: string
+  warehouseId: string
+  registerId: string
+  posSessionId: string
+  cashierUserId: string
+  customerId?: string | null
+  salesChannelId?: string | null
+  orderNumber: string
+  orderDate?: Date | string
+  status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
+  subtotal?: number
+  discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -3881,8 +5119,14 @@ export type SalesOrderUpdateWithoutCashierInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3910,12 +5154,15 @@ export type SalesOrderUpdateWithoutCashierInput = {
   posSession?: Prisma.PosSessionUpdateOneRequiredWithoutSalesOrdersNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutSalesOrdersNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutSalesOrdersNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutOrdersNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterSalesOrdersNestedInput
   lines?: Prisma.SalesOrderLineUpdateManyWithoutSalesOrderNestedInput
   invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateWithoutCashierInput = {
@@ -3931,8 +5178,16 @@ export type SalesOrderUncheckedUpdateWithoutCashierInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -3959,6 +5214,7 @@ export type SalesOrderUncheckedUpdateWithoutCashierInput = {
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateManyWithoutCashierInput = {
@@ -3974,8 +5230,165 @@ export type SalesOrderUncheckedUpdateManyWithoutCashierInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  paidAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  changeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyPointsEarned?: Prisma.FloatFieldUpdateOperationsInput | number
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SalesOrderUpdateWithoutWaiterInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  paidAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  changeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyPointsEarned?: Prisma.FloatFieldUpdateOperationsInput | number
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutSalesOrdersNestedInput
+  outlet?: Prisma.OutletUpdateOneRequiredWithoutSalesOrdersNestedInput
+  warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutSalesOrdersNestedInput
+  register?: Prisma.RegisterUpdateOneRequiredWithoutSalesOrdersNestedInput
+  posSession?: Prisma.PosSessionUpdateOneRequiredWithoutSalesOrdersNestedInput
+  cashier?: Prisma.UserUpdateOneRequiredWithoutSalesOrdersNestedInput
+  customer?: Prisma.CustomerUpdateOneWithoutSalesOrdersNestedInput
+  salesChannel?: Prisma.SalesChannelUpdateOneWithoutSalesOrdersNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutOrdersNestedInput
+  lines?: Prisma.SalesOrderLineUpdateManyWithoutSalesOrderNestedInput
+  invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
+  payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
+  returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
+  promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
+}
+
+export type SalesOrderUncheckedUpdateWithoutWaiterInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  registerId?: Prisma.StringFieldUpdateOperationsInput | string
+  posSessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  salesChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  paidAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  changeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyPointsEarned?: Prisma.FloatFieldUpdateOperationsInput | number
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutSalesOrderNestedInput
+  invoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutSalesOrderNestedInput
+  payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
+  returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
+}
+
+export type SalesOrderUncheckedUpdateManyWithoutWaiterInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  registerId?: Prisma.StringFieldUpdateOperationsInput | string
+  posSessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  salesChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4011,8 +5424,16 @@ export type SalesOrderCreateManyOutletInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -4041,8 +5462,14 @@ export type SalesOrderUpdateWithoutOutletInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4070,12 +5497,15 @@ export type SalesOrderUpdateWithoutOutletInput = {
   cashier?: Prisma.UserUpdateOneRequiredWithoutSalesOrdersNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutSalesOrdersNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutSalesOrdersNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutOrdersNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterSalesOrdersNestedInput
   lines?: Prisma.SalesOrderLineUpdateManyWithoutSalesOrderNestedInput
   invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateWithoutOutletInput = {
@@ -4091,8 +5521,16 @@ export type SalesOrderUncheckedUpdateWithoutOutletInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4119,6 +5557,7 @@ export type SalesOrderUncheckedUpdateWithoutOutletInput = {
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateManyWithoutOutletInput = {
@@ -4134,8 +5573,16 @@ export type SalesOrderUncheckedUpdateManyWithoutOutletInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4171,8 +5618,16 @@ export type SalesOrderCreateManyWarehouseInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -4201,8 +5656,14 @@ export type SalesOrderUpdateWithoutWarehouseInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4230,12 +5691,15 @@ export type SalesOrderUpdateWithoutWarehouseInput = {
   cashier?: Prisma.UserUpdateOneRequiredWithoutSalesOrdersNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutSalesOrdersNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutSalesOrdersNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutOrdersNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterSalesOrdersNestedInput
   lines?: Prisma.SalesOrderLineUpdateManyWithoutSalesOrderNestedInput
   invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateWithoutWarehouseInput = {
@@ -4251,8 +5715,16 @@ export type SalesOrderUncheckedUpdateWithoutWarehouseInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4279,6 +5751,7 @@ export type SalesOrderUncheckedUpdateWithoutWarehouseInput = {
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateManyWithoutWarehouseInput = {
@@ -4294,8 +5767,16 @@ export type SalesOrderUncheckedUpdateManyWithoutWarehouseInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4331,8 +5812,16 @@ export type SalesOrderCreateManyRegisterInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -4361,8 +5850,14 @@ export type SalesOrderUpdateWithoutRegisterInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4390,12 +5885,15 @@ export type SalesOrderUpdateWithoutRegisterInput = {
   cashier?: Prisma.UserUpdateOneRequiredWithoutSalesOrdersNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutSalesOrdersNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutSalesOrdersNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutOrdersNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterSalesOrdersNestedInput
   lines?: Prisma.SalesOrderLineUpdateManyWithoutSalesOrderNestedInput
   invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateWithoutRegisterInput = {
@@ -4411,8 +5909,16 @@ export type SalesOrderUncheckedUpdateWithoutRegisterInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4439,6 +5945,7 @@ export type SalesOrderUncheckedUpdateWithoutRegisterInput = {
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateManyWithoutRegisterInput = {
@@ -4454,8 +5961,16 @@ export type SalesOrderUncheckedUpdateManyWithoutRegisterInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4491,8 +6006,16 @@ export type SalesOrderCreateManyCustomerInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -4521,8 +6044,14 @@ export type SalesOrderUpdateWithoutCustomerInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4550,12 +6079,15 @@ export type SalesOrderUpdateWithoutCustomerInput = {
   posSession?: Prisma.PosSessionUpdateOneRequiredWithoutSalesOrdersNestedInput
   cashier?: Prisma.UserUpdateOneRequiredWithoutSalesOrdersNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutSalesOrdersNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutOrdersNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterSalesOrdersNestedInput
   lines?: Prisma.SalesOrderLineUpdateManyWithoutSalesOrderNestedInput
   invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateWithoutCustomerInput = {
@@ -4571,8 +6103,16 @@ export type SalesOrderUncheckedUpdateWithoutCustomerInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4599,6 +6139,7 @@ export type SalesOrderUncheckedUpdateWithoutCustomerInput = {
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateManyWithoutCustomerInput = {
@@ -4614,8 +6155,16 @@ export type SalesOrderUncheckedUpdateManyWithoutCustomerInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4651,8 +6200,16 @@ export type SalesOrderCreateManySalesChannelInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -4681,8 +6238,14 @@ export type SalesOrderUpdateWithoutSalesChannelInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4710,12 +6273,15 @@ export type SalesOrderUpdateWithoutSalesChannelInput = {
   posSession?: Prisma.PosSessionUpdateOneRequiredWithoutSalesOrdersNestedInput
   cashier?: Prisma.UserUpdateOneRequiredWithoutSalesOrdersNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutSalesOrdersNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutOrdersNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterSalesOrdersNestedInput
   lines?: Prisma.SalesOrderLineUpdateManyWithoutSalesOrderNestedInput
   invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateWithoutSalesChannelInput = {
@@ -4731,8 +6297,16 @@ export type SalesOrderUncheckedUpdateWithoutSalesChannelInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4759,6 +6333,7 @@ export type SalesOrderUncheckedUpdateWithoutSalesChannelInput = {
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateManyWithoutSalesChannelInput = {
@@ -4774,8 +6349,16 @@ export type SalesOrderUncheckedUpdateManyWithoutSalesChannelInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4811,8 +6394,16 @@ export type SalesOrderCreateManyPosSessionInput = {
   orderDate?: Date | string
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
   subtotal?: number
   discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
   taxAmount?: number
   roundingAmount?: number
   totalAmount?: number
@@ -4841,8 +6432,14 @@ export type SalesOrderUpdateWithoutPosSessionInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4870,12 +6467,15 @@ export type SalesOrderUpdateWithoutPosSessionInput = {
   cashier?: Prisma.UserUpdateOneRequiredWithoutSalesOrdersNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutSalesOrdersNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutSalesOrdersNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutOrdersNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterSalesOrdersNestedInput
   lines?: Prisma.SalesOrderLineUpdateManyWithoutSalesOrderNestedInput
   invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateWithoutPosSessionInput = {
@@ -4891,8 +6491,16 @@ export type SalesOrderUncheckedUpdateWithoutPosSessionInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4919,6 +6527,7 @@ export type SalesOrderUncheckedUpdateWithoutPosSessionInput = {
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
 
 export type SalesOrderUncheckedUpdateManyWithoutPosSessionInput = {
@@ -4934,8 +6543,210 @@ export type SalesOrderUncheckedUpdateManyWithoutPosSessionInput = {
   orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  paidAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  changeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyPointsEarned?: Prisma.FloatFieldUpdateOperationsInput | number
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SalesOrderCreateManyTableInput = {
+  id?: string
+  organizationId: string
+  outletId: string
+  warehouseId: string
+  registerId: string
+  posSessionId: string
+  cashierUserId: string
+  customerId?: string | null
+  salesChannelId?: string | null
+  orderNumber: string
+  orderDate?: Date | string
+  status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
+  subtotal?: number
+  discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
+  taxAmount?: number
+  roundingAmount?: number
+  totalAmount?: number
+  paidAmount?: number
+  changeAmount?: number
+  voucherCode?: string | null
+  loyaltyPointsRedeemed?: number
+  loyaltyDiscountAmount?: number
+  loyaltyPointsEarned?: number
+  paymentStatus?: $Enums.PaymentStatus
+  notes?: string | null
+  receiptPrintCount?: number
+  voidReason?: string | null
+  voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type SalesOrderUpdateWithoutTableInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  paidAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  changeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyPointsEarned?: Prisma.FloatFieldUpdateOperationsInput | number
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutSalesOrdersNestedInput
+  outlet?: Prisma.OutletUpdateOneRequiredWithoutSalesOrdersNestedInput
+  warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutSalesOrdersNestedInput
+  register?: Prisma.RegisterUpdateOneRequiredWithoutSalesOrdersNestedInput
+  posSession?: Prisma.PosSessionUpdateOneRequiredWithoutSalesOrdersNestedInput
+  cashier?: Prisma.UserUpdateOneRequiredWithoutSalesOrdersNestedInput
+  customer?: Prisma.CustomerUpdateOneWithoutSalesOrdersNestedInput
+  salesChannel?: Prisma.SalesChannelUpdateOneWithoutSalesOrdersNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterSalesOrdersNestedInput
+  lines?: Prisma.SalesOrderLineUpdateManyWithoutSalesOrderNestedInput
+  invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
+  payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
+  returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
+  promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
+}
+
+export type SalesOrderUncheckedUpdateWithoutTableInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  registerId?: Prisma.StringFieldUpdateOperationsInput | string
+  posSessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  salesChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  paidAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  changeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyPointsEarned?: Prisma.FloatFieldUpdateOperationsInput | number
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutSalesOrderNestedInput
+  invoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutSalesOrderNestedInput
+  payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
+  returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
+}
+
+export type SalesOrderUncheckedUpdateManyWithoutTableInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  registerId?: Prisma.StringFieldUpdateOperationsInput | string
+  posSessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  salesChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -4970,6 +6781,7 @@ export type SalesOrderCountOutputType = {
   returns: number
   promotionUsages: number
   loyaltyLedgers: number
+  kitchenTickets: number
 }
 
 export type SalesOrderCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4979,6 +6791,7 @@ export type SalesOrderCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   returns?: boolean | SalesOrderCountOutputTypeCountReturnsArgs
   promotionUsages?: boolean | SalesOrderCountOutputTypeCountPromotionUsagesArgs
   loyaltyLedgers?: boolean | SalesOrderCountOutputTypeCountLoyaltyLedgersArgs
+  kitchenTickets?: boolean | SalesOrderCountOutputTypeCountKitchenTicketsArgs
 }
 
 /**
@@ -5033,6 +6846,13 @@ export type SalesOrderCountOutputTypeCountLoyaltyLedgersArgs<ExtArgs extends run
   where?: Prisma.LoyaltyPointLedgerWhereInput
 }
 
+/**
+ * SalesOrderCountOutputType without action
+ */
+export type SalesOrderCountOutputTypeCountKitchenTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.KitchenTicketWhereInput
+}
+
 
 export type SalesOrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -5048,8 +6868,16 @@ export type SalesOrderSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   orderDate?: boolean
   status?: boolean
   orderType?: boolean
+  diningType?: boolean
+  tableId?: boolean
+  waiterUserId?: boolean
+  guestCount?: boolean
+  customerName?: boolean
+  tableOrderStatus?: boolean
   subtotal?: boolean
   discountAmount?: boolean
+  serviceChargeAmount?: boolean
+  packagingFeeAmount?: boolean
   taxAmount?: boolean
   roundingAmount?: boolean
   totalAmount?: boolean
@@ -5078,12 +6906,15 @@ export type SalesOrderSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.SalesOrder$customerArgs<ExtArgs>
   salesChannel?: boolean | Prisma.SalesOrder$salesChannelArgs<ExtArgs>
+  table?: boolean | Prisma.SalesOrder$tableArgs<ExtArgs>
+  waiter?: boolean | Prisma.SalesOrder$waiterArgs<ExtArgs>
   lines?: boolean | Prisma.SalesOrder$linesArgs<ExtArgs>
   invoices?: boolean | Prisma.SalesOrder$invoicesArgs<ExtArgs>
   payments?: boolean | Prisma.SalesOrder$paymentsArgs<ExtArgs>
   returns?: boolean | Prisma.SalesOrder$returnsArgs<ExtArgs>
   promotionUsages?: boolean | Prisma.SalesOrder$promotionUsagesArgs<ExtArgs>
   loyaltyLedgers?: boolean | Prisma.SalesOrder$loyaltyLedgersArgs<ExtArgs>
+  kitchenTickets?: boolean | Prisma.SalesOrder$kitchenTicketsArgs<ExtArgs>
   _count?: boolean | Prisma.SalesOrderCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["salesOrder"]>
 
@@ -5103,8 +6934,16 @@ export type SalesOrderSelectScalar = {
   orderDate?: boolean
   status?: boolean
   orderType?: boolean
+  diningType?: boolean
+  tableId?: boolean
+  waiterUserId?: boolean
+  guestCount?: boolean
+  customerName?: boolean
+  tableOrderStatus?: boolean
   subtotal?: boolean
   discountAmount?: boolean
+  serviceChargeAmount?: boolean
+  packagingFeeAmount?: boolean
   taxAmount?: boolean
   roundingAmount?: boolean
   totalAmount?: boolean
@@ -5127,7 +6966,7 @@ export type SalesOrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SalesOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "warehouseId" | "registerId" | "posSessionId" | "cashierUserId" | "customerId" | "salesChannelId" | "orderNumber" | "orderDate" | "status" | "orderType" | "subtotal" | "discountAmount" | "taxAmount" | "roundingAmount" | "totalAmount" | "paidAmount" | "changeAmount" | "voucherCode" | "loyaltyPointsRedeemed" | "loyaltyDiscountAmount" | "loyaltyPointsEarned" | "paymentStatus" | "notes" | "receiptPrintCount" | "voidReason" | "voidedById" | "ratingScore" | "ratingFeedback" | "ratingTags" | "ratingCreatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["salesOrder"]>
+export type SalesOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "warehouseId" | "registerId" | "posSessionId" | "cashierUserId" | "customerId" | "salesChannelId" | "orderNumber" | "orderDate" | "status" | "orderType" | "diningType" | "tableId" | "waiterUserId" | "guestCount" | "customerName" | "tableOrderStatus" | "subtotal" | "discountAmount" | "serviceChargeAmount" | "packagingFeeAmount" | "taxAmount" | "roundingAmount" | "totalAmount" | "paidAmount" | "changeAmount" | "voucherCode" | "loyaltyPointsRedeemed" | "loyaltyDiscountAmount" | "loyaltyPointsEarned" | "paymentStatus" | "notes" | "receiptPrintCount" | "voidReason" | "voidedById" | "ratingScore" | "ratingFeedback" | "ratingTags" | "ratingCreatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["salesOrder"]>
 export type SalesOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
@@ -5137,12 +6976,15 @@ export type SalesOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.SalesOrder$customerArgs<ExtArgs>
   salesChannel?: boolean | Prisma.SalesOrder$salesChannelArgs<ExtArgs>
+  table?: boolean | Prisma.SalesOrder$tableArgs<ExtArgs>
+  waiter?: boolean | Prisma.SalesOrder$waiterArgs<ExtArgs>
   lines?: boolean | Prisma.SalesOrder$linesArgs<ExtArgs>
   invoices?: boolean | Prisma.SalesOrder$invoicesArgs<ExtArgs>
   payments?: boolean | Prisma.SalesOrder$paymentsArgs<ExtArgs>
   returns?: boolean | Prisma.SalesOrder$returnsArgs<ExtArgs>
   promotionUsages?: boolean | Prisma.SalesOrder$promotionUsagesArgs<ExtArgs>
   loyaltyLedgers?: boolean | Prisma.SalesOrder$loyaltyLedgersArgs<ExtArgs>
+  kitchenTickets?: boolean | Prisma.SalesOrder$kitchenTicketsArgs<ExtArgs>
   _count?: boolean | Prisma.SalesOrderCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -5157,12 +6999,15 @@ export type $SalesOrderPayload<ExtArgs extends runtime.Types.Extensions.Internal
     cashier: Prisma.$UserPayload<ExtArgs>
     customer: Prisma.$CustomerPayload<ExtArgs> | null
     salesChannel: Prisma.$SalesChannelPayload<ExtArgs> | null
+    table: Prisma.$RestaurantTablePayload<ExtArgs> | null
+    waiter: Prisma.$UserPayload<ExtArgs> | null
     lines: Prisma.$SalesOrderLinePayload<ExtArgs>[]
     invoices: Prisma.$SalesInvoicePayload<ExtArgs>[]
     payments: Prisma.$SalesPaymentPayload<ExtArgs>[]
     returns: Prisma.$SalesReturnPayload<ExtArgs>[]
     promotionUsages: Prisma.$PromotionUsagePayload<ExtArgs>[]
     loyaltyLedgers: Prisma.$LoyaltyPointLedgerPayload<ExtArgs>[]
+    kitchenTickets: Prisma.$KitchenTicketPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -5178,8 +7023,16 @@ export type $SalesOrderPayload<ExtArgs extends runtime.Types.Extensions.Internal
     orderDate: Date
     status: $Enums.SalesOrderStatus
     orderType: $Enums.SalesOrderType
+    diningType: $Enums.DiningType | null
+    tableId: string | null
+    waiterUserId: string | null
+    guestCount: number | null
+    customerName: string | null
+    tableOrderStatus: $Enums.TableOrderStatus | null
     subtotal: number
     discountAmount: number
+    serviceChargeAmount: number
+    packagingFeeAmount: number
     taxAmount: number
     roundingAmount: number
     totalAmount: number
@@ -5548,12 +7401,15 @@ export interface Prisma__SalesOrderClient<T, Null = never, ExtArgs extends runti
   cashier<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   customer<T extends Prisma.SalesOrder$customerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesOrder$customerArgs<ExtArgs>>): Prisma.Prisma__CustomerClient<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   salesChannel<T extends Prisma.SalesOrder$salesChannelArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesOrder$salesChannelArgs<ExtArgs>>): Prisma.Prisma__SalesChannelClient<runtime.Types.Result.GetResult<Prisma.$SalesChannelPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  table<T extends Prisma.SalesOrder$tableArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesOrder$tableArgs<ExtArgs>>): Prisma.Prisma__RestaurantTableClient<runtime.Types.Result.GetResult<Prisma.$RestaurantTablePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  waiter<T extends Prisma.SalesOrder$waiterArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesOrder$waiterArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   lines<T extends Prisma.SalesOrder$linesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesOrder$linesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesOrderLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invoices<T extends Prisma.SalesOrder$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesOrder$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesInvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payments<T extends Prisma.SalesOrder$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesOrder$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   returns<T extends Prisma.SalesOrder$returnsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesOrder$returnsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesReturnPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   promotionUsages<T extends Prisma.SalesOrder$promotionUsagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesOrder$promotionUsagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionUsagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   loyaltyLedgers<T extends Prisma.SalesOrder$loyaltyLedgersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesOrder$loyaltyLedgersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LoyaltyPointLedgerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  kitchenTickets<T extends Prisma.SalesOrder$kitchenTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesOrder$kitchenTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KitchenTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5596,8 +7452,16 @@ export interface SalesOrderFieldRefs {
   readonly orderDate: Prisma.FieldRef<"SalesOrder", 'DateTime'>
   readonly status: Prisma.FieldRef<"SalesOrder", 'SalesOrderStatus'>
   readonly orderType: Prisma.FieldRef<"SalesOrder", 'SalesOrderType'>
+  readonly diningType: Prisma.FieldRef<"SalesOrder", 'DiningType'>
+  readonly tableId: Prisma.FieldRef<"SalesOrder", 'String'>
+  readonly waiterUserId: Prisma.FieldRef<"SalesOrder", 'String'>
+  readonly guestCount: Prisma.FieldRef<"SalesOrder", 'Int'>
+  readonly customerName: Prisma.FieldRef<"SalesOrder", 'String'>
+  readonly tableOrderStatus: Prisma.FieldRef<"SalesOrder", 'TableOrderStatus'>
   readonly subtotal: Prisma.FieldRef<"SalesOrder", 'Float'>
   readonly discountAmount: Prisma.FieldRef<"SalesOrder", 'Float'>
+  readonly serviceChargeAmount: Prisma.FieldRef<"SalesOrder", 'Float'>
+  readonly packagingFeeAmount: Prisma.FieldRef<"SalesOrder", 'Float'>
   readonly taxAmount: Prisma.FieldRef<"SalesOrder", 'Float'>
   readonly roundingAmount: Prisma.FieldRef<"SalesOrder", 'Float'>
   readonly totalAmount: Prisma.FieldRef<"SalesOrder", 'Float'>
@@ -5999,6 +7863,44 @@ export type SalesOrder$salesChannelArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
+ * SalesOrder.table
+ */
+export type SalesOrder$tableArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RestaurantTable
+   */
+  select?: Prisma.RestaurantTableSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RestaurantTable
+   */
+  omit?: Prisma.RestaurantTableOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RestaurantTableInclude<ExtArgs> | null
+  where?: Prisma.RestaurantTableWhereInput
+}
+
+/**
+ * SalesOrder.waiter
+ */
+export type SalesOrder$waiterArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
  * SalesOrder.lines
  */
 export type SalesOrder$linesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -6140,6 +8042,30 @@ export type SalesOrder$loyaltyLedgersArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.LoyaltyPointLedgerScalarFieldEnum | Prisma.LoyaltyPointLedgerScalarFieldEnum[]
+}
+
+/**
+ * SalesOrder.kitchenTickets
+ */
+export type SalesOrder$kitchenTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the KitchenTicket
+   */
+  select?: Prisma.KitchenTicketSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the KitchenTicket
+   */
+  omit?: Prisma.KitchenTicketOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KitchenTicketInclude<ExtArgs> | null
+  where?: Prisma.KitchenTicketWhereInput
+  orderBy?: Prisma.KitchenTicketOrderByWithRelationInput | Prisma.KitchenTicketOrderByWithRelationInput[]
+  cursor?: Prisma.KitchenTicketWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.KitchenTicketScalarFieldEnum | Prisma.KitchenTicketScalarFieldEnum[]
 }
 
 /**

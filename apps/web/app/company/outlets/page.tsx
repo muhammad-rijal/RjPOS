@@ -9,6 +9,10 @@ import { useToast } from '@/lib/toast-context';
 import { SocialMediaIcon } from '@/components/common/SocialMediaIcons';
 
 export type OutletStatusType = 'ACTIVE' | 'RENOVATION' | 'TEMPORARILY_CLOSED' | 'COMING_SOON' | 'INACTIVE';
+export type OutletType = 'RETAIL' | 'RESTAURANT';
+export type RestaurantPaymentTiming = 'PAY_LATER' | 'PAY_FIRST';
+export type ServiceChargeScope = 'DINE_IN_ONLY' | 'DINE_IN_AND_TAKEAWAY';
+export type TaxCalculationBase = 'AFTER_SERVICE_CHARGE' | 'BEFORE_SERVICE_CHARGE';
 
 interface WarehouseItem {
   id: string;
@@ -46,6 +50,12 @@ interface OutletItem {
   isHeadquarters?: boolean;
   allowNegativeStockMode?: 'INHERIT' | 'ALLOW' | 'BLOCK';
   allocationPolicy?: 'FIFO' | 'FEFO' | 'LIFO';
+  outletType?: OutletType;
+  restaurantPaymentTiming?: RestaurantPaymentTiming;
+  enableServiceCharge?: boolean;
+  serviceChargeRate?: number;
+  serviceChargeScope?: ServiceChargeScope;
+  taxCalculationBase?: TaxCalculationBase;
   warehouses?: WarehouseItem[];
   registers?: RegisterItem[];
 }
@@ -235,6 +245,12 @@ export default function OutletsPage() {
     timezone: string;
     allowNegativeStockMode: 'INHERIT' | 'ALLOW' | 'BLOCK';
     allocationPolicy: 'FIFO' | 'FEFO' | 'LIFO';
+    outletType: OutletType;
+    restaurantPaymentTiming: RestaurantPaymentTiming;
+    enableServiceCharge: boolean;
+    serviceChargeRate: number;
+    serviceChargeScope: ServiceChargeScope;
+    taxCalculationBase: TaxCalculationBase;
     isDefault: boolean;
     isHeadquarters: boolean;
     socialMediaList: SocialMediaItem[];
@@ -256,6 +272,12 @@ export default function OutletsPage() {
     timezone: 'Asia/Jakarta',
     allowNegativeStockMode: 'INHERIT',
     allocationPolicy: 'FIFO',
+    outletType: 'RETAIL',
+    restaurantPaymentTiming: 'PAY_LATER',
+    enableServiceCharge: false,
+    serviceChargeRate: 0,
+    serviceChargeScope: 'DINE_IN_ONLY',
+    taxCalculationBase: 'AFTER_SERVICE_CHARGE',
     isDefault: false,
     isHeadquarters: false,
     socialMediaList: [],
@@ -510,6 +532,12 @@ export default function OutletsPage() {
       timezone: 'Asia/Jakarta',
       allowNegativeStockMode: 'INHERIT',
       allocationPolicy: 'FIFO',
+      outletType: 'RETAIL',
+      restaurantPaymentTiming: 'PAY_LATER',
+      enableServiceCharge: false,
+      serviceChargeRate: 5,
+      serviceChargeScope: 'DINE_IN_ONLY',
+      taxCalculationBase: 'AFTER_SERVICE_CHARGE',
       isDefault: false,
       isHeadquarters: false,
       socialMediaList: [],
@@ -544,6 +572,12 @@ export default function OutletsPage() {
       timezone: outlet.timezone || 'Asia/Jakarta',
       allowNegativeStockMode: (outlet as any).allowNegativeStockMode || 'INHERIT',
       allocationPolicy: outlet.allocationPolicy || 'FIFO',
+      outletType: (outlet.outletType as OutletType) || 'RETAIL',
+      restaurantPaymentTiming: (outlet.restaurantPaymentTiming as RestaurantPaymentTiming) || 'PAY_LATER',
+      enableServiceCharge: !!outlet.enableServiceCharge,
+      serviceChargeRate: typeof outlet.serviceChargeRate === 'number' ? outlet.serviceChargeRate : 0,
+      serviceChargeScope: (outlet.serviceChargeScope as ServiceChargeScope) || 'DINE_IN_ONLY',
+      taxCalculationBase: (outlet.taxCalculationBase as TaxCalculationBase) || 'AFTER_SERVICE_CHARGE',
       isDefault: !!outlet.isDefault,
       isHeadquarters: !!(outlet as any).isHeadquarters,
       socialMediaList: parseSocialMediaList((outlet as any).socialMedia),
@@ -1053,12 +1087,58 @@ export default function OutletsPage() {
                         </div>
                         <div style={{ display: 'flex', gap: '6px', alignItems: 'center', marginTop: '4px', flexWrap: 'wrap' }}>
                           <span className="badge badge-primary" style={{ fontSize: '10px' }}>{o.code}</span>
+                          {o.outletType === 'RESTAURANT' ? (
+                            <span
+                              className="badge"
+                              style={{
+                                background: 'rgba(249, 115, 22, 0.15)',
+                                color: '#ea580c',
+                                border: '1px solid rgba(249, 115, 22, 0.35)',
+                                fontSize: '10px',
+                                fontWeight: 700,
+                              }}
+                              title={locale === 'id' ? 'Mode Restoran / F&B (Meja, KDS, Open Bill)' : 'Restaurant / F&B Mode'}
+                            >
+                              🍽️ {locale === 'id' ? 'Restoran / F&B' : 'Restaurant'}
+                            </span>
+                          ) : (
+                            <span
+                              className="badge"
+                              style={{
+                                background: 'rgba(14, 165, 233, 0.12)',
+                                color: '#0284c7',
+                                border: '1px solid rgba(14, 165, 233, 0.3)',
+                                fontSize: '10px',
+                                fontWeight: 700,
+                              }}
+                              title={locale === 'id' ? 'Mode Ritel (Scan & Bayar Langsung)' : 'Retail Mode'}
+                            >
+                              🛍️ {locale === 'id' ? 'Retail' : 'Retail'}
+                            </span>
+                          )}
                           <span className="badge" style={statusBadge.style}>
                             {statusBadge.label}
                           </span>
                           <span className="badge" style={{ backgroundColor: 'rgba(37, 141, 203, 0.1)', color: 'var(--brand-ocean)', fontSize: '10px', fontWeight: 700 }}>
                             🔄 {o.allocationPolicy || 'FIFO'}
                           </span>
+                          {o.outletType === 'RESTAURANT' && (
+                            <span
+                              className="badge"
+                              style={{
+                                background: 'rgba(16, 185, 129, 0.12)',
+                                color: '#059669',
+                                border: '1px solid rgba(16, 185, 129, 0.3)',
+                                fontSize: '10px',
+                                fontWeight: 700,
+                              }}
+                            >
+                              {o.restaurantPaymentTiming === 'PAY_FIRST'
+                                ? (locale === 'id' ? '💳 Bayar di Awal (Pay First)' : '💳 Pay First')
+                                : (locale === 'id' ? '🧾 Open Bill (Pay Later)' : '🧾 Open Bill')}
+                              {o.enableServiceCharge && o.serviceChargeRate ? ` • SC ${o.serviceChargeRate}%` : ''}
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -1364,23 +1444,185 @@ export default function OutletsPage() {
               </div>
             </div>
 
-            {/* Status Operasional Outlet */}
-            <div className="form-group" style={{ marginBottom: '16px' }}>
-              <label className="form-label" style={{ fontWeight: 600 }}>
-                {t('outlet.status')} *
-              </label>
-              <select
-                className="form-select"
-                value={outletForm.status}
-                onChange={(e) => setOutletForm((prev) => ({ ...prev, status: e.target.value as OutletStatusType }))}
-              >
-                <option value="ACTIVE">{t('outlet.statusActive')}</option>
-                <option value="RENOVATION">{t('outlet.statusRenovation')}</option>
-                <option value="TEMPORARILY_CLOSED">{t('outlet.statusTemporarilyClosed')}</option>
-                <option value="COMING_SOON">{t('outlet.statusComingSoon')}</option>
-                <option value="INACTIVE">{t('outlet.statusInactive')}</option>
-              </select>
+            {/* Tipe Operasional & Status Outlet */}
+            <div className="grid-2" style={{ marginBottom: '16px' }}>
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label className="form-label" style={{ fontWeight: 600 }}>
+                  {locale === 'id' ? 'Tipe Operasional Outlet *' : 'Outlet Operational Type *'}
+                </label>
+                <select
+                  className="form-select"
+                  value={outletForm.outletType}
+                  onChange={(e) => setOutletForm((prev) => ({ ...prev, outletType: e.target.value as OutletType }))}
+                >
+                  <option value="RETAIL">
+                    🛍️ {locale === 'id' ? 'Retail / Toko Ritel (Default)' : 'Retail Store (Default)'}
+                  </option>
+                  <option value="RESTAURANT">
+                    🍽️ {locale === 'id' ? 'Restoran / Cafe / F&B' : 'Restaurant / Cafe / F&B'}
+                  </option>
+                </select>
+              </div>
+
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label className="form-label" style={{ fontWeight: 600 }}>
+                  {t('outlet.status')} *
+                </label>
+                <select
+                  className="form-select"
+                  value={outletForm.status}
+                  onChange={(e) => setOutletForm((prev) => ({ ...prev, status: e.target.value as OutletStatusType }))}
+                >
+                  <option value="ACTIVE">{t('outlet.statusActive')}</option>
+                  <option value="RENOVATION">{t('outlet.statusRenovation')}</option>
+                  <option value="TEMPORARILY_CLOSED">{t('outlet.statusTemporarilyClosed')}</option>
+                  <option value="COMING_SOON">{t('outlet.statusComingSoon')}</option>
+                  <option value="INACTIVE">{t('outlet.statusInactive')}</option>
+                </select>
+              </div>
             </div>
+
+            {/* Konfigurasi Operasional Restoran (Muncul hanya jika outletType === 'RESTAURANT') */}
+            {outletForm.outletType === 'RESTAURANT' && (
+              <div
+                style={{
+                  padding: '16px',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'rgba(249, 115, 22, 0.06)',
+                  border: '1px solid rgba(249, 115, 22, 0.35)',
+                  marginBottom: '16px',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
+                  <span style={{ fontSize: '13px', fontWeight: 800, color: '#ea580c', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span>🍽️</span>
+                    <span>{locale === 'id' ? 'Konfigurasi Operasional Restoran & F&B' : 'Restaurant & F&B Operational Configuration'}</span>
+                  </span>
+                  <span className="badge" style={{ background: 'rgba(249, 115, 22, 0.15)', color: '#ea580c', fontSize: '10px', fontWeight: 700 }}>
+                    {locale === 'id' ? 'Aktif untuk POS & KDS Cabang Ini' : 'Active for this Outlet POS & KDS'}
+                  </span>
+                </div>
+
+                <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '12px', lineHeight: 1.5 }}>
+                  {locale === 'id'
+                    ? 'Saat kasir membuka POS pada outlet ini, tampilan otomatis menyesuaikan dengan fitur Denah Meja, Open Bill, Modifier/Add-on, dan pengiriman pesanan ke layar KDS Dapur.'
+                    : 'When POS is opened for this outlet, the interface adapts with Table Floor Plan, Open Bill, Modifiers/Add-ons, and KDS Kitchen routing.'}
+                </p>
+
+                {/* Alur Pembayaran Default Restoran */}
+                <div className="form-group" style={{ marginBottom: '14px' }}>
+                  <label className="form-label" style={{ fontSize: '12px', fontWeight: 700 }}>
+                    {locale === 'id' ? 'Alur Pembayaran Utama (Payment Timing)' : 'Default Payment Timing Mode'}
+                  </label>
+                  <select
+                    className="form-select form-select-sm"
+                    value={outletForm.restaurantPaymentTiming}
+                    onChange={(e) => setOutletForm((prev) => ({ ...prev, restaurantPaymentTiming: e.target.value as RestaurantPaymentTiming }))}
+                  >
+                    <option value="PAY_LATER">
+                      🧾 {locale === 'id' ? 'Bayar di Akhir / Open Bill (Dine-in Meja makan dulu, bayar belakangan)' : 'Pay Later / Open Bill (Table Service)'}
+                    </option>
+                    <option value="PAY_FIRST">
+                      💳 {locale === 'id' ? 'Bayar di Kasir / Pay First (Counter Service / Fast Casual — langsung bayar & masuk KDS)' : 'Pay First / Counter Service (Fast Casual)'}
+                    </option>
+                  </select>
+                </div>
+
+                {/* Service Charge Configuration */}
+                <div
+                  style={{
+                    padding: '12px',
+                    borderRadius: 'var(--radius-sm)',
+                    background: 'var(--bg-card)',
+                    border: '1px solid var(--border-subtle)',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: outletForm.enableServiceCharge ? '12px' : '0' }}>
+                    <div>
+                      <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)' }}>
+                        🛎️ {locale === 'id' ? 'Biaya Layanan Restoran (Service Charge)' : 'Restaurant Service Charge'}
+                      </div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                        {locale === 'id'
+                          ? 'Tambahkan persentase Service Charge otomatis pada tagihan pelanggan'
+                          : 'Automatically apply Service Charge percentage to customer bills'}
+                      </div>
+                    </div>
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', margin: 0 }}>
+                      <input
+                        type="checkbox"
+                        checked={outletForm.enableServiceCharge}
+                        onChange={(e) => setOutletForm((prev) => ({ ...prev, enableServiceCharge: e.target.checked }))}
+                      />
+                      <span style={{ fontSize: '12px', fontWeight: 700, color: outletForm.enableServiceCharge ? 'var(--color-success)' : 'var(--text-muted)' }}>
+                        {outletForm.enableServiceCharge ? (locale === 'id' ? 'Aktif' : 'Enabled') : (locale === 'id' ? 'Nonaktif' : 'Disabled')}
+                      </span>
+                    </label>
+                  </div>
+
+                  {outletForm.enableServiceCharge && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', borderTop: '1px solid var(--border-subtle)', paddingTop: '10px' }}>
+                      <div className="grid-2">
+                        <div className="form-group" style={{ marginBottom: 0 }}>
+                          <label className="form-label" style={{ fontSize: '11px', fontWeight: 600 }}>
+                            {locale === 'id' ? 'Tarif Service Charge (%)' : 'Service Charge Rate (%)'}
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            max={100}
+                            step="0.1"
+                            className="form-input form-input-sm"
+                            value={outletForm.serviceChargeRate}
+                            onChange={(e) => setOutletForm((prev) => ({ ...prev, serviceChargeRate: Math.max(0, Number(e.target.value) || 0) }))}
+                          />
+                        </div>
+
+                        <div className="form-group" style={{ marginBottom: 0 }}>
+                          <label className="form-label" style={{ fontSize: '11px', fontWeight: 600 }}>
+                            {locale === 'id' ? 'Cakupan Layanan (Scope)' : 'Service Charge Scope'}
+                          </label>
+                          <select
+                            className="form-select form-select-sm"
+                            value={outletForm.serviceChargeScope}
+                            onChange={(e) => setOutletForm((prev) => ({ ...prev, serviceChargeScope: e.target.value as ServiceChargeScope }))}
+                          >
+                            <option value="DINE_IN_ONLY">
+                              🍽️ {locale === 'id' ? 'Hanya Dine-In (Makan di Tempat)' : 'Dine-In Only'}
+                            </option>
+                            <option value="DINE_IN_AND_TAKEAWAY">
+                              🛍️ {locale === 'id' ? 'Dine-In + Takeaway (Bungkus)' : 'Dine-In + Takeaway'}
+                            </option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="form-group" style={{ marginBottom: 0 }}>
+                        <label className="form-label" style={{ fontSize: '11px', fontWeight: 600 }}>
+                          {locale === 'id' ? 'Dasar Perhitungan Pajak (PB1 / PPN)' : 'Tax Calculation Base (PB1 / VAT)'}
+                        </label>
+                        <select
+                          className="form-select form-select-sm"
+                          value={outletForm.taxCalculationBase}
+                          onChange={(e) => setOutletForm((prev) => ({ ...prev, taxCalculationBase: e.target.value as TaxCalculationBase }))}
+                        >
+                          <option value="AFTER_SERVICE_CHARGE">
+                            {locale === 'id'
+                              ? 'Default: Pajak dihitung SETELAH Service Charge ((Subtotal - Diskon + Service Charge) × Pajak)'
+                              : 'Default: Tax calculated AFTER Service Charge ((Subtotal - Discount + SC) × Tax)'}
+                          </option>
+                          <option value="BEFORE_SERVICE_CHARGE">
+                            {locale === 'id'
+                              ? 'Alternatif: Pajak dihitung TANPA Service Charge ((Subtotal - Diskon) × Pajak)'
+                              : 'Alternative: Tax calculated BEFORE Service Charge ((Subtotal - Discount) × Tax)'}
+                          </option>
+                        </select>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
 
             <div className="form-group">
               <label className="form-label">{t('outlet.address')}</label>

@@ -176,6 +176,12 @@ export class CompanyService {
         allowNegativeStockMode: dto.allowNegativeStockMode ?? 'INHERIT',
         enableCustomerRating: dto.enableCustomerRating ?? true,
         customerRatingTimeoutSeconds: dto.customerRatingTimeoutSeconds ?? 10,
+        outletType: (dto.outletType as any) ?? 'RETAIL',
+        restaurantPaymentTiming: (dto.restaurantPaymentTiming as any) ?? 'PAY_LATER',
+        enableServiceCharge: dto.enableServiceCharge ?? false,
+        serviceChargeRate: dto.serviceChargeRate ?? 0,
+        serviceChargeScope: (dto.serviceChargeScope as any) ?? 'DINE_IN_ONLY',
+        taxCalculationBase: (dto.taxCalculationBase as any) ?? 'AFTER_SERVICE_CHARGE',
       },
     });
 
@@ -258,6 +264,12 @@ export class CompanyService {
         allowNegativeStockMode: dto.allowNegativeStockMode,
         enableCustomerRating: dto.enableCustomerRating,
         customerRatingTimeoutSeconds: dto.customerRatingTimeoutSeconds,
+        outletType: dto.outletType as any,
+        restaurantPaymentTiming: dto.restaurantPaymentTiming as any,
+        enableServiceCharge: dto.enableServiceCharge,
+        serviceChargeRate: dto.serviceChargeRate,
+        serviceChargeScope: dto.serviceChargeScope as any,
+        taxCalculationBase: dto.taxCalculationBase as any,
       },
     });
 

@@ -8,6 +8,7 @@ import { wipeDatabase } from './seeds/00_wipe.seed';
 import { seedSettings } from './seeds/01_settings.seed';
 import { seedMaster } from './seeds/02_master.seed';
 import { seedTransactions } from './seeds/03_transactions.seed';
+import { seedRestaurant } from './seeds/04_restaurant.seed';
 
 const prisma = new PrismaClient();
 
@@ -61,7 +62,7 @@ async function main(): Promise<void> {
   }
 
   // 2. SETTINGS
-  const shouldSeedSettings = !onlyArg || onlyArg === 'all' || onlyArg === 'settings' || onlyArg === 'master' || onlyArg === 'clean';
+  const shouldSeedSettings = !onlyArg || onlyArg === 'all' || onlyArg === 'settings' || onlyArg === 'master' || onlyArg === 'clean' || onlyArg === 'restaurant';
   if (shouldSeedSettings) {
     await seedSettings(prisma, organization.id);
   }
@@ -72,11 +73,17 @@ async function main(): Promise<void> {
     await seedMaster(prisma, organization.id);
   }
 
-  // 4. TRANSACTIONS (OPTIONAL)
+  // 4. RESTAURANT DATA
+  const shouldSeedRestaurant = !onlyArg || onlyArg === 'all' || onlyArg === 'restaurant' || onlyArg === 'master' || onlyArg === 'clean';
+  if (shouldSeedRestaurant) {
+    await seedRestaurant(prisma, organization.id);
+  }
+
+  // 5. TRANSACTIONS (OPTIONAL)
   let shouldSeedTransactions = false;
   if (onlyArg === 'transactions') {
     shouldSeedTransactions = true;
-  } else if (onlyArg === 'master' || onlyArg === 'clean' || onlyArg === 'settings') {
+  } else if (onlyArg === 'master' || onlyArg === 'clean' || onlyArg === 'settings' || onlyArg === 'restaurant') {
     shouldSeedTransactions = false;
   } else if (hasSkipTransactions) {
     shouldSeedTransactions = false;

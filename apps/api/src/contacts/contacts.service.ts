@@ -1137,6 +1137,7 @@ export class ContactsService {
         code: dto.code,
         name: dto.name,
         channelType: dto.channelType ?? 'STORE',
+        basePriceMode: (dto.basePriceMode as any) ?? 'BASE_ONLY',
         markupPercent: dto.markupPercent ?? 0,
         markupAmount: dto.markupAmount ?? 0,
         taxId: dto.taxId,
@@ -1174,6 +1175,7 @@ export class ContactsService {
       data: {
         ...(dto.name !== undefined && { name: dto.name }),
         ...(dto.channelType !== undefined && { channelType: dto.channelType }),
+        ...(dto.basePriceMode !== undefined && { basePriceMode: dto.basePriceMode as any }),
         ...(dto.markupPercent !== undefined && { markupPercent: dto.markupPercent }),
         ...(dto.markupAmount !== undefined && { markupAmount: dto.markupAmount }),
         ...(dto.taxId !== undefined && { taxId: dto.taxId }),

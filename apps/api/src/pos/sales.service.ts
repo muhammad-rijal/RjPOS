@@ -38,6 +38,7 @@ export class SalesService {
     @Inject(ReceiptService) private readonly receiptService: ReceiptService,
     @Inject(CompanyService) private readonly companyService: CompanyService,
     @Inject(InventoryService) private readonly inventoryService: InventoryService,
+    @Inject(PosCartService) private readonly posCartService: PosCartService,
   ) {}
 
 
@@ -46,10 +47,38 @@ export class SalesService {
   // -------------------------------------------------------------------------
 
   async checkout(organizationId: string, cashierUserId: string, dto: CheckoutPosCartDto) {
+    // 0. Guard: Block pure WAITER role from settling payments (M12-015)
+    const userRoles = await this.db.userRole.findMany({
+      where: { userId: cashierUserId },
+      include: { role: true },
+    });
+    const roleCodes = userRoles.map((ur) => ur.role.code.toUpperCase());
+    if (
+      roleCodes.length > 0 &&
+      roleCodes.every((c) => c === 'WAITER' || c === 'KITCHEN_STAFF')
+    ) {
+      throw new ForbiddenException(
+        'Role Waiter / Kitchen tidak memiliki wewenang untuk memproses pelunasan pembayaran (Checkout). Silakan arahkan pembayaran ke Kasir.',
+      );
+    }
+
+    // 0b. Pre-check if cart belongs to a RESTAURANT outlet and has UNSENT items (e.g. PAY_FIRST or last-minute additions)
+    const preCart = await this.db.posCart.findFirst({
+      where: { id: dto.cartId, organizationId, status: { in: ['ACTIVE', 'HOLD'] } },
+      include: { outlet: true, lines: true },
+    });
+    if (
+      preCart &&
+      preCart.outlet?.outletType === 'RESTAURANT' &&
+      preCart.lines.some((l) => !l.kitchenStatus || l.kitchenStatus === 'UNSENT')
+    ) {
+      await this.posCartService.sendCartToKitchen(organizationId, cashierUserId, dto.cartId);
+    }
+
     return this.db.$transaction(async (tx) => {
       // 1. Fetch and lock active cart
       const cart = await tx.posCart.findFirst({
-        where: { id: dto.cartId, organizationId, status: 'ACTIVE' },
+        where: { id: dto.cartId, organizationId, status: { in: ['ACTIVE', 'HOLD'] } },
         include: {
           lines: {
             include: {
@@ -60,6 +89,9 @@ export class SalesService {
                       componentProduct: true,
                     },
                   },
+                  bomParent: {
+                    include: { items: { include: { product: true } } },
+                  },
                 },
               },
               uom: true,
@@ -67,6 +99,8 @@ export class SalesService {
             },
           },
           outlet: true,
+          table: true,
+          salesChannel: true,
           warehouse: true,
           register: true,
           posSession: true,
@@ -86,7 +120,8 @@ export class SalesService {
         throw new BadRequestException('POS Session is not open');
       }
 
-      if (cart.posSession.cashierUserId !== cashierUserId) {
+      const isRestaurantOutlet = cart.outlet?.outletType === 'RESTAURANT';
+      if (cart.posSession.cashierUserId !== cashierUserId && !isRestaurantOutlet) {
         throw new BadRequestException('Sesi POS aktif ini milik pengguna lain dan tidak dapat digunakan untuk menyelesaikan transaksi.');
       }
 
@@ -108,13 +143,14 @@ export class SalesService {
       // 2. Evaluate Promotions and Loyalty Redemption
       let rawSubtotal = 0;
       let manualLineDiscount = 0;
-      let totalTax = 0;
+      let baseLinesTax = 0;
       let totalItemsCount = 0;
 
       for (const line of cart.lines) {
+        if (line.kitchenStatus === 'VOIDED') continue;
         rawSubtotal += line.subtotal;
         manualLineDiscount += line.discountAmount;
-        totalTax += line.taxAmount;
+        baseLinesTax += line.taxAmount;
         totalItemsCount += line.quantity;
       }
 
@@ -152,7 +188,43 @@ export class SalesService {
 
       const totalDiscount = manualLineDiscount + promoResult.totalDiscount + loyaltyDiscount + cartManualDiscount;
       const netSubtotal = Math.max(0, rawSubtotal - promoResult.totalDiscount - loyaltyDiscount - cartManualDiscount);
-      let grandTotal = netSubtotal + totalTax;
+
+      // Restaurant-specific Packaging Fee, Service Charge & Tax Base (Zero Retail Regression)
+      let packagingFeeAmount = 0;
+      let serviceChargeAmount = 0;
+      let totalTax = baseLinesTax;
+
+      if (isRestaurantOutlet) {
+        const diningType = cart.diningType ?? 'DINE_IN';
+        const channelFoldsPackaging = cart.salesChannel?.basePriceMode === 'BASE_PLUS_TAKEAWAY_FEE';
+        if ((diningType === 'TAKE_AWAY' || diningType === 'DELIVERY') && !channelFoldsPackaging) {
+          packagingFeeAmount = cart.lines.reduce(
+            (sum, l) => (l.kitchenStatus === 'VOIDED' ? sum : sum + Number(l.packagingFee ?? (Number(l.product?.takeawayPackagingFee || 0) * l.quantity))),
+            0,
+          );
+        }
+
+        if (cart.outlet?.enableServiceCharge && Number(cart.outlet?.serviceChargeRate || 0) > 0) {
+          const scope = cart.outlet.serviceChargeScope ?? 'DINE_IN_ONLY';
+          const isEligibleDiningType =
+            scope === 'DINE_IN_AND_TAKEAWAY'
+              ? diningType === 'DINE_IN' || diningType === 'TAKE_AWAY'
+              : diningType === 'DINE_IN';
+          if (isEligibleDiningType) {
+            serviceChargeAmount = netSubtotal * (Number(cart.outlet.serviceChargeRate) / 100);
+          }
+        }
+
+        const taxBaseMode = cart.outlet?.taxCalculationBase ?? 'AFTER_SERVICE_CHARGE';
+        if (taxBaseMode === 'AFTER_SERVICE_CHARGE' && serviceChargeAmount > 0 && rawSubtotal > 0) {
+          const effectiveTaxRate = (baseLinesTax / rawSubtotal) * 100;
+          if (effectiveTaxRate > 0) {
+            totalTax = baseLinesTax + serviceChargeAmount * (effectiveTaxRate / 100);
+          }
+        }
+      }
+
+      let grandTotal = netSubtotal + packagingFeeAmount + serviceChargeAmount + totalTax;
       let roundingAmount = 0;
 
       if (dto.roundingPrecision && dto.roundingPrecision > 0) {
@@ -192,64 +264,155 @@ export class SalesService {
       const orderNumber = `ORD-${dateStr}-${(orderCount + 1).toString().padStart(4, '0')}`;
       const invoiceNumber = `INV-${dateStr}-${(orderCount + 1).toString().padStart(4, '0')}`;
 
-      // 5. Create SalesOrder
-      const salesOrder = await tx.salesOrder.create({
-        data: {
-          organizationId,
-          outletId: cart.outletId,
-          warehouseId: cart.warehouseId,
-          registerId: cart.registerId,
-          posSessionId: cart.posSessionId,
-          cashierUserId,
-          customerId: cart.customerId,
-          salesChannelId: cart.salesChannelId,
-          orderNumber,
-          orderDate: new Date(),
-          status: orderStatus,
-          orderType: 'POS_DIRECT',
-          subtotal: rawSubtotal,
-          discountAmount: totalDiscount,
-          taxAmount: totalTax,
-          roundingAmount,
-          totalAmount: grandTotal,
-          paidAmount: totalPaid,
-          changeAmount,
-          voucherCode: cart.voucherCode ?? null,
-          loyaltyPointsRedeemed: cart.loyaltyPointsRedeemed,
-          loyaltyDiscountAmount: loyaltyDiscount,
-          paymentStatus,
-          notes: dto.notes ?? cart.notes,
-          receiptPrintCount: 0,
-        },
-      });
+      // 5. Check if an Open SalesOrder already exists for this Restaurant Table / Cart
+      let existingOpenOrder = isRestaurantOutlet
+        ? await tx.salesOrder.findFirst({
+            where: {
+              organizationId,
+              outletId: cart.outletId,
+              status: 'DRAFT',
+              ...(cart.table?.currentOrderId
+                ? { id: cart.table.currentOrderId }
+                : cart.tableId
+                ? { tableId: cart.tableId }
+                : { notes: { contains: cart.cartNumber } }),
+            },
+          })
+        : null;
 
-      // 6. Create SalesOrderLines
-      for (const line of cart.lines) {
-        const matchingLineDisc = promoResult.lineDiscounts.find(
-          (ld) => (ld.lineId && ld.lineId === line.id) || ld.productId === line.productId,
-        );
-        const linePromoDisc = matchingLineDisc ? matchingLineDisc.discountAmount : 0;
-        const totalLineDisc = (line.discountAmount || 0) + linePromoDisc;
-        const lineNetSubtotal = Math.max(0, line.subtotal - totalLineDisc);
-
-        const lineUomId: string = line.uomId || line.product.baseUomId;
-        await tx.salesOrderLine.create({
+      let salesOrder: any;
+      if (existingOpenOrder) {
+        salesOrder = await tx.salesOrder.update({
+          where: { id: existingOpenOrder.id },
           data: {
-            salesOrderId: salesOrder.id,
-            productId: line.productId,
-            variantId: line.variantId ?? null,
-            lotId: line.lotId ?? null,
-            uomId: lineUomId,
-            quantity: line.quantity,
-            unitPrice: line.unitPrice,
-            unitCost: line.product.basePurchasePrice,
-            discountAmount: totalLineDisc,
-            taxRate: line.taxRate,
-            taxAmount: line.taxAmount,
-            subtotal: lineNetSubtotal,
-            notes: line.notes,
+            cashierUserId,
+            customerId: cart.customerId,
+            salesChannelId: cart.salesChannelId,
+            status: orderStatus,
+            tableOrderStatus: 'COMPLETED',
+            subtotal: rawSubtotal,
+            discountAmount: totalDiscount,
+            serviceChargeAmount,
+            packagingFeeAmount,
+            taxAmount: totalTax,
+            roundingAmount,
+            totalAmount: grandTotal,
+            paidAmount: totalPaid,
+            changeAmount,
+            voucherCode: cart.voucherCode ?? null,
+            loyaltyPointsRedeemed: cart.loyaltyPointsRedeemed,
+            loyaltyDiscountAmount: loyaltyDiscount,
+            paymentStatus,
+            notes: dto.notes ?? cart.notes,
           },
         });
+
+        // Also persist any newly added UNSENT lines that were added right before checkout
+        const unsentLines = cart.lines.filter(
+          (l) => !l.kitchenStatus || l.kitchenStatus === 'UNSENT',
+        );
+        for (const line of unsentLines) {
+          const matchingLineDisc = promoResult.lineDiscounts.find(
+            (ld) => (ld.lineId && ld.lineId === line.id) || ld.productId === line.productId,
+          );
+          const linePromoDisc = matchingLineDisc ? matchingLineDisc.discountAmount : 0;
+          const totalLineDisc = (line.discountAmount || 0) + linePromoDisc;
+          const lineNetSubtotal = Math.max(0, line.subtotal - totalLineDisc);
+          const lineUomId: string = line.uomId || line.product.baseUomId;
+
+          await tx.salesOrderLine.create({
+            data: {
+              salesOrderId: salesOrder.id,
+              productId: line.productId,
+              variantId: line.variantId ?? null,
+              lotId: line.lotId ?? null,
+              uomId: lineUomId,
+              quantity: line.quantity,
+              unitPrice: line.unitPrice,
+              unitCost: line.product.basePurchasePrice,
+              discountAmount: totalLineDisc,
+              packagingFee: line.packagingFee ?? 0,
+              taxRate: line.taxRate,
+              taxAmount: line.taxAmount,
+              subtotal: lineNetSubtotal,
+              kitchenStatus: 'SERVED',
+              kitchenNotes: line.kitchenNotes ?? null,
+              batchRound: line.batchRound ?? 1,
+              notes: line.notes,
+            },
+          });
+        }
+      } else {
+        salesOrder = await tx.salesOrder.create({
+          data: {
+            organizationId,
+            outletId: cart.outletId,
+            warehouseId: cart.warehouseId,
+            registerId: cart.registerId,
+            posSessionId: cart.posSessionId,
+            cashierUserId,
+            waiterUserId: cart.waiterUserId ?? null,
+            customerId: cart.customerId,
+            salesChannelId: cart.salesChannelId,
+            orderNumber,
+            orderDate: new Date(),
+            status: orderStatus,
+            orderType: 'POS_DIRECT',
+            diningType: cart.diningType ?? 'DINE_IN',
+            tableId: cart.tableId ?? null,
+            guestCount: cart.guestCount ?? null,
+            customerName: cart.customerName ?? null,
+            tableOrderStatus: 'COMPLETED',
+            subtotal: rawSubtotal,
+            discountAmount: totalDiscount,
+            serviceChargeAmount,
+            packagingFeeAmount,
+            taxAmount: totalTax,
+            roundingAmount,
+            totalAmount: grandTotal,
+            paidAmount: totalPaid,
+            changeAmount,
+            voucherCode: cart.voucherCode ?? null,
+            loyaltyPointsRedeemed: cart.loyaltyPointsRedeemed,
+            loyaltyDiscountAmount: loyaltyDiscount,
+            paymentStatus,
+            notes: dto.notes ?? cart.notes,
+            receiptPrintCount: 0,
+          },
+        });
+
+        // 6. Create SalesOrderLines (when not already created by sendCartToKitchen)
+        for (const line of cart.lines) {
+          const matchingLineDisc = promoResult.lineDiscounts.find(
+            (ld) => (ld.lineId && ld.lineId === line.id) || ld.productId === line.productId,
+          );
+          const linePromoDisc = matchingLineDisc ? matchingLineDisc.discountAmount : 0;
+          const totalLineDisc = (line.discountAmount || 0) + linePromoDisc;
+          const lineNetSubtotal = Math.max(0, line.subtotal - totalLineDisc);
+
+          const lineUomId: string = line.uomId || line.product.baseUomId;
+          await tx.salesOrderLine.create({
+            data: {
+              salesOrderId: salesOrder.id,
+              productId: line.productId,
+              variantId: line.variantId ?? null,
+              lotId: line.lotId ?? null,
+              uomId: lineUomId,
+              quantity: line.quantity,
+              unitPrice: line.unitPrice,
+              unitCost: line.product.basePurchasePrice,
+              discountAmount: totalLineDisc,
+              packagingFee: line.packagingFee ?? 0,
+              taxRate: line.taxRate,
+              taxAmount: line.taxAmount,
+              subtotal: lineNetSubtotal,
+              kitchenStatus: line.kitchenStatus ?? 'SERVED',
+              kitchenNotes: line.kitchenNotes ?? null,
+              batchRound: line.batchRound ?? 1,
+              notes: line.notes,
+            },
+          });
+        }
       }
 
       // 7. Create SalesInvoice & Invoice Lines (M3-006)
@@ -341,8 +504,95 @@ export class SalesService {
       }
 
       // 9. Convert Stock Reservations into Immutable Append-Only Stock Movements (POS_SALE)
+      //    & for Restaurant outlets, deduct any remaining KIT BoM raw ingredients (ON_PAYMENT / Pay-First)
+      if (isRestaurantOutlet) {
+        const orderLinesForBom = await tx.salesOrderLine.findMany({
+          where: {
+            salesOrderId: salesOrder.id,
+            kitchenStatus: { not: 'VOIDED' as any },
+          },
+          include: {
+            product: {
+              include: {
+                bomParent: {
+                  include: {
+                    items: { include: { product: true } },
+                  },
+                },
+              },
+            },
+          },
+        });
+
+        for (const ol of orderLinesForBom) {
+          const rawBom = ol.product?.bomParent;
+          const kitBom = rawBom && rawBom.bomType === 'KIT' && rawBom.isActive ? rawBom : null;
+          if (!kitBom || !kitBom.items || kitBom.items.length === 0) continue;
+
+          const alreadyDeducted = await tx.stockMovement.findFirst({
+            where: {
+              organizationId,
+              referenceType: 'KITCHEN_CONSUME',
+              referenceId: ol.id,
+            },
+          });
+          if (alreadyDeducted) continue;
+
+          const yieldQty = Math.max(0.0001, Number(kitBom.yieldQuantity || 1));
+          for (const bomItem of kitBom.items) {
+            const rawQtyNeeded = (Number(bomItem.quantity || 0) / yieldQty) * Number(ol.quantity || 1);
+            if (rawQtyNeeded <= 0) continue;
+            const rawCost = Number(bomItem.product?.basePurchasePrice || 0);
+
+            const rawBalance = await tx.stockBalance.findFirst({
+              where: {
+                organizationId,
+                warehouseId: cart.warehouseId,
+                productId: bomItem.productId,
+              },
+              orderBy: { qtyOnHand: 'desc' },
+            });
+
+            if (rawBalance) {
+              const newOnHand = rawBalance.qtyOnHand - rawQtyNeeded;
+              await tx.stockBalance.update({
+                where: { id: rawBalance.id },
+                data: {
+                  qtyOnHand: newOnHand,
+                  qtyAvailable: newOnHand - rawBalance.qtyReserved,
+                },
+              });
+            }
+
+            await tx.stockMovement.create({
+              data: {
+                organizationId,
+                warehouseId: cart.warehouseId,
+                productId: bomItem.productId,
+                movementType: 'KITCHEN_CONSUME' as any,
+                quantity: -Math.abs(rawQtyNeeded),
+                unitCost: rawCost,
+                totalCost: rawQtyNeeded * rawCost,
+                referenceType: 'KITCHEN_CONSUME',
+                referenceId: ol.id,
+                notes: `Potong Resep BoM KiT (ON_PAYMENT) ${ol.product.name} x${ol.quantity} [${salesOrder.orderNumber}]`,
+                actorUserId: cashierUserId,
+              },
+            });
+          }
+        }
+      }
+
       for (const line of cart.lines) {
-        if (line.product.type === 'STORABLE') {
+        const hasActiveKitBom =
+          isRestaurantOutlet &&
+          Boolean(
+            (line.product as any)?.bomParent &&
+              (line.product as any).bomParent.bomType === 'KIT' &&
+              (line.product as any).bomParent.isActive,
+          );
+
+        if (line.product.type === 'STORABLE' && !hasActiveKitBom) {
           // Resolve conversion to Base UOM (Stock ledger & balances are ALWAYS recorded in Base UOM)
           let lineQtyInBase = line.quantity;
           if (line.uomId && line.uomId !== line.product.baseUomId) {
@@ -613,12 +863,22 @@ export class SalesService {
         }
       }
 
-
-      // 10. Update Cart to CHECKED_OUT
+      // 10. Update Cart to CHECKED_OUT & Release Restaurant Table to CLEANING
       await tx.posCart.update({
         where: { id: cart.id },
         data: { status: 'CHECKED_OUT' },
       });
+
+      if (isRestaurantOutlet && cart.tableId) {
+        await tx.restaurantTable.update({
+          where: { id: cart.tableId },
+          data: {
+            status: 'CLEANING',
+            currentOrderId: null,
+            occupiedSince: null,
+          },
+        });
+      }
 
       // 10b. Create / Sync Customer Debt (AR) if customer is assigned
       if (cart.customerId) {
@@ -816,11 +1076,23 @@ export class SalesService {
       const order = await tx.salesOrder.findFirst({
         where: { id: dto.salesOrderId, organizationId },
         include: {
-          lines: { include: { product: true } },
+          outlet: true,
+          lines: {
+            include: {
+              product: {
+                include: {
+                  bomParent: {
+                    include: { items: { include: { product: true } } },
+                  },
+                },
+              },
+            },
+          },
           invoices: true,
           payments: true,
           returns: { include: { lines: true } },
           salesChannel: true,
+          kitchenTickets: true,
         },
       });
 
@@ -970,47 +1242,108 @@ export class SalesService {
         },
       });
 
-      // 3. Reverse stock movements (POS_VOID)
-      for (const line of order.lines) {
-        if (line.product.type === 'STORABLE') {
-          await tx.stockMovement.create({
+      const isRestaurantOrder = order.outlet?.outletType === 'RESTAURANT';
+
+      if (isRestaurantOrder) {
+        // Mark any kitchen ticket items & salesOrderLines as VOIDED
+        if (order.kitchenTickets && order.kitchenTickets.length > 0) {
+          const ticketIds = order.kitchenTickets.map((kt) => kt.id);
+          await tx.kitchenTicketItem.updateMany({
+            where: { ticketId: { in: ticketIds } },
+            data: { status: 'VOIDED' },
+          });
+        }
+        await tx.salesOrderLine.updateMany({
+          where: { salesOrderId: order.id },
+          data: { kitchenStatus: 'VOIDED' },
+        });
+        if (order.tableId) {
+          await tx.restaurantTable.updateMany({
+            where: { id: order.tableId, currentOrderId: order.id },
+            data: {
+              status: 'CLEANING',
+              currentOrderId: null,
+              occupiedSince: null,
+            },
+          });
+        }
+
+        // M12-019: RESTAURANT NO AUTO-RESTOCK RULE
+        // Do NOT auto-restock inventory on Restaurant Void after payment/cooking; log to FoodWasteLog instead.
+        for (const line of order.lines) {
+          if (line.quantity <= 0 || line.kitchenStatus === 'VOIDED') continue;
+
+          let unitCost = Number(line.unitCost || line.product?.basePurchasePrice || 0);
+          const rawBom = (line.product as any)?.bomParent;
+          if (rawBom && rawBom.bomType === 'KIT' && rawBom.items?.length) {
+            const yieldQty = Math.max(0.0001, Number(rawBom.yieldQuantity || 1));
+            const bomCost = rawBom.items.reduce(
+              (sum: number, bi: any) =>
+                sum + (Number(bi.quantity || 0) / yieldQty) * Number(bi.product?.basePurchasePrice || 0),
+              0,
+            );
+            if (bomCost > 0) unitCost = bomCost;
+          }
+
+          await tx.foodWasteLog.create({
             data: {
               organizationId,
+              outletId: order.outletId,
               warehouseId: order.warehouseId,
+              salesOrderId: order.orderNumber,
               productId: line.productId,
               variantId: line.variantId ?? null,
-              lotId: line.lotId ?? null,
-              movementType: 'IN',
               quantity: line.quantity,
-              unitCost: line.unitCost,
-              totalCost: line.quantity * line.unitCost,
-              referenceType: 'POS_VOID',
-              referenceId: order.orderNumber,
-              notes: `Void order ${order.orderNumber}: ${dto.reason}`,
-              actorUserId: cashierUserId,
+              unitCost,
+              totalCost: line.quantity * unitCost,
+              reason: `[VOID TRANSAKSI #${order.orderNumber}] ${dto.reason}`,
+              loggedByUserId: supervisorAuth.supervisor?.id ?? cashierUserId,
             },
           });
-
-          const balance = await tx.stockBalance.findFirst({
-            where: {
-              organizationId,
-              warehouseId: order.warehouseId,
-              productId: line.productId,
-              variantId: line.variantId ?? null,
-              lotId: line.lotId ?? null,
-            },
-          });
-
-          if (balance) {
-            const newQtyOnHand = balance.qtyOnHand + line.quantity;
-            const newQtyAvailable = newQtyOnHand - balance.qtyReserved;
-            await tx.stockBalance.update({
-              where: { id: balance.id },
+        }
+      } else {
+        // 3. Reverse stock movements (POS_VOID) — RETAIL MODE ONLY
+        for (const line of order.lines) {
+          if (line.product.type === 'STORABLE') {
+            await tx.stockMovement.create({
               data: {
-                qtyOnHand: newQtyOnHand,
-                qtyAvailable: newQtyAvailable,
+                organizationId,
+                warehouseId: order.warehouseId,
+                productId: line.productId,
+                variantId: line.variantId ?? null,
+                lotId: line.lotId ?? null,
+                movementType: 'IN',
+                quantity: line.quantity,
+                unitCost: line.unitCost,
+                totalCost: line.quantity * line.unitCost,
+                referenceType: 'POS_VOID',
+                referenceId: order.orderNumber,
+                notes: `Void order ${order.orderNumber}: ${dto.reason}`,
+                actorUserId: cashierUserId,
               },
             });
+
+            const balance = await tx.stockBalance.findFirst({
+              where: {
+                organizationId,
+                warehouseId: order.warehouseId,
+                productId: line.productId,
+                variantId: line.variantId ?? null,
+                lotId: line.lotId ?? null,
+              },
+            });
+
+            if (balance) {
+              const newQtyOnHand = balance.qtyOnHand + line.quantity;
+              const newQtyAvailable = newQtyOnHand - balance.qtyReserved;
+              await tx.stockBalance.update({
+                where: { id: balance.id },
+                data: {
+                  qtyOnHand: newQtyOnHand,
+                  qtyAvailable: newQtyAvailable,
+                },
+              });
+            }
           }
         }
       }
@@ -1066,7 +1399,18 @@ export class SalesService {
       const order = await tx.salesOrder.findFirst({
         where: { id: dto.salesOrderId, organizationId, status: 'COMPLETED' },
         include: {
-          lines: { include: { product: true } },
+          outlet: true,
+          lines: {
+            include: {
+              product: {
+                include: {
+                  bomParent: {
+                    include: { items: { include: { product: true } } },
+                  },
+                },
+              },
+            },
+          },
           invoices: true,
           payments: true,
           returns: { include: { lines: true } },
@@ -1146,8 +1490,40 @@ export class SalesService {
           },
         });
 
-        // Restock inventory via append-only StockMovement in Base UOM
-        if (orderLine.product.type === 'STORABLE') {
+        const isRestaurantOrder = order.outlet?.outletType === 'RESTAURANT';
+
+        if (isRestaurantOrder) {
+          // M12-019: RESTAURANT NO AUTO-RESTOCK RULE ON RETURN
+          // Do NOT auto-restock inventory on Restaurant Return; log to FoodWasteLog instead.
+          let unitCost = Number(orderLine.unitCost || orderLine.product?.basePurchasePrice || 0);
+          const rawBom = (orderLine.product as any)?.bomParent;
+          if (rawBom && rawBom.bomType === 'KIT' && rawBom.items?.length) {
+            const yieldQty = Math.max(0.0001, Number(rawBom.yieldQuantity || 1));
+            const bomCost = rawBom.items.reduce(
+              (sum: number, bi: any) =>
+                sum + (Number(bi.quantity || 0) / yieldQty) * Number(bi.product?.basePurchasePrice || 0),
+              0,
+            );
+            if (bomCost > 0) unitCost = bomCost;
+          }
+
+          await tx.foodWasteLog.create({
+            data: {
+              organizationId,
+              outletId: order.outletId,
+              warehouseId: order.warehouseId,
+              salesOrderId: order.orderNumber,
+              productId: orderLine.productId,
+              variantId: orderLine.variantId ?? null,
+              quantity: retItem.quantity,
+              unitCost,
+              totalCost: retItem.quantity * unitCost,
+              reason: `[RETUR PELANGGAN #${returnNumber}] ${dto.reason}`,
+              loggedByUserId: supervisorAuth.supervisor?.id ?? cashierUserId,
+            },
+          });
+        } else if (orderLine.product.type === 'STORABLE') {
+          // Restock inventory via append-only StockMovement in Base UOM (RETAIL MODE ONLY)
           let returnQtyInBase = retItem.quantity;
           if (orderLine.uomId && orderLine.uomId !== orderLine.product.baseUomId) {
             const conversion = await tx.productUomConversion.findFirst({

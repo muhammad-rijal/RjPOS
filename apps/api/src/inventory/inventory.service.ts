@@ -248,7 +248,7 @@ export class InventoryService {
       const lot = await client.productLot.findFirst({
         where: { id: dto.lotId, organizationId },
       });
-      const isOutflow = ['OUT', 'TRANSFER_OUT', 'ADJUSTMENT_OUT', 'POS_SALE', 'PURCHASE_RETURN'].includes(dto.movementType);
+      const isOutflow = ['OUT', 'TRANSFER_OUT', 'ADJUSTMENT_OUT', 'POS_SALE', 'PURCHASE_RETURN', 'MANUFACTURE_OUT', 'KITCHEN_CONSUME', 'FOOD_WASTE'].includes(dto.movementType);
       if (!isOutflow && lot?.expiryDate && new Date(lot.expiryDate) < new Date()) {
         throw new BadRequestException(`Lot ${lot.lotNumber} sudah kedaluwarsa pada ${lot.expiryDate.toISOString().slice(0, 10)}`);
       }
@@ -286,7 +286,7 @@ export class InventoryService {
       }
     }
 
-    const isOutType = ['OUT', 'TRANSFER_OUT', 'ADJUSTMENT_OUT', 'POS_SALE', 'PURCHASE_RETURN'].includes(dto.movementType);
+    const isOutType = ['OUT', 'TRANSFER_OUT', 'ADJUSTMENT_OUT', 'POS_SALE', 'PURCHASE_RETURN', 'MANUFACTURE_OUT', 'KITCHEN_CONSUME', 'FOOD_WASTE'].includes(dto.movementType);
     const signedQuantity = isOutType ? -Math.abs(qtyInBase) : qtyInBase;
 
     const currentQtyOnHand = currentBalance?.qtyOnHand ?? 0;
@@ -551,7 +551,7 @@ export class InventoryService {
     let avgCost = 0;
 
     for (const m of movements) {
-      const isOut = m.quantity < 0 || ['OUT', 'TRANSFER_OUT', 'ADJUSTMENT_OUT', 'POS_SALE', 'PURCHASE_RETURN'].includes(m.movementType);
+      const isOut = m.quantity < 0 || ['OUT', 'TRANSFER_OUT', 'ADJUSTMENT_OUT', 'POS_SALE', 'PURCHASE_RETURN', 'MANUFACTURE_OUT', 'KITCHEN_CONSUME', 'FOOD_WASTE'].includes(m.movementType);
       const absQty = Math.abs(m.quantity);
       const delta = isOut ? -absQty : absQty;
       const unitCost = m.unitCost || 0;

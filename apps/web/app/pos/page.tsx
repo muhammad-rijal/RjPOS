@@ -77,6 +77,11 @@ interface PosProduct {
       baseUom?: { id: string; name: string; symbol?: string; code: string };
     };
   }>;
+  isAddon?: boolean;
+  takeawayPackagingFee?: number;
+  isSoldOut?: boolean;
+  hasActiveKitBom?: boolean;
+  estimatedKitPortions?: number | null;
 }
 
 interface Category {
@@ -98,6 +103,12 @@ interface CartLine {
   sku?: string;
   uomId?: string;
   uom?: { id: string; name: string; code: string };
+  parentLineId?: string | null;
+  isAddon?: boolean;
+  packagingFee?: number;
+  kitchenStatus?: 'UNSENT' | 'SENT' | 'COOKING' | 'SERVED' | 'VOIDED';
+  kitchenNotes?: string | null;
+  batchRound?: number;
   quantity: number;
   unitPrice: number;
   discountAmount: number;
@@ -129,6 +140,7 @@ interface SalesChannel {
   name: string;
   markupPercentage?: number;
   markupAmount?: number;
+  basePriceMode?: string;
 }
 
 interface PaymentMethod {
@@ -148,8 +160,27 @@ interface AppliedPromo {
 
 interface PosCart {
   id: string;
+  cartNumber?: string;
   posSessionId: string;
   warehouseId?: string;
+  outletId?: string;
+  outletType?: 'RETAIL' | 'RESTAURANT';
+  restaurantPaymentTiming?: 'PAY_LATER' | 'PAY_FIRST';
+  diningType?: 'DINE_IN' | 'TAKE_AWAY' | 'DELIVERY';
+  tableId?: string | null;
+  table?: {
+    id: string;
+    name: string;
+    tableNumber?: string;
+    capacity: number;
+    status: string;
+    sectionName?: string | null;
+    occupiedSince?: string | null;
+  } | null;
+  guestCount?: number | null;
+  customerName?: string | null;
+  waiterUserId?: string | null;
+  waiter?: { id: string; displayName?: string; email?: string } | null;
   customerId?: string;
   customer?: Customer;
   salesChannelId?: string;
@@ -164,12 +195,22 @@ interface PosCart {
   appliedPromotions?: AppliedPromo[];
   subtotal: number;
   discountTotal: number;
+  packagingFeeTotal?: number;
+  serviceChargeRate?: number;
+  serviceChargeAmount?: number;
+  taxCalculationBase?: 'AFTER_SERVICE_CHARGE' | 'BEFORE_SERVICE_CHARGE';
   taxTotal: number;
   grandTotal: number;
+  unsentItemsCount?: number;
+  sentItemsCount?: number;
+  maxBatchRound?: number;
+  currentRound?: number;
   lines: CartLine[];
   summary?: {
     lineCount: number;
     totalItemsCount: number;
+    unsentItemsCount?: number;
+    sentItemsCount?: number;
     subtotalGross?: number;
     subtotal: number;
     lineDiscountTotal?: number;
@@ -180,6 +221,10 @@ interface PosCart {
     promotionDiscount: number;
     loyaltyDiscount: number;
     totalDiscount: number;
+    packagingFeeTotal?: number;
+    serviceChargeRate?: number;
+    serviceChargeAmount?: number;
+    taxCalculationBase?: 'AFTER_SERVICE_CHARGE' | 'BEFORE_SERVICE_CHARGE';
     totalTax: number;
     grandTotal: number;
   };
@@ -192,9 +237,14 @@ interface ReceiptData {
   customer?: string;
   register: string;
   outletName: string;
+  diningType?: string;
+  tableName?: string;
+  guestCount?: number;
   items: { name: string; qty: number; uom?: string; price: number; total: number; lotNumber?: string; expiryDate?: string; comboItems?: Array<{ id?: string; name: string; quantity: number }> }[];
   subtotal: number;
   discount: number;
+  packagingFee?: number;
+  serviceCharge?: number;
   tax: number;
   grandTotal: number;
   payments: { method: string; amount: number }[];
@@ -381,6 +431,38 @@ export default function PosPage() {
   const [selectedVariantAttributes, setSelectedVariantAttributes] = useState<Record<string, string>>({});
   const [variantQty, setVariantQty] = useState(1);
   const [addingVariantInProgress, setAddingVariantInProgress] = useState(false);
+
+  // Restaurant Mode POS State (Only active when activeOutlet.outletType === 'RESTAURANT')
+  const [tablePickerModalOpen, setTablePickerModalOpen] = useState(false);
+  const [restaurantSections, setRestaurantSections] = useState<any[]>([]);
+  const [selectedRestSectionId, setSelectedRestSectionId] = useState<string>('ALL');
+  const [loadingRestaurantTables, setLoadingRestaurantTables] = useState(false);
+  const [sendingToKitchen, setSendingToKitchen] = useState(false);
+  const [guestCheckModalOpen, setGuestCheckModalOpen] = useState(false);
+  const [guestCheckData, setGuestCheckData] = useState<any>(null);
+  const [addonPickerLine, setAddonPickerLine] = useState<CartLine | null>(null);
+  const [kitchenNoteInput, setKitchenNoteInput] = useState<string>('');
+  const [customerNameDraft, setCustomerNameDraft] = useState<string>('');
+
+  const currentOutletObj = useMemo(() => {
+    const targetId = activeSession?.outletId || (activeOutlet && activeOutlet.id !== 'ALL' ? activeOutlet.id : openOutletId);
+    return outletsData.find((o: any) => o.id === targetId) || activeOutlet;
+  }, [outletsData, activeSession?.outletId, activeOutlet, openOutletId]);
+
+  const isRestaurantOutlet = useMemo(() => {
+    return (
+      (currentOutletObj as any)?.outletType === 'RESTAURANT' ||
+      (activeOutlet as any)?.outletType === 'RESTAURANT' ||
+      cart?.outletType === 'RESTAURANT'
+    );
+  }, [currentOutletObj, activeOutlet, cart?.outletType]);
+
+  const isWaiterOnly = useMemo(() => {
+    const roles: string[] = Array.isArray((user as any)?.roles)
+      ? (user as any).roles.map((r: any) => (typeof r === 'string' ? r : r?.code || '').toUpperCase())
+      : [];
+    return roles.length > 0 && roles.every((c) => c === 'WAITER' || c === 'KITCHEN_STAFF');
+  }, [user]);
 
   // Barcode Scanner Handler
   const handleBarcodeScanned = async (barcode: string) => {
@@ -704,12 +786,18 @@ export default function PosPage() {
         setSelectedRegisterId(availableReg?.id || activeRegs[0]?.id || outletRegs?.[0]?.id || '');
       }
 
-      // STRICT BR: A cashier's active session is strictly THEIR OWN session (currSessionRes).
-      // Sessions belonging to other users can NEVER be auto-selected, inherited, or used.
+      // STRICT BR for Retail: A cashier's active session is strictly THEIR OWN session (currSessionRes).
+      // In Restaurant Mode: if a Waiter opens POS at a restaurant outlet where a Cashier already opened a shift,
+      // allow the Waiter to attach to the outlet's open session for table order entry!
       let matchingSession: PosSession | null = null;
       if (currSessionRes) {
         if (!targetOutletId || currSessionRes.outletId === targetOutletId) {
           matchingSession = currSessionRes;
+        }
+      } else {
+        const targetOutletObj = (targetOutletId ? outList.find((o: any) => o.id === targetOutletId) : null) || outList[0];
+        if (targetOutletObj?.outletType === 'RESTAURANT' && sessionsList.length > 0) {
+          matchingSession = sessionsList[0];
         }
       }
 
@@ -785,11 +873,169 @@ export default function PosPage() {
     try {
       const res = await api.get<PosCart>(`/pos/carts/active?posSessionId=${sessionId}`);
       setCart(res);
+      setCustomerNameDraft(res.customerName || '');
       if (!skipSyncToDisplay) {
         syncToCustomerDisplay(res, 'SCANNING');
       }
     } catch (err: any) {
       showNotification('error', err.message || 'Gagal memuat keranjang');
+    }
+  };
+
+  // Restaurant Mode: Load Floor Plan Sections & Tables with Live Open Bill Summary
+  const loadRestaurantTablesForPos = async (openModal: boolean = false) => {
+    const targetOutletId = activeSession?.outletId || (activeOutlet && activeOutlet.id !== 'ALL' ? activeOutlet.id : openOutletId) || '';
+    if (!targetOutletId) return;
+    setLoadingRestaurantTables(true);
+    if (openModal) setTablePickerModalOpen(true);
+    try {
+      const res = await api.get<any[]>(`/pos/restaurant-tables?outletId=${targetOutletId}`);
+      const list = Array.isArray(res) ? res : (res as any)?.data || [];
+      setRestaurantSections(list);
+      if (list.length > 0 && selectedRestSectionId === 'ALL') {
+        // Keep ALL or first section
+      }
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal memuat denah meja restoran');
+    } finally {
+      setLoadingRestaurantTables(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isRestaurantOutlet && activeSession?.outletId) {
+      loadRestaurantTablesForPos(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isRestaurantOutlet, activeSession?.outletId]);
+
+  const handleUpdateRestaurantContext = async (patch: {
+    diningType?: 'DINE_IN' | 'TAKE_AWAY' | 'DELIVERY';
+    tableId?: string | null;
+    guestCount?: number;
+    customerName?: string | null;
+    notes?: string | null;
+  }) => {
+    if (!cart) return;
+    try {
+      const res = await api.put<PosCart>(`/pos/carts/${cart.id}/restaurant-context`, patch);
+      setCart(res);
+      if (patch.customerName !== undefined) {
+        setCustomerNameDraft(res.customerName || '');
+      }
+      syncToCustomerDisplay(res, 'SCANNING');
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal memperbarui konteks pesanan restoran');
+    }
+  };
+
+  const handleSelectRestaurantTable = async (table: any) => {
+    if (!activeSession) {
+      showNotification('warning', 'Buka sesi kasir terlebih dahulu.');
+      return;
+    }
+    try {
+      const res = await api.post<PosCart>('/pos/carts/open-table', {
+        posSessionId: activeSession.id,
+        tableId: table.id,
+        guestCount: table.activeCart?.guestCount || cart?.guestCount || Math.min(2, table.capacity || 2),
+      });
+      setCart(res);
+      setCustomerNameDraft(res.customerName || '');
+      syncToCustomerDisplay(res, 'SCANNING');
+      setTablePickerModalOpen(false);
+      loadRestaurantTablesForPos(false);
+      showNotification(
+        'success',
+        table.activeCart
+          ? `🍽️ Membuka Open Bill Meja ${table.name} (${table.activeCart.lineCount} menu)`
+          : `🍽️ Meja ${table.name} dipilih untuk pesanan baru`,
+      );
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal membuka meja');
+    }
+  };
+
+  const handleMarkTableAvailableFromPos = async (e: React.MouseEvent, table: any) => {
+    e.stopPropagation();
+    try {
+      await api.patch(`/restaurant/tables/${table.id}/status`, { status: 'AVAILABLE' });
+      showNotification('success', `✨ Meja ${table.name} ditandai Bersih & Tersedia (Available)`);
+      await loadRestaurantTablesForPos(false);
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal memperbarui status meja');
+    }
+  };
+
+  const handleSendToKitchen = async () => {
+    if (!cart) return;
+    if ((cart.diningType || 'DINE_IN') === 'DINE_IN' && !cart.tableId) {
+      showNotification('warning', 'Pilih Nomor Meja terlebih dahulu untuk pesanan Makan di Tempat (Dine-in)!');
+      loadRestaurantTablesForPos(true);
+      return;
+    }
+    setSendingToKitchen(true);
+    try {
+      const res = await api.post<any>(`/pos/carts/${cart.id}/send-to-kitchen`, {});
+      if (res?.cart) {
+        setCart(res.cart);
+        syncToCustomerDisplay(res.cart, 'SCANNING');
+      }
+      await loadRestaurantTablesForPos(false);
+      const roundLabel = res.isAdditional ? `Round #${res.roundNumber} [TAMBAHAN]` : `Round #${res.roundNumber}`;
+      const stationNames = (res.tickets || []).map((t: any) => t.station?.name).filter(Boolean).join(', ');
+      showNotification(
+        'success',
+        `🍳 Pesanan ${roundLabel} (${res.sentItemsCount} item) terkirim ke Dapur${stationNames ? ` (${stationNames})` : ''}!`,
+      );
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal mengirim pesanan ke dapur');
+    } finally {
+      setSendingToKitchen(false);
+    }
+  };
+
+  const handleOpenGuestCheck = async () => {
+    if (!cart || !cart.lines || cart.lines.length === 0) {
+      showNotification('warning', 'Keranjang meja masih kosong');
+      return;
+    }
+    try {
+      const res = await api.get<any>(`/pos/carts/${cart.id}/guest-check`);
+      setGuestCheckData(res);
+      setGuestCheckModalOpen(true);
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal memuat Tagihan Sementara (Guest Check)');
+    }
+  };
+
+  const handleAddAddonToParentLine = async (addonProd: PosProduct, parentLine: CartLine) => {
+    if (!cart) return;
+    try {
+      const res = await api.post<PosCart>(`/pos/carts/${cart.id}/items`, {
+        productId: addonProd.id,
+        quantity: 1,
+        parentLineId: parentLine.id,
+      });
+      setCart(res);
+      syncToCustomerDisplay(res, 'SCANNING');
+      showNotification('success', `➕ Add-on "${addonProd.name}" ditambahkan ke ${parentLine.productName || parentLine.product?.name}`);
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal menambahkan Add-on');
+    }
+  };
+
+  const handleSaveKitchenNotesForLine = async () => {
+    if (!cart || !addonPickerLine) return;
+    try {
+      const res = await api.put<PosCart>(`/pos/carts/${cart.id}/items/${addonPickerLine.id}`, {
+        kitchenNotes: kitchenNoteInput.trim(),
+      });
+      setCart(res);
+      setAddonPickerLine(null);
+      showNotification('success', '🌶️ Catatan dapur berhasil disimpan');
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal menyimpan catatan dapur');
     }
   };
 
@@ -1995,6 +2241,29 @@ export default function PosPage() {
         </div>
 
         <div className="pos-topbar-right" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+          {/* Restaurant Mode Quick Action: Floor Plan / Open Bill Table Picker */}
+          {isRestaurantOutlet && (
+            <button
+              type="button"
+              className="pos-btn-secondary"
+              onClick={() => loadRestaurantTablesForPos(true)}
+              disabled={!activeSession}
+              title="Buka Denah Meja & Daftar Open Bill Restoran"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                fontWeight: 700,
+                backgroundColor: cart?.table ? 'rgba(16, 185, 129, 0.16)' : 'rgba(56, 189, 248, 0.14)',
+                borderColor: cart?.table ? '#10b981' : '#0284c7',
+                color: cart?.table ? '#059669' : 'var(--brand-ocean)',
+              }}
+            >
+              <span>🪑</span>
+              <span>{cart?.table ? `Meja: ${cart.table.name}` : 'Denah Meja'}</span>
+            </button>
+          )}
+
           {/* Quick Action 1: Held Carts */}
           <button
             type="button"
@@ -2290,12 +2559,25 @@ export default function PosPage() {
                   const isCombo = prod.type === 'COMBO';
                   const isStorable = !prod.type || prod.type === 'STORABLE';
                   const isService = prod.type === 'SERVICE';
+                  const isSoldOut = isRestaurantOutlet && Boolean(prod.isSoldOut);
                   return (
                     <button
                       key={prod.id}
                       type="button"
                       className="pos-product-card"
-                      onClick={() => handleAddToCart(prod)}
+                      disabled={isSoldOut}
+                      style={
+                        isSoldOut
+                          ? { opacity: 0.55, cursor: 'not-allowed', filter: 'grayscale(0.5)' }
+                          : undefined
+                      }
+                      onClick={() => {
+                        if (isSoldOut) {
+                          showNotification('warning', `Menu "${prod.name}" sedang HABIS (86 / Sold Out) di cabang ini.`);
+                          return;
+                        }
+                        handleAddToCart(prod);
+                      }}
                     >
                       <div className="product-card-image">
                         {prod.imageUrl ? (
@@ -2305,7 +2587,43 @@ export default function PosPage() {
                             {prod.name.substring(0, 2).toUpperCase()}
                           </div>
                         )}
-                        {prod.hasVariants ? (
+                        {isSoldOut ? (
+                          <span
+                            className="stock-pill"
+                            style={{
+                              background: 'rgba(220, 38, 38, 0.9)',
+                              color: '#fff',
+                              borderColor: '#ef4444',
+                              fontWeight: 800,
+                            }}
+                          >
+                            🚫 HABIS (86)
+                          </span>
+                        ) : isRestaurantOutlet && prod.isAddon ? (
+                          <span
+                            className="stock-pill"
+                            style={{
+                              background: 'rgba(139, 92, 246, 0.85)',
+                              color: '#fff',
+                              borderColor: '#a78bfa',
+                              fontWeight: 700,
+                            }}
+                          >
+                            ➕ Add-on / Topping
+                          </span>
+                        ) : isRestaurantOutlet && prod.hasActiveKitBom ? (
+                          <span
+                            className="stock-pill"
+                            style={{
+                              background: 'rgba(16, 185, 129, 0.82)',
+                              color: '#fff',
+                              borderColor: '#34d399',
+                              fontWeight: 700,
+                            }}
+                          >
+                            🍳 Est: {prod.estimatedKitPortions ?? prod.availableStock ?? 0} Porsi
+                          </span>
+                        ) : prod.hasVariants ? (
                           <span
                             className="stock-pill"
                             style={{
@@ -2449,6 +2767,140 @@ export default function PosPage() {
                 🏷️ {cart?.salesChannel ? cart.salesChannel.name : 'Channel Reguler'} ▾
               </button>
             </div>
+
+            {/* Restaurant Mode Context Bar: Dining Type, Table Selector & Pax Counter (M12-012) */}
+            {isRestaurantOutlet && (
+              <div
+                style={{
+                  marginTop: '8px',
+                  padding: '8px 10px',
+                  borderRadius: '8px',
+                  background: 'rgba(2, 132, 199, 0.06)',
+                  border: '1px solid rgba(2, 132, 199, 0.22)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '7px',
+                }}
+              >
+                {/* Segmented Dining Type Selector */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '5px' }}>
+                  {(
+                    [
+                      { code: 'DINE_IN', label: '🍽️ Dine-In' },
+                      { code: 'TAKE_AWAY', label: '🛍️ Take-Away' },
+                      { code: 'DELIVERY', label: '🛵 Delivery' },
+                    ] as const
+                  ).map((dt) => {
+                    const active = (cart?.diningType || 'DINE_IN') === dt.code;
+                    return (
+                      <button
+                        key={dt.code}
+                        type="button"
+                        onClick={() => handleUpdateRestaurantContext({ diningType: dt.code })}
+                        style={{
+                          padding: '5px 8px',
+                          borderRadius: '6px',
+                          fontSize: '11.5px',
+                          fontWeight: active ? 800 : 600,
+                          border: active ? '1px solid #0284c7' : '1px solid var(--border-subtle)',
+                          background: active ? '#0284c7' : 'var(--bg-surface)',
+                          color: active ? '#fff' : 'var(--text-main)',
+                          cursor: 'pointer',
+                          transition: 'all 0.15s ease',
+                        }}
+                      >
+                        {dt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Dine-In Table & Pax Row OR Takeaway/Delivery Customer Queue Name */}
+                {(cart?.diningType || 'DINE_IN') === 'DINE_IN' ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'space-between' }}>
+                    <button
+                      type="button"
+                      onClick={() => loadRestaurantTablesForPos(true)}
+                      style={{
+                        flex: 1,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '6px 10px',
+                        borderRadius: '6px',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        background: cart?.table ? 'rgba(16, 185, 129, 0.14)' : 'rgba(245, 158, 11, 0.15)',
+                        border: cart?.table ? '1px solid #10b981' : '1px dashed #f59e0b',
+                        color: cart?.table ? '#059669' : '#d97706',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <span>
+                        🪑 {cart?.table ? `Meja ${cart.table.name}${cart.table.sectionName ? ` (${cart.table.sectionName})` : ''}` : 'Pilih Nomor Meja...'}
+                      </span>
+                      <span style={{ fontSize: '10px', opacity: 0.85 }}>Ganti ▾</span>
+                    </button>
+
+                    <div
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        padding: '3px 7px',
+                        borderRadius: '6px',
+                        background: 'var(--bg-surface)',
+                        border: '1px solid var(--border-subtle)',
+                        fontSize: '11.5px',
+                      }}
+                      title="Jumlah Tamu (Pax)"
+                    >
+                      <span>👥</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleUpdateRestaurantContext({
+                            guestCount: Math.max(1, (cart?.guestCount || 2) - 1),
+                          })
+                        }
+                        style={{ border: 'none', background: 'transparent', fontWeight: 800, cursor: 'pointer', padding: '0 4px', color: 'var(--text-main)' }}
+                      >
+                        -
+                      </button>
+                      <strong style={{ minWidth: '18px', textAlign: 'center' }}>{cart?.guestCount || 1}</strong>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleUpdateRestaurantContext({
+                            guestCount: (cart?.guestCount || 1) + 1,
+                          })
+                        }
+                        style={{ border: 'none', background: 'transparent', fontWeight: 800, cursor: 'pointer', padding: '0 4px', color: 'var(--text-main)' }}
+                      >
+                        +
+                      </button>
+                      <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Pax</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                    <input
+                      type="text"
+                      className="form-control"
+                      placeholder="🏷️ Nama Pemesan / Nomor Antrean (mis. Budi #12)..."
+                      value={customerNameDraft}
+                      onChange={(e) => setCustomerNameDraft(e.target.value)}
+                      onBlur={() => {
+                        if (customerNameDraft !== (cart?.customerName || '')) {
+                          handleUpdateRestaurantContext({ customerName: customerNameDraft.trim() || null });
+                        }
+                      }}
+                      style={{ height: '30px', fontSize: '11.5px', flex: 1, padding: '4px 8px' }}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Cart Item Lines */}
@@ -2465,9 +2917,28 @@ export default function PosPage() {
                 const totalLineDisc = line.totalDiscountAmount ?? (manualDisc + promoDisc);
                 const hasDisc = totalLineDisc > 0;
                 const netSub = line.netSubtotal ?? Math.max(0, line.subtotal - totalLineDisc);
+                const isLockedSent = Boolean(isRestaurantOutlet && line.kitchenStatus && line.kitchenStatus !== 'UNSENT');
+                const isChildAddon = Boolean(isRestaurantOutlet && line.parentLineId);
 
                 return (
-                  <div key={line.id} className="pos-cart-line-item">
+                  <div
+                    key={line.id}
+                    className="pos-cart-line-item"
+                    style={
+                      isChildAddon
+                        ? {
+                            marginLeft: '16px',
+                            borderLeft: '3px solid #a855f7',
+                            background: 'rgba(168, 85, 247, 0.05)',
+                          }
+                        : isLockedSent
+                          ? {
+                              borderLeft: '3px solid #10b981',
+                              background: 'rgba(16, 185, 129, 0.04)',
+                            }
+                          : undefined
+                    }
+                  >
                     <div className="cart-line-main" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', width: '100%' }}>
 
                       <div
@@ -2477,6 +2948,9 @@ export default function PosPage() {
                         style={{ cursor: 'pointer', flex: '1 1 auto', minWidth: 0, overflowWrap: 'break-word', wordBreak: 'break-word' }}
                       >
                         <strong style={{ display: 'block', fontSize: '13px', lineHeight: '1.35', color: 'var(--text-main)' }}>
+                          {isChildAddon && (
+                            <span style={{ color: '#c084fc', fontWeight: 800, marginRight: '4px' }}>↳ ➕ Add-on:</span>
+                          )}
                           {line.product?.name || line.productName || products.find((p) => p.id === line.productId)?.name || 'Produk'}
                         </strong>
                         {line.variantName && (
@@ -2496,11 +2970,63 @@ export default function PosPage() {
                             </span>
                           </div>
                         )}
+                        {isRestaurantOutlet && (
+                          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px', marginTop: '3px' }}>
+                            {isLockedSent ? (
+                              <span
+                                style={{
+                                  fontSize: '10px',
+                                  fontWeight: 800,
+                                  padding: '1px 6px',
+                                  borderRadius: '4px',
+                                  backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                                  color: '#10b981',
+                                  border: '1px solid rgba(16, 185, 129, 0.35)',
+                                }}
+                              >
+                                🔒 Terkirim Dapur [Round #{line.batchRound || 1}{(line.batchRound || 1) > 1 ? ' • TAMBAHAN' : ''}]
+                              </span>
+                            ) : (
+                              <span
+                                style={{
+                                  fontSize: '10px',
+                                  fontWeight: 700,
+                                  padding: '1px 6px',
+                                  borderRadius: '4px',
+                                  backgroundColor: 'rgba(245, 158, 11, 0.14)',
+                                  color: '#f59e0b',
+                                  border: '1px solid rgba(245, 158, 11, 0.3)',
+                                }}
+                              >
+                                🆕 Belum Dikirim [Round #{line.batchRound || 1}{(line.batchRound || 1) > 1 ? ' • TAMBAHAN' : ''}]
+                              </span>
+                            )}
+                            {Number(line.packagingFee || 0) > 0 && (
+                              <span
+                                style={{
+                                  fontSize: '10px',
+                                  fontWeight: 700,
+                                  padding: '1px 6px',
+                                  borderRadius: '4px',
+                                  backgroundColor: 'rgba(56, 189, 248, 0.12)',
+                                  color: '#38bdf8',
+                                }}
+                              >
+                                🛍️ Kemasan +{formatCurrency(Number(line.packagingFee) * line.quantity)}
+                              </span>
+                            )}
+                          </div>
+                        )}
                         <div className="text-xs text-muted" style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '2px' }}>
                           <div>
                             {formatCurrency(line.unitPrice)} x {line.quantity} {line.product?.baseUom?.code || line.uom?.code || line.uomName || ''}
                             {line.notes && <span className="text-info ml-2"> 📝 {line.notes}</span>}
                           </div>
+                          {isRestaurantOutlet && line.kitchenNotes && (
+                            <div style={{ fontSize: '11px', color: '#f97316', fontWeight: 700 }}>
+                              🌶️ Catatan Dapur: {line.kitchenNotes}
+                            </div>
+                          )}
 
                           {/* Combo Product Components Breakdown */}
                           {(() => {
@@ -2551,6 +3077,32 @@ export default function PosPage() {
                             </div>
                           )}
 
+                          {/* Quick Restaurant Add-on & Kitchen Note Trigger */}
+                          {isRestaurantOutlet && !isChildAddon && (
+                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', marginTop: '3px' }}>
+                              <button
+                                type="button"
+                                className="btn btn-xs"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setAddonPickerLine(line);
+                                  setKitchenNoteInput(line.kitchenNotes || '');
+                                }}
+                                style={{
+                                  fontSize: '10px',
+                                  padding: '2px 7px',
+                                  borderRadius: '4px',
+                                  backgroundColor: 'rgba(168, 85, 247, 0.14)',
+                                  color: '#c084fc',
+                                  border: '1px solid rgba(168, 85, 247, 0.35)',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                ➕ Add-on / 🌶️ Catatan Dapur
+                              </button>
+                            </div>
+                          )}
 
                           {hasDisc && (
                             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
@@ -2585,22 +3137,24 @@ export default function PosPage() {
                         >
                           ✏️
                         </button>
-                        <button
-                          type="button"
-                          className="btn btn-ghost btn-xs text-danger"
-                          onClick={() => handleRemoveLine(line.id)}
-                          title="Hapus baris"
-                          style={{
-                            padding: '4px 6px',
-                            fontSize: '12px',
-                            lineHeight: 1,
-                            borderRadius: '6px',
-                            border: '1px solid rgba(239, 68, 68, 0.2)',
-                            background: 'rgba(239, 68, 68, 0.08)',
-                          }}
-                        >
-                          🗑️
-                        </button>
+                        {!isLockedSent && (
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-xs text-danger"
+                            onClick={() => handleRemoveLine(line.id)}
+                            title="Hapus baris"
+                            style={{
+                              padding: '4px 6px',
+                              fontSize: '12px',
+                              lineHeight: 1,
+                              borderRadius: '6px',
+                              border: '1px solid rgba(239, 68, 68, 0.2)',
+                              background: 'rgba(239, 68, 68, 0.08)',
+                            }}
+                          >
+                            🗑️
+                          </button>
+                        )}
                       </div>
                     </div>
 
@@ -2609,7 +3163,10 @@ export default function PosPage() {
                         <button
                           type="button"
                           className="stepper-btn"
-                          onClick={() => handleUpdateLineQty(line, line.quantity - 1)}
+                          disabled={isLockedSent}
+                          title={isLockedSent ? 'Item sudah dikirim ke dapur' : undefined}
+                          onClick={() => !isLockedSent && handleUpdateLineQty(line, line.quantity - 1)}
+                          style={isLockedSent ? { opacity: 0.35, cursor: 'not-allowed' } : undefined}
                         >
                           -
                         </button>
@@ -2617,7 +3174,10 @@ export default function PosPage() {
                         <button
                           type="button"
                           className="stepper-btn"
-                          onClick={() => handleUpdateLineQty(line, line.quantity + 1)}
+                          disabled={isLockedSent}
+                          title={isLockedSent ? 'Item sudah dikirim ke dapur (klik produk di katalog untuk tambah Round baru)' : undefined}
+                          onClick={() => !isLockedSent && handleUpdateLineQty(line, line.quantity + 1)}
+                          style={isLockedSent ? { opacity: 0.35, cursor: 'not-allowed' } : undefined}
                         >
                           +
                         </button>
@@ -2813,6 +3373,20 @@ export default function PosPage() {
               </div>
             )}
 
+            {isRestaurantOutlet && Boolean((cart?.packagingFeeTotal ?? 0) > 0) && (
+              <div className="summary-row" style={{ color: '#38bdf8' }}>
+                <span>🛍️ Biaya Kemasan (Takeaway)</span>
+                <span style={{ fontWeight: 700 }}>+{formatCurrency(cart?.packagingFeeTotal || 0)}</span>
+              </div>
+            )}
+
+            {isRestaurantOutlet && Boolean((cart?.serviceChargeAmount ?? 0) > 0) && (
+              <div className="summary-row" style={{ color: '#a855f7' }}>
+                <span>🛎️ Service Charge ({cart?.serviceChargeRate || 0}%)</span>
+                <span style={{ fontWeight: 700 }}>+{formatCurrency(cart?.serviceChargeAmount || 0)}</span>
+              </div>
+            )}
+
             {Boolean((cart?.taxTotal ?? 0) > 0) && (
               <div className="summary-row">
                 <span>Pajak (PPN)</span>
@@ -2828,66 +3402,171 @@ export default function PosPage() {
             </div>
           </div>
 
-          {/* Cart Bottom Action: Pay & Hold */}
-          <div className="pos-cart-actions" style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '8px', padding: '12px 16px', borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-surface)' }}>
-            <button
-              type="button"
-              onClick={handleHoldCart}
-              disabled={!cart || !cart.lines || cart.lines.length === 0}
+          {/* Restaurant Kitchen Routing & Guest Check Bar */}
+          {isRestaurantOutlet && (
+            <div
               style={{
-                background: 'rgba(234, 179, 8, 0.12)',
-                border: '1px solid rgba(234, 179, 8, 0.35)',
-                color: 'var(--color-warning)',
-                borderRadius: 'var(--radius-md)',
-                padding: '10px 12px',
-                fontWeight: 700,
-                cursor: (!cart || !cart.lines || cart.lines.length === 0) ? 'not-allowed' : 'pointer',
-                opacity: (!cart || !cart.lines || cart.lines.length === 0) ? 0.5 : 1,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '2px',
-                transition: 'all 0.15s ease',
+                display: 'grid',
+                gridTemplateColumns: '1.5fr 1fr',
+                gap: '8px',
+                padding: '10px 16px 0 16px',
+                background: 'var(--bg-surface)',
+                borderTop: '1px solid var(--border-subtle)',
               }}
-              title="Tahan transaksi saat ini [F8]"
             >
-              <span style={{ fontSize: '13px', fontWeight: 800 }}>📋 Hold [F8]</span>
-              <small style={{ fontSize: '10px', opacity: 0.85 }}>{locale === 'id' ? 'Simpan Nota' : 'Hold Cart'}</small>
-            </button>
+              <button
+                type="button"
+                onClick={handleSendToKitchen}
+                disabled={sendingToKitchen || !cart || !cart.lines || (cart?.unsentItemsCount ?? 0) === 0}
+                style={{
+                  background: (cart?.unsentItemsCount ?? 0) > 0
+                    ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)'
+                    : 'var(--bg-canvas)',
+                  color: (cart?.unsentItemsCount ?? 0) > 0 ? '#ffffff' : 'var(--text-muted)',
+                  border: (cart?.unsentItemsCount ?? 0) > 0 ? '1px solid #059669' : '1px solid var(--border-subtle)',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '8px 12px',
+                  fontWeight: 800,
+                  fontSize: '12px',
+                  cursor: ((cart?.unsentItemsCount ?? 0) === 0 || sendingToKitchen) ? 'not-allowed' : 'pointer',
+                  opacity: ((cart?.unsentItemsCount ?? 0) === 0 || sendingToKitchen) ? 0.6 : 1,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '2px',
+                }}
+                title="Kirim item baru (UNSENT) ke stasiun KDS dapur"
+              >
+                <span>{sendingToKitchen ? '⏳ Mengirim ke Dapur...' : '🍳 Kirim ke Dapur (KDS)'}</span>
+                <small style={{ fontSize: '10px', opacity: 0.9, fontWeight: 600 }}>
+                  {(cart?.unsentItemsCount ?? 0) > 0
+                    ? `${cart?.unsentItemsCount} item baru • Round #${cart?.currentRound || 1}`
+                    : 'Semua item sudah terkirim ✓'}
+                </small>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleOpenGuestCheck}
+                disabled={!cart || !cart.lines || cart.lines.length === 0}
+                style={{
+                  background: 'rgba(168, 85, 247, 0.12)',
+                  border: '1px solid rgba(168, 85, 247, 0.35)',
+                  color: '#c084fc',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '8px 10px',
+                  fontWeight: 700,
+                  fontSize: '11.5px',
+                  cursor: (!cart || !cart.lines || cart.lines.length === 0) ? 'not-allowed' : 'pointer',
+                  opacity: (!cart || !cart.lines || cart.lines.length === 0) ? 0.5 : 1,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '2px',
+                }}
+                title="Cetak Tagihan Sementara (Guest Check Bill) untuk meja"
+              >
+                <span>🧾 Tagihan Sementara</span>
+                <small style={{ fontSize: '10px', opacity: 0.85 }}>Guest Check</small>
+              </button>
+            </div>
+          )}
+
+          {/* Cart Bottom Action: Pay & Hold */}
+          <div className="pos-cart-actions" style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '8px', padding: '12px 16px', borderTop: isRestaurantOutlet ? 'none' : '1px solid var(--border-subtle)', background: 'var(--bg-surface)' }}>
+            {isRestaurantOutlet ? (
+              <button
+                type="button"
+                onClick={() => {
+                  loadRestaurantTablesForPos();
+                  setTablePickerModalOpen(true);
+                }}
+                style={{
+                  background: 'rgba(56, 189, 248, 0.12)',
+                  border: '1px solid rgba(56, 189, 248, 0.35)',
+                  color: '#38bdf8',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '10px 12px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '2px',
+                }}
+                title="Pilih atau Pindah Meja (Open Bill)"
+              >
+                <span style={{ fontSize: '12.5px', fontWeight: 800 }}>🪑 Pindah / Meja</span>
+                <small style={{ fontSize: '10px', opacity: 0.85 }}>
+                  {cart?.table ? `Meja ${cart.table.tableNumber}` : 'Pilih Meja'}
+                </small>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleHoldCart}
+                disabled={!cart || !cart.lines || cart.lines.length === 0}
+                style={{
+                  background: 'rgba(234, 179, 8, 0.12)',
+                  border: '1px solid rgba(234, 179, 8, 0.35)',
+                  color: 'var(--color-warning)',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '10px 12px',
+                  fontWeight: 700,
+                  cursor: (!cart || !cart.lines || cart.lines.length === 0) ? 'not-allowed' : 'pointer',
+                  opacity: (!cart || !cart.lines || cart.lines.length === 0) ? 0.5 : 1,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '2px',
+                  transition: 'all 0.15s ease',
+                }}
+                title="Tahan transaksi saat ini [F8]"
+              >
+                <span style={{ fontSize: '13px', fontWeight: 800 }}>📋 Hold [F8]</span>
+                <small style={{ fontSize: '10px', opacity: 0.85 }}>{locale === 'id' ? 'Simpan Nota' : 'Hold Cart'}</small>
+              </button>
+            )}
 
             <button
               type="button"
               className="btn btn-primary"
               onClick={openCheckout}
-              disabled={!cart || !cart.lines || cart.lines.length === 0}
+              disabled={!cart || !cart.lines || cart.lines.length === 0 || (isRestaurantOutlet && isWaiterOnly)}
+              title={isRestaurantOutlet && isWaiterOnly ? 'Role Waiter hanya dapat mengirim pesanan ke dapur & mencetak Tagihan Sementara. Pembayaran diselesaikan oleh Kasir.' : undefined}
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '8px 14px',
                 borderRadius: 'var(--radius-md)',
-                background: (!cart || !cart.lines || cart.lines.length === 0)
+                background: (!cart || !cart.lines || cart.lines.length === 0 || (isRestaurantOutlet && isWaiterOnly))
                   ? 'var(--bg-canvas)'
                   : 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
-                color: (!cart || !cart.lines || cart.lines.length === 0)
+                color: (!cart || !cart.lines || cart.lines.length === 0 || (isRestaurantOutlet && isWaiterOnly))
                   ? 'var(--text-muted)'
                   : '#ffffff',
-                border: (!cart || !cart.lines || cart.lines.length === 0)
+                border: (!cart || !cart.lines || cart.lines.length === 0 || (isRestaurantOutlet && isWaiterOnly))
                   ? '1px solid var(--border-subtle)'
                   : '1px solid #0284c7',
-                cursor: (!cart || !cart.lines || cart.lines.length === 0) ? 'not-allowed' : 'pointer',
-                opacity: (!cart || !cart.lines || cart.lines.length === 0) ? 0.6 : 1,
-                boxShadow: (!cart || !cart.lines || cart.lines.length === 0)
+                cursor: (!cart || !cart.lines || cart.lines.length === 0 || (isRestaurantOutlet && isWaiterOnly)) ? 'not-allowed' : 'pointer',
+                opacity: (!cart || !cart.lines || cart.lines.length === 0 || (isRestaurantOutlet && isWaiterOnly)) ? 0.6 : 1,
+                boxShadow: (!cart || !cart.lines || cart.lines.length === 0 || (isRestaurantOutlet && isWaiterOnly))
                   ? 'none'
                   : '0 3px 10px rgba(2, 132, 199, 0.28)',
                 transition: 'all 0.2s ease-in-out',
               }}
             >
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                <span style={{ fontSize: '13px', fontWeight: 700, letterSpacing: '0.2px' }}>💳 Bayar [F4]</span>
+                <span style={{ fontSize: '13px', fontWeight: 700, letterSpacing: '0.2px' }}>
+                  {isRestaurantOutlet && isWaiterOnly ? '🔒 Bayar di Kasir' : '💳 Bayar [F4]'}
+                </span>
                 <small style={{ fontSize: '10px', opacity: 0.85, fontWeight: 500 }}>
-                  {cart?.lines?.length || 0} item
+                  {isRestaurantOutlet && isWaiterOnly ? 'Khusus Kasir' : `${cart?.lines?.length || 0} item`}
                 </small>
               </div>
               <div style={{ fontSize: '14px', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>
@@ -5980,6 +6659,631 @@ export default function PosPage() {
             </div>
           );
         })()}
+      </ModalPortal>
+
+      {/* =================================================================== */}
+      {/* RESTAURANT MODE MODALS (ONLY ACTIVE WHEN isRestaurantOutlet)        */}
+      {/* =================================================================== */}
+
+      {/* 1. Restaurant Floor Plan & Table Picker Modal */}
+      <ModalPortal isOpen={isRestaurantOutlet && tablePickerModalOpen}>
+        <div
+          className="modal-card"
+          style={{
+            maxWidth: '920px',
+            width: '96%',
+            padding: 0,
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column',
+            maxHeight: '88vh',
+          }}
+        >
+          <div
+            style={{
+              padding: '16px 20px',
+              background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(56, 189, 248, 0.08) 100%)',
+              borderBottom: '1px solid var(--border-subtle)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <div>
+              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>
+                🪑 Denah Meja & Open Bill ({activeOutlet?.name || 'Restoran'})
+              </h3>
+              <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
+                Pilih meja kosong untuk membuka pesanan baru, atau klik meja terisi (Occupied) untuk menambah pesanan / melihat tagihan.
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-xs"
+                onClick={() => loadRestaurantTablesForPos(false)}
+                disabled={loadingRestaurantTables}
+              >
+                {loadingRestaurantTables ? '⏳ Memuat...' : '🔄 Segarkan'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setTablePickerModalOpen(false)}
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+
+          {/* Section Filter Tabs */}
+          <div
+            style={{
+              display: 'flex',
+              gap: '8px',
+              padding: '12px 20px',
+              borderBottom: '1px solid var(--border-subtle)',
+              overflowX: 'auto',
+              backgroundColor: 'var(--bg-subtle)',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedRestSectionId('ALL')}
+              style={{
+                padding: '6px 14px',
+                borderRadius: '20px',
+                fontSize: '12px',
+                fontWeight: 700,
+                border: selectedRestSectionId === 'ALL' ? '1px solid #10b981' : '1px solid var(--border-subtle)',
+                background: selectedRestSectionId === 'ALL' ? 'rgba(16, 185, 129, 0.18)' : 'var(--bg-surface)',
+                color: selectedRestSectionId === 'ALL' ? '#10b981' : 'var(--text-main)',
+                cursor: 'pointer',
+              }}
+            >
+              Semua Ruangan ({restaurantSections.reduce((acc, s) => acc + (s.tables?.length || 0), 0)})
+            </button>
+            {restaurantSections.map((sec: any) => (
+              <button
+                key={sec.id}
+                type="button"
+                onClick={() => setSelectedRestSectionId(sec.id)}
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: '20px',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  border: selectedRestSectionId === sec.id ? '1px solid #10b981' : '1px solid var(--border-subtle)',
+                  background: selectedRestSectionId === sec.id ? 'rgba(16, 185, 129, 0.18)' : 'var(--bg-surface)',
+                  color: selectedRestSectionId === sec.id ? '#10b981' : 'var(--text-main)',
+                  cursor: 'pointer',
+                }}
+              >
+                {sec.name} ({sec.tables?.length || 0})
+              </button>
+            ))}
+          </div>
+
+          {/* Table Cards Grid */}
+          <div style={{ padding: '20px', overflowY: 'auto', flex: 1 }}>
+            {loadingRestaurantTables ? (
+              <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+                ⏳ Memuat denah meja restoran...
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: '14px' }}>
+                {restaurantSections
+                  .filter((sec: any) => selectedRestSectionId === 'ALL' || sec.id === selectedRestSectionId)
+                  .flatMap((sec: any) =>
+                    (sec.tables || []).map((t: any) => ({ ...t, sectionName: sec.name })),
+                  )
+                  .map((table: any) => {
+                    const isCurrentTable = cart?.tableId === table.id;
+                    const statusColors: Record<string, { bg: string; border: string; badgeBg: string; text: string; label: string }> = {
+                      AVAILABLE: {
+                        bg: 'rgba(16, 185, 129, 0.06)',
+                        border: 'rgba(16, 185, 129, 0.35)',
+                        badgeBg: '#10b981',
+                        text: '#10b981',
+                        label: 'KOSONG',
+                      },
+                      OCCUPIED: {
+                        bg: 'rgba(245, 158, 11, 0.1)',
+                        border: 'rgba(245, 158, 11, 0.45)',
+                        badgeBg: '#f59e0b',
+                        text: '#f59e0b',
+                        label: 'TERISI (OPEN BILL)',
+                      },
+                      RESERVED: {
+                        bg: 'rgba(59, 130, 246, 0.08)',
+                        border: 'rgba(59, 130, 246, 0.4)',
+                        badgeBg: '#3b82f6',
+                        text: '#3b82f6',
+                        label: 'RESERVASI',
+                      },
+                      CLEANING: {
+                        bg: 'rgba(239, 68, 68, 0.08)',
+                        border: 'rgba(239, 68, 68, 0.4)',
+                        badgeBg: '#ef4444',
+                        text: '#ef4444',
+                        label: 'DIBERSIHKAN',
+                      },
+                    };
+                    const st = statusColors[table.status] || statusColors.AVAILABLE!;
+
+                    return (
+                      <div
+                        key={table.id}
+                        onClick={() => {
+                          if (table.status !== 'CLEANING') {
+                            handleSelectRestaurantTable(table);
+                          }
+                        }}
+                        style={{
+                          padding: '14px',
+                          borderRadius: '12px',
+                          background: st.bg,
+                          border: isCurrentTable ? '2px solid #38bdf8' : `1px solid ${st.border}`,
+                          cursor: table.status === 'CLEANING' ? 'default' : 'pointer',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          justifyContent: 'space-between',
+                          gap: '10px',
+                          boxShadow: isCurrentTable ? '0 0 0 3px rgba(56, 189, 248, 0.2)' : 'none',
+                        }}
+                      >
+                        <div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                            <span style={{ fontSize: '16px', fontWeight: 900, color: 'var(--text-main)' }}>
+                              🪑 Meja {table.tableNumber || table.name}
+                            </span>
+                            <span
+                              style={{
+                                fontSize: '9.5px',
+                                fontWeight: 800,
+                                padding: '2px 7px',
+                                borderRadius: '99px',
+                                backgroundColor: st.badgeBg,
+                                color: '#fff',
+                              }}
+                            >
+                              {st.label}
+                            </span>
+                          </div>
+                          <div style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between' }}>
+                            <span>📍 {table.sectionName}</span>
+                            <span>👥 Kapasitas {table.capacity} Pax</span>
+                          </div>
+                        </div>
+
+                        {table.activeCart ? (
+                          <div
+                            style={{
+                              padding: '8px 10px',
+                              borderRadius: '8px',
+                              backgroundColor: 'rgba(15, 23, 42, 0.45)',
+                              border: '1px solid rgba(255, 255, 255, 0.08)',
+                              fontSize: '11px',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '3px',
+                            }}
+                          >
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+                              <span>👥 {table.activeCart.guestCount || 1} Tamu</span>
+                              {table.occupiedMinutes !== null && table.occupiedMinutes !== undefined && (
+                                <span style={{ color: '#fbbf24' }}>⏱️ {table.occupiedMinutes} mnt</span>
+                              )}
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)' }}>
+                              <span>🍽️ {table.activeCart.lineCount || 0} menu</span>
+                              <strong style={{ color: '#38bdf8' }}>
+                                {formatCurrency(table.activeCart.subtotal || 0)}
+                              </strong>
+                            </div>
+                          </div>
+                        ) : (
+                          <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
+                            {table.status === 'CLEANING'
+                              ? 'Meja selesai makan, menunggu dibersihkan.'
+                              : 'Siap digunakan untuk tamu baru.'}
+                          </div>
+                        )}
+
+                        {table.status === 'CLEANING' ? (
+                          <button
+                            type="button"
+                            className="btn btn-success btn-xs"
+                            onClick={(e) => handleMarkTableAvailableFromPos(e, table)}
+                            style={{ width: '100%', fontWeight: 800, padding: '6px' }}
+                          >
+                            ✨ Tandai Bersih & Kosongkan
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-xs"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleSelectRestaurantTable(table);
+                            }}
+                            style={{ width: '100%', fontWeight: 700, padding: '6px' }}
+                          >
+                            {isCurrentTable
+                              ? '✓ Meja Sedang Aktif'
+                              : table.activeCart
+                                ? '📂 Buka Tagihan Meja Ini'
+                                : '➕ Buka Meja / Pindah ke Sini'}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
+          </div>
+        </div>
+      </ModalPortal>
+
+      {/* 2. Restaurant Add-on / Topping & Kitchen Notes Modal */}
+      <ModalPortal isOpen={isRestaurantOutlet && addonPickerLine !== null}>
+        {addonPickerLine && (
+          <div
+            className="modal-card"
+            style={{
+              maxWidth: '580px',
+              width: '95%',
+              padding: 0,
+              overflow: 'hidden',
+              display: 'flex',
+              flexDirection: 'column',
+              maxHeight: '85vh',
+            }}
+          >
+            <div
+              style={{
+                padding: '14px 18px',
+                background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.16) 0%, rgba(249, 115, 22, 0.1) 100%)',
+                borderBottom: '1px solid var(--border-subtle)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+              <div>
+                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 800 }}>
+                  ➕ Tambah Add-on / Topping & Catatan Dapur
+                </h3>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                  Menu Utama: <strong>{addonPickerLine.product?.name || 'Produk'}</strong> (x{addonPickerLine.quantity})
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setAddonPickerLine(null)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div style={{ padding: '16px 18px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {/* Kitchen Notes Section */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <label style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)' }}>
+                  🌶️ Instruksi / Catatan Khusus Dapur (Tampil di Layar KDS):
+                </label>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Contoh: Pedas Banget, Tanpa Bawang, Es Sedikit..."
+                    value={kitchenNoteInput}
+                    onChange={(e) => setKitchenNoteInput(e.target.value)}
+                    style={{ flex: 1, fontSize: '12.5px' }}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={handleSaveKitchenNotesForLine}
+                    style={{ fontWeight: 700 }}
+                  >
+                    💾 Simpan Catatan
+                  </button>
+                </div>
+                {/* Quick Preset Tags */}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '2px' }}>
+                  {['Pedas', 'Tidak Pedas', 'Tanpa Bawang', 'Less Sugar', 'Less Ice', 'Pisah Sambal', 'Bungkus Terpisah'].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() =>
+                        setKitchenNoteInput((prev) =>
+                          prev ? `${prev}, ${preset}` : preset,
+                        )
+                      }
+                      style={{
+                        fontSize: '10.5px',
+                        padding: '3px 8px',
+                        borderRadius: '99px',
+                        border: '1px solid var(--border-subtle)',
+                        background: 'var(--bg-subtle)',
+                        color: 'var(--text-main)',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      + {preset}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Add-on Products Grid */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#c084fc' }}>
+                  ➕ Pilih Produk Add-on / Topping (Otomatis Menginduk ke Menu Ini):
+                </div>
+                {products.filter((p) => p.isAddon).length === 0 ? (
+                  <div
+                    style={{
+                      padding: '16px',
+                      borderRadius: '8px',
+                      backgroundColor: 'var(--bg-subtle)',
+                      color: 'var(--text-muted)',
+                      fontSize: '12px',
+                      textAlign: 'center',
+                    }}
+                  >
+                    Belum ada produk yang ditandai sebagai <strong>Menu Add-on / Topping (`isAddon`)</strong> di Master Produk.
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '8px' }}>
+                    {products
+                      .filter((p) => p.isAddon)
+                      .map((addonProd) => (
+                        <button
+                          key={addonProd.id}
+                          type="button"
+                          disabled={Boolean(addonProd.isSoldOut)}
+                          onClick={() => handleAddAddonToParentLine(addonProd, addonPickerLine)}
+                          style={{
+                            padding: '10px 12px',
+                            borderRadius: '8px',
+                            border: '1px solid rgba(168, 85, 247, 0.35)',
+                            background: addonProd.isSoldOut ? 'var(--bg-subtle)' : 'rgba(168, 85, 247, 0.08)',
+                            color: 'var(--text-main)',
+                            textAlign: 'left',
+                            cursor: addonProd.isSoldOut ? 'not-allowed' : 'pointer',
+                            opacity: addonProd.isSoldOut ? 0.5 : 1,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '4px',
+                          }}
+                        >
+                          <span style={{ fontSize: '12px', fontWeight: 700 }}>{addonProd.name}</span>
+                          <span style={{ fontSize: '11.5px', fontWeight: 800, color: '#c084fc' }}>
+                            +{formatCurrency(addonProd.baseSellingPrice)}
+                          </span>
+                        </button>
+                      ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div
+              style={{
+                padding: '12px 18px',
+                borderTop: '1px solid var(--border-subtle)',
+                backgroundColor: 'var(--bg-subtle)',
+                display: 'flex',
+                justifyContent: 'flex-end',
+              }}
+            >
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setAddonPickerLine(null)}
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        )}
+      </ModalPortal>
+
+      {/* 3. Restaurant Guest Check Bill (Tagihan Sementara) Print Modal */}
+      <ModalPortal isOpen={isRestaurantOutlet && guestCheckModalOpen && Boolean(guestCheckData)}>
+        {guestCheckData && (
+          <div
+            className="modal-card"
+            style={{
+              maxWidth: '420px',
+              width: '94%',
+              padding: 0,
+              overflow: 'hidden',
+              display: 'flex',
+              flexDirection: 'column',
+              maxHeight: '88vh',
+            }}
+          >
+            <div
+              style={{
+                padding: '14px 18px',
+                borderBottom: '1px solid var(--border-subtle)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+              <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 800 }}>
+                🧾 Pratinjau Tagihan Sementara (Guest Check)
+              </h3>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setGuestCheckModalOpen(false)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div
+              style={{
+                padding: '18px',
+                overflowY: 'auto',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '12px',
+                backgroundColor: '#ffffff',
+                color: '#0f172a',
+              }}
+            >
+              <div style={{ textAlign: 'center', borderBottom: '1px dashed #94a3b8', paddingBottom: '10px', marginBottom: '10px' }}>
+                <div style={{ fontSize: '15px', fontWeight: 900 }}>{guestCheckData.outletName}</div>
+                {guestCheckData.outletAddress && (
+                  <div style={{ fontSize: '11px', color: '#475569' }}>{guestCheckData.outletAddress}</div>
+                )}
+                <div
+                  style={{
+                    marginTop: '8px',
+                    padding: '4px 8px',
+                    border: '2px solid #0f172a',
+                    fontWeight: 900,
+                    fontSize: '11px',
+                    letterSpacing: '0.5px',
+                  }}
+                >
+                  {guestCheckData.watermark || 'TAGIHAN SEMENTARA - BUKAN BUKTI BAYAR'}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', borderBottom: '1px dashed #94a3b8', paddingBottom: '8px', marginBottom: '8px', fontSize: '11px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Tipe Layanan:</span>
+                  <strong>{guestCheckData.diningType}</strong>
+                </div>
+                {guestCheckData.table && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>Meja / Area:</span>
+                    <strong>Meja {guestCheckData.table.tableNumber} ({guestCheckData.table.sectionName})</strong>
+                  </div>
+                )}
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Jumlah Tamu:</span>
+                  <strong>{guestCheckData.guestCount || 1} Pax</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Pelanggan:</span>
+                  <strong>{guestCheckData.customerName}</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Petugas:</span>
+                  <span>{guestCheckData.printedBy}</span>
+                </div>
+              </div>
+
+              {/* Items List */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', borderBottom: '1px dashed #94a3b8', paddingBottom: '10px', marginBottom: '10px' }}>
+                {(guestCheckData.lines || []).map((ln: any) => (
+                  <div
+                    key={ln.id}
+                    style={{
+                      paddingLeft: ln.parentLineId ? '12px' : 0,
+                      display: 'flex',
+                      flexDirection: 'column',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: ln.parentLineId ? 600 : 700 }}>
+                      <span>
+                        {ln.parentLineId ? '↳ + ' : ''}
+                        {ln.productName} {ln.variantName ? `(${ln.variantName})` : ''}
+                        {ln.batchRound > 1 ? ` [R#${ln.batchRound}]` : ''}
+                      </span>
+                      <span>{formatCurrency(ln.netSubtotal || ln.subtotal)}</span>
+                    </div>
+                    <div style={{ fontSize: '10.5px', color: '#475569' }}>
+                      {ln.quantity} x {formatCurrency(ln.unitPrice)}
+                      {ln.kitchenNotes ? ` • Note: ${ln.kitchenNotes}` : ''}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Totals */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11.5px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Subtotal:</span>
+                  <span>{formatCurrency(guestCheckData.summary?.subtotal || 0)}</span>
+                </div>
+                {(guestCheckData.summary?.discountTotal || 0) > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>Total Diskon:</span>
+                    <span>-{formatCurrency(guestCheckData.summary.discountTotal)}</span>
+                  </div>
+                )}
+                {(guestCheckData.summary?.packagingFeeTotal || 0) > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>Biaya Kemasan (Takeaway):</span>
+                    <span>+{formatCurrency(guestCheckData.summary.packagingFeeTotal)}</span>
+                  </div>
+                )}
+                {(guestCheckData.summary?.serviceChargeAmount || 0) > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>Service Charge ({guestCheckData.summary.serviceChargeRate}%):</span>
+                    <span>+{formatCurrency(guestCheckData.summary.serviceChargeAmount)}</span>
+                  </div>
+                )}
+                {(guestCheckData.summary?.taxTotal || 0) > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>Pajak (PPN):</span>
+                    <span>+{formatCurrency(guestCheckData.summary.taxTotal)}</span>
+                  </div>
+                )}
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    borderTop: '2px solid #0f172a',
+                    paddingTop: '6px',
+                    marginTop: '4px',
+                    fontSize: '14px',
+                    fontWeight: 900,
+                  }}
+                >
+                  <span>ESTIMASI TOTAL:</span>
+                  <span>{formatCurrency(guestCheckData.summary?.grandTotal || 0)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div
+              style={{
+                padding: '12px 18px',
+                borderTop: '1px solid var(--border-subtle)',
+                backgroundColor: 'var(--bg-subtle)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                gap: '8px',
+              }}
+            >
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setGuestCheckModalOpen(false)}
+              >
+                Tutup
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => window.print()}
+                style={{ fontWeight: 800 }}
+              >
+                🖨️ Cetak Tagihan Sementara
+              </button>
+            </div>
+          </div>
+        )}
       </ModalPortal>
 
       {/* Hardware Settings & Diagnostics Modal */}

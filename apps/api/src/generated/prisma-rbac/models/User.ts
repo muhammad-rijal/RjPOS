@@ -270,6 +270,11 @@ export type UserWhereInput = {
   salesReturns?: Prisma.SalesReturnListRelationFilter
   salesReturnsApproved?: Prisma.SalesReturnListRelationFilter
   creditNotesApproved?: Prisma.CreditNoteListRelationFilter
+  waiterPosCarts?: Prisma.PosCartListRelationFilter
+  waiterSalesOrders?: Prisma.SalesOrderListRelationFilter
+  manufacturingCreated?: Prisma.ManufacturingOrderListRelationFilter
+  foodWasteLogged?: Prisma.FoodWasteLogListRelationFilter
+  createdReservations?: Prisma.RestaurantReservationListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -318,6 +323,11 @@ export type UserOrderByWithRelationInput = {
   salesReturns?: Prisma.SalesReturnOrderByRelationAggregateInput
   salesReturnsApproved?: Prisma.SalesReturnOrderByRelationAggregateInput
   creditNotesApproved?: Prisma.CreditNoteOrderByRelationAggregateInput
+  waiterPosCarts?: Prisma.PosCartOrderByRelationAggregateInput
+  waiterSalesOrders?: Prisma.SalesOrderOrderByRelationAggregateInput
+  manufacturingCreated?: Prisma.ManufacturingOrderOrderByRelationAggregateInput
+  foodWasteLogged?: Prisma.FoodWasteLogOrderByRelationAggregateInput
+  createdReservations?: Prisma.RestaurantReservationOrderByRelationAggregateInput
   _relevance?: Prisma.UserOrderByRelevanceInput
 }
 
@@ -370,6 +380,11 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   salesReturns?: Prisma.SalesReturnListRelationFilter
   salesReturnsApproved?: Prisma.SalesReturnListRelationFilter
   creditNotesApproved?: Prisma.CreditNoteListRelationFilter
+  waiterPosCarts?: Prisma.PosCartListRelationFilter
+  waiterSalesOrders?: Prisma.SalesOrderListRelationFilter
+  manufacturingCreated?: Prisma.ManufacturingOrderListRelationFilter
+  foodWasteLogged?: Prisma.FoodWasteLogListRelationFilter
+  createdReservations?: Prisma.RestaurantReservationListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -452,6 +467,11 @@ export type UserCreateInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -498,6 +518,11 @@ export type UserUncheckedCreateInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUpdateInput = {
@@ -544,6 +569,11 @@ export type UserUpdateInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -590,6 +620,11 @@ export type UserUncheckedUpdateInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -1170,6 +1205,12 @@ export type UserCreateNestedOneWithoutPosCartsInput = {
   connect?: Prisma.UserWhereUniqueInput
 }
 
+export type UserCreateNestedOneWithoutWaiterPosCartsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWaiterPosCartsInput, Prisma.UserUncheckedCreateWithoutWaiterPosCartsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWaiterPosCartsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
 export type UserUpdateOneRequiredWithoutPosCartsNestedInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutPosCartsInput, Prisma.UserUncheckedCreateWithoutPosCartsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutPosCartsInput
@@ -1178,9 +1219,25 @@ export type UserUpdateOneRequiredWithoutPosCartsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPosCartsInput, Prisma.UserUpdateWithoutPosCartsInput>, Prisma.UserUncheckedUpdateWithoutPosCartsInput>
 }
 
+export type UserUpdateOneWithoutWaiterPosCartsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWaiterPosCartsInput, Prisma.UserUncheckedCreateWithoutWaiterPosCartsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWaiterPosCartsInput
+  upsert?: Prisma.UserUpsertWithoutWaiterPosCartsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWaiterPosCartsInput, Prisma.UserUpdateWithoutWaiterPosCartsInput>, Prisma.UserUncheckedUpdateWithoutWaiterPosCartsInput>
+}
+
 export type UserCreateNestedOneWithoutSalesOrdersInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutSalesOrdersInput, Prisma.UserUncheckedCreateWithoutSalesOrdersInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutSalesOrdersInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutWaiterSalesOrdersInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWaiterSalesOrdersInput, Prisma.UserUncheckedCreateWithoutWaiterSalesOrdersInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWaiterSalesOrdersInput
   connect?: Prisma.UserWhereUniqueInput
 }
 
@@ -1190,6 +1247,16 @@ export type UserUpdateOneRequiredWithoutSalesOrdersNestedInput = {
   upsert?: Prisma.UserUpsertWithoutSalesOrdersInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSalesOrdersInput, Prisma.UserUpdateWithoutSalesOrdersInput>, Prisma.UserUncheckedUpdateWithoutSalesOrdersInput>
+}
+
+export type UserUpdateOneWithoutWaiterSalesOrdersNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWaiterSalesOrdersInput, Prisma.UserUncheckedCreateWithoutWaiterSalesOrdersInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWaiterSalesOrdersInput
+  upsert?: Prisma.UserUpsertWithoutWaiterSalesOrdersInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWaiterSalesOrdersInput, Prisma.UserUpdateWithoutWaiterSalesOrdersInput>, Prisma.UserUncheckedUpdateWithoutWaiterSalesOrdersInput>
 }
 
 export type UserCreateNestedOneWithoutSalesPaymentsInput = {
@@ -1252,6 +1319,50 @@ export type UserUpdateOneWithoutCreditNotesApprovedNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreditNotesApprovedInput, Prisma.UserUpdateWithoutCreditNotesApprovedInput>, Prisma.UserUncheckedUpdateWithoutCreditNotesApprovedInput>
 }
 
+export type UserCreateNestedOneWithoutManufacturingCreatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutManufacturingCreatedInput, Prisma.UserUncheckedCreateWithoutManufacturingCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutManufacturingCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutManufacturingCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutManufacturingCreatedInput, Prisma.UserUncheckedCreateWithoutManufacturingCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutManufacturingCreatedInput
+  upsert?: Prisma.UserUpsertWithoutManufacturingCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutManufacturingCreatedInput, Prisma.UserUpdateWithoutManufacturingCreatedInput>, Prisma.UserUncheckedUpdateWithoutManufacturingCreatedInput>
+}
+
+export type UserCreateNestedOneWithoutFoodWasteLoggedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutFoodWasteLoggedInput, Prisma.UserUncheckedCreateWithoutFoodWasteLoggedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFoodWasteLoggedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutFoodWasteLoggedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutFoodWasteLoggedInput, Prisma.UserUncheckedCreateWithoutFoodWasteLoggedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutFoodWasteLoggedInput
+  upsert?: Prisma.UserUpsertWithoutFoodWasteLoggedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutFoodWasteLoggedInput, Prisma.UserUpdateWithoutFoodWasteLoggedInput>, Prisma.UserUncheckedUpdateWithoutFoodWasteLoggedInput>
+}
+
+export type UserCreateNestedOneWithoutCreatedReservationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedReservationsInput, Prisma.UserUncheckedCreateWithoutCreatedReservationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedReservationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutCreatedReservationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedReservationsInput, Prisma.UserUncheckedCreateWithoutCreatedReservationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedReservationsInput
+  upsert?: Prisma.UserUpsertWithoutCreatedReservationsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedReservationsInput, Prisma.UserUpdateWithoutCreatedReservationsInput>, Prisma.UserUncheckedUpdateWithoutCreatedReservationsInput>
+}
+
 export type UserCreateWithoutOrganizationInput = {
   id?: string
   email: string
@@ -1295,6 +1406,11 @@ export type UserCreateWithoutOrganizationInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutOrganizationInput = {
@@ -1340,6 +1456,11 @@ export type UserUncheckedCreateWithoutOrganizationInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutOrganizationInput = {
@@ -1429,6 +1550,11 @@ export type UserCreateWithoutOtpsInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutOtpsInput = {
@@ -1474,6 +1600,11 @@ export type UserUncheckedCreateWithoutOtpsInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutOtpsInput = {
@@ -1535,6 +1666,11 @@ export type UserUpdateWithoutOtpsInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOtpsInput = {
@@ -1580,6 +1716,11 @@ export type UserUncheckedUpdateWithoutOtpsInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutTrustedDevicesInput = {
@@ -1625,6 +1766,11 @@ export type UserCreateWithoutTrustedDevicesInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutTrustedDevicesInput = {
@@ -1670,6 +1816,11 @@ export type UserUncheckedCreateWithoutTrustedDevicesInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutTrustedDevicesInput = {
@@ -1731,6 +1882,11 @@ export type UserUpdateWithoutTrustedDevicesInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTrustedDevicesInput = {
@@ -1776,6 +1932,11 @@ export type UserUncheckedUpdateWithoutTrustedDevicesInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -1821,6 +1982,11 @@ export type UserCreateWithoutSessionsInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -1866,6 +2032,11 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -1927,6 +2098,11 @@ export type UserUpdateWithoutSessionsInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -1972,6 +2148,11 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutDefaultOutletInput = {
@@ -2017,6 +2198,11 @@ export type UserCreateWithoutDefaultOutletInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutDefaultOutletInput = {
@@ -2062,6 +2248,11 @@ export type UserUncheckedCreateWithoutDefaultOutletInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutDefaultOutletInput = {
@@ -2133,6 +2324,11 @@ export type UserCreateWithoutRolesInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutRolesInput = {
@@ -2178,6 +2374,11 @@ export type UserUncheckedCreateWithoutRolesInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutRolesInput = {
@@ -2239,6 +2440,11 @@ export type UserUpdateWithoutRolesInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRolesInput = {
@@ -2284,6 +2490,11 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutOutletAccessInput = {
@@ -2329,6 +2540,11 @@ export type UserCreateWithoutOutletAccessInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutOutletAccessInput = {
@@ -2374,6 +2590,11 @@ export type UserUncheckedCreateWithoutOutletAccessInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutOutletAccessInput = {
@@ -2435,6 +2656,11 @@ export type UserUpdateWithoutOutletAccessInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOutletAccessInput = {
@@ -2480,6 +2706,11 @@ export type UserUncheckedUpdateWithoutOutletAccessInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -2525,6 +2756,11 @@ export type UserCreateWithoutAuditLogsInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -2570,6 +2806,11 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -2631,6 +2872,11 @@ export type UserUpdateWithoutAuditLogsInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -2676,6 +2922,11 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutStockMovementsInput = {
@@ -2721,6 +2972,11 @@ export type UserCreateWithoutStockMovementsInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutStockMovementsInput = {
@@ -2766,6 +3022,11 @@ export type UserUncheckedCreateWithoutStockMovementsInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutStockMovementsInput = {
@@ -2827,6 +3088,11 @@ export type UserUpdateWithoutStockMovementsInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStockMovementsInput = {
@@ -2872,6 +3138,11 @@ export type UserUncheckedUpdateWithoutStockMovementsInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutStockReservationsInput = {
@@ -2917,6 +3188,11 @@ export type UserCreateWithoutStockReservationsInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutStockReservationsInput = {
@@ -2962,6 +3238,11 @@ export type UserUncheckedCreateWithoutStockReservationsInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutStockReservationsInput = {
@@ -3023,6 +3304,11 @@ export type UserUpdateWithoutStockReservationsInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStockReservationsInput = {
@@ -3068,6 +3354,11 @@ export type UserUncheckedUpdateWithoutStockReservationsInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutPoCreatedInput = {
@@ -3113,6 +3404,11 @@ export type UserCreateWithoutPoCreatedInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutPoCreatedInput = {
@@ -3158,6 +3454,11 @@ export type UserUncheckedCreateWithoutPoCreatedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutPoCreatedInput = {
@@ -3208,6 +3509,11 @@ export type UserCreateWithoutPoApprovedInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutPoApprovedInput = {
@@ -3253,6 +3559,11 @@ export type UserUncheckedCreateWithoutPoApprovedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutPoApprovedInput = {
@@ -3314,6 +3625,11 @@ export type UserUpdateWithoutPoCreatedInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPoCreatedInput = {
@@ -3359,6 +3675,11 @@ export type UserUncheckedUpdateWithoutPoCreatedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutPoApprovedInput = {
@@ -3415,6 +3736,11 @@ export type UserUpdateWithoutPoApprovedInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPoApprovedInput = {
@@ -3460,6 +3786,11 @@ export type UserUncheckedUpdateWithoutPoApprovedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutReceiptsReceivedInput = {
@@ -3505,6 +3836,11 @@ export type UserCreateWithoutReceiptsReceivedInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutReceiptsReceivedInput = {
@@ -3550,6 +3886,11 @@ export type UserUncheckedCreateWithoutReceiptsReceivedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutReceiptsReceivedInput = {
@@ -3611,6 +3952,11 @@ export type UserUpdateWithoutReceiptsReceivedInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReceiptsReceivedInput = {
@@ -3656,6 +4002,11 @@ export type UserUncheckedUpdateWithoutReceiptsReceivedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutAdjCreatedInput = {
@@ -3701,6 +4052,11 @@ export type UserCreateWithoutAdjCreatedInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutAdjCreatedInput = {
@@ -3746,6 +4102,11 @@ export type UserUncheckedCreateWithoutAdjCreatedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutAdjCreatedInput = {
@@ -3796,6 +4157,11 @@ export type UserCreateWithoutAdjApprovedInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutAdjApprovedInput = {
@@ -3841,6 +4207,11 @@ export type UserUncheckedCreateWithoutAdjApprovedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutAdjApprovedInput = {
@@ -3902,6 +4273,11 @@ export type UserUpdateWithoutAdjCreatedInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAdjCreatedInput = {
@@ -3947,6 +4323,11 @@ export type UserUncheckedUpdateWithoutAdjCreatedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutAdjApprovedInput = {
@@ -4003,6 +4384,11 @@ export type UserUpdateWithoutAdjApprovedInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAdjApprovedInput = {
@@ -4048,6 +4434,11 @@ export type UserUncheckedUpdateWithoutAdjApprovedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutOpnamesCreatedInput = {
@@ -4093,6 +4484,11 @@ export type UserCreateWithoutOpnamesCreatedInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutOpnamesCreatedInput = {
@@ -4138,6 +4534,11 @@ export type UserUncheckedCreateWithoutOpnamesCreatedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutOpnamesCreatedInput = {
@@ -4199,6 +4600,11 @@ export type UserUpdateWithoutOpnamesCreatedInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOpnamesCreatedInput = {
@@ -4244,6 +4650,11 @@ export type UserUncheckedUpdateWithoutOpnamesCreatedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutTransfersCreatedInput = {
@@ -4289,6 +4700,11 @@ export type UserCreateWithoutTransfersCreatedInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutTransfersCreatedInput = {
@@ -4334,6 +4750,11 @@ export type UserUncheckedCreateWithoutTransfersCreatedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutTransfersCreatedInput = {
@@ -4384,6 +4805,11 @@ export type UserCreateWithoutTransfersFailedInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutTransfersFailedInput = {
@@ -4429,6 +4855,11 @@ export type UserUncheckedCreateWithoutTransfersFailedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutTransfersFailedInput = {
@@ -4490,6 +4921,11 @@ export type UserUpdateWithoutTransfersCreatedInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTransfersCreatedInput = {
@@ -4535,6 +4971,11 @@ export type UserUncheckedUpdateWithoutTransfersCreatedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutTransfersFailedInput = {
@@ -4591,6 +5032,11 @@ export type UserUpdateWithoutTransfersFailedInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTransfersFailedInput = {
@@ -4636,6 +5082,11 @@ export type UserUncheckedUpdateWithoutTransfersFailedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutRequisitionsCreatedInput = {
@@ -4681,6 +5132,11 @@ export type UserCreateWithoutRequisitionsCreatedInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutRequisitionsCreatedInput = {
@@ -4726,6 +5182,11 @@ export type UserUncheckedCreateWithoutRequisitionsCreatedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutRequisitionsCreatedInput = {
@@ -4776,6 +5237,11 @@ export type UserCreateWithoutRequisitionsApprReqInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutRequisitionsApprReqInput = {
@@ -4821,6 +5287,11 @@ export type UserUncheckedCreateWithoutRequisitionsApprReqInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutRequisitionsApprReqInput = {
@@ -4871,6 +5342,11 @@ export type UserCreateWithoutRequisitionsApprSndInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutRequisitionsApprSndInput = {
@@ -4916,6 +5392,11 @@ export type UserUncheckedCreateWithoutRequisitionsApprSndInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutRequisitionsApprSndInput = {
@@ -4966,6 +5447,11 @@ export type UserCreateWithoutRequisitionsRejectedInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutRequisitionsRejectedInput = {
@@ -5011,6 +5497,11 @@ export type UserUncheckedCreateWithoutRequisitionsRejectedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutRequisitionsRejectedInput = {
@@ -5072,6 +5563,11 @@ export type UserUpdateWithoutRequisitionsCreatedInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRequisitionsCreatedInput = {
@@ -5117,6 +5613,11 @@ export type UserUncheckedUpdateWithoutRequisitionsCreatedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutRequisitionsApprReqInput = {
@@ -5173,6 +5674,11 @@ export type UserUpdateWithoutRequisitionsApprReqInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRequisitionsApprReqInput = {
@@ -5218,6 +5724,11 @@ export type UserUncheckedUpdateWithoutRequisitionsApprReqInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutRequisitionsApprSndInput = {
@@ -5274,6 +5785,11 @@ export type UserUpdateWithoutRequisitionsApprSndInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRequisitionsApprSndInput = {
@@ -5319,6 +5835,11 @@ export type UserUncheckedUpdateWithoutRequisitionsApprSndInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutRequisitionsRejectedInput = {
@@ -5375,6 +5896,11 @@ export type UserUpdateWithoutRequisitionsRejectedInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRequisitionsRejectedInput = {
@@ -5420,6 +5946,11 @@ export type UserUncheckedUpdateWithoutRequisitionsRejectedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutBatchesCreatedInput = {
@@ -5465,6 +5996,11 @@ export type UserCreateWithoutBatchesCreatedInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutBatchesCreatedInput = {
@@ -5510,6 +6046,11 @@ export type UserUncheckedCreateWithoutBatchesCreatedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutBatchesCreatedInput = {
@@ -5560,6 +6101,11 @@ export type UserCreateWithoutBatchesDispatchedInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutBatchesDispatchedInput = {
@@ -5605,6 +6151,11 @@ export type UserUncheckedCreateWithoutBatchesDispatchedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutBatchesDispatchedInput = {
@@ -5666,6 +6217,11 @@ export type UserUpdateWithoutBatchesCreatedInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBatchesCreatedInput = {
@@ -5711,6 +6267,11 @@ export type UserUncheckedUpdateWithoutBatchesCreatedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutBatchesDispatchedInput = {
@@ -5767,6 +6328,11 @@ export type UserUpdateWithoutBatchesDispatchedInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBatchesDispatchedInput = {
@@ -5812,6 +6378,11 @@ export type UserUncheckedUpdateWithoutBatchesDispatchedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutPosSessionsInput = {
@@ -5857,6 +6428,11 @@ export type UserCreateWithoutPosSessionsInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutPosSessionsInput = {
@@ -5902,6 +6478,11 @@ export type UserUncheckedCreateWithoutPosSessionsInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutPosSessionsInput = {
@@ -5952,6 +6533,11 @@ export type UserCreateWithoutPosSessionsApprovedInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutPosSessionsApprovedInput = {
@@ -5997,6 +6583,11 @@ export type UserUncheckedCreateWithoutPosSessionsApprovedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutPosSessionsApprovedInput = {
@@ -6047,6 +6638,11 @@ export type UserCreateWithoutPosSessionsReconciledInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutPosSessionsReconciledInput = {
@@ -6092,6 +6688,11 @@ export type UserUncheckedCreateWithoutPosSessionsReconciledInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutPosSessionsReconciledInput = {
@@ -6153,6 +6754,11 @@ export type UserUpdateWithoutPosSessionsInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPosSessionsInput = {
@@ -6198,6 +6804,11 @@ export type UserUncheckedUpdateWithoutPosSessionsInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutPosSessionsApprovedInput = {
@@ -6254,6 +6865,11 @@ export type UserUpdateWithoutPosSessionsApprovedInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPosSessionsApprovedInput = {
@@ -6299,6 +6915,11 @@ export type UserUncheckedUpdateWithoutPosSessionsApprovedInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutPosSessionsReconciledInput = {
@@ -6355,6 +6976,11 @@ export type UserUpdateWithoutPosSessionsReconciledInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPosSessionsReconciledInput = {
@@ -6400,6 +7026,11 @@ export type UserUncheckedUpdateWithoutPosSessionsReconciledInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutPosCartsInput = {
@@ -6445,6 +7076,11 @@ export type UserCreateWithoutPosCartsInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutPosCartsInput = {
@@ -6490,11 +7126,121 @@ export type UserUncheckedCreateWithoutPosCartsInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutPosCartsInput = {
   where: Prisma.UserWhereUniqueInput
   create: Prisma.XOR<Prisma.UserCreateWithoutPosCartsInput, Prisma.UserUncheckedCreateWithoutPosCartsInput>
+}
+
+export type UserCreateWithoutWaiterPosCartsInput = {
+  id?: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutWaiterPosCartsInput = {
+  id?: string
+  organizationId: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  defaultOutletId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpUncheckedCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutWaiterPosCartsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutWaiterPosCartsInput, Prisma.UserUncheckedCreateWithoutWaiterPosCartsInput>
 }
 
 export type UserUpsertWithoutPosCartsInput = {
@@ -6551,6 +7297,11 @@ export type UserUpdateWithoutPosCartsInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPosCartsInput = {
@@ -6596,6 +7347,122 @@ export type UserUncheckedUpdateWithoutPosCartsInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUpsertWithoutWaiterPosCartsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutWaiterPosCartsInput, Prisma.UserUncheckedUpdateWithoutWaiterPosCartsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutWaiterPosCartsInput, Prisma.UserUncheckedCreateWithoutWaiterPosCartsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutWaiterPosCartsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutWaiterPosCartsInput, Prisma.UserUncheckedUpdateWithoutWaiterPosCartsInput>
+}
+
+export type UserUpdateWithoutWaiterPosCartsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutWaiterPosCartsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUncheckedUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutSalesOrdersInput = {
@@ -6641,6 +7508,11 @@ export type UserCreateWithoutSalesOrdersInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutSalesOrdersInput = {
@@ -6686,11 +7558,121 @@ export type UserUncheckedCreateWithoutSalesOrdersInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutSalesOrdersInput = {
   where: Prisma.UserWhereUniqueInput
   create: Prisma.XOR<Prisma.UserCreateWithoutSalesOrdersInput, Prisma.UserUncheckedCreateWithoutSalesOrdersInput>
+}
+
+export type UserCreateWithoutWaiterSalesOrdersInput = {
+  id?: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutWaiterSalesOrdersInput = {
+  id?: string
+  organizationId: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  defaultOutletId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpUncheckedCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutWaiterSalesOrdersInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutWaiterSalesOrdersInput, Prisma.UserUncheckedCreateWithoutWaiterSalesOrdersInput>
 }
 
 export type UserUpsertWithoutSalesOrdersInput = {
@@ -6747,6 +7729,11 @@ export type UserUpdateWithoutSalesOrdersInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSalesOrdersInput = {
@@ -6792,6 +7779,122 @@ export type UserUncheckedUpdateWithoutSalesOrdersInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUpsertWithoutWaiterSalesOrdersInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutWaiterSalesOrdersInput, Prisma.UserUncheckedUpdateWithoutWaiterSalesOrdersInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutWaiterSalesOrdersInput, Prisma.UserUncheckedCreateWithoutWaiterSalesOrdersInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutWaiterSalesOrdersInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutWaiterSalesOrdersInput, Prisma.UserUncheckedUpdateWithoutWaiterSalesOrdersInput>
+}
+
+export type UserUpdateWithoutWaiterSalesOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutWaiterSalesOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUncheckedUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutSalesPaymentsInput = {
@@ -6837,6 +7940,11 @@ export type UserCreateWithoutSalesPaymentsInput = {
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutSalesPaymentsInput = {
@@ -6882,6 +7990,11 @@ export type UserUncheckedCreateWithoutSalesPaymentsInput = {
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutSalesPaymentsInput = {
@@ -6943,6 +8056,11 @@ export type UserUpdateWithoutSalesPaymentsInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSalesPaymentsInput = {
@@ -6988,6 +8106,11 @@ export type UserUncheckedUpdateWithoutSalesPaymentsInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutSalesReturnsInput = {
@@ -7033,6 +8156,11 @@ export type UserCreateWithoutSalesReturnsInput = {
   salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutSalesReturnsInput = {
@@ -7078,6 +8206,11 @@ export type UserUncheckedCreateWithoutSalesReturnsInput = {
   salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutSalesReturnsInput = {
@@ -7128,6 +8261,11 @@ export type UserCreateWithoutSalesReturnsApprovedInput = {
   salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutCashierInput
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutSalesReturnsApprovedInput = {
@@ -7173,6 +8311,11 @@ export type UserUncheckedCreateWithoutSalesReturnsApprovedInput = {
   salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutCashierInput
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutSalesReturnsApprovedInput = {
@@ -7234,6 +8377,11 @@ export type UserUpdateWithoutSalesReturnsInput = {
   salesPayments?: Prisma.SalesPaymentUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSalesReturnsInput = {
@@ -7279,6 +8427,11 @@ export type UserUncheckedUpdateWithoutSalesReturnsInput = {
   salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutSalesReturnsApprovedInput = {
@@ -7335,6 +8488,11 @@ export type UserUpdateWithoutSalesReturnsApprovedInput = {
   salesPayments?: Prisma.SalesPaymentUpdateManyWithoutCashierNestedInput
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSalesReturnsApprovedInput = {
@@ -7380,6 +8538,11 @@ export type UserUncheckedUpdateWithoutSalesReturnsApprovedInput = {
   salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutCashierNestedInput
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutCreditNotesApprovedInput = {
@@ -7425,6 +8588,11 @@ export type UserCreateWithoutCreditNotesApprovedInput = {
   salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutCashierInput
   salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCreditNotesApprovedInput = {
@@ -7470,6 +8638,11 @@ export type UserUncheckedCreateWithoutCreditNotesApprovedInput = {
   salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutCashierInput
   salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCreditNotesApprovedInput = {
@@ -7531,6 +8704,11 @@ export type UserUpdateWithoutCreditNotesApprovedInput = {
   salesPayments?: Prisma.SalesPaymentUpdateManyWithoutCashierNestedInput
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreditNotesApprovedInput = {
@@ -7576,6 +8754,659 @@ export type UserUncheckedUpdateWithoutCreditNotesApprovedInput = {
   salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutCashierNestedInput
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserCreateWithoutManufacturingCreatedInput = {
+  id?: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutManufacturingCreatedInput = {
+  id?: string
+  organizationId: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  defaultOutletId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpUncheckedCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutManufacturingCreatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutManufacturingCreatedInput, Prisma.UserUncheckedCreateWithoutManufacturingCreatedInput>
+}
+
+export type UserUpsertWithoutManufacturingCreatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutManufacturingCreatedInput, Prisma.UserUncheckedUpdateWithoutManufacturingCreatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutManufacturingCreatedInput, Prisma.UserUncheckedCreateWithoutManufacturingCreatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutManufacturingCreatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutManufacturingCreatedInput, Prisma.UserUncheckedUpdateWithoutManufacturingCreatedInput>
+}
+
+export type UserUpdateWithoutManufacturingCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutManufacturingCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUncheckedUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserCreateWithoutFoodWasteLoggedInput = {
+  id?: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  createdReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutFoodWasteLoggedInput = {
+  id?: string
+  organizationId: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  defaultOutletId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpUncheckedCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutFoodWasteLoggedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutFoodWasteLoggedInput, Prisma.UserUncheckedCreateWithoutFoodWasteLoggedInput>
+}
+
+export type UserUpsertWithoutFoodWasteLoggedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutFoodWasteLoggedInput, Prisma.UserUncheckedUpdateWithoutFoodWasteLoggedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutFoodWasteLoggedInput, Prisma.UserUncheckedCreateWithoutFoodWasteLoggedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutFoodWasteLoggedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutFoodWasteLoggedInput, Prisma.UserUncheckedUpdateWithoutFoodWasteLoggedInput>
+}
+
+export type UserUpdateWithoutFoodWasteLoggedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutFoodWasteLoggedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUncheckedUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserCreateWithoutCreatedReservationsInput = {
+  id?: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUsersInput
+  defaultOutlet?: Prisma.OutletCreateNestedOneWithoutDefaultForUsersInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogCreateNestedManyWithoutLoggedByInput
+}
+
+export type UserUncheckedCreateWithoutCreatedReservationsInput = {
+  id?: string
+  organizationId: string
+  email: string
+  displayName: string
+  passwordHash: string
+  pinHash?: string | null
+  status?: $Enums.UserStatus
+  twoFactorEnabled?: boolean
+  preferredLanguage?: string
+  defaultOutletId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  roles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutUserInput
+  otps?: Prisma.UserOtpUncheckedCreateNestedManyWithoutUserInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutActorInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutCashierInput
+  poCreated?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  poApproved?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutApprovedByInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutApprovedByInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersCreated?: Prisma.StockTransferUncheckedCreateNestedManyWithoutCreatedByInput
+  transfersFailed?: Prisma.StockTransferUncheckedCreateNestedManyWithoutFailedByInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutCreatedByInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedRequesterByInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutApprovedSenderByInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutRejectedByInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutCreatedByInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutDispatchedByInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutCashierInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedCreateNestedManyWithoutSupervisorApprovedByInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedCreateNestedManyWithoutReconciledByInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutCashierInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutCashierInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutCashierInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutCashierInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutAuthorizedBySupervisorInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutApprovedBySupervisorInput
+  waiterPosCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutWaiterInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutWaiterInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLoggedByInput
+}
+
+export type UserCreateOrConnectWithoutCreatedReservationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedReservationsInput, Prisma.UserUncheckedCreateWithoutCreatedReservationsInput>
+}
+
+export type UserUpsertWithoutCreatedReservationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedReservationsInput, Prisma.UserUncheckedUpdateWithoutCreatedReservationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedReservationsInput, Prisma.UserUncheckedCreateWithoutCreatedReservationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedReservationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedReservationsInput, Prisma.UserUncheckedUpdateWithoutCreatedReservationsInput>
+}
+
+export type UserUpdateWithoutCreatedReservationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUsersNestedInput
+  defaultOutlet?: Prisma.OutletUpdateOneWithoutDefaultForUsersNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedReservationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  pinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  twoFactorEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredLanguage?: Prisma.StringFieldUpdateOperationsInput | string
+  defaultOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  roles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  outletAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutUserNestedInput
+  otps?: Prisma.UserOtpUncheckedUpdateManyWithoutUserNestedInput
+  trustedDevices?: Prisma.TrustedDeviceUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutActorNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutCashierNestedInput
+  poCreated?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  poApproved?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutApprovedByNestedInput
+  receiptsReceived?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  adjCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  adjApproved?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutApprovedByNestedInput
+  opnamesCreated?: Prisma.StockOpnameUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersCreated?: Prisma.StockTransferUncheckedUpdateManyWithoutCreatedByNestedInput
+  transfersFailed?: Prisma.StockTransferUncheckedUpdateManyWithoutFailedByNestedInput
+  requisitionsCreated?: Prisma.StockRequisitionUncheckedUpdateManyWithoutCreatedByNestedInput
+  requisitionsApprReq?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedRequesterByNestedInput
+  requisitionsApprSnd?: Prisma.StockRequisitionUncheckedUpdateManyWithoutApprovedSenderByNestedInput
+  requisitionsRejected?: Prisma.StockRequisitionUncheckedUpdateManyWithoutRejectedByNestedInput
+  batchesCreated?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutCreatedByNestedInput
+  batchesDispatched?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutDispatchedByNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutCashierNestedInput
+  posSessionsApproved?: Prisma.PosSessionUncheckedUpdateManyWithoutSupervisorApprovedByNestedInput
+  posSessionsReconciled?: Prisma.PosSessionUncheckedUpdateManyWithoutReconciledByNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutCashierNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutCashierNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
+  salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
+  creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
 }
 
 export type UserCreateManyOrganizationInput = {
@@ -7635,6 +9466,11 @@ export type UserUpdateWithoutOrganizationInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrganizationInput = {
@@ -7680,6 +9516,11 @@ export type UserUncheckedUpdateWithoutOrganizationInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutOrganizationInput = {
@@ -7753,6 +9594,11 @@ export type UserUpdateWithoutDefaultOutletInput = {
   salesReturns?: Prisma.SalesReturnUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDefaultOutletInput = {
@@ -7798,6 +9644,11 @@ export type UserUncheckedUpdateWithoutDefaultOutletInput = {
   salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutCashierNestedInput
   salesReturnsApproved?: Prisma.SalesReturnUncheckedUpdateManyWithoutAuthorizedBySupervisorNestedInput
   creditNotesApproved?: Prisma.CreditNoteUncheckedUpdateManyWithoutApprovedBySupervisorNestedInput
+  waiterPosCarts?: Prisma.PosCartUncheckedUpdateManyWithoutWaiterNestedInput
+  waiterSalesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutWaiterNestedInput
+  manufacturingCreated?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  foodWasteLogged?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLoggedByNestedInput
+  createdReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutDefaultOutletInput = {
@@ -7851,6 +9702,11 @@ export type UserCountOutputType = {
   salesReturns: number
   salesReturnsApproved: number
   creditNotesApproved: number
+  waiterPosCarts: number
+  waiterSalesOrders: number
+  manufacturingCreated: number
+  foodWasteLogged: number
+  createdReservations: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -7885,6 +9741,11 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   salesReturns?: boolean | UserCountOutputTypeCountSalesReturnsArgs
   salesReturnsApproved?: boolean | UserCountOutputTypeCountSalesReturnsApprovedArgs
   creditNotesApproved?: boolean | UserCountOutputTypeCountCreditNotesApprovedArgs
+  waiterPosCarts?: boolean | UserCountOutputTypeCountWaiterPosCartsArgs
+  waiterSalesOrders?: boolean | UserCountOutputTypeCountWaiterSalesOrdersArgs
+  manufacturingCreated?: boolean | UserCountOutputTypeCountManufacturingCreatedArgs
+  foodWasteLogged?: boolean | UserCountOutputTypeCountFoodWasteLoggedArgs
+  createdReservations?: boolean | UserCountOutputTypeCountCreatedReservationsArgs
 }
 
 /**
@@ -8114,6 +9975,41 @@ export type UserCountOutputTypeCountCreditNotesApprovedArgs<ExtArgs extends runt
   where?: Prisma.CreditNoteWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountWaiterPosCartsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PosCartWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountWaiterSalesOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SalesOrderWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountManufacturingCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ManufacturingOrderWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountFoodWasteLoggedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FoodWasteLogWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCreatedReservationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RestaurantReservationWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -8161,6 +10057,11 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   salesReturns?: boolean | Prisma.User$salesReturnsArgs<ExtArgs>
   salesReturnsApproved?: boolean | Prisma.User$salesReturnsApprovedArgs<ExtArgs>
   creditNotesApproved?: boolean | Prisma.User$creditNotesApprovedArgs<ExtArgs>
+  waiterPosCarts?: boolean | Prisma.User$waiterPosCartsArgs<ExtArgs>
+  waiterSalesOrders?: boolean | Prisma.User$waiterSalesOrdersArgs<ExtArgs>
+  manufacturingCreated?: boolean | Prisma.User$manufacturingCreatedArgs<ExtArgs>
+  foodWasteLogged?: boolean | Prisma.User$foodWasteLoggedArgs<ExtArgs>
+  createdReservations?: boolean | Prisma.User$createdReservationsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -8216,6 +10117,11 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   salesReturns?: boolean | Prisma.User$salesReturnsArgs<ExtArgs>
   salesReturnsApproved?: boolean | Prisma.User$salesReturnsApprovedArgs<ExtArgs>
   creditNotesApproved?: boolean | Prisma.User$creditNotesApprovedArgs<ExtArgs>
+  waiterPosCarts?: boolean | Prisma.User$waiterPosCartsArgs<ExtArgs>
+  waiterSalesOrders?: boolean | Prisma.User$waiterSalesOrdersArgs<ExtArgs>
+  manufacturingCreated?: boolean | Prisma.User$manufacturingCreatedArgs<ExtArgs>
+  foodWasteLogged?: boolean | Prisma.User$foodWasteLoggedArgs<ExtArgs>
+  createdReservations?: boolean | Prisma.User$createdReservationsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -8255,6 +10161,11 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     salesReturns: Prisma.$SalesReturnPayload<ExtArgs>[]
     salesReturnsApproved: Prisma.$SalesReturnPayload<ExtArgs>[]
     creditNotesApproved: Prisma.$CreditNotePayload<ExtArgs>[]
+    waiterPosCarts: Prisma.$PosCartPayload<ExtArgs>[]
+    waiterSalesOrders: Prisma.$SalesOrderPayload<ExtArgs>[]
+    manufacturingCreated: Prisma.$ManufacturingOrderPayload<ExtArgs>[]
+    foodWasteLogged: Prisma.$FoodWasteLogPayload<ExtArgs>[]
+    createdReservations: Prisma.$RestaurantReservationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -8642,6 +10553,11 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   salesReturns<T extends Prisma.User$salesReturnsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$salesReturnsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesReturnPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   salesReturnsApproved<T extends Prisma.User$salesReturnsApprovedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$salesReturnsApprovedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesReturnPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   creditNotesApproved<T extends Prisma.User$creditNotesApprovedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$creditNotesApprovedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CreditNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  waiterPosCarts<T extends Prisma.User$waiterPosCartsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$waiterPosCartsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PosCartPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  waiterSalesOrders<T extends Prisma.User$waiterSalesOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$waiterSalesOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  manufacturingCreated<T extends Prisma.User$manufacturingCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$manufacturingCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ManufacturingOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  foodWasteLogged<T extends Prisma.User$foodWasteLoggedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$foodWasteLoggedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FoodWasteLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdReservations<T extends Prisma.User$createdReservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdReservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RestaurantReservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -9786,6 +11702,126 @@ export type User$creditNotesApprovedArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.CreditNoteScalarFieldEnum | Prisma.CreditNoteScalarFieldEnum[]
+}
+
+/**
+ * User.waiterPosCarts
+ */
+export type User$waiterPosCartsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PosCart
+   */
+  select?: Prisma.PosCartSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PosCart
+   */
+  omit?: Prisma.PosCartOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PosCartInclude<ExtArgs> | null
+  where?: Prisma.PosCartWhereInput
+  orderBy?: Prisma.PosCartOrderByWithRelationInput | Prisma.PosCartOrderByWithRelationInput[]
+  cursor?: Prisma.PosCartWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PosCartScalarFieldEnum | Prisma.PosCartScalarFieldEnum[]
+}
+
+/**
+ * User.waiterSalesOrders
+ */
+export type User$waiterSalesOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SalesOrder
+   */
+  select?: Prisma.SalesOrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SalesOrder
+   */
+  omit?: Prisma.SalesOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SalesOrderInclude<ExtArgs> | null
+  where?: Prisma.SalesOrderWhereInput
+  orderBy?: Prisma.SalesOrderOrderByWithRelationInput | Prisma.SalesOrderOrderByWithRelationInput[]
+  cursor?: Prisma.SalesOrderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SalesOrderScalarFieldEnum | Prisma.SalesOrderScalarFieldEnum[]
+}
+
+/**
+ * User.manufacturingCreated
+ */
+export type User$manufacturingCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ManufacturingOrder
+   */
+  select?: Prisma.ManufacturingOrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ManufacturingOrder
+   */
+  omit?: Prisma.ManufacturingOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ManufacturingOrderInclude<ExtArgs> | null
+  where?: Prisma.ManufacturingOrderWhereInput
+  orderBy?: Prisma.ManufacturingOrderOrderByWithRelationInput | Prisma.ManufacturingOrderOrderByWithRelationInput[]
+  cursor?: Prisma.ManufacturingOrderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ManufacturingOrderScalarFieldEnum | Prisma.ManufacturingOrderScalarFieldEnum[]
+}
+
+/**
+ * User.foodWasteLogged
+ */
+export type User$foodWasteLoggedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FoodWasteLog
+   */
+  select?: Prisma.FoodWasteLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FoodWasteLog
+   */
+  omit?: Prisma.FoodWasteLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FoodWasteLogInclude<ExtArgs> | null
+  where?: Prisma.FoodWasteLogWhereInput
+  orderBy?: Prisma.FoodWasteLogOrderByWithRelationInput | Prisma.FoodWasteLogOrderByWithRelationInput[]
+  cursor?: Prisma.FoodWasteLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FoodWasteLogScalarFieldEnum | Prisma.FoodWasteLogScalarFieldEnum[]
+}
+
+/**
+ * User.createdReservations
+ */
+export type User$createdReservationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RestaurantReservation
+   */
+  select?: Prisma.RestaurantReservationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RestaurantReservation
+   */
+  omit?: Prisma.RestaurantReservationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RestaurantReservationInclude<ExtArgs> | null
+  where?: Prisma.RestaurantReservationWhereInput
+  orderBy?: Prisma.RestaurantReservationOrderByWithRelationInput | Prisma.RestaurantReservationOrderByWithRelationInput[]
+  cursor?: Prisma.RestaurantReservationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RestaurantReservationScalarFieldEnum | Prisma.RestaurantReservationScalarFieldEnum[]
 }
 
 /**

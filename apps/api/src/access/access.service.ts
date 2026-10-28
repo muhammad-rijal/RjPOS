@@ -24,7 +24,75 @@ export class AccessService {
     @Inject(AuditService) private readonly auditService: AuditService,
   ) {}
 
+  private static readonly RESTAURANT_PERMISSIONS: ReadonlyArray<readonly [string, string, string]> = [
+    ['inventory.bom.view', 'inventory', 'bom.view'],
+    ['inventory.bom.manage', 'inventory', 'bom.manage'],
+    ['pos.waiter.order', 'pos', 'waiter.order'],
+    ['restaurant.tables.view', 'restaurant', 'tables.view'],
+    ['restaurant.tables.manage', 'restaurant', 'tables.manage'],
+    ['restaurant.stations.manage', 'restaurant', 'stations.manage'],
+    ['restaurant.kds.view', 'restaurant', 'kds.view'],
+    ['restaurant.reservations.view', 'restaurant', 'reservations.view'],
+    ['restaurant.reservations.manage', 'restaurant', 'reservations.manage'],
+  ];
+
+  private async ensureRestaurantPermissions(organizationId: string) {
+    const existing = await this.prisma.permission.findMany({
+      where: {
+        organizationId,
+        code: { in: AccessService.RESTAURANT_PERMISSIONS.map(([code]) => code) },
+      },
+      select: { id: true, code: true },
+    });
+
+    if (existing.length === AccessService.RESTAURANT_PERMISSIONS.length) {
+      return;
+    }
+
+    const adminRole = await this.prisma.role.findFirst({
+      where: { organizationId, code: 'ADMIN' },
+      select: { id: true },
+    });
+
+    for (const [code, resource, action] of AccessService.RESTAURANT_PERMISSIONS) {
+      const perm = await this.prisma.permission.upsert({
+        where: { organizationId_code: { organizationId, code } },
+        update: { resource, action },
+        create: { organizationId, code, resource, action },
+      });
+
+      if (adminRole) {
+        await this.prisma.rolePermission.upsert({
+          where: { roleId_permissionId: { roleId: adminRole.id, permissionId: perm.id } },
+          update: {},
+          create: { roleId: adminRole.id, permissionId: perm.id },
+        });
+      }
+    }
+  }
+
+  private mapOutletSummary(outlet: any, defaultOutletId?: string | null) {
+    return {
+      id: outlet.id,
+      code: outlet.code,
+      name: outlet.name,
+      isDefault: outlet.id === defaultOutletId,
+      outletType: outlet.outletType ?? 'RETAIL',
+      restaurantPaymentTiming: outlet.restaurantPaymentTiming ?? 'PAY_LATER',
+      enableServiceCharge: outlet.enableServiceCharge ?? false,
+      serviceChargeRate: outlet.serviceChargeRate ?? 0,
+      serviceChargeScope: outlet.serviceChargeScope ?? 'DINE_IN_ONLY',
+      taxCalculationBase: outlet.taxCalculationBase ?? 'AFTER_SERVICE_CHARGE',
+    };
+  }
+
   async getMyAccess(userId: string) {
+    const actorOrg = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { organizationId: true },
+    });
+    await this.ensureRestaurantPermissions(actorOrg.organizationId);
+
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
       include: {
@@ -51,14 +119,11 @@ export class AccessService {
       ],
       defaultOutletId: user.defaultOutletId,
       defaultOutlet: user.defaultOutlet
-        ? { id: user.defaultOutlet.id, code: user.defaultOutlet.code, name: user.defaultOutlet.name }
+        ? this.mapOutletSummary(user.defaultOutlet, user.defaultOutletId)
         : null,
-      outlets: user.outletAccess.map(({ outlet }) => ({
-        id: outlet.id,
-        code: outlet.code,
-        name: outlet.name,
-        isDefault: outlet.id === user.defaultOutletId,
-      })),
+      outlets: user.outletAccess.map(({ outlet }) =>
+        this.mapOutletSummary(outlet, user.defaultOutletId),
+      ),
     };
   }
 
@@ -156,15 +221,12 @@ export class AccessService {
       twoFactorEnabled: !!user.twoFactorEnabled,
       defaultOutletId: user.defaultOutletId,
       defaultOutlet: user.defaultOutlet
-        ? { id: user.defaultOutlet.id, code: user.defaultOutlet.code, name: user.defaultOutlet.name }
+        ? this.mapOutletSummary(user.defaultOutlet, user.defaultOutletId)
         : null,
       roles: user.roles.map(({ role }) => ({ id: role.id, code: role.code, name: role.name })),
-      outlets: user.outletAccess.map(({ outlet }) => ({
-        id: outlet.id,
-        code: outlet.code,
-        name: outlet.name,
-        isDefault: outlet.id === user.defaultOutletId,
-      })),
+      outlets: user.outletAccess.map(({ outlet }) =>
+        this.mapOutletSummary(outlet, user.defaultOutletId),
+      ),
     }));
   }
 
@@ -503,6 +565,7 @@ export class AccessService {
 
   async listPermissions(actorUserId: string) {
     const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    await this.ensureRestaurantPermissions(actor.organizationId);
     return this.prisma.permission.findMany({
       where: { organizationId: actor.organizationId },
       orderBy: { code: 'asc' },
@@ -511,6 +574,7 @@ export class AccessService {
 
   async listRoles(userId: string) {
     const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    await this.ensureRestaurantPermissions(actor.organizationId);
     const roles = await this.prisma.role.findMany({
       where: { organizationId: actor.organizationId },
       include: {

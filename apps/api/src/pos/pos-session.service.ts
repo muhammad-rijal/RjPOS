@@ -460,6 +460,15 @@ export class PosSessionService {
     let totalDiscounts = 0;
     let totalTaxes = 0;
     let totalNetSales = 0;
+    let totalServiceCharge = 0;
+    let totalPackagingFee = 0;
+
+    const diningBreakdown = {
+      dineIn: { orderCount: 0, totalAmount: 0 },
+      takeaway: { orderCount: 0, totalAmount: 0 },
+      delivery: { orderCount: 0, totalAmount: 0 },
+      retail: { orderCount: 0, totalAmount: 0 },
+    };
 
     const paymentTotals: Record<
       string,
@@ -478,6 +487,23 @@ export class PosSessionService {
       totalDiscounts += order.discountAmount;
       totalTaxes += order.taxAmount;
       totalNetSales += order.totalAmount;
+      totalServiceCharge += order.serviceChargeAmount || 0;
+      totalPackagingFee += order.packagingFeeAmount || 0;
+
+      // Dining type categorization
+      if (order.diningType === 'DINE_IN') {
+        diningBreakdown.dineIn.orderCount += 1;
+        diningBreakdown.dineIn.totalAmount += order.totalAmount;
+      } else if (order.diningType === 'TAKE_AWAY') {
+        diningBreakdown.takeaway.orderCount += 1;
+        diningBreakdown.takeaway.totalAmount += order.totalAmount;
+      } else if (order.diningType === 'DELIVERY') {
+        diningBreakdown.delivery.orderCount += 1;
+        diningBreakdown.delivery.totalAmount += order.totalAmount;
+      } else {
+        diningBreakdown.retail.orderCount += 1;
+        diningBreakdown.retail.totalAmount += order.totalAmount;
+      }
 
       for (const p of order.payments) {
         let entry = paymentTotals[p.paymentMethodId];
@@ -547,6 +573,39 @@ export class PosSessionService {
       }
     }
 
+    // M12: Restaurant Mode Breakdown & Food Waste / Voids
+    const voidedOrders = await this.db.salesOrder.findMany({
+      where: {
+        posSessionId: sessionId,
+        status: 'VOIDED',
+      },
+      select: {
+        id: true,
+        orderNumber: true,
+        totalAmount: true,
+        voidReason: true,
+        createdAt: true,
+      },
+    });
+
+    const foodWasteLogs = await this.db.foodWasteLog.findMany({
+      where: {
+        organizationId,
+        outletId: session.outletId,
+        createdAt: {
+          gte: session.openedAt,
+          ...(session.closedAt ? { lte: session.closedAt } : {}),
+        },
+      },
+      include: {
+        product: { select: { id: true, name: true, sku: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    const totalFoodWasteCost = foodWasteLogs.reduce((sum, w) => sum + Number(w.totalCost || 0), 0);
+    const totalFoodWasteQty = foodWasteLogs.reduce((sum, w) => sum + Number(w.quantity || 0), 0);
+
     return {
       session: {
         id: session.id,
@@ -565,7 +624,7 @@ export class PosSessionService {
         closingNotes: session.closingNotes,
         cashier: session.cashier,
         supervisorApprovedBy: session.supervisorApprovedBy,
-        outlet: { id: session.outlet.id, name: session.outlet.name },
+        outlet: { id: session.outlet.id, name: session.outlet.name, outletType: (session.outlet as any).outletType },
         warehouse: { id: session.warehouse.id, name: session.warehouse.name },
         register: { id: session.register.id, name: session.register.name },
       },
@@ -584,8 +643,33 @@ export class PosSessionService {
         totalDiscounts,
         totalTaxes,
         totalNetSales,
+        totalServiceCharge,
+        totalPackagingFee,
         returnCount: salesReturns.length,
         totalRefunds,
+      },
+      restaurantSummary: {
+        totalServiceCharge,
+        totalPackagingFee,
+        diningBreakdown,
+        foodWaste: {
+          totalCount: foodWasteLogs.length,
+          totalQty: totalFoodWasteQty,
+          totalCost: totalFoodWasteCost,
+          logs: foodWasteLogs.map((w) => ({
+            id: w.id,
+            productName: w.product?.name || '-',
+            quantity: w.quantity,
+            totalCost: w.totalCost,
+            reason: w.reason,
+            createdAt: w.createdAt,
+          })),
+        },
+        voidedOrders: {
+          totalCount: voidedOrders.length,
+          totalAmount: voidedOrders.reduce((sum, v) => sum + Number(v.totalAmount || 0), 0),
+          orders: voidedOrders,
+        },
       },
       transactions: salesOrders.map((order) => {
         const totalQty = (order.lines || []).reduce((sum, line) => sum + (Number(line.quantity) || 0), 0);
@@ -665,6 +749,7 @@ export class PosSessionService {
       where: { id: sessionId, organizationId },
       include: {
         warehouse: true,
+        outlet: true,
       },
     });
 
@@ -674,6 +759,44 @@ export class PosSessionService {
 
     if (session.status !== 'OPEN') {
       throw new BadRequestException(`POS session is already ${session.status}`);
+    }
+
+    // M12-024: Restaurant Mode Shift Close Guard (Open Bill Check)
+    if (session.outlet?.outletType === 'RESTAURANT') {
+      const activeOpenOrdersCount = await this.db.salesOrder.count({
+        where: {
+          organizationId,
+          outletId: session.outletId,
+          status: { notIn: ['COMPLETED', 'VOIDED', 'REFUNDED'] as any },
+          diningType: { in: ['DINE_IN', 'TAKE_AWAY', 'DELIVERY'] as any },
+        },
+      });
+
+      const occupiedTablesCount = await this.db.restaurantTable.count({
+        where: {
+          organizationId,
+          outletId: session.outletId,
+          status: 'OCCUPIED',
+        },
+      });
+
+      const totalOpenRestaurantOrders = Math.max(activeOpenOrdersCount, occupiedTablesCount);
+
+      if (totalOpenRestaurantOrders > 0) {
+        const activeSessionsInOutlet = await this.db.posSession.count({
+          where: {
+            organizationId,
+            outletId: session.outletId,
+            status: 'OPEN',
+          },
+        });
+
+        if (activeSessionsInOutlet <= 1) {
+          throw new BadRequestException(
+            `Tidak dapat menutup shift kasir terakhir (M12-024). Masih terdapat ${totalOpenRestaurantOrders} meja/tagihan aktif (Open Bill) di restoran ini. Selesaikan (bayar) atau batalkan seluruh tagihan aktif terlebih dahulu sebelum menutup shift terakhir.`,
+          );
+        }
+      }
     }
 
     // Calculate cash reconciliation & discrepancy first

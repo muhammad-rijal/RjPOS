@@ -1018,12 +1018,16 @@ export class ReportingService {
     let totalRevenueNet = 0;
     let totalTax = 0;
     let totalCOGS = 0;
+    let totalServiceCharge = 0;
+    let totalPackagingFee = 0;
 
     for (const order of orders) {
       totalRevenueGross += order.subtotal;
       totalDiscounts += order.discountAmount;
       totalRevenueNet += Math.max(0, order.subtotal - order.discountAmount);
       totalTax += order.taxAmount;
+      totalServiceCharge += order.serviceChargeAmount || 0;
+      totalPackagingFee += order.packagingFeeAmount || 0;
 
       for (const line of order.lines) {
         const lineCost = line.unitCost > 0 ? line.unitCost : (line.product.basePurchasePrice || 0);
@@ -1031,8 +1035,30 @@ export class ReportingService {
       }
     }
 
-    const grossProfit = totalRevenueNet - totalCOGS;
-    const grossMarginPercent = totalRevenueNet > 0 ? (grossProfit / totalRevenueNet) * 100 : 0;
+    // M12: RESTAURANT FOOD WASTE & OPERATIONAL LOSSES
+    const wasteWhere: any = {
+      organizationId,
+      createdAt: { gte: startDate, lte: endDate },
+    };
+    if (filter.outletId) {
+      wasteWhere.outletId = filter.outletId;
+    } else if (allowedOutletIds && allowedOutletIds.length > 0) {
+      wasteWhere.outletId = { in: allowedOutletIds };
+    }
+
+    const foodWasteLogs = await this.prisma.foodWasteLog.findMany({
+      where: wasteWhere,
+      select: { totalCost: true, quantity: true },
+    });
+
+    const totalFoodWasteCost = foodWasteLogs.reduce((acc, log) => acc + Number(log.totalCost || 0), 0);
+    const totalFoodWasteQty = foodWasteLogs.reduce((acc, log) => acc + Number(log.quantity || 0), 0);
+
+    const grossProfit = Number(
+      (totalRevenueNet + totalServiceCharge + totalPackagingFee - totalCOGS - totalFoodWasteCost).toFixed(2),
+    );
+    const totalNetTurnover = totalRevenueNet + totalServiceCharge + totalPackagingFee;
+    const grossMarginPercent = totalNetTurnover > 0 ? (grossProfit / totalNetTurnover) * 100 : 0;
 
     return {
       reportType: 'PROFIT_AND_LOSS_REPORT',
@@ -1045,8 +1071,12 @@ export class ReportingService {
         totalRevenueGross: Number(totalRevenueGross.toFixed(2)),
         totalDiscounts: Number(totalDiscounts.toFixed(2)),
         totalRevenueNet: Number(totalRevenueNet.toFixed(2)),
+        totalServiceCharge: Number(totalServiceCharge.toFixed(2)),
+        totalPackagingFee: Number(totalPackagingFee.toFixed(2)),
         totalCOGS: Number(totalCOGS.toFixed(2)),
-        grossProfit: Number(grossProfit.toFixed(2)),
+        totalFoodWasteCost: Number(totalFoodWasteCost.toFixed(2)),
+        totalFoodWasteQty: Number(totalFoodWasteQty.toFixed(2)),
+        grossProfit,
         grossMarginPercent: Number(grossMarginPercent.toFixed(2)),
         totalTaxCollected: Number(totalTax.toFixed(2)),
         currency: 'IDR',

@@ -295,6 +295,13 @@ export type OrganizationWhereInput = {
   loyaltyConfig?: Prisma.XOR<Prisma.LoyaltyProgramConfigNullableScalarRelationFilter, Prisma.LoyaltyProgramConfigWhereInput> | null
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerListRelationFilter
   smtpConfig?: Prisma.XOR<Prisma.SmtpConfigNullableScalarRelationFilter, Prisma.SmtpConfigWhereInput> | null
+  restaurantSections?: Prisma.RestaurantSectionListRelationFilter
+  restaurantTables?: Prisma.RestaurantTableListRelationFilter
+  restaurantReservations?: Prisma.RestaurantReservationListRelationFilter
+  kitchenStations?: Prisma.KitchenStationListRelationFilter
+  boms?: Prisma.BillOfMaterialListRelationFilter
+  manufacturingOrders?: Prisma.ManufacturingOrderListRelationFilter
+  foodWasteLogs?: Prisma.FoodWasteLogListRelationFilter
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -361,6 +368,13 @@ export type OrganizationOrderByWithRelationInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigOrderByWithRelationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerOrderByRelationAggregateInput
   smtpConfig?: Prisma.SmtpConfigOrderByWithRelationInput
+  restaurantSections?: Prisma.RestaurantSectionOrderByRelationAggregateInput
+  restaurantTables?: Prisma.RestaurantTableOrderByRelationAggregateInput
+  restaurantReservations?: Prisma.RestaurantReservationOrderByRelationAggregateInput
+  kitchenStations?: Prisma.KitchenStationOrderByRelationAggregateInput
+  boms?: Prisma.BillOfMaterialOrderByRelationAggregateInput
+  manufacturingOrders?: Prisma.ManufacturingOrderOrderByRelationAggregateInput
+  foodWasteLogs?: Prisma.FoodWasteLogOrderByRelationAggregateInput
   _relevance?: Prisma.OrganizationOrderByRelevanceInput
 }
 
@@ -431,6 +445,13 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   loyaltyConfig?: Prisma.XOR<Prisma.LoyaltyProgramConfigNullableScalarRelationFilter, Prisma.LoyaltyProgramConfigWhereInput> | null
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerListRelationFilter
   smtpConfig?: Prisma.XOR<Prisma.SmtpConfigNullableScalarRelationFilter, Prisma.SmtpConfigWhereInput> | null
+  restaurantSections?: Prisma.RestaurantSectionListRelationFilter
+  restaurantTables?: Prisma.RestaurantTableListRelationFilter
+  restaurantReservations?: Prisma.RestaurantReservationListRelationFilter
+  kitchenStations?: Prisma.KitchenStationListRelationFilter
+  boms?: Prisma.BillOfMaterialListRelationFilter
+  manufacturingOrders?: Prisma.ManufacturingOrderListRelationFilter
+  foodWasteLogs?: Prisma.FoodWasteLogListRelationFilter
 }, "id" | "code">
 
 export type OrganizationOrderByWithAggregationInput = {
@@ -535,6 +556,13 @@ export type OrganizationCreateInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -601,6 +629,13 @@ export type OrganizationUncheckedCreateInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUpdateInput = {
@@ -667,6 +702,13 @@ export type OrganizationUpdateInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -733,6 +775,13 @@ export type OrganizationUncheckedUpdateInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyInput = {
@@ -1570,6 +1619,104 @@ export type OrganizationUpdateOneRequiredWithoutLoyaltyLedgersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutLoyaltyLedgersInput, Prisma.OrganizationUpdateWithoutLoyaltyLedgersInput>, Prisma.OrganizationUncheckedUpdateWithoutLoyaltyLedgersInput>
 }
 
+export type OrganizationCreateNestedOneWithoutRestaurantSectionsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutRestaurantSectionsInput, Prisma.OrganizationUncheckedCreateWithoutRestaurantSectionsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutRestaurantSectionsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutRestaurantSectionsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutRestaurantSectionsInput, Prisma.OrganizationUncheckedCreateWithoutRestaurantSectionsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutRestaurantSectionsInput
+  upsert?: Prisma.OrganizationUpsertWithoutRestaurantSectionsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutRestaurantSectionsInput, Prisma.OrganizationUpdateWithoutRestaurantSectionsInput>, Prisma.OrganizationUncheckedUpdateWithoutRestaurantSectionsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutRestaurantTablesInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutRestaurantTablesInput, Prisma.OrganizationUncheckedCreateWithoutRestaurantTablesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutRestaurantTablesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutRestaurantTablesNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutRestaurantTablesInput, Prisma.OrganizationUncheckedCreateWithoutRestaurantTablesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutRestaurantTablesInput
+  upsert?: Prisma.OrganizationUpsertWithoutRestaurantTablesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutRestaurantTablesInput, Prisma.OrganizationUpdateWithoutRestaurantTablesInput>, Prisma.OrganizationUncheckedUpdateWithoutRestaurantTablesInput>
+}
+
+export type OrganizationCreateNestedOneWithoutBomsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutBomsInput, Prisma.OrganizationUncheckedCreateWithoutBomsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutBomsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutBomsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutBomsInput, Prisma.OrganizationUncheckedCreateWithoutBomsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutBomsInput
+  upsert?: Prisma.OrganizationUpsertWithoutBomsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutBomsInput, Prisma.OrganizationUpdateWithoutBomsInput>, Prisma.OrganizationUncheckedUpdateWithoutBomsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutManufacturingOrdersInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutManufacturingOrdersInput, Prisma.OrganizationUncheckedCreateWithoutManufacturingOrdersInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutManufacturingOrdersInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutManufacturingOrdersNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutManufacturingOrdersInput, Prisma.OrganizationUncheckedCreateWithoutManufacturingOrdersInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutManufacturingOrdersInput
+  upsert?: Prisma.OrganizationUpsertWithoutManufacturingOrdersInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutManufacturingOrdersInput, Prisma.OrganizationUpdateWithoutManufacturingOrdersInput>, Prisma.OrganizationUncheckedUpdateWithoutManufacturingOrdersInput>
+}
+
+export type OrganizationCreateNestedOneWithoutKitchenStationsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutKitchenStationsInput, Prisma.OrganizationUncheckedCreateWithoutKitchenStationsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutKitchenStationsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutKitchenStationsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutKitchenStationsInput, Prisma.OrganizationUncheckedCreateWithoutKitchenStationsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutKitchenStationsInput
+  upsert?: Prisma.OrganizationUpsertWithoutKitchenStationsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutKitchenStationsInput, Prisma.OrganizationUpdateWithoutKitchenStationsInput>, Prisma.OrganizationUncheckedUpdateWithoutKitchenStationsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutFoodWasteLogsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutFoodWasteLogsInput, Prisma.OrganizationUncheckedCreateWithoutFoodWasteLogsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutFoodWasteLogsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutFoodWasteLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutFoodWasteLogsInput, Prisma.OrganizationUncheckedCreateWithoutFoodWasteLogsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutFoodWasteLogsInput
+  upsert?: Prisma.OrganizationUpsertWithoutFoodWasteLogsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutFoodWasteLogsInput, Prisma.OrganizationUpdateWithoutFoodWasteLogsInput>, Prisma.OrganizationUncheckedUpdateWithoutFoodWasteLogsInput>
+}
+
+export type OrganizationCreateNestedOneWithoutRestaurantReservationsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutRestaurantReservationsInput, Prisma.OrganizationUncheckedCreateWithoutRestaurantReservationsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutRestaurantReservationsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutRestaurantReservationsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutRestaurantReservationsInput, Prisma.OrganizationUncheckedCreateWithoutRestaurantReservationsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutRestaurantReservationsInput
+  upsert?: Prisma.OrganizationUpsertWithoutRestaurantReservationsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutRestaurantReservationsInput, Prisma.OrganizationUpdateWithoutRestaurantReservationsInput>, Prisma.OrganizationUncheckedUpdateWithoutRestaurantReservationsInput>
+}
+
 export type OrganizationCreateWithoutUsersInput = {
   id?: string
   code: string
@@ -1633,6 +1780,13 @@ export type OrganizationCreateWithoutUsersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutUsersInput = {
@@ -1698,6 +1852,13 @@ export type OrganizationUncheckedCreateWithoutUsersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutUsersInput = {
@@ -1779,6 +1940,13 @@ export type OrganizationUpdateWithoutUsersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutUsersInput = {
@@ -1844,6 +2012,13 @@ export type OrganizationUncheckedUpdateWithoutUsersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSmtpConfigInput = {
@@ -1909,6 +2084,13 @@ export type OrganizationCreateWithoutSmtpConfigInput = {
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSmtpConfigInput = {
@@ -1974,6 +2156,13 @@ export type OrganizationUncheckedCreateWithoutSmtpConfigInput = {
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSmtpConfigInput = {
@@ -2055,6 +2244,13 @@ export type OrganizationUpdateWithoutSmtpConfigInput = {
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSmtpConfigInput = {
@@ -2120,6 +2316,13 @@ export type OrganizationUncheckedUpdateWithoutSmtpConfigInput = {
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutOutletsInput = {
@@ -2185,6 +2388,13 @@ export type OrganizationCreateWithoutOutletsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutOutletsInput = {
@@ -2250,6 +2460,13 @@ export type OrganizationUncheckedCreateWithoutOutletsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutOutletsInput = {
@@ -2331,6 +2548,13 @@ export type OrganizationUpdateWithoutOutletsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutOutletsInput = {
@@ -2396,6 +2620,13 @@ export type OrganizationUncheckedUpdateWithoutOutletsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutWarehousesInput = {
@@ -2461,6 +2692,13 @@ export type OrganizationCreateWithoutWarehousesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutWarehousesInput = {
@@ -2526,6 +2764,13 @@ export type OrganizationUncheckedCreateWithoutWarehousesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutWarehousesInput = {
@@ -2607,6 +2852,13 @@ export type OrganizationUpdateWithoutWarehousesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutWarehousesInput = {
@@ -2672,6 +2924,13 @@ export type OrganizationUncheckedUpdateWithoutWarehousesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutDocumentSequencesInput = {
@@ -2737,6 +2996,13 @@ export type OrganizationCreateWithoutDocumentSequencesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutDocumentSequencesInput = {
@@ -2802,6 +3068,13 @@ export type OrganizationUncheckedCreateWithoutDocumentSequencesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutDocumentSequencesInput = {
@@ -2883,6 +3156,13 @@ export type OrganizationUpdateWithoutDocumentSequencesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutDocumentSequencesInput = {
@@ -2948,6 +3228,13 @@ export type OrganizationUncheckedUpdateWithoutDocumentSequencesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutCategoriesInput = {
@@ -3013,6 +3300,13 @@ export type OrganizationCreateWithoutCategoriesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutCategoriesInput = {
@@ -3078,6 +3372,13 @@ export type OrganizationUncheckedCreateWithoutCategoriesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutCategoriesInput = {
@@ -3159,6 +3460,13 @@ export type OrganizationUpdateWithoutCategoriesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutCategoriesInput = {
@@ -3224,6 +3532,13 @@ export type OrganizationUncheckedUpdateWithoutCategoriesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutBrandsInput = {
@@ -3289,6 +3604,13 @@ export type OrganizationCreateWithoutBrandsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutBrandsInput = {
@@ -3354,6 +3676,13 @@ export type OrganizationUncheckedCreateWithoutBrandsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutBrandsInput = {
@@ -3435,6 +3764,13 @@ export type OrganizationUpdateWithoutBrandsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutBrandsInput = {
@@ -3500,6 +3836,13 @@ export type OrganizationUncheckedUpdateWithoutBrandsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutUomsInput = {
@@ -3565,6 +3908,13 @@ export type OrganizationCreateWithoutUomsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutUomsInput = {
@@ -3630,6 +3980,13 @@ export type OrganizationUncheckedCreateWithoutUomsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutUomsInput = {
@@ -3711,6 +4068,13 @@ export type OrganizationUpdateWithoutUomsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutUomsInput = {
@@ -3776,6 +4140,13 @@ export type OrganizationUncheckedUpdateWithoutUomsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutProductsInput = {
@@ -3841,6 +4212,13 @@ export type OrganizationCreateWithoutProductsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutProductsInput = {
@@ -3906,6 +4284,13 @@ export type OrganizationUncheckedCreateWithoutProductsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutProductsInput = {
@@ -3987,6 +4372,13 @@ export type OrganizationUpdateWithoutProductsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutProductsInput = {
@@ -4052,6 +4444,13 @@ export type OrganizationUncheckedUpdateWithoutProductsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutProductAttributesInput = {
@@ -4117,6 +4516,13 @@ export type OrganizationCreateWithoutProductAttributesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutProductAttributesInput = {
@@ -4182,6 +4588,13 @@ export type OrganizationUncheckedCreateWithoutProductAttributesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutProductAttributesInput = {
@@ -4263,6 +4676,13 @@ export type OrganizationUpdateWithoutProductAttributesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutProductAttributesInput = {
@@ -4328,6 +4748,13 @@ export type OrganizationUncheckedUpdateWithoutProductAttributesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutProductAttributeValuesInput = {
@@ -4393,6 +4820,13 @@ export type OrganizationCreateWithoutProductAttributeValuesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutProductAttributeValuesInput = {
@@ -4458,6 +4892,13 @@ export type OrganizationUncheckedCreateWithoutProductAttributeValuesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutProductAttributeValuesInput = {
@@ -4539,6 +4980,13 @@ export type OrganizationUpdateWithoutProductAttributeValuesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutProductAttributeValuesInput = {
@@ -4604,6 +5052,13 @@ export type OrganizationUncheckedUpdateWithoutProductAttributeValuesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutProductVariantsInput = {
@@ -4669,6 +5124,13 @@ export type OrganizationCreateWithoutProductVariantsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutProductVariantsInput = {
@@ -4734,6 +5196,13 @@ export type OrganizationUncheckedCreateWithoutProductVariantsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutProductVariantsInput = {
@@ -4815,6 +5284,13 @@ export type OrganizationUpdateWithoutProductVariantsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutProductVariantsInput = {
@@ -4880,6 +5356,13 @@ export type OrganizationUncheckedUpdateWithoutProductVariantsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutRolesInput = {
@@ -4945,6 +5428,13 @@ export type OrganizationCreateWithoutRolesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutRolesInput = {
@@ -5010,6 +5500,13 @@ export type OrganizationUncheckedCreateWithoutRolesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutRolesInput = {
@@ -5091,6 +5588,13 @@ export type OrganizationUpdateWithoutRolesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutRolesInput = {
@@ -5156,6 +5660,13 @@ export type OrganizationUncheckedUpdateWithoutRolesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPermissionsInput = {
@@ -5221,6 +5732,13 @@ export type OrganizationCreateWithoutPermissionsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPermissionsInput = {
@@ -5286,6 +5804,13 @@ export type OrganizationUncheckedCreateWithoutPermissionsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPermissionsInput = {
@@ -5367,6 +5892,13 @@ export type OrganizationUpdateWithoutPermissionsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPermissionsInput = {
@@ -5432,6 +5964,13 @@ export type OrganizationUncheckedUpdateWithoutPermissionsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAuditLogsInput = {
@@ -5497,6 +6036,13 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
@@ -5562,6 +6108,13 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAuditLogsInput = {
@@ -5643,6 +6196,13 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
@@ -5708,6 +6268,13 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutMemberLevelsInput = {
@@ -5773,6 +6340,13 @@ export type OrganizationCreateWithoutMemberLevelsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutMemberLevelsInput = {
@@ -5838,6 +6412,13 @@ export type OrganizationUncheckedCreateWithoutMemberLevelsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutMemberLevelsInput = {
@@ -5919,6 +6500,13 @@ export type OrganizationUpdateWithoutMemberLevelsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutMemberLevelsInput = {
@@ -5984,6 +6572,13 @@ export type OrganizationUncheckedUpdateWithoutMemberLevelsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutCustomersInput = {
@@ -6049,6 +6644,13 @@ export type OrganizationCreateWithoutCustomersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutCustomersInput = {
@@ -6114,6 +6716,13 @@ export type OrganizationUncheckedCreateWithoutCustomersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutCustomersInput = {
@@ -6195,6 +6804,13 @@ export type OrganizationUpdateWithoutCustomersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutCustomersInput = {
@@ -6260,6 +6876,13 @@ export type OrganizationUncheckedUpdateWithoutCustomersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPaymentTermsInput = {
@@ -6325,6 +6948,13 @@ export type OrganizationCreateWithoutPaymentTermsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPaymentTermsInput = {
@@ -6390,6 +7020,13 @@ export type OrganizationUncheckedCreateWithoutPaymentTermsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPaymentTermsInput = {
@@ -6471,6 +7108,13 @@ export type OrganizationUpdateWithoutPaymentTermsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPaymentTermsInput = {
@@ -6536,6 +7180,13 @@ export type OrganizationUncheckedUpdateWithoutPaymentTermsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSuppliersInput = {
@@ -6601,6 +7252,13 @@ export type OrganizationCreateWithoutSuppliersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSuppliersInput = {
@@ -6666,6 +7324,13 @@ export type OrganizationUncheckedCreateWithoutSuppliersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSuppliersInput = {
@@ -6747,6 +7412,13 @@ export type OrganizationUpdateWithoutSuppliersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSuppliersInput = {
@@ -6812,6 +7484,13 @@ export type OrganizationUncheckedUpdateWithoutSuppliersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPaymentMethodsInput = {
@@ -6877,6 +7556,13 @@ export type OrganizationCreateWithoutPaymentMethodsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPaymentMethodsInput = {
@@ -6942,6 +7628,13 @@ export type OrganizationUncheckedCreateWithoutPaymentMethodsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPaymentMethodsInput = {
@@ -7023,6 +7716,13 @@ export type OrganizationUpdateWithoutPaymentMethodsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPaymentMethodsInput = {
@@ -7088,6 +7788,13 @@ export type OrganizationUncheckedUpdateWithoutPaymentMethodsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutTaxesInput = {
@@ -7153,6 +7860,13 @@ export type OrganizationCreateWithoutTaxesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutTaxesInput = {
@@ -7218,6 +7932,13 @@ export type OrganizationUncheckedCreateWithoutTaxesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutTaxesInput = {
@@ -7299,6 +8020,13 @@ export type OrganizationUpdateWithoutTaxesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutTaxesInput = {
@@ -7364,6 +8092,13 @@ export type OrganizationUncheckedUpdateWithoutTaxesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSalesChannelsInput = {
@@ -7429,6 +8164,13 @@ export type OrganizationCreateWithoutSalesChannelsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSalesChannelsInput = {
@@ -7494,6 +8236,13 @@ export type OrganizationUncheckedCreateWithoutSalesChannelsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSalesChannelsInput = {
@@ -7575,6 +8324,13 @@ export type OrganizationUpdateWithoutSalesChannelsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSalesChannelsInput = {
@@ -7640,6 +8396,13 @@ export type OrganizationUncheckedUpdateWithoutSalesChannelsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutProductLotsInput = {
@@ -7705,6 +8468,13 @@ export type OrganizationCreateWithoutProductLotsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutProductLotsInput = {
@@ -7770,6 +8540,13 @@ export type OrganizationUncheckedCreateWithoutProductLotsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutProductLotsInput = {
@@ -7851,6 +8628,13 @@ export type OrganizationUpdateWithoutProductLotsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutProductLotsInput = {
@@ -7916,6 +8700,13 @@ export type OrganizationUncheckedUpdateWithoutProductLotsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutStockMovementsInput = {
@@ -7981,6 +8772,13 @@ export type OrganizationCreateWithoutStockMovementsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutStockMovementsInput = {
@@ -8046,6 +8844,13 @@ export type OrganizationUncheckedCreateWithoutStockMovementsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutStockMovementsInput = {
@@ -8127,6 +8932,13 @@ export type OrganizationUpdateWithoutStockMovementsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutStockMovementsInput = {
@@ -8192,6 +9004,13 @@ export type OrganizationUncheckedUpdateWithoutStockMovementsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutStockBalancesInput = {
@@ -8257,6 +9076,13 @@ export type OrganizationCreateWithoutStockBalancesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutStockBalancesInput = {
@@ -8322,6 +9148,13 @@ export type OrganizationUncheckedCreateWithoutStockBalancesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutStockBalancesInput = {
@@ -8403,6 +9236,13 @@ export type OrganizationUpdateWithoutStockBalancesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutStockBalancesInput = {
@@ -8468,6 +9308,13 @@ export type OrganizationUncheckedUpdateWithoutStockBalancesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutStockReservationsInput = {
@@ -8533,6 +9380,13 @@ export type OrganizationCreateWithoutStockReservationsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutStockReservationsInput = {
@@ -8598,6 +9452,13 @@ export type OrganizationUncheckedCreateWithoutStockReservationsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutStockReservationsInput = {
@@ -8679,6 +9540,13 @@ export type OrganizationUpdateWithoutStockReservationsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutStockReservationsInput = {
@@ -8744,6 +9612,13 @@ export type OrganizationUncheckedUpdateWithoutStockReservationsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPurchaseOrdersInput = {
@@ -8809,6 +9684,13 @@ export type OrganizationCreateWithoutPurchaseOrdersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPurchaseOrdersInput = {
@@ -8874,6 +9756,13 @@ export type OrganizationUncheckedCreateWithoutPurchaseOrdersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPurchaseOrdersInput = {
@@ -8955,6 +9844,13 @@ export type OrganizationUpdateWithoutPurchaseOrdersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPurchaseOrdersInput = {
@@ -9020,6 +9916,13 @@ export type OrganizationUncheckedUpdateWithoutPurchaseOrdersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPurchaseReceiptsInput = {
@@ -9085,6 +9988,13 @@ export type OrganizationCreateWithoutPurchaseReceiptsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPurchaseReceiptsInput = {
@@ -9150,6 +10060,13 @@ export type OrganizationUncheckedCreateWithoutPurchaseReceiptsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPurchaseReceiptsInput = {
@@ -9231,6 +10148,13 @@ export type OrganizationUpdateWithoutPurchaseReceiptsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPurchaseReceiptsInput = {
@@ -9296,6 +10220,13 @@ export type OrganizationUncheckedUpdateWithoutPurchaseReceiptsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPurchaseInvoicesInput = {
@@ -9361,6 +10292,13 @@ export type OrganizationCreateWithoutPurchaseInvoicesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPurchaseInvoicesInput = {
@@ -9426,6 +10364,13 @@ export type OrganizationUncheckedCreateWithoutPurchaseInvoicesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPurchaseInvoicesInput = {
@@ -9507,6 +10452,13 @@ export type OrganizationUpdateWithoutPurchaseInvoicesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPurchaseInvoicesInput = {
@@ -9572,6 +10524,13 @@ export type OrganizationUncheckedUpdateWithoutPurchaseInvoicesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutStockAdjustmentsInput = {
@@ -9637,6 +10596,13 @@ export type OrganizationCreateWithoutStockAdjustmentsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutStockAdjustmentsInput = {
@@ -9702,6 +10668,13 @@ export type OrganizationUncheckedCreateWithoutStockAdjustmentsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutStockAdjustmentsInput = {
@@ -9783,6 +10756,13 @@ export type OrganizationUpdateWithoutStockAdjustmentsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutStockAdjustmentsInput = {
@@ -9848,6 +10828,13 @@ export type OrganizationUncheckedUpdateWithoutStockAdjustmentsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutStockOpnamesInput = {
@@ -9913,6 +10900,13 @@ export type OrganizationCreateWithoutStockOpnamesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutStockOpnamesInput = {
@@ -9978,6 +10972,13 @@ export type OrganizationUncheckedCreateWithoutStockOpnamesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutStockOpnamesInput = {
@@ -10059,6 +11060,13 @@ export type OrganizationUpdateWithoutStockOpnamesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutStockOpnamesInput = {
@@ -10124,6 +11132,13 @@ export type OrganizationUncheckedUpdateWithoutStockOpnamesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutStockTransfersInput = {
@@ -10189,6 +11204,13 @@ export type OrganizationCreateWithoutStockTransfersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutStockTransfersInput = {
@@ -10254,6 +11276,13 @@ export type OrganizationUncheckedCreateWithoutStockTransfersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutStockTransfersInput = {
@@ -10335,6 +11364,13 @@ export type OrganizationUpdateWithoutStockTransfersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutStockTransfersInput = {
@@ -10400,6 +11436,13 @@ export type OrganizationUncheckedUpdateWithoutStockTransfersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutStockRequisitionsInput = {
@@ -10465,6 +11508,13 @@ export type OrganizationCreateWithoutStockRequisitionsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutStockRequisitionsInput = {
@@ -10530,6 +11580,13 @@ export type OrganizationUncheckedCreateWithoutStockRequisitionsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutStockRequisitionsInput = {
@@ -10611,6 +11668,13 @@ export type OrganizationUpdateWithoutStockRequisitionsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutStockRequisitionsInput = {
@@ -10676,6 +11740,13 @@ export type OrganizationUncheckedUpdateWithoutStockRequisitionsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutDeliveryBatchesInput = {
@@ -10741,6 +11812,13 @@ export type OrganizationCreateWithoutDeliveryBatchesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutDeliveryBatchesInput = {
@@ -10806,6 +11884,13 @@ export type OrganizationUncheckedCreateWithoutDeliveryBatchesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutDeliveryBatchesInput = {
@@ -10887,6 +11972,13 @@ export type OrganizationUpdateWithoutDeliveryBatchesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutDeliveryBatchesInput = {
@@ -10952,6 +12044,13 @@ export type OrganizationUncheckedUpdateWithoutDeliveryBatchesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPosSessionsInput = {
@@ -11017,6 +12116,13 @@ export type OrganizationCreateWithoutPosSessionsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPosSessionsInput = {
@@ -11082,6 +12188,13 @@ export type OrganizationUncheckedCreateWithoutPosSessionsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPosSessionsInput = {
@@ -11163,6 +12276,13 @@ export type OrganizationUpdateWithoutPosSessionsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPosSessionsInput = {
@@ -11228,6 +12348,13 @@ export type OrganizationUncheckedUpdateWithoutPosSessionsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPosCartsInput = {
@@ -11293,6 +12420,13 @@ export type OrganizationCreateWithoutPosCartsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPosCartsInput = {
@@ -11358,6 +12492,13 @@ export type OrganizationUncheckedCreateWithoutPosCartsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPosCartsInput = {
@@ -11439,6 +12580,13 @@ export type OrganizationUpdateWithoutPosCartsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPosCartsInput = {
@@ -11504,6 +12652,13 @@ export type OrganizationUncheckedUpdateWithoutPosCartsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSalesOrdersInput = {
@@ -11569,6 +12724,13 @@ export type OrganizationCreateWithoutSalesOrdersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSalesOrdersInput = {
@@ -11634,6 +12796,13 @@ export type OrganizationUncheckedCreateWithoutSalesOrdersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSalesOrdersInput = {
@@ -11715,6 +12884,13 @@ export type OrganizationUpdateWithoutSalesOrdersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSalesOrdersInput = {
@@ -11780,6 +12956,13 @@ export type OrganizationUncheckedUpdateWithoutSalesOrdersInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSalesInvoicesInput = {
@@ -11845,6 +13028,13 @@ export type OrganizationCreateWithoutSalesInvoicesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSalesInvoicesInput = {
@@ -11910,6 +13100,13 @@ export type OrganizationUncheckedCreateWithoutSalesInvoicesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSalesInvoicesInput = {
@@ -11991,6 +13188,13 @@ export type OrganizationUpdateWithoutSalesInvoicesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSalesInvoicesInput = {
@@ -12056,6 +13260,13 @@ export type OrganizationUncheckedUpdateWithoutSalesInvoicesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSalesPaymentsInput = {
@@ -12121,6 +13332,13 @@ export type OrganizationCreateWithoutSalesPaymentsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSalesPaymentsInput = {
@@ -12186,6 +13404,13 @@ export type OrganizationUncheckedCreateWithoutSalesPaymentsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSalesPaymentsInput = {
@@ -12267,6 +13492,13 @@ export type OrganizationUpdateWithoutSalesPaymentsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSalesPaymentsInput = {
@@ -12332,6 +13564,13 @@ export type OrganizationUncheckedUpdateWithoutSalesPaymentsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSalesReturnsInput = {
@@ -12397,6 +13636,13 @@ export type OrganizationCreateWithoutSalesReturnsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSalesReturnsInput = {
@@ -12462,6 +13708,13 @@ export type OrganizationUncheckedCreateWithoutSalesReturnsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSalesReturnsInput = {
@@ -12543,6 +13796,13 @@ export type OrganizationUpdateWithoutSalesReturnsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSalesReturnsInput = {
@@ -12608,6 +13868,13 @@ export type OrganizationUncheckedUpdateWithoutSalesReturnsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutCustomerDebtsInput = {
@@ -12673,6 +13940,13 @@ export type OrganizationCreateWithoutCustomerDebtsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutCustomerDebtsInput = {
@@ -12738,6 +14012,13 @@ export type OrganizationUncheckedCreateWithoutCustomerDebtsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutCustomerDebtsInput = {
@@ -12819,6 +14100,13 @@ export type OrganizationUpdateWithoutCustomerDebtsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutCustomerDebtsInput = {
@@ -12884,6 +14172,13 @@ export type OrganizationUncheckedUpdateWithoutCustomerDebtsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutSupplierDebtsInput = {
@@ -12949,6 +14244,13 @@ export type OrganizationCreateWithoutSupplierDebtsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutSupplierDebtsInput = {
@@ -13014,6 +14316,13 @@ export type OrganizationUncheckedCreateWithoutSupplierDebtsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutSupplierDebtsInput = {
@@ -13095,6 +14404,13 @@ export type OrganizationUpdateWithoutSupplierDebtsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutSupplierDebtsInput = {
@@ -13160,6 +14476,13 @@ export type OrganizationUncheckedUpdateWithoutSupplierDebtsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutArAllocationsInput = {
@@ -13225,6 +14548,13 @@ export type OrganizationCreateWithoutArAllocationsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutArAllocationsInput = {
@@ -13290,6 +14620,13 @@ export type OrganizationUncheckedCreateWithoutArAllocationsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutArAllocationsInput = {
@@ -13371,6 +14708,13 @@ export type OrganizationUpdateWithoutArAllocationsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutArAllocationsInput = {
@@ -13436,6 +14780,13 @@ export type OrganizationUncheckedUpdateWithoutArAllocationsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutApAllocationsInput = {
@@ -13501,6 +14852,13 @@ export type OrganizationCreateWithoutApAllocationsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutApAllocationsInput = {
@@ -13566,6 +14924,13 @@ export type OrganizationUncheckedCreateWithoutApAllocationsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutApAllocationsInput = {
@@ -13647,6 +15012,13 @@ export type OrganizationUpdateWithoutApAllocationsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutApAllocationsInput = {
@@ -13712,6 +15084,13 @@ export type OrganizationUncheckedUpdateWithoutApAllocationsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutCreditNotesInput = {
@@ -13777,6 +15156,13 @@ export type OrganizationCreateWithoutCreditNotesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutCreditNotesInput = {
@@ -13842,6 +15228,13 @@ export type OrganizationUncheckedCreateWithoutCreditNotesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutCreditNotesInput = {
@@ -13923,6 +15316,13 @@ export type OrganizationUpdateWithoutCreditNotesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutCreditNotesInput = {
@@ -13988,6 +15388,13 @@ export type OrganizationUncheckedUpdateWithoutCreditNotesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutConsolidatedBillingsInput = {
@@ -14053,6 +15460,13 @@ export type OrganizationCreateWithoutConsolidatedBillingsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutConsolidatedBillingsInput = {
@@ -14118,6 +15532,13 @@ export type OrganizationUncheckedCreateWithoutConsolidatedBillingsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutConsolidatedBillingsInput = {
@@ -14199,6 +15620,13 @@ export type OrganizationUpdateWithoutConsolidatedBillingsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutConsolidatedBillingsInput = {
@@ -14264,6 +15692,13 @@ export type OrganizationUncheckedUpdateWithoutConsolidatedBillingsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPromotionsInput = {
@@ -14329,6 +15764,13 @@ export type OrganizationCreateWithoutPromotionsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPromotionsInput = {
@@ -14394,6 +15836,13 @@ export type OrganizationUncheckedCreateWithoutPromotionsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPromotionsInput = {
@@ -14475,6 +15924,13 @@ export type OrganizationUpdateWithoutPromotionsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPromotionsInput = {
@@ -14540,6 +15996,13 @@ export type OrganizationUncheckedUpdateWithoutPromotionsInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPromotionUsagesInput = {
@@ -14605,6 +16068,13 @@ export type OrganizationCreateWithoutPromotionUsagesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPromotionUsagesInput = {
@@ -14670,6 +16140,13 @@ export type OrganizationUncheckedCreateWithoutPromotionUsagesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPromotionUsagesInput = {
@@ -14751,6 +16228,13 @@ export type OrganizationUpdateWithoutPromotionUsagesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPromotionUsagesInput = {
@@ -14816,6 +16300,13 @@ export type OrganizationUncheckedUpdateWithoutPromotionUsagesInput = {
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutLoyaltyConfigInput = {
@@ -14881,6 +16372,13 @@ export type OrganizationCreateWithoutLoyaltyConfigInput = {
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutLoyaltyConfigInput = {
@@ -14946,6 +16444,13 @@ export type OrganizationUncheckedCreateWithoutLoyaltyConfigInput = {
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutLoyaltyConfigInput = {
@@ -15027,6 +16532,13 @@ export type OrganizationUpdateWithoutLoyaltyConfigInput = {
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutLoyaltyConfigInput = {
@@ -15092,6 +16604,13 @@ export type OrganizationUncheckedUpdateWithoutLoyaltyConfigInput = {
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutLoyaltyLedgersInput = {
@@ -15157,6 +16676,13 @@ export type OrganizationCreateWithoutLoyaltyLedgersInput = {
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutLoyaltyLedgersInput = {
@@ -15222,6 +16748,13 @@ export type OrganizationUncheckedCreateWithoutLoyaltyLedgersInput = {
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutLoyaltyLedgersInput = {
@@ -15303,6 +16836,13 @@ export type OrganizationUpdateWithoutLoyaltyLedgersInput = {
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutLoyaltyLedgersInput = {
@@ -15368,6 +16908,2141 @@ export type OrganizationUncheckedUpdateWithoutLoyaltyLedgersInput = {
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutRestaurantSectionsInput = {
+  id?: string
+  code: string
+  name: string
+  currency?: string
+  timezone?: string
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.OrganizationStatus
+  blockNegativeStock?: boolean
+  invoicePolicy?: $Enums.InvoicePolicy
+  allocationPolicy?: $Enums.AllocationPolicy
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  outlets?: Prisma.OutletCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleCreateNestedManyWithoutOrganizationInput
+  permissions?: Prisma.PermissionCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOrganizationInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutOrganizationInput
+  brands?: Prisma.BrandCreateNestedManyWithoutOrganizationInput
+  uoms?: Prisma.UomCreateNestedManyWithoutOrganizationInput
+  products?: Prisma.ProductCreateNestedManyWithoutOrganizationInput
+  productAttributes?: Prisma.ProductAttributeCreateNestedManyWithoutOrganizationInput
+  productAttributeValues?: Prisma.ProductAttributeValueCreateNestedManyWithoutOrganizationInput
+  productVariants?: Prisma.ProductVariantCreateNestedManyWithoutOrganizationInput
+  memberLevels?: Prisma.MemberLevelCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutOrganizationInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutOrganizationInput
+  paymentTerms?: Prisma.PaymentTermCreateNestedManyWithoutOrganizationInput
+  taxes?: Prisma.TaxCreateNestedManyWithoutOrganizationInput
+  salesChannels?: Prisma.SalesChannelCreateNestedManyWithoutOrganizationInput
+  productLots?: Prisma.ProductLotCreateNestedManyWithoutOrganizationInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutOrganizationInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutOrganizationInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutOrganizationInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOrganizationInput
+  purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutOrganizationInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOrganizationInput
+  stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
+  stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
+  stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOrganizationInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutOrganizationInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutOrganizationInput
+  customerDebts?: Prisma.CustomerDebtCreateNestedManyWithoutOrganizationInput
+  supplierDebts?: Prisma.SupplierDebtCreateNestedManyWithoutOrganizationInput
+  arAllocations?: Prisma.ArPaymentAllocationCreateNestedManyWithoutOrganizationInput
+  apAllocations?: Prisma.ApPaymentAllocationCreateNestedManyWithoutOrganizationInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOrganizationInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
+  promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
+  promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
+  smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutRestaurantSectionsInput = {
+  id?: string
+  code: string
+  name: string
+  currency?: string
+  timezone?: string
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.OrganizationStatus
+  blockNegativeStock?: boolean
+  invoicePolicy?: $Enums.InvoicePolicy
+  allocationPolicy?: $Enums.AllocationPolicy
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  outlets?: Prisma.OutletUncheckedCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationInput
+  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOrganizationInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  brands?: Prisma.BrandUncheckedCreateNestedManyWithoutOrganizationInput
+  uoms?: Prisma.UomUncheckedCreateNestedManyWithoutOrganizationInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutOrganizationInput
+  productAttributes?: Prisma.ProductAttributeUncheckedCreateNestedManyWithoutOrganizationInput
+  productAttributeValues?: Prisma.ProductAttributeValueUncheckedCreateNestedManyWithoutOrganizationInput
+  productVariants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutOrganizationInput
+  memberLevels?: Prisma.MemberLevelUncheckedCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTerms?: Prisma.PaymentTermUncheckedCreateNestedManyWithoutOrganizationInput
+  taxes?: Prisma.TaxUncheckedCreateNestedManyWithoutOrganizationInput
+  salesChannels?: Prisma.SalesChannelUncheckedCreateNestedManyWithoutOrganizationInput
+  productLots?: Prisma.ProductLotUncheckedCreateNestedManyWithoutOrganizationInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutOrganizationInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutOrganizationInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
+  stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
+  stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutOrganizationInput
+  customerDebts?: Prisma.CustomerDebtUncheckedCreateNestedManyWithoutOrganizationInput
+  supplierDebts?: Prisma.SupplierDebtUncheckedCreateNestedManyWithoutOrganizationInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  apAllocations?: Prisma.ApPaymentAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOrganizationInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
+  promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
+  smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutRestaurantSectionsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutRestaurantSectionsInput, Prisma.OrganizationUncheckedCreateWithoutRestaurantSectionsInput>
+}
+
+export type OrganizationUpsertWithoutRestaurantSectionsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutRestaurantSectionsInput, Prisma.OrganizationUncheckedUpdateWithoutRestaurantSectionsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutRestaurantSectionsInput, Prisma.OrganizationUncheckedCreateWithoutRestaurantSectionsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutRestaurantSectionsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutRestaurantSectionsInput, Prisma.OrganizationUncheckedUpdateWithoutRestaurantSectionsInput>
+}
+
+export type OrganizationUpdateWithoutRestaurantSectionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  blockNegativeStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  invoicePolicy?: Prisma.EnumInvoicePolicyFieldUpdateOperationsInput | $Enums.InvoicePolicy
+  allocationPolicy?: Prisma.EnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  outlets?: Prisma.OutletUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutOrganizationNestedInput
+  permissions?: Prisma.PermissionUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOrganizationNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutOrganizationNestedInput
+  brands?: Prisma.BrandUpdateManyWithoutOrganizationNestedInput
+  uoms?: Prisma.UomUpdateManyWithoutOrganizationNestedInput
+  products?: Prisma.ProductUpdateManyWithoutOrganizationNestedInput
+  productAttributes?: Prisma.ProductAttributeUpdateManyWithoutOrganizationNestedInput
+  productAttributeValues?: Prisma.ProductAttributeValueUpdateManyWithoutOrganizationNestedInput
+  productVariants?: Prisma.ProductVariantUpdateManyWithoutOrganizationNestedInput
+  memberLevels?: Prisma.MemberLevelUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutOrganizationNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutOrganizationNestedInput
+  paymentTerms?: Prisma.PaymentTermUpdateManyWithoutOrganizationNestedInput
+  taxes?: Prisma.TaxUpdateManyWithoutOrganizationNestedInput
+  salesChannels?: Prisma.SalesChannelUpdateManyWithoutOrganizationNestedInput
+  productLots?: Prisma.ProductLotUpdateManyWithoutOrganizationNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutOrganizationNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutOrganizationNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutOrganizationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOrganizationNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutOrganizationNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOrganizationNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
+  stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
+  stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOrganizationNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutOrganizationNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutOrganizationNestedInput
+  customerDebts?: Prisma.CustomerDebtUpdateManyWithoutOrganizationNestedInput
+  supplierDebts?: Prisma.SupplierDebtUpdateManyWithoutOrganizationNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUpdateManyWithoutOrganizationNestedInput
+  apAllocations?: Prisma.ApPaymentAllocationUpdateManyWithoutOrganizationNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutOrganizationNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
+  promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
+  promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
+  smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutRestaurantSectionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  blockNegativeStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  invoicePolicy?: Prisma.EnumInvoicePolicyFieldUpdateOperationsInput | $Enums.InvoicePolicy
+  allocationPolicy?: Prisma.EnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  outlets?: Prisma.OutletUncheckedUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  brands?: Prisma.BrandUncheckedUpdateManyWithoutOrganizationNestedInput
+  uoms?: Prisma.UomUncheckedUpdateManyWithoutOrganizationNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutOrganizationNestedInput
+  productAttributes?: Prisma.ProductAttributeUncheckedUpdateManyWithoutOrganizationNestedInput
+  productAttributeValues?: Prisma.ProductAttributeValueUncheckedUpdateManyWithoutOrganizationNestedInput
+  productVariants?: Prisma.ProductVariantUncheckedUpdateManyWithoutOrganizationNestedInput
+  memberLevels?: Prisma.MemberLevelUncheckedUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTerms?: Prisma.PaymentTermUncheckedUpdateManyWithoutOrganizationNestedInput
+  taxes?: Prisma.TaxUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesChannels?: Prisma.SalesChannelUncheckedUpdateManyWithoutOrganizationNestedInput
+  productLots?: Prisma.ProductLotUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerDebts?: Prisma.CustomerDebtUncheckedUpdateManyWithoutOrganizationNestedInput
+  supplierDebts?: Prisma.SupplierDebtUncheckedUpdateManyWithoutOrganizationNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  apAllocations?: Prisma.ApPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOrganizationNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
+  smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutRestaurantTablesInput = {
+  id?: string
+  code: string
+  name: string
+  currency?: string
+  timezone?: string
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.OrganizationStatus
+  blockNegativeStock?: boolean
+  invoicePolicy?: $Enums.InvoicePolicy
+  allocationPolicy?: $Enums.AllocationPolicy
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  outlets?: Prisma.OutletCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleCreateNestedManyWithoutOrganizationInput
+  permissions?: Prisma.PermissionCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOrganizationInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutOrganizationInput
+  brands?: Prisma.BrandCreateNestedManyWithoutOrganizationInput
+  uoms?: Prisma.UomCreateNestedManyWithoutOrganizationInput
+  products?: Prisma.ProductCreateNestedManyWithoutOrganizationInput
+  productAttributes?: Prisma.ProductAttributeCreateNestedManyWithoutOrganizationInput
+  productAttributeValues?: Prisma.ProductAttributeValueCreateNestedManyWithoutOrganizationInput
+  productVariants?: Prisma.ProductVariantCreateNestedManyWithoutOrganizationInput
+  memberLevels?: Prisma.MemberLevelCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutOrganizationInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutOrganizationInput
+  paymentTerms?: Prisma.PaymentTermCreateNestedManyWithoutOrganizationInput
+  taxes?: Prisma.TaxCreateNestedManyWithoutOrganizationInput
+  salesChannels?: Prisma.SalesChannelCreateNestedManyWithoutOrganizationInput
+  productLots?: Prisma.ProductLotCreateNestedManyWithoutOrganizationInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutOrganizationInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutOrganizationInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutOrganizationInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOrganizationInput
+  purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutOrganizationInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOrganizationInput
+  stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
+  stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
+  stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOrganizationInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutOrganizationInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutOrganizationInput
+  customerDebts?: Prisma.CustomerDebtCreateNestedManyWithoutOrganizationInput
+  supplierDebts?: Prisma.SupplierDebtCreateNestedManyWithoutOrganizationInput
+  arAllocations?: Prisma.ArPaymentAllocationCreateNestedManyWithoutOrganizationInput
+  apAllocations?: Prisma.ApPaymentAllocationCreateNestedManyWithoutOrganizationInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOrganizationInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
+  promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
+  promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
+  smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutRestaurantTablesInput = {
+  id?: string
+  code: string
+  name: string
+  currency?: string
+  timezone?: string
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.OrganizationStatus
+  blockNegativeStock?: boolean
+  invoicePolicy?: $Enums.InvoicePolicy
+  allocationPolicy?: $Enums.AllocationPolicy
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  outlets?: Prisma.OutletUncheckedCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationInput
+  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOrganizationInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  brands?: Prisma.BrandUncheckedCreateNestedManyWithoutOrganizationInput
+  uoms?: Prisma.UomUncheckedCreateNestedManyWithoutOrganizationInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutOrganizationInput
+  productAttributes?: Prisma.ProductAttributeUncheckedCreateNestedManyWithoutOrganizationInput
+  productAttributeValues?: Prisma.ProductAttributeValueUncheckedCreateNestedManyWithoutOrganizationInput
+  productVariants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutOrganizationInput
+  memberLevels?: Prisma.MemberLevelUncheckedCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTerms?: Prisma.PaymentTermUncheckedCreateNestedManyWithoutOrganizationInput
+  taxes?: Prisma.TaxUncheckedCreateNestedManyWithoutOrganizationInput
+  salesChannels?: Prisma.SalesChannelUncheckedCreateNestedManyWithoutOrganizationInput
+  productLots?: Prisma.ProductLotUncheckedCreateNestedManyWithoutOrganizationInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutOrganizationInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutOrganizationInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
+  stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
+  stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutOrganizationInput
+  customerDebts?: Prisma.CustomerDebtUncheckedCreateNestedManyWithoutOrganizationInput
+  supplierDebts?: Prisma.SupplierDebtUncheckedCreateNestedManyWithoutOrganizationInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  apAllocations?: Prisma.ApPaymentAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOrganizationInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
+  promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
+  smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutRestaurantTablesInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutRestaurantTablesInput, Prisma.OrganizationUncheckedCreateWithoutRestaurantTablesInput>
+}
+
+export type OrganizationUpsertWithoutRestaurantTablesInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutRestaurantTablesInput, Prisma.OrganizationUncheckedUpdateWithoutRestaurantTablesInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutRestaurantTablesInput, Prisma.OrganizationUncheckedCreateWithoutRestaurantTablesInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutRestaurantTablesInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutRestaurantTablesInput, Prisma.OrganizationUncheckedUpdateWithoutRestaurantTablesInput>
+}
+
+export type OrganizationUpdateWithoutRestaurantTablesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  blockNegativeStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  invoicePolicy?: Prisma.EnumInvoicePolicyFieldUpdateOperationsInput | $Enums.InvoicePolicy
+  allocationPolicy?: Prisma.EnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  outlets?: Prisma.OutletUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutOrganizationNestedInput
+  permissions?: Prisma.PermissionUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOrganizationNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutOrganizationNestedInput
+  brands?: Prisma.BrandUpdateManyWithoutOrganizationNestedInput
+  uoms?: Prisma.UomUpdateManyWithoutOrganizationNestedInput
+  products?: Prisma.ProductUpdateManyWithoutOrganizationNestedInput
+  productAttributes?: Prisma.ProductAttributeUpdateManyWithoutOrganizationNestedInput
+  productAttributeValues?: Prisma.ProductAttributeValueUpdateManyWithoutOrganizationNestedInput
+  productVariants?: Prisma.ProductVariantUpdateManyWithoutOrganizationNestedInput
+  memberLevels?: Prisma.MemberLevelUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutOrganizationNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutOrganizationNestedInput
+  paymentTerms?: Prisma.PaymentTermUpdateManyWithoutOrganizationNestedInput
+  taxes?: Prisma.TaxUpdateManyWithoutOrganizationNestedInput
+  salesChannels?: Prisma.SalesChannelUpdateManyWithoutOrganizationNestedInput
+  productLots?: Prisma.ProductLotUpdateManyWithoutOrganizationNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutOrganizationNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutOrganizationNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutOrganizationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOrganizationNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutOrganizationNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOrganizationNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
+  stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
+  stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOrganizationNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutOrganizationNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutOrganizationNestedInput
+  customerDebts?: Prisma.CustomerDebtUpdateManyWithoutOrganizationNestedInput
+  supplierDebts?: Prisma.SupplierDebtUpdateManyWithoutOrganizationNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUpdateManyWithoutOrganizationNestedInput
+  apAllocations?: Prisma.ApPaymentAllocationUpdateManyWithoutOrganizationNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutOrganizationNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
+  promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
+  promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
+  smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutRestaurantTablesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  blockNegativeStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  invoicePolicy?: Prisma.EnumInvoicePolicyFieldUpdateOperationsInput | $Enums.InvoicePolicy
+  allocationPolicy?: Prisma.EnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  outlets?: Prisma.OutletUncheckedUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  brands?: Prisma.BrandUncheckedUpdateManyWithoutOrganizationNestedInput
+  uoms?: Prisma.UomUncheckedUpdateManyWithoutOrganizationNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutOrganizationNestedInput
+  productAttributes?: Prisma.ProductAttributeUncheckedUpdateManyWithoutOrganizationNestedInput
+  productAttributeValues?: Prisma.ProductAttributeValueUncheckedUpdateManyWithoutOrganizationNestedInput
+  productVariants?: Prisma.ProductVariantUncheckedUpdateManyWithoutOrganizationNestedInput
+  memberLevels?: Prisma.MemberLevelUncheckedUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTerms?: Prisma.PaymentTermUncheckedUpdateManyWithoutOrganizationNestedInput
+  taxes?: Prisma.TaxUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesChannels?: Prisma.SalesChannelUncheckedUpdateManyWithoutOrganizationNestedInput
+  productLots?: Prisma.ProductLotUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerDebts?: Prisma.CustomerDebtUncheckedUpdateManyWithoutOrganizationNestedInput
+  supplierDebts?: Prisma.SupplierDebtUncheckedUpdateManyWithoutOrganizationNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  apAllocations?: Prisma.ApPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOrganizationNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
+  smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutBomsInput = {
+  id?: string
+  code: string
+  name: string
+  currency?: string
+  timezone?: string
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.OrganizationStatus
+  blockNegativeStock?: boolean
+  invoicePolicy?: $Enums.InvoicePolicy
+  allocationPolicy?: $Enums.AllocationPolicy
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  outlets?: Prisma.OutletCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleCreateNestedManyWithoutOrganizationInput
+  permissions?: Prisma.PermissionCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOrganizationInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutOrganizationInput
+  brands?: Prisma.BrandCreateNestedManyWithoutOrganizationInput
+  uoms?: Prisma.UomCreateNestedManyWithoutOrganizationInput
+  products?: Prisma.ProductCreateNestedManyWithoutOrganizationInput
+  productAttributes?: Prisma.ProductAttributeCreateNestedManyWithoutOrganizationInput
+  productAttributeValues?: Prisma.ProductAttributeValueCreateNestedManyWithoutOrganizationInput
+  productVariants?: Prisma.ProductVariantCreateNestedManyWithoutOrganizationInput
+  memberLevels?: Prisma.MemberLevelCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutOrganizationInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutOrganizationInput
+  paymentTerms?: Prisma.PaymentTermCreateNestedManyWithoutOrganizationInput
+  taxes?: Prisma.TaxCreateNestedManyWithoutOrganizationInput
+  salesChannels?: Prisma.SalesChannelCreateNestedManyWithoutOrganizationInput
+  productLots?: Prisma.ProductLotCreateNestedManyWithoutOrganizationInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutOrganizationInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutOrganizationInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutOrganizationInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOrganizationInput
+  purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutOrganizationInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOrganizationInput
+  stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
+  stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
+  stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOrganizationInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutOrganizationInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutOrganizationInput
+  customerDebts?: Prisma.CustomerDebtCreateNestedManyWithoutOrganizationInput
+  supplierDebts?: Prisma.SupplierDebtCreateNestedManyWithoutOrganizationInput
+  arAllocations?: Prisma.ArPaymentAllocationCreateNestedManyWithoutOrganizationInput
+  apAllocations?: Prisma.ApPaymentAllocationCreateNestedManyWithoutOrganizationInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOrganizationInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
+  promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
+  promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
+  smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutBomsInput = {
+  id?: string
+  code: string
+  name: string
+  currency?: string
+  timezone?: string
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.OrganizationStatus
+  blockNegativeStock?: boolean
+  invoicePolicy?: $Enums.InvoicePolicy
+  allocationPolicy?: $Enums.AllocationPolicy
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  outlets?: Prisma.OutletUncheckedCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationInput
+  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOrganizationInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  brands?: Prisma.BrandUncheckedCreateNestedManyWithoutOrganizationInput
+  uoms?: Prisma.UomUncheckedCreateNestedManyWithoutOrganizationInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutOrganizationInput
+  productAttributes?: Prisma.ProductAttributeUncheckedCreateNestedManyWithoutOrganizationInput
+  productAttributeValues?: Prisma.ProductAttributeValueUncheckedCreateNestedManyWithoutOrganizationInput
+  productVariants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutOrganizationInput
+  memberLevels?: Prisma.MemberLevelUncheckedCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTerms?: Prisma.PaymentTermUncheckedCreateNestedManyWithoutOrganizationInput
+  taxes?: Prisma.TaxUncheckedCreateNestedManyWithoutOrganizationInput
+  salesChannels?: Prisma.SalesChannelUncheckedCreateNestedManyWithoutOrganizationInput
+  productLots?: Prisma.ProductLotUncheckedCreateNestedManyWithoutOrganizationInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutOrganizationInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutOrganizationInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
+  stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
+  stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutOrganizationInput
+  customerDebts?: Prisma.CustomerDebtUncheckedCreateNestedManyWithoutOrganizationInput
+  supplierDebts?: Prisma.SupplierDebtUncheckedCreateNestedManyWithoutOrganizationInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  apAllocations?: Prisma.ApPaymentAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOrganizationInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
+  promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
+  smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutBomsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutBomsInput, Prisma.OrganizationUncheckedCreateWithoutBomsInput>
+}
+
+export type OrganizationUpsertWithoutBomsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutBomsInput, Prisma.OrganizationUncheckedUpdateWithoutBomsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutBomsInput, Prisma.OrganizationUncheckedCreateWithoutBomsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutBomsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutBomsInput, Prisma.OrganizationUncheckedUpdateWithoutBomsInput>
+}
+
+export type OrganizationUpdateWithoutBomsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  blockNegativeStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  invoicePolicy?: Prisma.EnumInvoicePolicyFieldUpdateOperationsInput | $Enums.InvoicePolicy
+  allocationPolicy?: Prisma.EnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  outlets?: Prisma.OutletUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutOrganizationNestedInput
+  permissions?: Prisma.PermissionUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOrganizationNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutOrganizationNestedInput
+  brands?: Prisma.BrandUpdateManyWithoutOrganizationNestedInput
+  uoms?: Prisma.UomUpdateManyWithoutOrganizationNestedInput
+  products?: Prisma.ProductUpdateManyWithoutOrganizationNestedInput
+  productAttributes?: Prisma.ProductAttributeUpdateManyWithoutOrganizationNestedInput
+  productAttributeValues?: Prisma.ProductAttributeValueUpdateManyWithoutOrganizationNestedInput
+  productVariants?: Prisma.ProductVariantUpdateManyWithoutOrganizationNestedInput
+  memberLevels?: Prisma.MemberLevelUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutOrganizationNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutOrganizationNestedInput
+  paymentTerms?: Prisma.PaymentTermUpdateManyWithoutOrganizationNestedInput
+  taxes?: Prisma.TaxUpdateManyWithoutOrganizationNestedInput
+  salesChannels?: Prisma.SalesChannelUpdateManyWithoutOrganizationNestedInput
+  productLots?: Prisma.ProductLotUpdateManyWithoutOrganizationNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutOrganizationNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutOrganizationNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutOrganizationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOrganizationNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutOrganizationNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOrganizationNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
+  stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
+  stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOrganizationNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutOrganizationNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutOrganizationNestedInput
+  customerDebts?: Prisma.CustomerDebtUpdateManyWithoutOrganizationNestedInput
+  supplierDebts?: Prisma.SupplierDebtUpdateManyWithoutOrganizationNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUpdateManyWithoutOrganizationNestedInput
+  apAllocations?: Prisma.ApPaymentAllocationUpdateManyWithoutOrganizationNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutOrganizationNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
+  promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
+  promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
+  smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutBomsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  blockNegativeStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  invoicePolicy?: Prisma.EnumInvoicePolicyFieldUpdateOperationsInput | $Enums.InvoicePolicy
+  allocationPolicy?: Prisma.EnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  outlets?: Prisma.OutletUncheckedUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  brands?: Prisma.BrandUncheckedUpdateManyWithoutOrganizationNestedInput
+  uoms?: Prisma.UomUncheckedUpdateManyWithoutOrganizationNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutOrganizationNestedInput
+  productAttributes?: Prisma.ProductAttributeUncheckedUpdateManyWithoutOrganizationNestedInput
+  productAttributeValues?: Prisma.ProductAttributeValueUncheckedUpdateManyWithoutOrganizationNestedInput
+  productVariants?: Prisma.ProductVariantUncheckedUpdateManyWithoutOrganizationNestedInput
+  memberLevels?: Prisma.MemberLevelUncheckedUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTerms?: Prisma.PaymentTermUncheckedUpdateManyWithoutOrganizationNestedInput
+  taxes?: Prisma.TaxUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesChannels?: Prisma.SalesChannelUncheckedUpdateManyWithoutOrganizationNestedInput
+  productLots?: Prisma.ProductLotUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerDebts?: Prisma.CustomerDebtUncheckedUpdateManyWithoutOrganizationNestedInput
+  supplierDebts?: Prisma.SupplierDebtUncheckedUpdateManyWithoutOrganizationNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  apAllocations?: Prisma.ApPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOrganizationNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
+  smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutManufacturingOrdersInput = {
+  id?: string
+  code: string
+  name: string
+  currency?: string
+  timezone?: string
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.OrganizationStatus
+  blockNegativeStock?: boolean
+  invoicePolicy?: $Enums.InvoicePolicy
+  allocationPolicy?: $Enums.AllocationPolicy
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  outlets?: Prisma.OutletCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleCreateNestedManyWithoutOrganizationInput
+  permissions?: Prisma.PermissionCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOrganizationInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutOrganizationInput
+  brands?: Prisma.BrandCreateNestedManyWithoutOrganizationInput
+  uoms?: Prisma.UomCreateNestedManyWithoutOrganizationInput
+  products?: Prisma.ProductCreateNestedManyWithoutOrganizationInput
+  productAttributes?: Prisma.ProductAttributeCreateNestedManyWithoutOrganizationInput
+  productAttributeValues?: Prisma.ProductAttributeValueCreateNestedManyWithoutOrganizationInput
+  productVariants?: Prisma.ProductVariantCreateNestedManyWithoutOrganizationInput
+  memberLevels?: Prisma.MemberLevelCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutOrganizationInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutOrganizationInput
+  paymentTerms?: Prisma.PaymentTermCreateNestedManyWithoutOrganizationInput
+  taxes?: Prisma.TaxCreateNestedManyWithoutOrganizationInput
+  salesChannels?: Prisma.SalesChannelCreateNestedManyWithoutOrganizationInput
+  productLots?: Prisma.ProductLotCreateNestedManyWithoutOrganizationInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutOrganizationInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutOrganizationInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutOrganizationInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOrganizationInput
+  purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutOrganizationInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOrganizationInput
+  stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
+  stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
+  stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOrganizationInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutOrganizationInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutOrganizationInput
+  customerDebts?: Prisma.CustomerDebtCreateNestedManyWithoutOrganizationInput
+  supplierDebts?: Prisma.SupplierDebtCreateNestedManyWithoutOrganizationInput
+  arAllocations?: Prisma.ArPaymentAllocationCreateNestedManyWithoutOrganizationInput
+  apAllocations?: Prisma.ApPaymentAllocationCreateNestedManyWithoutOrganizationInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOrganizationInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
+  promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
+  promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
+  smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutManufacturingOrdersInput = {
+  id?: string
+  code: string
+  name: string
+  currency?: string
+  timezone?: string
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.OrganizationStatus
+  blockNegativeStock?: boolean
+  invoicePolicy?: $Enums.InvoicePolicy
+  allocationPolicy?: $Enums.AllocationPolicy
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  outlets?: Prisma.OutletUncheckedCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationInput
+  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOrganizationInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  brands?: Prisma.BrandUncheckedCreateNestedManyWithoutOrganizationInput
+  uoms?: Prisma.UomUncheckedCreateNestedManyWithoutOrganizationInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutOrganizationInput
+  productAttributes?: Prisma.ProductAttributeUncheckedCreateNestedManyWithoutOrganizationInput
+  productAttributeValues?: Prisma.ProductAttributeValueUncheckedCreateNestedManyWithoutOrganizationInput
+  productVariants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutOrganizationInput
+  memberLevels?: Prisma.MemberLevelUncheckedCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTerms?: Prisma.PaymentTermUncheckedCreateNestedManyWithoutOrganizationInput
+  taxes?: Prisma.TaxUncheckedCreateNestedManyWithoutOrganizationInput
+  salesChannels?: Prisma.SalesChannelUncheckedCreateNestedManyWithoutOrganizationInput
+  productLots?: Prisma.ProductLotUncheckedCreateNestedManyWithoutOrganizationInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutOrganizationInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutOrganizationInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
+  stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
+  stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutOrganizationInput
+  customerDebts?: Prisma.CustomerDebtUncheckedCreateNestedManyWithoutOrganizationInput
+  supplierDebts?: Prisma.SupplierDebtUncheckedCreateNestedManyWithoutOrganizationInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  apAllocations?: Prisma.ApPaymentAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOrganizationInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
+  promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
+  smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutManufacturingOrdersInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutManufacturingOrdersInput, Prisma.OrganizationUncheckedCreateWithoutManufacturingOrdersInput>
+}
+
+export type OrganizationUpsertWithoutManufacturingOrdersInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutManufacturingOrdersInput, Prisma.OrganizationUncheckedUpdateWithoutManufacturingOrdersInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutManufacturingOrdersInput, Prisma.OrganizationUncheckedCreateWithoutManufacturingOrdersInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutManufacturingOrdersInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutManufacturingOrdersInput, Prisma.OrganizationUncheckedUpdateWithoutManufacturingOrdersInput>
+}
+
+export type OrganizationUpdateWithoutManufacturingOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  blockNegativeStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  invoicePolicy?: Prisma.EnumInvoicePolicyFieldUpdateOperationsInput | $Enums.InvoicePolicy
+  allocationPolicy?: Prisma.EnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  outlets?: Prisma.OutletUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutOrganizationNestedInput
+  permissions?: Prisma.PermissionUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOrganizationNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutOrganizationNestedInput
+  brands?: Prisma.BrandUpdateManyWithoutOrganizationNestedInput
+  uoms?: Prisma.UomUpdateManyWithoutOrganizationNestedInput
+  products?: Prisma.ProductUpdateManyWithoutOrganizationNestedInput
+  productAttributes?: Prisma.ProductAttributeUpdateManyWithoutOrganizationNestedInput
+  productAttributeValues?: Prisma.ProductAttributeValueUpdateManyWithoutOrganizationNestedInput
+  productVariants?: Prisma.ProductVariantUpdateManyWithoutOrganizationNestedInput
+  memberLevels?: Prisma.MemberLevelUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutOrganizationNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutOrganizationNestedInput
+  paymentTerms?: Prisma.PaymentTermUpdateManyWithoutOrganizationNestedInput
+  taxes?: Prisma.TaxUpdateManyWithoutOrganizationNestedInput
+  salesChannels?: Prisma.SalesChannelUpdateManyWithoutOrganizationNestedInput
+  productLots?: Prisma.ProductLotUpdateManyWithoutOrganizationNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutOrganizationNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutOrganizationNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutOrganizationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOrganizationNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutOrganizationNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOrganizationNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
+  stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
+  stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOrganizationNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutOrganizationNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutOrganizationNestedInput
+  customerDebts?: Prisma.CustomerDebtUpdateManyWithoutOrganizationNestedInput
+  supplierDebts?: Prisma.SupplierDebtUpdateManyWithoutOrganizationNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUpdateManyWithoutOrganizationNestedInput
+  apAllocations?: Prisma.ApPaymentAllocationUpdateManyWithoutOrganizationNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutOrganizationNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
+  promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
+  promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
+  smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutManufacturingOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  blockNegativeStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  invoicePolicy?: Prisma.EnumInvoicePolicyFieldUpdateOperationsInput | $Enums.InvoicePolicy
+  allocationPolicy?: Prisma.EnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  outlets?: Prisma.OutletUncheckedUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  brands?: Prisma.BrandUncheckedUpdateManyWithoutOrganizationNestedInput
+  uoms?: Prisma.UomUncheckedUpdateManyWithoutOrganizationNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutOrganizationNestedInput
+  productAttributes?: Prisma.ProductAttributeUncheckedUpdateManyWithoutOrganizationNestedInput
+  productAttributeValues?: Prisma.ProductAttributeValueUncheckedUpdateManyWithoutOrganizationNestedInput
+  productVariants?: Prisma.ProductVariantUncheckedUpdateManyWithoutOrganizationNestedInput
+  memberLevels?: Prisma.MemberLevelUncheckedUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTerms?: Prisma.PaymentTermUncheckedUpdateManyWithoutOrganizationNestedInput
+  taxes?: Prisma.TaxUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesChannels?: Prisma.SalesChannelUncheckedUpdateManyWithoutOrganizationNestedInput
+  productLots?: Prisma.ProductLotUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerDebts?: Prisma.CustomerDebtUncheckedUpdateManyWithoutOrganizationNestedInput
+  supplierDebts?: Prisma.SupplierDebtUncheckedUpdateManyWithoutOrganizationNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  apAllocations?: Prisma.ApPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOrganizationNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
+  smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutKitchenStationsInput = {
+  id?: string
+  code: string
+  name: string
+  currency?: string
+  timezone?: string
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.OrganizationStatus
+  blockNegativeStock?: boolean
+  invoicePolicy?: $Enums.InvoicePolicy
+  allocationPolicy?: $Enums.AllocationPolicy
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  outlets?: Prisma.OutletCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleCreateNestedManyWithoutOrganizationInput
+  permissions?: Prisma.PermissionCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOrganizationInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutOrganizationInput
+  brands?: Prisma.BrandCreateNestedManyWithoutOrganizationInput
+  uoms?: Prisma.UomCreateNestedManyWithoutOrganizationInput
+  products?: Prisma.ProductCreateNestedManyWithoutOrganizationInput
+  productAttributes?: Prisma.ProductAttributeCreateNestedManyWithoutOrganizationInput
+  productAttributeValues?: Prisma.ProductAttributeValueCreateNestedManyWithoutOrganizationInput
+  productVariants?: Prisma.ProductVariantCreateNestedManyWithoutOrganizationInput
+  memberLevels?: Prisma.MemberLevelCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutOrganizationInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutOrganizationInput
+  paymentTerms?: Prisma.PaymentTermCreateNestedManyWithoutOrganizationInput
+  taxes?: Prisma.TaxCreateNestedManyWithoutOrganizationInput
+  salesChannels?: Prisma.SalesChannelCreateNestedManyWithoutOrganizationInput
+  productLots?: Prisma.ProductLotCreateNestedManyWithoutOrganizationInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutOrganizationInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutOrganizationInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutOrganizationInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOrganizationInput
+  purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutOrganizationInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOrganizationInput
+  stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
+  stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
+  stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOrganizationInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutOrganizationInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutOrganizationInput
+  customerDebts?: Prisma.CustomerDebtCreateNestedManyWithoutOrganizationInput
+  supplierDebts?: Prisma.SupplierDebtCreateNestedManyWithoutOrganizationInput
+  arAllocations?: Prisma.ArPaymentAllocationCreateNestedManyWithoutOrganizationInput
+  apAllocations?: Prisma.ApPaymentAllocationCreateNestedManyWithoutOrganizationInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOrganizationInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
+  promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
+  promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
+  smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutKitchenStationsInput = {
+  id?: string
+  code: string
+  name: string
+  currency?: string
+  timezone?: string
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.OrganizationStatus
+  blockNegativeStock?: boolean
+  invoicePolicy?: $Enums.InvoicePolicy
+  allocationPolicy?: $Enums.AllocationPolicy
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  outlets?: Prisma.OutletUncheckedCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationInput
+  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOrganizationInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  brands?: Prisma.BrandUncheckedCreateNestedManyWithoutOrganizationInput
+  uoms?: Prisma.UomUncheckedCreateNestedManyWithoutOrganizationInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutOrganizationInput
+  productAttributes?: Prisma.ProductAttributeUncheckedCreateNestedManyWithoutOrganizationInput
+  productAttributeValues?: Prisma.ProductAttributeValueUncheckedCreateNestedManyWithoutOrganizationInput
+  productVariants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutOrganizationInput
+  memberLevels?: Prisma.MemberLevelUncheckedCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTerms?: Prisma.PaymentTermUncheckedCreateNestedManyWithoutOrganizationInput
+  taxes?: Prisma.TaxUncheckedCreateNestedManyWithoutOrganizationInput
+  salesChannels?: Prisma.SalesChannelUncheckedCreateNestedManyWithoutOrganizationInput
+  productLots?: Prisma.ProductLotUncheckedCreateNestedManyWithoutOrganizationInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutOrganizationInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutOrganizationInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
+  stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
+  stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutOrganizationInput
+  customerDebts?: Prisma.CustomerDebtUncheckedCreateNestedManyWithoutOrganizationInput
+  supplierDebts?: Prisma.SupplierDebtUncheckedCreateNestedManyWithoutOrganizationInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  apAllocations?: Prisma.ApPaymentAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOrganizationInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
+  promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
+  smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutKitchenStationsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutKitchenStationsInput, Prisma.OrganizationUncheckedCreateWithoutKitchenStationsInput>
+}
+
+export type OrganizationUpsertWithoutKitchenStationsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutKitchenStationsInput, Prisma.OrganizationUncheckedUpdateWithoutKitchenStationsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutKitchenStationsInput, Prisma.OrganizationUncheckedCreateWithoutKitchenStationsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutKitchenStationsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutKitchenStationsInput, Prisma.OrganizationUncheckedUpdateWithoutKitchenStationsInput>
+}
+
+export type OrganizationUpdateWithoutKitchenStationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  blockNegativeStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  invoicePolicy?: Prisma.EnumInvoicePolicyFieldUpdateOperationsInput | $Enums.InvoicePolicy
+  allocationPolicy?: Prisma.EnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  outlets?: Prisma.OutletUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutOrganizationNestedInput
+  permissions?: Prisma.PermissionUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOrganizationNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutOrganizationNestedInput
+  brands?: Prisma.BrandUpdateManyWithoutOrganizationNestedInput
+  uoms?: Prisma.UomUpdateManyWithoutOrganizationNestedInput
+  products?: Prisma.ProductUpdateManyWithoutOrganizationNestedInput
+  productAttributes?: Prisma.ProductAttributeUpdateManyWithoutOrganizationNestedInput
+  productAttributeValues?: Prisma.ProductAttributeValueUpdateManyWithoutOrganizationNestedInput
+  productVariants?: Prisma.ProductVariantUpdateManyWithoutOrganizationNestedInput
+  memberLevels?: Prisma.MemberLevelUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutOrganizationNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutOrganizationNestedInput
+  paymentTerms?: Prisma.PaymentTermUpdateManyWithoutOrganizationNestedInput
+  taxes?: Prisma.TaxUpdateManyWithoutOrganizationNestedInput
+  salesChannels?: Prisma.SalesChannelUpdateManyWithoutOrganizationNestedInput
+  productLots?: Prisma.ProductLotUpdateManyWithoutOrganizationNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutOrganizationNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutOrganizationNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutOrganizationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOrganizationNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutOrganizationNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOrganizationNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
+  stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
+  stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOrganizationNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutOrganizationNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutOrganizationNestedInput
+  customerDebts?: Prisma.CustomerDebtUpdateManyWithoutOrganizationNestedInput
+  supplierDebts?: Prisma.SupplierDebtUpdateManyWithoutOrganizationNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUpdateManyWithoutOrganizationNestedInput
+  apAllocations?: Prisma.ApPaymentAllocationUpdateManyWithoutOrganizationNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutOrganizationNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
+  promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
+  promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
+  smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutKitchenStationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  blockNegativeStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  invoicePolicy?: Prisma.EnumInvoicePolicyFieldUpdateOperationsInput | $Enums.InvoicePolicy
+  allocationPolicy?: Prisma.EnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  outlets?: Prisma.OutletUncheckedUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  brands?: Prisma.BrandUncheckedUpdateManyWithoutOrganizationNestedInput
+  uoms?: Prisma.UomUncheckedUpdateManyWithoutOrganizationNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutOrganizationNestedInput
+  productAttributes?: Prisma.ProductAttributeUncheckedUpdateManyWithoutOrganizationNestedInput
+  productAttributeValues?: Prisma.ProductAttributeValueUncheckedUpdateManyWithoutOrganizationNestedInput
+  productVariants?: Prisma.ProductVariantUncheckedUpdateManyWithoutOrganizationNestedInput
+  memberLevels?: Prisma.MemberLevelUncheckedUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTerms?: Prisma.PaymentTermUncheckedUpdateManyWithoutOrganizationNestedInput
+  taxes?: Prisma.TaxUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesChannels?: Prisma.SalesChannelUncheckedUpdateManyWithoutOrganizationNestedInput
+  productLots?: Prisma.ProductLotUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerDebts?: Prisma.CustomerDebtUncheckedUpdateManyWithoutOrganizationNestedInput
+  supplierDebts?: Prisma.SupplierDebtUncheckedUpdateManyWithoutOrganizationNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  apAllocations?: Prisma.ApPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOrganizationNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
+  smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutFoodWasteLogsInput = {
+  id?: string
+  code: string
+  name: string
+  currency?: string
+  timezone?: string
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.OrganizationStatus
+  blockNegativeStock?: boolean
+  invoicePolicy?: $Enums.InvoicePolicy
+  allocationPolicy?: $Enums.AllocationPolicy
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  outlets?: Prisma.OutletCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleCreateNestedManyWithoutOrganizationInput
+  permissions?: Prisma.PermissionCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOrganizationInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutOrganizationInput
+  brands?: Prisma.BrandCreateNestedManyWithoutOrganizationInput
+  uoms?: Prisma.UomCreateNestedManyWithoutOrganizationInput
+  products?: Prisma.ProductCreateNestedManyWithoutOrganizationInput
+  productAttributes?: Prisma.ProductAttributeCreateNestedManyWithoutOrganizationInput
+  productAttributeValues?: Prisma.ProductAttributeValueCreateNestedManyWithoutOrganizationInput
+  productVariants?: Prisma.ProductVariantCreateNestedManyWithoutOrganizationInput
+  memberLevels?: Prisma.MemberLevelCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutOrganizationInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutOrganizationInput
+  paymentTerms?: Prisma.PaymentTermCreateNestedManyWithoutOrganizationInput
+  taxes?: Prisma.TaxCreateNestedManyWithoutOrganizationInput
+  salesChannels?: Prisma.SalesChannelCreateNestedManyWithoutOrganizationInput
+  productLots?: Prisma.ProductLotCreateNestedManyWithoutOrganizationInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutOrganizationInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutOrganizationInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutOrganizationInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOrganizationInput
+  purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutOrganizationInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOrganizationInput
+  stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
+  stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
+  stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOrganizationInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutOrganizationInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutOrganizationInput
+  customerDebts?: Prisma.CustomerDebtCreateNestedManyWithoutOrganizationInput
+  supplierDebts?: Prisma.SupplierDebtCreateNestedManyWithoutOrganizationInput
+  arAllocations?: Prisma.ArPaymentAllocationCreateNestedManyWithoutOrganizationInput
+  apAllocations?: Prisma.ApPaymentAllocationCreateNestedManyWithoutOrganizationInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOrganizationInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
+  promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
+  promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
+  smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutFoodWasteLogsInput = {
+  id?: string
+  code: string
+  name: string
+  currency?: string
+  timezone?: string
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.OrganizationStatus
+  blockNegativeStock?: boolean
+  invoicePolicy?: $Enums.InvoicePolicy
+  allocationPolicy?: $Enums.AllocationPolicy
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  outlets?: Prisma.OutletUncheckedCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationInput
+  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOrganizationInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  brands?: Prisma.BrandUncheckedCreateNestedManyWithoutOrganizationInput
+  uoms?: Prisma.UomUncheckedCreateNestedManyWithoutOrganizationInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutOrganizationInput
+  productAttributes?: Prisma.ProductAttributeUncheckedCreateNestedManyWithoutOrganizationInput
+  productAttributeValues?: Prisma.ProductAttributeValueUncheckedCreateNestedManyWithoutOrganizationInput
+  productVariants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutOrganizationInput
+  memberLevels?: Prisma.MemberLevelUncheckedCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTerms?: Prisma.PaymentTermUncheckedCreateNestedManyWithoutOrganizationInput
+  taxes?: Prisma.TaxUncheckedCreateNestedManyWithoutOrganizationInput
+  salesChannels?: Prisma.SalesChannelUncheckedCreateNestedManyWithoutOrganizationInput
+  productLots?: Prisma.ProductLotUncheckedCreateNestedManyWithoutOrganizationInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutOrganizationInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutOrganizationInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
+  stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
+  stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutOrganizationInput
+  customerDebts?: Prisma.CustomerDebtUncheckedCreateNestedManyWithoutOrganizationInput
+  supplierDebts?: Prisma.SupplierDebtUncheckedCreateNestedManyWithoutOrganizationInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  apAllocations?: Prisma.ApPaymentAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOrganizationInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
+  promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
+  smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutFoodWasteLogsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutFoodWasteLogsInput, Prisma.OrganizationUncheckedCreateWithoutFoodWasteLogsInput>
+}
+
+export type OrganizationUpsertWithoutFoodWasteLogsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutFoodWasteLogsInput, Prisma.OrganizationUncheckedUpdateWithoutFoodWasteLogsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutFoodWasteLogsInput, Prisma.OrganizationUncheckedCreateWithoutFoodWasteLogsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutFoodWasteLogsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutFoodWasteLogsInput, Prisma.OrganizationUncheckedUpdateWithoutFoodWasteLogsInput>
+}
+
+export type OrganizationUpdateWithoutFoodWasteLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  blockNegativeStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  invoicePolicy?: Prisma.EnumInvoicePolicyFieldUpdateOperationsInput | $Enums.InvoicePolicy
+  allocationPolicy?: Prisma.EnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  outlets?: Prisma.OutletUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutOrganizationNestedInput
+  permissions?: Prisma.PermissionUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOrganizationNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutOrganizationNestedInput
+  brands?: Prisma.BrandUpdateManyWithoutOrganizationNestedInput
+  uoms?: Prisma.UomUpdateManyWithoutOrganizationNestedInput
+  products?: Prisma.ProductUpdateManyWithoutOrganizationNestedInput
+  productAttributes?: Prisma.ProductAttributeUpdateManyWithoutOrganizationNestedInput
+  productAttributeValues?: Prisma.ProductAttributeValueUpdateManyWithoutOrganizationNestedInput
+  productVariants?: Prisma.ProductVariantUpdateManyWithoutOrganizationNestedInput
+  memberLevels?: Prisma.MemberLevelUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutOrganizationNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutOrganizationNestedInput
+  paymentTerms?: Prisma.PaymentTermUpdateManyWithoutOrganizationNestedInput
+  taxes?: Prisma.TaxUpdateManyWithoutOrganizationNestedInput
+  salesChannels?: Prisma.SalesChannelUpdateManyWithoutOrganizationNestedInput
+  productLots?: Prisma.ProductLotUpdateManyWithoutOrganizationNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutOrganizationNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutOrganizationNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutOrganizationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOrganizationNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutOrganizationNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOrganizationNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
+  stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
+  stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOrganizationNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutOrganizationNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutOrganizationNestedInput
+  customerDebts?: Prisma.CustomerDebtUpdateManyWithoutOrganizationNestedInput
+  supplierDebts?: Prisma.SupplierDebtUpdateManyWithoutOrganizationNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUpdateManyWithoutOrganizationNestedInput
+  apAllocations?: Prisma.ApPaymentAllocationUpdateManyWithoutOrganizationNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutOrganizationNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
+  promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
+  promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
+  smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutFoodWasteLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  blockNegativeStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  invoicePolicy?: Prisma.EnumInvoicePolicyFieldUpdateOperationsInput | $Enums.InvoicePolicy
+  allocationPolicy?: Prisma.EnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  outlets?: Prisma.OutletUncheckedUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  brands?: Prisma.BrandUncheckedUpdateManyWithoutOrganizationNestedInput
+  uoms?: Prisma.UomUncheckedUpdateManyWithoutOrganizationNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutOrganizationNestedInput
+  productAttributes?: Prisma.ProductAttributeUncheckedUpdateManyWithoutOrganizationNestedInput
+  productAttributeValues?: Prisma.ProductAttributeValueUncheckedUpdateManyWithoutOrganizationNestedInput
+  productVariants?: Prisma.ProductVariantUncheckedUpdateManyWithoutOrganizationNestedInput
+  memberLevels?: Prisma.MemberLevelUncheckedUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTerms?: Prisma.PaymentTermUncheckedUpdateManyWithoutOrganizationNestedInput
+  taxes?: Prisma.TaxUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesChannels?: Prisma.SalesChannelUncheckedUpdateManyWithoutOrganizationNestedInput
+  productLots?: Prisma.ProductLotUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerDebts?: Prisma.CustomerDebtUncheckedUpdateManyWithoutOrganizationNestedInput
+  supplierDebts?: Prisma.SupplierDebtUncheckedUpdateManyWithoutOrganizationNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  apAllocations?: Prisma.ApPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOrganizationNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
+  smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutRestaurantReservationsInput = {
+  id?: string
+  code: string
+  name: string
+  currency?: string
+  timezone?: string
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.OrganizationStatus
+  blockNegativeStock?: boolean
+  invoicePolicy?: $Enums.InvoicePolicy
+  allocationPolicy?: $Enums.AllocationPolicy
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  outlets?: Prisma.OutletCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleCreateNestedManyWithoutOrganizationInput
+  permissions?: Prisma.PermissionCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOrganizationInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutOrganizationInput
+  brands?: Prisma.BrandCreateNestedManyWithoutOrganizationInput
+  uoms?: Prisma.UomCreateNestedManyWithoutOrganizationInput
+  products?: Prisma.ProductCreateNestedManyWithoutOrganizationInput
+  productAttributes?: Prisma.ProductAttributeCreateNestedManyWithoutOrganizationInput
+  productAttributeValues?: Prisma.ProductAttributeValueCreateNestedManyWithoutOrganizationInput
+  productVariants?: Prisma.ProductVariantCreateNestedManyWithoutOrganizationInput
+  memberLevels?: Prisma.MemberLevelCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutOrganizationInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutOrganizationInput
+  paymentTerms?: Prisma.PaymentTermCreateNestedManyWithoutOrganizationInput
+  taxes?: Prisma.TaxCreateNestedManyWithoutOrganizationInput
+  salesChannels?: Prisma.SalesChannelCreateNestedManyWithoutOrganizationInput
+  productLots?: Prisma.ProductLotCreateNestedManyWithoutOrganizationInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutOrganizationInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutOrganizationInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutOrganizationInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOrganizationInput
+  purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutOrganizationInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOrganizationInput
+  stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
+  stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
+  stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOrganizationInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutOrganizationInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutOrganizationInput
+  customerDebts?: Prisma.CustomerDebtCreateNestedManyWithoutOrganizationInput
+  supplierDebts?: Prisma.SupplierDebtCreateNestedManyWithoutOrganizationInput
+  arAllocations?: Prisma.ArPaymentAllocationCreateNestedManyWithoutOrganizationInput
+  apAllocations?: Prisma.ApPaymentAllocationCreateNestedManyWithoutOrganizationInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOrganizationInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
+  promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
+  promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
+  smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutRestaurantReservationsInput = {
+  id?: string
+  code: string
+  name: string
+  currency?: string
+  timezone?: string
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.OrganizationStatus
+  blockNegativeStock?: boolean
+  invoicePolicy?: $Enums.InvoicePolicy
+  allocationPolicy?: $Enums.AllocationPolicy
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  outlets?: Prisma.OutletUncheckedCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationInput
+  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOrganizationInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  brands?: Prisma.BrandUncheckedCreateNestedManyWithoutOrganizationInput
+  uoms?: Prisma.UomUncheckedCreateNestedManyWithoutOrganizationInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutOrganizationInput
+  productAttributes?: Prisma.ProductAttributeUncheckedCreateNestedManyWithoutOrganizationInput
+  productAttributeValues?: Prisma.ProductAttributeValueUncheckedCreateNestedManyWithoutOrganizationInput
+  productVariants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutOrganizationInput
+  memberLevels?: Prisma.MemberLevelUncheckedCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTerms?: Prisma.PaymentTermUncheckedCreateNestedManyWithoutOrganizationInput
+  taxes?: Prisma.TaxUncheckedCreateNestedManyWithoutOrganizationInput
+  salesChannels?: Prisma.SalesChannelUncheckedCreateNestedManyWithoutOrganizationInput
+  productLots?: Prisma.ProductLotUncheckedCreateNestedManyWithoutOrganizationInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutOrganizationInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutOrganizationInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
+  stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
+  stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutOrganizationInput
+  customerDebts?: Prisma.CustomerDebtUncheckedCreateNestedManyWithoutOrganizationInput
+  supplierDebts?: Prisma.SupplierDebtUncheckedCreateNestedManyWithoutOrganizationInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  apAllocations?: Prisma.ApPaymentAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOrganizationInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
+  promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
+  smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutRestaurantReservationsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutRestaurantReservationsInput, Prisma.OrganizationUncheckedCreateWithoutRestaurantReservationsInput>
+}
+
+export type OrganizationUpsertWithoutRestaurantReservationsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutRestaurantReservationsInput, Prisma.OrganizationUncheckedUpdateWithoutRestaurantReservationsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutRestaurantReservationsInput, Prisma.OrganizationUncheckedCreateWithoutRestaurantReservationsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutRestaurantReservationsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutRestaurantReservationsInput, Prisma.OrganizationUncheckedUpdateWithoutRestaurantReservationsInput>
+}
+
+export type OrganizationUpdateWithoutRestaurantReservationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  blockNegativeStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  invoicePolicy?: Prisma.EnumInvoicePolicyFieldUpdateOperationsInput | $Enums.InvoicePolicy
+  allocationPolicy?: Prisma.EnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  outlets?: Prisma.OutletUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutOrganizationNestedInput
+  permissions?: Prisma.PermissionUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOrganizationNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutOrganizationNestedInput
+  brands?: Prisma.BrandUpdateManyWithoutOrganizationNestedInput
+  uoms?: Prisma.UomUpdateManyWithoutOrganizationNestedInput
+  products?: Prisma.ProductUpdateManyWithoutOrganizationNestedInput
+  productAttributes?: Prisma.ProductAttributeUpdateManyWithoutOrganizationNestedInput
+  productAttributeValues?: Prisma.ProductAttributeValueUpdateManyWithoutOrganizationNestedInput
+  productVariants?: Prisma.ProductVariantUpdateManyWithoutOrganizationNestedInput
+  memberLevels?: Prisma.MemberLevelUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutOrganizationNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutOrganizationNestedInput
+  paymentTerms?: Prisma.PaymentTermUpdateManyWithoutOrganizationNestedInput
+  taxes?: Prisma.TaxUpdateManyWithoutOrganizationNestedInput
+  salesChannels?: Prisma.SalesChannelUpdateManyWithoutOrganizationNestedInput
+  productLots?: Prisma.ProductLotUpdateManyWithoutOrganizationNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutOrganizationNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutOrganizationNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutOrganizationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOrganizationNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutOrganizationNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOrganizationNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
+  stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
+  stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOrganizationNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutOrganizationNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutOrganizationNestedInput
+  customerDebts?: Prisma.CustomerDebtUpdateManyWithoutOrganizationNestedInput
+  supplierDebts?: Prisma.SupplierDebtUpdateManyWithoutOrganizationNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUpdateManyWithoutOrganizationNestedInput
+  apAllocations?: Prisma.ApPaymentAllocationUpdateManyWithoutOrganizationNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutOrganizationNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
+  promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
+  promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
+  smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutRestaurantReservationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  blockNegativeStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  invoicePolicy?: Prisma.EnumInvoicePolicyFieldUpdateOperationsInput | $Enums.InvoicePolicy
+  allocationPolicy?: Prisma.EnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  outlets?: Prisma.OutletUncheckedUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  brands?: Prisma.BrandUncheckedUpdateManyWithoutOrganizationNestedInput
+  uoms?: Prisma.UomUncheckedUpdateManyWithoutOrganizationNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutOrganizationNestedInput
+  productAttributes?: Prisma.ProductAttributeUncheckedUpdateManyWithoutOrganizationNestedInput
+  productAttributeValues?: Prisma.ProductAttributeValueUncheckedUpdateManyWithoutOrganizationNestedInput
+  productVariants?: Prisma.ProductVariantUncheckedUpdateManyWithoutOrganizationNestedInput
+  memberLevels?: Prisma.MemberLevelUncheckedUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTerms?: Prisma.PaymentTermUncheckedUpdateManyWithoutOrganizationNestedInput
+  taxes?: Prisma.TaxUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesChannels?: Prisma.SalesChannelUncheckedUpdateManyWithoutOrganizationNestedInput
+  productLots?: Prisma.ProductLotUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerDebts?: Prisma.CustomerDebtUncheckedUpdateManyWithoutOrganizationNestedInput
+  supplierDebts?: Prisma.SupplierDebtUncheckedUpdateManyWithoutOrganizationNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  apAllocations?: Prisma.ApPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOrganizationNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
+  smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 
@@ -15424,6 +19099,13 @@ export type OrganizationCountOutputType = {
   promotions: number
   promotionUsages: number
   loyaltyLedgers: number
+  restaurantSections: number
+  restaurantTables: number
+  restaurantReservations: number
+  kitchenStations: number
+  boms: number
+  manufacturingOrders: number
+  foodWasteLogs: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -15475,6 +19157,13 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   promotions?: boolean | OrganizationCountOutputTypeCountPromotionsArgs
   promotionUsages?: boolean | OrganizationCountOutputTypeCountPromotionUsagesArgs
   loyaltyLedgers?: boolean | OrganizationCountOutputTypeCountLoyaltyLedgersArgs
+  restaurantSections?: boolean | OrganizationCountOutputTypeCountRestaurantSectionsArgs
+  restaurantTables?: boolean | OrganizationCountOutputTypeCountRestaurantTablesArgs
+  restaurantReservations?: boolean | OrganizationCountOutputTypeCountRestaurantReservationsArgs
+  kitchenStations?: boolean | OrganizationCountOutputTypeCountKitchenStationsArgs
+  boms?: boolean | OrganizationCountOutputTypeCountBomsArgs
+  manufacturingOrders?: boolean | OrganizationCountOutputTypeCountManufacturingOrdersArgs
+  foodWasteLogs?: boolean | OrganizationCountOutputTypeCountFoodWasteLogsArgs
 }
 
 /**
@@ -15823,6 +19512,55 @@ export type OrganizationCountOutputTypeCountLoyaltyLedgersArgs<ExtArgs extends r
   where?: Prisma.LoyaltyPointLedgerWhereInput
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountRestaurantSectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RestaurantSectionWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountRestaurantTablesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RestaurantTableWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountRestaurantReservationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RestaurantReservationWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountKitchenStationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.KitchenStationWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountBomsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BillOfMaterialWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountManufacturingOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ManufacturingOrderWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountFoodWasteLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FoodWasteLogWhereInput
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -15888,6 +19626,13 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   loyaltyConfig?: boolean | Prisma.Organization$loyaltyConfigArgs<ExtArgs>
   loyaltyLedgers?: boolean | Prisma.Organization$loyaltyLedgersArgs<ExtArgs>
   smtpConfig?: boolean | Prisma.Organization$smtpConfigArgs<ExtArgs>
+  restaurantSections?: boolean | Prisma.Organization$restaurantSectionsArgs<ExtArgs>
+  restaurantTables?: boolean | Prisma.Organization$restaurantTablesArgs<ExtArgs>
+  restaurantReservations?: boolean | Prisma.Organization$restaurantReservationsArgs<ExtArgs>
+  kitchenStations?: boolean | Prisma.Organization$kitchenStationsArgs<ExtArgs>
+  boms?: boolean | Prisma.Organization$bomsArgs<ExtArgs>
+  manufacturingOrders?: boolean | Prisma.Organization$manufacturingOrdersArgs<ExtArgs>
+  foodWasteLogs?: boolean | Prisma.Organization$foodWasteLogsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -15961,6 +19706,13 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   loyaltyConfig?: boolean | Prisma.Organization$loyaltyConfigArgs<ExtArgs>
   loyaltyLedgers?: boolean | Prisma.Organization$loyaltyLedgersArgs<ExtArgs>
   smtpConfig?: boolean | Prisma.Organization$smtpConfigArgs<ExtArgs>
+  restaurantSections?: boolean | Prisma.Organization$restaurantSectionsArgs<ExtArgs>
+  restaurantTables?: boolean | Prisma.Organization$restaurantTablesArgs<ExtArgs>
+  restaurantReservations?: boolean | Prisma.Organization$restaurantReservationsArgs<ExtArgs>
+  kitchenStations?: boolean | Prisma.Organization$kitchenStationsArgs<ExtArgs>
+  boms?: boolean | Prisma.Organization$bomsArgs<ExtArgs>
+  manufacturingOrders?: boolean | Prisma.Organization$manufacturingOrdersArgs<ExtArgs>
+  foodWasteLogs?: boolean | Prisma.Organization$foodWasteLogsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -16017,6 +19769,13 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     loyaltyConfig: Prisma.$LoyaltyProgramConfigPayload<ExtArgs> | null
     loyaltyLedgers: Prisma.$LoyaltyPointLedgerPayload<ExtArgs>[]
     smtpConfig: Prisma.$SmtpConfigPayload<ExtArgs> | null
+    restaurantSections: Prisma.$RestaurantSectionPayload<ExtArgs>[]
+    restaurantTables: Prisma.$RestaurantTablePayload<ExtArgs>[]
+    restaurantReservations: Prisma.$RestaurantReservationPayload<ExtArgs>[]
+    kitchenStations: Prisma.$KitchenStationPayload<ExtArgs>[]
+    boms: Prisma.$BillOfMaterialPayload<ExtArgs>[]
+    manufacturingOrders: Prisma.$ManufacturingOrderPayload<ExtArgs>[]
+    foodWasteLogs: Prisma.$FoodWasteLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -16422,6 +20181,13 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   loyaltyConfig<T extends Prisma.Organization$loyaltyConfigArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$loyaltyConfigArgs<ExtArgs>>): Prisma.Prisma__LoyaltyProgramConfigClient<runtime.Types.Result.GetResult<Prisma.$LoyaltyProgramConfigPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   loyaltyLedgers<T extends Prisma.Organization$loyaltyLedgersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$loyaltyLedgersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LoyaltyPointLedgerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   smtpConfig<T extends Prisma.Organization$smtpConfigArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$smtpConfigArgs<ExtArgs>>): Prisma.Prisma__SmtpConfigClient<runtime.Types.Result.GetResult<Prisma.$SmtpConfigPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  restaurantSections<T extends Prisma.Organization$restaurantSectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$restaurantSectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RestaurantSectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  restaurantTables<T extends Prisma.Organization$restaurantTablesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$restaurantTablesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RestaurantTablePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  restaurantReservations<T extends Prisma.Organization$restaurantReservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$restaurantReservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RestaurantReservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  kitchenStations<T extends Prisma.Organization$kitchenStationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$kitchenStationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KitchenStationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  boms<T extends Prisma.Organization$bomsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$bomsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BillOfMaterialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  manufacturingOrders<T extends Prisma.Organization$manufacturingOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$manufacturingOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ManufacturingOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  foodWasteLogs<T extends Prisma.Organization$foodWasteLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$foodWasteLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FoodWasteLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -17994,6 +21760,174 @@ export type Organization$smtpConfigArgs<ExtArgs extends runtime.Types.Extensions
    */
   include?: Prisma.SmtpConfigInclude<ExtArgs> | null
   where?: Prisma.SmtpConfigWhereInput
+}
+
+/**
+ * Organization.restaurantSections
+ */
+export type Organization$restaurantSectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RestaurantSection
+   */
+  select?: Prisma.RestaurantSectionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RestaurantSection
+   */
+  omit?: Prisma.RestaurantSectionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RestaurantSectionInclude<ExtArgs> | null
+  where?: Prisma.RestaurantSectionWhereInput
+  orderBy?: Prisma.RestaurantSectionOrderByWithRelationInput | Prisma.RestaurantSectionOrderByWithRelationInput[]
+  cursor?: Prisma.RestaurantSectionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RestaurantSectionScalarFieldEnum | Prisma.RestaurantSectionScalarFieldEnum[]
+}
+
+/**
+ * Organization.restaurantTables
+ */
+export type Organization$restaurantTablesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RestaurantTable
+   */
+  select?: Prisma.RestaurantTableSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RestaurantTable
+   */
+  omit?: Prisma.RestaurantTableOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RestaurantTableInclude<ExtArgs> | null
+  where?: Prisma.RestaurantTableWhereInput
+  orderBy?: Prisma.RestaurantTableOrderByWithRelationInput | Prisma.RestaurantTableOrderByWithRelationInput[]
+  cursor?: Prisma.RestaurantTableWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RestaurantTableScalarFieldEnum | Prisma.RestaurantTableScalarFieldEnum[]
+}
+
+/**
+ * Organization.restaurantReservations
+ */
+export type Organization$restaurantReservationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RestaurantReservation
+   */
+  select?: Prisma.RestaurantReservationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RestaurantReservation
+   */
+  omit?: Prisma.RestaurantReservationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RestaurantReservationInclude<ExtArgs> | null
+  where?: Prisma.RestaurantReservationWhereInput
+  orderBy?: Prisma.RestaurantReservationOrderByWithRelationInput | Prisma.RestaurantReservationOrderByWithRelationInput[]
+  cursor?: Prisma.RestaurantReservationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RestaurantReservationScalarFieldEnum | Prisma.RestaurantReservationScalarFieldEnum[]
+}
+
+/**
+ * Organization.kitchenStations
+ */
+export type Organization$kitchenStationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the KitchenStation
+   */
+  select?: Prisma.KitchenStationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the KitchenStation
+   */
+  omit?: Prisma.KitchenStationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KitchenStationInclude<ExtArgs> | null
+  where?: Prisma.KitchenStationWhereInput
+  orderBy?: Prisma.KitchenStationOrderByWithRelationInput | Prisma.KitchenStationOrderByWithRelationInput[]
+  cursor?: Prisma.KitchenStationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.KitchenStationScalarFieldEnum | Prisma.KitchenStationScalarFieldEnum[]
+}
+
+/**
+ * Organization.boms
+ */
+export type Organization$bomsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BillOfMaterial
+   */
+  select?: Prisma.BillOfMaterialSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BillOfMaterial
+   */
+  omit?: Prisma.BillOfMaterialOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BillOfMaterialInclude<ExtArgs> | null
+  where?: Prisma.BillOfMaterialWhereInput
+  orderBy?: Prisma.BillOfMaterialOrderByWithRelationInput | Prisma.BillOfMaterialOrderByWithRelationInput[]
+  cursor?: Prisma.BillOfMaterialWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BillOfMaterialScalarFieldEnum | Prisma.BillOfMaterialScalarFieldEnum[]
+}
+
+/**
+ * Organization.manufacturingOrders
+ */
+export type Organization$manufacturingOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ManufacturingOrder
+   */
+  select?: Prisma.ManufacturingOrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ManufacturingOrder
+   */
+  omit?: Prisma.ManufacturingOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ManufacturingOrderInclude<ExtArgs> | null
+  where?: Prisma.ManufacturingOrderWhereInput
+  orderBy?: Prisma.ManufacturingOrderOrderByWithRelationInput | Prisma.ManufacturingOrderOrderByWithRelationInput[]
+  cursor?: Prisma.ManufacturingOrderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ManufacturingOrderScalarFieldEnum | Prisma.ManufacturingOrderScalarFieldEnum[]
+}
+
+/**
+ * Organization.foodWasteLogs
+ */
+export type Organization$foodWasteLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FoodWasteLog
+   */
+  select?: Prisma.FoodWasteLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FoodWasteLog
+   */
+  omit?: Prisma.FoodWasteLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FoodWasteLogInclude<ExtArgs> | null
+  where?: Prisma.FoodWasteLogWhereInput
+  orderBy?: Prisma.FoodWasteLogOrderByWithRelationInput | Prisma.FoodWasteLogOrderByWithRelationInput[]
+  cursor?: Prisma.FoodWasteLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FoodWasteLogScalarFieldEnum | Prisma.FoodWasteLogScalarFieldEnum[]
 }
 
 /**

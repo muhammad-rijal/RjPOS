@@ -10,12 +10,15 @@ import { InventoryService } from '../inventory/inventory.service';
 import { PricingService } from '../catalog/pricing.service';
 import { PromotionsService } from '../promotions/promotions.service';
 import { LoyaltyService } from '../loyalty/loyalty.service';
+import { RestaurantService } from '../restaurant/restaurant.service';
 import {
   AddCartItemDto,
   AssignCartCustomerDto,
   AssignCartSalesChannelDto,
   HoldCartDto,
+  OpenTableCartDto,
   UpdateCartLineDto,
+  UpdateCartRestaurantContextDto,
 } from './pos.dto';
 
 @Injectable()
@@ -31,6 +34,7 @@ export class PosCartService {
     @Inject(PricingService) private readonly pricingService: PricingService,
     @Inject(PromotionsService) private readonly promotionsService: PromotionsService,
     @Inject(LoyaltyService) private readonly loyaltyService: LoyaltyService,
+    @Inject(RestaurantService) private readonly restaurantService: RestaurantService,
   ) {}
 
   // -------------------------------------------------------------------------
@@ -47,22 +51,24 @@ export class PosCartService {
     // 1. Verify POS session is open
     const session = await this.db.posSession.findFirst({
       where: { id: posSessionId, organizationId, status: 'OPEN' },
+      include: { outlet: true },
     });
     if (!session) {
       throw new BadRequestException('Active POS session not found or already closed');
     }
 
-    // 1b. Enforce session ownership (BR: session aktif tidak boleh diakses/dipilih user lain)
-    if (session.cashierUserId !== cashierUserId) {
+    // 1b. Enforce session ownership for Retail; in Restaurant mode allow Waiters at the same outlet to use the open POS session
+    const isRestaurantOutlet = session.outlet?.outletType === 'RESTAURANT';
+    if (session.cashierUserId !== cashierUserId && !isRestaurantOutlet) {
       throw new BadRequestException('Sesi kasir aktif ini milik pengguna lain dan tidak dapat diakses atau digunakan oleh Anda.');
     }
 
-    // 2. Look for existing ACTIVE cart for this session & cashier
+    // 2. Look for existing ACTIVE cart for this session & user (or session if shared in restaurant)
     const existingCart = await this.db.posCart.findFirst({
       where: {
         organizationId,
         posSessionId,
-        cashierUserId,
+        ...(session.cashierUserId === cashierUserId ? { cashierUserId } : {}),
         status: 'ACTIVE',
       },
       include: {
@@ -73,9 +79,13 @@ export class PosCartService {
             uom: true,
             lot: true,
           },
+          orderBy: { createdAt: 'asc' },
         },
         customer: true,
         salesChannel: true,
+        outlet: true,
+        table: { include: { section: true } },
+        waiter: { select: { id: true, displayName: true, email: true } },
       },
     });
 
@@ -101,7 +111,8 @@ export class PosCartService {
         outletId: session.outletId,
         warehouseId: session.warehouseId,
         registerId: session.registerId,
-        cashierUserId,
+        cashierUserId: session.cashierUserId,
+        waiterUserId: isRestaurantOutlet ? cashierUserId : null,
         posSessionId,
         cartNumber,
         status: 'ACTIVE',
@@ -116,9 +127,13 @@ export class PosCartService {
             uom: true,
             lot: true,
           },
+          orderBy: { createdAt: 'asc' },
         },
         customer: true,
         salesChannel: true,
+        outlet: true,
+        table: { include: { section: true } },
+        waiter: { select: { id: true, displayName: true, email: true } },
       },
     });
 
@@ -136,10 +151,14 @@ export class PosCartService {
             uom: true,
             lot: true,
           },
+          orderBy: { createdAt: 'asc' },
         },
         customer: true,
         salesChannel: true,
         posSession: true,
+        outlet: true,
+        table: { include: { section: true } },
+        waiter: { select: { id: true, displayName: true, email: true } },
       },
     });
 
@@ -219,6 +238,37 @@ export class PosCartService {
 
     const resolvedVariantId = resolvedVariant ? resolvedVariant.id : (dto.variantId ?? null);
 
+    // Check if product is marked Sold Out (86) at this outlet
+    const outletPriceOverride = await this.db.productOutletPrice.findFirst({
+      where: {
+        outletId: cart.outletId,
+        productId: product.id,
+        variantId: resolvedVariantId,
+      },
+    });
+    if (outletPriceOverride?.isSoldOut) {
+      throw new BadRequestException(
+        `Menu "${product.name}" sedang HABIS (86 / Sold Out) di cabang ini dan tidak dapat dipesan.`,
+      );
+    }
+
+    if (dto.parentLineId) {
+      const parentLine = await this.db.posCartLine.findFirst({
+        where: { id: dto.parentLineId, cartId: cart.id },
+      });
+      if (!parentLine) {
+        throw new BadRequestException('Baris menu utama (Parent Line) untuk Add-on tidak ditemukan di keranjang ini.');
+      }
+    }
+
+    // Determine next batchRound if cart already has items sent to kitchen
+    const sentLinesAgg = await this.db.posCartLine.aggregate({
+      where: { cartId: cart.id, kitchenStatus: { not: 'UNSENT' } },
+      _max: { batchRound: true },
+    });
+    const nextBatchRound = (sentLinesAgg._max.batchRound || 0) + 1;
+    const unitPackagingFee = Number(product.takeawayPackagingFee || 0);
+
     if (product.hasVariants && !resolvedVariantId) {
       const activeVariantsCount = await this.db.productVariant.count({
         where: { productId: product.id, organizationId, isActive: true },
@@ -282,7 +332,9 @@ export class PosCartService {
       });
 
       const discountAmount = dto.discountAmount ?? 0;
-      const unitPrice = Math.max(0, pricing.unitPriceWithMarkup + variantExtraPrice);
+      const unitPrice = outletPriceOverride
+        ? Math.max(0, Number(outletPriceOverride.sellingPrice) + variantExtraPrice)
+        : Math.max(0, pricing.unitPriceWithMarkup + variantExtraPrice);
       const lineSubtotal = Math.max(0, unitPrice * quantity - discountAmount);
       const taxAmount = pricing.taxRate > 0 ? lineSubtotal * (pricing.taxRate / 100) : 0;
 
@@ -293,6 +345,8 @@ export class PosCartService {
           variantId: resolvedVariantId,
           lotId: dto.lotId,
           uomId,
+          kitchenStatus: 'UNSENT',
+          parentLineId: dto.parentLineId ?? null,
         },
       });
 
@@ -311,7 +365,9 @@ export class PosCartService {
             taxRate: pricing.taxRate,
             taxAmount: updatedTax,
             subtotal: updatedSubtotal,
+            packagingFee: unitPackagingFee * updatedQty,
             notes: dto.notes ?? existingLine.notes,
+            kitchenNotes: dto.kitchenNotes ?? existingLine.kitchenNotes,
           },
         });
       } else {
@@ -322,12 +378,17 @@ export class PosCartService {
             variantId: resolvedVariantId,
             lotId: dto.lotId,
             uomId,
+            parentLineId: dto.parentLineId ?? null,
             quantity,
             unitPrice,
             discountAmount,
             taxRate: pricing.taxRate,
             taxAmount,
             subtotal: lineSubtotal,
+            packagingFee: unitPackagingFee * quantity,
+            kitchenStatus: 'UNSENT',
+            kitchenNotes: dto.kitchenNotes ?? null,
+            batchRound: nextBatchRound,
             notes: dto.notes ?? null,
           },
         });
@@ -365,7 +426,9 @@ export class PosCartService {
         });
 
         const discountAmount = dto.discountAmount ? (dto.discountAmount * (alloc.qtyAllocated / qtyInBase)) : 0;
-        const unitPrice = Math.max(0, pricing.unitPriceWithMarkup + variantExtraPrice);
+        const unitPrice = outletPriceOverride
+          ? Math.max(0, Number(outletPriceOverride.sellingPrice) + variantExtraPrice)
+          : Math.max(0, pricing.unitPriceWithMarkup + variantExtraPrice);
         const lineSubtotal = Math.max(0, unitPrice * lineQty - discountAmount);
         const taxAmount = pricing.taxRate > 0 ? lineSubtotal * (pricing.taxRate / 100) : 0;
 
@@ -376,6 +439,8 @@ export class PosCartService {
             variantId: resolvedVariantId,
             lotId: alloc.lotId ?? null,
             uomId,
+            kitchenStatus: 'UNSENT',
+            parentLineId: dto.parentLineId ?? null,
           },
         });
 
@@ -394,7 +459,9 @@ export class PosCartService {
               taxRate: pricing.taxRate,
               taxAmount: updatedTax,
               subtotal: updatedSubtotal,
+              packagingFee: unitPackagingFee * updatedQty,
               notes: dto.notes ?? existingLine.notes,
+              kitchenNotes: dto.kitchenNotes ?? existingLine.kitchenNotes,
             },
           });
         } else {
@@ -405,12 +472,17 @@ export class PosCartService {
               variantId: resolvedVariantId,
               lotId: alloc.lotId ?? null,
               uomId,
+              parentLineId: dto.parentLineId ?? null,
               quantity: lineQty,
               unitPrice,
               discountAmount,
               taxRate: pricing.taxRate,
               taxAmount,
               subtotal: lineSubtotal,
+              packagingFee: unitPackagingFee * lineQty,
+              kitchenStatus: 'UNSENT',
+              kitchenNotes: dto.kitchenNotes ?? null,
+              batchRound: nextBatchRound,
               notes: dto.notes ?? null,
             },
           });
@@ -437,7 +509,9 @@ export class PosCartService {
       });
 
       const discountAmount = dto.discountAmount ?? 0;
-      const unitPrice = Math.max(0, pricing.unitPriceWithMarkup + variantExtraPrice);
+      const unitPrice = outletPriceOverride
+        ? Math.max(0, Number(outletPriceOverride.sellingPrice) + variantExtraPrice)
+        : Math.max(0, pricing.unitPriceWithMarkup + variantExtraPrice);
       const lineSubtotal = Math.max(0, unitPrice * quantity - discountAmount);
       const taxAmount = pricing.taxRate > 0 ? lineSubtotal * (pricing.taxRate / 100) : 0;
 
@@ -448,6 +522,8 @@ export class PosCartService {
           variantId: resolvedVariantId,
           lotId: null,
           uomId,
+          kitchenStatus: 'UNSENT',
+          parentLineId: dto.parentLineId ?? null,
         },
       });
 
@@ -466,7 +542,9 @@ export class PosCartService {
             taxRate: pricing.taxRate,
             taxAmount: updatedTax,
             subtotal: updatedSubtotal,
+            packagingFee: unitPackagingFee * updatedQty,
             notes: dto.notes ?? existingLine.notes,
+            kitchenNotes: dto.kitchenNotes ?? existingLine.kitchenNotes,
           },
         });
       } else {
@@ -477,18 +555,22 @@ export class PosCartService {
             variantId: resolvedVariantId,
             lotId: null,
             uomId,
+            parentLineId: dto.parentLineId ?? null,
             quantity,
             unitPrice,
             discountAmount,
             taxRate: pricing.taxRate,
             taxAmount,
             subtotal: lineSubtotal,
+            packagingFee: unitPackagingFee * quantity,
+            kitchenStatus: 'UNSENT',
+            kitchenNotes: dto.kitchenNotes ?? null,
+            batchRound: nextBatchRound,
             notes: dto.notes ?? null,
           },
         });
       }
     }
-
 
     return this.getCartById(organizationId, cartId);
   }
@@ -517,6 +599,38 @@ export class PosCartService {
     });
     if (!line) {
       throw new NotFoundException('Cart line item not found');
+    }
+
+    // Protect lines already sent to kitchen (M12-014)
+    if (line.kitchenStatus && line.kitchenStatus !== 'UNSENT') {
+      if (dto.quantity !== undefined && dto.quantity < line.quantity) {
+        throw new BadRequestException(
+          'Pesanan ini sudah dikirim ke dapur (Terkunci). Pengurangan atau pembatalan item wajib melalui Void Supervisor.',
+        );
+      }
+      if (dto.quantity !== undefined && dto.quantity > line.quantity) {
+        // Automatically add the additional delta as a new UNSENT line for the next kitchen round!
+        const deltaQty = dto.quantity - line.quantity;
+        return this.addItemToCart(organizationId, cashierUserId, cartId, {
+          productId: line.productId,
+          variantId: line.variantId ?? undefined,
+          lotId: line.lotId ?? undefined,
+          uomId: line.uomId,
+          quantity: deltaQty,
+          parentLineId: line.parentLineId ?? undefined,
+          kitchenNotes: dto.kitchenNotes ?? line.kitchenNotes ?? undefined,
+          notes: dto.notes ?? line.notes ?? undefined,
+        });
+      }
+      // Allow updating notes/discount only if quantity isn't reduced
+      await this.db.posCartLine.update({
+        where: { id: lineId },
+        data: {
+          notes: dto.notes !== undefined ? dto.notes : line.notes,
+          kitchenNotes: dto.kitchenNotes !== undefined ? dto.kitchenNotes : line.kitchenNotes,
+        },
+      });
+      return this.getCartById(organizationId, cartId);
     }
 
     const newQty = dto.quantity !== undefined ? Math.max(0.0001, dto.quantity) : line.quantity;
@@ -569,9 +683,20 @@ export class PosCartService {
       quantity: newQty,
     });
 
-    const unitPrice = pricing.unitPriceWithMarkup;
+    const outletPriceOverride = await this.db.productOutletPrice.findFirst({
+      where: {
+        outletId: cart.outletId,
+        productId: line.productId,
+        variantId: line.variantId ?? null,
+      },
+    });
+
+    const unitPrice = outletPriceOverride
+      ? Number(outletPriceOverride.sellingPrice)
+      : pricing.unitPriceWithMarkup;
     const subtotal = Math.max(0, unitPrice * newQty - newDiscount);
     const taxAmount = pricing.taxRate > 0 ? subtotal * (pricing.taxRate / 100) : 0;
+    const unitPackagingFee = Number(line.product.takeawayPackagingFee || 0);
 
     await this.db.posCartLine.update({
       where: { id: lineId },
@@ -584,10 +709,12 @@ export class PosCartService {
         taxRate: pricing.taxRate,
         taxAmount,
         subtotal,
+        packagingFee: unitPackagingFee * newQty,
+        parentLineId: dto.parentLineId !== undefined ? dto.parentLineId : line.parentLineId,
+        kitchenNotes: dto.kitchenNotes !== undefined ? dto.kitchenNotes : line.kitchenNotes,
         notes: dto.notes !== undefined ? dto.notes : line.notes,
       },
     });
-
 
     return this.getCartById(organizationId, cartId);
   }
@@ -609,6 +736,24 @@ export class PosCartService {
       throw new NotFoundException('Cart line item not found');
     }
 
+    if (line.kitchenStatus && line.kitchenStatus !== 'UNSENT') {
+      throw new BadRequestException(
+        'Item ini sudah dikirim ke dapur (Terkunci) dan tidak dapat dihapus langsung. Gunakan Void Supervisor.',
+      );
+    }
+
+    // Also remove any UNSENT child add-on lines attached to this parent line
+    const childLines = await this.db.posCartLine.findMany({
+      where: { cartId, parentLineId: lineId, kitchenStatus: 'UNSENT' },
+    });
+    for (const child of childLines) {
+      await this.inventoryService.releaseReservation(organizationId, {
+        cartId,
+        productId: child.productId,
+      });
+      await this.db.posCartLine.delete({ where: { id: child.id } });
+    }
+
     // Release reservation
     await this.inventoryService.releaseReservation(organizationId, {
       cartId,
@@ -621,6 +766,15 @@ export class PosCartService {
   }
 
   async clearCart(organizationId: string, _cashierUserId: string, cartId: string) {
+    const sentLinesCount = await this.db.posCartLine.count({
+      where: { cartId, kitchenStatus: { not: 'UNSENT' } },
+    });
+    if (sentLinesCount > 0) {
+      throw new BadRequestException(
+        'Keranjang memiliki item yang sudah dikirim ke dapur (Open Bill). Tidak dapat mengosongkan keranjang tanpa proses Void.',
+      );
+    }
+
     // Release all reservations for this cart
     await this.inventoryService.releaseReservation(organizationId, { cartId });
 
@@ -1279,6 +1433,12 @@ export class PosCartService {
     query?: string,
     categoryId?: string,
   ) {
+    const warehouse = await this.db.warehouse.findFirst({
+      where: { id: warehouseId, organizationId },
+      select: { id: true, outletId: true },
+    });
+    const outletId = warehouse?.outletId ?? null;
+
     const where: any = {
       organizationId,
       isArchived: false,
@@ -1315,6 +1475,30 @@ export class PosCartService {
           where: { warehouseId },
           select: { sellingPrice: true },
         },
+        ...(outletId
+          ? {
+              outletPrices: {
+                where: { outletId, variantId: null },
+                select: { sellingPrice: true, isSoldOut: true },
+              },
+            }
+          : {}),
+        bomParent: {
+          include: {
+            items: {
+              include: {
+                product: {
+                  include: {
+                    stockBalances: {
+                      where: { warehouseId },
+                      select: { qtyAvailable: true, qtyOnHand: true },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
         comboItems: {
           include: {
             componentProduct: {
@@ -1332,27 +1516,30 @@ export class PosCartService {
           },
         },
       },
-      take: 50,
+      take: 60,
       orderBy: { name: 'asc' },
     });
 
-    return products.map((p) => {
+    return products.map((p: any) => {
+      const outletPriceRow = p.outletPrices?.[0];
       const warehousePrice = p.warehouseSettings[0]?.sellingPrice;
       const activeSellingPrice =
-        warehousePrice !== undefined && warehousePrice !== null
+        outletPriceRow?.sellingPrice !== undefined && outletPriceRow?.sellingPrice !== null
+          ? Number(outletPriceRow.sellingPrice)
+          : warehousePrice !== undefined && warehousePrice !== null
           ? Number(warehousePrice)
           : Number(p.baseSellingPrice);
 
-      let totalQtyOnHand = p.stockBalances.reduce((sum, b) => sum + b.qtyOnHand, 0);
-      let totalQtyReserved = p.stockBalances.reduce((sum, b) => sum + b.qtyReserved, 0);
-      let totalQtyAvailable = p.stockBalances.reduce((sum, b) => sum + b.qtyAvailable, 0);
+      let totalQtyOnHand = p.stockBalances.reduce((sum: number, b: any) => sum + b.qtyOnHand, 0);
+      let totalQtyReserved = p.stockBalances.reduce((sum: number, b: any) => sum + b.qtyReserved, 0);
+      let totalQtyAvailable = p.stockBalances.reduce((sum: number, b: any) => sum + b.qtyAvailable, 0);
 
       if (p.type === 'COMBO' && p.comboItems && p.comboItems.length > 0) {
-        const comboBottlenecks = p.comboItems.map((ci) => {
+        const comboBottlenecks = p.comboItems.map((ci: any) => {
           const compBalances = ci.componentProduct?.stockBalances || [];
-          const compAvailable = compBalances.reduce((s, b) => s + b.qtyAvailable, 0);
-          const compOnHand = compBalances.reduce((s, b) => s + b.qtyOnHand, 0);
-          const compReserved = compBalances.reduce((s, b) => s + b.qtyReserved, 0);
+          const compAvailable = compBalances.reduce((s: number, b: any) => s + b.qtyAvailable, 0);
+          const compOnHand = compBalances.reduce((s: number, b: any) => s + b.qtyOnHand, 0);
+          const compReserved = compBalances.reduce((s: number, b: any) => s + b.qtyReserved, 0);
           const reqQty = ci.quantity > 0 ? ci.quantity : 1;
           return {
             available: Math.floor(compAvailable / reqQty),
@@ -1360,9 +1547,26 @@ export class PosCartService {
             reserved: Math.floor(compReserved / reqQty),
           };
         });
-        totalQtyAvailable = comboBottlenecks.length > 0 ? Math.max(0, Math.min(...comboBottlenecks.map((c) => c.available))) : 0;
-        totalQtyOnHand = comboBottlenecks.length > 0 ? Math.max(0, Math.min(...comboBottlenecks.map((c) => c.onHand))) : 0;
-        totalQtyReserved = comboBottlenecks.length > 0 ? Math.max(0, Math.min(...comboBottlenecks.map((c) => c.reserved))) : 0;
+        totalQtyAvailable = comboBottlenecks.length > 0 ? Math.max(0, Math.min(...comboBottlenecks.map((c: any) => c.available))) : 0;
+        totalQtyOnHand = comboBottlenecks.length > 0 ? Math.max(0, Math.min(...comboBottlenecks.map((c: any) => c.onHand))) : 0;
+        totalQtyReserved = comboBottlenecks.length > 0 ? Math.max(0, Math.min(...comboBottlenecks.map((c: any) => c.reserved))) : 0;
+      }
+
+      // If product has an active KIT BoM (masak dadakan), compute estimated portions from raw materials
+      const kitBom =
+        p.bomParent && p.bomParent.bomType === 'KIT' && p.bomParent.isActive ? p.bomParent : null;
+      let hasActiveKitBom = false;
+      let estimatedKitPortions: number | null = null;
+      if (kitBom && kitBom.items && kitBom.items.length > 0) {
+        hasActiveKitBom = true;
+        const yieldQty = Number(kitBom.yieldQuantity || 1);
+        const batchBottlenecks = kitBom.items.map((bi: any) => {
+          const rawBalances = bi.product?.stockBalances || [];
+          const rawAvail = rawBalances.reduce((s: number, b: any) => s + (b.qtyAvailable ?? b.qtyOnHand ?? 0), 0);
+          const reqQty = Number(bi.quantity || 1);
+          return reqQty > 0 ? Math.floor(rawAvail / reqQty) : 0;
+        });
+        estimatedKitPortions = Math.max(0, Math.min(...batchBottlenecks)) * yieldQty;
       }
 
       return {
@@ -1372,15 +1576,22 @@ export class PosCartService {
         sku: p.sku,
         barcode: p.barcode,
         type: p.type,
+        isAddon: Boolean(p.isAddon),
+        takeawayPackagingFee: Number(p.takeawayPackagingFee || 0),
+        isSoldOut: Boolean(outletPriceRow?.isSoldOut),
+        hasActiveKitBom,
+        estimatedKitPortions,
         category: p.category,
         baseUom: p.baseUom,
         baseSellingPrice: p.baseSellingPrice,
         activeSellingPrice,
-        isWarehousePriceOverride: warehousePrice !== undefined && warehousePrice !== null,
+        isWarehousePriceOverride:
+          (outletPriceRow?.sellingPrice !== undefined && outletPriceRow?.sellingPrice !== null) ||
+          (warehousePrice !== undefined && warehousePrice !== null),
         stock: {
-          qtyOnHand: totalQtyOnHand,
+          qtyOnHand: hasActiveKitBom && estimatedKitPortions !== null ? estimatedKitPortions : totalQtyOnHand,
           qtyReserved: totalQtyReserved,
-          qtyAvailable: totalQtyAvailable,
+          qtyAvailable: hasActiveKitBom && estimatedKitPortions !== null ? estimatedKitPortions : totalQtyAvailable,
         },
       };
     });
@@ -1696,16 +1907,43 @@ export class PosCartService {
   // -------------------------------------------------------------------------
 
   async formatCartResponse(cart: any) {
+    // Ensure outlet & table are available when needed
+    const outlet =
+      cart.outlet ??
+      (cart.outletId
+        ? await this.db.outlet.findUnique({ where: { id: cart.outletId } })
+        : null);
+    const isRestaurantOutlet = outlet?.outletType === 'RESTAURANT';
+
     let rawSubtotal = 0;
     let manualLineDiscount = 0;
-    let totalTax = 0;
+    let baseLinesTax = 0;
     let totalItemsCount = 0;
+    let unsentItemsCount = 0;
+    let sentItemsCount = 0;
+    let maxBatchRound = 1;
 
     const candidateLines = (cart.lines ?? []).map((l: any) => {
       rawSubtotal += l.subtotal;
       manualLineDiscount += l.discountAmount;
-      totalTax += l.taxAmount;
+      baseLinesTax += l.taxAmount;
       totalItemsCount += l.quantity;
+
+      const kStatus = l.kitchenStatus ?? 'UNSENT';
+      if (kStatus === 'UNSENT') {
+        unsentItemsCount += l.quantity;
+      } else if (kStatus !== 'VOIDED') {
+        sentItemsCount += l.quantity;
+      }
+      if (l.batchRound && l.batchRound > maxBatchRound) {
+        maxBatchRound = l.batchRound;
+      }
+
+      const linePackagingFee = Number(
+        l.packagingFee !== undefined && l.packagingFee !== null
+          ? l.packagingFee
+          : Number(l.product?.takeawayPackagingFee || 0) * l.quantity,
+      );
 
       return {
         id: l.id,
@@ -1725,6 +1963,12 @@ export class PosCartService {
         uom: l.uom || (l.product?.baseUom ? { id: l.product.baseUom.id, name: l.product.baseUom.name, code: l.product.baseUom.code } : undefined),
         product: l.product,
         categoryId: l.product?.categoryId,
+        isAddon: Boolean(l.product?.isAddon),
+        parentLineId: l.parentLineId ?? null,
+        packagingFee: linePackagingFee,
+        kitchenStatus: kStatus,
+        kitchenNotes: l.kitchenNotes ?? null,
+        batchRound: l.batchRound ?? 1,
         quantity: l.quantity,
         unitPrice: l.unitPrice,
         discountAmount: l.discountAmount,
@@ -1802,7 +2046,49 @@ export class PosCartService {
 
     const totalDiscount = manualLineDiscount + promoResult.totalDiscount + loyaltyDiscount + cartManualDiscount;
     const netSubtotal = Math.max(0, rawSubtotal - promoResult.totalDiscount - loyaltyDiscount - cartManualDiscount);
-    const grandTotal = netSubtotal + totalTax;
+
+    // 4. Restaurant-Specific Charges (Zero Retail Regression: only active when outletType === 'RESTAURANT')
+    const diningType = cart.diningType ?? 'DINE_IN';
+    let packagingFeeTotal = 0;
+    let activeServiceChargeRate = 0;
+    let serviceChargeAmount = 0;
+    let totalTax = baseLinesTax;
+
+    if (isRestaurantOutlet) {
+      // 4a. Takeaway Packaging Fee (active for TAKE_AWAY or DELIVERY unless SalesChannel already folded it into base price)
+      const channelFoldsPackaging = cart.salesChannel?.basePriceMode === 'BASE_PLUS_TAKEAWAY_FEE';
+      if ((diningType === 'TAKE_AWAY' || diningType === 'DELIVERY') && !channelFoldsPackaging) {
+        packagingFeeTotal = candidateLines.reduce(
+          (sum: number, l: any) => (l.kitchenStatus === 'VOIDED' ? sum : sum + Number(l.packagingFee || 0)),
+          0,
+        );
+      }
+
+      // 4b. Service Charge (respects enableServiceCharge, serviceChargeRate, and serviceChargeScope)
+      if (outlet?.enableServiceCharge && Number(outlet?.serviceChargeRate || 0) > 0) {
+        const scope = outlet.serviceChargeScope ?? 'DINE_IN_ONLY';
+        const isEligibleDiningType =
+          scope === 'DINE_IN_AND_TAKEAWAY'
+            ? diningType === 'DINE_IN' || diningType === 'TAKE_AWAY'
+            : diningType === 'DINE_IN';
+        if (isEligibleDiningType) {
+          activeServiceChargeRate = Number(outlet.serviceChargeRate);
+          serviceChargeAmount = netSubtotal * (activeServiceChargeRate / 100);
+        }
+      }
+
+      // 4c. Tax Calculation Base (AFTER_SERVICE_CHARGE vs BEFORE_SERVICE_CHARGE)
+      const taxBaseMode = outlet?.taxCalculationBase ?? 'AFTER_SERVICE_CHARGE';
+      if (taxBaseMode === 'AFTER_SERVICE_CHARGE' && serviceChargeAmount > 0 && rawSubtotal > 0) {
+        // Effective tax rate across lines
+        const effectiveTaxRate = (baseLinesTax / rawSubtotal) * 100;
+        if (effectiveTaxRate > 0) {
+          totalTax = baseLinesTax + serviceChargeAmount * (effectiveTaxRate / 100);
+        }
+      }
+    }
+
+    const grandTotal = netSubtotal + packagingFeeTotal + serviceChargeAmount + totalTax;
 
     return {
       id: cart.id,
@@ -1811,8 +2097,26 @@ export class PosCartService {
       posSessionId: cart.posSessionId,
       warehouseId: cart.warehouseId,
       outletId: cart.outletId,
+      outletType: outlet?.outletType ?? 'RETAIL',
+      restaurantPaymentTiming: outlet?.restaurantPaymentTiming ?? 'PAY_LATER',
       registerId: cart.registerId,
       cashierUserId: cart.cashierUserId,
+      diningType,
+      tableId: cart.tableId ?? null,
+      table: cart.table
+        ? {
+            id: cart.table.id,
+            name: cart.table.name,
+            capacity: cart.table.capacity,
+            status: cart.table.status,
+            sectionName: cart.table.section?.name ?? null,
+            occupiedSince: cart.table.occupiedSince ?? null,
+          }
+        : null,
+      guestCount: cart.guestCount ?? null,
+      customerName: cart.customerName ?? null,
+      waiterUserId: cart.waiterUserId ?? null,
+      waiter: cart.waiter ?? null,
       voucherCode: cart.voucherCode ?? null,
       loyaltyPointsRedeemed: cart.loyaltyPointsRedeemed ?? 0,
       customer: cart.customer
@@ -1825,19 +2129,33 @@ export class PosCartService {
           }
         : null,
       salesChannel: cart.salesChannel
-        ? { id: cart.salesChannel.id, name: cart.salesChannel.name, code: cart.salesChannel.code }
+        ? {
+            id: cart.salesChannel.id,
+            name: cart.salesChannel.name,
+            code: cart.salesChannel.code,
+            basePriceMode: cart.salesChannel.basePriceMode ?? 'STANDARD',
+          }
         : null,
       notes: cart.notes,
       lines: enrichedLines,
       subtotal: Number(rawSubtotal.toFixed(4)),
       discountTotal: Number(totalDiscount.toFixed(4)),
+      packagingFeeTotal: Number(packagingFeeTotal.toFixed(4)),
+      serviceChargeRate: Number(activeServiceChargeRate.toFixed(2)),
+      serviceChargeAmount: Number(serviceChargeAmount.toFixed(4)),
+      taxCalculationBase: outlet?.taxCalculationBase ?? 'AFTER_SERVICE_CHARGE',
       taxTotal: Number(totalTax.toFixed(4)),
       grandTotal: Number(grandTotal.toFixed(4)),
       manualDiscount: Number(cartManualDiscount.toFixed(4)),
       manualDiscountReason: manualDiscountReason,
+      unsentItemsCount,
+      sentItemsCount,
+      maxBatchRound,
       summary: {
         lineCount: candidateLines.length,
         totalItemsCount,
+        unsentItemsCount,
+        sentItemsCount,
         subtotalGross: Number(rawSubtotal.toFixed(4)),
         subtotal: Number(rawSubtotal.toFixed(4)),
         lineDiscountTotal: Number((promoResult.totalLineDiscount || 0).toFixed(4)),
@@ -1848,6 +2166,10 @@ export class PosCartService {
         promotionDiscount: Number(promoResult.totalDiscount.toFixed(4)),
         loyaltyDiscount: Number(loyaltyDiscount.toFixed(4)),
         totalDiscount: Number(totalDiscount.toFixed(4)),
+        packagingFeeTotal: Number(packagingFeeTotal.toFixed(4)),
+        serviceChargeRate: Number(activeServiceChargeRate.toFixed(2)),
+        serviceChargeAmount: Number(serviceChargeAmount.toFixed(4)),
+        taxCalculationBase: outlet?.taxCalculationBase ?? 'AFTER_SERVICE_CHARGE',
         totalTax: Number(totalTax.toFixed(4)),
         grandTotal: Number(grandTotal.toFixed(4)),
       },
@@ -1856,6 +2178,749 @@ export class PosCartService {
       headerDiscounts: promoResult.headerDiscounts,
       createdAt: cart.createdAt,
       updatedAt: cart.updatedAt,
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // RESTAURANT POS OPERATIONS: CONTEXT, TABLE BILLS, SEND TO KITCHEN & GUEST CHECK (M12-012 .. M12-015)
+  // -------------------------------------------------------------------------
+
+  async updateRestaurantContext(
+    organizationId: string,
+    actorUserId: string,
+    cartId: string,
+    dto: UpdateCartRestaurantContextDto,
+  ) {
+    const cart = await this.db.posCart.findFirst({
+      where: { id: cartId, organizationId, status: { in: ['ACTIVE', 'HOLD'] } },
+      include: { outlet: true, table: true },
+    });
+    if (!cart) {
+      throw new NotFoundException('Active cart not found');
+    }
+
+    const newDiningType = dto.diningType ?? cart.diningType;
+    const newTableId =
+      newDiningType !== 'DINE_IN'
+        ? null
+        : dto.tableId !== undefined
+        ? dto.tableId || null
+        : cart.tableId;
+
+    if (newTableId && newTableId !== cart.tableId) {
+      const targetTable = await this.db.restaurantTable.findFirst({
+        where: { id: newTableId, organizationId, outletId: cart.outletId, isActive: true },
+      });
+      if (!targetTable) {
+        throw new BadRequestException('Meja restoran tidak ditemukan di cabang ini.');
+      }
+    }
+
+    await this.db.posCart.update({
+      where: { id: cartId },
+      data: {
+        diningType: newDiningType,
+        tableId: newTableId,
+        guestCount: dto.guestCount !== undefined ? dto.guestCount : cart.guestCount,
+        customerName: dto.customerName !== undefined ? dto.customerName : cart.customerName,
+        waiterUserId: dto.waiterUserId !== undefined ? dto.waiterUserId : (cart.waiterUserId ?? actorUserId),
+        notes: dto.notes !== undefined ? dto.notes : cart.notes,
+      },
+    });
+
+    return this.getCartById(organizationId, cartId);
+  }
+
+  async listRestaurantTablesForPos(organizationId: string, outletId: string) {
+    const sections = await this.db.restaurantSection.findMany({
+      where: { organizationId, outletId, isActive: true },
+      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+      include: {
+        tables: {
+          where: { isActive: true },
+          orderBy: { name: 'asc' },
+        },
+      },
+    });
+
+    // Find all open carts (ACTIVE or HOLD) linked to tables in this outlet
+    const openTableCarts = await this.db.posCart.findMany({
+      where: {
+        organizationId,
+        outletId,
+        tableId: { not: null },
+        status: { in: ['ACTIVE', 'HOLD'] },
+      },
+      include: {
+        lines: { include: { product: true } },
+        waiter: { select: { id: true, displayName: true } },
+        customer: { select: { id: true, name: true } },
+      },
+      orderBy: { updatedAt: 'desc' },
+    });
+
+    // Find all open SalesOrders (DRAFT + ORDERED / SERVED) linked to tables in this outlet
+    const openTableOrders = await this.db.salesOrder.findMany({
+      where: {
+        organizationId,
+        outletId,
+        tableId: { not: null },
+        status: 'DRAFT',
+      },
+      include: {
+        kitchenTickets: {
+          select: { id: true, ticketNumber: true, roundNumber: true, items: { select: { id: true, status: true } } },
+        },
+      },
+    });
+
+    const cartByTableId = new Map<string, any>();
+    for (const c of openTableCarts) {
+      if (c.tableId && !cartByTableId.has(c.tableId)) {
+        cartByTableId.set(c.tableId, c);
+      }
+    }
+
+    const orderByTableId = new Map<string, any>();
+    for (const o of openTableOrders) {
+      if (o.tableId && !orderByTableId.has(o.tableId)) {
+        orderByTableId.set(o.tableId, o);
+      }
+    }
+
+    const nowMs = Date.now();
+    const enrichedSections = await Promise.all(
+      sections.map(async (sec) => {
+        const tables = await Promise.all(
+          sec.tables.map(async (t) => {
+            const tableCart = cartByTableId.get(t.id);
+            const tableOrder = orderByTableId.get(t.id);
+            let cartSummary: any = null;
+            if (tableCart) {
+              const formatted = await this.formatCartResponse(tableCart);
+              cartSummary = {
+                cartId: formatted.id,
+                cartNumber: formatted.cartNumber,
+                guestCount: formatted.guestCount ?? 1,
+                customerName: formatted.customerName || formatted.customer?.name || null,
+                waiterName: formatted.waiter?.displayName || null,
+                grandTotal: formatted.grandTotal,
+                lineCount: formatted.summary.lineCount,
+                unsentItemsCount: formatted.unsentItemsCount,
+                sentItemsCount: formatted.sentItemsCount,
+                maxBatchRound: formatted.maxBatchRound,
+              };
+            }
+            const occupiedSince = t.occupiedSince || tableOrder?.createdAt || (tableCart?.lines?.length > 0 ? tableCart.createdAt : null);
+            const occupiedMinutes = occupiedSince
+              ? Math.max(0, Math.floor((nowMs - new Date(occupiedSince).getTime()) / 60000))
+              : 0;
+
+            return {
+              ...t,
+              occupiedMinutes,
+              activeCart: cartSummary,
+              activeOrder: tableOrder
+                ? {
+                    id: tableOrder.id,
+                    orderNumber: tableOrder.orderNumber,
+                    tableOrderStatus: tableOrder.tableOrderStatus,
+                    totalAmount: tableOrder.totalAmount,
+                    tickets: tableOrder.kitchenTickets,
+                  }
+                : null,
+            };
+          }),
+        );
+        return {
+          ...sec,
+          tables,
+        };
+      }),
+    );
+
+    return enrichedSections;
+  }
+
+  async openOrSwitchTableCart(
+    organizationId: string,
+    actorUserId: string,
+    dto: OpenTableCartDto,
+  ) {
+    const table = await this.db.restaurantTable.findFirst({
+      where: { id: dto.tableId, organizationId, isActive: true },
+      include: { section: true, outlet: true },
+    });
+    if (!table) {
+      throw new NotFoundException('Meja restoran tidak ditemukan');
+    }
+
+    // Resolve POS Session: use dto.posSessionId or find an open session at this outlet
+    let session = dto.posSessionId
+      ? await this.db.posSession.findFirst({
+          where: { id: dto.posSessionId, organizationId, status: 'OPEN' },
+        })
+      : null;
+
+    if (!session) {
+      session = await this.db.posSession.findFirst({
+        where: { organizationId, outletId: table.outletId, status: 'OPEN' },
+        orderBy: { openedAt: 'desc' },
+      });
+    }
+
+    if (!session) {
+      throw new BadRequestException(
+        'Belum ada Shift Kasir (POS Session) yang aktif di cabang restoran ini. Kasir wajib membuka shift terlebih dahulu.',
+      );
+    }
+
+    // Hold any other ACTIVE cart in this session that is NOT for this table
+    const otherActiveCarts = await this.db.posCart.findMany({
+      where: {
+        organizationId,
+        posSessionId: session.id,
+        status: 'ACTIVE',
+        NOT: { tableId: table.id },
+      },
+      include: { lines: true },
+    });
+
+    for (const oc of otherActiveCarts) {
+      if (oc.lines.length === 0 && !oc.tableId) {
+        await this.db.posCart.delete({ where: { id: oc.id } });
+      } else {
+        await this.db.posCart.update({
+          where: { id: oc.id },
+          data: { status: 'HOLD' },
+        });
+      }
+    }
+
+    // Check if there is already an ACTIVE or HOLD cart for this table
+    const existingTableCart = await this.db.posCart.findFirst({
+      where: {
+        organizationId,
+        outletId: table.outletId,
+        tableId: table.id,
+        status: { in: ['ACTIVE', 'HOLD'] },
+      },
+      orderBy: { updatedAt: 'desc' },
+    });
+
+    if (existingTableCart) {
+      await this.db.posCart.update({
+        where: { id: existingTableCart.id },
+        data: {
+          status: 'ACTIVE',
+          posSessionId: session.id,
+          diningType: 'DINE_IN',
+          guestCount: dto.guestCount ?? existingTableCart.guestCount ?? 2,
+          customerName: dto.customerName ?? existingTableCart.customerName,
+          waiterUserId: existingTableCart.waiterUserId ?? actorUserId,
+        },
+      });
+      return this.getCartById(organizationId, existingTableCart.id);
+    }
+
+    // Otherwise create a new cart bound to this table
+    const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const cartCount = await this.db.posCart.count({
+      where: {
+        organizationId,
+        createdAt: { gte: new Date(new Date().setHours(0, 0, 0, 0)) },
+      },
+    });
+    const cartNumber = `CART-${dateStr}-${(cartCount + 1).toString().padStart(4, '0')}`;
+
+    const newCart = await this.db.posCart.create({
+      data: {
+        organizationId,
+        outletId: table.outletId,
+        warehouseId: session.warehouseId,
+        registerId: session.registerId,
+        cashierUserId: session.cashierUserId,
+        waiterUserId: actorUserId,
+        posSessionId: session.id,
+        cartNumber,
+        status: 'ACTIVE',
+        diningType: 'DINE_IN',
+        tableId: table.id,
+        guestCount: dto.guestCount ?? Math.min(2, table.capacity || 2),
+        customerName: dto.customerName ?? null,
+        salesChannelId: dto.salesChannelId ?? null,
+      },
+    });
+
+    if (table.status === 'CLEANING') {
+      await this.db.restaurantTable.update({
+        where: { id: table.id },
+        data: { status: 'AVAILABLE', occupiedSince: null, currentOrderId: null },
+      });
+    }
+
+    return this.getCartById(organizationId, newCart.id);
+  }
+
+  async sendCartToKitchen(
+    organizationId: string,
+    actorUserId: string,
+    cartId: string,
+  ) {
+    const cart = await this.db.posCart.findFirst({
+      where: { id: cartId, organizationId, status: { in: ['ACTIVE', 'HOLD'] } },
+      include: {
+        lines: {
+          include: {
+            product: {
+              include: {
+                baseUom: true,
+                bomParent: {
+                  include: { items: { include: { product: true } } },
+                },
+              },
+            },
+            variant: true,
+            uom: true,
+            lot: true,
+          },
+          orderBy: { createdAt: 'asc' },
+        },
+        outlet: true,
+        table: { include: { section: true } },
+        customer: { include: { memberLevel: true } },
+        salesChannel: true,
+      },
+    });
+
+    if (!cart) {
+      throw new NotFoundException('Keranjang pesanan tidak ditemukan');
+    }
+
+    const unsentLines = cart.lines.filter((l) => !l.kitchenStatus || l.kitchenStatus === 'UNSENT');
+    if (unsentLines.length === 0) {
+      throw new BadRequestException(
+        'Semua item di keranjang ini sudah dikirim ke dapur. Tambahkan menu baru terlebih dahulu untuk mengirim pesanan tambahan (Round berikutnya).',
+      );
+    }
+
+    if (cart.diningType === 'DINE_IN' && !cart.tableId) {
+      throw new BadRequestException(
+        'Untuk pesanan Makan di Tempat (Dine-in), pilih Nomor Meja terlebih dahulu sebelum mengirim pesanan ke dapur.',
+      );
+    }
+
+    // Format cart to get accurate totals (service charge, packaging fee, tax, etc.)
+    const formatted = await this.formatCartResponse(cart);
+
+    return this.db.$transaction(async (tx) => {
+      // 1. Find existing open SalesOrder for this table/cart if any
+      let openOrder: any = cart.table?.currentOrderId
+        ? await tx.salesOrder.findFirst({
+            where: { id: cart.table.currentOrderId, organizationId, status: 'DRAFT' },
+            include: { kitchenTickets: true },
+          })
+        : null;
+
+      if (!openOrder) {
+        openOrder = await tx.salesOrder.findFirst({
+          where: {
+            organizationId,
+            outletId: cart.outletId,
+            posSessionId: cart.posSessionId,
+            status: 'DRAFT',
+            ...(cart.tableId ? { tableId: cart.tableId } : { notes: { contains: cart.cartNumber } }),
+          },
+          include: { kitchenTickets: true },
+          orderBy: { createdAt: 'desc' },
+        });
+      }
+
+      const existingMaxRound =
+        openOrder?.kitchenTickets && openOrder.kitchenTickets.length > 0
+          ? Math.max(...openOrder.kitchenTickets.map((kt: any) => kt.roundNumber))
+          : 0;
+      const currentRound = existingMaxRound + 1;
+      const isAdditional = currentRound > 1;
+
+      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+
+      if (!openOrder) {
+        const orderCount = await tx.salesOrder.count({
+          where: {
+            organizationId,
+            createdAt: { gte: new Date(new Date().setHours(0, 0, 0, 0)) },
+          },
+        });
+        const orderNumber = `ORD-${dateStr}-${(orderCount + 1).toString().padStart(4, '0')}`;
+
+        openOrder = await tx.salesOrder.create({
+          data: {
+            organizationId,
+            outletId: cart.outletId,
+            warehouseId: cart.warehouseId,
+            registerId: cart.registerId,
+            posSessionId: cart.posSessionId,
+            cashierUserId: cart.cashierUserId,
+            waiterUserId: cart.waiterUserId ?? actorUserId,
+            customerId: cart.customerId,
+            salesChannelId: cart.salesChannelId,
+            orderNumber,
+            orderDate: new Date(),
+            status: 'DRAFT',
+            orderType: 'POS_DIRECT',
+            diningType: cart.diningType,
+            tableId: cart.tableId,
+            guestCount: cart.guestCount ?? 1,
+            customerName: cart.customerName ?? cart.customer?.name ?? null,
+            tableOrderStatus: 'ORDERED',
+            subtotal: formatted.subtotal,
+            discountAmount: formatted.discountTotal,
+            serviceChargeAmount: formatted.serviceChargeAmount,
+            packagingFeeAmount: formatted.packagingFeeTotal,
+            taxAmount: formatted.taxTotal,
+            roundingAmount: 0,
+            totalAmount: formatted.grandTotal,
+            paidAmount: 0,
+            changeAmount: 0,
+            paymentStatus: 'UNPAID',
+            notes: cart.notes ? `${cart.notes} [${cart.cartNumber}]` : `[${cart.cartNumber}]`,
+          },
+          include: { kitchenTickets: true },
+        });
+      } else {
+        openOrder = await tx.salesOrder.update({
+          where: { id: openOrder.id },
+          data: {
+            diningType: cart.diningType,
+            tableId: cart.tableId,
+            guestCount: cart.guestCount ?? openOrder.guestCount,
+            customerName: cart.customerName ?? openOrder.customerName,
+            tableOrderStatus: 'ORDERED',
+            subtotal: formatted.subtotal,
+            discountAmount: formatted.discountTotal,
+            serviceChargeAmount: formatted.serviceChargeAmount,
+            packagingFeeAmount: formatted.packagingFeeTotal,
+            taxAmount: formatted.taxTotal,
+            totalAmount: formatted.grandTotal,
+          },
+          include: { kitchenTickets: true },
+        });
+      }
+
+      // 2. Create SalesOrderLine records for the newly sent UNSENT lines & lock PosCartLines
+      // Map PosCartLine.id -> SalesOrderLine.id so child add-ons preserve parentLineId
+      const cartLineToOrderLineMap = new Map<string, string>();
+      const createdOrderLines: Array<{ orderLine: any; cartLine: any }> = [];
+
+      // First create main lines (without parentLineId)
+      const mainUnsent = unsentLines.filter((l) => !l.parentLineId);
+      const addonUnsent = unsentLines.filter((l) => !!l.parentLineId);
+
+      for (const cl of mainUnsent) {
+        const uomId = cl.uomId || cl.product.baseUomId;
+        const ol = await tx.salesOrderLine.create({
+          data: {
+            salesOrderId: openOrder.id,
+            productId: cl.productId,
+            variantId: cl.variantId ?? null,
+            lotId: cl.lotId ?? null,
+            uomId,
+            parentLineId: null,
+            quantity: cl.quantity,
+            unitPrice: cl.unitPrice,
+            unitCost: cl.product.basePurchasePrice,
+            discountAmount: cl.discountAmount,
+            packagingFee: cl.packagingFee ?? 0,
+            taxRate: cl.taxRate,
+            taxAmount: cl.taxAmount,
+            subtotal: cl.subtotal,
+            kitchenStatus: 'SENT',
+            kitchenNotes: cl.kitchenNotes ?? cl.notes ?? null,
+            batchRound: currentRound,
+            notes: cl.notes,
+          },
+        });
+        cartLineToOrderLineMap.set(cl.id, ol.id);
+        createdOrderLines.push({ orderLine: ol, cartLine: cl });
+
+        await tx.posCartLine.update({
+          where: { id: cl.id },
+          data: {
+            kitchenStatus: 'SENT',
+            batchRound: currentRound,
+          },
+        });
+      }
+
+      // Next create child add-on lines
+      for (const cl of addonUnsent) {
+        const uomId = cl.uomId || cl.product.baseUomId;
+        const mappedParentOrderLineId = cl.parentLineId
+          ? cartLineToOrderLineMap.get(cl.parentLineId) ?? null
+          : null;
+
+        const ol = await tx.salesOrderLine.create({
+          data: {
+            salesOrderId: openOrder.id,
+            productId: cl.productId,
+            variantId: cl.variantId ?? null,
+            lotId: cl.lotId ?? null,
+            uomId,
+            parentLineId: mappedParentOrderLineId,
+            quantity: cl.quantity,
+            unitPrice: cl.unitPrice,
+            unitCost: cl.product.basePurchasePrice,
+            discountAmount: cl.discountAmount,
+            packagingFee: cl.packagingFee ?? 0,
+            taxRate: cl.taxRate,
+            taxAmount: cl.taxAmount,
+            subtotal: cl.subtotal,
+            kitchenStatus: 'SENT',
+            kitchenNotes: cl.kitchenNotes ?? cl.notes ?? null,
+            batchRound: currentRound,
+            notes: cl.notes,
+          },
+        });
+        cartLineToOrderLineMap.set(cl.id, ol.id);
+        createdOrderLines.push({ orderLine: ol, cartLine: cl });
+
+        await tx.posCartLine.update({
+          where: { id: cl.id },
+          data: {
+            kitchenStatus: 'SENT',
+            batchRound: currentRound,
+          },
+        });
+      }
+
+      // 3. Update RestaurantTable status to OCCUPIED
+      if (cart.tableId) {
+        await tx.restaurantTable.update({
+          where: { id: cart.tableId },
+          data: {
+            status: 'OCCUPIED',
+            currentOrderId: openOrder.id,
+            occupiedSince: cart.table?.occupiedSince ?? new Date(),
+          },
+        });
+      }
+
+      // 4. Route newly sent lines to KitchenStations -> KitchenTickets
+      const stations = await tx.kitchenStation.findMany({
+        where: { organizationId, outletId: cart.outletId, isActive: true },
+        orderBy: { name: 'asc' },
+      });
+
+      const ancestorsMap = await this.restaurantService.buildCategoryAncestorsMap(organizationId);
+      const stationBuckets = new Map<string, { station: any; items: Array<{ orderLine: any; cartLine: any }> }>();
+
+      if (stations.length > 0) {
+        for (const st of stations) {
+          stationBuckets.set(st.id, { station: st, items: [] });
+        }
+
+        // Route main lines first, and keep track of which stations each parent cartLine went to
+        const parentStationsMap = new Map<string, string[]>();
+
+        for (const entry of createdOrderLines.filter((e) => !e.cartLine.parentLineId)) {
+          const matchedStationIds: string[] = [];
+          for (const st of stations) {
+            if (this.restaurantService.doesProductMatchStation(entry.cartLine.product, st, ancestorsMap).matched) {
+              stationBuckets.get(st.id)!.items.push(entry);
+              matchedStationIds.push(st.id);
+            }
+          }
+          // Fallback to first active station if unrouted so kitchen never misses an order
+          if (matchedStationIds.length === 0 && stations[0]) {
+            stationBuckets.get(stations[0].id)!.items.push(entry);
+            matchedStationIds.push(stations[0].id);
+          }
+          parentStationsMap.set(entry.cartLine.id, matchedStationIds);
+        }
+
+        // Route child Add-on lines to the same station(s) as their parent main dish
+        for (const entry of createdOrderLines.filter((e) => !!e.cartLine.parentLineId)) {
+          const targetStationIds =
+            (entry.cartLine.parentLineId && parentStationsMap.get(entry.cartLine.parentLineId)) ||
+            (stations[0] ? [stations[0].id] : []);
+          for (const stId of targetStationIds) {
+            stationBuckets.get(stId)?.items.push(entry);
+          }
+        }
+      }
+
+      const createdTickets: any[] = [];
+      let ticketCounter = await tx.kitchenTicket.count({
+        where: {
+          salesOrder: { organizationId },
+          createdAt: { gte: new Date(new Date().setHours(0, 0, 0, 0)) },
+        },
+      });
+
+      for (const [, bucket] of stationBuckets.entries()) {
+        if (bucket.items.length === 0) continue;
+        ticketCounter += 1;
+        const ticketNumber = `KT-${dateStr}-${ticketCounter.toString().padStart(4, '0')}`;
+
+        const ticket = await tx.kitchenTicket.create({
+          data: {
+            salesOrderId: openOrder.id,
+            stationId: bucket.station.id,
+            ticketNumber,
+            roundNumber: currentRound,
+            isAdditional,
+            items: {
+              create: bucket.items.map((item) => ({
+                salesOrderLineId: item.orderLine.id,
+                productId: item.cartLine.productId,
+                variantId: item.cartLine.variantId ?? null,
+                parentLineId: item.orderLine.parentLineId ?? null,
+                quantity: item.cartLine.quantity,
+                status: 'NEW',
+                notes: item.cartLine.kitchenNotes ?? item.cartLine.notes ?? null,
+              })),
+            },
+          },
+          include: {
+            station: { select: { id: true, name: true, code: true, stationType: true } },
+            items: true,
+          },
+        });
+        createdTickets.push(ticket);
+
+        // 5. If KitchenStation has deductTrigger === 'ON_SEND_ORDER', deduct KIT BoM raw ingredients immediately
+        if (bucket.station.deductTrigger === 'ON_SEND_ORDER') {
+          const targetWhId = bucket.station.warehouseId || cart.warehouseId;
+          for (const item of bucket.items) {
+            // Avoid double deduction if same SalesOrderLine routed to multiple stations
+            const alreadyDeducted = await tx.stockMovement.findFirst({
+              where: {
+                organizationId,
+                referenceType: 'KITCHEN_CONSUME',
+                referenceId: item.orderLine.id,
+              },
+            });
+            if (alreadyDeducted) continue;
+
+            const rawBom = item.cartLine.product?.bomParent;
+            const kitBom = rawBom && rawBom.bomType === 'KIT' && rawBom.isActive ? rawBom : null;
+            if (kitBom && kitBom.items && kitBom.items.length > 0) {
+              const yieldQty = Number(kitBom.yieldQuantity || 1);
+              for (const bomItem of kitBom.items) {
+                const rawQtyNeeded = (Number(bomItem.quantity || 0) / yieldQty) * Number(item.cartLine.quantity);
+                if (rawQtyNeeded <= 0) continue;
+                const rawCost = Number(bomItem.product?.basePurchasePrice || 0);
+
+                const rawBalance = await tx.stockBalance.findFirst({
+                  where: {
+                    organizationId,
+                    warehouseId: targetWhId,
+                    productId: bomItem.productId,
+                  },
+                  orderBy: { qtyOnHand: 'desc' },
+                });
+
+                if (rawBalance) {
+                  const newOnHand = rawBalance.qtyOnHand - rawQtyNeeded;
+                  await tx.stockBalance.update({
+                    where: { id: rawBalance.id },
+                    data: {
+                      qtyOnHand: newOnHand,
+                      qtyAvailable: newOnHand - rawBalance.qtyReserved,
+                    },
+                  });
+                }
+
+                await tx.stockMovement.create({
+                  data: {
+                    organizationId,
+                    warehouseId: targetWhId,
+                    productId: bomItem.productId,
+                    movementType: 'KITCHEN_CONSUME' as any,
+                    quantity: -Math.abs(rawQtyNeeded),
+                    unitCost: rawCost,
+                    totalCost: rawQtyNeeded * rawCost,
+                    referenceType: 'KITCHEN_CONSUME',
+                    referenceId: item.orderLine.id,
+                    notes: `Potong Resep BoM KiT (ON_SEND_ORDER) ${item.cartLine.product.name} x${item.cartLine.quantity} [${ticket.ticketNumber}]`,
+                    actorUserId,
+                  },
+                });
+              }
+            }
+          }
+        }
+      }
+
+      await this.audit.record({
+        organizationId,
+        actorUserId,
+        action: 'pos_cart.send_to_kitchen',
+        entityType: 'SalesOrder',
+        entityId: openOrder.id,
+        metadata: {
+          cartId: cart.id,
+          orderNumber: openOrder.orderNumber,
+          roundNumber: currentRound,
+          isAdditional,
+          sentLinesCount: unsentLines.length,
+          ticketsCount: createdTickets.length,
+        },
+      });
+
+      const updatedCart = await this.getCartById(organizationId, cartId);
+
+      return {
+        cart: updatedCart,
+        salesOrder: {
+          id: openOrder.id,
+          orderNumber: openOrder.orderNumber,
+          tableOrderStatus: openOrder.tableOrderStatus,
+        },
+        roundNumber: currentRound,
+        isAdditional,
+        sentItemsCount: unsentLines.length,
+        tickets: createdTickets,
+      };
+    });
+  }
+
+  async getGuestCheckBill(organizationId: string, cartId: string) {
+    const formatted = await this.getCartById(organizationId, cartId);
+    const outlet = await this.db.outlet.findFirst({
+      where: { id: formatted.outletId, organizationId },
+    });
+
+    const occupiedSince = formatted.table?.occupiedSince || formatted.createdAt;
+    const occupiedMinutes = occupiedSince
+      ? Math.max(1, Math.floor((Date.now() - new Date(occupiedSince).getTime()) / 60000))
+      : 1;
+
+    return {
+      isGuestCheck: true,
+      watermark: 'TAGIHAN SEMENTARA - BUKAN BUKTI BAYAR',
+      printedAt: new Date().toISOString(),
+      store: {
+        name: outlet?.name ?? 'RjPOS Restaurant',
+        address: outlet?.address ?? null,
+        phone: outlet?.phone ?? null,
+        receiptHeader: outlet?.promoBannerText ?? null,
+        receiptFooter: 'Silakan lakukan pembayaran di Kasir. Terima kasih!',
+      },
+      orderInfo: {
+        cartId: formatted.id,
+        cartNumber: formatted.cartNumber,
+        diningType: formatted.diningType,
+        tableName: formatted.table?.name ?? (formatted.diningType === 'TAKE_AWAY' ? 'Take-Away' : 'Delivery'),
+        sectionName: formatted.table?.sectionName ?? null,
+        guestCount: formatted.guestCount ?? 1,
+        customerName: formatted.customerName || formatted.customer?.name || 'Tamu Umum',
+        waiterName: formatted.waiter?.displayName ?? 'Waiter / Kasir',
+        occupiedMinutes,
+      },
+      lines: formatted.lines,
+      summary: formatted.summary,
     };
   }
 }

@@ -28,19 +28,23 @@ export type AggregatePosCartLine = {
 export type PosCartLineAvgAggregateOutputType = {
   quantity: number | null
   unitPrice: number | null
+  packagingFee: number | null
   discountAmount: number | null
   taxRate: number | null
   taxAmount: number | null
   subtotal: number | null
+  batchRound: number | null
 }
 
 export type PosCartLineSumAggregateOutputType = {
   quantity: number | null
   unitPrice: number | null
+  packagingFee: number | null
   discountAmount: number | null
   taxRate: number | null
   taxAmount: number | null
   subtotal: number | null
+  batchRound: number | null
 }
 
 export type PosCartLineMinAggregateOutputType = {
@@ -50,12 +54,17 @@ export type PosCartLineMinAggregateOutputType = {
   variantId: string | null
   lotId: string | null
   uomId: string | null
+  parentLineId: string | null
   quantity: number | null
   unitPrice: number | null
+  packagingFee: number | null
   discountAmount: number | null
   taxRate: number | null
   taxAmount: number | null
   subtotal: number | null
+  kitchenStatus: $Enums.LineKitchenStatus | null
+  kitchenNotes: string | null
+  batchRound: number | null
   notes: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -68,12 +77,17 @@ export type PosCartLineMaxAggregateOutputType = {
   variantId: string | null
   lotId: string | null
   uomId: string | null
+  parentLineId: string | null
   quantity: number | null
   unitPrice: number | null
+  packagingFee: number | null
   discountAmount: number | null
   taxRate: number | null
   taxAmount: number | null
   subtotal: number | null
+  kitchenStatus: $Enums.LineKitchenStatus | null
+  kitchenNotes: string | null
+  batchRound: number | null
   notes: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -86,12 +100,17 @@ export type PosCartLineCountAggregateOutputType = {
   variantId: number
   lotId: number
   uomId: number
+  parentLineId: number
   quantity: number
   unitPrice: number
+  packagingFee: number
   discountAmount: number
   taxRate: number
   taxAmount: number
   subtotal: number
+  kitchenStatus: number
+  kitchenNotes: number
+  batchRound: number
   notes: number
   createdAt: number
   updatedAt: number
@@ -102,19 +121,23 @@ export type PosCartLineCountAggregateOutputType = {
 export type PosCartLineAvgAggregateInputType = {
   quantity?: true
   unitPrice?: true
+  packagingFee?: true
   discountAmount?: true
   taxRate?: true
   taxAmount?: true
   subtotal?: true
+  batchRound?: true
 }
 
 export type PosCartLineSumAggregateInputType = {
   quantity?: true
   unitPrice?: true
+  packagingFee?: true
   discountAmount?: true
   taxRate?: true
   taxAmount?: true
   subtotal?: true
+  batchRound?: true
 }
 
 export type PosCartLineMinAggregateInputType = {
@@ -124,12 +147,17 @@ export type PosCartLineMinAggregateInputType = {
   variantId?: true
   lotId?: true
   uomId?: true
+  parentLineId?: true
   quantity?: true
   unitPrice?: true
+  packagingFee?: true
   discountAmount?: true
   taxRate?: true
   taxAmount?: true
   subtotal?: true
+  kitchenStatus?: true
+  kitchenNotes?: true
+  batchRound?: true
   notes?: true
   createdAt?: true
   updatedAt?: true
@@ -142,12 +170,17 @@ export type PosCartLineMaxAggregateInputType = {
   variantId?: true
   lotId?: true
   uomId?: true
+  parentLineId?: true
   quantity?: true
   unitPrice?: true
+  packagingFee?: true
   discountAmount?: true
   taxRate?: true
   taxAmount?: true
   subtotal?: true
+  kitchenStatus?: true
+  kitchenNotes?: true
+  batchRound?: true
   notes?: true
   createdAt?: true
   updatedAt?: true
@@ -160,12 +193,17 @@ export type PosCartLineCountAggregateInputType = {
   variantId?: true
   lotId?: true
   uomId?: true
+  parentLineId?: true
   quantity?: true
   unitPrice?: true
+  packagingFee?: true
   discountAmount?: true
   taxRate?: true
   taxAmount?: true
   subtotal?: true
+  kitchenStatus?: true
+  kitchenNotes?: true
+  batchRound?: true
   notes?: true
   createdAt?: true
   updatedAt?: true
@@ -265,12 +303,17 @@ export type PosCartLineGroupByOutputType = {
   variantId: string | null
   lotId: string | null
   uomId: string
+  parentLineId: string | null
   quantity: number
   unitPrice: number
+  packagingFee: number
   discountAmount: number
   taxRate: number
   taxAmount: number
   subtotal: number
+  kitchenStatus: $Enums.LineKitchenStatus
+  kitchenNotes: string | null
+  batchRound: number
   notes: string | null
   createdAt: Date
   updatedAt: Date
@@ -306,12 +349,17 @@ export type PosCartLineWhereInput = {
   variantId?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
   uomId?: Prisma.StringFilter<"PosCartLine"> | string
+  parentLineId?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
   quantity?: Prisma.FloatFilter<"PosCartLine"> | number
   unitPrice?: Prisma.FloatFilter<"PosCartLine"> | number
+  packagingFee?: Prisma.FloatFilter<"PosCartLine"> | number
   discountAmount?: Prisma.FloatFilter<"PosCartLine"> | number
   taxRate?: Prisma.FloatFilter<"PosCartLine"> | number
   taxAmount?: Prisma.FloatFilter<"PosCartLine"> | number
   subtotal?: Prisma.FloatFilter<"PosCartLine"> | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFilter<"PosCartLine"> | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
+  batchRound?: Prisma.IntFilter<"PosCartLine"> | number
   notes?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PosCartLine"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PosCartLine"> | Date | string
@@ -329,12 +377,17 @@ export type PosCartLineOrderByWithRelationInput = {
   variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   uomId?: Prisma.SortOrder
+  parentLineId?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  packagingFee?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
+  kitchenStatus?: Prisma.SortOrder
+  kitchenNotes?: Prisma.SortOrderInput | Prisma.SortOrder
+  batchRound?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -356,12 +409,17 @@ export type PosCartLineWhereUniqueInput = Prisma.AtLeast<{
   variantId?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
   uomId?: Prisma.StringFilter<"PosCartLine"> | string
+  parentLineId?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
   quantity?: Prisma.FloatFilter<"PosCartLine"> | number
   unitPrice?: Prisma.FloatFilter<"PosCartLine"> | number
+  packagingFee?: Prisma.FloatFilter<"PosCartLine"> | number
   discountAmount?: Prisma.FloatFilter<"PosCartLine"> | number
   taxRate?: Prisma.FloatFilter<"PosCartLine"> | number
   taxAmount?: Prisma.FloatFilter<"PosCartLine"> | number
   subtotal?: Prisma.FloatFilter<"PosCartLine"> | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFilter<"PosCartLine"> | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
+  batchRound?: Prisma.IntFilter<"PosCartLine"> | number
   notes?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PosCartLine"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PosCartLine"> | Date | string
@@ -379,12 +437,17 @@ export type PosCartLineOrderByWithAggregationInput = {
   variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   uomId?: Prisma.SortOrder
+  parentLineId?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  packagingFee?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
+  kitchenStatus?: Prisma.SortOrder
+  kitchenNotes?: Prisma.SortOrderInput | Prisma.SortOrder
+  batchRound?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -405,12 +468,17 @@ export type PosCartLineScalarWhereWithAggregatesInput = {
   variantId?: Prisma.StringNullableWithAggregatesFilter<"PosCartLine"> | string | null
   lotId?: Prisma.StringNullableWithAggregatesFilter<"PosCartLine"> | string | null
   uomId?: Prisma.StringWithAggregatesFilter<"PosCartLine"> | string
+  parentLineId?: Prisma.StringNullableWithAggregatesFilter<"PosCartLine"> | string | null
   quantity?: Prisma.FloatWithAggregatesFilter<"PosCartLine"> | number
   unitPrice?: Prisma.FloatWithAggregatesFilter<"PosCartLine"> | number
+  packagingFee?: Prisma.FloatWithAggregatesFilter<"PosCartLine"> | number
   discountAmount?: Prisma.FloatWithAggregatesFilter<"PosCartLine"> | number
   taxRate?: Prisma.FloatWithAggregatesFilter<"PosCartLine"> | number
   taxAmount?: Prisma.FloatWithAggregatesFilter<"PosCartLine"> | number
   subtotal?: Prisma.FloatWithAggregatesFilter<"PosCartLine"> | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusWithAggregatesFilter<"PosCartLine"> | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.StringNullableWithAggregatesFilter<"PosCartLine"> | string | null
+  batchRound?: Prisma.IntWithAggregatesFilter<"PosCartLine"> | number
   notes?: Prisma.StringNullableWithAggregatesFilter<"PosCartLine"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PosCartLine"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PosCartLine"> | Date | string
@@ -418,12 +486,17 @@ export type PosCartLineScalarWhereWithAggregatesInput = {
 
 export type PosCartLineCreateInput = {
   id?: string
+  parentLineId?: string | null
   quantity: number
   unitPrice?: number
+  packagingFee?: number
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
   subtotal?: number
+  kitchenStatus?: $Enums.LineKitchenStatus
+  kitchenNotes?: string | null
+  batchRound?: number
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -441,12 +514,17 @@ export type PosCartLineUncheckedCreateInput = {
   variantId?: string | null
   lotId?: string | null
   uomId: string
+  parentLineId?: string | null
   quantity: number
   unitPrice?: number
+  packagingFee?: number
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
   subtotal?: number
+  kitchenStatus?: $Enums.LineKitchenStatus
+  kitchenNotes?: string | null
+  batchRound?: number
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -454,12 +532,17 @@ export type PosCartLineUncheckedCreateInput = {
 
 export type PosCartLineUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  parentLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFieldUpdateOperationsInput | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchRound?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -477,12 +560,17 @@ export type PosCartLineUncheckedUpdateInput = {
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFieldUpdateOperationsInput | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchRound?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -495,12 +583,17 @@ export type PosCartLineCreateManyInput = {
   variantId?: string | null
   lotId?: string | null
   uomId: string
+  parentLineId?: string | null
   quantity: number
   unitPrice?: number
+  packagingFee?: number
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
   subtotal?: number
+  kitchenStatus?: $Enums.LineKitchenStatus
+  kitchenNotes?: string | null
+  batchRound?: number
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -508,12 +601,17 @@ export type PosCartLineCreateManyInput = {
 
 export type PosCartLineUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  parentLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFieldUpdateOperationsInput | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchRound?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -526,12 +624,17 @@ export type PosCartLineUncheckedUpdateManyInput = {
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFieldUpdateOperationsInput | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchRound?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -560,12 +663,17 @@ export type PosCartLineCountOrderByAggregateInput = {
   variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
+  parentLineId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  packagingFee?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
+  kitchenStatus?: Prisma.SortOrder
+  kitchenNotes?: Prisma.SortOrder
+  batchRound?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -574,10 +682,12 @@ export type PosCartLineCountOrderByAggregateInput = {
 export type PosCartLineAvgOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  packagingFee?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
+  batchRound?: Prisma.SortOrder
 }
 
 export type PosCartLineMaxOrderByAggregateInput = {
@@ -587,12 +697,17 @@ export type PosCartLineMaxOrderByAggregateInput = {
   variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
+  parentLineId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  packagingFee?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
+  kitchenStatus?: Prisma.SortOrder
+  kitchenNotes?: Prisma.SortOrder
+  batchRound?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -605,12 +720,17 @@ export type PosCartLineMinOrderByAggregateInput = {
   variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
+  parentLineId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  packagingFee?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
+  kitchenStatus?: Prisma.SortOrder
+  kitchenNotes?: Prisma.SortOrder
+  batchRound?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -619,10 +739,12 @@ export type PosCartLineMinOrderByAggregateInput = {
 export type PosCartLineSumOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
+  packagingFee?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
+  batchRound?: Prisma.SortOrder
 }
 
 export type PosCartLineCreateNestedManyWithoutUomInput = {
@@ -835,14 +957,23 @@ export type PosCartLineUncheckedUpdateManyWithoutCartNestedInput = {
   deleteMany?: Prisma.PosCartLineScalarWhereInput | Prisma.PosCartLineScalarWhereInput[]
 }
 
+export type EnumLineKitchenStatusFieldUpdateOperationsInput = {
+  set?: $Enums.LineKitchenStatus
+}
+
 export type PosCartLineCreateWithoutUomInput = {
   id?: string
+  parentLineId?: string | null
   quantity: number
   unitPrice?: number
+  packagingFee?: number
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
   subtotal?: number
+  kitchenStatus?: $Enums.LineKitchenStatus
+  kitchenNotes?: string | null
+  batchRound?: number
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -858,12 +989,17 @@ export type PosCartLineUncheckedCreateWithoutUomInput = {
   productId: string
   variantId?: string | null
   lotId?: string | null
+  parentLineId?: string | null
   quantity: number
   unitPrice?: number
+  packagingFee?: number
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
   subtotal?: number
+  kitchenStatus?: $Enums.LineKitchenStatus
+  kitchenNotes?: string | null
+  batchRound?: number
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -905,12 +1041,17 @@ export type PosCartLineScalarWhereInput = {
   variantId?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
   uomId?: Prisma.StringFilter<"PosCartLine"> | string
+  parentLineId?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
   quantity?: Prisma.FloatFilter<"PosCartLine"> | number
   unitPrice?: Prisma.FloatFilter<"PosCartLine"> | number
+  packagingFee?: Prisma.FloatFilter<"PosCartLine"> | number
   discountAmount?: Prisma.FloatFilter<"PosCartLine"> | number
   taxRate?: Prisma.FloatFilter<"PosCartLine"> | number
   taxAmount?: Prisma.FloatFilter<"PosCartLine"> | number
   subtotal?: Prisma.FloatFilter<"PosCartLine"> | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFilter<"PosCartLine"> | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
+  batchRound?: Prisma.IntFilter<"PosCartLine"> | number
   notes?: Prisma.StringNullableFilter<"PosCartLine"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PosCartLine"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PosCartLine"> | Date | string
@@ -918,12 +1059,17 @@ export type PosCartLineScalarWhereInput = {
 
 export type PosCartLineCreateWithoutProductInput = {
   id?: string
+  parentLineId?: string | null
   quantity: number
   unitPrice?: number
+  packagingFee?: number
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
   subtotal?: number
+  kitchenStatus?: $Enums.LineKitchenStatus
+  kitchenNotes?: string | null
+  batchRound?: number
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -939,12 +1085,17 @@ export type PosCartLineUncheckedCreateWithoutProductInput = {
   variantId?: string | null
   lotId?: string | null
   uomId: string
+  parentLineId?: string | null
   quantity: number
   unitPrice?: number
+  packagingFee?: number
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
   subtotal?: number
+  kitchenStatus?: $Enums.LineKitchenStatus
+  kitchenNotes?: string | null
+  batchRound?: number
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -978,12 +1129,17 @@ export type PosCartLineUpdateManyWithWhereWithoutProductInput = {
 
 export type PosCartLineCreateWithoutVariantInput = {
   id?: string
+  parentLineId?: string | null
   quantity: number
   unitPrice?: number
+  packagingFee?: number
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
   subtotal?: number
+  kitchenStatus?: $Enums.LineKitchenStatus
+  kitchenNotes?: string | null
+  batchRound?: number
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -999,12 +1155,17 @@ export type PosCartLineUncheckedCreateWithoutVariantInput = {
   productId: string
   lotId?: string | null
   uomId: string
+  parentLineId?: string | null
   quantity: number
   unitPrice?: number
+  packagingFee?: number
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
   subtotal?: number
+  kitchenStatus?: $Enums.LineKitchenStatus
+  kitchenNotes?: string | null
+  batchRound?: number
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1038,12 +1199,17 @@ export type PosCartLineUpdateManyWithWhereWithoutVariantInput = {
 
 export type PosCartLineCreateWithoutLotInput = {
   id?: string
+  parentLineId?: string | null
   quantity: number
   unitPrice?: number
+  packagingFee?: number
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
   subtotal?: number
+  kitchenStatus?: $Enums.LineKitchenStatus
+  kitchenNotes?: string | null
+  batchRound?: number
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1059,12 +1225,17 @@ export type PosCartLineUncheckedCreateWithoutLotInput = {
   productId: string
   variantId?: string | null
   uomId: string
+  parentLineId?: string | null
   quantity: number
   unitPrice?: number
+  packagingFee?: number
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
   subtotal?: number
+  kitchenStatus?: $Enums.LineKitchenStatus
+  kitchenNotes?: string | null
+  batchRound?: number
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1098,12 +1269,17 @@ export type PosCartLineUpdateManyWithWhereWithoutLotInput = {
 
 export type PosCartLineCreateWithoutCartInput = {
   id?: string
+  parentLineId?: string | null
   quantity: number
   unitPrice?: number
+  packagingFee?: number
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
   subtotal?: number
+  kitchenStatus?: $Enums.LineKitchenStatus
+  kitchenNotes?: string | null
+  batchRound?: number
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1119,12 +1295,17 @@ export type PosCartLineUncheckedCreateWithoutCartInput = {
   variantId?: string | null
   lotId?: string | null
   uomId: string
+  parentLineId?: string | null
   quantity: number
   unitPrice?: number
+  packagingFee?: number
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
   subtotal?: number
+  kitchenStatus?: $Enums.LineKitchenStatus
+  kitchenNotes?: string | null
+  batchRound?: number
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1162,12 +1343,17 @@ export type PosCartLineCreateManyUomInput = {
   productId: string
   variantId?: string | null
   lotId?: string | null
+  parentLineId?: string | null
   quantity: number
   unitPrice?: number
+  packagingFee?: number
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
   subtotal?: number
+  kitchenStatus?: $Enums.LineKitchenStatus
+  kitchenNotes?: string | null
+  batchRound?: number
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1175,12 +1361,17 @@ export type PosCartLineCreateManyUomInput = {
 
 export type PosCartLineUpdateWithoutUomInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  parentLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFieldUpdateOperationsInput | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchRound?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1196,12 +1387,17 @@ export type PosCartLineUncheckedUpdateWithoutUomInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFieldUpdateOperationsInput | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchRound?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1213,12 +1409,17 @@ export type PosCartLineUncheckedUpdateManyWithoutUomInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFieldUpdateOperationsInput | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchRound?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1230,12 +1431,17 @@ export type PosCartLineCreateManyProductInput = {
   variantId?: string | null
   lotId?: string | null
   uomId: string
+  parentLineId?: string | null
   quantity: number
   unitPrice?: number
+  packagingFee?: number
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
   subtotal?: number
+  kitchenStatus?: $Enums.LineKitchenStatus
+  kitchenNotes?: string | null
+  batchRound?: number
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1243,12 +1449,17 @@ export type PosCartLineCreateManyProductInput = {
 
 export type PosCartLineUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  parentLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFieldUpdateOperationsInput | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchRound?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1264,12 +1475,17 @@ export type PosCartLineUncheckedUpdateWithoutProductInput = {
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFieldUpdateOperationsInput | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchRound?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1281,12 +1497,17 @@ export type PosCartLineUncheckedUpdateManyWithoutProductInput = {
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFieldUpdateOperationsInput | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchRound?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1298,12 +1519,17 @@ export type PosCartLineCreateManyVariantInput = {
   productId: string
   lotId?: string | null
   uomId: string
+  parentLineId?: string | null
   quantity: number
   unitPrice?: number
+  packagingFee?: number
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
   subtotal?: number
+  kitchenStatus?: $Enums.LineKitchenStatus
+  kitchenNotes?: string | null
+  batchRound?: number
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1311,12 +1537,17 @@ export type PosCartLineCreateManyVariantInput = {
 
 export type PosCartLineUpdateWithoutVariantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  parentLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFieldUpdateOperationsInput | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchRound?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1332,12 +1563,17 @@ export type PosCartLineUncheckedUpdateWithoutVariantInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFieldUpdateOperationsInput | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchRound?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1349,12 +1585,17 @@ export type PosCartLineUncheckedUpdateManyWithoutVariantInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFieldUpdateOperationsInput | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchRound?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1366,12 +1607,17 @@ export type PosCartLineCreateManyLotInput = {
   productId: string
   variantId?: string | null
   uomId: string
+  parentLineId?: string | null
   quantity: number
   unitPrice?: number
+  packagingFee?: number
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
   subtotal?: number
+  kitchenStatus?: $Enums.LineKitchenStatus
+  kitchenNotes?: string | null
+  batchRound?: number
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1379,12 +1625,17 @@ export type PosCartLineCreateManyLotInput = {
 
 export type PosCartLineUpdateWithoutLotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  parentLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFieldUpdateOperationsInput | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchRound?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1400,12 +1651,17 @@ export type PosCartLineUncheckedUpdateWithoutLotInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFieldUpdateOperationsInput | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchRound?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1417,12 +1673,17 @@ export type PosCartLineUncheckedUpdateManyWithoutLotInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFieldUpdateOperationsInput | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchRound?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1434,12 +1695,17 @@ export type PosCartLineCreateManyCartInput = {
   variantId?: string | null
   lotId?: string | null
   uomId: string
+  parentLineId?: string | null
   quantity: number
   unitPrice?: number
+  packagingFee?: number
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
   subtotal?: number
+  kitchenStatus?: $Enums.LineKitchenStatus
+  kitchenNotes?: string | null
+  batchRound?: number
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1447,12 +1713,17 @@ export type PosCartLineCreateManyCartInput = {
 
 export type PosCartLineUpdateWithoutCartInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  parentLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFieldUpdateOperationsInput | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchRound?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1468,12 +1739,17 @@ export type PosCartLineUncheckedUpdateWithoutCartInput = {
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFieldUpdateOperationsInput | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchRound?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1485,12 +1761,17 @@ export type PosCartLineUncheckedUpdateManyWithoutCartInput = {
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentLineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  kitchenStatus?: Prisma.EnumLineKitchenStatusFieldUpdateOperationsInput | $Enums.LineKitchenStatus
+  kitchenNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batchRound?: Prisma.IntFieldUpdateOperationsInput | number
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1505,12 +1786,17 @@ export type PosCartLineSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   variantId?: boolean
   lotId?: boolean
   uomId?: boolean
+  parentLineId?: boolean
   quantity?: boolean
   unitPrice?: boolean
+  packagingFee?: boolean
   discountAmount?: boolean
   taxRate?: boolean
   taxAmount?: boolean
   subtotal?: boolean
+  kitchenStatus?: boolean
+  kitchenNotes?: boolean
+  batchRound?: boolean
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1530,18 +1816,23 @@ export type PosCartLineSelectScalar = {
   variantId?: boolean
   lotId?: boolean
   uomId?: boolean
+  parentLineId?: boolean
   quantity?: boolean
   unitPrice?: boolean
+  packagingFee?: boolean
   discountAmount?: boolean
   taxRate?: boolean
   taxAmount?: boolean
   subtotal?: boolean
+  kitchenStatus?: boolean
+  kitchenNotes?: boolean
+  batchRound?: boolean
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PosCartLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "cartId" | "productId" | "variantId" | "lotId" | "uomId" | "quantity" | "unitPrice" | "discountAmount" | "taxRate" | "taxAmount" | "subtotal" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["posCartLine"]>
+export type PosCartLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "cartId" | "productId" | "variantId" | "lotId" | "uomId" | "parentLineId" | "quantity" | "unitPrice" | "packagingFee" | "discountAmount" | "taxRate" | "taxAmount" | "subtotal" | "kitchenStatus" | "kitchenNotes" | "batchRound" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["posCartLine"]>
 export type PosCartLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   cart?: boolean | Prisma.PosCartDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -1566,12 +1857,17 @@ export type $PosCartLinePayload<ExtArgs extends runtime.Types.Extensions.Interna
     variantId: string | null
     lotId: string | null
     uomId: string
+    parentLineId: string | null
     quantity: number
     unitPrice: number
+    packagingFee: number
     discountAmount: number
     taxRate: number
     taxAmount: number
     subtotal: number
+    kitchenStatus: $Enums.LineKitchenStatus
+    kitchenNotes: string | null
+    batchRound: number
     notes: string | null
     createdAt: Date
     updatedAt: Date
@@ -1955,12 +2251,17 @@ export interface PosCartLineFieldRefs {
   readonly variantId: Prisma.FieldRef<"PosCartLine", 'String'>
   readonly lotId: Prisma.FieldRef<"PosCartLine", 'String'>
   readonly uomId: Prisma.FieldRef<"PosCartLine", 'String'>
+  readonly parentLineId: Prisma.FieldRef<"PosCartLine", 'String'>
   readonly quantity: Prisma.FieldRef<"PosCartLine", 'Float'>
   readonly unitPrice: Prisma.FieldRef<"PosCartLine", 'Float'>
+  readonly packagingFee: Prisma.FieldRef<"PosCartLine", 'Float'>
   readonly discountAmount: Prisma.FieldRef<"PosCartLine", 'Float'>
   readonly taxRate: Prisma.FieldRef<"PosCartLine", 'Float'>
   readonly taxAmount: Prisma.FieldRef<"PosCartLine", 'Float'>
   readonly subtotal: Prisma.FieldRef<"PosCartLine", 'Float'>
+  readonly kitchenStatus: Prisma.FieldRef<"PosCartLine", 'LineKitchenStatus'>
+  readonly kitchenNotes: Prisma.FieldRef<"PosCartLine", 'String'>
+  readonly batchRound: Prisma.FieldRef<"PosCartLine", 'Int'>
   readonly notes: Prisma.FieldRef<"PosCartLine", 'String'>
   readonly createdAt: Prisma.FieldRef<"PosCartLine", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"PosCartLine", 'DateTime'>

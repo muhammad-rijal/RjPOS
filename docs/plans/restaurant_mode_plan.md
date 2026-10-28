@@ -7,40 +7,44 @@
 
 ---
 
-## 1. Prinsip Utama: Isolasi Total Mode Restoran (Zero Regression)
+## 1. Prinsip Utama: Isolasi Berdasarkan `OutletType` & RBAC Role (Zero Regression)
 
-Seluruh logika, tabel, dan antarmuka restoran **wajib terisolasi secara ketat**. Apabila mode restoran nonaktif, seluruh sistem RjPOS harus berjalan 100% murni sebagai POS Retail standar seperti saat ini tanpa ada overhead validasi, query meja yang tidak perlu, atau perubahan alur kasir.
+Seluruh logika, tabel, dan antarmuka kasir restoran **wajib terisolasi per Outlet menggunakan Selection Field (`OutletType`)**, sedangkan akses menu manajemen di Backoffice diatur melalui **Role Permission (RBAC)**. Apabila sebuah outlet bertipe `RETAIL`, sistem berjalan 100% murni sebagai POS Retail standar tanpa ada overhead validasi, query meja yang tidak perlu, atau perubahan alur kasir.
 
 ```
-                  ┌──────────────────────────────────────────────┐
-                  │       Organization / Company Setting         │
-                  │       enableRestaurantMode: BOOLEAN          │
-                  └──────────────────────┬───────────────────────┘
-                                         │
-                   ┌─────────────────────┴─────────────────────┐
-                   │                                           │
-         [ FALSE / Disabled ]                        [ TRUE / Enabled ]
-                   │                                           │
-                   ▼                                           ▼
-         OUTLET RETAIL MURNI                         OUTLET RESTORAN / F&B
-         - Direct Barcode Scanning                   - Visual Table Layout & Guest Count
-         - Kasir Langsung Bayar (POS Direct)         - Alur Dine-in vs Take-away
-         - Tanpa Meja & Tanpa Waiter                 - Alur Waiter (Open Bill / Pay Later)
-         - Potong Stok Saat Checkout Lunas           - Routing Kitchen Stations & KDS
-         - Produk Storable Standar                   - BoM KiT (Made-to-Order) & Manufacture WIP
+                   ┌──────────────────────────────────────────────┐
+                   │             Master Outlet Setting            │
+                   │     outletType: ENUM (RETAIL | RESTAURANT)   │
+                   │      (+ Ekstensibel untuk tipe masa depan)   │
+                   └──────────────────────┬───────────────────────┘
+                                          │
+                    ┌─────────────────────┴─────────────────────┐
+                    │                                           │
+        [ OutletType.RETAIL ]                       [ OutletType.RESTAURANT ]
+                    │                                           │
+                    ▼                                           ▼
+          POS OUTLET RETAIL MURNI                     POS OUTLET RESTORAN / F&B
+          - Direct Barcode Scanning                   - Visual Table Layout & Guest Count
+          - Kasir Langsung Bayar (POS Direct)         - Alur Dine-in vs Take-away
+          - Tanpa Meja & Tanpa Waiter                 - Alur Waiter (Open Bill / Pay Later)
+          - Potong Stok Saat Checkout Lunas           - Routing Kitchen Stations & KDS
+          - Produk Storable Standar                   - BoM KiT (Made-to-Order) & Manufacture WIP
 ```
 
-### Aturan Arsitektur:
-1. **Konfigurasi Tingkat Ganda (Dual-Tier Toggle):**
-   - `Organization.enableRestaurantMode` (Company Level): Menjadi master switch lisensi/fitur organisasi. Jika `false`, seluruh modul restoran tersembunyi secara global.
-   - `Outlet.enableRestaurantMode` (Outlet Level Override): Memungkinkan organisasi memiliki cabang campuran (misal: Cabang A & B adalah Cafe/Resto, sedangkan Cabang C adalah Toko Retail/Oleh-oleh).
-2. **Isolasi Database (Non-Breaking Prisma Schema):**
+### Aturan Arsitektur & Performa:
+1. **Selection Field `OutletType` di Level Outlet (Bukan Company Toggle):**
+   - `Outlet.outletType` (`enum OutletType`: `RETAIL` [Default], `RESTAURANT`, dan siap ditambah tipe baru di masa depan tanpa merombak tabel).
+   - Mendukung grup bisnis hibrida dalam 1 perusahaan (misal: Cabang A & B adalah `RESTAURANT`, sedangkan Cabang C adalah `RETAIL`).
+   - `Outlet.restaurantPaymentTiming` (`PAY_LATER` vs `PAY_FIRST`) dikonfigurasi per outlet restoran.
+2. **Pemisahan Tanggung Jawab UI (POS by Active Outlet vs Backoffice Menu by Role):**
+   - **Tampilan Layar Kasir (POS) & KDS:** Menyesuaikan secara otomatis berdasarkan `activeOutlet.outletType` yang sedang dipilih/dibuka sesinya.
+   - **Visibilitas Menu Navigasi (Sidebar Backoffice):** Dikendalikan sepenuhnya oleh **Permissions pada Role (`RBAC`)** (misal: `restaurant.tables.view`, `restaurant.kds.view`, `inventory.bom.manage`), sehingga Manajer/Admin dapat mengelola master data restoran dari pusat sesuai hak akses rolenya.
+3. **Zero Extra Query Overhead (Performa Optimal):**
+   - Karena data `Outlet` aktif memang selalu dimuat saat membuka sesi POS (`PosSession`) dan ganti cabang, informasi `outletType` ikut terbawa secara gratis (**0 ms extra query**, tanpa perlu join ke tabel konfigurasi perusahaan).
+   - Pada outlet `RETAIL`, komponen React khusus restoran (Floor Plan Meja, KDS Polling, Waiter Bill) **tidak di-mount sama sekali**, sehingga penggunaan RAM browser dan jaringan di cabang retail tetap 100% ringan.
+4. **Isolasi Database (Non-Breaking Prisma Schema):**
    - Seluruh model baru diletakkan pada tabel terpisah (`restaurant_tables`, `kitchen_stations`, `bill_of_materials`, dll.).
    - Modifikasi pada model eksisting (`SalesOrder`, `PosCart`, `Product`, `SalesChannel`) **hanya berupa kolom opsional (nullable)** sehingga query transaksi retail eksisting tidak mengalami error/perubahan payload.
-3. **Guard Backend (`RestaurantModeGuard`):**
-   - Seluruh controller di `/restaurant/*` dan `/kitchen/*` diproteksi guard. Jika diakses saat mode nonaktif, mengembalikan `403 Forbidden - Restaurant Module Inactive`.
-4. **Conditional UI Loading (Next.js):**
-   - Komponen UI Table Map, tombol Waiter, dan KDS hanya di-mount jika outlet aktif memiliki flag `enableRestaurantMode: true`.
 
 ---
 
@@ -140,7 +144,7 @@ Dalam proses produksi yang menghasilkan lebih dari satu produk jadi (contoh: kar
 
 ---
 
-## 4. Channel Penjualan & Biaya Takeaway
+## 4. Channel Penjualan, Biaya Takeaway, Service Charge & Modifier Add-on
 
 ### A. Pemilihan Channel di POS
 Saat mode restoran aktif, header POS menampilkan selector tipe layanan yang intuitif:
@@ -160,12 +164,32 @@ Saat mode restoran aktif, header POS menampilkan selector tipe layanan yang intu
 3.  **Tampilan Kasir & Struk:**
     *   Biaya takeaway ditampilkan secara transparan di keranjang belanja, baik sebagai rincian sub-harga menu atau baris biaya bungkus terpisah, sehingga pelanggan mengerti komponen biaya kemasan.
 
+### C. Konfigurasi Service Charge & Basis Perhitungan Pajak (Per Outlet)
+Pada Master `Outlet` (khusus `RESTAURANT`), tersedia konfigurasi:
+1.  `enableServiceCharge Boolean @default(false)` dan `serviceChargeRate Float @default(0)` (misal: `5%` atau `10%`).
+2.  **Cakupan Layanan (`serviceChargeScope`):**
+    *   `DINE_IN_ONLY` *(Default)*: Service charge hanya dikenakan pada pesanan `Dine-in` (otomatis `0%` saat `Take-away` / `Delivery`).
+    *   `DINE_IN_AND_TAKEAWAY`: Service charge dikenakan baik pada `Dine-in` maupun `Take-away`.
+3.  **Basis Perhitungan Pajak (`taxCalculationBase`):**
+    *   `AFTER_SERVICE_CHARGE` *(Default)*:
+        $$\text{DPP Pajak} = \text{Subtotal} - \text{Diskon} + \text{Service Charge}$$
+    *   `BEFORE_SERVICE_CHARGE`:
+        $$\text{DPP Pajak} = \text{Subtotal} - \text{Diskon}$$
+
+### D. Produk Modifier / Add-on (Bisa Dijual Terpisah & Sebagai Topping Menu)
+1.  **Penanda di Master Produk (`Product.isAddon Boolean @default(false)`):**
+    *   Produk dengan `isAddon = true` (contoh: *Extra Telur Mata Sapi*, *Extra Keju Slice*, *Extra Sambal*, *Topping Es Krim*) **tetap merupakan entitas `Product` utuh** (memiliki harga jual, HPP Moving Average, stok fisik atau resep BoM `KiT` tersendiri).
+    *   **Fleksibilitas Ganda:** Produk ini **tetap bisa dijual terpisah** (ala carte) di kasir, sekaligus muncul di panel cepat **`[ ➕ Pilih Add-on / Topping ]`** saat waiter/kasir mengklik menu utama di keranjang.
+2.  **Relasi Induk-Anak di Baris Pesanan (`SalesOrderLine.parentLineId`):**
+    *   Jika dipilih sebagai *Add-on* dari suatu menu utama (misal *Mie Goreng* + *Extra Telur*), baris *Extra Telur* menyimpan `parentLineId` yang merujuk ke baris *Mie Goreng*.
+    *   Di layar KDS dan struk dapur, *Add-on* ditampilkan menjorok di bawah menu induknya sehingga koki memasaknya dalam satu hidangan, namun stok bahan & HPP tetap terpotong presisi per item add-on.
+
 ---
 
 ## 5. Alur Pemesanan Waiter, Pesanan Tambahan & Kasir
 
-### A. Konfigurasi Waktu Pembayaran (Company / Outlet)
-*   `restaurantPaymentTiming`:
+### A. Konfigurasi Waktu Pembayaran per Outlet (`Outlet.restaurantPaymentTiming`)
+*   `restaurantPaymentTiming` (hanya relevan jika `Outlet.outletType === 'RESTAURANT'`):
     *   `PAY_LATER` *(Casual Dining / Makan Dulu Bayar Nanti)*: Standar restoran meja. Waiter mencatat pesanan $\to$ kirim dapur $\to$ tamu makan $\to$ bayar di kasir saat mau pulang.
     *   `PAY_FIRST` *(Fast Casual / Food Court)*: Pelanggan memesan dan langsung membayar di kasir $\to$ pesanan baru diteruskan ke dapur setelah lunas.
 
@@ -189,13 +213,24 @@ Jika tamu yang sedang makan memesan menu tambahan (Round 2):
     *   Item lama tidak akan terduplikasi di dapur.
     *   Pada tagihan akhir di kasir, semua item (Round 1 + Round 2) otomatis tergabung menjadi satu kesatuan total tagihan.
 
+### D. Aturan Tutup Shift Kasir (`PosSession`) Terhadap Meja Aktif (*Open Bill*)
+Untuk menjaga integritas kas dan memastikan tidak ada tagihan meja yang terlantar tanpa kasir penjaga:
+1.  **Jika terdapat $\ge 2$ Kasir Aktif (`PosSession` berstatus `OPEN`/`ACTIVE`) di Outlet yang sama:**
+    *   Kasir A **diizinkan menutup shift** meskipun masih ada meja aktif (*Open Bill / Unpaid*).
+    *   Seluruh meja aktif yang belum terbayar otomatis dapat dilanjutkan pelunasannya oleh Kasir B yang masih aktif di outlet tersebut.
+2.  **Jika hanya tinggal 1 Kasir Aktif (Kasir Terakhir) di Outlet tersebut:**
+    *   Sistem **memblokir penutupan shift (`Close Shift`)** selama masih ada *Open Bill* / meja berstatus `OCCUPIED` yang belum diselesaikan pembayarannya (atau belum di-void).
+    *   Tidak boleh ada kondisi di mana terdapat tagihan menggantung sementara tidak ada satu pun sesi kasir yang aktif di outlet.
+
 ---
 
-## 6. Master Kitchen Station, Routing Menu & Kitchen Display System (KDS)
+## 6. Master Kitchen Station, Routing Menu, KDS & Aturan Void/Laporan
 
-### A. Master Kitchen Station
+### A. Master Kitchen Station & Gudang Pemotongan (`warehouseId`)
 Tiap outlet dapat memiliki beberapa stasiun kerja (misal: *Kitchen Hot/Grill*, *Bar & Beverage*, *Pastry/Dessert*, *Checker Central*).
-
+*   **Gudang Stasiun (`KitchenStation.warehouseId`):**
+    *   Stasiun dapat memilih gudang pemotongan bahan baku spesifik (misal: *Station Bar* memotong stok dari *Gudang Bar*, sedangkan *Station Hot Kitchen* memotong dari *Gudang Dapur*).
+    *   Jika `warehouseId` dikosongkan (`null`), sistem otomatis memotong dari **Gudang Utama (Default Warehouse)** outlet aktif.
 *   **Tipe Stasiun:**
     1.  `KITCHEN` (Layar KDS Interaktif):
         *   Stok bahan baku BoM KiT **dipotong saat koki menekan tombol "Mulai Masak / Cooking"**.
@@ -214,14 +249,23 @@ Mengadopsi pola fleksibel seperti Promotion Engine RjPOS:
     *   `excludedProductIds`: Pengecualian menu tertentu dari suatu kategori (misal: Kategori "Minuman" masuk ke Bar, KECUALI "Air Mineral Botol" yang masuk ke Station Checker/Kasir).
 *   **Automatic Split Ticket:** Satu pesanan meja berisi Steak dan Milkshake otomatis dipecah menjadi Tiket #1 ke Grill dan Tiket #2 ke Bar.
 
-### C. Siklus Status KDS & Food Waste Log
+### C. Indikator Menu Habis (*Out-of-Stock / "86"*) untuk BoM `KiT`
+1.  **Kalkulasi Porsi Tersedia Otomatis:** POS menghitung estimasi porsi maksimal yang dapat dibuat berdasarkan saldo bahan baku terkecil di BoM ($\min(\text{Stok Bahan}_i / \text{Qty Resep}_i)$).
+2.  **Toggle Cepat *"Tandai Habis / Sold Out"* per Outlet:** Koki di layar KDS atau kasir di POS dapat menandai suatu menu *Sold Out* sementara di outlet tersebut (jika bahan habis mendadak atau rusak), sehingga tombol menu di layar Waiter otomatis terkunci dengan badge `HABIS`.
+
+### D. Siklus Status KDS, Aturan Void Tanpa Auto-Restock & Food Waste Log
 1.  `NEW` / `QUEUED`: Pesanan baru masuk antrean stasiun dapur (berkedip & berbunyi).
 2.  `COOKING`: Koki mulai memasak; bahan baku dipotong di sini untuk tipe stasiun KDS.
 3.  `DONE`: Makanan selesai diolah, siap diambil.
 4.  `CHECKED` / `SERVED`: Checker memeriksa kelengkapan hidangan dan pesanan diantar ke meja.
-5.  **Penanganan Pembatalan (Void Menu Dapur):**
-    *   Jika dibatalkan saat masih `NEW`: Bahan baku belum diolah, pesanan dibatalkan tanpa mutasi limbah.
-    *   Jika dibatalkan saat `COOKING` atau `DONE`: Bahan baku sudah terlanjur diproses. Sistem mewajibkan input alasan pembatalan dan mencatat mutasi ke **Buku Kerugian Limbah (*Food Waste Log*)** agar HPP dan audit bahan tetap akurat.
+5.  **Aturan Void / Pembatalan & Retur (Tidak Kembali ke Stok Otomatis):**
+    *   Jika dibatalkan saat masih `NEW` (sebelum bahan dipotong): Dibatalkan tanpa mutasi stok.
+    *   **Jika di-Void setelah mulai masak (`COOKING`/`DONE`) atau setelah Lunas:** Semua item yang di-void **TIDAK mengembalikan stok secara otomatis ke gudang**, melainkan wajib mengisi alasan dan dicatat ke **Buku Kerugian Limbah (`FoodWasteLog`)**.
+    *   Apabila dari item yang dibatalkan tersebut masih ada barang fisik utuh yang layak masuk kembali ke gudang, staf gudang/dapur melakukannya secara sadar dan teraudit melalui menu **Stock Adjustment (Penyesuaian Stok Masuk)**.
+
+### E. Integrasi Laporan Shift (Z-Report) & Laba Rugi (P&L)
+*   **Z-Report Shift Kasir:** Menampilkan rincian omzet per tipe layanan (*Dine-in*, *Take-away*, *Delivery*), total *Service Charge*, total *Takeaway Packaging Fee*, serta rekap transaksi *Void / Food Waste* selama shift.
+*   **Laporan Laba Rugi (P&L):** Nilai kerugian bahan di `FoodWasteLog` dan pengeluaran kondimen meja (*Direct-to-Floor Expense*) dihitung sebagai pengurang laba kotor (*Kitchen Waste & Floor Supplies*) agar laporan profitabilitas restoran akurat 100%.
 
 ---
 
@@ -234,11 +278,30 @@ Semua perubahan skema berikut bersifat **non-breaking (backward-compatible)**:
 // 1. EXTENSIONS PADA MODEL EKSISTING
 // ==========================================
 
-// Menambahkan toggle mode di Organization
+// Enum tipe outlet (Selection Field yang siap diekspansi)
+enum OutletType {
+  RETAIL
+  RESTAURANT
+}
+
+enum RestaurantPaymentTiming {
+  PAY_LATER   // Casual Dining: Makan dulu, bayar nanti (Open Bill)
+  PAY_FIRST   // Fast Casual / Cafe: Bayar dulu di kasir, baru masuk dapur
+}
+
+enum ServiceChargeScope {
+  DINE_IN_ONLY
+  DINE_IN_AND_TAKEAWAY
+}
+
+enum TaxCalculationBase {
+  AFTER_SERVICE_CHARGE   // Default: (Subtotal - Diskon + Service Charge) * Tax
+  BEFORE_SERVICE_CHARGE  // (Subtotal - Diskon) * Tax
+}
+
+// Relasi baru pada Organization (Tanpa boolean global toggle)
 model Organization {
   // ... field eksisting ...
-  enableRestaurantMode  Boolean @default(false)
-  // relasi baru
   restaurantTables      RestaurantTable[]
   restaurantSections    RestaurantSection[]
   kitchenStations       KitchenStation[]
@@ -247,24 +310,36 @@ model Organization {
   foodWasteLogs         FoodWasteLog[]
 }
 
-// Menambahkan override toggle di Outlet
+// Menambahkan Selection Field outletType, paymentTiming & Service Charge di Outlet
 model Outlet {
   // ... field eksisting ...
-  enableRestaurantMode   Boolean? // null = ikuti Organization, true/false = override
-  restaurantTables       RestaurantTable[]
-  restaurantSections     RestaurantSection[]
-  kitchenStations        KitchenStation[]
-  manufacturingOrders    ManufacturingOrder[]
+  outletType              OutletType               @default(RETAIL)
+  restaurantPaymentTiming RestaurantPaymentTiming? @default(PAY_LATER)
+  enableServiceCharge     Boolean                  @default(false)
+  serviceChargeRate       Float                    @default(0)
+  serviceChargeScope      ServiceChargeScope       @default(DINE_IN_ONLY)
+  taxCalculationBase      TaxCalculationBase       @default(AFTER_SERVICE_CHARGE)
+  restaurantTables        RestaurantTable[]
+  restaurantSections      RestaurantSection[]
+  kitchenStations         KitchenStation[]
+  manufacturingOrders     ManufacturingOrder[]
 }
 
-// Menambahkan takeaway packaging fee & shelf life di Product
+// Menambahkan takeaway packaging fee, shelf life & penanda Add-on di Product
 model Product {
   // ... field eksisting ...
+  isAddon                Boolean @default(false) // Penanda menu Add-on/Topping (tetap bisa dijual terpisah)
   takeawayPackagingFee   Float   @default(0)
   shelfLifeDays          Int?    @default(0) // Masa simpan dalam hari untuk auto-calculate expiry lot
   bomParent              BillOfMaterial? @relation("BomFinishedProduct")
   bomOutputs             BillOfMaterialOutput[]
   bomItems               BillOfMaterialItem[]
+}
+
+// Menambahkan toggle Sold Out cepat per outlet di ProductOutletPrice
+model ProductOutletPrice {
+  // ... field eksisting ...
+  isSoldOut              Boolean @default(false) // Toggle cepat "86 / Habis Hari Ini" dari KDS/POS
 }
 
 // Menambahkan base price calculation di SalesChannel
@@ -278,7 +353,7 @@ model SalesChannel {
   basePriceMode   ChannelBasePriceMode @default(BASE_ONLY)
 }
 
-// Menambahkan relasi meja & waiter di SalesOrder
+// Menambahkan relasi meja, waiter & service charge di SalesOrder
 enum DiningType {
   DINE_IN
   TAKE_AWAY
@@ -295,18 +370,19 @@ enum TableOrderStatus {
 
 model SalesOrder {
   // ... field eksisting ...
-  diningType         DiningType?          @default(DINE_IN)
-  tableId            String?
-  waiterUserId       String?
-  guestCount         Int?                 @default(1)
-  tableOrderStatus   TableOrderStatus?
+  diningType          DiningType?          @default(DINE_IN)
+  tableId             String?
+  waiterUserId        String?
+  guestCount          Int?                 @default(1)
+  tableOrderStatus    TableOrderStatus?
+  serviceChargeAmount Float                @default(0)
   
-  table              RestaurantTable?     @relation(fields: [tableId], references: [id], onDelete: Restrict)
-  waiter             User?                @relation("WaiterSalesOrders", fields: [waiterUserId], references: [id], onDelete: Restrict)
-  kitchenTickets     KitchenTicket[]
+  table               RestaurantTable?     @relation(fields: [tableId], references: [id], onDelete: Restrict)
+  waiter              User?                @relation("WaiterSalesOrders", fields: [waiterUserId], references: [id], onDelete: Restrict)
+  kitchenTickets      KitchenTicket[]
 }
 
-// Menambahkan tracking pengiriman dapur di SalesOrderLine
+// Menambahkan tracking pengiriman dapur & relasi parentLineId (Add-on) di SalesOrderLine
 enum LineKitchenStatus {
   UNSENT
   SENT
@@ -317,6 +393,7 @@ enum LineKitchenStatus {
 
 model SalesOrderLine {
   // ... field eksisting ...
+  parentLineId    String?           // Jika baris ini adalah Add-on/Topping, merujuk ke ID baris menu utama
   kitchenStatus   LineKitchenStatus @default(UNSENT)
   kitchenNotes    String?           @db.VarChar(255)
   batchRound      Int               @default(1) // Putaran pesanan (Round 1, 2, dst.)
@@ -463,6 +540,7 @@ model KitchenStation {
   id                  String             @id @default(cuid())
   organizationId      String
   outletId            String
+  warehouseId         String?            // Gudang pemotongan bahan spesifik stasiun (null = Default Warehouse Outlet)
   code                String             @db.VarChar(50)
   name                String             @db.VarChar(100)
   stationType         KitchenStationType @default(KITCHEN)
@@ -479,6 +557,7 @@ model KitchenStation {
 
   organization        Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   outlet              Outlet             @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  warehouse           Warehouse?         @relation(fields: [warehouseId], references: [id], onDelete: SetNull)
   tickets             KitchenTicket[]
 
   @@unique([outletId, code])
@@ -547,57 +626,109 @@ model FoodWasteLog {
 
 ---
 
-## 8. Tahapan Implementasi & Rincian Task Kerja
+## 8. Urutan Eksekusi Per Bagian (Step-by-Step Execution Plan)
 
-Rencana ini dibagi menjadi 9 tahapan modular untuk menjamin eksekusi yang rapi dan terukur:
+Agar pengerjaan terukur, aman dari regresi retail, dan bisa langsung diuji coba setiap selesai satu bagian, pekerjaan dibagi menjadi **7 Bagian Berurutan**:
 
-### Tahap 1: Foundation, Feature Flag & Schema Migration
-- [ ] **M12-001**: Tambah konfigurasi `enableRestaurantMode` di `Organization` & `Outlet`.
-- [ ] **M12-002**: Tulis schema Prisma untuk model-model restoran baru dan jalankan migration MySQL.
-- [ ] **M12-003**: Implementasi `RestaurantModeGuard` di API NestJS untuk mengisolasi seluruh endpoint restoran.
+---
 
-### Tahap 2: Master BoM (KiT & Manufacture WIP) & Lot Tracking Produksi
-- [ ] **M12-004**: Master data BoM (KiT untuk *made-to-order* & MANUFACTURE untuk *WIP batch*).
-- [ ] **M12-005**: Fitur penyelesaian produksi WIP dengan input Nomor Lot & Tanggal Kedaluwarsa otomatis (integrasi modul lot RjPOS).
-- [ ] **M12-006**: Dukungan produk batch komplementer meja (*direct-to-floor expense* vs *floor issue*).
+### 🚀 BAGIAN 1 (DIKERJAKAN PERTAMA): Fondasi Database, Konfigurasi `OutletType` & RBAC Role
+> **Mengapa ini wajib pertama?** Seluruh fitur restoran bergantung pada struktur tabel database (`schema.prisma`), pilihan tipe outlet (`RETAIL` vs `RESTAURANT`) di Master Outlet, serta hak akses menu (`Permissions`) di Role.
 
-### Tahap 3: Master Data Meja & Visual Floor Layout
-- [ ] **M12-007**: CRUD Section/Area & Meja (kode, kapasitas, bentuk meja, koordinat X/Y).
-- [ ] **M12-008**: Kanvas interaktif denah meja (Visual Drag-and-Drop Floor Plan).
-- [ ] **M12-009**: Indikator status meja realtime (Available, Occupied, Reserved, Cleaning).
+*   **Database & Prisma Migration (`M12-001`, `M12-002`):**
+    *   [x] Tambahkan enum `OutletType` (`RETAIL`, `RESTAURANT`), `RestaurantPaymentTiming` (`PAY_LATER`, `PAY_FIRST`), `ServiceChargeScope` (`DINE_IN_ONLY`, `DINE_IN_AND_TAKEAWAY`), dan `TaxCalculationBase` (`AFTER_SERVICE_CHARGE`, `BEFORE_SERVICE_CHARGE`).
+    *   [x] Tambahkan field konfigurasi restoran pada model `Outlet`, `Product` (`isAddon`, `takeawayPackagingFee`, `shelfLifeDays`), `ProductOutletPrice` (`isSoldOut`), `SalesChannel` (`basePriceMode`), `SalesOrder`, dan `SalesOrderLine` (`parentLineId`, `kitchenStatus`, `kitchenNotes`, `batchRound`).
+    *   [x] Buat tabel baru: `RestaurantSection`, `RestaurantTable`, `BillOfMaterial`, `BillOfMaterialItem`, `BillOfMaterialOutput`, `ManufacturingOrder`, `KitchenStation`, `KitchenTicket`, `KitchenTicketItem`, dan `FoodWasteLog`.
+    *   [x] Jalankan `prisma db push` / migration dan generate ulang Prisma Client.
+*   **Backend API & Seeder RBAC (`M12-003`):**
+    *   [x] Tambahkan permission baru ke seeder RBAC (`restaurant.tables.view`, `restaurant.tables.manage`, `restaurant.stations.manage`, `restaurant.kds.view`, `inventory.bom.view`, `inventory.bom.manage`, `pos.waiter.order`).
+    *   [x] Update DTO & Service `Company/Outlets` agar menyimpan dan mengembalikan `outletType`, `restaurantPaymentTiming`, `enableServiceCharge`, `serviceChargeRate`, `serviceChargeScope`, dan `taxCalculationBase`.
+*   **Frontend UI Master Outlet & Navigasi Sidebar:**
+    *   [x] Pada halaman **Master Outlets (`/company/outlets`)**: Tambahkan *Selection Field* **Tipe Outlet (`Retail` / `Restoran`)**. Jika dipilih `Restoran`, tampilkan pengaturan *Waktu Pembayaran (`Pay Later` / `Pay First`)*, *Service Charge (%)*, *Cakupan Service Charge (`Hanya Dine-in` / `Dine-in + Takeaway`)*, dan *Basis Pajak*.
+    *   [x] Pada **Sidebar Navigasi** & **Matrix Role (`/company/roles`)**: Daftarkan grup menu Restoran & BoM yang tampil mengikuti permission Role user.
 
-### Tahap 4: Channel Penjualan & Biaya Kemasan Takeaway
-- [ ] **M12-010**: Input `takeawayPackagingFee` pada Master Produk.
-- [ ] **M12-011**: Konfigurasi `basePriceMode` di Channel Penjualan (Base Only vs Base + Takeaway Fee).
-- [ ] **M12-012**: Selector Tipe Layanan POS (Dine-in vs Takeaway vs Delivery) dengan integrasi biaya kemasan.
+---
 
-### Tahap 5: POS Waiter Flow, Open Bill & Tambahan Pesanan (Delta Orders)
-- [ ] **M12-013**: Alur pemesanan Waiter: Pilih meja, input tamu, input menu & catatan koki (*Kitchen Notes*).
-- [ ] **M12-014**: Pembatasan hak akses: Waiter dilarang menerima pembayaran/settlement.
-- [ ] **M12-015**: Mekanisme **Pesanan Tambahan (Add-on Order)**: Hanya item baru yang dikirim ke dapur dengan penanda `[TAMBAHAN / ROUND #2]`.
+### 📦 BAGIAN 2: Master Produk Restoran, BoM (`KiT` & `MANUFACTURE` Multi-Output) & Produksi WIP
+> **Tujuan:** Menyiapkan produk makanan/minuman, penanda *Add-on*, biaya kemasan *Takeaway*, resep BoM, dan pembuatan bahan setengah jadi (WIP) sebelum dijual di POS.
 
-### Tahap 6: Kitchen Stations, Routing Engine & KDS / Print Dispatch
-- [ ] **M12-016**: Master Kitchen Station (tipe KDS, Print, Checker Print, printer setting, & trigger potong stok).
-- [ ] **M12-017**: Mesin routing tiket pesanan (Filter Kategori, Pengecualian Kategori, & Produk Spesifik).
-- [ ] **M12-018**: Layar Kitchen Display System (KDS) dengan siklus `NEW` $\to$ `COOKING` (potong stok) $\to$ `DONE` $\to$ `CHECKED`.
-- [ ] **M12-019**: Logika pembatalan menu dapur & pencatatan ke **Food Waste Log**.
+*   **Backend API (`M12-004`, `M12-005`, `M12-006`, `M12-010`, `M12-011`):**
+    *   [x] Update CRUD `Product` untuk mendukung `isAddon` (menu tambahan/topping yang juga bisa dijual terpisah), `takeawayPackagingFee`, dan `shelfLifeDays` (masa simpan hari untuk auto-expiry lot).
+    *   [x] Update CRUD `SalesChannel` untuk mendukung `basePriceMode` (`BASE_ONLY` vs `BASE_PLUS_TAKEAWAY_FEE`).
+    *   [x] Buat modul `src/bom/` untuk CRUD **Bill of Materials (`KiT` & `MANUFACTURE`)** dengan dukungan Multi-Output (% alokasi HPP Moving Average = 100%) dan opsi kondimen meja (`expenseOnCompletion`).
+    *   [x] Buat fitur eksekusi **Manufacturing Order (MO / Produksi Dapur)**: potong bahan baku, hitung HPP aktual dari *Current Moving Average*, terbitkan Nomor Lot & Tanggal Expired otomatis ($\text{Hari Ini} + \text{shelfLifeDays}$), dan catat mutasi `StockMovement`.
+    *   [x] Sediakan kalkulasi otomatis estimasi porsi tersedia BoM `KiT` dan endpoint toggle cepat `isSoldOut` ("86 / Habis") per outlet.
+*   **Frontend UI:**
+    *   [x] Update form **Master Produk (`/catalog/products`)** & **Sales Channel (`/company/settings`)**.
+    *   [x] Buat halaman **Master Resep / BoM (`/inventory/bom`)** dan halaman **Produksi Dapur / WIP (`/inventory/manufacturing`)**.
 
-### Tahap 7: Operasional Meja Lanjutan
-- [ ] **M12-020**: Fitur Pindah Meja (*Transfer Table*).
-- [ ] **M12-021**: Fitur Gabung Meja (*Merge Tables*).
-- [ ] **M12-022**: Fitur Pisah Tagihan (*Split Bill by Item* & *Split Evenly*).
+---
 
-### Tahap 8: Kasir Settlement & Cetak Tagihan
-- [ ] **M12-023**: Cetak Struk Tagihan Sementara (*Guest Check Bill*) dengan tanda bukan bukti bayar.
-- [ ] **M12-024**: Pelunasan pembayaran oleh Kasir, pencatatan `waiterUserId` & `cashierUserId`, dan rilis meja menjadi `CLEANING` atau `AVAILABLE`.
+### 🪑 BAGIAN 3: Master Area, Denah Meja Visual (Floor Plan) & Master Kitchen Station
+> **Tujuan:** Menyiapkan infrastruktur fisik cabang restoran: tata letak meja dan stasiun dapur/bar beserta gudang pemotongannya.
 
-### Tahap 9: Pengujian Regresi & Validasi Zero-Regression
-- [ ] **M12-025**: Automated Test suite: Pastikan 100% flow retail eksisting (Barcode POS, Shift, Inventory, Sales Order) tetap berjalan sempurna saat mode restoran mati (`false`).
-- [ ] **M12-026**: UAT End-to-End untuk alur operasional Restoran lengkap (Dine-in, KDS, Split Bill, Takeaway).
+*   **Backend API (`M12-007`, `M12-008`, `M12-009`, `M12-016`, `M12-017`):**
+    *   [x] Buat modul `src/restaurant/` untuk CRUD `RestaurantSection` (Lantai 1, VIP, Outdoor) dan `RestaurantTable` (kode, kapasitas pax, bentuk meja, posisi koordinat X/Y, ukuran, status meja).
+    *   [x] Buat CRUD `KitchenStation` per outlet: pilihan `warehouseId` (gudang pemotongan bahan spesifik stasiun atau fallback ke default warehouse outlet), tipe (`KITCHEN`, `PRINT`, `CHECKER_PRINT`), waktu potong stok (`ON_START_COOKING`, `ON_SEND_ORDER`, `ON_PAYMENT`), dan aturan *Routing Menu* (Include/Exclude Kategori & Produk).
+*   **Frontend UI:**
+    *   [x] Buat halaman **Manajemen Meja & Editor Denah Visual (`/restaurant/tables`)** dengan fitur drag-and-drop posisi meja.
+    *   [x] Buat halaman **Master Stasiun Dapur & Routing (`/restaurant/stations`)**.
+
+---
+
+### 🍽️ BAGIAN 4: Adaptasi Layar POS Restoran, Alur Waiter (*Open Bill*), Add-on & Tambahan Pesanan
+> **Tujuan:** Mengaktifkan antarmuka kasir/waiter khusus ketika `activeOutlet.outletType === 'RESTAURANT'` tanpa menyentuh alur POS pada outlet `RETAIL`.
+
+*   **Backend API (`M12-012`, `M12-013`, `M12-014`, `M12-015`):**
+    *   [x] Endpoint pembukaan pesanan meja (`Open Bill`), penyimpanan `diningType` (`DINE_IN`, `TAKE_AWAY`, `DELIVERY`), `tableId`, `guestCount`, dan `waiterUserId`.
+    *   [x] Kalkulasi otomatis **Takeaway Packaging Fee**, **Service Charge** (sesuai scope `DINE_IN_ONLY` atau `DINE_IN_AND_TAKEAWAY`), dan **Pajak** (sesuai `AFTER_SERVICE_CHARGE` atau `BEFORE_SERVICE_CHARGE`).
+    *   [x] Mekanisme **Pesanan Tambahan (*Delta / Round #2*)**: Kunci baris lama (`SENT`), dan hanya kirim baris baru (`UNSENT`) ke tiket dapur dengan penanda `[TAMBAHAN / ROUND #2]`.
+    *   [x] Penegakan RBAC: Role `WAITER` bisa input order & cetak *Guest Check Bill*, namun diblokir dari endpoint pelunasan pembayaran (*settlement*).
+*   **Frontend UI (`/pos`):**
+    *   [x] Jika `activeOutlet.outletType === 'RETAIL'`: Tampilkan POS Retail murni seperti sekarang (0 perubahan).
+    *   [x] Jika `activeOutlet.outletType === 'RESTAURANT'`: Tampilkan selector `[ 🍽️ Dine-in | 🛍️ Take-away | 🛵 Delivery ]`, modal pemilih **Denah Meja Interaktif** (lengkap indikator warna status & durasi duduk), pemilih **Add-on / Topping (`parentLineId`)**, input **Catatan Dapur**, tombol **Kirim ke Dapur**, dan tombol cetak **Tagihan Sementara (*Guest Check Bill*)**.
+
+---
+
+### 👨‍🍳 BAGIAN 5: Layar Kitchen Display System (KDS), Pemotongan BoM & Aturan Void (`FoodWasteLog`)
+> **Tujuan:** Menghubungkan pesanan dari POS ke layar koki/printer dapur dan memotong bahan baku secara akurat.
+
+*   **Backend API (`M12-018`, `M12-019`):**
+    *   [x] Mesin *Automatic Split Ticket* yang memecah pesanan meja ke masing-masing `KitchenStation` (misal: Makanan ke Hot Kitchen, Minuman ke Bar).
+    *   [x] Transisi status item KDS: `NEW` $\to$ `COOKING` (picu pemotongan bahan baku BoM `KiT` dari `station.warehouseId` atau gudang utama outlet mengikuti FIFO/FEFO) $\to$ `DONE` $\to$ `CHECKED`.
+    *   [x] **Aturan Void & Retur Tanpa Auto-Restock:** Jika pesanan/item dibatalkan setelah mulai dimasak (`COOKING`/`DONE`) atau setelah lunas, blokir pengembalian stok otomatis, wajibkan input alasan, dan catat ke `FoodWasteLog` (pengembalian barang fisik yang masih layak diarahkan manual ke *Stock Adjustment*).
+*   **Frontend UI:**
+    *   [x] Buat halaman **Kitchen Display System (`/restaurant/kds`)** berdesain kartu tiket jelas dengan timer durasi masak, filter per stasiun dapur, badge mencolok untuk **`[TAMBAHAN / ROUND #2]`**, rincian *Add-on/Catatan*, serta tombol cepat **Toggle Menu Habis ("86")**.
+
+---
+
+### 🔄 BAGIAN 6: Operasional Meja Lanjutan, Settlement Kasir & Guard Tutup Shift
+> **Tujuan:** Menangani skenario operasional meja di lapangan (pindah/gabung/pisah bon) dan aturan penutupan shift kasir.
+
+*   **Backend & Frontend (`M12-020`, `M12-021`, `M12-022`, `M12-023`, `M12-024`):**
+    *   [x] **Pindah Meja (*Transfer Table*):** Pindahkan order aktif & tiket dapur dari Meja A ke Meja B secara atomik.
+    *   [x] **Gabung Meja (*Merge Tables*):** Satukan tagihan beberapa meja menjadi satu faktur induk.
+    *   [x] **Pisah Tagihan (*Split Bill*):** Pisah pembayaran per item menu (*Split by Item*) atau bagi rata nominal (*Split Evenly*).
+    *   [x] **Buku Reservasi Meja (*Table Reservations - M12-022B*):** Pengelolaan jadwal booking meja tamu, pencatatan DP/Uang Muka, status `CONFIRMED`/`CANCELLED`/`NO_SHOW`, serta alur Check-in instan mendudukkan tamu (`SEATED` -> Meja `OCCUPIED`).
+    *   [x] **Settlement Kasir:** Pelunasan tagihan meja oleh Kasir, cetak struk sah, dan ubah status meja menjadi `CLEANING` / `AVAILABLE`.
+    *   [x] **Guard Tutup Shift Kasir (`PosSession` Close Guard):**
+        *   Jika di outlet masih ada $\ge 2$ kasir aktif, izinkan kasir menutup shift meski ada *Open Bill*.
+        *   Jika kasir tersebut adalah **satu-satunya kasir aktif terakhir (1 kasir aktif)** di outlet, blokir tutup shift sampai seluruh *Open Bill* diselesaikan.
+
+---
+
+### 📊 BAGIAN 7: Integrasi Laporan Shift (Z-Report), Laba Rugi (P&L) & Uji Regresi
+> **Tujuan:** Memastikan seluruh angka keuangan, service charge, biaya kemasan, dan limbah dapur masuk ke laporan dengan akurat serta memastikan Retail 100% aman.
+
+*   **Backend & Frontend (`M12-025`, `M12-026`):**
+    *   [x] Update **Z-Report Shift Kasir (`/pos/sessions`)**: Tampilkan breakdown omzet *Dine-in vs Take-away vs Delivery*, total *Service Charge*, total *Takeaway Packaging Fee*, dan daftar *Void / Food Waste*.
+    *   [x] Update **Dashboard & Laporan Laba Rugi (`/reports/profit-loss`)**: Masukkan nilai kerugian `FoodWasteLog` dan beban kondimen meja (*Direct-to-Floor Expense*) sebagai pengurang laba kotor.
+    *   [x] Buat halaman **Buku Kerugian Limbah Dapur (`/restaurant/waste-logs`)** untuk audit manajemen.
+    *   [x] Jalankan pengujian penuh pada Outlet `RETAIL` (pastikan nol regresi) dan Outlet `RESTAURANT` (end-to-end UAT).
 
 ---
 
 ## 9. Rollback & Contingency Plan
 Apabila terjadi kendala pada deployment di masa depan:
-1. Mengubah setting `enableRestaurantMode: false` di Company Setting secara instan akan mematikan seluruh interaksi restoran di POS dan mengembalikan sistem 100% ke mode retail normal.
+1. Mengubah `outletType` cabang kembali menjadi `RETAIL` di Master Outlet secara instan akan mengembalikan tampilan dan alur POS cabang tersebut 100% ke mode retail normal.
 2. Seluruh tabel baru tidak berinterferensi dengan tabel retail utama sehingga tidak ada risiko kerusakan data transaksi retail yang sudah berjalan.

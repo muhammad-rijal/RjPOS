@@ -34,6 +34,7 @@ import {
   CreateSalesOrderDto,
   HoldCartDto,
   OpenPosSessionDto,
+  OpenTableCartDto,
   PaySalesInvoiceDto,
   PosCashInOutDto,
   PromotionActionDto,
@@ -42,6 +43,7 @@ import {
   ReturnSaleDto,
   SwitchSessionWarehouseDto,
   UpdateCartLineDto,
+  UpdateCartRestaurantContextDto,
   VoidInvoiceDto,
   VoidPaymentDto,
   VoidSaleDto,
@@ -464,6 +466,64 @@ export class PosController {
   @ApiOperation({ summary: 'Remove manual cart discount' })
   removeManualDiscount(@Req() req: AuthenticatedRequest, @Param('id') cartId: string) {
     return this.cartService.removeManualDiscount(req.user.organizationId, req.user.sub, cartId);
+  }
+
+  // =========================================================================
+  // RESTAURANT POS: FLOOR PLAN TABLES, OPEN BILL, SEND TO KITCHEN & GUEST CHECK (M12-012 .. M12-015)
+  // =========================================================================
+
+  @Get('restaurant-tables')
+  @RequirePermissions('pos.cart.manage')
+  @ApiOperation({ summary: 'List restaurant sections and tables with live active cart & order summaries for POS' })
+  listRestaurantTablesForPos(
+    @Req() req: AuthenticatedRequest,
+    @Query('outletId') outletId?: string,
+  ) {
+    const targetOutletId = (outletId || req.user.activeOutletId || '').trim();
+    return this.cartService.listRestaurantTablesForPos(req.user.organizationId, targetOutletId);
+  }
+
+  @Post('carts/open-table')
+  @RequirePermissions('pos.cart.manage')
+  @ApiOperation({ summary: 'Open or resume an active POS cart for a restaurant table (Waiter / Cashier)' })
+  @ApiBody({ type: OpenTableCartDto })
+  openOrSwitchTableCart(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: OpenTableCartDto,
+  ) {
+    return this.cartService.openOrSwitchTableCart(req.user.organizationId, req.user.sub, dto);
+  }
+
+  @Put('carts/:id/restaurant-context')
+  @RequirePermissions('pos.cart.manage')
+  @ApiOperation({ summary: 'Update restaurant context on cart (diningType, tableId, guestCount, customerName)' })
+  @ApiBody({ type: UpdateCartRestaurantContextDto })
+  updateRestaurantContext(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') cartId: string,
+    @Body() dto: UpdateCartRestaurantContextDto,
+  ) {
+    return this.cartService.updateRestaurantContext(req.user.organizationId, req.user.sub, cartId, dto);
+  }
+
+  @Post('carts/:id/send-to-kitchen')
+  @RequirePermissions('pos.cart.manage')
+  @ApiOperation({ summary: 'Send unsent cart items to kitchen stations (creates/updates Open Bill & KitchenTickets per station)' })
+  sendCartToKitchen(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') cartId: string,
+  ) {
+    return this.cartService.sendCartToKitchen(req.user.organizationId, req.user.sub, cartId);
+  }
+
+  @Get('carts/:id/guest-check')
+  @RequirePermissions('pos.cart.manage')
+  @ApiOperation({ summary: 'Generate Guest Check Bill (Tagihan Sementara) for open restaurant cart/table' })
+  getGuestCheckBill(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') cartId: string,
+  ) {
+    return this.cartService.getGuestCheckBill(req.user.organizationId, cartId);
   }
 
   // =========================================================================

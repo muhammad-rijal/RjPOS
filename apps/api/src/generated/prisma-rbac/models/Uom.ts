@@ -209,6 +209,10 @@ export type UomWhereInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineListRelationFilter
   salesReturnLines?: Prisma.SalesReturnLineListRelationFilter
   requisitionLines?: Prisma.StockRequisitionLineListRelationFilter
+  bomItems?: Prisma.BillOfMaterialItemListRelationFilter
+  bomOutputs?: Prisma.BillOfMaterialOutputListRelationFilter
+  moLines?: Prisma.ManufacturingOrderLineListRelationFilter
+  moOutputs?: Prisma.ManufacturingOrderOutputListRelationFilter
 }
 
 export type UomOrderByWithRelationInput = {
@@ -231,6 +235,10 @@ export type UomOrderByWithRelationInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineOrderByRelationAggregateInput
   salesReturnLines?: Prisma.SalesReturnLineOrderByRelationAggregateInput
   requisitionLines?: Prisma.StockRequisitionLineOrderByRelationAggregateInput
+  bomItems?: Prisma.BillOfMaterialItemOrderByRelationAggregateInput
+  bomOutputs?: Prisma.BillOfMaterialOutputOrderByRelationAggregateInput
+  moLines?: Prisma.ManufacturingOrderLineOrderByRelationAggregateInput
+  moOutputs?: Prisma.ManufacturingOrderOutputOrderByRelationAggregateInput
   _relevance?: Prisma.UomOrderByRelevanceInput
 }
 
@@ -258,6 +266,10 @@ export type UomWhereUniqueInput = Prisma.AtLeast<{
   salesInvoiceLines?: Prisma.SalesInvoiceLineListRelationFilter
   salesReturnLines?: Prisma.SalesReturnLineListRelationFilter
   requisitionLines?: Prisma.StockRequisitionLineListRelationFilter
+  bomItems?: Prisma.BillOfMaterialItemListRelationFilter
+  bomOutputs?: Prisma.BillOfMaterialOutputListRelationFilter
+  moLines?: Prisma.ManufacturingOrderLineListRelationFilter
+  moOutputs?: Prisma.ManufacturingOrderOutputListRelationFilter
 }, "id" | "organizationId_code">
 
 export type UomOrderByWithAggregationInput = {
@@ -305,6 +317,10 @@ export type UomCreateInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutUomInput
 }
 
 export type UomUncheckedCreateInput = {
@@ -326,6 +342,10 @@ export type UomUncheckedCreateInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedCreateNestedManyWithoutUomInput
 }
 
 export type UomUpdateInput = {
@@ -347,6 +367,10 @@ export type UomUpdateInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutUomNestedInput
 }
 
 export type UomUncheckedUpdateInput = {
@@ -368,6 +392,10 @@ export type UomUncheckedUpdateInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedUpdateManyWithoutUomNestedInput
 }
 
 export type UomCreateManyInput = {
@@ -651,6 +679,62 @@ export type UomUpdateOneRequiredWithoutSalesReturnLinesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UomUpdateToOneWithWhereWithoutSalesReturnLinesInput, Prisma.UomUpdateWithoutSalesReturnLinesInput>, Prisma.UomUncheckedUpdateWithoutSalesReturnLinesInput>
 }
 
+export type UomCreateNestedOneWithoutBomItemsInput = {
+  create?: Prisma.XOR<Prisma.UomCreateWithoutBomItemsInput, Prisma.UomUncheckedCreateWithoutBomItemsInput>
+  connectOrCreate?: Prisma.UomCreateOrConnectWithoutBomItemsInput
+  connect?: Prisma.UomWhereUniqueInput
+}
+
+export type UomUpdateOneRequiredWithoutBomItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.UomCreateWithoutBomItemsInput, Prisma.UomUncheckedCreateWithoutBomItemsInput>
+  connectOrCreate?: Prisma.UomCreateOrConnectWithoutBomItemsInput
+  upsert?: Prisma.UomUpsertWithoutBomItemsInput
+  connect?: Prisma.UomWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UomUpdateToOneWithWhereWithoutBomItemsInput, Prisma.UomUpdateWithoutBomItemsInput>, Prisma.UomUncheckedUpdateWithoutBomItemsInput>
+}
+
+export type UomCreateNestedOneWithoutBomOutputsInput = {
+  create?: Prisma.XOR<Prisma.UomCreateWithoutBomOutputsInput, Prisma.UomUncheckedCreateWithoutBomOutputsInput>
+  connectOrCreate?: Prisma.UomCreateOrConnectWithoutBomOutputsInput
+  connect?: Prisma.UomWhereUniqueInput
+}
+
+export type UomUpdateOneRequiredWithoutBomOutputsNestedInput = {
+  create?: Prisma.XOR<Prisma.UomCreateWithoutBomOutputsInput, Prisma.UomUncheckedCreateWithoutBomOutputsInput>
+  connectOrCreate?: Prisma.UomCreateOrConnectWithoutBomOutputsInput
+  upsert?: Prisma.UomUpsertWithoutBomOutputsInput
+  connect?: Prisma.UomWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UomUpdateToOneWithWhereWithoutBomOutputsInput, Prisma.UomUpdateWithoutBomOutputsInput>, Prisma.UomUncheckedUpdateWithoutBomOutputsInput>
+}
+
+export type UomCreateNestedOneWithoutMoLinesInput = {
+  create?: Prisma.XOR<Prisma.UomCreateWithoutMoLinesInput, Prisma.UomUncheckedCreateWithoutMoLinesInput>
+  connectOrCreate?: Prisma.UomCreateOrConnectWithoutMoLinesInput
+  connect?: Prisma.UomWhereUniqueInput
+}
+
+export type UomUpdateOneRequiredWithoutMoLinesNestedInput = {
+  create?: Prisma.XOR<Prisma.UomCreateWithoutMoLinesInput, Prisma.UomUncheckedCreateWithoutMoLinesInput>
+  connectOrCreate?: Prisma.UomCreateOrConnectWithoutMoLinesInput
+  upsert?: Prisma.UomUpsertWithoutMoLinesInput
+  connect?: Prisma.UomWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UomUpdateToOneWithWhereWithoutMoLinesInput, Prisma.UomUpdateWithoutMoLinesInput>, Prisma.UomUncheckedUpdateWithoutMoLinesInput>
+}
+
+export type UomCreateNestedOneWithoutMoOutputsInput = {
+  create?: Prisma.XOR<Prisma.UomCreateWithoutMoOutputsInput, Prisma.UomUncheckedCreateWithoutMoOutputsInput>
+  connectOrCreate?: Prisma.UomCreateOrConnectWithoutMoOutputsInput
+  connect?: Prisma.UomWhereUniqueInput
+}
+
+export type UomUpdateOneRequiredWithoutMoOutputsNestedInput = {
+  create?: Prisma.XOR<Prisma.UomCreateWithoutMoOutputsInput, Prisma.UomUncheckedCreateWithoutMoOutputsInput>
+  connectOrCreate?: Prisma.UomCreateOrConnectWithoutMoOutputsInput
+  upsert?: Prisma.UomUpsertWithoutMoOutputsInput
+  connect?: Prisma.UomWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UomUpdateToOneWithWhereWithoutMoOutputsInput, Prisma.UomUpdateWithoutMoOutputsInput>, Prisma.UomUncheckedUpdateWithoutMoOutputsInput>
+}
+
 export type UomCreateWithoutOrganizationInput = {
   id?: string
   code: string
@@ -669,6 +753,10 @@ export type UomCreateWithoutOrganizationInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutUomInput
 }
 
 export type UomUncheckedCreateWithoutOrganizationInput = {
@@ -689,6 +777,10 @@ export type UomUncheckedCreateWithoutOrganizationInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedCreateNestedManyWithoutUomInput
 }
 
 export type UomCreateOrConnectWithoutOrganizationInput = {
@@ -748,6 +840,10 @@ export type UomCreateWithoutBaseProductsInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutUomInput
 }
 
 export type UomUncheckedCreateWithoutBaseProductsInput = {
@@ -768,6 +864,10 @@ export type UomUncheckedCreateWithoutBaseProductsInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedCreateNestedManyWithoutUomInput
 }
 
 export type UomCreateOrConnectWithoutBaseProductsInput = {
@@ -804,6 +904,10 @@ export type UomUpdateWithoutBaseProductsInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutUomNestedInput
 }
 
 export type UomUncheckedUpdateWithoutBaseProductsInput = {
@@ -824,6 +928,10 @@ export type UomUncheckedUpdateWithoutBaseProductsInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedUpdateManyWithoutUomNestedInput
 }
 
 export type UomCreateWithoutFromUomConversionsInput = {
@@ -844,6 +952,10 @@ export type UomCreateWithoutFromUomConversionsInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutUomInput
 }
 
 export type UomUncheckedCreateWithoutFromUomConversionsInput = {
@@ -864,6 +976,10 @@ export type UomUncheckedCreateWithoutFromUomConversionsInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedCreateNestedManyWithoutUomInput
 }
 
 export type UomCreateOrConnectWithoutFromUomConversionsInput = {
@@ -889,6 +1005,10 @@ export type UomCreateWithoutToUomConversionsInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutUomInput
 }
 
 export type UomUncheckedCreateWithoutToUomConversionsInput = {
@@ -909,6 +1029,10 @@ export type UomUncheckedCreateWithoutToUomConversionsInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedCreateNestedManyWithoutUomInput
 }
 
 export type UomCreateOrConnectWithoutToUomConversionsInput = {
@@ -945,6 +1069,10 @@ export type UomUpdateWithoutFromUomConversionsInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutUomNestedInput
 }
 
 export type UomUncheckedUpdateWithoutFromUomConversionsInput = {
@@ -965,6 +1093,10 @@ export type UomUncheckedUpdateWithoutFromUomConversionsInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedUpdateManyWithoutUomNestedInput
 }
 
 export type UomUpsertWithoutToUomConversionsInput = {
@@ -996,6 +1128,10 @@ export type UomUpdateWithoutToUomConversionsInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutUomNestedInput
 }
 
 export type UomUncheckedUpdateWithoutToUomConversionsInput = {
@@ -1016,6 +1152,10 @@ export type UomUncheckedUpdateWithoutToUomConversionsInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedUpdateManyWithoutUomNestedInput
 }
 
 export type UomCreateWithoutPoLinesInput = {
@@ -1036,6 +1176,10 @@ export type UomCreateWithoutPoLinesInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutUomInput
 }
 
 export type UomUncheckedCreateWithoutPoLinesInput = {
@@ -1056,6 +1200,10 @@ export type UomUncheckedCreateWithoutPoLinesInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedCreateNestedManyWithoutUomInput
 }
 
 export type UomCreateOrConnectWithoutPoLinesInput = {
@@ -1092,6 +1240,10 @@ export type UomUpdateWithoutPoLinesInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutUomNestedInput
 }
 
 export type UomUncheckedUpdateWithoutPoLinesInput = {
@@ -1112,6 +1264,10 @@ export type UomUncheckedUpdateWithoutPoLinesInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedUpdateManyWithoutUomNestedInput
 }
 
 export type UomCreateWithoutReceiptLinesInput = {
@@ -1132,6 +1288,10 @@ export type UomCreateWithoutReceiptLinesInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutUomInput
 }
 
 export type UomUncheckedCreateWithoutReceiptLinesInput = {
@@ -1152,6 +1312,10 @@ export type UomUncheckedCreateWithoutReceiptLinesInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedCreateNestedManyWithoutUomInput
 }
 
 export type UomCreateOrConnectWithoutReceiptLinesInput = {
@@ -1188,6 +1352,10 @@ export type UomUpdateWithoutReceiptLinesInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutUomNestedInput
 }
 
 export type UomUncheckedUpdateWithoutReceiptLinesInput = {
@@ -1208,6 +1376,10 @@ export type UomUncheckedUpdateWithoutReceiptLinesInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedUpdateManyWithoutUomNestedInput
 }
 
 export type UomCreateWithoutInvoiceLinesInput = {
@@ -1228,6 +1400,10 @@ export type UomCreateWithoutInvoiceLinesInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutUomInput
 }
 
 export type UomUncheckedCreateWithoutInvoiceLinesInput = {
@@ -1248,6 +1424,10 @@ export type UomUncheckedCreateWithoutInvoiceLinesInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedCreateNestedManyWithoutUomInput
 }
 
 export type UomCreateOrConnectWithoutInvoiceLinesInput = {
@@ -1284,6 +1464,10 @@ export type UomUpdateWithoutInvoiceLinesInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutUomNestedInput
 }
 
 export type UomUncheckedUpdateWithoutInvoiceLinesInput = {
@@ -1304,6 +1488,10 @@ export type UomUncheckedUpdateWithoutInvoiceLinesInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedUpdateManyWithoutUomNestedInput
 }
 
 export type UomCreateWithoutRequisitionLinesInput = {
@@ -1324,6 +1512,10 @@ export type UomCreateWithoutRequisitionLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutUomInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutUomInput
 }
 
 export type UomUncheckedCreateWithoutRequisitionLinesInput = {
@@ -1344,6 +1536,10 @@ export type UomUncheckedCreateWithoutRequisitionLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutUomInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedCreateNestedManyWithoutUomInput
 }
 
 export type UomCreateOrConnectWithoutRequisitionLinesInput = {
@@ -1380,6 +1576,10 @@ export type UomUpdateWithoutRequisitionLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutUomNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutUomNestedInput
 }
 
 export type UomUncheckedUpdateWithoutRequisitionLinesInput = {
@@ -1400,6 +1600,10 @@ export type UomUncheckedUpdateWithoutRequisitionLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutUomNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedUpdateManyWithoutUomNestedInput
 }
 
 export type UomCreateWithoutPosCartLinesInput = {
@@ -1420,6 +1624,10 @@ export type UomCreateWithoutPosCartLinesInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutUomInput
 }
 
 export type UomUncheckedCreateWithoutPosCartLinesInput = {
@@ -1440,6 +1648,10 @@ export type UomUncheckedCreateWithoutPosCartLinesInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedCreateNestedManyWithoutUomInput
 }
 
 export type UomCreateOrConnectWithoutPosCartLinesInput = {
@@ -1476,6 +1688,10 @@ export type UomUpdateWithoutPosCartLinesInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutUomNestedInput
 }
 
 export type UomUncheckedUpdateWithoutPosCartLinesInput = {
@@ -1496,6 +1712,10 @@ export type UomUncheckedUpdateWithoutPosCartLinesInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedUpdateManyWithoutUomNestedInput
 }
 
 export type UomCreateWithoutSalesOrderLinesInput = {
@@ -1516,6 +1736,10 @@ export type UomCreateWithoutSalesOrderLinesInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutUomInput
 }
 
 export type UomUncheckedCreateWithoutSalesOrderLinesInput = {
@@ -1536,6 +1760,10 @@ export type UomUncheckedCreateWithoutSalesOrderLinesInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedCreateNestedManyWithoutUomInput
 }
 
 export type UomCreateOrConnectWithoutSalesOrderLinesInput = {
@@ -1572,6 +1800,10 @@ export type UomUpdateWithoutSalesOrderLinesInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutUomNestedInput
 }
 
 export type UomUncheckedUpdateWithoutSalesOrderLinesInput = {
@@ -1592,6 +1824,10 @@ export type UomUncheckedUpdateWithoutSalesOrderLinesInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedUpdateManyWithoutUomNestedInput
 }
 
 export type UomCreateWithoutSalesInvoiceLinesInput = {
@@ -1612,6 +1848,10 @@ export type UomCreateWithoutSalesInvoiceLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutUomInput
 }
 
 export type UomUncheckedCreateWithoutSalesInvoiceLinesInput = {
@@ -1632,6 +1872,10 @@ export type UomUncheckedCreateWithoutSalesInvoiceLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutUomInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedCreateNestedManyWithoutUomInput
 }
 
 export type UomCreateOrConnectWithoutSalesInvoiceLinesInput = {
@@ -1668,6 +1912,10 @@ export type UomUpdateWithoutSalesInvoiceLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutUomNestedInput
 }
 
 export type UomUncheckedUpdateWithoutSalesInvoiceLinesInput = {
@@ -1688,6 +1936,10 @@ export type UomUncheckedUpdateWithoutSalesInvoiceLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedUpdateManyWithoutUomNestedInput
 }
 
 export type UomCreateWithoutSalesReturnLinesInput = {
@@ -1708,6 +1960,10 @@ export type UomCreateWithoutSalesReturnLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutUomInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutUomInput
 }
 
 export type UomUncheckedCreateWithoutSalesReturnLinesInput = {
@@ -1728,6 +1984,10 @@ export type UomUncheckedCreateWithoutSalesReturnLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutUomInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutUomInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedCreateNestedManyWithoutUomInput
 }
 
 export type UomCreateOrConnectWithoutSalesReturnLinesInput = {
@@ -1764,6 +2024,10 @@ export type UomUpdateWithoutSalesReturnLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutUomNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutUomNestedInput
 }
 
 export type UomUncheckedUpdateWithoutSalesReturnLinesInput = {
@@ -1784,6 +2048,458 @@ export type UomUncheckedUpdateWithoutSalesReturnLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutUomNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedUpdateManyWithoutUomNestedInput
+}
+
+export type UomCreateWithoutBomItemsInput = {
+  id?: string
+  code: string
+  name: string
+  symbol?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUomsInput
+  baseProducts?: Prisma.ProductCreateNestedManyWithoutBaseUomInput
+  fromUomConversions?: Prisma.ProductUomConversionCreateNestedManyWithoutFromUomInput
+  toUomConversions?: Prisma.ProductUomConversionCreateNestedManyWithoutToUomInput
+  poLines?: Prisma.PurchaseOrderLineCreateNestedManyWithoutUomInput
+  receiptLines?: Prisma.PurchaseReceiptLineCreateNestedManyWithoutUomInput
+  invoiceLines?: Prisma.PurchaseInvoiceLineCreateNestedManyWithoutUomInput
+  posCartLines?: Prisma.PosCartLineCreateNestedManyWithoutUomInput
+  salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutUomInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutUomInput
+  salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutUomInput
+  requisitionLines?: Prisma.StockRequisitionLineCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutUomInput
+}
+
+export type UomUncheckedCreateWithoutBomItemsInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  symbol?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  baseProducts?: Prisma.ProductUncheckedCreateNestedManyWithoutBaseUomInput
+  fromUomConversions?: Prisma.ProductUomConversionUncheckedCreateNestedManyWithoutFromUomInput
+  toUomConversions?: Prisma.ProductUomConversionUncheckedCreateNestedManyWithoutToUomInput
+  poLines?: Prisma.PurchaseOrderLineUncheckedCreateNestedManyWithoutUomInput
+  receiptLines?: Prisma.PurchaseReceiptLineUncheckedCreateNestedManyWithoutUomInput
+  invoiceLines?: Prisma.PurchaseInvoiceLineUncheckedCreateNestedManyWithoutUomInput
+  posCartLines?: Prisma.PosCartLineUncheckedCreateNestedManyWithoutUomInput
+  salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutUomInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutUomInput
+  salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutUomInput
+  requisitionLines?: Prisma.StockRequisitionLineUncheckedCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedCreateNestedManyWithoutUomInput
+}
+
+export type UomCreateOrConnectWithoutBomItemsInput = {
+  where: Prisma.UomWhereUniqueInput
+  create: Prisma.XOR<Prisma.UomCreateWithoutBomItemsInput, Prisma.UomUncheckedCreateWithoutBomItemsInput>
+}
+
+export type UomUpsertWithoutBomItemsInput = {
+  update: Prisma.XOR<Prisma.UomUpdateWithoutBomItemsInput, Prisma.UomUncheckedUpdateWithoutBomItemsInput>
+  create: Prisma.XOR<Prisma.UomCreateWithoutBomItemsInput, Prisma.UomUncheckedCreateWithoutBomItemsInput>
+  where?: Prisma.UomWhereInput
+}
+
+export type UomUpdateToOneWithWhereWithoutBomItemsInput = {
+  where?: Prisma.UomWhereInput
+  data: Prisma.XOR<Prisma.UomUpdateWithoutBomItemsInput, Prisma.UomUncheckedUpdateWithoutBomItemsInput>
+}
+
+export type UomUpdateWithoutBomItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  symbol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUomsNestedInput
+  baseProducts?: Prisma.ProductUpdateManyWithoutBaseUomNestedInput
+  fromUomConversions?: Prisma.ProductUomConversionUpdateManyWithoutFromUomNestedInput
+  toUomConversions?: Prisma.ProductUomConversionUpdateManyWithoutToUomNestedInput
+  poLines?: Prisma.PurchaseOrderLineUpdateManyWithoutUomNestedInput
+  receiptLines?: Prisma.PurchaseReceiptLineUpdateManyWithoutUomNestedInput
+  invoiceLines?: Prisma.PurchaseInvoiceLineUpdateManyWithoutUomNestedInput
+  posCartLines?: Prisma.PosCartLineUpdateManyWithoutUomNestedInput
+  salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutUomNestedInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutUomNestedInput
+  salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutUomNestedInput
+  requisitionLines?: Prisma.StockRequisitionLineUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutUomNestedInput
+}
+
+export type UomUncheckedUpdateWithoutBomItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  symbol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  baseProducts?: Prisma.ProductUncheckedUpdateManyWithoutBaseUomNestedInput
+  fromUomConversions?: Prisma.ProductUomConversionUncheckedUpdateManyWithoutFromUomNestedInput
+  toUomConversions?: Prisma.ProductUomConversionUncheckedUpdateManyWithoutToUomNestedInput
+  poLines?: Prisma.PurchaseOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  receiptLines?: Prisma.PurchaseReceiptLineUncheckedUpdateManyWithoutUomNestedInput
+  invoiceLines?: Prisma.PurchaseInvoiceLineUncheckedUpdateManyWithoutUomNestedInput
+  posCartLines?: Prisma.PosCartLineUncheckedUpdateManyWithoutUomNestedInput
+  salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutUomNestedInput
+  salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutUomNestedInput
+  requisitionLines?: Prisma.StockRequisitionLineUncheckedUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedUpdateManyWithoutUomNestedInput
+}
+
+export type UomCreateWithoutBomOutputsInput = {
+  id?: string
+  code: string
+  name: string
+  symbol?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUomsInput
+  baseProducts?: Prisma.ProductCreateNestedManyWithoutBaseUomInput
+  fromUomConversions?: Prisma.ProductUomConversionCreateNestedManyWithoutFromUomInput
+  toUomConversions?: Prisma.ProductUomConversionCreateNestedManyWithoutToUomInput
+  poLines?: Prisma.PurchaseOrderLineCreateNestedManyWithoutUomInput
+  receiptLines?: Prisma.PurchaseReceiptLineCreateNestedManyWithoutUomInput
+  invoiceLines?: Prisma.PurchaseInvoiceLineCreateNestedManyWithoutUomInput
+  posCartLines?: Prisma.PosCartLineCreateNestedManyWithoutUomInput
+  salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutUomInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutUomInput
+  salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutUomInput
+  requisitionLines?: Prisma.StockRequisitionLineCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutUomInput
+}
+
+export type UomUncheckedCreateWithoutBomOutputsInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  symbol?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  baseProducts?: Prisma.ProductUncheckedCreateNestedManyWithoutBaseUomInput
+  fromUomConversions?: Prisma.ProductUomConversionUncheckedCreateNestedManyWithoutFromUomInput
+  toUomConversions?: Prisma.ProductUomConversionUncheckedCreateNestedManyWithoutToUomInput
+  poLines?: Prisma.PurchaseOrderLineUncheckedCreateNestedManyWithoutUomInput
+  receiptLines?: Prisma.PurchaseReceiptLineUncheckedCreateNestedManyWithoutUomInput
+  invoiceLines?: Prisma.PurchaseInvoiceLineUncheckedCreateNestedManyWithoutUomInput
+  posCartLines?: Prisma.PosCartLineUncheckedCreateNestedManyWithoutUomInput
+  salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutUomInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutUomInput
+  salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutUomInput
+  requisitionLines?: Prisma.StockRequisitionLineUncheckedCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedCreateNestedManyWithoutUomInput
+}
+
+export type UomCreateOrConnectWithoutBomOutputsInput = {
+  where: Prisma.UomWhereUniqueInput
+  create: Prisma.XOR<Prisma.UomCreateWithoutBomOutputsInput, Prisma.UomUncheckedCreateWithoutBomOutputsInput>
+}
+
+export type UomUpsertWithoutBomOutputsInput = {
+  update: Prisma.XOR<Prisma.UomUpdateWithoutBomOutputsInput, Prisma.UomUncheckedUpdateWithoutBomOutputsInput>
+  create: Prisma.XOR<Prisma.UomCreateWithoutBomOutputsInput, Prisma.UomUncheckedCreateWithoutBomOutputsInput>
+  where?: Prisma.UomWhereInput
+}
+
+export type UomUpdateToOneWithWhereWithoutBomOutputsInput = {
+  where?: Prisma.UomWhereInput
+  data: Prisma.XOR<Prisma.UomUpdateWithoutBomOutputsInput, Prisma.UomUncheckedUpdateWithoutBomOutputsInput>
+}
+
+export type UomUpdateWithoutBomOutputsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  symbol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUomsNestedInput
+  baseProducts?: Prisma.ProductUpdateManyWithoutBaseUomNestedInput
+  fromUomConversions?: Prisma.ProductUomConversionUpdateManyWithoutFromUomNestedInput
+  toUomConversions?: Prisma.ProductUomConversionUpdateManyWithoutToUomNestedInput
+  poLines?: Prisma.PurchaseOrderLineUpdateManyWithoutUomNestedInput
+  receiptLines?: Prisma.PurchaseReceiptLineUpdateManyWithoutUomNestedInput
+  invoiceLines?: Prisma.PurchaseInvoiceLineUpdateManyWithoutUomNestedInput
+  posCartLines?: Prisma.PosCartLineUpdateManyWithoutUomNestedInput
+  salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutUomNestedInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutUomNestedInput
+  salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutUomNestedInput
+  requisitionLines?: Prisma.StockRequisitionLineUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutUomNestedInput
+}
+
+export type UomUncheckedUpdateWithoutBomOutputsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  symbol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  baseProducts?: Prisma.ProductUncheckedUpdateManyWithoutBaseUomNestedInput
+  fromUomConversions?: Prisma.ProductUomConversionUncheckedUpdateManyWithoutFromUomNestedInput
+  toUomConversions?: Prisma.ProductUomConversionUncheckedUpdateManyWithoutToUomNestedInput
+  poLines?: Prisma.PurchaseOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  receiptLines?: Prisma.PurchaseReceiptLineUncheckedUpdateManyWithoutUomNestedInput
+  invoiceLines?: Prisma.PurchaseInvoiceLineUncheckedUpdateManyWithoutUomNestedInput
+  posCartLines?: Prisma.PosCartLineUncheckedUpdateManyWithoutUomNestedInput
+  salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutUomNestedInput
+  salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutUomNestedInput
+  requisitionLines?: Prisma.StockRequisitionLineUncheckedUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedUpdateManyWithoutUomNestedInput
+}
+
+export type UomCreateWithoutMoLinesInput = {
+  id?: string
+  code: string
+  name: string
+  symbol?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUomsInput
+  baseProducts?: Prisma.ProductCreateNestedManyWithoutBaseUomInput
+  fromUomConversions?: Prisma.ProductUomConversionCreateNestedManyWithoutFromUomInput
+  toUomConversions?: Prisma.ProductUomConversionCreateNestedManyWithoutToUomInput
+  poLines?: Prisma.PurchaseOrderLineCreateNestedManyWithoutUomInput
+  receiptLines?: Prisma.PurchaseReceiptLineCreateNestedManyWithoutUomInput
+  invoiceLines?: Prisma.PurchaseInvoiceLineCreateNestedManyWithoutUomInput
+  posCartLines?: Prisma.PosCartLineCreateNestedManyWithoutUomInput
+  salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutUomInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutUomInput
+  salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutUomInput
+  requisitionLines?: Prisma.StockRequisitionLineCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutUomInput
+}
+
+export type UomUncheckedCreateWithoutMoLinesInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  symbol?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  baseProducts?: Prisma.ProductUncheckedCreateNestedManyWithoutBaseUomInput
+  fromUomConversions?: Prisma.ProductUomConversionUncheckedCreateNestedManyWithoutFromUomInput
+  toUomConversions?: Prisma.ProductUomConversionUncheckedCreateNestedManyWithoutToUomInput
+  poLines?: Prisma.PurchaseOrderLineUncheckedCreateNestedManyWithoutUomInput
+  receiptLines?: Prisma.PurchaseReceiptLineUncheckedCreateNestedManyWithoutUomInput
+  invoiceLines?: Prisma.PurchaseInvoiceLineUncheckedCreateNestedManyWithoutUomInput
+  posCartLines?: Prisma.PosCartLineUncheckedCreateNestedManyWithoutUomInput
+  salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutUomInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutUomInput
+  salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutUomInput
+  requisitionLines?: Prisma.StockRequisitionLineUncheckedCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedCreateNestedManyWithoutUomInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedCreateNestedManyWithoutUomInput
+}
+
+export type UomCreateOrConnectWithoutMoLinesInput = {
+  where: Prisma.UomWhereUniqueInput
+  create: Prisma.XOR<Prisma.UomCreateWithoutMoLinesInput, Prisma.UomUncheckedCreateWithoutMoLinesInput>
+}
+
+export type UomUpsertWithoutMoLinesInput = {
+  update: Prisma.XOR<Prisma.UomUpdateWithoutMoLinesInput, Prisma.UomUncheckedUpdateWithoutMoLinesInput>
+  create: Prisma.XOR<Prisma.UomCreateWithoutMoLinesInput, Prisma.UomUncheckedCreateWithoutMoLinesInput>
+  where?: Prisma.UomWhereInput
+}
+
+export type UomUpdateToOneWithWhereWithoutMoLinesInput = {
+  where?: Prisma.UomWhereInput
+  data: Prisma.XOR<Prisma.UomUpdateWithoutMoLinesInput, Prisma.UomUncheckedUpdateWithoutMoLinesInput>
+}
+
+export type UomUpdateWithoutMoLinesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  symbol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUomsNestedInput
+  baseProducts?: Prisma.ProductUpdateManyWithoutBaseUomNestedInput
+  fromUomConversions?: Prisma.ProductUomConversionUpdateManyWithoutFromUomNestedInput
+  toUomConversions?: Prisma.ProductUomConversionUpdateManyWithoutToUomNestedInput
+  poLines?: Prisma.PurchaseOrderLineUpdateManyWithoutUomNestedInput
+  receiptLines?: Prisma.PurchaseReceiptLineUpdateManyWithoutUomNestedInput
+  invoiceLines?: Prisma.PurchaseInvoiceLineUpdateManyWithoutUomNestedInput
+  posCartLines?: Prisma.PosCartLineUpdateManyWithoutUomNestedInput
+  salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutUomNestedInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutUomNestedInput
+  salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutUomNestedInput
+  requisitionLines?: Prisma.StockRequisitionLineUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutUomNestedInput
+}
+
+export type UomUncheckedUpdateWithoutMoLinesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  symbol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  baseProducts?: Prisma.ProductUncheckedUpdateManyWithoutBaseUomNestedInput
+  fromUomConversions?: Prisma.ProductUomConversionUncheckedUpdateManyWithoutFromUomNestedInput
+  toUomConversions?: Prisma.ProductUomConversionUncheckedUpdateManyWithoutToUomNestedInput
+  poLines?: Prisma.PurchaseOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  receiptLines?: Prisma.PurchaseReceiptLineUncheckedUpdateManyWithoutUomNestedInput
+  invoiceLines?: Prisma.PurchaseInvoiceLineUncheckedUpdateManyWithoutUomNestedInput
+  posCartLines?: Prisma.PosCartLineUncheckedUpdateManyWithoutUomNestedInput
+  salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutUomNestedInput
+  salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutUomNestedInput
+  requisitionLines?: Prisma.StockRequisitionLineUncheckedUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedUpdateManyWithoutUomNestedInput
+}
+
+export type UomCreateWithoutMoOutputsInput = {
+  id?: string
+  code: string
+  name: string
+  symbol?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutUomsInput
+  baseProducts?: Prisma.ProductCreateNestedManyWithoutBaseUomInput
+  fromUomConversions?: Prisma.ProductUomConversionCreateNestedManyWithoutFromUomInput
+  toUomConversions?: Prisma.ProductUomConversionCreateNestedManyWithoutToUomInput
+  poLines?: Prisma.PurchaseOrderLineCreateNestedManyWithoutUomInput
+  receiptLines?: Prisma.PurchaseReceiptLineCreateNestedManyWithoutUomInput
+  invoiceLines?: Prisma.PurchaseInvoiceLineCreateNestedManyWithoutUomInput
+  posCartLines?: Prisma.PosCartLineCreateNestedManyWithoutUomInput
+  salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutUomInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutUomInput
+  salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutUomInput
+  requisitionLines?: Prisma.StockRequisitionLineCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutUomInput
+}
+
+export type UomUncheckedCreateWithoutMoOutputsInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  symbol?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  baseProducts?: Prisma.ProductUncheckedCreateNestedManyWithoutBaseUomInput
+  fromUomConversions?: Prisma.ProductUomConversionUncheckedCreateNestedManyWithoutFromUomInput
+  toUomConversions?: Prisma.ProductUomConversionUncheckedCreateNestedManyWithoutToUomInput
+  poLines?: Prisma.PurchaseOrderLineUncheckedCreateNestedManyWithoutUomInput
+  receiptLines?: Prisma.PurchaseReceiptLineUncheckedCreateNestedManyWithoutUomInput
+  invoiceLines?: Prisma.PurchaseInvoiceLineUncheckedCreateNestedManyWithoutUomInput
+  posCartLines?: Prisma.PosCartLineUncheckedCreateNestedManyWithoutUomInput
+  salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutUomInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutUomInput
+  salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutUomInput
+  requisitionLines?: Prisma.StockRequisitionLineUncheckedCreateNestedManyWithoutUomInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedCreateNestedManyWithoutUomInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedCreateNestedManyWithoutUomInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutUomInput
+}
+
+export type UomCreateOrConnectWithoutMoOutputsInput = {
+  where: Prisma.UomWhereUniqueInput
+  create: Prisma.XOR<Prisma.UomCreateWithoutMoOutputsInput, Prisma.UomUncheckedCreateWithoutMoOutputsInput>
+}
+
+export type UomUpsertWithoutMoOutputsInput = {
+  update: Prisma.XOR<Prisma.UomUpdateWithoutMoOutputsInput, Prisma.UomUncheckedUpdateWithoutMoOutputsInput>
+  create: Prisma.XOR<Prisma.UomCreateWithoutMoOutputsInput, Prisma.UomUncheckedCreateWithoutMoOutputsInput>
+  where?: Prisma.UomWhereInput
+}
+
+export type UomUpdateToOneWithWhereWithoutMoOutputsInput = {
+  where?: Prisma.UomWhereInput
+  data: Prisma.XOR<Prisma.UomUpdateWithoutMoOutputsInput, Prisma.UomUncheckedUpdateWithoutMoOutputsInput>
+}
+
+export type UomUpdateWithoutMoOutputsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  symbol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutUomsNestedInput
+  baseProducts?: Prisma.ProductUpdateManyWithoutBaseUomNestedInput
+  fromUomConversions?: Prisma.ProductUomConversionUpdateManyWithoutFromUomNestedInput
+  toUomConversions?: Prisma.ProductUomConversionUpdateManyWithoutToUomNestedInput
+  poLines?: Prisma.PurchaseOrderLineUpdateManyWithoutUomNestedInput
+  receiptLines?: Prisma.PurchaseReceiptLineUpdateManyWithoutUomNestedInput
+  invoiceLines?: Prisma.PurchaseInvoiceLineUpdateManyWithoutUomNestedInput
+  posCartLines?: Prisma.PosCartLineUpdateManyWithoutUomNestedInput
+  salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutUomNestedInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutUomNestedInput
+  salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutUomNestedInput
+  requisitionLines?: Prisma.StockRequisitionLineUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutUomNestedInput
+}
+
+export type UomUncheckedUpdateWithoutMoOutputsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  symbol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  baseProducts?: Prisma.ProductUncheckedUpdateManyWithoutBaseUomNestedInput
+  fromUomConversions?: Prisma.ProductUomConversionUncheckedUpdateManyWithoutFromUomNestedInput
+  toUomConversions?: Prisma.ProductUomConversionUncheckedUpdateManyWithoutToUomNestedInput
+  poLines?: Prisma.PurchaseOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  receiptLines?: Prisma.PurchaseReceiptLineUncheckedUpdateManyWithoutUomNestedInput
+  invoiceLines?: Prisma.PurchaseInvoiceLineUncheckedUpdateManyWithoutUomNestedInput
+  posCartLines?: Prisma.PosCartLineUncheckedUpdateManyWithoutUomNestedInput
+  salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutUomNestedInput
+  salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutUomNestedInput
+  requisitionLines?: Prisma.StockRequisitionLineUncheckedUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutUomNestedInput
 }
 
 export type UomCreateManyOrganizationInput = {
@@ -1813,6 +2529,10 @@ export type UomUpdateWithoutOrganizationInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutUomNestedInput
 }
 
 export type UomUncheckedUpdateWithoutOrganizationInput = {
@@ -1833,6 +2553,10 @@ export type UomUncheckedUpdateWithoutOrganizationInput = {
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutUomNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutUomNestedInput
   requisitionLines?: Prisma.StockRequisitionLineUncheckedUpdateManyWithoutUomNestedInput
+  bomItems?: Prisma.BillOfMaterialItemUncheckedUpdateManyWithoutUomNestedInput
+  bomOutputs?: Prisma.BillOfMaterialOutputUncheckedUpdateManyWithoutUomNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutUomNestedInput
+  moOutputs?: Prisma.ManufacturingOrderOutputUncheckedUpdateManyWithoutUomNestedInput
 }
 
 export type UomUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1861,6 +2585,10 @@ export type UomCountOutputType = {
   salesInvoiceLines: number
   salesReturnLines: number
   requisitionLines: number
+  bomItems: number
+  bomOutputs: number
+  moLines: number
+  moOutputs: number
 }
 
 export type UomCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1875,6 +2603,10 @@ export type UomCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.In
   salesInvoiceLines?: boolean | UomCountOutputTypeCountSalesInvoiceLinesArgs
   salesReturnLines?: boolean | UomCountOutputTypeCountSalesReturnLinesArgs
   requisitionLines?: boolean | UomCountOutputTypeCountRequisitionLinesArgs
+  bomItems?: boolean | UomCountOutputTypeCountBomItemsArgs
+  bomOutputs?: boolean | UomCountOutputTypeCountBomOutputsArgs
+  moLines?: boolean | UomCountOutputTypeCountMoLinesArgs
+  moOutputs?: boolean | UomCountOutputTypeCountMoOutputsArgs
 }
 
 /**
@@ -1964,6 +2696,34 @@ export type UomCountOutputTypeCountRequisitionLinesArgs<ExtArgs extends runtime.
   where?: Prisma.StockRequisitionLineWhereInput
 }
 
+/**
+ * UomCountOutputType without action
+ */
+export type UomCountOutputTypeCountBomItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BillOfMaterialItemWhereInput
+}
+
+/**
+ * UomCountOutputType without action
+ */
+export type UomCountOutputTypeCountBomOutputsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BillOfMaterialOutputWhereInput
+}
+
+/**
+ * UomCountOutputType without action
+ */
+export type UomCountOutputTypeCountMoLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ManufacturingOrderLineWhereInput
+}
+
+/**
+ * UomCountOutputType without action
+ */
+export type UomCountOutputTypeCountMoOutputsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ManufacturingOrderOutputWhereInput
+}
+
 
 export type UomSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1985,6 +2745,10 @@ export type UomSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   salesInvoiceLines?: boolean | Prisma.Uom$salesInvoiceLinesArgs<ExtArgs>
   salesReturnLines?: boolean | Prisma.Uom$salesReturnLinesArgs<ExtArgs>
   requisitionLines?: boolean | Prisma.Uom$requisitionLinesArgs<ExtArgs>
+  bomItems?: boolean | Prisma.Uom$bomItemsArgs<ExtArgs>
+  bomOutputs?: boolean | Prisma.Uom$bomOutputsArgs<ExtArgs>
+  moLines?: boolean | Prisma.Uom$moLinesArgs<ExtArgs>
+  moOutputs?: boolean | Prisma.Uom$moOutputsArgs<ExtArgs>
   _count?: boolean | Prisma.UomCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["uom"]>
 
@@ -2014,6 +2778,10 @@ export type UomInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   salesInvoiceLines?: boolean | Prisma.Uom$salesInvoiceLinesArgs<ExtArgs>
   salesReturnLines?: boolean | Prisma.Uom$salesReturnLinesArgs<ExtArgs>
   requisitionLines?: boolean | Prisma.Uom$requisitionLinesArgs<ExtArgs>
+  bomItems?: boolean | Prisma.Uom$bomItemsArgs<ExtArgs>
+  bomOutputs?: boolean | Prisma.Uom$bomOutputsArgs<ExtArgs>
+  moLines?: boolean | Prisma.Uom$moLinesArgs<ExtArgs>
+  moOutputs?: boolean | Prisma.Uom$moOutputsArgs<ExtArgs>
   _count?: boolean | Prisma.UomCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -2032,6 +2800,10 @@ export type $UomPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     salesInvoiceLines: Prisma.$SalesInvoiceLinePayload<ExtArgs>[]
     salesReturnLines: Prisma.$SalesReturnLinePayload<ExtArgs>[]
     requisitionLines: Prisma.$StockRequisitionLinePayload<ExtArgs>[]
+    bomItems: Prisma.$BillOfMaterialItemPayload<ExtArgs>[]
+    bomOutputs: Prisma.$BillOfMaterialOutputPayload<ExtArgs>[]
+    moLines: Prisma.$ManufacturingOrderLinePayload<ExtArgs>[]
+    moOutputs: Prisma.$ManufacturingOrderOutputPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2393,6 +3165,10 @@ export interface Prisma__UomClient<T, Null = never, ExtArgs extends runtime.Type
   salesInvoiceLines<T extends Prisma.Uom$salesInvoiceLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Uom$salesInvoiceLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesInvoiceLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   salesReturnLines<T extends Prisma.Uom$salesReturnLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Uom$salesReturnLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesReturnLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   requisitionLines<T extends Prisma.Uom$requisitionLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Uom$requisitionLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockRequisitionLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  bomItems<T extends Prisma.Uom$bomItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Uom$bomItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BillOfMaterialItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  bomOutputs<T extends Prisma.Uom$bomOutputsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Uom$bomOutputsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BillOfMaterialOutputPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  moLines<T extends Prisma.Uom$moLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Uom$moLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ManufacturingOrderLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  moOutputs<T extends Prisma.Uom$moOutputsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Uom$moOutputsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ManufacturingOrderOutputPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3033,6 +3809,102 @@ export type Uom$requisitionLinesArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.StockRequisitionLineScalarFieldEnum | Prisma.StockRequisitionLineScalarFieldEnum[]
+}
+
+/**
+ * Uom.bomItems
+ */
+export type Uom$bomItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BillOfMaterialItem
+   */
+  select?: Prisma.BillOfMaterialItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BillOfMaterialItem
+   */
+  omit?: Prisma.BillOfMaterialItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BillOfMaterialItemInclude<ExtArgs> | null
+  where?: Prisma.BillOfMaterialItemWhereInput
+  orderBy?: Prisma.BillOfMaterialItemOrderByWithRelationInput | Prisma.BillOfMaterialItemOrderByWithRelationInput[]
+  cursor?: Prisma.BillOfMaterialItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BillOfMaterialItemScalarFieldEnum | Prisma.BillOfMaterialItemScalarFieldEnum[]
+}
+
+/**
+ * Uom.bomOutputs
+ */
+export type Uom$bomOutputsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BillOfMaterialOutput
+   */
+  select?: Prisma.BillOfMaterialOutputSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BillOfMaterialOutput
+   */
+  omit?: Prisma.BillOfMaterialOutputOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BillOfMaterialOutputInclude<ExtArgs> | null
+  where?: Prisma.BillOfMaterialOutputWhereInput
+  orderBy?: Prisma.BillOfMaterialOutputOrderByWithRelationInput | Prisma.BillOfMaterialOutputOrderByWithRelationInput[]
+  cursor?: Prisma.BillOfMaterialOutputWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BillOfMaterialOutputScalarFieldEnum | Prisma.BillOfMaterialOutputScalarFieldEnum[]
+}
+
+/**
+ * Uom.moLines
+ */
+export type Uom$moLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ManufacturingOrderLine
+   */
+  select?: Prisma.ManufacturingOrderLineSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ManufacturingOrderLine
+   */
+  omit?: Prisma.ManufacturingOrderLineOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ManufacturingOrderLineInclude<ExtArgs> | null
+  where?: Prisma.ManufacturingOrderLineWhereInput
+  orderBy?: Prisma.ManufacturingOrderLineOrderByWithRelationInput | Prisma.ManufacturingOrderLineOrderByWithRelationInput[]
+  cursor?: Prisma.ManufacturingOrderLineWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ManufacturingOrderLineScalarFieldEnum | Prisma.ManufacturingOrderLineScalarFieldEnum[]
+}
+
+/**
+ * Uom.moOutputs
+ */
+export type Uom$moOutputsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ManufacturingOrderOutput
+   */
+  select?: Prisma.ManufacturingOrderOutputSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ManufacturingOrderOutput
+   */
+  omit?: Prisma.ManufacturingOrderOutputOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ManufacturingOrderOutputInclude<ExtArgs> | null
+  where?: Prisma.ManufacturingOrderOutputWhereInput
+  orderBy?: Prisma.ManufacturingOrderOutputOrderByWithRelationInput | Prisma.ManufacturingOrderOutputOrderByWithRelationInput[]
+  cursor?: Prisma.ManufacturingOrderOutputWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ManufacturingOrderOutputScalarFieldEnum | Prisma.ManufacturingOrderOutputScalarFieldEnum[]
 }
 
 /**

@@ -8,8 +8,10 @@ Dokumen aturan ini **wajib dibaca dan dipatuhi oleh seluruh agent dan pengembang
 
 1. **Alur Retail adalah Fondasi Utama (Default Path):**  
    Sistem RjPOS berakar dari POS Retail standar (Scan Barcode $\to$ Masuk Keranjang $\to$ Bayar Lunas $\to$ Potong Stok Produk Langsung). Alur ini **TIDAK BOLEH BERUBAH ATAU TERGANGGU** oleh penambahan fitur restoran.
-2. **Strict Feature Gating:**  
-   Seluruh logika, validasi, query tabel, dan UI restoran hanya boleh dieksekusi jika dan hanya jika `enableRestaurantMode === true` pada outlet yang sedang aktif (berdasarkan setting `Organization` dan override `Outlet`).
+2. **Penentuan Mode Berbasis `OutletType` (Bukan Company Toggle) & Akses Menu via `Role`:**  
+   - Setiap cabang (`Outlet`) memiliki field `outletType` (`enum OutletType`: `RETAIL` sebagai default, `RESTAURANT`, dan siap diekspansi ke tipe lain di masa depan).
+   - **Tampilan & Alur POS:** Seluruh logika transaksi restoran, validasi meja, KDS, dan UI POS restoran hanya dieksekusi jika `activeOutlet.outletType === 'RESTAURANT'`.
+   - **Visibilitas Menu Navigasi (Sidebar Backoffice):** Dikendalikan murni melalui **RBAC Permissions pada `Role`** (misal: `restaurant.tables.view`, `restaurant.kds.view`, `inventory.bom.manage`), sehingga admin/manajer pusat tetap bisa mengelola master data sesuai hak akses perannya.
 3. **Non-Breaking Database Invariants:**  
    - Dilarang keras menambahkan kolom baru yang bersifat `NOT NULL` tanpa default value pada model inti (`SalesOrder`, `SalesOrderLine`, `PosCart`, `PosCartLine`, `Product`, `SalesChannel`).
    - Seluruh relasi restoran pada model inti **wajib nullable (`?`)**.
@@ -39,25 +41,27 @@ Komponen ini **HANYA ADA dan HANYA AKTIF** jika mode restoran dihidupkan:
     *   Mendukung output `STORABLE` maupun `CONSUMABLE` (seperti sambal meja/kondimen langsung habis pakai pasca produksi via *Direct-to-Floor Expense*).
     *   Mendukung Multi-Output dengan **Persentase Alokasi Biaya HPP** di master BoM (Total 100%), dihitung dinamis dari *Moving Average Cost* bahan baku saat dimasak.
     *   Nomor Lot & Tanggal Expired terbuat otomatis dari field `shelfLifeDays` di Master Produk.
-*   **Biaya Kemasan Takeaway (`takeawayPackagingFee`):** Diperhitungkan hanya jika channel bertipe `TAKE_AWAY` dan `basePriceMode == BASE_PLUS_TAKEAWAY_FEE`.
-*   **Pencatatan Limbah Makanan (`FoodWasteLog`):** Pembatalan menu yang sudah terlanjur dimasak wajib mencatat alasan ke buku kerugian limbah tanpa membalikkan stok bahan.
+*   **Biaya Kemasan Takeaway (`takeawayPackagingFee`) & Service Charge Outlet:**
+    *   `takeawayPackagingFee` diperhitungkan jika channel bertipe `TAKE_AWAY` dan `basePriceMode == BASE_PLUS_TAKEAWAY_FEE`.
+    *   `serviceChargeRate` dihitung sesuai cakupan outlet (`DINE_IN_ONLY` atau `DINE_IN_AND_TAKEAWAY`), dengan basis pajak default `(Subtotal - Diskon + Service Charge)` atau `(Subtotal - Diskon)`.
+*   **Produk Modifier / Add-on (`Product.isAddon`):** Produk yang ditandai `isAddon: true` tetap merupakan entitas produk utuh yang bisa dijual terpisah (ala carte) maupun dipilih sebagai topping berbayar yang menginduk ke baris menu utama (`parentLineId`).
+*   **Aturan Tutup Shift Kasir (`PosSession`) terhadap Open Bill:** Kasir boleh menutup shift saat masih ada meja aktif (*Open Bill*) **hanya jika terdapat $\ge 2$ sesi kasir aktif** di outlet tersebut. Jika hanya tinggal 1 kasir aktif terakhir, tutup shift diblokir sampai seluruh meja diselesaikan.
+*   **Aturan Void Tanpa Auto-Restock & Pencatatan Limbah (`FoodWasteLog`):** Di outlet restoran, pembatalan/void pesanan yang sudah diproses tidak mengembalikan stok secara otomatis ke gudang, melainkan dicatat ke `FoodWasteLog`. Jika masih ada barang fisik yang layak pakai, penyesuaian stok masuk dilakukan manual via *Stock Adjustment*.
 
 ---
 
 ## 3. Pedoman Implementasi Teknis (Code Conventions)
 
 ### A. Backend (NestJS)
-1. **Module Boundary:**
+1. **Module Boundary & RBAC Guard:**
    *   Fitur restoran diletakkan di module terpisah: `src/restaurant/` dan `src/kitchen/`.
-   *   Semua controller restoran wajib dipasang guard:
-       ```typescript
-       @UseGuards(JwtAuthGuard, RestaurantModeGuard)
-       @Controller('restaurant')
-       ```
+   *   Semua controller manajemen restoran diamankan menggunakan RBAC permission standar (`@RequirePermissions('restaurant.tables.view')`, dll.), sedangkan aksi operasional POS/KDS memeriksa `outlet.outletType === OutletType.RESTAURANT`.
 2. **Pola Eksekusi Bersyarat di Service Penjualan (`PosService` / `SalesService`):**
    ```typescript
-   // CONTOH: Pengurangan Stok saat Transaksi
-   if (isRestaurantModeActive && line.product.bom) {
+   // CONTOH: Pengurangan Stok saat Transaksi berdasarkan OutletType
+   const isRestaurantOutlet = outlet.outletType === OutletType.RESTAURANT;
+
+   if (isRestaurantOutlet && line.product.bom) {
      // RESTAURANT PATH: Potong bahan baku BoM KiT
      await this.kitchenInventoryService.deductBomComponents(line, tx);
    } else {
@@ -66,23 +70,23 @@ Komponen ini **HANYA ADA dan HANYA AKTIF** jika mode restoran dihidupkan:
    }
    ```
 3. **Penyimpanan Order di Database:**
-   *   Saat transaksi retail: `tableId: null`, `waiterUserId: null`, `diningType: null` (atau default `DINE_IN` tanpa validasi meja).
-   *   Jangan pernah membuat validasi `if (!dto.tableId) throw new BadRequestException()` pada endpoint umum POS! Validasi meja hanya ada jika `isRestaurantMode && diningType === DiningType.DINE_IN`.
+   *   Saat transaksi pada outlet `RETAIL`: `tableId: null`, `waiterUserId: null`, `diningType: null`.
+   *   Jangan pernah membuat validasi `if (!dto.tableId) throw new BadRequestException()` pada endpoint umum POS! Validasi meja hanya ada jika `outlet.outletType === OutletType.RESTAURANT && diningType === DiningType.DINE_IN`.
 
 ### B. Frontend (Next.js)
-1. **Hook Kontekstual `useRestaurantMode()`:**
-   Gunakan hook ini di setiap komponen yang berpotensi menampilkan elemen restoran:
+1. **Konteks Outlet Aktif di POS (`outletType`):**
+   Di layar kasir POS, baca `activeOutlet.outletType` dari sesi/outlet yang sedang dipilih:
    ```typescript
-   const { isRestaurantMode } = useRestaurantMode();
+   const isRestaurantOutlet = activeOutlet?.outletType === 'RESTAURANT';
    ```
-2. **Conditional Rendering:**
-   *   Jika `!isRestaurantMode`: Tombol *"Pilih Meja"*, layout denah meja, filter Waiter, dan badge KDS tidak boleh di-render ke DOM.
-   *   Antarmuka kasir retail harus tetap bersih, fokus pada scanner barcode dan daftar belanja cepat.
+2. **Conditional Rendering di Layar POS vs Navigasi Sidebar:**
+   *   **Di Layar POS:** Jika `activeOutlet.outletType === 'RETAIL'`, tombol *"Pilih Meja"*, layout denah meja, selector Dine-in/Takeaway, filter Waiter, dan badge KDS tidak boleh di-mount ke DOM (0 overhead memori & tanpa request API restoran). Antarmuka kasir retail harus tetap bersih, fokus pada scanner barcode dan daftar belanja cepat.
+   *   **Di Navigasi Sidebar Backoffice:** Tampilan menu dikontrol oleh permission `Role` pengguna yang login (`hasPermission`), sehingga pengaturan akses menu konsisten dengan sistem RBAC RjPOS.
 
 ---
 
 ## 4. Jaring Pengaman Uji Regresi (Regression Testing)
 
 Sebelum menandai pekerjaan apa pun selesai:
-1. Jalankan test suite retail: pastikan seluruh skenario checkout kasir retail, opname stok, mutasi gudang, dan laporan laba rugi lulus 100% dengan `enableRestaurantMode: false`.
+1. Jalankan test suite retail: pastikan seluruh skenario checkout kasir retail, opname stok, mutasi gudang, dan laporan laba rugi lulus 100% pada outlet dengan `outletType: RETAIL`.
 2. Pastikan tidak ada runtime crash pada transaksi retail akibat dependensi atau relasi modul restoran yang tidak ditemukan (*null reference*).

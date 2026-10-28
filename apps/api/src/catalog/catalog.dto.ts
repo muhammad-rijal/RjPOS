@@ -245,6 +245,11 @@ export class ProductOutletPriceItemDto {
   @IsBoolean()
   @IsOptional()
   isActive?: boolean;
+
+  @ApiPropertyOptional({ type: Boolean, example: false, default: false, description: '86 / Habis status for this outlet' })
+  @IsBoolean()
+  @IsOptional()
+  isSoldOut?: boolean;
 }
 
 export class UpsertProductOutletPriceDto {
@@ -298,6 +303,11 @@ export class UpsertProductOutletPriceDto {
   @IsBoolean()
   @IsOptional()
   isActive?: boolean;
+
+  @ApiPropertyOptional({ type: Boolean, example: false, default: false, description: '86 / Habis status for this outlet' })
+  @IsBoolean()
+  @IsOptional()
+  isSoldOut?: boolean;
 }
 
 export class CopyProductOutletFieldDto {
@@ -308,12 +318,12 @@ export class CopyProductOutletFieldDto {
 
   @ApiProperty({
     type: String,
-    enum: ['sellingPrice', 'purchasePrice', 'valuationCost', 'taxRate', 'salesTaxIds', 'purchaseTaxIds', 'minStock', 'maxStock', 'isActive'],
+    enum: ['sellingPrice', 'purchasePrice', 'valuationCost', 'taxRate', 'salesTaxIds', 'purchaseTaxIds', 'minStock', 'maxStock', 'isActive', 'isSoldOut'],
     description: 'Field name to copy across all outlets'
   })
   @IsString()
   @IsNotEmpty()
-  fieldName!: 'sellingPrice' | 'purchasePrice' | 'valuationCost' | 'taxRate' | 'salesTaxIds' | 'purchaseTaxIds' | 'minStock' | 'maxStock' | 'isActive';
+  fieldName!: 'sellingPrice' | 'purchasePrice' | 'valuationCost' | 'taxRate' | 'salesTaxIds' | 'purchaseTaxIds' | 'minStock' | 'maxStock' | 'isActive' | 'isSoldOut';
 }
 
 export class AdjustValuationCostDto {
@@ -714,6 +724,23 @@ export class CreateProductDto {
   @IsOptional()
   isExpiryTracked?: boolean;
 
+  @ApiPropertyOptional({ type: Boolean, default: false, description: 'Menu Add-on / Modifier flag (can also be sold standalone)' })
+  @IsBoolean()
+  @IsOptional()
+  isAddon?: boolean;
+
+  @ApiPropertyOptional({ type: Number, default: 0, description: 'Packaging fee per unit for Takeaway/Delivery' })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  takeawayPackagingFee?: number;
+
+  @ApiPropertyOptional({ type: Number, description: 'Default shelf-life days for auto-expiry lot generation in Manufacturing Orders' })
+  @IsInt()
+  @Min(0)
+  @IsOptional()
+  shelfLifeDays?: number | null;
+
   @ApiPropertyOptional({ type: Boolean, default: false, description: 'Archived status for company-wide product' })
   @IsBoolean()
   @IsOptional()
@@ -853,6 +880,23 @@ export class UpdateProductDto {
   @IsOptional()
   isExpiryTracked?: boolean;
 
+  @ApiPropertyOptional({ type: Boolean, description: 'Menu Add-on / Modifier flag (can also be sold standalone)' })
+  @IsBoolean()
+  @IsOptional()
+  isAddon?: boolean;
+
+  @ApiPropertyOptional({ type: Number, description: 'Packaging fee per unit for Takeaway/Delivery' })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  takeawayPackagingFee?: number;
+
+  @ApiPropertyOptional({ type: Number, description: 'Default shelf-life days for auto-expiry lot generation in Manufacturing Orders' })
+  @IsInt()
+  @Min(0)
+  @IsOptional()
+  shelfLifeDays?: number | null;
+
   @ApiPropertyOptional({ type: Boolean, description: 'Archived status for company-wide product' })
   @IsBoolean()
   @IsOptional()
@@ -933,6 +977,10 @@ export class ProductQueryDto {
   @ApiPropertyOptional({ type: Boolean, description: 'Filter by hasVariants' })
   @IsOptional()
   hasVariants?: boolean | string;
+
+  @ApiPropertyOptional({ type: Boolean, description: 'Filter by isAddon (Add-on / Topping products)' })
+  @IsOptional()
+  isAddon?: boolean | string;
 
   @ApiPropertyOptional({ type: Number, example: 1, default: 1 })
   @IsInt()

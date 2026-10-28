@@ -48,6 +48,7 @@ interface OrderTypeItem {
   id: string;
   code: string;
   name: string;
+  basePriceMode?: 'BASE_ONLY' | 'BASE_PLUS_TAKEAWAY_FEE';
   markupPercent?: number;
   markupPercentage?: number;
   markupAmount: number;
@@ -399,7 +400,13 @@ export default function SettingsPage() {
   const [termForm, setTermForm] = useState({ code: '', name: '', days: 30, isDefault: false });
 
   const [channelModalOpen, setChannelModalOpen] = useState(false);
-  const [channelForm, setChannelForm] = useState({ code: '', name: '', markupPercentage: 0, markupAmount: 0 });
+  const [channelForm, setChannelForm] = useState<{
+    code: string;
+    name: string;
+    basePriceMode: 'BASE_ONLY' | 'BASE_PLUS_TAKEAWAY_FEE';
+    markupPercentage: number;
+    markupAmount: number;
+  }>({ code: '', name: '', basePriceMode: 'BASE_ONLY', markupPercentage: 0, markupAmount: 0 });
 
   // Confirmation Modal state
   const [deleteConfirmState, setDeleteConfirmState] = useState<{
@@ -952,6 +959,7 @@ export default function SettingsPage() {
     setChannelForm({
       code: ot.code,
       name: ot.name,
+      basePriceMode: ot.basePriceMode || 'BASE_ONLY',
       markupPercentage: ot.markupPercent !== undefined ? ot.markupPercent : (ot.markupPercentage || 0),
       markupAmount: ot.markupAmount || 0,
     });
@@ -964,6 +972,7 @@ export default function SettingsPage() {
       if (editingChannelId) {
         await api.put(`/company/order-types/${editingChannelId}`, {
           name: channelForm.name,
+          basePriceMode: channelForm.basePriceMode,
           markupPercent: Number(channelForm.markupPercentage),
           markupAmount: Number(channelForm.markupAmount),
           markupPercentage: Number(channelForm.markupPercentage),
@@ -973,6 +982,7 @@ export default function SettingsPage() {
         await api.post('/company/order-types', {
           code: channelForm.code,
           name: channelForm.name,
+          basePriceMode: channelForm.basePriceMode,
           markupPercent: Number(channelForm.markupPercentage),
           markupAmount: Number(channelForm.markupAmount),
           markupPercentage: Number(channelForm.markupPercentage),
@@ -1695,7 +1705,7 @@ export default function SettingsPage() {
               type="button"
               onClick={() => {
                 setEditingChannelId(null);
-                setChannelForm({ code: `CH-${Date.now().toString().slice(-4)}`, name: '', markupPercentage: 0, markupAmount: 0 });
+                setChannelForm({ code: `CH-${Date.now().toString().slice(-4)}`, name: '', basePriceMode: 'BASE_ONLY', markupPercentage: 0, markupAmount: 0 });
                 setChannelModalOpen(true);
               }}
               className="btn btn-primary btn-sm"
@@ -1710,6 +1720,7 @@ export default function SettingsPage() {
                 <tr>
                   <th>{locale === 'id' ? 'Kode' : 'Code'}</th>
                   <th>{locale === 'id' ? 'Nama Channel Penjualan' : 'Sales Channel Name'}</th>
+                  <th>{locale === 'id' ? 'Basis Harga Markup' : 'Base Price Mode'}</th>
                   <th>{locale === 'id' ? 'Markup Persentase (%)' : 'Markup Percentage (%)'}</th>
                   <th>{locale === 'id' ? 'Markup Nominal (Rp)' : 'Markup Amount (Rp)'}</th>
                   <th style={{ width: '140px', textAlign: 'center' }}>{locale === 'id' ? 'Aksi' : 'Actions'}</th>
@@ -1723,6 +1734,17 @@ export default function SettingsPage() {
                     <tr key={ot.id}>
                       <td><strong>{ot.code}</strong></td>
                       <td>{ot.name}</td>
+                      <td>
+                        {ot.basePriceMode === 'BASE_PLUS_TAKEAWAY_FEE' ? (
+                          <span className="badge" style={{ backgroundColor: 'rgba(217, 119, 6, 0.14)', color: '#B45309', fontWeight: 700 }}>
+                            🥡 {locale === 'id' ? 'Harga Dasar + Kemasan Takeaway' : 'Base + Takeaway Fee'}
+                          </span>
+                        ) : (
+                          <span className="badge badge-neutral">
+                            🏷️ {locale === 'id' ? 'Harga Dasar Saja' : 'Base Price Only'}
+                          </span>
+                        )}
+                      </td>
                       <td>
                         {markupPct > 0 ? (
                           <span className="badge badge-warning">+{markupPct}%</span>
@@ -3792,6 +3814,31 @@ export default function SettingsPage() {
                 onChange={(e) => setChannelForm((p) => ({ ...p, name: e.target.value }))}
                 required
               />
+            </div>
+            <div className="form-group">
+              <label className="form-label">{locale === 'id' ? 'Basis Harga Perhitungan Markup' : 'Base Price Mode for Markup'}</label>
+              <select
+                className="form-select"
+                value={channelForm.basePriceMode}
+                onChange={(e) =>
+                  setChannelForm((p) => ({
+                    ...p,
+                    basePriceMode: e.target.value as 'BASE_ONLY' | 'BASE_PLUS_TAKEAWAY_FEE',
+                  }))
+                }
+              >
+                <option value="BASE_ONLY">
+                  🏷️ {locale === 'id' ? 'Harga Dasar Saja (BASE_ONLY)' : 'Base Price Only (BASE_ONLY)'}
+                </option>
+                <option value="BASE_PLUS_TAKEAWAY_FEE">
+                  🥡 {locale === 'id' ? 'Harga Dasar + Biaya Kemasan Takeaway (BASE_PLUS_TAKEAWAY_FEE)' : 'Base Price + Takeaway Packaging Fee'}
+                </option>
+              </select>
+              <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                {locale === 'id'
+                  ? 'Pilih "Harga Dasar + Biaya Kemasan Takeaway" untuk channel GoFood/GrabFood/ShopeeFood agar biaya kemasan produk ditambahkan ke harga dasar sebelum dikalikan % markup channel.'
+                  : 'Select "Base Price + Takeaway Packaging Fee" for delivery channels so product packaging fee is added before applying channel markup %.'}
+              </p>
             </div>
             <div className="grid-2">
               <div className="form-group">

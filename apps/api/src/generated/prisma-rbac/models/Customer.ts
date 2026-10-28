@@ -390,6 +390,7 @@ export type CustomerWhereInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingListRelationFilter
   promotionUsages?: Prisma.PromotionUsageListRelationFilter
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerListRelationFilter
+  restaurantReservations?: Prisma.RestaurantReservationListRelationFilter
 }
 
 export type CustomerOrderByWithRelationInput = {
@@ -427,6 +428,7 @@ export type CustomerOrderByWithRelationInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingOrderByRelationAggregateInput
   promotionUsages?: Prisma.PromotionUsageOrderByRelationAggregateInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerOrderByRelationAggregateInput
+  restaurantReservations?: Prisma.RestaurantReservationOrderByRelationAggregateInput
   _relevance?: Prisma.CustomerOrderByRelevanceInput
 }
 
@@ -469,6 +471,7 @@ export type CustomerWhereUniqueInput = Prisma.AtLeast<{
   consolidatedBillings?: Prisma.ConsolidatedBillingListRelationFilter
   promotionUsages?: Prisma.PromotionUsageListRelationFilter
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerListRelationFilter
+  restaurantReservations?: Prisma.RestaurantReservationListRelationFilter
 }, "id" | "organizationId_code">
 
 export type CustomerOrderByWithAggregationInput = {
@@ -563,6 +566,7 @@ export type CustomerCreateInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateInput = {
@@ -597,6 +601,7 @@ export type CustomerUncheckedCreateInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUpdateInput = {
@@ -631,6 +636,7 @@ export type CustomerUpdateInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateInput = {
@@ -665,6 +671,7 @@ export type CustomerUncheckedUpdateInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateManyInput = {
@@ -1119,6 +1126,22 @@ export type CustomerUpdateOneRequiredWithoutLoyaltyLedgersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerUpdateToOneWithWhereWithoutLoyaltyLedgersInput, Prisma.CustomerUpdateWithoutLoyaltyLedgersInput>, Prisma.CustomerUncheckedUpdateWithoutLoyaltyLedgersInput>
 }
 
+export type CustomerCreateNestedOneWithoutRestaurantReservationsInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutRestaurantReservationsInput, Prisma.CustomerUncheckedCreateWithoutRestaurantReservationsInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutRestaurantReservationsInput
+  connect?: Prisma.CustomerWhereUniqueInput
+}
+
+export type CustomerUpdateOneWithoutRestaurantReservationsNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutRestaurantReservationsInput, Prisma.CustomerUncheckedCreateWithoutRestaurantReservationsInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutRestaurantReservationsInput
+  upsert?: Prisma.CustomerUpsertWithoutRestaurantReservationsInput
+  disconnect?: Prisma.CustomerWhereInput | boolean
+  delete?: Prisma.CustomerWhereInput | boolean
+  connect?: Prisma.CustomerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerUpdateToOneWithWhereWithoutRestaurantReservationsInput, Prisma.CustomerUpdateWithoutRestaurantReservationsInput>, Prisma.CustomerUncheckedUpdateWithoutRestaurantReservationsInput>
+}
+
 export type CustomerCreateWithoutOrganizationInput = {
   id?: string
   code: string
@@ -1150,6 +1173,7 @@ export type CustomerCreateWithoutOrganizationInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutOrganizationInput = {
@@ -1183,6 +1207,7 @@ export type CustomerUncheckedCreateWithoutOrganizationInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutOrganizationInput = {
@@ -1271,6 +1296,7 @@ export type CustomerCreateWithoutMemberLevelInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutMemberLevelInput = {
@@ -1304,6 +1330,7 @@ export type CustomerUncheckedCreateWithoutMemberLevelInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutMemberLevelInput = {
@@ -1363,6 +1390,7 @@ export type CustomerCreateWithoutPaymentTermInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutPaymentTermInput = {
@@ -1396,6 +1424,7 @@ export type CustomerUncheckedCreateWithoutPaymentTermInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutPaymentTermInput = {
@@ -1455,6 +1484,7 @@ export type CustomerCreateWithoutPosCartsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutPosCartsInput = {
@@ -1488,6 +1518,7 @@ export type CustomerUncheckedCreateWithoutPosCartsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutPosCartsInput = {
@@ -1537,6 +1568,7 @@ export type CustomerUpdateWithoutPosCartsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutPosCartsInput = {
@@ -1570,6 +1602,7 @@ export type CustomerUncheckedUpdateWithoutPosCartsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutSalesOrdersInput = {
@@ -1603,6 +1636,7 @@ export type CustomerCreateWithoutSalesOrdersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutSalesOrdersInput = {
@@ -1636,6 +1670,7 @@ export type CustomerUncheckedCreateWithoutSalesOrdersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutSalesOrdersInput = {
@@ -1685,6 +1720,7 @@ export type CustomerUpdateWithoutSalesOrdersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutSalesOrdersInput = {
@@ -1718,6 +1754,7 @@ export type CustomerUncheckedUpdateWithoutSalesOrdersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutSalesInvoicesInput = {
@@ -1751,6 +1788,7 @@ export type CustomerCreateWithoutSalesInvoicesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutSalesInvoicesInput = {
@@ -1784,6 +1822,7 @@ export type CustomerUncheckedCreateWithoutSalesInvoicesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutSalesInvoicesInput = {
@@ -1833,6 +1872,7 @@ export type CustomerUpdateWithoutSalesInvoicesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutSalesInvoicesInput = {
@@ -1866,6 +1906,7 @@ export type CustomerUncheckedUpdateWithoutSalesInvoicesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutCustomerDebtsInput = {
@@ -1899,6 +1940,7 @@ export type CustomerCreateWithoutCustomerDebtsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutCustomerDebtsInput = {
@@ -1932,6 +1974,7 @@ export type CustomerUncheckedCreateWithoutCustomerDebtsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutCustomerDebtsInput = {
@@ -1981,6 +2024,7 @@ export type CustomerUpdateWithoutCustomerDebtsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutCustomerDebtsInput = {
@@ -2014,6 +2058,7 @@ export type CustomerUncheckedUpdateWithoutCustomerDebtsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutCreditNotesInput = {
@@ -2047,6 +2092,7 @@ export type CustomerCreateWithoutCreditNotesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutCreditNotesInput = {
@@ -2080,6 +2126,7 @@ export type CustomerUncheckedCreateWithoutCreditNotesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutCreditNotesInput = {
@@ -2129,6 +2176,7 @@ export type CustomerUpdateWithoutCreditNotesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutCreditNotesInput = {
@@ -2162,6 +2210,7 @@ export type CustomerUncheckedUpdateWithoutCreditNotesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutConsolidatedBillingsInput = {
@@ -2195,6 +2244,7 @@ export type CustomerCreateWithoutConsolidatedBillingsInput = {
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutConsolidatedBillingsInput = {
@@ -2228,6 +2278,7 @@ export type CustomerUncheckedCreateWithoutConsolidatedBillingsInput = {
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutConsolidatedBillingsInput = {
@@ -2277,6 +2328,7 @@ export type CustomerUpdateWithoutConsolidatedBillingsInput = {
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutConsolidatedBillingsInput = {
@@ -2310,6 +2362,7 @@ export type CustomerUncheckedUpdateWithoutConsolidatedBillingsInput = {
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutPromotionUsagesInput = {
@@ -2343,6 +2396,7 @@ export type CustomerCreateWithoutPromotionUsagesInput = {
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutCustomerInput
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutPromotionUsagesInput = {
@@ -2376,6 +2430,7 @@ export type CustomerUncheckedCreateWithoutPromotionUsagesInput = {
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutCustomerInput
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutCustomerInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutPromotionUsagesInput = {
@@ -2425,6 +2480,7 @@ export type CustomerUpdateWithoutPromotionUsagesInput = {
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutCustomerNestedInput
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutPromotionUsagesInput = {
@@ -2458,6 +2514,7 @@ export type CustomerUncheckedUpdateWithoutPromotionUsagesInput = {
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutCustomerNestedInput
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutLoyaltyLedgersInput = {
@@ -2491,6 +2548,7 @@ export type CustomerCreateWithoutLoyaltyLedgersInput = {
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutCustomerInput
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutLoyaltyLedgersInput = {
@@ -2524,6 +2582,7 @@ export type CustomerUncheckedCreateWithoutLoyaltyLedgersInput = {
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutCustomerInput
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutCustomerInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutCustomerInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutLoyaltyLedgersInput = {
@@ -2573,6 +2632,7 @@ export type CustomerUpdateWithoutLoyaltyLedgersInput = {
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutCustomerNestedInput
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutLoyaltyLedgersInput = {
@@ -2606,6 +2666,159 @@ export type CustomerUncheckedUpdateWithoutLoyaltyLedgersInput = {
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutCustomerNestedInput
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerCreateWithoutRestaurantReservationsInput = {
+  id?: string
+  code: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  loyaltyPoints?: number
+  tierPeriodPoints?: number
+  redeemablePoints?: number
+  totalEarnedPoints?: number
+  lifetimeRedeemedPoints?: number
+  tierPeriodStartDate?: Date | string | null
+  tierPeriodEndDate?: Date | string | null
+  creditLimit?: number
+  allowTop?: boolean
+  status?: $Enums.CustomerStatus
+  isArchived?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutCustomersInput
+  memberLevel?: Prisma.MemberLevelCreateNestedOneWithoutCustomersInput
+  paymentTerm?: Prisma.PaymentTermCreateNestedOneWithoutCustomersInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutCustomerInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutCustomerInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutCustomerInput
+  customerDebts?: Prisma.CustomerDebtCreateNestedManyWithoutCustomerInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutCustomerInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutCustomerInput
+  promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutCustomerInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerUncheckedCreateWithoutRestaurantReservationsInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  memberLevelId?: string | null
+  paymentTermId?: string | null
+  loyaltyPoints?: number
+  tierPeriodPoints?: number
+  redeemablePoints?: number
+  totalEarnedPoints?: number
+  lifetimeRedeemedPoints?: number
+  tierPeriodStartDate?: Date | string | null
+  tierPeriodEndDate?: Date | string | null
+  creditLimit?: number
+  allowTop?: boolean
+  status?: $Enums.CustomerStatus
+  isArchived?: boolean
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutCustomerInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutCustomerInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutCustomerInput
+  customerDebts?: Prisma.CustomerDebtUncheckedCreateNestedManyWithoutCustomerInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutCustomerInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutCustomerInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutCustomerInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerCreateOrConnectWithoutRestaurantReservationsInput = {
+  where: Prisma.CustomerWhereUniqueInput
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutRestaurantReservationsInput, Prisma.CustomerUncheckedCreateWithoutRestaurantReservationsInput>
+}
+
+export type CustomerUpsertWithoutRestaurantReservationsInput = {
+  update: Prisma.XOR<Prisma.CustomerUpdateWithoutRestaurantReservationsInput, Prisma.CustomerUncheckedUpdateWithoutRestaurantReservationsInput>
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutRestaurantReservationsInput, Prisma.CustomerUncheckedCreateWithoutRestaurantReservationsInput>
+  where?: Prisma.CustomerWhereInput
+}
+
+export type CustomerUpdateToOneWithWhereWithoutRestaurantReservationsInput = {
+  where?: Prisma.CustomerWhereInput
+  data: Prisma.XOR<Prisma.CustomerUpdateWithoutRestaurantReservationsInput, Prisma.CustomerUncheckedUpdateWithoutRestaurantReservationsInput>
+}
+
+export type CustomerUpdateWithoutRestaurantReservationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyPoints?: Prisma.IntFieldUpdateOperationsInput | number
+  tierPeriodPoints?: Prisma.FloatFieldUpdateOperationsInput | number
+  redeemablePoints?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalEarnedPoints?: Prisma.FloatFieldUpdateOperationsInput | number
+  lifetimeRedeemedPoints?: Prisma.FloatFieldUpdateOperationsInput | number
+  tierPeriodStartDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tierPeriodEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  creditLimit?: Prisma.FloatFieldUpdateOperationsInput | number
+  allowTop?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCustomerStatusFieldUpdateOperationsInput | $Enums.CustomerStatus
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutCustomersNestedInput
+  memberLevel?: Prisma.MemberLevelUpdateOneWithoutCustomersNestedInput
+  paymentTerm?: Prisma.PaymentTermUpdateOneWithoutCustomersNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutCustomerNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutCustomerNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutCustomerNestedInput
+  customerDebts?: Prisma.CustomerDebtUpdateManyWithoutCustomerNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutCustomerNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutCustomerNestedInput
+  promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutCustomerNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerUncheckedUpdateWithoutRestaurantReservationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  memberLevelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentTermId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyPoints?: Prisma.IntFieldUpdateOperationsInput | number
+  tierPeriodPoints?: Prisma.FloatFieldUpdateOperationsInput | number
+  redeemablePoints?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalEarnedPoints?: Prisma.FloatFieldUpdateOperationsInput | number
+  lifetimeRedeemedPoints?: Prisma.FloatFieldUpdateOperationsInput | number
+  tierPeriodStartDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tierPeriodEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  creditLimit?: Prisma.FloatFieldUpdateOperationsInput | number
+  allowTop?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumCustomerStatusFieldUpdateOperationsInput | $Enums.CustomerStatus
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutCustomerNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutCustomerNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutCustomerNestedInput
+  customerDebts?: Prisma.CustomerDebtUncheckedUpdateManyWithoutCustomerNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutCustomerNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutCustomerNestedInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutCustomerNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateManyOrganizationInput = {
@@ -2664,6 +2877,7 @@ export type CustomerUpdateWithoutOrganizationInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutOrganizationInput = {
@@ -2697,6 +2911,7 @@ export type CustomerUncheckedUpdateWithoutOrganizationInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateManyWithoutOrganizationInput = {
@@ -2780,6 +2995,7 @@ export type CustomerUpdateWithoutMemberLevelInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutMemberLevelInput = {
@@ -2813,6 +3029,7 @@ export type CustomerUncheckedUpdateWithoutMemberLevelInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateManyWithoutMemberLevelInput = {
@@ -2896,6 +3113,7 @@ export type CustomerUpdateWithoutPaymentTermInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutPaymentTermInput = {
@@ -2929,6 +3147,7 @@ export type CustomerUncheckedUpdateWithoutPaymentTermInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutCustomerNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutCustomerNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutCustomerNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateManyWithoutPaymentTermInput = {
@@ -2970,6 +3189,7 @@ export type CustomerCountOutputType = {
   consolidatedBillings: number
   promotionUsages: number
   loyaltyLedgers: number
+  restaurantReservations: number
 }
 
 export type CustomerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2981,6 +3201,7 @@ export type CustomerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   consolidatedBillings?: boolean | CustomerCountOutputTypeCountConsolidatedBillingsArgs
   promotionUsages?: boolean | CustomerCountOutputTypeCountPromotionUsagesArgs
   loyaltyLedgers?: boolean | CustomerCountOutputTypeCountLoyaltyLedgersArgs
+  restaurantReservations?: boolean | CustomerCountOutputTypeCountRestaurantReservationsArgs
 }
 
 /**
@@ -3049,6 +3270,13 @@ export type CustomerCountOutputTypeCountLoyaltyLedgersArgs<ExtArgs extends runti
   where?: Prisma.LoyaltyPointLedgerWhereInput
 }
 
+/**
+ * CustomerCountOutputType without action
+ */
+export type CustomerCountOutputTypeCountRestaurantReservationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RestaurantReservationWhereInput
+}
+
 
 export type CustomerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3085,6 +3313,7 @@ export type CustomerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   consolidatedBillings?: boolean | Prisma.Customer$consolidatedBillingsArgs<ExtArgs>
   promotionUsages?: boolean | Prisma.Customer$promotionUsagesArgs<ExtArgs>
   loyaltyLedgers?: boolean | Prisma.Customer$loyaltyLedgersArgs<ExtArgs>
+  restaurantReservations?: boolean | Prisma.Customer$restaurantReservationsArgs<ExtArgs>
   _count?: boolean | Prisma.CustomerCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["customer"]>
 
@@ -3129,6 +3358,7 @@ export type CustomerInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   consolidatedBillings?: boolean | Prisma.Customer$consolidatedBillingsArgs<ExtArgs>
   promotionUsages?: boolean | Prisma.Customer$promotionUsagesArgs<ExtArgs>
   loyaltyLedgers?: boolean | Prisma.Customer$loyaltyLedgersArgs<ExtArgs>
+  restaurantReservations?: boolean | Prisma.Customer$restaurantReservationsArgs<ExtArgs>
   _count?: boolean | Prisma.CustomerCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -3146,6 +3376,7 @@ export type $CustomerPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     consolidatedBillings: Prisma.$ConsolidatedBillingPayload<ExtArgs>[]
     promotionUsages: Prisma.$PromotionUsagePayload<ExtArgs>[]
     loyaltyLedgers: Prisma.$LoyaltyPointLedgerPayload<ExtArgs>[]
+    restaurantReservations: Prisma.$RestaurantReservationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3522,6 +3753,7 @@ export interface Prisma__CustomerClient<T, Null = never, ExtArgs extends runtime
   consolidatedBillings<T extends Prisma.Customer$consolidatedBillingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$consolidatedBillingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConsolidatedBillingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   promotionUsages<T extends Prisma.Customer$promotionUsagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$promotionUsagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionUsagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   loyaltyLedgers<T extends Prisma.Customer$loyaltyLedgersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$loyaltyLedgersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LoyaltyPointLedgerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  restaurantReservations<T extends Prisma.Customer$restaurantReservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$restaurantReservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RestaurantReservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4144,6 +4376,30 @@ export type Customer$loyaltyLedgersArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.LoyaltyPointLedgerScalarFieldEnum | Prisma.LoyaltyPointLedgerScalarFieldEnum[]
+}
+
+/**
+ * Customer.restaurantReservations
+ */
+export type Customer$restaurantReservationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RestaurantReservation
+   */
+  select?: Prisma.RestaurantReservationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RestaurantReservation
+   */
+  omit?: Prisma.RestaurantReservationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RestaurantReservationInclude<ExtArgs> | null
+  where?: Prisma.RestaurantReservationWhereInput
+  orderBy?: Prisma.RestaurantReservationOrderByWithRelationInput | Prisma.RestaurantReservationOrderByWithRelationInput[]
+  cursor?: Prisma.RestaurantReservationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RestaurantReservationScalarFieldEnum | Prisma.RestaurantReservationScalarFieldEnum[]
 }
 
 /**

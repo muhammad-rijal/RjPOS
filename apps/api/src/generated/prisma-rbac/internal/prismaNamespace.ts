@@ -476,7 +476,20 @@ export const ModelName = {
   PromotionTier: 'PromotionTier',
   PromotionUsage: 'PromotionUsage',
   LoyaltyProgramConfig: 'LoyaltyProgramConfig',
-  LoyaltyPointLedger: 'LoyaltyPointLedger'
+  LoyaltyPointLedger: 'LoyaltyPointLedger',
+  RestaurantSection: 'RestaurantSection',
+  RestaurantTable: 'RestaurantTable',
+  BillOfMaterial: 'BillOfMaterial',
+  BillOfMaterialItem: 'BillOfMaterialItem',
+  BillOfMaterialOutput: 'BillOfMaterialOutput',
+  ManufacturingOrder: 'ManufacturingOrder',
+  ManufacturingOrderLine: 'ManufacturingOrderLine',
+  ManufacturingOrderOutput: 'ManufacturingOrderOutput',
+  KitchenStation: 'KitchenStation',
+  KitchenTicket: 'KitchenTicket',
+  KitchenTicketItem: 'KitchenTicketItem',
+  FoodWasteLog: 'FoodWasteLog',
+  RestaurantReservation: 'RestaurantReservation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -492,7 +505,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "smtpConfig" | "userOtp" | "trustedDevice" | "userSession" | "outlet" | "warehouse" | "register" | "documentSequence" | "category" | "brand" | "uom" | "product" | "productWarehouse" | "productOutletPrice" | "productVariantOutletPrice" | "productUomConversion" | "productComboItem" | "productAttribute" | "productAttributeValue" | "productAttributeLine" | "productAttributeLineValue" | "productVariant" | "productVariantCombination" | "role" | "permission" | "userRole" | "rolePermission" | "userOutletAccess" | "auditLog" | "memberLevel" | "customer" | "paymentTerm" | "supplier" | "paymentMethod" | "tax" | "salesChannel" | "productLot" | "stockMovement" | "stockBalance" | "stockReservation" | "purchaseOrder" | "purchaseOrderLine" | "purchaseReceipt" | "purchaseReceiptLine" | "purchaseInvoice" | "purchaseInvoiceLine" | "stockAdjustment" | "stockAdjustmentLine" | "stockOpname" | "stockOpnameLine" | "stockTransfer" | "stockTransferLine" | "stockRequisition" | "stockRequisitionLine" | "deliveryBatch" | "posSession" | "posSessionPaymentSummary" | "posCart" | "posCartLine" | "salesOrder" | "salesOrderLine" | "salesInvoice" | "salesInvoiceLine" | "salesPayment" | "salesReturn" | "salesReturnLine" | "customerDebt" | "supplierDebt" | "arPaymentAllocation" | "apPaymentAllocation" | "creditNote" | "creditNoteLine" | "consolidatedBilling" | "consolidatedBillingLine" | "promotion" | "promotionChannelScope" | "promotionOutletScope" | "promotionTier" | "promotionUsage" | "loyaltyProgramConfig" | "loyaltyPointLedger"
+    modelProps: "organization" | "user" | "smtpConfig" | "userOtp" | "trustedDevice" | "userSession" | "outlet" | "warehouse" | "register" | "documentSequence" | "category" | "brand" | "uom" | "product" | "productWarehouse" | "productOutletPrice" | "productVariantOutletPrice" | "productUomConversion" | "productComboItem" | "productAttribute" | "productAttributeValue" | "productAttributeLine" | "productAttributeLineValue" | "productVariant" | "productVariantCombination" | "role" | "permission" | "userRole" | "rolePermission" | "userOutletAccess" | "auditLog" | "memberLevel" | "customer" | "paymentTerm" | "supplier" | "paymentMethod" | "tax" | "salesChannel" | "productLot" | "stockMovement" | "stockBalance" | "stockReservation" | "purchaseOrder" | "purchaseOrderLine" | "purchaseReceipt" | "purchaseReceiptLine" | "purchaseInvoice" | "purchaseInvoiceLine" | "stockAdjustment" | "stockAdjustmentLine" | "stockOpname" | "stockOpnameLine" | "stockTransfer" | "stockTransferLine" | "stockRequisition" | "stockRequisitionLine" | "deliveryBatch" | "posSession" | "posSessionPaymentSummary" | "posCart" | "posCartLine" | "salesOrder" | "salesOrderLine" | "salesInvoice" | "salesInvoiceLine" | "salesPayment" | "salesReturn" | "salesReturnLine" | "customerDebt" | "supplierDebt" | "arPaymentAllocation" | "apPaymentAllocation" | "creditNote" | "creditNoteLine" | "consolidatedBilling" | "consolidatedBillingLine" | "promotion" | "promotionChannelScope" | "promotionOutletScope" | "promotionTier" | "promotionUsage" | "loyaltyProgramConfig" | "loyaltyPointLedger" | "restaurantSection" | "restaurantTable" | "billOfMaterial" | "billOfMaterialItem" | "billOfMaterialOutput" | "manufacturingOrder" | "manufacturingOrderLine" | "manufacturingOrderOutput" | "kitchenStation" | "kitchenTicket" | "kitchenTicketItem" | "foodWasteLog" | "restaurantReservation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -5974,6 +5987,864 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    RestaurantSection: {
+      payload: Prisma.$RestaurantSectionPayload<ExtArgs>
+      fields: Prisma.RestaurantSectionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RestaurantSectionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantSectionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RestaurantSectionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantSectionPayload>
+        }
+        findFirst: {
+          args: Prisma.RestaurantSectionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantSectionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RestaurantSectionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantSectionPayload>
+        }
+        findMany: {
+          args: Prisma.RestaurantSectionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantSectionPayload>[]
+        }
+        create: {
+          args: Prisma.RestaurantSectionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantSectionPayload>
+        }
+        createMany: {
+          args: Prisma.RestaurantSectionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.RestaurantSectionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantSectionPayload>
+        }
+        update: {
+          args: Prisma.RestaurantSectionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantSectionPayload>
+        }
+        deleteMany: {
+          args: Prisma.RestaurantSectionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RestaurantSectionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.RestaurantSectionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantSectionPayload>
+        }
+        aggregate: {
+          args: Prisma.RestaurantSectionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRestaurantSection>
+        }
+        groupBy: {
+          args: Prisma.RestaurantSectionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RestaurantSectionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RestaurantSectionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RestaurantSectionCountAggregateOutputType> | number
+        }
+      }
+    }
+    RestaurantTable: {
+      payload: Prisma.$RestaurantTablePayload<ExtArgs>
+      fields: Prisma.RestaurantTableFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RestaurantTableFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantTablePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RestaurantTableFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantTablePayload>
+        }
+        findFirst: {
+          args: Prisma.RestaurantTableFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantTablePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RestaurantTableFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantTablePayload>
+        }
+        findMany: {
+          args: Prisma.RestaurantTableFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantTablePayload>[]
+        }
+        create: {
+          args: Prisma.RestaurantTableCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantTablePayload>
+        }
+        createMany: {
+          args: Prisma.RestaurantTableCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.RestaurantTableDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantTablePayload>
+        }
+        update: {
+          args: Prisma.RestaurantTableUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantTablePayload>
+        }
+        deleteMany: {
+          args: Prisma.RestaurantTableDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RestaurantTableUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.RestaurantTableUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantTablePayload>
+        }
+        aggregate: {
+          args: Prisma.RestaurantTableAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRestaurantTable>
+        }
+        groupBy: {
+          args: Prisma.RestaurantTableGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RestaurantTableGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RestaurantTableCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RestaurantTableCountAggregateOutputType> | number
+        }
+      }
+    }
+    BillOfMaterial: {
+      payload: Prisma.$BillOfMaterialPayload<ExtArgs>
+      fields: Prisma.BillOfMaterialFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BillOfMaterialFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BillOfMaterialFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialPayload>
+        }
+        findFirst: {
+          args: Prisma.BillOfMaterialFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BillOfMaterialFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialPayload>
+        }
+        findMany: {
+          args: Prisma.BillOfMaterialFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialPayload>[]
+        }
+        create: {
+          args: Prisma.BillOfMaterialCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialPayload>
+        }
+        createMany: {
+          args: Prisma.BillOfMaterialCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.BillOfMaterialDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialPayload>
+        }
+        update: {
+          args: Prisma.BillOfMaterialUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialPayload>
+        }
+        deleteMany: {
+          args: Prisma.BillOfMaterialDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BillOfMaterialUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.BillOfMaterialUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialPayload>
+        }
+        aggregate: {
+          args: Prisma.BillOfMaterialAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBillOfMaterial>
+        }
+        groupBy: {
+          args: Prisma.BillOfMaterialGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BillOfMaterialGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BillOfMaterialCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BillOfMaterialCountAggregateOutputType> | number
+        }
+      }
+    }
+    BillOfMaterialItem: {
+      payload: Prisma.$BillOfMaterialItemPayload<ExtArgs>
+      fields: Prisma.BillOfMaterialItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BillOfMaterialItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BillOfMaterialItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialItemPayload>
+        }
+        findFirst: {
+          args: Prisma.BillOfMaterialItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BillOfMaterialItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialItemPayload>
+        }
+        findMany: {
+          args: Prisma.BillOfMaterialItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialItemPayload>[]
+        }
+        create: {
+          args: Prisma.BillOfMaterialItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialItemPayload>
+        }
+        createMany: {
+          args: Prisma.BillOfMaterialItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.BillOfMaterialItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialItemPayload>
+        }
+        update: {
+          args: Prisma.BillOfMaterialItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.BillOfMaterialItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BillOfMaterialItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.BillOfMaterialItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialItemPayload>
+        }
+        aggregate: {
+          args: Prisma.BillOfMaterialItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBillOfMaterialItem>
+        }
+        groupBy: {
+          args: Prisma.BillOfMaterialItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BillOfMaterialItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BillOfMaterialItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BillOfMaterialItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    BillOfMaterialOutput: {
+      payload: Prisma.$BillOfMaterialOutputPayload<ExtArgs>
+      fields: Prisma.BillOfMaterialOutputFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BillOfMaterialOutputFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialOutputPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BillOfMaterialOutputFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialOutputPayload>
+        }
+        findFirst: {
+          args: Prisma.BillOfMaterialOutputFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialOutputPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BillOfMaterialOutputFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialOutputPayload>
+        }
+        findMany: {
+          args: Prisma.BillOfMaterialOutputFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialOutputPayload>[]
+        }
+        create: {
+          args: Prisma.BillOfMaterialOutputCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialOutputPayload>
+        }
+        createMany: {
+          args: Prisma.BillOfMaterialOutputCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.BillOfMaterialOutputDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialOutputPayload>
+        }
+        update: {
+          args: Prisma.BillOfMaterialOutputUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialOutputPayload>
+        }
+        deleteMany: {
+          args: Prisma.BillOfMaterialOutputDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BillOfMaterialOutputUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.BillOfMaterialOutputUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialOutputPayload>
+        }
+        aggregate: {
+          args: Prisma.BillOfMaterialOutputAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBillOfMaterialOutput>
+        }
+        groupBy: {
+          args: Prisma.BillOfMaterialOutputGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BillOfMaterialOutputGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BillOfMaterialOutputCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BillOfMaterialOutputCountAggregateOutputType> | number
+        }
+      }
+    }
+    ManufacturingOrder: {
+      payload: Prisma.$ManufacturingOrderPayload<ExtArgs>
+      fields: Prisma.ManufacturingOrderFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ManufacturingOrderFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ManufacturingOrderFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderPayload>
+        }
+        findFirst: {
+          args: Prisma.ManufacturingOrderFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ManufacturingOrderFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderPayload>
+        }
+        findMany: {
+          args: Prisma.ManufacturingOrderFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderPayload>[]
+        }
+        create: {
+          args: Prisma.ManufacturingOrderCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderPayload>
+        }
+        createMany: {
+          args: Prisma.ManufacturingOrderCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ManufacturingOrderDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderPayload>
+        }
+        update: {
+          args: Prisma.ManufacturingOrderUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderPayload>
+        }
+        deleteMany: {
+          args: Prisma.ManufacturingOrderDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ManufacturingOrderUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ManufacturingOrderUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderPayload>
+        }
+        aggregate: {
+          args: Prisma.ManufacturingOrderAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateManufacturingOrder>
+        }
+        groupBy: {
+          args: Prisma.ManufacturingOrderGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ManufacturingOrderGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ManufacturingOrderCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ManufacturingOrderCountAggregateOutputType> | number
+        }
+      }
+    }
+    ManufacturingOrderLine: {
+      payload: Prisma.$ManufacturingOrderLinePayload<ExtArgs>
+      fields: Prisma.ManufacturingOrderLineFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ManufacturingOrderLineFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderLinePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ManufacturingOrderLineFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderLinePayload>
+        }
+        findFirst: {
+          args: Prisma.ManufacturingOrderLineFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderLinePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ManufacturingOrderLineFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderLinePayload>
+        }
+        findMany: {
+          args: Prisma.ManufacturingOrderLineFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderLinePayload>[]
+        }
+        create: {
+          args: Prisma.ManufacturingOrderLineCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderLinePayload>
+        }
+        createMany: {
+          args: Prisma.ManufacturingOrderLineCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ManufacturingOrderLineDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderLinePayload>
+        }
+        update: {
+          args: Prisma.ManufacturingOrderLineUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderLinePayload>
+        }
+        deleteMany: {
+          args: Prisma.ManufacturingOrderLineDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ManufacturingOrderLineUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ManufacturingOrderLineUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderLinePayload>
+        }
+        aggregate: {
+          args: Prisma.ManufacturingOrderLineAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateManufacturingOrderLine>
+        }
+        groupBy: {
+          args: Prisma.ManufacturingOrderLineGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ManufacturingOrderLineGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ManufacturingOrderLineCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ManufacturingOrderLineCountAggregateOutputType> | number
+        }
+      }
+    }
+    ManufacturingOrderOutput: {
+      payload: Prisma.$ManufacturingOrderOutputPayload<ExtArgs>
+      fields: Prisma.ManufacturingOrderOutputFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ManufacturingOrderOutputFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderOutputPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ManufacturingOrderOutputFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderOutputPayload>
+        }
+        findFirst: {
+          args: Prisma.ManufacturingOrderOutputFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderOutputPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ManufacturingOrderOutputFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderOutputPayload>
+        }
+        findMany: {
+          args: Prisma.ManufacturingOrderOutputFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderOutputPayload>[]
+        }
+        create: {
+          args: Prisma.ManufacturingOrderOutputCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderOutputPayload>
+        }
+        createMany: {
+          args: Prisma.ManufacturingOrderOutputCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ManufacturingOrderOutputDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderOutputPayload>
+        }
+        update: {
+          args: Prisma.ManufacturingOrderOutputUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderOutputPayload>
+        }
+        deleteMany: {
+          args: Prisma.ManufacturingOrderOutputDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ManufacturingOrderOutputUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ManufacturingOrderOutputUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderOutputPayload>
+        }
+        aggregate: {
+          args: Prisma.ManufacturingOrderOutputAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateManufacturingOrderOutput>
+        }
+        groupBy: {
+          args: Prisma.ManufacturingOrderOutputGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ManufacturingOrderOutputGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ManufacturingOrderOutputCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ManufacturingOrderOutputCountAggregateOutputType> | number
+        }
+      }
+    }
+    KitchenStation: {
+      payload: Prisma.$KitchenStationPayload<ExtArgs>
+      fields: Prisma.KitchenStationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.KitchenStationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenStationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.KitchenStationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenStationPayload>
+        }
+        findFirst: {
+          args: Prisma.KitchenStationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenStationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.KitchenStationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenStationPayload>
+        }
+        findMany: {
+          args: Prisma.KitchenStationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenStationPayload>[]
+        }
+        create: {
+          args: Prisma.KitchenStationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenStationPayload>
+        }
+        createMany: {
+          args: Prisma.KitchenStationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.KitchenStationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenStationPayload>
+        }
+        update: {
+          args: Prisma.KitchenStationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenStationPayload>
+        }
+        deleteMany: {
+          args: Prisma.KitchenStationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.KitchenStationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.KitchenStationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenStationPayload>
+        }
+        aggregate: {
+          args: Prisma.KitchenStationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateKitchenStation>
+        }
+        groupBy: {
+          args: Prisma.KitchenStationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.KitchenStationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.KitchenStationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.KitchenStationCountAggregateOutputType> | number
+        }
+      }
+    }
+    KitchenTicket: {
+      payload: Prisma.$KitchenTicketPayload<ExtArgs>
+      fields: Prisma.KitchenTicketFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.KitchenTicketFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.KitchenTicketFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketPayload>
+        }
+        findFirst: {
+          args: Prisma.KitchenTicketFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.KitchenTicketFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketPayload>
+        }
+        findMany: {
+          args: Prisma.KitchenTicketFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketPayload>[]
+        }
+        create: {
+          args: Prisma.KitchenTicketCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketPayload>
+        }
+        createMany: {
+          args: Prisma.KitchenTicketCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.KitchenTicketDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketPayload>
+        }
+        update: {
+          args: Prisma.KitchenTicketUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketPayload>
+        }
+        deleteMany: {
+          args: Prisma.KitchenTicketDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.KitchenTicketUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.KitchenTicketUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketPayload>
+        }
+        aggregate: {
+          args: Prisma.KitchenTicketAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateKitchenTicket>
+        }
+        groupBy: {
+          args: Prisma.KitchenTicketGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.KitchenTicketGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.KitchenTicketCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.KitchenTicketCountAggregateOutputType> | number
+        }
+      }
+    }
+    KitchenTicketItem: {
+      payload: Prisma.$KitchenTicketItemPayload<ExtArgs>
+      fields: Prisma.KitchenTicketItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.KitchenTicketItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.KitchenTicketItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketItemPayload>
+        }
+        findFirst: {
+          args: Prisma.KitchenTicketItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.KitchenTicketItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketItemPayload>
+        }
+        findMany: {
+          args: Prisma.KitchenTicketItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketItemPayload>[]
+        }
+        create: {
+          args: Prisma.KitchenTicketItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketItemPayload>
+        }
+        createMany: {
+          args: Prisma.KitchenTicketItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.KitchenTicketItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketItemPayload>
+        }
+        update: {
+          args: Prisma.KitchenTicketItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.KitchenTicketItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.KitchenTicketItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.KitchenTicketItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketItemPayload>
+        }
+        aggregate: {
+          args: Prisma.KitchenTicketItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateKitchenTicketItem>
+        }
+        groupBy: {
+          args: Prisma.KitchenTicketItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.KitchenTicketItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.KitchenTicketItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.KitchenTicketItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    FoodWasteLog: {
+      payload: Prisma.$FoodWasteLogPayload<ExtArgs>
+      fields: Prisma.FoodWasteLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FoodWasteLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodWasteLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FoodWasteLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodWasteLogPayload>
+        }
+        findFirst: {
+          args: Prisma.FoodWasteLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodWasteLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FoodWasteLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodWasteLogPayload>
+        }
+        findMany: {
+          args: Prisma.FoodWasteLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodWasteLogPayload>[]
+        }
+        create: {
+          args: Prisma.FoodWasteLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodWasteLogPayload>
+        }
+        createMany: {
+          args: Prisma.FoodWasteLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.FoodWasteLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodWasteLogPayload>
+        }
+        update: {
+          args: Prisma.FoodWasteLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodWasteLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.FoodWasteLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FoodWasteLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.FoodWasteLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodWasteLogPayload>
+        }
+        aggregate: {
+          args: Prisma.FoodWasteLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFoodWasteLog>
+        }
+        groupBy: {
+          args: Prisma.FoodWasteLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FoodWasteLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FoodWasteLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FoodWasteLogCountAggregateOutputType> | number
+        }
+      }
+    }
+    RestaurantReservation: {
+      payload: Prisma.$RestaurantReservationPayload<ExtArgs>
+      fields: Prisma.RestaurantReservationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RestaurantReservationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantReservationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RestaurantReservationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantReservationPayload>
+        }
+        findFirst: {
+          args: Prisma.RestaurantReservationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantReservationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RestaurantReservationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantReservationPayload>
+        }
+        findMany: {
+          args: Prisma.RestaurantReservationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantReservationPayload>[]
+        }
+        create: {
+          args: Prisma.RestaurantReservationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantReservationPayload>
+        }
+        createMany: {
+          args: Prisma.RestaurantReservationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.RestaurantReservationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantReservationPayload>
+        }
+        update: {
+          args: Prisma.RestaurantReservationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantReservationPayload>
+        }
+        deleteMany: {
+          args: Prisma.RestaurantReservationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RestaurantReservationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.RestaurantReservationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantReservationPayload>
+        }
+        aggregate: {
+          args: Prisma.RestaurantReservationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRestaurantReservation>
+        }
+        groupBy: {
+          args: Prisma.RestaurantReservationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RestaurantReservationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RestaurantReservationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RestaurantReservationCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -6131,6 +7002,12 @@ export const OutletScalarFieldEnum = {
   receiptFooter: 'receiptFooter',
   isDefault: 'isDefault',
   isHeadquarters: 'isHeadquarters',
+  outletType: 'outletType',
+  restaurantPaymentTiming: 'restaurantPaymentTiming',
+  enableServiceCharge: 'enableServiceCharge',
+  serviceChargeRate: 'serviceChargeRate',
+  serviceChargeScope: 'serviceChargeScope',
+  taxCalculationBase: 'taxCalculationBase',
   allocationPolicy: 'allocationPolicy',
   allowNegativeStockMode: 'allowNegativeStockMode',
   enableCustomerRating: 'enableCustomerRating',
@@ -6260,6 +7137,9 @@ export const ProductScalarFieldEnum = {
   isLotTracked: 'isLotTracked',
   isExpiryTracked: 'isExpiryTracked',
   hasVariants: 'hasVariants',
+  isAddon: 'isAddon',
+  takeawayPackagingFee: 'takeawayPackagingFee',
+  shelfLifeDays: 'shelfLifeDays',
   isArchived: 'isArchived',
   archivedAt: 'archivedAt',
   createdAt: 'createdAt',
@@ -6302,6 +7182,7 @@ export const ProductOutletPriceScalarFieldEnum = {
   minStock: 'minStock',
   maxStock: 'maxStock',
   isActive: 'isActive',
+  isSoldOut: 'isSoldOut',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -6622,6 +7503,7 @@ export const SalesChannelScalarFieldEnum = {
   code: 'code',
   name: 'name',
   channelType: 'channelType',
+  basePriceMode: 'basePriceMode',
   markupPercent: 'markupPercent',
   markupAmount: 'markupAmount',
   taxId: 'taxId',
@@ -7041,6 +7923,11 @@ export const PosCartScalarFieldEnum = {
   voucherCode: 'voucherCode',
   loyaltyPointsRedeemed: 'loyaltyPointsRedeemed',
   loyaltyDiscountAmount: 'loyaltyDiscountAmount',
+  diningType: 'diningType',
+  tableId: 'tableId',
+  waiterUserId: 'waiterUserId',
+  guestCount: 'guestCount',
+  customerName: 'customerName',
   notes: 'notes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -7056,12 +7943,17 @@ export const PosCartLineScalarFieldEnum = {
   variantId: 'variantId',
   lotId: 'lotId',
   uomId: 'uomId',
+  parentLineId: 'parentLineId',
   quantity: 'quantity',
   unitPrice: 'unitPrice',
+  packagingFee: 'packagingFee',
   discountAmount: 'discountAmount',
   taxRate: 'taxRate',
   taxAmount: 'taxAmount',
   subtotal: 'subtotal',
+  kitchenStatus: 'kitchenStatus',
+  kitchenNotes: 'kitchenNotes',
+  batchRound: 'batchRound',
   notes: 'notes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -7084,8 +7976,16 @@ export const SalesOrderScalarFieldEnum = {
   orderDate: 'orderDate',
   status: 'status',
   orderType: 'orderType',
+  diningType: 'diningType',
+  tableId: 'tableId',
+  waiterUserId: 'waiterUserId',
+  guestCount: 'guestCount',
+  customerName: 'customerName',
+  tableOrderStatus: 'tableOrderStatus',
   subtotal: 'subtotal',
   discountAmount: 'discountAmount',
+  serviceChargeAmount: 'serviceChargeAmount',
+  packagingFeeAmount: 'packagingFeeAmount',
   taxAmount: 'taxAmount',
   roundingAmount: 'roundingAmount',
   totalAmount: 'totalAmount',
@@ -7118,13 +8018,18 @@ export const SalesOrderLineScalarFieldEnum = {
   variantId: 'variantId',
   lotId: 'lotId',
   uomId: 'uomId',
+  parentLineId: 'parentLineId',
   quantity: 'quantity',
   unitPrice: 'unitPrice',
+  packagingFee: 'packagingFee',
   unitCost: 'unitCost',
   discountAmount: 'discountAmount',
   taxRate: 'taxRate',
   taxAmount: 'taxAmount',
   subtotal: 'subtotal',
+  kitchenStatus: 'kitchenStatus',
+  kitchenNotes: 'kitchenNotes',
+  batchRound: 'batchRound',
   notes: 'notes'
 } as const
 
@@ -7506,6 +8411,244 @@ export const LoyaltyPointLedgerScalarFieldEnum = {
 } as const
 
 export type LoyaltyPointLedgerScalarFieldEnum = (typeof LoyaltyPointLedgerScalarFieldEnum)[keyof typeof LoyaltyPointLedgerScalarFieldEnum]
+
+
+export const RestaurantSectionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  outletId: 'outletId',
+  name: 'name',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RestaurantSectionScalarFieldEnum = (typeof RestaurantSectionScalarFieldEnum)[keyof typeof RestaurantSectionScalarFieldEnum]
+
+
+export const RestaurantTableScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  outletId: 'outletId',
+  sectionId: 'sectionId',
+  code: 'code',
+  name: 'name',
+  capacity: 'capacity',
+  shape: 'shape',
+  posX: 'posX',
+  posY: 'posY',
+  width: 'width',
+  height: 'height',
+  status: 'status',
+  currentOrderId: 'currentOrderId',
+  occupiedSince: 'occupiedSince',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RestaurantTableScalarFieldEnum = (typeof RestaurantTableScalarFieldEnum)[keyof typeof RestaurantTableScalarFieldEnum]
+
+
+export const BillOfMaterialScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  code: 'code',
+  name: 'name',
+  bomType: 'bomType',
+  productId: 'productId',
+  yieldQuantity: 'yieldQuantity',
+  expenseOnCompletion: 'expenseOnCompletion',
+  notes: 'notes',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BillOfMaterialScalarFieldEnum = (typeof BillOfMaterialScalarFieldEnum)[keyof typeof BillOfMaterialScalarFieldEnum]
+
+
+export const BillOfMaterialItemScalarFieldEnum = {
+  id: 'id',
+  bomId: 'bomId',
+  productId: 'productId',
+  variantId: 'variantId',
+  quantity: 'quantity',
+  uomId: 'uomId',
+  notes: 'notes'
+} as const
+
+export type BillOfMaterialItemScalarFieldEnum = (typeof BillOfMaterialItemScalarFieldEnum)[keyof typeof BillOfMaterialItemScalarFieldEnum]
+
+
+export const BillOfMaterialOutputScalarFieldEnum = {
+  id: 'id',
+  bomId: 'bomId',
+  productId: 'productId',
+  variantId: 'variantId',
+  uomId: 'uomId',
+  targetQuantity: 'targetQuantity',
+  costAllocationPercent: 'costAllocationPercent',
+  isByProduct: 'isByProduct'
+} as const
+
+export type BillOfMaterialOutputScalarFieldEnum = (typeof BillOfMaterialOutputScalarFieldEnum)[keyof typeof BillOfMaterialOutputScalarFieldEnum]
+
+
+export const ManufacturingOrderScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  outletId: 'outletId',
+  warehouseId: 'warehouseId',
+  moNumber: 'moNumber',
+  bomId: 'bomId',
+  status: 'status',
+  batchMultiplier: 'batchMultiplier',
+  totalMaterialCost: 'totalMaterialCost',
+  expenseOnCompletion: 'expenseOnCompletion',
+  notes: 'notes',
+  createdById: 'createdById',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ManufacturingOrderScalarFieldEnum = (typeof ManufacturingOrderScalarFieldEnum)[keyof typeof ManufacturingOrderScalarFieldEnum]
+
+
+export const ManufacturingOrderLineScalarFieldEnum = {
+  id: 'id',
+  manufacturingOrderId: 'manufacturingOrderId',
+  productId: 'productId',
+  variantId: 'variantId',
+  uomId: 'uomId',
+  qtyRequired: 'qtyRequired',
+  qtyConsumed: 'qtyConsumed',
+  unitCost: 'unitCost',
+  totalCost: 'totalCost'
+} as const
+
+export type ManufacturingOrderLineScalarFieldEnum = (typeof ManufacturingOrderLineScalarFieldEnum)[keyof typeof ManufacturingOrderLineScalarFieldEnum]
+
+
+export const ManufacturingOrderOutputScalarFieldEnum = {
+  id: 'id',
+  manufacturingOrderId: 'manufacturingOrderId',
+  productId: 'productId',
+  variantId: 'variantId',
+  uomId: 'uomId',
+  targetQuantity: 'targetQuantity',
+  actualQuantity: 'actualQuantity',
+  costAllocationPercent: 'costAllocationPercent',
+  allocatedTotalCost: 'allocatedTotalCost',
+  unitCost: 'unitCost',
+  lotId: 'lotId',
+  lotNumber: 'lotNumber',
+  expiryDate: 'expiryDate'
+} as const
+
+export type ManufacturingOrderOutputScalarFieldEnum = (typeof ManufacturingOrderOutputScalarFieldEnum)[keyof typeof ManufacturingOrderOutputScalarFieldEnum]
+
+
+export const KitchenStationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  outletId: 'outletId',
+  warehouseId: 'warehouseId',
+  code: 'code',
+  name: 'name',
+  stationType: 'stationType',
+  deductTrigger: 'deductTrigger',
+  printerIp: 'printerIp',
+  printerPort: 'printerPort',
+  includedCategoryIds: 'includedCategoryIds',
+  excludedCategoryIds: 'excludedCategoryIds',
+  includedProductIds: 'includedProductIds',
+  excludedProductIds: 'excludedProductIds',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type KitchenStationScalarFieldEnum = (typeof KitchenStationScalarFieldEnum)[keyof typeof KitchenStationScalarFieldEnum]
+
+
+export const KitchenTicketScalarFieldEnum = {
+  id: 'id',
+  salesOrderId: 'salesOrderId',
+  stationId: 'stationId',
+  ticketNumber: 'ticketNumber',
+  roundNumber: 'roundNumber',
+  isAdditional: 'isAdditional',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type KitchenTicketScalarFieldEnum = (typeof KitchenTicketScalarFieldEnum)[keyof typeof KitchenTicketScalarFieldEnum]
+
+
+export const KitchenTicketItemScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  salesOrderLineId: 'salesOrderLineId',
+  productId: 'productId',
+  variantId: 'variantId',
+  parentLineId: 'parentLineId',
+  quantity: 'quantity',
+  notes: 'notes',
+  status: 'status',
+  cookingStartedAt: 'cookingStartedAt',
+  doneAt: 'doneAt',
+  checkedAt: 'checkedAt'
+} as const
+
+export type KitchenTicketItemScalarFieldEnum = (typeof KitchenTicketItemScalarFieldEnum)[keyof typeof KitchenTicketItemScalarFieldEnum]
+
+
+export const FoodWasteLogScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  outletId: 'outletId',
+  warehouseId: 'warehouseId',
+  salesOrderId: 'salesOrderId',
+  productId: 'productId',
+  variantId: 'variantId',
+  quantity: 'quantity',
+  unitCost: 'unitCost',
+  totalCost: 'totalCost',
+  reason: 'reason',
+  loggedByUserId: 'loggedByUserId',
+  createdAt: 'createdAt'
+} as const
+
+export type FoodWasteLogScalarFieldEnum = (typeof FoodWasteLogScalarFieldEnum)[keyof typeof FoodWasteLogScalarFieldEnum]
+
+
+export const RestaurantReservationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  outletId: 'outletId',
+  tableId: 'tableId',
+  customerId: 'customerId',
+  reservationNo: 'reservationNo',
+  customerName: 'customerName',
+  customerPhone: 'customerPhone',
+  customerEmail: 'customerEmail',
+  reservationTime: 'reservationTime',
+  durationMinutes: 'durationMinutes',
+  guestCount: 'guestCount',
+  status: 'status',
+  depositAmount: 'depositAmount',
+  depositPaid: 'depositPaid',
+  notes: 'notes',
+  specialRequests: 'specialRequests',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RestaurantReservationScalarFieldEnum = (typeof RestaurantReservationScalarFieldEnum)[keyof typeof RestaurantReservationScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -8282,6 +9425,9 @@ export const PosCartOrderByRelevanceFieldEnum = {
   salesChannelId: 'salesChannelId',
   cartNumber: 'cartNumber',
   voucherCode: 'voucherCode',
+  tableId: 'tableId',
+  waiterUserId: 'waiterUserId',
+  customerName: 'customerName',
   notes: 'notes'
 } as const
 
@@ -8295,6 +9441,8 @@ export const PosCartLineOrderByRelevanceFieldEnum = {
   variantId: 'variantId',
   lotId: 'lotId',
   uomId: 'uomId',
+  parentLineId: 'parentLineId',
+  kitchenNotes: 'kitchenNotes',
   notes: 'notes'
 } as const
 
@@ -8312,6 +9460,9 @@ export const SalesOrderOrderByRelevanceFieldEnum = {
   customerId: 'customerId',
   salesChannelId: 'salesChannelId',
   orderNumber: 'orderNumber',
+  tableId: 'tableId',
+  waiterUserId: 'waiterUserId',
+  customerName: 'customerName',
   voucherCode: 'voucherCode',
   notes: 'notes',
   voidReason: 'voidReason',
@@ -8330,6 +9481,8 @@ export const SalesOrderLineOrderByRelevanceFieldEnum = {
   variantId: 'variantId',
   lotId: 'lotId',
   uomId: 'uomId',
+  parentLineId: 'parentLineId',
+  kitchenNotes: 'kitchenNotes',
   notes: 'notes'
 } as const
 
@@ -8578,6 +9731,171 @@ export const LoyaltyPointLedgerOrderByRelevanceFieldEnum = {
 export type LoyaltyPointLedgerOrderByRelevanceFieldEnum = (typeof LoyaltyPointLedgerOrderByRelevanceFieldEnum)[keyof typeof LoyaltyPointLedgerOrderByRelevanceFieldEnum]
 
 
+export const RestaurantSectionOrderByRelevanceFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  outletId: 'outletId',
+  name: 'name'
+} as const
+
+export type RestaurantSectionOrderByRelevanceFieldEnum = (typeof RestaurantSectionOrderByRelevanceFieldEnum)[keyof typeof RestaurantSectionOrderByRelevanceFieldEnum]
+
+
+export const RestaurantTableOrderByRelevanceFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  outletId: 'outletId',
+  sectionId: 'sectionId',
+  code: 'code',
+  name: 'name',
+  currentOrderId: 'currentOrderId'
+} as const
+
+export type RestaurantTableOrderByRelevanceFieldEnum = (typeof RestaurantTableOrderByRelevanceFieldEnum)[keyof typeof RestaurantTableOrderByRelevanceFieldEnum]
+
+
+export const BillOfMaterialOrderByRelevanceFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  code: 'code',
+  name: 'name',
+  productId: 'productId',
+  notes: 'notes'
+} as const
+
+export type BillOfMaterialOrderByRelevanceFieldEnum = (typeof BillOfMaterialOrderByRelevanceFieldEnum)[keyof typeof BillOfMaterialOrderByRelevanceFieldEnum]
+
+
+export const BillOfMaterialItemOrderByRelevanceFieldEnum = {
+  id: 'id',
+  bomId: 'bomId',
+  productId: 'productId',
+  variantId: 'variantId',
+  uomId: 'uomId',
+  notes: 'notes'
+} as const
+
+export type BillOfMaterialItemOrderByRelevanceFieldEnum = (typeof BillOfMaterialItemOrderByRelevanceFieldEnum)[keyof typeof BillOfMaterialItemOrderByRelevanceFieldEnum]
+
+
+export const BillOfMaterialOutputOrderByRelevanceFieldEnum = {
+  id: 'id',
+  bomId: 'bomId',
+  productId: 'productId',
+  variantId: 'variantId',
+  uomId: 'uomId'
+} as const
+
+export type BillOfMaterialOutputOrderByRelevanceFieldEnum = (typeof BillOfMaterialOutputOrderByRelevanceFieldEnum)[keyof typeof BillOfMaterialOutputOrderByRelevanceFieldEnum]
+
+
+export const ManufacturingOrderOrderByRelevanceFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  outletId: 'outletId',
+  warehouseId: 'warehouseId',
+  moNumber: 'moNumber',
+  bomId: 'bomId',
+  notes: 'notes',
+  createdById: 'createdById'
+} as const
+
+export type ManufacturingOrderOrderByRelevanceFieldEnum = (typeof ManufacturingOrderOrderByRelevanceFieldEnum)[keyof typeof ManufacturingOrderOrderByRelevanceFieldEnum]
+
+
+export const ManufacturingOrderLineOrderByRelevanceFieldEnum = {
+  id: 'id',
+  manufacturingOrderId: 'manufacturingOrderId',
+  productId: 'productId',
+  variantId: 'variantId',
+  uomId: 'uomId'
+} as const
+
+export type ManufacturingOrderLineOrderByRelevanceFieldEnum = (typeof ManufacturingOrderLineOrderByRelevanceFieldEnum)[keyof typeof ManufacturingOrderLineOrderByRelevanceFieldEnum]
+
+
+export const ManufacturingOrderOutputOrderByRelevanceFieldEnum = {
+  id: 'id',
+  manufacturingOrderId: 'manufacturingOrderId',
+  productId: 'productId',
+  variantId: 'variantId',
+  uomId: 'uomId',
+  lotId: 'lotId',
+  lotNumber: 'lotNumber'
+} as const
+
+export type ManufacturingOrderOutputOrderByRelevanceFieldEnum = (typeof ManufacturingOrderOutputOrderByRelevanceFieldEnum)[keyof typeof ManufacturingOrderOutputOrderByRelevanceFieldEnum]
+
+
+export const KitchenStationOrderByRelevanceFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  outletId: 'outletId',
+  warehouseId: 'warehouseId',
+  code: 'code',
+  name: 'name',
+  printerIp: 'printerIp'
+} as const
+
+export type KitchenStationOrderByRelevanceFieldEnum = (typeof KitchenStationOrderByRelevanceFieldEnum)[keyof typeof KitchenStationOrderByRelevanceFieldEnum]
+
+
+export const KitchenTicketOrderByRelevanceFieldEnum = {
+  id: 'id',
+  salesOrderId: 'salesOrderId',
+  stationId: 'stationId',
+  ticketNumber: 'ticketNumber'
+} as const
+
+export type KitchenTicketOrderByRelevanceFieldEnum = (typeof KitchenTicketOrderByRelevanceFieldEnum)[keyof typeof KitchenTicketOrderByRelevanceFieldEnum]
+
+
+export const KitchenTicketItemOrderByRelevanceFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  salesOrderLineId: 'salesOrderLineId',
+  productId: 'productId',
+  variantId: 'variantId',
+  parentLineId: 'parentLineId',
+  notes: 'notes'
+} as const
+
+export type KitchenTicketItemOrderByRelevanceFieldEnum = (typeof KitchenTicketItemOrderByRelevanceFieldEnum)[keyof typeof KitchenTicketItemOrderByRelevanceFieldEnum]
+
+
+export const FoodWasteLogOrderByRelevanceFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  outletId: 'outletId',
+  warehouseId: 'warehouseId',
+  salesOrderId: 'salesOrderId',
+  productId: 'productId',
+  variantId: 'variantId',
+  reason: 'reason',
+  loggedByUserId: 'loggedByUserId'
+} as const
+
+export type FoodWasteLogOrderByRelevanceFieldEnum = (typeof FoodWasteLogOrderByRelevanceFieldEnum)[keyof typeof FoodWasteLogOrderByRelevanceFieldEnum]
+
+
+export const RestaurantReservationOrderByRelevanceFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  outletId: 'outletId',
+  tableId: 'tableId',
+  customerId: 'customerId',
+  reservationNo: 'reservationNo',
+  customerName: 'customerName',
+  customerPhone: 'customerPhone',
+  customerEmail: 'customerEmail',
+  notes: 'notes',
+  specialRequests: 'specialRequests',
+  createdById: 'createdById'
+} as const
+
+export type RestaurantReservationOrderByRelevanceFieldEnum = (typeof RestaurantReservationOrderByRelevanceFieldEnum)[keyof typeof RestaurantReservationOrderByRelevanceFieldEnum]
+
+
 
 /**
  * Field references 
@@ -8662,6 +9980,41 @@ export type EnumOutletStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pri
 
 
 /**
+ * Reference to a field of type 'OutletType'
+ */
+export type EnumOutletTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OutletType'>
+    
+
+
+/**
+ * Reference to a field of type 'RestaurantPaymentTiming'
+ */
+export type EnumRestaurantPaymentTimingFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RestaurantPaymentTiming'>
+    
+
+
+/**
+ * Reference to a field of type 'Float'
+ */
+export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+/**
+ * Reference to a field of type 'ServiceChargeScope'
+ */
+export type EnumServiceChargeScopeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ServiceChargeScope'>
+    
+
+
+/**
+ * Reference to a field of type 'TaxCalculationBase'
+ */
+export type EnumTaxCalculationBaseFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaxCalculationBase'>
+    
+
+
+/**
  * Reference to a field of type 'WarehouseStatus'
  */
 export type EnumWarehouseStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WarehouseStatus'>
@@ -8686,13 +10039,6 @@ export type EnumSequenceResetCycleFieldRefInput<$PrismaModel> = FieldRefInputTyp
  * Reference to a field of type 'ProductType'
  */
 export type EnumProductTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProductType'>
-    
-
-
-/**
- * Reference to a field of type 'Float'
- */
-export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
     
 
 
@@ -8749,6 +10095,13 @@ export type EnumTaxScopeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
  * Reference to a field of type 'SalesChannelType'
  */
 export type EnumSalesChannelTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SalesChannelType'>
+    
+
+
+/**
+ * Reference to a field of type 'ChannelBasePriceMode'
+ */
+export type EnumChannelBasePriceModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ChannelBasePriceMode'>
     
 
 
@@ -8844,6 +10197,20 @@ export type EnumCartStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Prism
 
 
 /**
+ * Reference to a field of type 'DiningType'
+ */
+export type EnumDiningTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DiningType'>
+    
+
+
+/**
+ * Reference to a field of type 'LineKitchenStatus'
+ */
+export type EnumLineKitchenStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LineKitchenStatus'>
+    
+
+
+/**
  * Reference to a field of type 'SalesOrderStatus'
  */
 export type EnumSalesOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SalesOrderStatus'>
@@ -8854,6 +10221,13 @@ export type EnumSalesOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
  * Reference to a field of type 'SalesOrderType'
  */
 export type EnumSalesOrderTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SalesOrderType'>
+    
+
+
+/**
+ * Reference to a field of type 'TableOrderStatus'
+ */
+export type EnumTableOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TableOrderStatus'>
     
 
 
@@ -8966,6 +10340,62 @@ export type EnumLoyaltyPeriodTypeFieldRefInput<$PrismaModel> = FieldRefInputType
  * Reference to a field of type 'LoyaltyTransactionType'
  */
 export type EnumLoyaltyTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LoyaltyTransactionType'>
+    
+
+
+/**
+ * Reference to a field of type 'TableShape'
+ */
+export type EnumTableShapeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TableShape'>
+    
+
+
+/**
+ * Reference to a field of type 'TableStatus'
+ */
+export type EnumTableStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TableStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'BomType'
+ */
+export type EnumBomTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BomType'>
+    
+
+
+/**
+ * Reference to a field of type 'ManufacturingOrderStatus'
+ */
+export type EnumManufacturingOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ManufacturingOrderStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'KitchenStationType'
+ */
+export type EnumKitchenStationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'KitchenStationType'>
+    
+
+
+/**
+ * Reference to a field of type 'StockDeductTrigger'
+ */
+export type EnumStockDeductTriggerFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StockDeductTrigger'>
+    
+
+
+/**
+ * Reference to a field of type 'KitchenItemStatus'
+ */
+export type EnumKitchenItemStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'KitchenItemStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'TableReservationStatus'
+ */
+export type EnumTableReservationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TableReservationStatus'>
     
 
 /**
@@ -9126,6 +10556,19 @@ export type GlobalOmitConfig = {
   promotionUsage?: Prisma.PromotionUsageOmit
   loyaltyProgramConfig?: Prisma.LoyaltyProgramConfigOmit
   loyaltyPointLedger?: Prisma.LoyaltyPointLedgerOmit
+  restaurantSection?: Prisma.RestaurantSectionOmit
+  restaurantTable?: Prisma.RestaurantTableOmit
+  billOfMaterial?: Prisma.BillOfMaterialOmit
+  billOfMaterialItem?: Prisma.BillOfMaterialItemOmit
+  billOfMaterialOutput?: Prisma.BillOfMaterialOutputOmit
+  manufacturingOrder?: Prisma.ManufacturingOrderOmit
+  manufacturingOrderLine?: Prisma.ManufacturingOrderLineOmit
+  manufacturingOrderOutput?: Prisma.ManufacturingOrderOutputOmit
+  kitchenStation?: Prisma.KitchenStationOmit
+  kitchenTicket?: Prisma.KitchenTicketOmit
+  kitchenTicketItem?: Prisma.KitchenTicketItemOmit
+  foodWasteLog?: Prisma.FoodWasteLogOmit
+  restaurantReservation?: Prisma.RestaurantReservationOmit
 }
 
 /* Types for Logging */

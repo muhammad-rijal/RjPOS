@@ -54,6 +54,7 @@ export type ProductOutletPriceMinAggregateOutputType = {
   minStock: number | null
   maxStock: number | null
   isActive: boolean | null
+  isSoldOut: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -69,6 +70,7 @@ export type ProductOutletPriceMaxAggregateOutputType = {
   minStock: number | null
   maxStock: number | null
   isActive: boolean | null
+  isSoldOut: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -86,6 +88,7 @@ export type ProductOutletPriceCountAggregateOutputType = {
   minStock: number
   maxStock: number
   isActive: number
+  isSoldOut: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -121,6 +124,7 @@ export type ProductOutletPriceMinAggregateInputType = {
   minStock?: true
   maxStock?: true
   isActive?: true
+  isSoldOut?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -136,6 +140,7 @@ export type ProductOutletPriceMaxAggregateInputType = {
   minStock?: true
   maxStock?: true
   isActive?: true
+  isSoldOut?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -153,6 +158,7 @@ export type ProductOutletPriceCountAggregateInputType = {
   minStock?: true
   maxStock?: true
   isActive?: true
+  isSoldOut?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -257,6 +263,7 @@ export type ProductOutletPriceGroupByOutputType = {
   minStock: number | null
   maxStock: number | null
   isActive: boolean
+  isSoldOut: boolean
   createdAt: Date
   updatedAt: Date
   _count: ProductOutletPriceCountAggregateOutputType | null
@@ -297,6 +304,7 @@ export type ProductOutletPriceWhereInput = {
   minStock?: Prisma.FloatNullableFilter<"ProductOutletPrice"> | number | null
   maxStock?: Prisma.FloatNullableFilter<"ProductOutletPrice"> | number | null
   isActive?: Prisma.BoolFilter<"ProductOutletPrice"> | boolean
+  isSoldOut?: Prisma.BoolFilter<"ProductOutletPrice"> | boolean
   createdAt?: Prisma.DateTimeFilter<"ProductOutletPrice"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProductOutletPrice"> | Date | string
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
@@ -316,6 +324,7 @@ export type ProductOutletPriceOrderByWithRelationInput = {
   minStock?: Prisma.SortOrderInput | Prisma.SortOrder
   maxStock?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isSoldOut?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   product?: Prisma.ProductOrderByWithRelationInput
@@ -340,6 +349,7 @@ export type ProductOutletPriceWhereUniqueInput = Prisma.AtLeast<{
   minStock?: Prisma.FloatNullableFilter<"ProductOutletPrice"> | number | null
   maxStock?: Prisma.FloatNullableFilter<"ProductOutletPrice"> | number | null
   isActive?: Prisma.BoolFilter<"ProductOutletPrice"> | boolean
+  isSoldOut?: Prisma.BoolFilter<"ProductOutletPrice"> | boolean
   createdAt?: Prisma.DateTimeFilter<"ProductOutletPrice"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProductOutletPrice"> | Date | string
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
@@ -359,6 +369,7 @@ export type ProductOutletPriceOrderByWithAggregationInput = {
   minStock?: Prisma.SortOrderInput | Prisma.SortOrder
   maxStock?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isSoldOut?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ProductOutletPriceCountOrderByAggregateInput
@@ -384,6 +395,7 @@ export type ProductOutletPriceScalarWhereWithAggregatesInput = {
   minStock?: Prisma.FloatNullableWithAggregatesFilter<"ProductOutletPrice"> | number | null
   maxStock?: Prisma.FloatNullableWithAggregatesFilter<"ProductOutletPrice"> | number | null
   isActive?: Prisma.BoolWithAggregatesFilter<"ProductOutletPrice"> | boolean
+  isSoldOut?: Prisma.BoolWithAggregatesFilter<"ProductOutletPrice"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ProductOutletPrice"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ProductOutletPrice"> | Date | string
 }
@@ -399,6 +411,7 @@ export type ProductOutletPriceCreateInput = {
   minStock?: number | null
   maxStock?: number | null
   isActive?: boolean
+  isSoldOut?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   product: Prisma.ProductCreateNestedOneWithoutOutletPricesInput
@@ -418,6 +431,7 @@ export type ProductOutletPriceUncheckedCreateInput = {
   minStock?: number | null
   maxStock?: number | null
   isActive?: boolean
+  isSoldOut?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -433,6 +447,7 @@ export type ProductOutletPriceUpdateInput = {
   minStock?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   maxStock?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSoldOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   product?: Prisma.ProductUpdateOneRequiredWithoutOutletPricesNestedInput
@@ -452,6 +467,7 @@ export type ProductOutletPriceUncheckedUpdateInput = {
   minStock?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   maxStock?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSoldOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -469,6 +485,7 @@ export type ProductOutletPriceCreateManyInput = {
   minStock?: number | null
   maxStock?: number | null
   isActive?: boolean
+  isSoldOut?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -484,6 +501,7 @@ export type ProductOutletPriceUpdateManyMutationInput = {
   minStock?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   maxStock?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSoldOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -501,6 +519,7 @@ export type ProductOutletPriceUncheckedUpdateManyInput = {
   minStock?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   maxStock?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSoldOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -539,6 +558,7 @@ export type ProductOutletPriceCountOrderByAggregateInput = {
   minStock?: Prisma.SortOrder
   maxStock?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isSoldOut?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -563,6 +583,7 @@ export type ProductOutletPriceMaxOrderByAggregateInput = {
   minStock?: Prisma.SortOrder
   maxStock?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isSoldOut?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -578,6 +599,7 @@ export type ProductOutletPriceMinOrderByAggregateInput = {
   minStock?: Prisma.SortOrder
   maxStock?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isSoldOut?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -686,6 +708,7 @@ export type ProductOutletPriceCreateWithoutOutletInput = {
   minStock?: number | null
   maxStock?: number | null
   isActive?: boolean
+  isSoldOut?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   product: Prisma.ProductCreateNestedOneWithoutOutletPricesInput
@@ -703,6 +726,7 @@ export type ProductOutletPriceUncheckedCreateWithoutOutletInput = {
   minStock?: number | null
   maxStock?: number | null
   isActive?: boolean
+  isSoldOut?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -749,6 +773,7 @@ export type ProductOutletPriceScalarWhereInput = {
   minStock?: Prisma.FloatNullableFilter<"ProductOutletPrice"> | number | null
   maxStock?: Prisma.FloatNullableFilter<"ProductOutletPrice"> | number | null
   isActive?: Prisma.BoolFilter<"ProductOutletPrice"> | boolean
+  isSoldOut?: Prisma.BoolFilter<"ProductOutletPrice"> | boolean
   createdAt?: Prisma.DateTimeFilter<"ProductOutletPrice"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProductOutletPrice"> | Date | string
 }
@@ -764,6 +789,7 @@ export type ProductOutletPriceCreateWithoutProductInput = {
   minStock?: number | null
   maxStock?: number | null
   isActive?: boolean
+  isSoldOut?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   outlet: Prisma.OutletCreateNestedOneWithoutProductPricesInput
@@ -781,6 +807,7 @@ export type ProductOutletPriceUncheckedCreateWithoutProductInput = {
   minStock?: number | null
   maxStock?: number | null
   isActive?: boolean
+  isSoldOut?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -823,6 +850,7 @@ export type ProductOutletPriceCreateManyOutletInput = {
   minStock?: number | null
   maxStock?: number | null
   isActive?: boolean
+  isSoldOut?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -838,6 +866,7 @@ export type ProductOutletPriceUpdateWithoutOutletInput = {
   minStock?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   maxStock?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSoldOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   product?: Prisma.ProductUpdateOneRequiredWithoutOutletPricesNestedInput
@@ -855,6 +884,7 @@ export type ProductOutletPriceUncheckedUpdateWithoutOutletInput = {
   minStock?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   maxStock?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSoldOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -871,6 +901,7 @@ export type ProductOutletPriceUncheckedUpdateManyWithoutOutletInput = {
   minStock?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   maxStock?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSoldOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -887,6 +918,7 @@ export type ProductOutletPriceCreateManyProductInput = {
   minStock?: number | null
   maxStock?: number | null
   isActive?: boolean
+  isSoldOut?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -902,6 +934,7 @@ export type ProductOutletPriceUpdateWithoutProductInput = {
   minStock?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   maxStock?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSoldOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   outlet?: Prisma.OutletUpdateOneRequiredWithoutProductPricesNestedInput
@@ -919,6 +952,7 @@ export type ProductOutletPriceUncheckedUpdateWithoutProductInput = {
   minStock?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   maxStock?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSoldOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -935,6 +969,7 @@ export type ProductOutletPriceUncheckedUpdateManyWithoutProductInput = {
   minStock?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   maxStock?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSoldOut?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -954,6 +989,7 @@ export type ProductOutletPriceSelect<ExtArgs extends runtime.Types.Extensions.In
   minStock?: boolean
   maxStock?: boolean
   isActive?: boolean
+  isSoldOut?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -975,11 +1011,12 @@ export type ProductOutletPriceSelectScalar = {
   minStock?: boolean
   maxStock?: boolean
   isActive?: boolean
+  isSoldOut?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProductOutletPriceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "productId" | "outletId" | "purchasePrice" | "sellingPrice" | "valuationCost" | "taxRate" | "salesTaxIds" | "purchaseTaxIds" | "minStock" | "maxStock" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["productOutletPrice"]>
+export type ProductOutletPriceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "productId" | "outletId" | "purchasePrice" | "sellingPrice" | "valuationCost" | "taxRate" | "salesTaxIds" | "purchaseTaxIds" | "minStock" | "maxStock" | "isActive" | "isSoldOut" | "createdAt" | "updatedAt", ExtArgs["result"]["productOutletPrice"]>
 export type ProductOutletPriceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
@@ -1004,6 +1041,7 @@ export type $ProductOutletPricePayload<ExtArgs extends runtime.Types.Extensions.
     minStock: number | null
     maxStock: number | null
     isActive: boolean
+    isSoldOut: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["productOutletPrice"]>
@@ -1389,6 +1427,7 @@ export interface ProductOutletPriceFieldRefs {
   readonly minStock: Prisma.FieldRef<"ProductOutletPrice", 'Float'>
   readonly maxStock: Prisma.FieldRef<"ProductOutletPrice", 'Float'>
   readonly isActive: Prisma.FieldRef<"ProductOutletPrice", 'Boolean'>
+  readonly isSoldOut: Prisma.FieldRef<"ProductOutletPrice", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"ProductOutletPrice", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ProductOutletPrice", 'DateTime'>
 }

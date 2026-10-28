@@ -99,6 +99,7 @@ export class PricingService {
     let markupPercent = 0;
     let markupAmount = 0;
     let channelTaxId: string | null = null;
+    let packagingAllowance = 0;
 
     if (dto.salesChannelId) {
       const channel = await this.prisma.salesChannel.findFirst({
@@ -108,13 +109,17 @@ export class PricingService {
         markupPercent = Number(channel.markupPercent ?? 0);
         markupAmount = Number(channel.markupAmount ?? 0);
         channelTaxId = channel.taxId;
+        if ((channel as any).basePriceMode === 'BASE_PLUS_TAKEAWAY_FEE') {
+          packagingAllowance = Number((product as any).takeawayPackagingFee ?? 0);
+        }
       }
     }
 
     // Calculate unit price with markup
+    const effectiveBaseForMarkup = basePrice + packagingAllowance;
     const unitPriceWithMarkup = Math.max(
       0,
-      basePrice * (1 + markupPercent / 100) + markupAmount,
+      effectiveBaseForMarkup * (1 + markupPercent / 100) + markupAmount,
     );
 
     // 4. Resolve Tax

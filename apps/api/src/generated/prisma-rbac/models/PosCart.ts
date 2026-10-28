@@ -28,11 +28,13 @@ export type AggregatePosCart = {
 export type PosCartAvgAggregateOutputType = {
   loyaltyPointsRedeemed: number | null
   loyaltyDiscountAmount: number | null
+  guestCount: number | null
 }
 
 export type PosCartSumAggregateOutputType = {
   loyaltyPointsRedeemed: number | null
   loyaltyDiscountAmount: number | null
+  guestCount: number | null
 }
 
 export type PosCartMinAggregateOutputType = {
@@ -50,6 +52,11 @@ export type PosCartMinAggregateOutputType = {
   voucherCode: string | null
   loyaltyPointsRedeemed: number | null
   loyaltyDiscountAmount: number | null
+  diningType: $Enums.DiningType | null
+  tableId: string | null
+  waiterUserId: string | null
+  guestCount: number | null
+  customerName: string | null
   notes: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -70,6 +77,11 @@ export type PosCartMaxAggregateOutputType = {
   voucherCode: string | null
   loyaltyPointsRedeemed: number | null
   loyaltyDiscountAmount: number | null
+  diningType: $Enums.DiningType | null
+  tableId: string | null
+  waiterUserId: string | null
+  guestCount: number | null
+  customerName: string | null
   notes: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -90,6 +102,11 @@ export type PosCartCountAggregateOutputType = {
   voucherCode: number
   loyaltyPointsRedeemed: number
   loyaltyDiscountAmount: number
+  diningType: number
+  tableId: number
+  waiterUserId: number
+  guestCount: number
+  customerName: number
   notes: number
   createdAt: number
   updatedAt: number
@@ -100,11 +117,13 @@ export type PosCartCountAggregateOutputType = {
 export type PosCartAvgAggregateInputType = {
   loyaltyPointsRedeemed?: true
   loyaltyDiscountAmount?: true
+  guestCount?: true
 }
 
 export type PosCartSumAggregateInputType = {
   loyaltyPointsRedeemed?: true
   loyaltyDiscountAmount?: true
+  guestCount?: true
 }
 
 export type PosCartMinAggregateInputType = {
@@ -122,6 +141,11 @@ export type PosCartMinAggregateInputType = {
   voucherCode?: true
   loyaltyPointsRedeemed?: true
   loyaltyDiscountAmount?: true
+  diningType?: true
+  tableId?: true
+  waiterUserId?: true
+  guestCount?: true
+  customerName?: true
   notes?: true
   createdAt?: true
   updatedAt?: true
@@ -142,6 +166,11 @@ export type PosCartMaxAggregateInputType = {
   voucherCode?: true
   loyaltyPointsRedeemed?: true
   loyaltyDiscountAmount?: true
+  diningType?: true
+  tableId?: true
+  waiterUserId?: true
+  guestCount?: true
+  customerName?: true
   notes?: true
   createdAt?: true
   updatedAt?: true
@@ -162,6 +191,11 @@ export type PosCartCountAggregateInputType = {
   voucherCode?: true
   loyaltyPointsRedeemed?: true
   loyaltyDiscountAmount?: true
+  diningType?: true
+  tableId?: true
+  waiterUserId?: true
+  guestCount?: true
+  customerName?: true
   notes?: true
   createdAt?: true
   updatedAt?: true
@@ -269,6 +303,11 @@ export type PosCartGroupByOutputType = {
   voucherCode: string | null
   loyaltyPointsRedeemed: number
   loyaltyDiscountAmount: number
+  diningType: $Enums.DiningType | null
+  tableId: string | null
+  waiterUserId: string | null
+  guestCount: number | null
+  customerName: string | null
   notes: string | null
   createdAt: Date
   updatedAt: Date
@@ -312,6 +351,11 @@ export type PosCartWhereInput = {
   voucherCode?: Prisma.StringNullableFilter<"PosCart"> | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFilter<"PosCart"> | number
   loyaltyDiscountAmount?: Prisma.FloatFilter<"PosCart"> | number
+  diningType?: Prisma.EnumDiningTypeNullableFilter<"PosCart"> | $Enums.DiningType | null
+  tableId?: Prisma.StringNullableFilter<"PosCart"> | string | null
+  waiterUserId?: Prisma.StringNullableFilter<"PosCart"> | string | null
+  guestCount?: Prisma.IntNullableFilter<"PosCart"> | number | null
+  customerName?: Prisma.StringNullableFilter<"PosCart"> | string | null
   notes?: Prisma.StringNullableFilter<"PosCart"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PosCart"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PosCart"> | Date | string
@@ -323,6 +367,8 @@ export type PosCartWhereInput = {
   posSession?: Prisma.XOR<Prisma.PosSessionScalarRelationFilter, Prisma.PosSessionWhereInput>
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
   salesChannel?: Prisma.XOR<Prisma.SalesChannelNullableScalarRelationFilter, Prisma.SalesChannelWhereInput> | null
+  table?: Prisma.XOR<Prisma.RestaurantTableNullableScalarRelationFilter, Prisma.RestaurantTableWhereInput> | null
+  waiter?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   lines?: Prisma.PosCartLineListRelationFilter
 }
 
@@ -341,6 +387,11 @@ export type PosCartOrderByWithRelationInput = {
   voucherCode?: Prisma.SortOrderInput | Prisma.SortOrder
   loyaltyPointsRedeemed?: Prisma.SortOrder
   loyaltyDiscountAmount?: Prisma.SortOrder
+  diningType?: Prisma.SortOrderInput | Prisma.SortOrder
+  tableId?: Prisma.SortOrderInput | Prisma.SortOrder
+  waiterUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  guestCount?: Prisma.SortOrderInput | Prisma.SortOrder
+  customerName?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -352,6 +403,8 @@ export type PosCartOrderByWithRelationInput = {
   posSession?: Prisma.PosSessionOrderByWithRelationInput
   customer?: Prisma.CustomerOrderByWithRelationInput
   salesChannel?: Prisma.SalesChannelOrderByWithRelationInput
+  table?: Prisma.RestaurantTableOrderByWithRelationInput
+  waiter?: Prisma.UserOrderByWithRelationInput
   lines?: Prisma.PosCartLineOrderByRelationAggregateInput
   _relevance?: Prisma.PosCartOrderByRelevanceInput
 }
@@ -375,6 +428,11 @@ export type PosCartWhereUniqueInput = Prisma.AtLeast<{
   voucherCode?: Prisma.StringNullableFilter<"PosCart"> | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFilter<"PosCart"> | number
   loyaltyDiscountAmount?: Prisma.FloatFilter<"PosCart"> | number
+  diningType?: Prisma.EnumDiningTypeNullableFilter<"PosCart"> | $Enums.DiningType | null
+  tableId?: Prisma.StringNullableFilter<"PosCart"> | string | null
+  waiterUserId?: Prisma.StringNullableFilter<"PosCart"> | string | null
+  guestCount?: Prisma.IntNullableFilter<"PosCart"> | number | null
+  customerName?: Prisma.StringNullableFilter<"PosCart"> | string | null
   notes?: Prisma.StringNullableFilter<"PosCart"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PosCart"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PosCart"> | Date | string
@@ -386,6 +444,8 @@ export type PosCartWhereUniqueInput = Prisma.AtLeast<{
   posSession?: Prisma.XOR<Prisma.PosSessionScalarRelationFilter, Prisma.PosSessionWhereInput>
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
   salesChannel?: Prisma.XOR<Prisma.SalesChannelNullableScalarRelationFilter, Prisma.SalesChannelWhereInput> | null
+  table?: Prisma.XOR<Prisma.RestaurantTableNullableScalarRelationFilter, Prisma.RestaurantTableWhereInput> | null
+  waiter?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   lines?: Prisma.PosCartLineListRelationFilter
 }, "id" | "organizationId_cartNumber">
 
@@ -404,6 +464,11 @@ export type PosCartOrderByWithAggregationInput = {
   voucherCode?: Prisma.SortOrderInput | Prisma.SortOrder
   loyaltyPointsRedeemed?: Prisma.SortOrder
   loyaltyDiscountAmount?: Prisma.SortOrder
+  diningType?: Prisma.SortOrderInput | Prisma.SortOrder
+  tableId?: Prisma.SortOrderInput | Prisma.SortOrder
+  waiterUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  guestCount?: Prisma.SortOrderInput | Prisma.SortOrder
+  customerName?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -432,6 +497,11 @@ export type PosCartScalarWhereWithAggregatesInput = {
   voucherCode?: Prisma.StringNullableWithAggregatesFilter<"PosCart"> | string | null
   loyaltyPointsRedeemed?: Prisma.FloatWithAggregatesFilter<"PosCart"> | number
   loyaltyDiscountAmount?: Prisma.FloatWithAggregatesFilter<"PosCart"> | number
+  diningType?: Prisma.EnumDiningTypeNullableWithAggregatesFilter<"PosCart"> | $Enums.DiningType | null
+  tableId?: Prisma.StringNullableWithAggregatesFilter<"PosCart"> | string | null
+  waiterUserId?: Prisma.StringNullableWithAggregatesFilter<"PosCart"> | string | null
+  guestCount?: Prisma.IntNullableWithAggregatesFilter<"PosCart"> | number | null
+  customerName?: Prisma.StringNullableWithAggregatesFilter<"PosCart"> | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"PosCart"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PosCart"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PosCart"> | Date | string
@@ -444,6 +514,9 @@ export type PosCartCreateInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -455,6 +528,8 @@ export type PosCartCreateInput = {
   posSession: Prisma.PosSessionCreateNestedOneWithoutCartsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutPosCartsInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutPosCartsInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutPosCartsInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterPosCartsInput
   lines?: Prisma.PosCartLineCreateNestedManyWithoutCartInput
 }
 
@@ -473,6 +548,11 @@ export type PosCartUncheckedCreateInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -486,6 +566,9 @@ export type PosCartUpdateInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -497,6 +580,8 @@ export type PosCartUpdateInput = {
   posSession?: Prisma.PosSessionUpdateOneRequiredWithoutCartsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutPosCartsNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutPosCartsNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutPosCartsNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterPosCartsNestedInput
   lines?: Prisma.PosCartLineUpdateManyWithoutCartNestedInput
 }
 
@@ -515,6 +600,11 @@ export type PosCartUncheckedUpdateInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -536,6 +626,11 @@ export type PosCartCreateManyInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -548,6 +643,9 @@ export type PosCartUpdateManyMutationInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -568,6 +666,11 @@ export type PosCartUncheckedUpdateManyInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -609,6 +712,11 @@ export type PosCartCountOrderByAggregateInput = {
   voucherCode?: Prisma.SortOrder
   loyaltyPointsRedeemed?: Prisma.SortOrder
   loyaltyDiscountAmount?: Prisma.SortOrder
+  diningType?: Prisma.SortOrder
+  tableId?: Prisma.SortOrder
+  waiterUserId?: Prisma.SortOrder
+  guestCount?: Prisma.SortOrder
+  customerName?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -617,6 +725,7 @@ export type PosCartCountOrderByAggregateInput = {
 export type PosCartAvgOrderByAggregateInput = {
   loyaltyPointsRedeemed?: Prisma.SortOrder
   loyaltyDiscountAmount?: Prisma.SortOrder
+  guestCount?: Prisma.SortOrder
 }
 
 export type PosCartMaxOrderByAggregateInput = {
@@ -634,6 +743,11 @@ export type PosCartMaxOrderByAggregateInput = {
   voucherCode?: Prisma.SortOrder
   loyaltyPointsRedeemed?: Prisma.SortOrder
   loyaltyDiscountAmount?: Prisma.SortOrder
+  diningType?: Prisma.SortOrder
+  tableId?: Prisma.SortOrder
+  waiterUserId?: Prisma.SortOrder
+  guestCount?: Prisma.SortOrder
+  customerName?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -654,6 +768,11 @@ export type PosCartMinOrderByAggregateInput = {
   voucherCode?: Prisma.SortOrder
   loyaltyPointsRedeemed?: Prisma.SortOrder
   loyaltyDiscountAmount?: Prisma.SortOrder
+  diningType?: Prisma.SortOrder
+  tableId?: Prisma.SortOrder
+  waiterUserId?: Prisma.SortOrder
+  guestCount?: Prisma.SortOrder
+  customerName?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -662,6 +781,7 @@ export type PosCartMinOrderByAggregateInput = {
 export type PosCartSumOrderByAggregateInput = {
   loyaltyPointsRedeemed?: Prisma.SortOrder
   loyaltyDiscountAmount?: Prisma.SortOrder
+  guestCount?: Prisma.SortOrder
 }
 
 export type PosCartScalarRelationFilter = {
@@ -718,10 +838,24 @@ export type PosCartCreateNestedManyWithoutCashierInput = {
   connect?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
 }
 
+export type PosCartCreateNestedManyWithoutWaiterInput = {
+  create?: Prisma.XOR<Prisma.PosCartCreateWithoutWaiterInput, Prisma.PosCartUncheckedCreateWithoutWaiterInput> | Prisma.PosCartCreateWithoutWaiterInput[] | Prisma.PosCartUncheckedCreateWithoutWaiterInput[]
+  connectOrCreate?: Prisma.PosCartCreateOrConnectWithoutWaiterInput | Prisma.PosCartCreateOrConnectWithoutWaiterInput[]
+  createMany?: Prisma.PosCartCreateManyWaiterInputEnvelope
+  connect?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
+}
+
 export type PosCartUncheckedCreateNestedManyWithoutCashierInput = {
   create?: Prisma.XOR<Prisma.PosCartCreateWithoutCashierInput, Prisma.PosCartUncheckedCreateWithoutCashierInput> | Prisma.PosCartCreateWithoutCashierInput[] | Prisma.PosCartUncheckedCreateWithoutCashierInput[]
   connectOrCreate?: Prisma.PosCartCreateOrConnectWithoutCashierInput | Prisma.PosCartCreateOrConnectWithoutCashierInput[]
   createMany?: Prisma.PosCartCreateManyCashierInputEnvelope
+  connect?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
+}
+
+export type PosCartUncheckedCreateNestedManyWithoutWaiterInput = {
+  create?: Prisma.XOR<Prisma.PosCartCreateWithoutWaiterInput, Prisma.PosCartUncheckedCreateWithoutWaiterInput> | Prisma.PosCartCreateWithoutWaiterInput[] | Prisma.PosCartUncheckedCreateWithoutWaiterInput[]
+  connectOrCreate?: Prisma.PosCartCreateOrConnectWithoutWaiterInput | Prisma.PosCartCreateOrConnectWithoutWaiterInput[]
+  createMany?: Prisma.PosCartCreateManyWaiterInputEnvelope
   connect?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
 }
 
@@ -739,6 +873,20 @@ export type PosCartUpdateManyWithoutCashierNestedInput = {
   deleteMany?: Prisma.PosCartScalarWhereInput | Prisma.PosCartScalarWhereInput[]
 }
 
+export type PosCartUpdateManyWithoutWaiterNestedInput = {
+  create?: Prisma.XOR<Prisma.PosCartCreateWithoutWaiterInput, Prisma.PosCartUncheckedCreateWithoutWaiterInput> | Prisma.PosCartCreateWithoutWaiterInput[] | Prisma.PosCartUncheckedCreateWithoutWaiterInput[]
+  connectOrCreate?: Prisma.PosCartCreateOrConnectWithoutWaiterInput | Prisma.PosCartCreateOrConnectWithoutWaiterInput[]
+  upsert?: Prisma.PosCartUpsertWithWhereUniqueWithoutWaiterInput | Prisma.PosCartUpsertWithWhereUniqueWithoutWaiterInput[]
+  createMany?: Prisma.PosCartCreateManyWaiterInputEnvelope
+  set?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
+  disconnect?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
+  delete?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
+  connect?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
+  update?: Prisma.PosCartUpdateWithWhereUniqueWithoutWaiterInput | Prisma.PosCartUpdateWithWhereUniqueWithoutWaiterInput[]
+  updateMany?: Prisma.PosCartUpdateManyWithWhereWithoutWaiterInput | Prisma.PosCartUpdateManyWithWhereWithoutWaiterInput[]
+  deleteMany?: Prisma.PosCartScalarWhereInput | Prisma.PosCartScalarWhereInput[]
+}
+
 export type PosCartUncheckedUpdateManyWithoutCashierNestedInput = {
   create?: Prisma.XOR<Prisma.PosCartCreateWithoutCashierInput, Prisma.PosCartUncheckedCreateWithoutCashierInput> | Prisma.PosCartCreateWithoutCashierInput[] | Prisma.PosCartUncheckedCreateWithoutCashierInput[]
   connectOrCreate?: Prisma.PosCartCreateOrConnectWithoutCashierInput | Prisma.PosCartCreateOrConnectWithoutCashierInput[]
@@ -750,6 +898,20 @@ export type PosCartUncheckedUpdateManyWithoutCashierNestedInput = {
   connect?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
   update?: Prisma.PosCartUpdateWithWhereUniqueWithoutCashierInput | Prisma.PosCartUpdateWithWhereUniqueWithoutCashierInput[]
   updateMany?: Prisma.PosCartUpdateManyWithWhereWithoutCashierInput | Prisma.PosCartUpdateManyWithWhereWithoutCashierInput[]
+  deleteMany?: Prisma.PosCartScalarWhereInput | Prisma.PosCartScalarWhereInput[]
+}
+
+export type PosCartUncheckedUpdateManyWithoutWaiterNestedInput = {
+  create?: Prisma.XOR<Prisma.PosCartCreateWithoutWaiterInput, Prisma.PosCartUncheckedCreateWithoutWaiterInput> | Prisma.PosCartCreateWithoutWaiterInput[] | Prisma.PosCartUncheckedCreateWithoutWaiterInput[]
+  connectOrCreate?: Prisma.PosCartCreateOrConnectWithoutWaiterInput | Prisma.PosCartCreateOrConnectWithoutWaiterInput[]
+  upsert?: Prisma.PosCartUpsertWithWhereUniqueWithoutWaiterInput | Prisma.PosCartUpsertWithWhereUniqueWithoutWaiterInput[]
+  createMany?: Prisma.PosCartCreateManyWaiterInputEnvelope
+  set?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
+  disconnect?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
+  delete?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
+  connect?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
+  update?: Prisma.PosCartUpdateWithWhereUniqueWithoutWaiterInput | Prisma.PosCartUpdateWithWhereUniqueWithoutWaiterInput[]
+  updateMany?: Prisma.PosCartUpdateManyWithWhereWithoutWaiterInput | Prisma.PosCartUpdateManyWithWhereWithoutWaiterInput[]
   deleteMany?: Prisma.PosCartScalarWhereInput | Prisma.PosCartScalarWhereInput[]
 }
 
@@ -1009,6 +1171,10 @@ export type EnumCartStatusFieldUpdateOperationsInput = {
   set?: $Enums.CartStatus
 }
 
+export type NullableEnumDiningTypeFieldUpdateOperationsInput = {
+  set?: $Enums.DiningType | null
+}
+
 export type PosCartCreateNestedOneWithoutLinesInput = {
   create?: Prisma.XOR<Prisma.PosCartCreateWithoutLinesInput, Prisma.PosCartUncheckedCreateWithoutLinesInput>
   connectOrCreate?: Prisma.PosCartCreateOrConnectWithoutLinesInput
@@ -1023,6 +1189,48 @@ export type PosCartUpdateOneRequiredWithoutLinesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PosCartUpdateToOneWithWhereWithoutLinesInput, Prisma.PosCartUpdateWithoutLinesInput>, Prisma.PosCartUncheckedUpdateWithoutLinesInput>
 }
 
+export type PosCartCreateNestedManyWithoutTableInput = {
+  create?: Prisma.XOR<Prisma.PosCartCreateWithoutTableInput, Prisma.PosCartUncheckedCreateWithoutTableInput> | Prisma.PosCartCreateWithoutTableInput[] | Prisma.PosCartUncheckedCreateWithoutTableInput[]
+  connectOrCreate?: Prisma.PosCartCreateOrConnectWithoutTableInput | Prisma.PosCartCreateOrConnectWithoutTableInput[]
+  createMany?: Prisma.PosCartCreateManyTableInputEnvelope
+  connect?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
+}
+
+export type PosCartUncheckedCreateNestedManyWithoutTableInput = {
+  create?: Prisma.XOR<Prisma.PosCartCreateWithoutTableInput, Prisma.PosCartUncheckedCreateWithoutTableInput> | Prisma.PosCartCreateWithoutTableInput[] | Prisma.PosCartUncheckedCreateWithoutTableInput[]
+  connectOrCreate?: Prisma.PosCartCreateOrConnectWithoutTableInput | Prisma.PosCartCreateOrConnectWithoutTableInput[]
+  createMany?: Prisma.PosCartCreateManyTableInputEnvelope
+  connect?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
+}
+
+export type PosCartUpdateManyWithoutTableNestedInput = {
+  create?: Prisma.XOR<Prisma.PosCartCreateWithoutTableInput, Prisma.PosCartUncheckedCreateWithoutTableInput> | Prisma.PosCartCreateWithoutTableInput[] | Prisma.PosCartUncheckedCreateWithoutTableInput[]
+  connectOrCreate?: Prisma.PosCartCreateOrConnectWithoutTableInput | Prisma.PosCartCreateOrConnectWithoutTableInput[]
+  upsert?: Prisma.PosCartUpsertWithWhereUniqueWithoutTableInput | Prisma.PosCartUpsertWithWhereUniqueWithoutTableInput[]
+  createMany?: Prisma.PosCartCreateManyTableInputEnvelope
+  set?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
+  disconnect?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
+  delete?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
+  connect?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
+  update?: Prisma.PosCartUpdateWithWhereUniqueWithoutTableInput | Prisma.PosCartUpdateWithWhereUniqueWithoutTableInput[]
+  updateMany?: Prisma.PosCartUpdateManyWithWhereWithoutTableInput | Prisma.PosCartUpdateManyWithWhereWithoutTableInput[]
+  deleteMany?: Prisma.PosCartScalarWhereInput | Prisma.PosCartScalarWhereInput[]
+}
+
+export type PosCartUncheckedUpdateManyWithoutTableNestedInput = {
+  create?: Prisma.XOR<Prisma.PosCartCreateWithoutTableInput, Prisma.PosCartUncheckedCreateWithoutTableInput> | Prisma.PosCartCreateWithoutTableInput[] | Prisma.PosCartUncheckedCreateWithoutTableInput[]
+  connectOrCreate?: Prisma.PosCartCreateOrConnectWithoutTableInput | Prisma.PosCartCreateOrConnectWithoutTableInput[]
+  upsert?: Prisma.PosCartUpsertWithWhereUniqueWithoutTableInput | Prisma.PosCartUpsertWithWhereUniqueWithoutTableInput[]
+  createMany?: Prisma.PosCartCreateManyTableInputEnvelope
+  set?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
+  disconnect?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
+  delete?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
+  connect?: Prisma.PosCartWhereUniqueInput | Prisma.PosCartWhereUniqueInput[]
+  update?: Prisma.PosCartUpdateWithWhereUniqueWithoutTableInput | Prisma.PosCartUpdateWithWhereUniqueWithoutTableInput[]
+  updateMany?: Prisma.PosCartUpdateManyWithWhereWithoutTableInput | Prisma.PosCartUpdateManyWithWhereWithoutTableInput[]
+  deleteMany?: Prisma.PosCartScalarWhereInput | Prisma.PosCartScalarWhereInput[]
+}
+
 export type PosCartCreateWithoutOrganizationInput = {
   id?: string
   cartNumber: string
@@ -1030,6 +1238,9 @@ export type PosCartCreateWithoutOrganizationInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1040,6 +1251,8 @@ export type PosCartCreateWithoutOrganizationInput = {
   posSession: Prisma.PosSessionCreateNestedOneWithoutCartsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutPosCartsInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutPosCartsInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutPosCartsInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterPosCartsInput
   lines?: Prisma.PosCartLineCreateNestedManyWithoutCartInput
 }
 
@@ -1057,6 +1270,11 @@ export type PosCartUncheckedCreateWithoutOrganizationInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1107,6 +1325,11 @@ export type PosCartScalarWhereInput = {
   voucherCode?: Prisma.StringNullableFilter<"PosCart"> | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFilter<"PosCart"> | number
   loyaltyDiscountAmount?: Prisma.FloatFilter<"PosCart"> | number
+  diningType?: Prisma.EnumDiningTypeNullableFilter<"PosCart"> | $Enums.DiningType | null
+  tableId?: Prisma.StringNullableFilter<"PosCart"> | string | null
+  waiterUserId?: Prisma.StringNullableFilter<"PosCart"> | string | null
+  guestCount?: Prisma.IntNullableFilter<"PosCart"> | number | null
+  customerName?: Prisma.StringNullableFilter<"PosCart"> | string | null
   notes?: Prisma.StringNullableFilter<"PosCart"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PosCart"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PosCart"> | Date | string
@@ -1119,6 +1342,9 @@ export type PosCartCreateWithoutCashierInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1129,6 +1355,8 @@ export type PosCartCreateWithoutCashierInput = {
   posSession: Prisma.PosSessionCreateNestedOneWithoutCartsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutPosCartsInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutPosCartsInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutPosCartsInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterPosCartsInput
   lines?: Prisma.PosCartLineCreateNestedManyWithoutCartInput
 }
 
@@ -1146,6 +1374,11 @@ export type PosCartUncheckedCreateWithoutCashierInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1159,6 +1392,66 @@ export type PosCartCreateOrConnectWithoutCashierInput = {
 
 export type PosCartCreateManyCashierInputEnvelope = {
   data: Prisma.PosCartCreateManyCashierInput | Prisma.PosCartCreateManyCashierInput[]
+  skipDuplicates?: boolean
+}
+
+export type PosCartCreateWithoutWaiterInput = {
+  id?: string
+  cartNumber: string
+  status?: $Enums.CartStatus
+  voucherCode?: string | null
+  loyaltyPointsRedeemed?: number
+  loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutPosCartsInput
+  outlet: Prisma.OutletCreateNestedOneWithoutPosCartsInput
+  warehouse: Prisma.WarehouseCreateNestedOneWithoutPosCartsInput
+  register: Prisma.RegisterCreateNestedOneWithoutPosCartsInput
+  cashier: Prisma.UserCreateNestedOneWithoutPosCartsInput
+  posSession: Prisma.PosSessionCreateNestedOneWithoutCartsInput
+  customer?: Prisma.CustomerCreateNestedOneWithoutPosCartsInput
+  salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutPosCartsInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutPosCartsInput
+  lines?: Prisma.PosCartLineCreateNestedManyWithoutCartInput
+}
+
+export type PosCartUncheckedCreateWithoutWaiterInput = {
+  id?: string
+  organizationId: string
+  outletId: string
+  warehouseId: string
+  registerId: string
+  cashierUserId: string
+  posSessionId: string
+  customerId?: string | null
+  salesChannelId?: string | null
+  cartNumber: string
+  status?: $Enums.CartStatus
+  voucherCode?: string | null
+  loyaltyPointsRedeemed?: number
+  loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.PosCartLineUncheckedCreateNestedManyWithoutCartInput
+}
+
+export type PosCartCreateOrConnectWithoutWaiterInput = {
+  where: Prisma.PosCartWhereUniqueInput
+  create: Prisma.XOR<Prisma.PosCartCreateWithoutWaiterInput, Prisma.PosCartUncheckedCreateWithoutWaiterInput>
+}
+
+export type PosCartCreateManyWaiterInputEnvelope = {
+  data: Prisma.PosCartCreateManyWaiterInput | Prisma.PosCartCreateManyWaiterInput[]
   skipDuplicates?: boolean
 }
 
@@ -1178,6 +1471,22 @@ export type PosCartUpdateManyWithWhereWithoutCashierInput = {
   data: Prisma.XOR<Prisma.PosCartUpdateManyMutationInput, Prisma.PosCartUncheckedUpdateManyWithoutCashierInput>
 }
 
+export type PosCartUpsertWithWhereUniqueWithoutWaiterInput = {
+  where: Prisma.PosCartWhereUniqueInput
+  update: Prisma.XOR<Prisma.PosCartUpdateWithoutWaiterInput, Prisma.PosCartUncheckedUpdateWithoutWaiterInput>
+  create: Prisma.XOR<Prisma.PosCartCreateWithoutWaiterInput, Prisma.PosCartUncheckedCreateWithoutWaiterInput>
+}
+
+export type PosCartUpdateWithWhereUniqueWithoutWaiterInput = {
+  where: Prisma.PosCartWhereUniqueInput
+  data: Prisma.XOR<Prisma.PosCartUpdateWithoutWaiterInput, Prisma.PosCartUncheckedUpdateWithoutWaiterInput>
+}
+
+export type PosCartUpdateManyWithWhereWithoutWaiterInput = {
+  where: Prisma.PosCartScalarWhereInput
+  data: Prisma.XOR<Prisma.PosCartUpdateManyMutationInput, Prisma.PosCartUncheckedUpdateManyWithoutWaiterInput>
+}
+
 export type PosCartCreateWithoutOutletInput = {
   id?: string
   cartNumber: string
@@ -1185,6 +1494,9 @@ export type PosCartCreateWithoutOutletInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1195,6 +1507,8 @@ export type PosCartCreateWithoutOutletInput = {
   posSession: Prisma.PosSessionCreateNestedOneWithoutCartsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutPosCartsInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutPosCartsInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutPosCartsInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterPosCartsInput
   lines?: Prisma.PosCartLineCreateNestedManyWithoutCartInput
 }
 
@@ -1212,6 +1526,11 @@ export type PosCartUncheckedCreateWithoutOutletInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1251,6 +1570,9 @@ export type PosCartCreateWithoutWarehouseInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1261,6 +1583,8 @@ export type PosCartCreateWithoutWarehouseInput = {
   posSession: Prisma.PosSessionCreateNestedOneWithoutCartsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutPosCartsInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutPosCartsInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutPosCartsInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterPosCartsInput
   lines?: Prisma.PosCartLineCreateNestedManyWithoutCartInput
 }
 
@@ -1278,6 +1602,11 @@ export type PosCartUncheckedCreateWithoutWarehouseInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1317,6 +1646,9 @@ export type PosCartCreateWithoutRegisterInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1327,6 +1659,8 @@ export type PosCartCreateWithoutRegisterInput = {
   posSession: Prisma.PosSessionCreateNestedOneWithoutCartsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutPosCartsInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutPosCartsInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutPosCartsInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterPosCartsInput
   lines?: Prisma.PosCartLineCreateNestedManyWithoutCartInput
 }
 
@@ -1344,6 +1678,11 @@ export type PosCartUncheckedCreateWithoutRegisterInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1383,6 +1722,9 @@ export type PosCartCreateWithoutCustomerInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1393,6 +1735,8 @@ export type PosCartCreateWithoutCustomerInput = {
   cashier: Prisma.UserCreateNestedOneWithoutPosCartsInput
   posSession: Prisma.PosSessionCreateNestedOneWithoutCartsInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutPosCartsInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutPosCartsInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterPosCartsInput
   lines?: Prisma.PosCartLineCreateNestedManyWithoutCartInput
 }
 
@@ -1410,6 +1754,11 @@ export type PosCartUncheckedCreateWithoutCustomerInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1449,6 +1798,9 @@ export type PosCartCreateWithoutSalesChannelInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1459,6 +1811,8 @@ export type PosCartCreateWithoutSalesChannelInput = {
   cashier: Prisma.UserCreateNestedOneWithoutPosCartsInput
   posSession: Prisma.PosSessionCreateNestedOneWithoutCartsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutPosCartsInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutPosCartsInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterPosCartsInput
   lines?: Prisma.PosCartLineCreateNestedManyWithoutCartInput
 }
 
@@ -1476,6 +1830,11 @@ export type PosCartUncheckedCreateWithoutSalesChannelInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1515,6 +1874,9 @@ export type PosCartCreateWithoutPosSessionInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1525,6 +1887,8 @@ export type PosCartCreateWithoutPosSessionInput = {
   cashier: Prisma.UserCreateNestedOneWithoutPosCartsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutPosCartsInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutPosCartsInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutPosCartsInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterPosCartsInput
   lines?: Prisma.PosCartLineCreateNestedManyWithoutCartInput
 }
 
@@ -1542,6 +1906,11 @@ export type PosCartUncheckedCreateWithoutPosSessionInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1581,6 +1950,9 @@ export type PosCartCreateWithoutLinesInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1592,6 +1964,8 @@ export type PosCartCreateWithoutLinesInput = {
   posSession: Prisma.PosSessionCreateNestedOneWithoutCartsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutPosCartsInput
   salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutPosCartsInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutPosCartsInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterPosCartsInput
 }
 
 export type PosCartUncheckedCreateWithoutLinesInput = {
@@ -1609,6 +1983,11 @@ export type PosCartUncheckedCreateWithoutLinesInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1637,6 +2016,9 @@ export type PosCartUpdateWithoutLinesInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1648,6 +2030,8 @@ export type PosCartUpdateWithoutLinesInput = {
   posSession?: Prisma.PosSessionUpdateOneRequiredWithoutCartsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutPosCartsNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutPosCartsNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutPosCartsNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterPosCartsNestedInput
 }
 
 export type PosCartUncheckedUpdateWithoutLinesInput = {
@@ -1665,9 +2049,90 @@ export type PosCartUncheckedUpdateWithoutLinesInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type PosCartCreateWithoutTableInput = {
+  id?: string
+  cartNumber: string
+  status?: $Enums.CartStatus
+  voucherCode?: string | null
+  loyaltyPointsRedeemed?: number
+  loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  guestCount?: number | null
+  customerName?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutPosCartsInput
+  outlet: Prisma.OutletCreateNestedOneWithoutPosCartsInput
+  warehouse: Prisma.WarehouseCreateNestedOneWithoutPosCartsInput
+  register: Prisma.RegisterCreateNestedOneWithoutPosCartsInput
+  cashier: Prisma.UserCreateNestedOneWithoutPosCartsInput
+  posSession: Prisma.PosSessionCreateNestedOneWithoutCartsInput
+  customer?: Prisma.CustomerCreateNestedOneWithoutPosCartsInput
+  salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutPosCartsInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterPosCartsInput
+  lines?: Prisma.PosCartLineCreateNestedManyWithoutCartInput
+}
+
+export type PosCartUncheckedCreateWithoutTableInput = {
+  id?: string
+  organizationId: string
+  outletId: string
+  warehouseId: string
+  registerId: string
+  cashierUserId: string
+  posSessionId: string
+  customerId?: string | null
+  salesChannelId?: string | null
+  cartNumber: string
+  status?: $Enums.CartStatus
+  voucherCode?: string | null
+  loyaltyPointsRedeemed?: number
+  loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.PosCartLineUncheckedCreateNestedManyWithoutCartInput
+}
+
+export type PosCartCreateOrConnectWithoutTableInput = {
+  where: Prisma.PosCartWhereUniqueInput
+  create: Prisma.XOR<Prisma.PosCartCreateWithoutTableInput, Prisma.PosCartUncheckedCreateWithoutTableInput>
+}
+
+export type PosCartCreateManyTableInputEnvelope = {
+  data: Prisma.PosCartCreateManyTableInput | Prisma.PosCartCreateManyTableInput[]
+  skipDuplicates?: boolean
+}
+
+export type PosCartUpsertWithWhereUniqueWithoutTableInput = {
+  where: Prisma.PosCartWhereUniqueInput
+  update: Prisma.XOR<Prisma.PosCartUpdateWithoutTableInput, Prisma.PosCartUncheckedUpdateWithoutTableInput>
+  create: Prisma.XOR<Prisma.PosCartCreateWithoutTableInput, Prisma.PosCartUncheckedCreateWithoutTableInput>
+}
+
+export type PosCartUpdateWithWhereUniqueWithoutTableInput = {
+  where: Prisma.PosCartWhereUniqueInput
+  data: Prisma.XOR<Prisma.PosCartUpdateWithoutTableInput, Prisma.PosCartUncheckedUpdateWithoutTableInput>
+}
+
+export type PosCartUpdateManyWithWhereWithoutTableInput = {
+  where: Prisma.PosCartScalarWhereInput
+  data: Prisma.XOR<Prisma.PosCartUpdateManyMutationInput, Prisma.PosCartUncheckedUpdateManyWithoutTableInput>
 }
 
 export type PosCartCreateManyOrganizationInput = {
@@ -1684,6 +2149,11 @@ export type PosCartCreateManyOrganizationInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1696,6 +2166,9 @@ export type PosCartUpdateWithoutOrganizationInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1706,6 +2179,8 @@ export type PosCartUpdateWithoutOrganizationInput = {
   posSession?: Prisma.PosSessionUpdateOneRequiredWithoutCartsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutPosCartsNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutPosCartsNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutPosCartsNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterPosCartsNestedInput
   lines?: Prisma.PosCartLineUpdateManyWithoutCartNestedInput
 }
 
@@ -1723,6 +2198,11 @@ export type PosCartUncheckedUpdateWithoutOrganizationInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1743,6 +2223,11 @@ export type PosCartUncheckedUpdateManyWithoutOrganizationInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1762,6 +2247,35 @@ export type PosCartCreateManyCashierInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type PosCartCreateManyWaiterInput = {
+  id?: string
+  organizationId: string
+  outletId: string
+  warehouseId: string
+  registerId: string
+  cashierUserId: string
+  posSessionId: string
+  customerId?: string | null
+  salesChannelId?: string | null
+  cartNumber: string
+  status?: $Enums.CartStatus
+  voucherCode?: string | null
+  loyaltyPointsRedeemed?: number
+  loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1774,6 +2288,9 @@ export type PosCartUpdateWithoutCashierInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1784,6 +2301,8 @@ export type PosCartUpdateWithoutCashierInput = {
   posSession?: Prisma.PosSessionUpdateOneRequiredWithoutCartsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutPosCartsNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutPosCartsNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutPosCartsNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterPosCartsNestedInput
   lines?: Prisma.PosCartLineUpdateManyWithoutCartNestedInput
 }
 
@@ -1801,6 +2320,11 @@ export type PosCartUncheckedUpdateWithoutCashierInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1821,6 +2345,85 @@ export type PosCartUncheckedUpdateManyWithoutCashierInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type PosCartUpdateWithoutWaiterInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  cartNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCartStatusFieldUpdateOperationsInput | $Enums.CartStatus
+  voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutPosCartsNestedInput
+  outlet?: Prisma.OutletUpdateOneRequiredWithoutPosCartsNestedInput
+  warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutPosCartsNestedInput
+  register?: Prisma.RegisterUpdateOneRequiredWithoutPosCartsNestedInput
+  cashier?: Prisma.UserUpdateOneRequiredWithoutPosCartsNestedInput
+  posSession?: Prisma.PosSessionUpdateOneRequiredWithoutCartsNestedInput
+  customer?: Prisma.CustomerUpdateOneWithoutPosCartsNestedInput
+  salesChannel?: Prisma.SalesChannelUpdateOneWithoutPosCartsNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutPosCartsNestedInput
+  lines?: Prisma.PosCartLineUpdateManyWithoutCartNestedInput
+}
+
+export type PosCartUncheckedUpdateWithoutWaiterInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  registerId?: Prisma.StringFieldUpdateOperationsInput | string
+  cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  posSessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  salesChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cartNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCartStatusFieldUpdateOperationsInput | $Enums.CartStatus
+  voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.PosCartLineUncheckedUpdateManyWithoutCartNestedInput
+}
+
+export type PosCartUncheckedUpdateManyWithoutWaiterInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  registerId?: Prisma.StringFieldUpdateOperationsInput | string
+  cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  posSessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  salesChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cartNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCartStatusFieldUpdateOperationsInput | $Enums.CartStatus
+  voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1840,6 +2443,11 @@ export type PosCartCreateManyOutletInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1852,6 +2460,9 @@ export type PosCartUpdateWithoutOutletInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1862,6 +2473,8 @@ export type PosCartUpdateWithoutOutletInput = {
   posSession?: Prisma.PosSessionUpdateOneRequiredWithoutCartsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutPosCartsNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutPosCartsNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutPosCartsNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterPosCartsNestedInput
   lines?: Prisma.PosCartLineUpdateManyWithoutCartNestedInput
 }
 
@@ -1879,6 +2492,11 @@ export type PosCartUncheckedUpdateWithoutOutletInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1899,6 +2517,11 @@ export type PosCartUncheckedUpdateManyWithoutOutletInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1918,6 +2541,11 @@ export type PosCartCreateManyWarehouseInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1930,6 +2558,9 @@ export type PosCartUpdateWithoutWarehouseInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1940,6 +2571,8 @@ export type PosCartUpdateWithoutWarehouseInput = {
   posSession?: Prisma.PosSessionUpdateOneRequiredWithoutCartsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutPosCartsNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutPosCartsNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutPosCartsNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterPosCartsNestedInput
   lines?: Prisma.PosCartLineUpdateManyWithoutCartNestedInput
 }
 
@@ -1957,6 +2590,11 @@ export type PosCartUncheckedUpdateWithoutWarehouseInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1977,6 +2615,11 @@ export type PosCartUncheckedUpdateManyWithoutWarehouseInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1996,6 +2639,11 @@ export type PosCartCreateManyRegisterInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2008,6 +2656,9 @@ export type PosCartUpdateWithoutRegisterInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2018,6 +2669,8 @@ export type PosCartUpdateWithoutRegisterInput = {
   posSession?: Prisma.PosSessionUpdateOneRequiredWithoutCartsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutPosCartsNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutPosCartsNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutPosCartsNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterPosCartsNestedInput
   lines?: Prisma.PosCartLineUpdateManyWithoutCartNestedInput
 }
 
@@ -2035,6 +2688,11 @@ export type PosCartUncheckedUpdateWithoutRegisterInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2055,6 +2713,11 @@ export type PosCartUncheckedUpdateManyWithoutRegisterInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2074,6 +2737,11 @@ export type PosCartCreateManyCustomerInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2086,6 +2754,9 @@ export type PosCartUpdateWithoutCustomerInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2096,6 +2767,8 @@ export type PosCartUpdateWithoutCustomerInput = {
   cashier?: Prisma.UserUpdateOneRequiredWithoutPosCartsNestedInput
   posSession?: Prisma.PosSessionUpdateOneRequiredWithoutCartsNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutPosCartsNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutPosCartsNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterPosCartsNestedInput
   lines?: Prisma.PosCartLineUpdateManyWithoutCartNestedInput
 }
 
@@ -2113,6 +2786,11 @@ export type PosCartUncheckedUpdateWithoutCustomerInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2133,6 +2811,11 @@ export type PosCartUncheckedUpdateManyWithoutCustomerInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2152,6 +2835,11 @@ export type PosCartCreateManySalesChannelInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2164,6 +2852,9 @@ export type PosCartUpdateWithoutSalesChannelInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2174,6 +2865,8 @@ export type PosCartUpdateWithoutSalesChannelInput = {
   cashier?: Prisma.UserUpdateOneRequiredWithoutPosCartsNestedInput
   posSession?: Prisma.PosSessionUpdateOneRequiredWithoutCartsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutPosCartsNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutPosCartsNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterPosCartsNestedInput
   lines?: Prisma.PosCartLineUpdateManyWithoutCartNestedInput
 }
 
@@ -2191,6 +2884,11 @@ export type PosCartUncheckedUpdateWithoutSalesChannelInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2211,6 +2909,11 @@ export type PosCartUncheckedUpdateManyWithoutSalesChannelInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2230,6 +2933,11 @@ export type PosCartCreateManyPosSessionInput = {
   voucherCode?: string | null
   loyaltyPointsRedeemed?: number
   loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2242,6 +2950,9 @@ export type PosCartUpdateWithoutPosSessionInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2252,6 +2963,8 @@ export type PosCartUpdateWithoutPosSessionInput = {
   cashier?: Prisma.UserUpdateOneRequiredWithoutPosCartsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutPosCartsNestedInput
   salesChannel?: Prisma.SalesChannelUpdateOneWithoutPosCartsNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutPosCartsNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterPosCartsNestedInput
   lines?: Prisma.PosCartLineUpdateManyWithoutCartNestedInput
 }
 
@@ -2269,6 +2982,11 @@ export type PosCartUncheckedUpdateWithoutPosSessionInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2289,6 +3007,109 @@ export type PosCartUncheckedUpdateManyWithoutPosSessionInput = {
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
   loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type PosCartCreateManyTableInput = {
+  id?: string
+  organizationId: string
+  outletId: string
+  warehouseId: string
+  registerId: string
+  cashierUserId: string
+  posSessionId: string
+  customerId?: string | null
+  salesChannelId?: string | null
+  cartNumber: string
+  status?: $Enums.CartStatus
+  voucherCode?: string | null
+  loyaltyPointsRedeemed?: number
+  loyaltyDiscountAmount?: number
+  diningType?: $Enums.DiningType | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type PosCartUpdateWithoutTableInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  cartNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCartStatusFieldUpdateOperationsInput | $Enums.CartStatus
+  voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutPosCartsNestedInput
+  outlet?: Prisma.OutletUpdateOneRequiredWithoutPosCartsNestedInput
+  warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutPosCartsNestedInput
+  register?: Prisma.RegisterUpdateOneRequiredWithoutPosCartsNestedInput
+  cashier?: Prisma.UserUpdateOneRequiredWithoutPosCartsNestedInput
+  posSession?: Prisma.PosSessionUpdateOneRequiredWithoutCartsNestedInput
+  customer?: Prisma.CustomerUpdateOneWithoutPosCartsNestedInput
+  salesChannel?: Prisma.SalesChannelUpdateOneWithoutPosCartsNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterPosCartsNestedInput
+  lines?: Prisma.PosCartLineUpdateManyWithoutCartNestedInput
+}
+
+export type PosCartUncheckedUpdateWithoutTableInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  registerId?: Prisma.StringFieldUpdateOperationsInput | string
+  cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  posSessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  salesChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cartNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCartStatusFieldUpdateOperationsInput | $Enums.CartStatus
+  voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.PosCartLineUncheckedUpdateManyWithoutCartNestedInput
+}
+
+export type PosCartUncheckedUpdateManyWithoutTableInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  registerId?: Prisma.StringFieldUpdateOperationsInput | string
+  cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  posSessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  salesChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cartNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCartStatusFieldUpdateOperationsInput | $Enums.CartStatus
+  voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2340,6 +3161,11 @@ export type PosCartSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   voucherCode?: boolean
   loyaltyPointsRedeemed?: boolean
   loyaltyDiscountAmount?: boolean
+  diningType?: boolean
+  tableId?: boolean
+  waiterUserId?: boolean
+  guestCount?: boolean
+  customerName?: boolean
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -2351,6 +3177,8 @@ export type PosCartSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   posSession?: boolean | Prisma.PosSessionDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.PosCart$customerArgs<ExtArgs>
   salesChannel?: boolean | Prisma.PosCart$salesChannelArgs<ExtArgs>
+  table?: boolean | Prisma.PosCart$tableArgs<ExtArgs>
+  waiter?: boolean | Prisma.PosCart$waiterArgs<ExtArgs>
   lines?: boolean | Prisma.PosCart$linesArgs<ExtArgs>
   _count?: boolean | Prisma.PosCartCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["posCart"]>
@@ -2372,12 +3200,17 @@ export type PosCartSelectScalar = {
   voucherCode?: boolean
   loyaltyPointsRedeemed?: boolean
   loyaltyDiscountAmount?: boolean
+  diningType?: boolean
+  tableId?: boolean
+  waiterUserId?: boolean
+  guestCount?: boolean
+  customerName?: boolean
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PosCartOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "warehouseId" | "registerId" | "cashierUserId" | "posSessionId" | "customerId" | "salesChannelId" | "cartNumber" | "status" | "voucherCode" | "loyaltyPointsRedeemed" | "loyaltyDiscountAmount" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["posCart"]>
+export type PosCartOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "warehouseId" | "registerId" | "cashierUserId" | "posSessionId" | "customerId" | "salesChannelId" | "cartNumber" | "status" | "voucherCode" | "loyaltyPointsRedeemed" | "loyaltyDiscountAmount" | "diningType" | "tableId" | "waiterUserId" | "guestCount" | "customerName" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["posCart"]>
 export type PosCartInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
@@ -2387,6 +3220,8 @@ export type PosCartInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   posSession?: boolean | Prisma.PosSessionDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.PosCart$customerArgs<ExtArgs>
   salesChannel?: boolean | Prisma.PosCart$salesChannelArgs<ExtArgs>
+  table?: boolean | Prisma.PosCart$tableArgs<ExtArgs>
+  waiter?: boolean | Prisma.PosCart$waiterArgs<ExtArgs>
   lines?: boolean | Prisma.PosCart$linesArgs<ExtArgs>
   _count?: boolean | Prisma.PosCartCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -2402,6 +3237,8 @@ export type $PosCartPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     posSession: Prisma.$PosSessionPayload<ExtArgs>
     customer: Prisma.$CustomerPayload<ExtArgs> | null
     salesChannel: Prisma.$SalesChannelPayload<ExtArgs> | null
+    table: Prisma.$RestaurantTablePayload<ExtArgs> | null
+    waiter: Prisma.$UserPayload<ExtArgs> | null
     lines: Prisma.$PosCartLinePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -2419,6 +3256,11 @@ export type $PosCartPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     voucherCode: string | null
     loyaltyPointsRedeemed: number
     loyaltyDiscountAmount: number
+    diningType: $Enums.DiningType | null
+    tableId: string | null
+    waiterUserId: string | null
+    guestCount: number | null
+    customerName: string | null
     notes: string | null
     createdAt: Date
     updatedAt: Date
@@ -2770,6 +3612,8 @@ export interface Prisma__PosCartClient<T, Null = never, ExtArgs extends runtime.
   posSession<T extends Prisma.PosSessionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PosSessionDefaultArgs<ExtArgs>>): Prisma.Prisma__PosSessionClient<runtime.Types.Result.GetResult<Prisma.$PosSessionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   customer<T extends Prisma.PosCart$customerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PosCart$customerArgs<ExtArgs>>): Prisma.Prisma__CustomerClient<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   salesChannel<T extends Prisma.PosCart$salesChannelArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PosCart$salesChannelArgs<ExtArgs>>): Prisma.Prisma__SalesChannelClient<runtime.Types.Result.GetResult<Prisma.$SalesChannelPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  table<T extends Prisma.PosCart$tableArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PosCart$tableArgs<ExtArgs>>): Prisma.Prisma__RestaurantTableClient<runtime.Types.Result.GetResult<Prisma.$RestaurantTablePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  waiter<T extends Prisma.PosCart$waiterArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PosCart$waiterArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   lines<T extends Prisma.PosCart$linesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PosCart$linesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PosCartLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2814,6 +3658,11 @@ export interface PosCartFieldRefs {
   readonly voucherCode: Prisma.FieldRef<"PosCart", 'String'>
   readonly loyaltyPointsRedeemed: Prisma.FieldRef<"PosCart", 'Float'>
   readonly loyaltyDiscountAmount: Prisma.FieldRef<"PosCart", 'Float'>
+  readonly diningType: Prisma.FieldRef<"PosCart", 'DiningType'>
+  readonly tableId: Prisma.FieldRef<"PosCart", 'String'>
+  readonly waiterUserId: Prisma.FieldRef<"PosCart", 'String'>
+  readonly guestCount: Prisma.FieldRef<"PosCart", 'Int'>
+  readonly customerName: Prisma.FieldRef<"PosCart", 'String'>
   readonly notes: Prisma.FieldRef<"PosCart", 'String'>
   readonly createdAt: Prisma.FieldRef<"PosCart", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"PosCart", 'DateTime'>
@@ -3195,6 +4044,44 @@ export type PosCart$salesChannelArgs<ExtArgs extends runtime.Types.Extensions.In
    */
   include?: Prisma.SalesChannelInclude<ExtArgs> | null
   where?: Prisma.SalesChannelWhereInput
+}
+
+/**
+ * PosCart.table
+ */
+export type PosCart$tableArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RestaurantTable
+   */
+  select?: Prisma.RestaurantTableSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RestaurantTable
+   */
+  omit?: Prisma.RestaurantTableOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RestaurantTableInclude<ExtArgs> | null
+  where?: Prisma.RestaurantTableWhereInput
+}
+
+/**
+ * PosCart.waiter
+ */
+export type PosCart$waiterArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

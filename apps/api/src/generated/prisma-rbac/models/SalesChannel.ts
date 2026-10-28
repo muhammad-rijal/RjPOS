@@ -43,6 +43,7 @@ export type SalesChannelMinAggregateOutputType = {
   code: string | null
   name: string | null
   channelType: $Enums.SalesChannelType | null
+  basePriceMode: $Enums.ChannelBasePriceMode | null
   markupPercent: number | null
   markupAmount: number | null
   taxId: string | null
@@ -58,6 +59,7 @@ export type SalesChannelMaxAggregateOutputType = {
   code: string | null
   name: string | null
   channelType: $Enums.SalesChannelType | null
+  basePriceMode: $Enums.ChannelBasePriceMode | null
   markupPercent: number | null
   markupAmount: number | null
   taxId: string | null
@@ -73,6 +75,7 @@ export type SalesChannelCountAggregateOutputType = {
   code: number
   name: number
   channelType: number
+  basePriceMode: number
   markupPercent: number
   markupAmount: number
   taxId: number
@@ -102,6 +105,7 @@ export type SalesChannelMinAggregateInputType = {
   code?: true
   name?: true
   channelType?: true
+  basePriceMode?: true
   markupPercent?: true
   markupAmount?: true
   taxId?: true
@@ -117,6 +121,7 @@ export type SalesChannelMaxAggregateInputType = {
   code?: true
   name?: true
   channelType?: true
+  basePriceMode?: true
   markupPercent?: true
   markupAmount?: true
   taxId?: true
@@ -132,6 +137,7 @@ export type SalesChannelCountAggregateInputType = {
   code?: true
   name?: true
   channelType?: true
+  basePriceMode?: true
   markupPercent?: true
   markupAmount?: true
   taxId?: true
@@ -234,6 +240,7 @@ export type SalesChannelGroupByOutputType = {
   code: string
   name: string
   channelType: $Enums.SalesChannelType
+  basePriceMode: $Enums.ChannelBasePriceMode
   markupPercent: number
   markupAmount: number
   taxId: string | null
@@ -272,6 +279,7 @@ export type SalesChannelWhereInput = {
   code?: Prisma.StringFilter<"SalesChannel"> | string
   name?: Prisma.StringFilter<"SalesChannel"> | string
   channelType?: Prisma.EnumSalesChannelTypeFilter<"SalesChannel"> | $Enums.SalesChannelType
+  basePriceMode?: Prisma.EnumChannelBasePriceModeFilter<"SalesChannel"> | $Enums.ChannelBasePriceMode
   markupPercent?: Prisma.FloatFilter<"SalesChannel"> | number
   markupAmount?: Prisma.FloatFilter<"SalesChannel"> | number
   taxId?: Prisma.StringNullableFilter<"SalesChannel"> | string | null
@@ -292,6 +300,7 @@ export type SalesChannelOrderByWithRelationInput = {
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   channelType?: Prisma.SortOrder
+  basePriceMode?: Prisma.SortOrder
   markupPercent?: Prisma.SortOrder
   markupAmount?: Prisma.SortOrder
   taxId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -317,6 +326,7 @@ export type SalesChannelWhereUniqueInput = Prisma.AtLeast<{
   code?: Prisma.StringFilter<"SalesChannel"> | string
   name?: Prisma.StringFilter<"SalesChannel"> | string
   channelType?: Prisma.EnumSalesChannelTypeFilter<"SalesChannel"> | $Enums.SalesChannelType
+  basePriceMode?: Prisma.EnumChannelBasePriceModeFilter<"SalesChannel"> | $Enums.ChannelBasePriceMode
   markupPercent?: Prisma.FloatFilter<"SalesChannel"> | number
   markupAmount?: Prisma.FloatFilter<"SalesChannel"> | number
   taxId?: Prisma.StringNullableFilter<"SalesChannel"> | string | null
@@ -337,6 +347,7 @@ export type SalesChannelOrderByWithAggregationInput = {
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   channelType?: Prisma.SortOrder
+  basePriceMode?: Prisma.SortOrder
   markupPercent?: Prisma.SortOrder
   markupAmount?: Prisma.SortOrder
   taxId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -360,6 +371,7 @@ export type SalesChannelScalarWhereWithAggregatesInput = {
   code?: Prisma.StringWithAggregatesFilter<"SalesChannel"> | string
   name?: Prisma.StringWithAggregatesFilter<"SalesChannel"> | string
   channelType?: Prisma.EnumSalesChannelTypeWithAggregatesFilter<"SalesChannel"> | $Enums.SalesChannelType
+  basePriceMode?: Prisma.EnumChannelBasePriceModeWithAggregatesFilter<"SalesChannel"> | $Enums.ChannelBasePriceMode
   markupPercent?: Prisma.FloatWithAggregatesFilter<"SalesChannel"> | number
   markupAmount?: Prisma.FloatWithAggregatesFilter<"SalesChannel"> | number
   taxId?: Prisma.StringNullableWithAggregatesFilter<"SalesChannel"> | string | null
@@ -374,6 +386,7 @@ export type SalesChannelCreateInput = {
   code: string
   name: string
   channelType?: $Enums.SalesChannelType
+  basePriceMode?: $Enums.ChannelBasePriceMode
   markupPercent?: number
   markupAmount?: number
   isActive?: boolean
@@ -393,6 +406,7 @@ export type SalesChannelUncheckedCreateInput = {
   code: string
   name: string
   channelType?: $Enums.SalesChannelType
+  basePriceMode?: $Enums.ChannelBasePriceMode
   markupPercent?: number
   markupAmount?: number
   taxId?: string | null
@@ -410,6 +424,7 @@ export type SalesChannelUpdateInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   channelType?: Prisma.EnumSalesChannelTypeFieldUpdateOperationsInput | $Enums.SalesChannelType
+  basePriceMode?: Prisma.EnumChannelBasePriceModeFieldUpdateOperationsInput | $Enums.ChannelBasePriceMode
   markupPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   markupAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -429,6 +444,7 @@ export type SalesChannelUncheckedUpdateInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   channelType?: Prisma.EnumSalesChannelTypeFieldUpdateOperationsInput | $Enums.SalesChannelType
+  basePriceMode?: Prisma.EnumChannelBasePriceModeFieldUpdateOperationsInput | $Enums.ChannelBasePriceMode
   markupPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   markupAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -447,6 +463,7 @@ export type SalesChannelCreateManyInput = {
   code: string
   name: string
   channelType?: $Enums.SalesChannelType
+  basePriceMode?: $Enums.ChannelBasePriceMode
   markupPercent?: number
   markupAmount?: number
   taxId?: string | null
@@ -461,6 +478,7 @@ export type SalesChannelUpdateManyMutationInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   channelType?: Prisma.EnumSalesChannelTypeFieldUpdateOperationsInput | $Enums.SalesChannelType
+  basePriceMode?: Prisma.EnumChannelBasePriceModeFieldUpdateOperationsInput | $Enums.ChannelBasePriceMode
   markupPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   markupAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -475,6 +493,7 @@ export type SalesChannelUncheckedUpdateManyInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   channelType?: Prisma.EnumSalesChannelTypeFieldUpdateOperationsInput | $Enums.SalesChannelType
+  basePriceMode?: Prisma.EnumChannelBasePriceModeFieldUpdateOperationsInput | $Enums.ChannelBasePriceMode
   markupPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   markupAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -511,6 +530,7 @@ export type SalesChannelCountOrderByAggregateInput = {
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   channelType?: Prisma.SortOrder
+  basePriceMode?: Prisma.SortOrder
   markupPercent?: Prisma.SortOrder
   markupAmount?: Prisma.SortOrder
   taxId?: Prisma.SortOrder
@@ -532,6 +552,7 @@ export type SalesChannelMaxOrderByAggregateInput = {
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   channelType?: Prisma.SortOrder
+  basePriceMode?: Prisma.SortOrder
   markupPercent?: Prisma.SortOrder
   markupAmount?: Prisma.SortOrder
   taxId?: Prisma.SortOrder
@@ -547,6 +568,7 @@ export type SalesChannelMinOrderByAggregateInput = {
   code?: Prisma.SortOrder
   name?: Prisma.SortOrder
   channelType?: Prisma.SortOrder
+  basePriceMode?: Prisma.SortOrder
   markupPercent?: Prisma.SortOrder
   markupAmount?: Prisma.SortOrder
   taxId?: Prisma.SortOrder
@@ -660,6 +682,10 @@ export type EnumSalesChannelTypeFieldUpdateOperationsInput = {
   set?: $Enums.SalesChannelType
 }
 
+export type EnumChannelBasePriceModeFieldUpdateOperationsInput = {
+  set?: $Enums.ChannelBasePriceMode
+}
+
 export type SalesChannelCreateNestedOneWithoutPosCartsInput = {
   create?: Prisma.XOR<Prisma.SalesChannelCreateWithoutPosCartsInput, Prisma.SalesChannelUncheckedCreateWithoutPosCartsInput>
   connectOrCreate?: Prisma.SalesChannelCreateOrConnectWithoutPosCartsInput
@@ -711,6 +737,7 @@ export type SalesChannelCreateWithoutOrganizationInput = {
   code: string
   name: string
   channelType?: $Enums.SalesChannelType
+  basePriceMode?: $Enums.ChannelBasePriceMode
   markupPercent?: number
   markupAmount?: number
   isActive?: boolean
@@ -728,6 +755,7 @@ export type SalesChannelUncheckedCreateWithoutOrganizationInput = {
   code: string
   name: string
   channelType?: $Enums.SalesChannelType
+  basePriceMode?: $Enums.ChannelBasePriceMode
   markupPercent?: number
   markupAmount?: number
   taxId?: string | null
@@ -775,6 +803,7 @@ export type SalesChannelScalarWhereInput = {
   code?: Prisma.StringFilter<"SalesChannel"> | string
   name?: Prisma.StringFilter<"SalesChannel"> | string
   channelType?: Prisma.EnumSalesChannelTypeFilter<"SalesChannel"> | $Enums.SalesChannelType
+  basePriceMode?: Prisma.EnumChannelBasePriceModeFilter<"SalesChannel"> | $Enums.ChannelBasePriceMode
   markupPercent?: Prisma.FloatFilter<"SalesChannel"> | number
   markupAmount?: Prisma.FloatFilter<"SalesChannel"> | number
   taxId?: Prisma.StringNullableFilter<"SalesChannel"> | string | null
@@ -789,6 +818,7 @@ export type SalesChannelCreateWithoutTaxInput = {
   code: string
   name: string
   channelType?: $Enums.SalesChannelType
+  basePriceMode?: $Enums.ChannelBasePriceMode
   markupPercent?: number
   markupAmount?: number
   isActive?: boolean
@@ -807,6 +837,7 @@ export type SalesChannelUncheckedCreateWithoutTaxInput = {
   code: string
   name: string
   channelType?: $Enums.SalesChannelType
+  basePriceMode?: $Enums.ChannelBasePriceMode
   markupPercent?: number
   markupAmount?: number
   isActive?: boolean
@@ -849,6 +880,7 @@ export type SalesChannelCreateWithoutPosCartsInput = {
   code: string
   name: string
   channelType?: $Enums.SalesChannelType
+  basePriceMode?: $Enums.ChannelBasePriceMode
   markupPercent?: number
   markupAmount?: number
   isActive?: boolean
@@ -867,6 +899,7 @@ export type SalesChannelUncheckedCreateWithoutPosCartsInput = {
   code: string
   name: string
   channelType?: $Enums.SalesChannelType
+  basePriceMode?: $Enums.ChannelBasePriceMode
   markupPercent?: number
   markupAmount?: number
   taxId?: string | null
@@ -899,6 +932,7 @@ export type SalesChannelUpdateWithoutPosCartsInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   channelType?: Prisma.EnumSalesChannelTypeFieldUpdateOperationsInput | $Enums.SalesChannelType
+  basePriceMode?: Prisma.EnumChannelBasePriceModeFieldUpdateOperationsInput | $Enums.ChannelBasePriceMode
   markupPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   markupAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -917,6 +951,7 @@ export type SalesChannelUncheckedUpdateWithoutPosCartsInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   channelType?: Prisma.EnumSalesChannelTypeFieldUpdateOperationsInput | $Enums.SalesChannelType
+  basePriceMode?: Prisma.EnumChannelBasePriceModeFieldUpdateOperationsInput | $Enums.ChannelBasePriceMode
   markupPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   markupAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -933,6 +968,7 @@ export type SalesChannelCreateWithoutSalesOrdersInput = {
   code: string
   name: string
   channelType?: $Enums.SalesChannelType
+  basePriceMode?: $Enums.ChannelBasePriceMode
   markupPercent?: number
   markupAmount?: number
   isActive?: boolean
@@ -951,6 +987,7 @@ export type SalesChannelUncheckedCreateWithoutSalesOrdersInput = {
   code: string
   name: string
   channelType?: $Enums.SalesChannelType
+  basePriceMode?: $Enums.ChannelBasePriceMode
   markupPercent?: number
   markupAmount?: number
   taxId?: string | null
@@ -983,6 +1020,7 @@ export type SalesChannelUpdateWithoutSalesOrdersInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   channelType?: Prisma.EnumSalesChannelTypeFieldUpdateOperationsInput | $Enums.SalesChannelType
+  basePriceMode?: Prisma.EnumChannelBasePriceModeFieldUpdateOperationsInput | $Enums.ChannelBasePriceMode
   markupPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   markupAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1001,6 +1039,7 @@ export type SalesChannelUncheckedUpdateWithoutSalesOrdersInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   channelType?: Prisma.EnumSalesChannelTypeFieldUpdateOperationsInput | $Enums.SalesChannelType
+  basePriceMode?: Prisma.EnumChannelBasePriceModeFieldUpdateOperationsInput | $Enums.ChannelBasePriceMode
   markupPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   markupAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1017,6 +1056,7 @@ export type SalesChannelCreateWithoutPromotionScopesInput = {
   code: string
   name: string
   channelType?: $Enums.SalesChannelType
+  basePriceMode?: $Enums.ChannelBasePriceMode
   markupPercent?: number
   markupAmount?: number
   isActive?: boolean
@@ -1035,6 +1075,7 @@ export type SalesChannelUncheckedCreateWithoutPromotionScopesInput = {
   code: string
   name: string
   channelType?: $Enums.SalesChannelType
+  basePriceMode?: $Enums.ChannelBasePriceMode
   markupPercent?: number
   markupAmount?: number
   taxId?: string | null
@@ -1067,6 +1108,7 @@ export type SalesChannelUpdateWithoutPromotionScopesInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   channelType?: Prisma.EnumSalesChannelTypeFieldUpdateOperationsInput | $Enums.SalesChannelType
+  basePriceMode?: Prisma.EnumChannelBasePriceModeFieldUpdateOperationsInput | $Enums.ChannelBasePriceMode
   markupPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   markupAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1085,6 +1127,7 @@ export type SalesChannelUncheckedUpdateWithoutPromotionScopesInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   channelType?: Prisma.EnumSalesChannelTypeFieldUpdateOperationsInput | $Enums.SalesChannelType
+  basePriceMode?: Prisma.EnumChannelBasePriceModeFieldUpdateOperationsInput | $Enums.ChannelBasePriceMode
   markupPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   markupAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1101,6 +1144,7 @@ export type SalesChannelCreateManyOrganizationInput = {
   code: string
   name: string
   channelType?: $Enums.SalesChannelType
+  basePriceMode?: $Enums.ChannelBasePriceMode
   markupPercent?: number
   markupAmount?: number
   taxId?: string | null
@@ -1115,6 +1159,7 @@ export type SalesChannelUpdateWithoutOrganizationInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   channelType?: Prisma.EnumSalesChannelTypeFieldUpdateOperationsInput | $Enums.SalesChannelType
+  basePriceMode?: Prisma.EnumChannelBasePriceModeFieldUpdateOperationsInput | $Enums.ChannelBasePriceMode
   markupPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   markupAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1132,6 +1177,7 @@ export type SalesChannelUncheckedUpdateWithoutOrganizationInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   channelType?: Prisma.EnumSalesChannelTypeFieldUpdateOperationsInput | $Enums.SalesChannelType
+  basePriceMode?: Prisma.EnumChannelBasePriceModeFieldUpdateOperationsInput | $Enums.ChannelBasePriceMode
   markupPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   markupAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1149,6 +1195,7 @@ export type SalesChannelUncheckedUpdateManyWithoutOrganizationInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   channelType?: Prisma.EnumSalesChannelTypeFieldUpdateOperationsInput | $Enums.SalesChannelType
+  basePriceMode?: Prisma.EnumChannelBasePriceModeFieldUpdateOperationsInput | $Enums.ChannelBasePriceMode
   markupPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   markupAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1164,6 +1211,7 @@ export type SalesChannelCreateManyTaxInput = {
   code: string
   name: string
   channelType?: $Enums.SalesChannelType
+  basePriceMode?: $Enums.ChannelBasePriceMode
   markupPercent?: number
   markupAmount?: number
   isActive?: boolean
@@ -1177,6 +1225,7 @@ export type SalesChannelUpdateWithoutTaxInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   channelType?: Prisma.EnumSalesChannelTypeFieldUpdateOperationsInput | $Enums.SalesChannelType
+  basePriceMode?: Prisma.EnumChannelBasePriceModeFieldUpdateOperationsInput | $Enums.ChannelBasePriceMode
   markupPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   markupAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1195,6 +1244,7 @@ export type SalesChannelUncheckedUpdateWithoutTaxInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   channelType?: Prisma.EnumSalesChannelTypeFieldUpdateOperationsInput | $Enums.SalesChannelType
+  basePriceMode?: Prisma.EnumChannelBasePriceModeFieldUpdateOperationsInput | $Enums.ChannelBasePriceMode
   markupPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   markupAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1212,6 +1262,7 @@ export type SalesChannelUncheckedUpdateManyWithoutTaxInput = {
   code?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   channelType?: Prisma.EnumSalesChannelTypeFieldUpdateOperationsInput | $Enums.SalesChannelType
+  basePriceMode?: Prisma.EnumChannelBasePriceModeFieldUpdateOperationsInput | $Enums.ChannelBasePriceMode
   markupPercent?: Prisma.FloatFieldUpdateOperationsInput | number
   markupAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1275,6 +1326,7 @@ export type SalesChannelSelect<ExtArgs extends runtime.Types.Extensions.Internal
   code?: boolean
   name?: boolean
   channelType?: boolean
+  basePriceMode?: boolean
   markupPercent?: boolean
   markupAmount?: boolean
   taxId?: boolean
@@ -1298,6 +1350,7 @@ export type SalesChannelSelectScalar = {
   code?: boolean
   name?: boolean
   channelType?: boolean
+  basePriceMode?: boolean
   markupPercent?: boolean
   markupAmount?: boolean
   taxId?: boolean
@@ -1307,7 +1360,7 @@ export type SalesChannelSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SalesChannelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "channelType" | "markupPercent" | "markupAmount" | "taxId" | "isActive" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["salesChannel"]>
+export type SalesChannelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "channelType" | "basePriceMode" | "markupPercent" | "markupAmount" | "taxId" | "isActive" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["salesChannel"]>
 export type SalesChannelInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   tax?: boolean | Prisma.SalesChannel$taxArgs<ExtArgs>
@@ -1332,6 +1385,7 @@ export type $SalesChannelPayload<ExtArgs extends runtime.Types.Extensions.Intern
     code: string
     name: string
     channelType: $Enums.SalesChannelType
+    basePriceMode: $Enums.ChannelBasePriceMode
     markupPercent: number
     markupAmount: number
     taxId: string | null
@@ -1718,6 +1772,7 @@ export interface SalesChannelFieldRefs {
   readonly code: Prisma.FieldRef<"SalesChannel", 'String'>
   readonly name: Prisma.FieldRef<"SalesChannel", 'String'>
   readonly channelType: Prisma.FieldRef<"SalesChannel", 'SalesChannelType'>
+  readonly basePriceMode: Prisma.FieldRef<"SalesChannel", 'ChannelBasePriceMode'>
   readonly markupPercent: Prisma.FieldRef<"SalesChannel", 'Float'>
   readonly markupAmount: Prisma.FieldRef<"SalesChannel", 'Float'>
   readonly taxId: Prisma.FieldRef<"SalesChannel", 'String'>

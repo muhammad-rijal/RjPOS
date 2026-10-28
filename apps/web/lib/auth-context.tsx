@@ -11,6 +11,11 @@ export interface UserRole {
   name: string;
 }
 
+export type OutletType = 'RETAIL' | 'RESTAURANT';
+export type RestaurantPaymentTiming = 'PAY_LATER' | 'PAY_FIRST';
+export type ServiceChargeScope = 'DINE_IN_ONLY' | 'DINE_IN_AND_TAKEAWAY';
+export type TaxCalculationBase = 'AFTER_SERVICE_CHARGE' | 'BEFORE_SERVICE_CHARGE';
+
 export interface UserOutlet {
   id: string;
   code: string;
@@ -26,6 +31,12 @@ export interface UserOutlet {
   promoBannerText?: string;
   enableCustomerRating?: boolean;
   customerRatingTimeoutSeconds?: number;
+  outletType?: OutletType;
+  restaurantPaymentTiming?: RestaurantPaymentTiming;
+  enableServiceCharge?: boolean;
+  serviceChargeRate?: number;
+  serviceChargeScope?: ServiceChargeScope;
+  taxCalculationBase?: TaxCalculationBase;
 }
 
 export interface UserWarehouse {
@@ -91,6 +102,12 @@ function sanitizeOutletForStorage(outlet: UserOutlet | null): UserOutlet | null 
     code: outlet.code,
     name: outlet.name,
     timezone: outlet.timezone,
+    outletType: outlet.outletType || 'RETAIL',
+    restaurantPaymentTiming: outlet.restaurantPaymentTiming || 'PAY_LATER',
+    enableServiceCharge: outlet.enableServiceCharge ?? false,
+    serviceChargeRate: outlet.serviceChargeRate ?? 0,
+    serviceChargeScope: outlet.serviceChargeScope || 'DINE_IN_ONLY',
+    taxCalculationBase: outlet.taxCalculationBase || 'AFTER_SERVICE_CHARGE',
     logoUrl: outlet.logoUrl && outlet.logoUrl.startsWith('data:') && outlet.logoUrl.length > 2048
       ? undefined
       : outlet.logoUrl,
@@ -217,14 +234,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (Array.isArray(outletsData)) {
         setOutlets(outletsData);
         setActiveOutletState((prev) => {
-          const isValid = prev && outletsData.some((o) => o.id === prev.id);
-          if (!isValid && outletsData.length > 0) {
+          const matchedPrev = prev ? outletsData.find((o) => o.id === prev.id) : null;
+          if (!matchedPrev && outletsData.length > 0) {
             const userDefault = resolvedDefaultOutletId
               ? outletsData.find((o) => o.id === resolvedDefaultOutletId)
               : null;
             const defaultOutlet = userDefault || outletsData[0] || null;
             safeLocalStorage.setItem('rjpos_active_outlet', JSON.stringify(sanitizeOutletForStorage(defaultOutlet)));
             return defaultOutlet;
+          }
+          if (matchedPrev) {
+            safeLocalStorage.setItem('rjpos_active_outlet', JSON.stringify(sanitizeOutletForStorage(matchedPrev)));
+            return matchedPrev;
           }
           return prev;
         });

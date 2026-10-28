@@ -995,6 +995,63 @@ export default function PosSessionsPage() {
                         <span>Item Terjual: {totalItemCountSold} Pcs</span>
                       </div>
 
+                      {/* THERMAL: RESTAURANT & F&B OPERATIONS (M12-025) */}
+                      {xReportData?.restaurantSummary && (
+                        (xReportData.restaurantSummary.totalServiceCharge > 0 ||
+                         xReportData.restaurantSummary.totalPackagingFee > 0 ||
+                         (xReportData.restaurantSummary.diningBreakdown?.dineIn?.orderCount || 0) > 0 ||
+                         (xReportData.restaurantSummary.diningBreakdown?.takeaway?.orderCount || 0) > 0 ||
+                         (xReportData.restaurantSummary.foodWaste?.totalCount || 0) > 0 ||
+                         (xReportData.restaurantSummary.voidedOrders?.totalCount || 0) > 0)
+                      ) && (
+                        <>
+                          <div className="thermal-divider" style={{ borderBottom: '1px dashed #000', margin: '6px 0' }} />
+                          <div style={{ fontWeight: 800, textTransform: 'uppercase', marginBottom: '4px' }}>[ OPERASIONAL RESTORAN (F&B) ]</div>
+                          {(xReportData.restaurantSummary.diningBreakdown?.dineIn?.orderCount || 0) > 0 && (
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <span>Dine-In ({xReportData.restaurantSummary.diningBreakdown.dineIn.orderCount} Struk):</span>
+                              <span>{formatCurrency(xReportData.restaurantSummary.diningBreakdown.dineIn.totalAmount)}</span>
+                            </div>
+                          )}
+                          {(xReportData.restaurantSummary.diningBreakdown?.takeaway?.orderCount || 0) > 0 && (
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <span>Takeaway ({xReportData.restaurantSummary.diningBreakdown.takeaway.orderCount} Struk):</span>
+                              <span>{formatCurrency(xReportData.restaurantSummary.diningBreakdown.takeaway.totalAmount)}</span>
+                            </div>
+                          )}
+                          {(xReportData.restaurantSummary.diningBreakdown?.delivery?.orderCount || 0) > 0 && (
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <span>Delivery ({xReportData.restaurantSummary.diningBreakdown.delivery.orderCount} Struk):</span>
+                              <span>{formatCurrency(xReportData.restaurantSummary.diningBreakdown.delivery.totalAmount)}</span>
+                            </div>
+                          )}
+                          {(xReportData.restaurantSummary.totalServiceCharge || 0) > 0 && (
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <span>Total Service Charge:</span>
+                              <span>{formatCurrency(xReportData.restaurantSummary.totalServiceCharge)}</span>
+                            </div>
+                          )}
+                          {(xReportData.restaurantSummary.totalPackagingFee || 0) > 0 && (
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <span>Biaya Kemasan Takeaway:</span>
+                              <span>{formatCurrency(xReportData.restaurantSummary.totalPackagingFee)}</span>
+                            </div>
+                          )}
+                          {(xReportData.restaurantSummary.foodWaste?.totalCount || 0) > 0 && (
+                            <div style={{ display: 'flex', justifyContent: 'space-between', color: '#555' }}>
+                              <span>Kerugian Limbah Dapur:</span>
+                              <span>{formatCurrency(xReportData.restaurantSummary.foodWaste.totalCost)}</span>
+                            </div>
+                          )}
+                          {(xReportData.restaurantSummary.voidedOrders?.totalCount || 0) > 0 && (
+                            <div style={{ display: 'flex', justifyContent: 'space-between', color: '#555' }}>
+                              <span>Menu Void ({xReportData.restaurantSummary.voidedOrders.totalCount} Order):</span>
+                              <span>{formatCurrency(xReportData.restaurantSummary.voidedOrders.totalAmount)}</span>
+                            </div>
+                          )}
+                        </>
+                      )}
+
                       <div className="thermal-divider" style={{ borderBottom: '1px dashed #000', margin: '6px 0' }} />
                       <div style={{ fontWeight: 800, textTransform: 'uppercase', marginBottom: '4px' }}>[ RINCIAN PEMBAYARAN ]</div>
 
@@ -1314,6 +1371,50 @@ export default function PosSessionsPage() {
                           </div>
                         </div>
                       </div>
+
+                      {/* A4: RESTAURANT & F&B OPERATIONS BREAKDOWN (M12-025) */}
+                      {xReportData?.restaurantSummary && (
+                        (xReportData.restaurantSummary.totalServiceCharge > 0 ||
+                         xReportData.restaurantSummary.totalPackagingFee > 0 ||
+                         (xReportData.restaurantSummary.diningBreakdown?.dineIn?.orderCount || 0) > 0 ||
+                         (xReportData.restaurantSummary.diningBreakdown?.takeaway?.orderCount || 0) > 0 ||
+                         (xReportData.restaurantSummary.foodWaste?.totalCount || 0) > 0 ||
+                         (xReportData.restaurantSummary.voidedOrders?.totalCount || 0) > 0)
+                      ) && (
+                        <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '10px 14px', marginBottom: '14px' }}>
+                          <div style={{ fontSize: '12px', fontWeight: 800, marginBottom: '8px', color: '#0f172a' }}>
+                            🍽️ Rekapitulasi Operasional Restoran & F&B
+                          </div>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px', fontSize: '11px' }}>
+                            <div style={{ background: '#fff', border: '1px solid #e2e8f0', padding: '6px 8px', borderRadius: '6px' }}>
+                              <div style={{ color: '#64748b', fontSize: '10px' }}>Dine-In ({xReportData.restaurantSummary.diningBreakdown?.dineIn?.orderCount || 0} Trx)</div>
+                              <div style={{ fontWeight: 800, color: '#0284c7', marginTop: '2px' }}>{formatCurrency(xReportData.restaurantSummary.diningBreakdown?.dineIn?.totalAmount || 0)}</div>
+                            </div>
+                            <div style={{ background: '#fff', border: '1px solid #e2e8f0', padding: '6px 8px', borderRadius: '6px' }}>
+                              <div style={{ color: '#64748b', fontSize: '10px' }}>Takeaway ({xReportData.restaurantSummary.diningBreakdown?.takeaway?.orderCount || 0} Trx)</div>
+                              <div style={{ fontWeight: 800, color: '#d97706', marginTop: '2px' }}>{formatCurrency(xReportData.restaurantSummary.diningBreakdown?.takeaway?.totalAmount || 0)}</div>
+                            </div>
+                            <div style={{ background: '#fff', border: '1px solid #e2e8f0', padding: '6px 8px', borderRadius: '6px' }}>
+                              <div style={{ color: '#64748b', fontSize: '10px' }}>Delivery ({xReportData.restaurantSummary.diningBreakdown?.delivery?.orderCount || 0} Trx)</div>
+                              <div style={{ fontWeight: 800, color: '#7c3aed', marginTop: '2px' }}>{formatCurrency(xReportData.restaurantSummary.diningBreakdown?.delivery?.totalAmount || 0)}</div>
+                            </div>
+                            <div style={{ background: '#fff', border: '1px solid #e2e8f0', padding: '6px 8px', borderRadius: '6px' }}>
+                              <div style={{ color: '#64748b', fontSize: '10px' }}>Service Charge</div>
+                              <div style={{ fontWeight: 800, color: '#16a34a', marginTop: '2px' }}>{formatCurrency(xReportData.restaurantSummary.totalServiceCharge || 0)}</div>
+                            </div>
+                            <div style={{ background: '#fff', border: '1px solid #e2e8f0', padding: '6px 8px', borderRadius: '6px' }}>
+                              <div style={{ color: '#64748b', fontSize: '10px' }}>Biaya Kemasan Takeaway</div>
+                              <div style={{ fontWeight: 800, color: '#059669', marginTop: '2px' }}>{formatCurrency(xReportData.restaurantSummary.totalPackagingFee || 0)}</div>
+                            </div>
+                            <div style={{ background: '#fff', border: '1px solid #e2e8f0', padding: '6px 8px', borderRadius: '6px' }}>
+                              <div style={{ color: '#64748b', fontSize: '10px' }}>Limbah Dapur & Void</div>
+                              <div style={{ fontWeight: 800, color: '#dc2626', marginTop: '2px' }}>
+                                {formatCurrency((xReportData.restaurantSummary.foodWaste?.totalCost || 0) + (xReportData.restaurantSummary.voidedOrders?.totalAmount || 0))}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
 
                       {/* Brief Session Transactions Table */}
                       <div style={{ marginBottom: '14px' }}>

@@ -7,7 +7,11 @@ export async function wipeTransactionsOnly(prisma: PrismaClient, organizationId:
   await prisma.promotionUsage.deleteMany({ where: { organizationId } }).catch(() => {});
   await prisma.stockReservation.deleteMany({ where: { organizationId } }).catch(() => {});
 
-  // 2. POS Carts & Cart Lines
+  // 2. POS Carts & Cart Lines & Kitchen Tickets & Food Waste & Restaurant Reservations
+  await prisma.foodWasteLog.deleteMany({ where: { organizationId } }).catch(() => {});
+  await prisma.restaurantReservation.deleteMany({ where: { organizationId } }).catch(() => {});
+  await prisma.kitchenTicketItem.deleteMany({}).catch(() => {});
+  await prisma.kitchenTicket.deleteMany({ where: { station: { organizationId } } }).catch(() => {});
   await prisma.posCartLine.deleteMany({}).catch(() => {});
   await prisma.posCart.deleteMany({ where: { organizationId } }).catch(() => {});
 
@@ -43,7 +47,10 @@ export async function wipeTransactionsOnly(prisma: PrismaClient, organizationId:
   await prisma.posSessionPaymentSummary.deleteMany({}).catch(() => {});
   await prisma.posSession.deleteMany({ where: { organizationId } }).catch(() => {});
 
-  // 11. Stock Adjustments, Opnames, Transfers
+  // 11. Stock Adjustments, Opnames, Transfers, Manufacturing Orders
+  await prisma.manufacturingOrderOutput.deleteMany({}).catch(() => {});
+  await prisma.manufacturingOrderLine.deleteMany({}).catch(() => {});
+  await prisma.manufacturingOrder.deleteMany({ where: { organizationId } }).catch(() => {});
   await prisma.stockAdjustmentLine.deleteMany({}).catch(() => {});
   await prisma.stockAdjustment.deleteMany({ where: { organizationId } }).catch(() => {});
   await prisma.stockOpnameLine.deleteMany({}).catch(() => {});
@@ -74,13 +81,21 @@ export async function wipeDatabase(prisma: PrismaClient, organizationId: string)
   // Wipe transactions first
   await wipeTransactionsOnly(prisma, organizationId);
 
+  // Restaurant Infrastructure (Tables, Sections, Stations)
+  await prisma.restaurantTable.deleteMany({ where: { organizationId } }).catch(() => {});
+  await prisma.restaurantSection.deleteMany({ where: { organizationId } }).catch(() => {});
+  await prisma.kitchenStation.deleteMany({ where: { organizationId } }).catch(() => {});
+
   // 14. Promotions, Tiers, Scopes
   await prisma.promotionTier.deleteMany({ where: { promotion: { organizationId } } }).catch(() => {});
   await prisma.promotionOutletScope.deleteMany({ where: { promotion: { organizationId } } }).catch(() => {});
   await prisma.promotionChannelScope.deleteMany({ where: { promotion: { organizationId } } }).catch(() => {});
   await prisma.promotion.deleteMany({ where: { organizationId } }).catch(() => {});
 
-  // 15. Products, Variants, Combos, Attributes, UOM Conversions, Lots, Prices, Warehouses
+  // 15. Products, Variants, Combos, BoM, Attributes, UOM Conversions, Lots, Prices, Warehouses
+  await prisma.billOfMaterialOutput.deleteMany({}).catch(() => {});
+  await prisma.billOfMaterialItem.deleteMany({}).catch(() => {});
+  await prisma.billOfMaterial.deleteMany({ where: { organizationId } }).catch(() => {});
   await prisma.productComboItem.deleteMany({}).catch(() => {});
   await prisma.productUomConversion.deleteMany({ where: { product: { organizationId } } }).catch(() => {});
   await prisma.productVariantOutletPrice.deleteMany({ where: { variant: { organizationId } } }).catch(() => {});

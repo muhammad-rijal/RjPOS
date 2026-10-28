@@ -22,6 +22,8 @@ import { PosModule } from './pos/pos.module';
 import { FinanceModule } from './finance/finance.module';
 import { PromotionsModule } from './promotions/promotions.module';
 import { LoyaltyModule } from './loyalty/loyalty.module';
+import { BomModule } from './bom/bom.module';
+import { RestaurantModule } from './restaurant/restaurant.module';
 import { MailModule } from './mail/mail.module';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { CorrelationIdMiddleware } from './common/middleware/correlation-id.middleware';
@@ -59,6 +61,8 @@ class HealthController {
     FinanceModule,
     PromotionsModule,
     LoyaltyModule,
+    BomModule,
+    RestaurantModule,
   ],
   controllers: [HealthController],
 })
