@@ -3,10 +3,12 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n';
 import { ModalPortal } from '@/components/common/Modal';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { useToast } from '@/lib/toast-context';
 import { Pagination } from '@/components/common/Pagination';
+import { ActionMenu } from '@/components/common/ActionMenu';
 
 type KitchenStationType = 'KITCHEN' | 'PRINT' | 'CHECKER_PRINT';
 type StockDeductTrigger = 'ON_START_COOKING' | 'ON_SEND_ORDER' | 'ON_PAYMENT';
@@ -134,6 +136,7 @@ const DEDUCT_TRIGGER_META: Record<
 export default function KitchenStationsPage() {
   const { activeOutlet, hasPermission } = useAuth();
   const { showToast } = useToast();
+  const { locale } = useI18n();
   const canManage = hasPermission('restaurant.stations.manage');
 
   const [outlets, setOutlets] = useState<OutletOption[]>([]);
@@ -448,11 +451,13 @@ export default function KitchenStationsPage() {
         }}
       >
         <div>
-          <h1 style={{ fontSize: '22px', fontWeight: 800, margin: 0 }}>
-            🍳 Master Stasiun Dapur, Gudang Potong & Routing Menu
+          <h1 style={{ fontSize: '22px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+            🍳 {locale === 'id' ? 'Master Stasiun Dapur, Gudang Potong & Routing Menu' : 'Kitchen Stations, Deduction Warehouses & Menu Routing'}
           </h1>
-          <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
-            Atur pembagian stasiun kerja (Hot Kitchen, Bar, Pastry, Checker), gudang pemotongan bahan baku BoM, waktu potong stok, serta aturan routing otomatis kategori/menu.
+          <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
+            {locale === 'id'
+              ? 'Atur pembagian stasiun kerja (Hot Kitchen, Bar, Pastry, Checker), gudang pemotongan bahan baku BoM, waktu potong stok, serta aturan routing otomatis kategori/menu.'
+              : 'Configure work stations (Hot Kitchen, Bar, Pastry, Checker), BoM raw ingredients deduction warehouse, stock deduction triggers, and automatic category/menu routing rules.'}
           </p>
         </div>
 
@@ -478,13 +483,13 @@ export default function KitchenStationsPage() {
               onClick={handleSeedStarterStations}
               style={{ fontWeight: 700 }}
             >
-              ⚡ Buat 3 Stasiun Standar
+              ⚡ {locale === 'id' ? 'Buat 3 Stasiun Standar' : 'Create 3 Starter Stations'}
             </button>
           )}
 
           {canManage && (
             <button type="button" className="btn btn-primary" onClick={openCreateModal}>
-              + Tambah Stasiun Dapur / Bar
+              + {locale === 'id' ? 'Tambah Stasiun Dapur / Bar' : 'Add Kitchen / Bar Station'}
             </button>
           )}
         </div>
@@ -503,10 +508,10 @@ export default function KitchenStationsPage() {
             fontSize: '13px',
             cursor: 'pointer',
             background: activeTab === 'STATIONS' ? 'var(--brand-ocean)' : 'var(--bg-surface)',
-            color: activeTab === 'STATIONS' ? '#fff' : 'var(--text-primary)',
+            color: activeTab === 'STATIONS' ? '#fff' : 'var(--text-main)',
           }}
         >
-          🍳 Daftar Stasiun Dapur ({stations.length})
+          🍳 {locale === 'id' ? `Daftar Stasiun Dapur (${stations.length})` : `Kitchen Stations (${stations.length})`}
         </button>
         <button
           type="button"
@@ -519,35 +524,37 @@ export default function KitchenStationsPage() {
             fontSize: '13px',
             cursor: 'pointer',
             background: activeTab === 'PREVIEW' ? 'var(--brand-ocean)' : 'var(--bg-surface)',
-            color: activeTab === 'PREVIEW' ? '#fff' : 'var(--text-primary)',
+            color: activeTab === 'PREVIEW' ? '#fff' : 'var(--text-main)',
           }}
         >
-          🧭 Simulator & Preview Routing Menu
+          🧭 {locale === 'id' ? 'Simulator & Preview Routing Menu' : 'Menu Routing Simulator & Preview'}
         </button>
       </div>
 
       {/* TAB 1: STATIONS LIST */}
       {activeTab === 'STATIONS' ? (
         loading ? (
-          <div className="card" style={{ padding: '48px', textAlign: 'center', color: 'var(--text-secondary)' }}>
-            Memuat konfigurasi stasiun dapur...
+          <div className="card" style={{ padding: '48px', textAlign: 'center', color: 'var(--text-muted)' }}>
+            {locale === 'id' ? 'Memuat konfigurasi stasiun dapur...' : 'Loading kitchen station configuration...'}
           </div>
         ) : stations.length === 0 ? (
           <div className="card" style={{ padding: '48px 24px', textAlign: 'center' }}>
             <div style={{ fontSize: '42px', marginBottom: '12px' }}>👨‍🍳</div>
-            <h3 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: 800 }}>
-              Belum Ada Stasiun Dapur / Bar di Cabang Ini
+            <h3 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: 800, color: 'var(--text-main)' }}>
+              {locale === 'id' ? 'Belum Ada Stasiun Dapur / Bar di Cabang Ini' : 'No Kitchen / Bar Stations in This Branch'}
             </h3>
-            <p style={{ margin: '0 auto 20px', maxWidth: '540px', fontSize: '13px', color: 'var(--text-secondary)' }}>
-              Tambahkan stasiun kerja seperti <strong>Dapur Utama (Hot Kitchen)</strong>, <strong>Bar & Minuman</strong>, atau <strong>Meja Checker</strong> agar pesanan meja dapat dipecah otomatis (*Split Ticket*) ke masing-masing stasiun.
+            <p style={{ margin: '0 auto 20px', maxWidth: '540px', fontSize: '13px', color: 'var(--text-muted)' }}>
+              {locale === 'id'
+                ? 'Tambahkan stasiun kerja seperti Dapur Utama (Hot Kitchen), Bar & Minuman, atau Meja Checker agar pesanan meja dapat dipecah otomatis (Split Ticket) ke masing-masing stasiun.'
+                : 'Add work stations such as Hot Kitchen, Bar & Beverages, or Checker Station so that order tickets can be automatically split across stations.'}
             </p>
             {canManage && (
               <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
                 <button type="button" className="btn btn-primary" onClick={handleSeedStarterStations}>
-                  ⚡ Buat 3 Stasiun Standar (Hot Kitchen, Bar, Checker)
+                  ⚡ {locale === 'id' ? 'Buat 3 Stasiun Standar (Hot Kitchen, Bar, Checker)' : 'Create 3 Starter Stations (Hot Kitchen, Bar, Checker)'}
                 </button>
                 <button type="button" className="btn btn-secondary" onClick={openCreateModal}>
-                  + Buat Stasiun Manual
+                  + {locale === 'id' ? 'Buat Stasiun Manual' : 'Create Station Manually'}
                 </button>
               </div>
             )}
@@ -632,13 +639,13 @@ export default function KitchenStationsPage() {
                           <span>
                             {st.effectiveWarehouse.code} - {st.effectiveWarehouse.name}{' '}
                             {st.usesDefaultOutletWarehouse && (
-                              <span style={{ color: 'var(--text-secondary)', fontSize: '11px' }}>
+                              <span style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
                                 (Default Outlet)
                               </span>
                             )}
                           </span>
                         ) : (
-                          <span style={{ color: 'var(--text-secondary)' }}>Gudang Default Outlet</span>
+                          <span style={{ color: 'var(--text-muted)' }}>Gudang Default Outlet</span>
                         )}
                       </div>
                       <div>
@@ -661,7 +668,7 @@ export default function KitchenStationsPage() {
                         style={{
                           fontSize: '11px',
                           fontWeight: 700,
-                          color: 'var(--text-secondary)',
+                          color: 'var(--text-muted)',
                           marginBottom: '6px',
                         }}
                       >
@@ -728,26 +735,23 @@ export default function KitchenStationsPage() {
                       style={{
                         display: 'flex',
                         justifyContent: 'flex-end',
-                        gap: '8px',
-                        paddingTop: '12px',
+                        paddingTop: '10px',
                         borderTop: '1px solid var(--border-subtle)',
                       }}
                     >
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
-                        onClick={() => openEditModal(st)}
-                      >
-                        ✏️ Konfigurasi & Routing
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
-                        style={{ color: '#dc2626' }}
-                        onClick={() => setDeleteTarget(st)}
-                      >
-                        🗑️
-                      </button>
+                      <ActionMenu
+                        items={[
+                          {
+                            label: locale === 'id' ? '✏️ Edit Konfigurasi & Routing' : '✏️ Edit Configuration & Routing',
+                            onClick: () => openEditModal(st),
+                          },
+                          {
+                            label: locale === 'id' ? '🗑️ Hapus Stasiun' : '🗑️ Delete Station',
+                            danger: true,
+                            onClick: () => setDeleteTarget(st),
+                          },
+                        ]}
+                      />
                     </div>
                   )}
                 </div>
@@ -772,7 +776,7 @@ export default function KitchenStationsPage() {
               <input
                 type="text"
                 className="form-input"
-                placeholder="Cari nama menu, SKU, atau kategori..."
+                placeholder={locale === 'id' ? 'Cari nama menu, SKU, atau kategori...' : 'Search menu name, SKU, or category...'}
                 style={{ minWidth: '280px' }}
                 value={previewSearch}
                 onChange={(e) => {
@@ -789,13 +793,18 @@ export default function KitchenStationsPage() {
                   setPreviewPage(1);
                 }}
               >
-                <option value="ALL">Semua Menu ({previewItems.length})</option>
+                <option value="ALL">
+                  {locale === 'id' ? `Semua Menu (${previewItems.length})` : `All Menus (${previewItems.length})`}
+                </option>
                 <option value="ROUTED">
-                  ✅ Sudah Ter-routing ({previewItems.filter((i) => i.matchedStations.length > 0).length})
+                  {locale === 'id'
+                    ? `✅ Sudah Ter-routing (${previewItems.filter((i) => i.matchedStations.length > 0).length})`
+                    : `✅ Routed (${previewItems.filter((i) => i.matchedStations.length > 0).length})`}
                 </option>
                 <option value="UNROUTED">
-                  ⚠️ Belum Masuk Stasiun Mana Pun (
-                  {previewItems.filter((i) => i.matchedStations.length === 0).length})
+                  {locale === 'id'
+                    ? `⚠️ Belum Masuk Stasiun Mana Pun (${previewItems.filter((i) => i.matchedStations.length === 0).length})`
+                    : `⚠️ Unrouted (${previewItems.filter((i) => i.matchedStations.length === 0).length})`}
                 </option>
               </select>
             </div>
@@ -805,13 +814,13 @@ export default function KitchenStationsPage() {
               className="btn btn-secondary"
               onClick={() => fetchRoutingPreview(selectedOutletId)}
             >
-              🔄 Segarkan Simulasi
+              🔄 {locale === 'id' ? 'Segarkan Simulasi' : 'Refresh Simulation'}
             </button>
           </div>
 
           {loadingPreview ? (
-            <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-secondary)' }}>
-              Menghitung simulasi routing menu ke stasiun dapur...
+            <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
+              {locale === 'id' ? 'Menghitung simulasi routing menu ke stasiun dapur...' : 'Calculating menu routing simulation...'}
             </div>
           ) : (
             <>
@@ -820,16 +829,16 @@ export default function KitchenStationsPage() {
                   <thead>
                     <tr>
                       <th>SKU</th>
-                      <th>Nama Menu / Produk</th>
-                      <th>Kategori</th>
-                      <th>Stasiun Tujuan (Automatic Split Ticket)</th>
+                      <th>{locale === 'id' ? 'Nama Menu / Produk' : 'Menu / Product Name'}</th>
+                      <th>{locale === 'id' ? 'Kategori' : 'Category'}</th>
+                      <th>{locale === 'id' ? 'Stasiun Tujuan (Automatic Split Ticket)' : 'Target Station (Auto Split Ticket)'}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {paginatedPreviewItems.length === 0 ? (
                       <tr>
-                        <td colSpan={4} style={{ textAlign: 'center', padding: '32px' }}>
-                          Tidak ada produk yang cocok dengan filter.
+                        <td colSpan={4} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
+                          {locale === 'id' ? 'Tidak ada produk yang cocok dengan filter.' : 'No products match the filter.'}
                         </td>
                       </tr>
                     ) : (
@@ -886,7 +895,7 @@ export default function KitchenStationsPage() {
                                     <strong style={{ color: '#059669' }}>
                                       [{ms.code}] {ms.name}
                                     </strong>{' '}
-                                    <span style={{ color: 'var(--text-secondary)' }}>
+                                    <span style={{ color: 'var(--text-muted)' }}>
                                       ({ms.reason} • Gudang: {ms.effectiveWarehouseName})
                                     </span>
                                   </div>
@@ -1067,8 +1076,10 @@ export default function KitchenStationsPage() {
                   <div style={{ fontSize: '13px', fontWeight: 800 }}>
                     🧭 Aturan Routing Menu ke Stasiun Ini
                   </div>
-                  <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                    Kosongkan kategori & produk yang diikutkan apabila stasiun ini menerima <strong>Semua Menu (Catch-All / Checker Central)</strong>.
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                    {locale === 'id'
+                      ? 'Kosongkan kategori & produk yang diikutkan apabila stasiun ini menerima Semua Menu (Catch-All / Checker Central).'
+                      : 'Leave categories & products blank if this station receives All Menus (Catch-All / Central Checker).'}
                   </div>
                 </div>
 
@@ -1076,7 +1087,7 @@ export default function KitchenStationsPage() {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                   <div>
                     <label className="form-label" style={{ color: '#059669' }}>
-                      ✅ Kategori Menu yang Masuk ({form.includedCategoryIds.length})
+                      ✅ {locale === 'id' ? `Kategori Menu yang Masuk (${form.includedCategoryIds.length})` : `Included Categories (${form.includedCategoryIds.length})`}
                     </label>
                     <div
                       style={{
@@ -1118,7 +1129,7 @@ export default function KitchenStationsPage() {
                               background: selected
                                 ? 'rgba(16, 185, 129, 0.16)'
                                 : 'transparent',
-                              color: selected ? '#059669' : 'var(--text-primary)',
+                              color: selected ? '#059669' : 'var(--text-main)',
                             }}
                           >
                             {selected ? '✓ ' : '+ '}
@@ -1131,7 +1142,7 @@ export default function KitchenStationsPage() {
 
                   <div>
                     <label className="form-label" style={{ color: '#d97706' }}>
-                      🚫 Pengecualian Kategori ({form.excludedCategoryIds.length})
+                      🚫 {locale === 'id' ? `Pengecualian Kategori (${form.excludedCategoryIds.length})` : `Excluded Categories (${form.excludedCategoryIds.length})`}
                     </label>
                     <div
                       style={{
@@ -1173,7 +1184,7 @@ export default function KitchenStationsPage() {
                               background: selected
                                 ? 'rgba(245, 158, 11, 0.16)'
                                 : 'transparent',
-                              color: selected ? '#d97706' : 'var(--text-primary)',
+                              color: selected ? '#d97706' : 'var(--text-main)',
                             }}
                           >
                             {selected ? '✕ ' : '+ '}
@@ -1241,7 +1252,7 @@ export default function KitchenStationsPage() {
                               background: selected
                                 ? 'rgba(59, 130, 246, 0.16)'
                                 : 'transparent',
-                              color: selected ? '#2563eb' : 'var(--text-primary)',
+                              color: selected ? '#2563eb' : 'var(--text-main)',
                             }}
                           >
                             {selected ? '✓ ' : '+ '}
@@ -1254,7 +1265,7 @@ export default function KitchenStationsPage() {
 
                   <div>
                     <label className="form-label" style={{ color: '#dc2626' }}>
-                      ⛔ Pengecualian Produk Spesifik ({form.excludedProductIds.length})
+                      ⛔ {locale === 'id' ? `Pengecualian Produk Spesifik (${form.excludedProductIds.length})` : `Excluded Specific Products (${form.excludedProductIds.length})`}
                     </label>
                     <div
                       style={{
@@ -1296,7 +1307,7 @@ export default function KitchenStationsPage() {
                               background: selected
                                 ? 'rgba(239, 68, 68, 0.16)'
                                 : 'transparent',
-                              color: selected ? '#dc2626' : 'var(--text-primary)',
+                              color: selected ? '#dc2626' : 'var(--text-main)',
                             }}
                           >
                             {selected ? '⛔ ' : '+ '}
@@ -1315,7 +1326,7 @@ export default function KitchenStationsPage() {
                   checked={form.isActive}
                   onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
                 />
-                Stasiun Dapur Aktif Menerima Tiket Pesanan
+                {locale === 'id' ? 'Stasiun Dapur Aktif Menerima Tiket Pesanan' : 'Active Kitchen Station (Receives Orders)'}
               </label>
             </div>
 
@@ -1325,10 +1336,12 @@ export default function KitchenStationsPage() {
                 className="btn btn-secondary"
                 onClick={() => setModalOpen(false)}
               >
-                Batal
+                {locale === 'id' ? 'Batal' : 'Cancel'}
               </button>
               <button type="submit" className="btn btn-primary" disabled={saving}>
-                {saving ? 'Menyimpan...' : 'Simpan Stasiun'}
+                {saving
+                  ? (locale === 'id' ? 'Menyimpan...' : 'Saving...')
+                  : (locale === 'id' ? 'Simpan Stasiun' : 'Save Station')}
               </button>
             </div>
           </form>
@@ -1338,10 +1351,12 @@ export default function KitchenStationsPage() {
       {/* CONFIRM DELETE MODAL */}
       <ConfirmationModal
         isOpen={Boolean(deleteTarget)}
-        title={`Hapus Stasiun "${deleteTarget?.name || ''}"?`}
-        message="Stasiun dapur ini akan dihapus permanen (atau dinonaktifkan apabila sudah memiliki riwayat tiket dapur)."
-        confirmLabel="Ya, Hapus"
-        cancelLabel="Batal"
+        title={locale === 'id' ? `Hapus Stasiun "${deleteTarget?.name || ''}"?` : `Delete Station "${deleteTarget?.name || ''}"?`}
+        message={locale === 'id'
+          ? 'Stasiun dapur ini akan dihapus permanen (atau dinonaktifkan apabila sudah memiliki riwayat tiket dapur).'
+          : 'This kitchen station will be permanently deleted (or deactivated if it already has kitchen ticket history).'}
+        confirmLabel={locale === 'id' ? 'Ya, Hapus' : 'Yes, Delete'}
+        cancelLabel={locale === 'id' ? 'Batal' : 'Cancel'}
         variant="danger"
         onConfirm={handleConfirmDelete}
         onCancel={() => setDeleteTarget(null)}

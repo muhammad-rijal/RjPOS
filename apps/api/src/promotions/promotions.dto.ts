@@ -222,6 +222,22 @@ export class CreatePromotionDto {
   isOutletExclusive?: boolean;
 
   @IsOptional()
+  @IsString()
+  restaurantOrderType?: 'ALL' | 'DINE_IN' | 'TAKE_AWAY';
+
+  @IsOptional()
+  @IsBoolean()
+  applicableForDelivery?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  isDeliveryOnly?: boolean;
+
+  @IsOptional()
+  @IsArray()
+  deliveryChannelIds?: string[];
+
+  @IsOptional()
   @IsBoolean()
   isCustomerTierExclusive?: boolean;
 

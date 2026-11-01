@@ -43,6 +43,7 @@ import {
   UpdateTableStatusDto,
   VoidKdsItemDto,
 } from './restaurant.dto';
+import { getStartAndEndOfDayInTimezone, DEFAULT_OUTLET_TIMEZONE } from '../common/timezone.util';
 
 @Injectable()
 export class RestaurantService {
@@ -563,11 +564,41 @@ export class RestaurantService {
           organizationId,
           status: { notIn: ['COMPLETED', 'VOIDED', 'REFUNDED'] as any },
         },
+        include: { lines: true },
       });
       if (activeOrder) {
-        throw new BadRequestException(
-          `Meja ${existing.code} masih memiliki tagihan aktif (${activeOrder.orderNumber}). Selesaikan pembayaran atau void pesanan terlebih dahulu.`,
-        );
+        if (activeOrder.lines.length === 0) {
+          await this.prisma.salesOrder.delete({ where: { id: activeOrder.id } }).catch(() => {});
+        } else if (activeOrder.status === 'DRAFT') {
+          // Void the abandoned/stuck draft order so the table is fully freed
+          await this.prisma.salesOrder.update({
+            where: { id: activeOrder.id },
+            data: {
+              status: 'VOIDED',
+              tableOrderStatus: 'CANCELLED',
+              voidReason: 'Meja dikosongkan manual oleh Kasir dari POS',
+              voidedById: userId,
+            },
+          }).catch(() => {});
+        }
+      }
+    }
+
+    if (dto.status === TableStatusEnum.AVAILABLE) {
+      const attachedCarts = await this.prisma.posCart.findMany({
+        where: { tableId: id, organizationId, status: { in: ['ACTIVE', 'HOLD'] } },
+        include: { lines: true },
+      });
+
+      for (const ac of attachedCarts) {
+        if (ac.lines.length === 0) {
+          await this.prisma.posCart.delete({ where: { id: ac.id } }).catch(() => {});
+        } else {
+          await this.prisma.posCart.update({
+            where: { id: ac.id },
+            data: { tableId: null },
+          }).catch(() => {});
+        }
       }
     }
 
@@ -1174,12 +1205,16 @@ export class RestaurantService {
     }
 
     return await this.prisma.$transaction(async (tx) => {
-      // 1. Generate orderNumber untuk bill baru
-      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      // 1. Generate orderNumber untuk bill baru using outlet timezone
+      const outlet = await tx.outlet.findFirst({
+        where: { id: sourceOrder.outletId, organizationId },
+        select: { timezone: true },
+      });
+      const { startOfDay, dateStr } = getStartAndEndOfDayInTimezone(new Date(), outlet?.timezone || DEFAULT_OUTLET_TIMEZONE);
       const orderCount = await tx.salesOrder.count({
         where: {
           organizationId,
-          createdAt: { gte: new Date(new Date().setHours(0, 0, 0, 0)) },
+          createdAt: { gte: startOfDay },
         },
       });
       const newOrderNumber = `ORD-${dateStr}-${(orderCount + 1).toString().padStart(4, '0')}`;
@@ -2165,7 +2200,7 @@ export class RestaurantService {
         station: {
           organizationId,
           ...(query.outletId ? { outletId: query.outletId } : {}),
-          ...(query.stationId ? { id: query.stationId } : {}),
+          ...(query.stationId ? { id: query.stationId } : { stationType: { not: 'CHECKER_PRINT' as any } }),
         },
         salesOrder: {
           organizationId,
@@ -3087,11 +3122,11 @@ export class RestaurantService {
       }
     }
 
-    const dateStr = rsvDate.toISOString().slice(0, 10).replace(/-/g, '');
+    const { startOfDay, dateStr } = getStartAndEndOfDayInTimezone(rsvDate, outlet.timezone || DEFAULT_OUTLET_TIMEZONE);
     const count = await this.prisma.restaurantReservation.count({
       where: {
         organizationId,
-        createdAt: { gte: new Date(new Date().setHours(0, 0, 0, 0)) },
+        createdAt: { gte: startOfDay },
       },
     });
     const reservationNo = `RSV-${dateStr}-${(count + 1).toString().padStart(4, '0')}`;

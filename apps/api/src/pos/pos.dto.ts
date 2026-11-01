@@ -235,6 +235,11 @@ export class AddCartItemDto {
   @IsString()
   @IsOptional()
   kitchenNotes?: string;
+
+  @ApiPropertyOptional({ type: Boolean, example: false, description: 'True if this line item is to be wrapped / take-away' })
+  @IsBoolean()
+  @IsOptional()
+  isTakeAway?: boolean;
 }
 
 export class UpdateCartLineDto {
@@ -274,6 +279,18 @@ export class UpdateCartLineDto {
   @IsString()
   @IsOptional()
   kitchenNotes?: string;
+
+  @ApiPropertyOptional({ type: Boolean, example: false, description: 'True if this line item is to be wrapped / take-away' })
+  @IsBoolean()
+  @IsOptional()
+  isTakeAway?: boolean;
+}
+
+export class SplitCartLineDto {
+  @ApiProperty({ type: Number, example: 1, description: 'Quantity to split into Take-Away' })
+  @IsNumber()
+  @Min(0.0001)
+  takeAwayQty!: number;
 }
 
 export class UpdateCartRestaurantContextDto {
@@ -286,6 +303,11 @@ export class UpdateCartRestaurantContextDto {
   @IsString()
   @IsOptional()
   tableId?: string | null;
+
+  @ApiPropertyOptional({ type: Number, example: 5, description: 'Daily queue number for Take-away / Delivery' })
+  @IsNumber()
+  @IsOptional()
+  queueNumber?: number | null;
 
   @ApiPropertyOptional({ type: Number, example: 4, description: 'Number of guests (Pax)' })
   @IsNumber()
@@ -355,6 +377,11 @@ export class AssignCartCustomerDto {
   @IsString()
   @IsOptional()
   customerId?: string | null;
+
+  @ApiPropertyOptional({ type: String, example: 'Pak Budi', description: 'Customer Name free text for Walk-in or Guest' })
+  @IsString()
+  @IsOptional()
+  customerName?: string | null;
 }
 
 export class AssignCartSalesChannelDto {

@@ -80,6 +80,20 @@ export async function seedRestaurant(prisma: PrismaClient, organizationId: strin
     },
   });
 
+  const bistroRegister2 = await prisma.register.upsert({
+    where: { outletId_code: { outletId: bistroOutlet.id, code: 'REG_BISTRO_02' } },
+    update: {
+      name: 'Kasir Bar / Register 02',
+      status: 'ACTIVE',
+    },
+    create: {
+      outletId: bistroOutlet.id,
+      code: 'REG_BISTRO_02',
+      name: 'Kasir Bar / Register 02',
+      status: 'ACTIVE',
+    },
+  });
+
   // Document sequences for bistro
   const defaultDocTypes = [
     'SALES_INVOICE', 'PURCHASE_ORDER', 'STOCK_TRANSFER', 'STOCK_ADJUSTMENT',
@@ -1036,6 +1050,90 @@ export async function seedRestaurant(prisma: PrismaClient, organizationId: strin
     });
   }
 
+  // 10. SEED PROMOTIONS FOR RESTAURANT & DELIVERY
+  const deliveryChannels = await prisma.salesChannel.findMany({
+    where: {
+      organizationId,
+      code: { in: ['GOMART', 'GRABMART', 'SHOPEEFOOD'] },
+    },
+  });
+  const deliveryChannelIds = deliveryChannels.map((c) => c.id);
+
+  await prisma.promotion.upsert({
+    where: { organizationId_code: { organizationId, code: 'RESTO-DINEIN-10' } },
+    update: {
+      restaurantOrderType: 'DINE_IN',
+      applicableForDelivery: false,
+      isDeliveryOnly: false,
+    },
+    create: {
+      organizationId,
+      code: 'RESTO-DINEIN-10',
+      name: 'Diskon 10% Khusus Makan di Tempat (Dine-In)',
+      description: 'Promo eksklusif pelanggan makan di meja restoran Grand Indonesia Bistro.',
+      type: 'PERCENTAGE',
+      discountValue: 10,
+      applyTarget: 'ORDER_HEADER',
+      minSpendAmount: 50000,
+      status: 'ACTIVE',
+      restaurantOrderType: 'DINE_IN',
+      applicableForDelivery: false,
+      isDeliveryOnly: false,
+      startDate: new Date('2026-01-01'),
+      endDate: new Date('2026-12-31'),
+    },
+  });
+
+  await prisma.promotion.upsert({
+    where: { organizationId_code: { organizationId, code: 'RESTO-TAKEAWAY-15' } },
+    update: {
+      restaurantOrderType: 'TAKE_AWAY',
+      applicableForDelivery: false,
+      isDeliveryOnly: false,
+    },
+    create: {
+      organizationId,
+      code: 'RESTO-TAKEAWAY-15',
+      name: 'Diskon 15% Khusus Bungkus (Take-Away)',
+      description: 'Hemat 15% untuk setiap pesanan bawa pulang makanan & minuman bistro.',
+      type: 'PERCENTAGE',
+      discountValue: 15,
+      applyTarget: 'ORDER_HEADER',
+      minSpendAmount: 75000,
+      status: 'ACTIVE',
+      restaurantOrderType: 'TAKE_AWAY',
+      applicableForDelivery: false,
+      isDeliveryOnly: false,
+      startDate: new Date('2026-01-01'),
+      endDate: new Date('2026-12-31'),
+    },
+  });
+
+  await prisma.promotion.upsert({
+    where: { organizationId_code: { organizationId, code: 'RESTO-DELIVERY-OJOL' } },
+    update: {
+      applicableForDelivery: true,
+      isDeliveryOnly: true,
+      deliveryChannelIds,
+    },
+    create: {
+      organizationId,
+      code: 'RESTO-DELIVERY-OJOL',
+      name: 'Potongan Rp 15.000 Khusus Online Delivery Ojol',
+      description: 'Potongan spesial pesanan antar online via GoMart, GrabMart, & ShopeeFood.',
+      type: 'FIXED_AMOUNT',
+      discountValue: 15000,
+      applyTarget: 'ORDER_HEADER',
+      minSpendAmount: 100000,
+      status: 'ACTIVE',
+      applicableForDelivery: true,
+      isDeliveryOnly: true,
+      deliveryChannelIds,
+      startDate: new Date('2026-01-01'),
+      endDate: new Date('2026-12-31'),
+    },
+  });
+
   console.log('✅ Restaurant & F&B Mode Seeding completed successfully!');
   console.log(`   - 🏬 Outlet: ${bistroOutlet.name} (${bistroOutlet.code}) [RESTAURANT]`);
   console.log(`   - 🍳 Stations: ${barStation.name}, ${hotKitchen.name}, ${checkerStation.name}`);
@@ -1044,5 +1142,6 @@ export async function seedRestaurant(prisma: PrismaClient, organizationId: strin
   console.log(`   - 📅 Reservations: 2 active reservations (VIP-01 CONFIRMED, M-01 SEATED)`);
   console.log(`   - 🛎️ Open Bill & KDS: Order ${orderNumber} on Table M-01 with live kitchen tickets`);
   console.log(`   - 📉 Food Waste: 1 sample waste log recorded for audit & P&L testing`);
+  console.log(`   - 🏷️ Promo Resto: RESTO-DINEIN-10, RESTO-TAKEAWAY-15, RESTO-DELIVERY-OJOL`);
 }
 

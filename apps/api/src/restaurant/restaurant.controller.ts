@@ -6,6 +6,7 @@ import {
   Get,
   Inject,
   Param,
+  Patch,
   Post,
   Put,
   Query,
@@ -232,6 +233,7 @@ export class RestaurantController {
   }
 
   @Put('tables/:id/status')
+  @Patch('tables/:id/status')
   @ApiOperation({ summary: 'Update table operational status (Available, Cleaning, Reserved, Blocked)' })
   @ApiBody({ type: UpdateTableStatusDto })
   updateTableStatus(

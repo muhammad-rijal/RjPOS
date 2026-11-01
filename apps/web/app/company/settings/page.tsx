@@ -286,7 +286,7 @@ export default function SettingsPage() {
     code: '',
     name: '',
     currency: 'IDR',
-    timezone: 'Asia/Jakarta',
+    timezone: 'Asia/Makassar',
     address: '',
     phone: '',
     blockNegativeStock: true,
@@ -468,7 +468,7 @@ export default function SettingsPage() {
           code: profileRes.code || '',
           name: profileRes.name || '',
           currency: profileRes.currency || 'IDR',
-          timezone: profileRes.timezone || 'Asia/Jakarta',
+          timezone: profileRes.timezone || 'Asia/Makassar',
           address: profileRes.address || '',
           phone: profileRes.phone || '',
           blockNegativeStock: profileRes.blockNegativeStock ?? true,
@@ -1199,8 +1199,8 @@ export default function SettingsPage() {
                         value={companyProfile.timezone}
                         onChange={(e) => setCompanyProfile((p) => ({ ...p, timezone: e.target.value }))}
                       >
+                        <option value="Asia/Makassar">⭐ Asia/Makassar (WITA - UTC+8) [Default]</option>
                         <option value="Asia/Jakarta">Asia/Jakarta (WIB - UTC+7)</option>
-                        <option value="Asia/Makassar">Asia/Makassar (WITA - UTC+8)</option>
                         <option value="Asia/Jayapura">Asia/Jayapura (WIT - UTC+9)</option>
                         <option value="UTC">UTC (Universal Time)</option>
                       </select>

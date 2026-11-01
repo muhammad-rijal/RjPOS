@@ -43,6 +43,7 @@ import {
   ReturnSaleDto,
   SwitchSessionWarehouseDto,
   UpdateCartLineDto,
+  SplitCartLineDto,
   UpdateCartRestaurantContextDto,
   VoidInvoiceDto,
   VoidPaymentDto,
@@ -293,6 +294,19 @@ export class PosController {
     @Body() dto: UpdateCartLineDto,
   ) {
     return this.cartService.updateCartLine(req.user.organizationId, req.user.sub, cartId, lineId, dto);
+  }
+
+  @Post('carts/:id/items/:lineId/split-takeaway')
+  @RequirePermissions('pos.cart.manage')
+  @ApiOperation({ summary: 'Split a cart line into a separate take-away line item' })
+  @ApiBody({ type: SplitCartLineDto })
+  splitLineForTakeaway(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') cartId: string,
+    @Param('lineId') lineId: string,
+    @Body() dto: SplitCartLineDto,
+  ) {
+    return this.cartService.splitLineForTakeaway(req.user.organizationId, req.user.sub, cartId, lineId, dto.takeAwayQty);
   }
 
   @Delete('carts/:id/items/:lineId')

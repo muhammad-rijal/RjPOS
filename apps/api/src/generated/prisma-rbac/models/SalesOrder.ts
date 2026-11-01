@@ -26,6 +26,7 @@ export type AggregateSalesOrder = {
 }
 
 export type SalesOrderAvgAggregateOutputType = {
+  queueNumber: number | null
   guestCount: number | null
   subtotal: number | null
   discountAmount: number | null
@@ -44,6 +45,7 @@ export type SalesOrderAvgAggregateOutputType = {
 }
 
 export type SalesOrderSumAggregateOutputType = {
+  queueNumber: number | null
   guestCount: number | null
   subtotal: number | null
   discountAmount: number | null
@@ -77,6 +79,7 @@ export type SalesOrderMinAggregateOutputType = {
   orderType: $Enums.SalesOrderType | null
   diningType: $Enums.DiningType | null
   tableId: string | null
+  queueNumber: number | null
   waiterUserId: string | null
   guestCount: number | null
   customerName: string | null
@@ -123,6 +126,7 @@ export type SalesOrderMaxAggregateOutputType = {
   orderType: $Enums.SalesOrderType | null
   diningType: $Enums.DiningType | null
   tableId: string | null
+  queueNumber: number | null
   waiterUserId: string | null
   guestCount: number | null
   customerName: string | null
@@ -169,6 +173,7 @@ export type SalesOrderCountAggregateOutputType = {
   orderType: number
   diningType: number
   tableId: number
+  queueNumber: number
   waiterUserId: number
   guestCount: number
   customerName: number
@@ -202,6 +207,7 @@ export type SalesOrderCountAggregateOutputType = {
 
 
 export type SalesOrderAvgAggregateInputType = {
+  queueNumber?: true
   guestCount?: true
   subtotal?: true
   discountAmount?: true
@@ -220,6 +226,7 @@ export type SalesOrderAvgAggregateInputType = {
 }
 
 export type SalesOrderSumAggregateInputType = {
+  queueNumber?: true
   guestCount?: true
   subtotal?: true
   discountAmount?: true
@@ -253,6 +260,7 @@ export type SalesOrderMinAggregateInputType = {
   orderType?: true
   diningType?: true
   tableId?: true
+  queueNumber?: true
   waiterUserId?: true
   guestCount?: true
   customerName?: true
@@ -299,6 +307,7 @@ export type SalesOrderMaxAggregateInputType = {
   orderType?: true
   diningType?: true
   tableId?: true
+  queueNumber?: true
   waiterUserId?: true
   guestCount?: true
   customerName?: true
@@ -345,6 +354,7 @@ export type SalesOrderCountAggregateInputType = {
   orderType?: true
   diningType?: true
   tableId?: true
+  queueNumber?: true
   waiterUserId?: true
   guestCount?: true
   customerName?: true
@@ -478,6 +488,7 @@ export type SalesOrderGroupByOutputType = {
   orderType: $Enums.SalesOrderType
   diningType: $Enums.DiningType | null
   tableId: string | null
+  queueNumber: number | null
   waiterUserId: string | null
   guestCount: number | null
   customerName: string | null
@@ -547,6 +558,7 @@ export type SalesOrderWhereInput = {
   orderType?: Prisma.EnumSalesOrderTypeFilter<"SalesOrder"> | $Enums.SalesOrderType
   diningType?: Prisma.EnumDiningTypeNullableFilter<"SalesOrder"> | $Enums.DiningType | null
   tableId?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  queueNumber?: Prisma.IntNullableFilter<"SalesOrder"> | number | null
   waiterUserId?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
   guestCount?: Prisma.IntNullableFilter<"SalesOrder"> | number | null
   customerName?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
@@ -610,6 +622,7 @@ export type SalesOrderOrderByWithRelationInput = {
   orderType?: Prisma.SortOrder
   diningType?: Prisma.SortOrderInput | Prisma.SortOrder
   tableId?: Prisma.SortOrderInput | Prisma.SortOrder
+  queueNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   waiterUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   guestCount?: Prisma.SortOrderInput | Prisma.SortOrder
   customerName?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -678,6 +691,7 @@ export type SalesOrderWhereUniqueInput = Prisma.AtLeast<{
   orderType?: Prisma.EnumSalesOrderTypeFilter<"SalesOrder"> | $Enums.SalesOrderType
   diningType?: Prisma.EnumDiningTypeNullableFilter<"SalesOrder"> | $Enums.DiningType | null
   tableId?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  queueNumber?: Prisma.IntNullableFilter<"SalesOrder"> | number | null
   waiterUserId?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
   guestCount?: Prisma.IntNullableFilter<"SalesOrder"> | number | null
   customerName?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
@@ -741,6 +755,7 @@ export type SalesOrderOrderByWithAggregationInput = {
   orderType?: Prisma.SortOrder
   diningType?: Prisma.SortOrderInput | Prisma.SortOrder
   tableId?: Prisma.SortOrderInput | Prisma.SortOrder
+  queueNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   waiterUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   guestCount?: Prisma.SortOrderInput | Prisma.SortOrder
   customerName?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -795,6 +810,7 @@ export type SalesOrderScalarWhereWithAggregatesInput = {
   orderType?: Prisma.EnumSalesOrderTypeWithAggregatesFilter<"SalesOrder"> | $Enums.SalesOrderType
   diningType?: Prisma.EnumDiningTypeNullableWithAggregatesFilter<"SalesOrder"> | $Enums.DiningType | null
   tableId?: Prisma.StringNullableWithAggregatesFilter<"SalesOrder"> | string | null
+  queueNumber?: Prisma.IntNullableWithAggregatesFilter<"SalesOrder"> | number | null
   waiterUserId?: Prisma.StringNullableWithAggregatesFilter<"SalesOrder"> | string | null
   guestCount?: Prisma.IntNullableWithAggregatesFilter<"SalesOrder"> | number | null
   customerName?: Prisma.StringNullableWithAggregatesFilter<"SalesOrder"> | string | null
@@ -832,6 +848,7 @@ export type SalesOrderCreateInput = {
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
   guestCount?: number | null
   customerName?: string | null
   tableOrderStatus?: $Enums.TableOrderStatus | null
@@ -894,6 +911,7 @@ export type SalesOrderUncheckedCreateInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -938,6 +956,7 @@ export type SalesOrderUpdateInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -1000,6 +1019,7 @@ export type SalesOrderUncheckedUpdateInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1053,6 +1073,7 @@ export type SalesOrderCreateManyInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -1090,6 +1111,7 @@ export type SalesOrderUpdateManyMutationInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -1135,6 +1157,7 @@ export type SalesOrderUncheckedUpdateManyInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1202,6 +1225,7 @@ export type SalesOrderCountOrderByAggregateInput = {
   orderType?: Prisma.SortOrder
   diningType?: Prisma.SortOrder
   tableId?: Prisma.SortOrder
+  queueNumber?: Prisma.SortOrder
   waiterUserId?: Prisma.SortOrder
   guestCount?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
@@ -1233,6 +1257,7 @@ export type SalesOrderCountOrderByAggregateInput = {
 }
 
 export type SalesOrderAvgOrderByAggregateInput = {
+  queueNumber?: Prisma.SortOrder
   guestCount?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
@@ -1266,6 +1291,7 @@ export type SalesOrderMaxOrderByAggregateInput = {
   orderType?: Prisma.SortOrder
   diningType?: Prisma.SortOrder
   tableId?: Prisma.SortOrder
+  queueNumber?: Prisma.SortOrder
   waiterUserId?: Prisma.SortOrder
   guestCount?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
@@ -1312,6 +1338,7 @@ export type SalesOrderMinOrderByAggregateInput = {
   orderType?: Prisma.SortOrder
   diningType?: Prisma.SortOrder
   tableId?: Prisma.SortOrder
+  queueNumber?: Prisma.SortOrder
   waiterUserId?: Prisma.SortOrder
   guestCount?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
@@ -1343,6 +1370,7 @@ export type SalesOrderMinOrderByAggregateInput = {
 }
 
 export type SalesOrderSumOrderByAggregateInput = {
+  queueNumber?: Prisma.SortOrder
   guestCount?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
@@ -1919,6 +1947,7 @@ export type SalesOrderCreateWithoutOrganizationInput = {
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
   guestCount?: number | null
   customerName?: string | null
   tableOrderStatus?: $Enums.TableOrderStatus | null
@@ -1979,6 +2008,7 @@ export type SalesOrderUncheckedCreateWithoutOrganizationInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -2061,6 +2091,7 @@ export type SalesOrderScalarWhereInput = {
   orderType?: Prisma.EnumSalesOrderTypeFilter<"SalesOrder"> | $Enums.SalesOrderType
   diningType?: Prisma.EnumDiningTypeNullableFilter<"SalesOrder"> | $Enums.DiningType | null
   tableId?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
+  queueNumber?: Prisma.IntNullableFilter<"SalesOrder"> | number | null
   waiterUserId?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
   guestCount?: Prisma.IntNullableFilter<"SalesOrder"> | number | null
   customerName?: Prisma.StringNullableFilter<"SalesOrder"> | string | null
@@ -2098,6 +2129,7 @@ export type SalesOrderCreateWithoutCashierInput = {
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
   guestCount?: number | null
   customerName?: string | null
   tableOrderStatus?: $Enums.TableOrderStatus | null
@@ -2158,6 +2190,7 @@ export type SalesOrderUncheckedCreateWithoutCashierInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -2212,6 +2245,7 @@ export type SalesOrderCreateWithoutWaiterInput = {
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
   guestCount?: number | null
   customerName?: string | null
   tableOrderStatus?: $Enums.TableOrderStatus | null
@@ -2273,6 +2307,7 @@ export type SalesOrderUncheckedCreateWithoutWaiterInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   guestCount?: number | null
   customerName?: string | null
   tableOrderStatus?: $Enums.TableOrderStatus | null
@@ -2358,6 +2393,7 @@ export type SalesOrderCreateWithoutOutletInput = {
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
   guestCount?: number | null
   customerName?: string | null
   tableOrderStatus?: $Enums.TableOrderStatus | null
@@ -2418,6 +2454,7 @@ export type SalesOrderUncheckedCreateWithoutOutletInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -2488,6 +2525,7 @@ export type SalesOrderCreateWithoutWarehouseInput = {
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
   guestCount?: number | null
   customerName?: string | null
   tableOrderStatus?: $Enums.TableOrderStatus | null
@@ -2548,6 +2586,7 @@ export type SalesOrderUncheckedCreateWithoutWarehouseInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -2618,6 +2657,7 @@ export type SalesOrderCreateWithoutRegisterInput = {
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
   guestCount?: number | null
   customerName?: string | null
   tableOrderStatus?: $Enums.TableOrderStatus | null
@@ -2678,6 +2718,7 @@ export type SalesOrderUncheckedCreateWithoutRegisterInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -2748,6 +2789,7 @@ export type SalesOrderCreateWithoutCustomerInput = {
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
   guestCount?: number | null
   customerName?: string | null
   tableOrderStatus?: $Enums.TableOrderStatus | null
@@ -2808,6 +2850,7 @@ export type SalesOrderUncheckedCreateWithoutCustomerInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -2878,6 +2921,7 @@ export type SalesOrderCreateWithoutSalesChannelInput = {
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
   guestCount?: number | null
   customerName?: string | null
   tableOrderStatus?: $Enums.TableOrderStatus | null
@@ -2938,6 +2982,7 @@ export type SalesOrderUncheckedCreateWithoutSalesChannelInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -3008,6 +3053,7 @@ export type SalesOrderCreateWithoutPosSessionInput = {
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
   guestCount?: number | null
   customerName?: string | null
   tableOrderStatus?: $Enums.TableOrderStatus | null
@@ -3068,6 +3114,7 @@ export type SalesOrderUncheckedCreateWithoutPosSessionInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -3138,6 +3185,7 @@ export type SalesOrderCreateWithoutLinesInput = {
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
   guestCount?: number | null
   customerName?: string | null
   tableOrderStatus?: $Enums.TableOrderStatus | null
@@ -3199,6 +3247,7 @@ export type SalesOrderUncheckedCreateWithoutLinesInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -3258,6 +3307,7 @@ export type SalesOrderUpdateWithoutLinesInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -3319,6 +3369,7 @@ export type SalesOrderUncheckedUpdateWithoutLinesInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3362,6 +3413,7 @@ export type SalesOrderCreateWithoutInvoicesInput = {
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
   guestCount?: number | null
   customerName?: string | null
   tableOrderStatus?: $Enums.TableOrderStatus | null
@@ -3423,6 +3475,7 @@ export type SalesOrderUncheckedCreateWithoutInvoicesInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -3482,6 +3535,7 @@ export type SalesOrderUpdateWithoutInvoicesInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -3543,6 +3597,7 @@ export type SalesOrderUncheckedUpdateWithoutInvoicesInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3586,6 +3641,7 @@ export type SalesOrderCreateWithoutPaymentsInput = {
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
   guestCount?: number | null
   customerName?: string | null
   tableOrderStatus?: $Enums.TableOrderStatus | null
@@ -3647,6 +3703,7 @@ export type SalesOrderUncheckedCreateWithoutPaymentsInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -3706,6 +3763,7 @@ export type SalesOrderUpdateWithoutPaymentsInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -3767,6 +3825,7 @@ export type SalesOrderUncheckedUpdateWithoutPaymentsInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3810,6 +3869,7 @@ export type SalesOrderCreateWithoutReturnsInput = {
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
   guestCount?: number | null
   customerName?: string | null
   tableOrderStatus?: $Enums.TableOrderStatus | null
@@ -3871,6 +3931,7 @@ export type SalesOrderUncheckedCreateWithoutReturnsInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -3930,6 +3991,7 @@ export type SalesOrderUpdateWithoutReturnsInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -3991,6 +4053,7 @@ export type SalesOrderUncheckedUpdateWithoutReturnsInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4034,6 +4097,7 @@ export type SalesOrderCreateWithoutPromotionUsagesInput = {
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
   guestCount?: number | null
   customerName?: string | null
   tableOrderStatus?: $Enums.TableOrderStatus | null
@@ -4095,6 +4159,7 @@ export type SalesOrderUncheckedCreateWithoutPromotionUsagesInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -4154,6 +4219,7 @@ export type SalesOrderUpdateWithoutPromotionUsagesInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -4215,6 +4281,7 @@ export type SalesOrderUncheckedUpdateWithoutPromotionUsagesInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4258,6 +4325,7 @@ export type SalesOrderCreateWithoutLoyaltyLedgersInput = {
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
   guestCount?: number | null
   customerName?: string | null
   tableOrderStatus?: $Enums.TableOrderStatus | null
@@ -4319,6 +4387,7 @@ export type SalesOrderUncheckedCreateWithoutLoyaltyLedgersInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -4378,6 +4447,7 @@ export type SalesOrderUpdateWithoutLoyaltyLedgersInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -4439,6 +4509,7 @@ export type SalesOrderUncheckedUpdateWithoutLoyaltyLedgersInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4482,6 +4553,7 @@ export type SalesOrderCreateWithoutTableInput = {
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
   guestCount?: number | null
   customerName?: string | null
   tableOrderStatus?: $Enums.TableOrderStatus | null
@@ -4542,6 +4614,7 @@ export type SalesOrderUncheckedCreateWithoutTableInput = {
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -4612,6 +4685,7 @@ export type SalesOrderCreateWithoutKitchenTicketsInput = {
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
   guestCount?: number | null
   customerName?: string | null
   tableOrderStatus?: $Enums.TableOrderStatus | null
@@ -4673,6 +4747,7 @@ export type SalesOrderUncheckedCreateWithoutKitchenTicketsInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -4732,6 +4807,7 @@ export type SalesOrderUpdateWithoutKitchenTicketsInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -4793,6 +4869,7 @@ export type SalesOrderUncheckedUpdateWithoutKitchenTicketsInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4844,6 +4921,7 @@ export type SalesOrderCreateManyOrganizationInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -4881,6 +4959,7 @@ export type SalesOrderUpdateWithoutOrganizationInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -4941,6 +5020,7 @@ export type SalesOrderUncheckedUpdateWithoutOrganizationInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4993,6 +5073,7 @@ export type SalesOrderUncheckedUpdateManyWithoutOrganizationInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5038,6 +5119,7 @@ export type SalesOrderCreateManyCashierInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -5084,6 +5166,7 @@ export type SalesOrderCreateManyWaiterInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   guestCount?: number | null
   customerName?: string | null
   tableOrderStatus?: $Enums.TableOrderStatus | null
@@ -5120,6 +5203,7 @@ export type SalesOrderUpdateWithoutCashierInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -5180,6 +5264,7 @@ export type SalesOrderUncheckedUpdateWithoutCashierInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5232,6 +5317,7 @@ export type SalesOrderUncheckedUpdateManyWithoutCashierInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5269,6 +5355,7 @@ export type SalesOrderUpdateWithoutWaiterInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -5330,6 +5417,7 @@ export type SalesOrderUncheckedUpdateWithoutWaiterInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -5382,6 +5470,7 @@ export type SalesOrderUncheckedUpdateManyWithoutWaiterInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -5426,6 +5515,7 @@ export type SalesOrderCreateManyOutletInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -5463,6 +5553,7 @@ export type SalesOrderUpdateWithoutOutletInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -5523,6 +5614,7 @@ export type SalesOrderUncheckedUpdateWithoutOutletInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5575,6 +5667,7 @@ export type SalesOrderUncheckedUpdateManyWithoutOutletInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5620,6 +5713,7 @@ export type SalesOrderCreateManyWarehouseInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -5657,6 +5751,7 @@ export type SalesOrderUpdateWithoutWarehouseInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -5717,6 +5812,7 @@ export type SalesOrderUncheckedUpdateWithoutWarehouseInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5769,6 +5865,7 @@ export type SalesOrderUncheckedUpdateManyWithoutWarehouseInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5814,6 +5911,7 @@ export type SalesOrderCreateManyRegisterInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -5851,6 +5949,7 @@ export type SalesOrderUpdateWithoutRegisterInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -5911,6 +6010,7 @@ export type SalesOrderUncheckedUpdateWithoutRegisterInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5963,6 +6063,7 @@ export type SalesOrderUncheckedUpdateManyWithoutRegisterInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6008,6 +6109,7 @@ export type SalesOrderCreateManyCustomerInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -6045,6 +6147,7 @@ export type SalesOrderUpdateWithoutCustomerInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -6105,6 +6208,7 @@ export type SalesOrderUncheckedUpdateWithoutCustomerInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6157,6 +6261,7 @@ export type SalesOrderUncheckedUpdateManyWithoutCustomerInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6202,6 +6307,7 @@ export type SalesOrderCreateManySalesChannelInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -6239,6 +6345,7 @@ export type SalesOrderUpdateWithoutSalesChannelInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -6299,6 +6406,7 @@ export type SalesOrderUncheckedUpdateWithoutSalesChannelInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6351,6 +6459,7 @@ export type SalesOrderUncheckedUpdateManyWithoutSalesChannelInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6396,6 +6505,7 @@ export type SalesOrderCreateManyPosSessionInput = {
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
   tableId?: string | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -6433,6 +6543,7 @@ export type SalesOrderUpdateWithoutPosSessionInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -6493,6 +6604,7 @@ export type SalesOrderUncheckedUpdateWithoutPosSessionInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6545,6 +6657,7 @@ export type SalesOrderUncheckedUpdateManyWithoutPosSessionInput = {
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
   tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6590,6 +6703,7 @@ export type SalesOrderCreateManyTableInput = {
   status?: $Enums.SalesOrderStatus
   orderType?: $Enums.SalesOrderType
   diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
   waiterUserId?: string | null
   guestCount?: number | null
   customerName?: string | null
@@ -6627,6 +6741,7 @@ export type SalesOrderUpdateWithoutTableInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
@@ -6687,6 +6802,7 @@ export type SalesOrderUncheckedUpdateWithoutTableInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6739,6 +6855,7 @@ export type SalesOrderUncheckedUpdateManyWithoutTableInput = {
   status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
   orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
   diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6870,6 +6987,7 @@ export type SalesOrderSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   orderType?: boolean
   diningType?: boolean
   tableId?: boolean
+  queueNumber?: boolean
   waiterUserId?: boolean
   guestCount?: boolean
   customerName?: boolean
@@ -6936,6 +7054,7 @@ export type SalesOrderSelectScalar = {
   orderType?: boolean
   diningType?: boolean
   tableId?: boolean
+  queueNumber?: boolean
   waiterUserId?: boolean
   guestCount?: boolean
   customerName?: boolean
@@ -6966,7 +7085,7 @@ export type SalesOrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SalesOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "warehouseId" | "registerId" | "posSessionId" | "cashierUserId" | "customerId" | "salesChannelId" | "orderNumber" | "orderDate" | "status" | "orderType" | "diningType" | "tableId" | "waiterUserId" | "guestCount" | "customerName" | "tableOrderStatus" | "subtotal" | "discountAmount" | "serviceChargeAmount" | "packagingFeeAmount" | "taxAmount" | "roundingAmount" | "totalAmount" | "paidAmount" | "changeAmount" | "voucherCode" | "loyaltyPointsRedeemed" | "loyaltyDiscountAmount" | "loyaltyPointsEarned" | "paymentStatus" | "notes" | "receiptPrintCount" | "voidReason" | "voidedById" | "ratingScore" | "ratingFeedback" | "ratingTags" | "ratingCreatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["salesOrder"]>
+export type SalesOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "warehouseId" | "registerId" | "posSessionId" | "cashierUserId" | "customerId" | "salesChannelId" | "orderNumber" | "orderDate" | "status" | "orderType" | "diningType" | "tableId" | "queueNumber" | "waiterUserId" | "guestCount" | "customerName" | "tableOrderStatus" | "subtotal" | "discountAmount" | "serviceChargeAmount" | "packagingFeeAmount" | "taxAmount" | "roundingAmount" | "totalAmount" | "paidAmount" | "changeAmount" | "voucherCode" | "loyaltyPointsRedeemed" | "loyaltyDiscountAmount" | "loyaltyPointsEarned" | "paymentStatus" | "notes" | "receiptPrintCount" | "voidReason" | "voidedById" | "ratingScore" | "ratingFeedback" | "ratingTags" | "ratingCreatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["salesOrder"]>
 export type SalesOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
@@ -7025,6 +7144,7 @@ export type $SalesOrderPayload<ExtArgs extends runtime.Types.Extensions.Internal
     orderType: $Enums.SalesOrderType
     diningType: $Enums.DiningType | null
     tableId: string | null
+    queueNumber: number | null
     waiterUserId: string | null
     guestCount: number | null
     customerName: string | null
@@ -7454,6 +7574,7 @@ export interface SalesOrderFieldRefs {
   readonly orderType: Prisma.FieldRef<"SalesOrder", 'SalesOrderType'>
   readonly diningType: Prisma.FieldRef<"SalesOrder", 'DiningType'>
   readonly tableId: Prisma.FieldRef<"SalesOrder", 'String'>
+  readonly queueNumber: Prisma.FieldRef<"SalesOrder", 'Int'>
   readonly waiterUserId: Prisma.FieldRef<"SalesOrder", 'String'>
   readonly guestCount: Prisma.FieldRef<"SalesOrder", 'Int'>
   readonly customerName: Prisma.FieldRef<"SalesOrder", 'String'>

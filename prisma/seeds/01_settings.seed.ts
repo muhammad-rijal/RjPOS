@@ -169,7 +169,8 @@ export async function seedSettings(prisma: PrismaClient, organizationId: string)
       name: 'Waiter / Pramusaji Restoran',
       permissions: [
         'pos.view', 'pos.session.view', 'pos.cart.manage', 'pos.waiter.order', 'pos.table_order.manage',
-        'restaurant.tables.view', 'restaurant.table.view', 'restaurant.kds.view', 'restaurant.reservations.view', 'restaurant.reservations.manage',
+        'restaurant.tables.view', 'restaurant.tables.manage', 'restaurant.table.view', 'restaurant.table.manage',
+        'restaurant.kds.view', 'restaurant.reservations.view', 'restaurant.reservations.manage',
         'product.view', 'customer.view', 'promotion.view',
       ],
     },

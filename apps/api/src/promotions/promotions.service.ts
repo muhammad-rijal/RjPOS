@@ -101,6 +101,9 @@ export class PromotionsService {
     if (sanitized.maxDiscountAmount !== undefined) {
       sanitized.maxDiscountAmount = sanitized.maxDiscountAmount && Number(sanitized.maxDiscountAmount) > 0 ? Number(sanitized.maxDiscountAmount) : null;
     }
+    if (sanitized.isDeliveryOnly) {
+      sanitized.applicableForDelivery = true;
+    }
     return sanitized;
   }
 
@@ -486,6 +489,72 @@ export class PromotionsService {
             rejectionReason: 'MEMBER_TIER_NOT_ELIGIBLE',
           });
           continue;
+        }
+      }
+
+      // If promo is not exclusive to specific sales channels, apply general Delivery & Restaurant Order Type rules
+      if (!promo.isChannelExclusive) {
+        // Check Delivery Eligibility for general promotions
+        const isDeliveryOrder = Boolean(context.isDelivery || context.diningType === 'DELIVERY');
+        if (isDeliveryOrder) {
+          if (!promo.applicableForDelivery && !promo.isDeliveryOnly) {
+            disqualifiedPromotions.push({
+              promotionId: promo.id,
+              promotionCode: promo.code,
+              promotionName: promo.name,
+              rejectionReason: 'DELIVERY_NOT_ELIGIBLE',
+            });
+            continue;
+          }
+
+          const deliveryChannelIds = (promo.deliveryChannelIds as string[]) || [];
+          if (deliveryChannelIds.length > 0 && context.salesChannelId) {
+            if (!deliveryChannelIds.includes(context.salesChannelId)) {
+              disqualifiedPromotions.push({
+                promotionId: promo.id,
+                promotionCode: promo.code,
+                promotionName: promo.name,
+                rejectionReason: 'DELIVERY_CHANNEL_NOT_IN_SCOPE',
+              });
+              continue;
+            }
+          }
+        }
+
+        // Check Restaurant Order Type Scope (DINE_IN vs TAKE_AWAY)
+        if (context.diningType) {
+          const restoScope = promo.restaurantOrderType || 'ALL';
+          if (context.diningType === 'DINE_IN') {
+            if (restoScope === 'TAKE_AWAY') {
+              disqualifiedPromotions.push({
+                promotionId: promo.id,
+                promotionCode: promo.code,
+                promotionName: promo.name,
+                rejectionReason: 'RESTAURANT_DINE_IN_NOT_ELIGIBLE',
+              });
+              continue;
+            }
+          } else if (context.diningType === 'TAKE_AWAY') {
+            if (restoScope === 'DINE_IN') {
+              disqualifiedPromotions.push({
+                promotionId: promo.id,
+                promotionCode: promo.code,
+                promotionName: promo.name,
+                rejectionReason: 'RESTAURANT_TAKE_AWAY_NOT_ELIGIBLE',
+              });
+              continue;
+            }
+          } else if (context.diningType === 'DELIVERY') {
+            if (restoScope === 'DINE_IN' || restoScope === 'TAKE_AWAY') {
+              disqualifiedPromotions.push({
+                promotionId: promo.id,
+                promotionCode: promo.code,
+                promotionName: promo.name,
+                rejectionReason: 'RESTAURANT_ORDER_TYPE_MISMATCH',
+              });
+              continue;
+            }
+          }
         }
       }
 

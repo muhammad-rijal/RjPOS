@@ -10,6 +10,8 @@ export interface EvaluationContext {
   customerId?: string;
   memberLevelId?: string;
   voucherCode?: string;
+  diningType?: string;
+  isDelivery?: boolean;
   subtotal: number;
   totalQuantity: number;
   excludedPromotionIds?: string[];

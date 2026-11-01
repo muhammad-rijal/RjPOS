@@ -7925,6 +7925,7 @@ export const PosCartScalarFieldEnum = {
   loyaltyDiscountAmount: 'loyaltyDiscountAmount',
   diningType: 'diningType',
   tableId: 'tableId',
+  queueNumber: 'queueNumber',
   waiterUserId: 'waiterUserId',
   guestCount: 'guestCount',
   customerName: 'customerName',
@@ -7947,6 +7948,7 @@ export const PosCartLineScalarFieldEnum = {
   quantity: 'quantity',
   unitPrice: 'unitPrice',
   packagingFee: 'packagingFee',
+  isTakeAway: 'isTakeAway',
   discountAmount: 'discountAmount',
   taxRate: 'taxRate',
   taxAmount: 'taxAmount',
@@ -7978,6 +7980,7 @@ export const SalesOrderScalarFieldEnum = {
   orderType: 'orderType',
   diningType: 'diningType',
   tableId: 'tableId',
+  queueNumber: 'queueNumber',
   waiterUserId: 'waiterUserId',
   guestCount: 'guestCount',
   customerName: 'customerName',
@@ -8022,6 +8025,7 @@ export const SalesOrderLineScalarFieldEnum = {
   quantity: 'quantity',
   unitPrice: 'unitPrice',
   packagingFee: 'packagingFee',
+  isTakeAway: 'isTakeAway',
   unitCost: 'unitCost',
   discountAmount: 'discountAmount',
   taxRate: 'taxRate',
@@ -8320,6 +8324,10 @@ export const PromotionScalarFieldEnum = {
   currentUsageCount: 'currentUsageCount',
   isChannelExclusive: 'isChannelExclusive',
   isOutletExclusive: 'isOutletExclusive',
+  restaurantOrderType: 'restaurantOrderType',
+  applicableForDelivery: 'applicableForDelivery',
+  isDeliveryOnly: 'isDeliveryOnly',
+  deliveryChannelIds: 'deliveryChannelIds',
   isCustomerTierExclusive: 'isCustomerTierExclusive',
   allowedCustomerTierIds: 'allowedCustomerTierIds',
   includedProductIds: 'includedProductIds',
@@ -9667,7 +9675,8 @@ export const PromotionOrderByRelevanceFieldEnum = {
   voucherCode: 'voucherCode',
   stackGroup: 'stackGroup',
   rewardType: 'rewardType',
-  rewardProductId: 'rewardProductId'
+  rewardProductId: 'rewardProductId',
+  restaurantOrderType: 'restaurantOrderType'
 } as const
 
 export type PromotionOrderByRelevanceFieldEnum = (typeof PromotionOrderByRelevanceFieldEnum)[keyof typeof PromotionOrderByRelevanceFieldEnum]

@@ -106,6 +106,9 @@ export type PromotionMinAggregateOutputType = {
   currentUsageCount: number | null
   isChannelExclusive: boolean | null
   isOutletExclusive: boolean | null
+  restaurantOrderType: string | null
+  applicableForDelivery: boolean | null
+  isDeliveryOnly: boolean | null
   isCustomerTierExclusive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -150,6 +153,9 @@ export type PromotionMaxAggregateOutputType = {
   currentUsageCount: number | null
   isChannelExclusive: boolean | null
   isOutletExclusive: boolean | null
+  restaurantOrderType: string | null
+  applicableForDelivery: boolean | null
+  isDeliveryOnly: boolean | null
   isCustomerTierExclusive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -196,6 +202,10 @@ export type PromotionCountAggregateOutputType = {
   currentUsageCount: number
   isChannelExclusive: number
   isOutletExclusive: number
+  restaurantOrderType: number
+  applicableForDelivery: number
+  isDeliveryOnly: number
+  deliveryChannelIds: number
   isCustomerTierExclusive: number
   allowedCustomerTierIds: number
   includedProductIds: number
@@ -289,6 +299,9 @@ export type PromotionMinAggregateInputType = {
   currentUsageCount?: true
   isChannelExclusive?: true
   isOutletExclusive?: true
+  restaurantOrderType?: true
+  applicableForDelivery?: true
+  isDeliveryOnly?: true
   isCustomerTierExclusive?: true
   createdAt?: true
   updatedAt?: true
@@ -333,6 +346,9 @@ export type PromotionMaxAggregateInputType = {
   currentUsageCount?: true
   isChannelExclusive?: true
   isOutletExclusive?: true
+  restaurantOrderType?: true
+  applicableForDelivery?: true
+  isDeliveryOnly?: true
   isCustomerTierExclusive?: true
   createdAt?: true
   updatedAt?: true
@@ -379,6 +395,10 @@ export type PromotionCountAggregateInputType = {
   currentUsageCount?: true
   isChannelExclusive?: true
   isOutletExclusive?: true
+  restaurantOrderType?: true
+  applicableForDelivery?: true
+  isDeliveryOnly?: true
+  deliveryChannelIds?: true
   isCustomerTierExclusive?: true
   allowedCustomerTierIds?: true
   includedProductIds?: true
@@ -517,6 +537,10 @@ export type PromotionGroupByOutputType = {
   currentUsageCount: number
   isChannelExclusive: boolean
   isOutletExclusive: boolean
+  restaurantOrderType: string | null
+  applicableForDelivery: boolean
+  isDeliveryOnly: boolean
+  deliveryChannelIds: runtime.JsonValue | null
   isCustomerTierExclusive: boolean
   allowedCustomerTierIds: runtime.JsonValue | null
   includedProductIds: runtime.JsonValue | null
@@ -591,6 +615,10 @@ export type PromotionWhereInput = {
   currentUsageCount?: Prisma.IntFilter<"Promotion"> | number
   isChannelExclusive?: Prisma.BoolFilter<"Promotion"> | boolean
   isOutletExclusive?: Prisma.BoolFilter<"Promotion"> | boolean
+  restaurantOrderType?: Prisma.StringNullableFilter<"Promotion"> | string | null
+  applicableForDelivery?: Prisma.BoolFilter<"Promotion"> | boolean
+  isDeliveryOnly?: Prisma.BoolFilter<"Promotion"> | boolean
+  deliveryChannelIds?: Prisma.JsonNullableFilter<"Promotion">
   isCustomerTierExclusive?: Prisma.BoolFilter<"Promotion"> | boolean
   allowedCustomerTierIds?: Prisma.JsonNullableFilter<"Promotion">
   includedProductIds?: Prisma.JsonNullableFilter<"Promotion">
@@ -647,6 +675,10 @@ export type PromotionOrderByWithRelationInput = {
   currentUsageCount?: Prisma.SortOrder
   isChannelExclusive?: Prisma.SortOrder
   isOutletExclusive?: Prisma.SortOrder
+  restaurantOrderType?: Prisma.SortOrderInput | Prisma.SortOrder
+  applicableForDelivery?: Prisma.SortOrder
+  isDeliveryOnly?: Prisma.SortOrder
+  deliveryChannelIds?: Prisma.SortOrderInput | Prisma.SortOrder
   isCustomerTierExclusive?: Prisma.SortOrder
   allowedCustomerTierIds?: Prisma.SortOrderInput | Prisma.SortOrder
   includedProductIds?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -708,6 +740,10 @@ export type PromotionWhereUniqueInput = Prisma.AtLeast<{
   currentUsageCount?: Prisma.IntFilter<"Promotion"> | number
   isChannelExclusive?: Prisma.BoolFilter<"Promotion"> | boolean
   isOutletExclusive?: Prisma.BoolFilter<"Promotion"> | boolean
+  restaurantOrderType?: Prisma.StringNullableFilter<"Promotion"> | string | null
+  applicableForDelivery?: Prisma.BoolFilter<"Promotion"> | boolean
+  isDeliveryOnly?: Prisma.BoolFilter<"Promotion"> | boolean
+  deliveryChannelIds?: Prisma.JsonNullableFilter<"Promotion">
   isCustomerTierExclusive?: Prisma.BoolFilter<"Promotion"> | boolean
   allowedCustomerTierIds?: Prisma.JsonNullableFilter<"Promotion">
   includedProductIds?: Prisma.JsonNullableFilter<"Promotion">
@@ -764,6 +800,10 @@ export type PromotionOrderByWithAggregationInput = {
   currentUsageCount?: Prisma.SortOrder
   isChannelExclusive?: Prisma.SortOrder
   isOutletExclusive?: Prisma.SortOrder
+  restaurantOrderType?: Prisma.SortOrderInput | Prisma.SortOrder
+  applicableForDelivery?: Prisma.SortOrder
+  isDeliveryOnly?: Prisma.SortOrder
+  deliveryChannelIds?: Prisma.SortOrderInput | Prisma.SortOrder
   isCustomerTierExclusive?: Prisma.SortOrder
   allowedCustomerTierIds?: Prisma.SortOrderInput | Prisma.SortOrder
   includedProductIds?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -823,6 +863,10 @@ export type PromotionScalarWhereWithAggregatesInput = {
   currentUsageCount?: Prisma.IntWithAggregatesFilter<"Promotion"> | number
   isChannelExclusive?: Prisma.BoolWithAggregatesFilter<"Promotion"> | boolean
   isOutletExclusive?: Prisma.BoolWithAggregatesFilter<"Promotion"> | boolean
+  restaurantOrderType?: Prisma.StringNullableWithAggregatesFilter<"Promotion"> | string | null
+  applicableForDelivery?: Prisma.BoolWithAggregatesFilter<"Promotion"> | boolean
+  isDeliveryOnly?: Prisma.BoolWithAggregatesFilter<"Promotion"> | boolean
+  deliveryChannelIds?: Prisma.JsonNullableWithAggregatesFilter<"Promotion">
   isCustomerTierExclusive?: Prisma.BoolWithAggregatesFilter<"Promotion"> | boolean
   allowedCustomerTierIds?: Prisma.JsonNullableWithAggregatesFilter<"Promotion">
   includedProductIds?: Prisma.JsonNullableWithAggregatesFilter<"Promotion">
@@ -873,6 +917,10 @@ export type PromotionCreateInput = {
   currentUsageCount?: number
   isChannelExclusive?: boolean
   isOutletExclusive?: boolean
+  restaurantOrderType?: string | null
+  applicableForDelivery?: boolean
+  isDeliveryOnly?: boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -929,6 +977,10 @@ export type PromotionUncheckedCreateInput = {
   currentUsageCount?: number
   isChannelExclusive?: boolean
   isOutletExclusive?: boolean
+  restaurantOrderType?: string | null
+  applicableForDelivery?: boolean
+  isDeliveryOnly?: boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -983,6 +1035,10 @@ export type PromotionUpdateInput = {
   currentUsageCount?: Prisma.IntFieldUpdateOperationsInput | number
   isChannelExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOutletExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  restaurantOrderType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicableForDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeliveryOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1039,6 +1095,10 @@ export type PromotionUncheckedUpdateInput = {
   currentUsageCount?: Prisma.IntFieldUpdateOperationsInput | number
   isChannelExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOutletExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  restaurantOrderType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicableForDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeliveryOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1094,6 +1154,10 @@ export type PromotionCreateManyInput = {
   currentUsageCount?: number
   isChannelExclusive?: boolean
   isOutletExclusive?: boolean
+  restaurantOrderType?: string | null
+  applicableForDelivery?: boolean
+  isDeliveryOnly?: boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1144,6 +1208,10 @@ export type PromotionUpdateManyMutationInput = {
   currentUsageCount?: Prisma.IntFieldUpdateOperationsInput | number
   isChannelExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOutletExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  restaurantOrderType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicableForDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeliveryOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1195,6 +1263,10 @@ export type PromotionUncheckedUpdateManyInput = {
   currentUsageCount?: Prisma.IntFieldUpdateOperationsInput | number
   isChannelExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOutletExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  restaurantOrderType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicableForDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeliveryOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1267,6 +1339,10 @@ export type PromotionCountOrderByAggregateInput = {
   currentUsageCount?: Prisma.SortOrder
   isChannelExclusive?: Prisma.SortOrder
   isOutletExclusive?: Prisma.SortOrder
+  restaurantOrderType?: Prisma.SortOrder
+  applicableForDelivery?: Prisma.SortOrder
+  isDeliveryOnly?: Prisma.SortOrder
+  deliveryChannelIds?: Prisma.SortOrder
   isCustomerTierExclusive?: Prisma.SortOrder
   allowedCustomerTierIds?: Prisma.SortOrder
   includedProductIds?: Prisma.SortOrder
@@ -1337,6 +1413,9 @@ export type PromotionMaxOrderByAggregateInput = {
   currentUsageCount?: Prisma.SortOrder
   isChannelExclusive?: Prisma.SortOrder
   isOutletExclusive?: Prisma.SortOrder
+  restaurantOrderType?: Prisma.SortOrder
+  applicableForDelivery?: Prisma.SortOrder
+  isDeliveryOnly?: Prisma.SortOrder
   isCustomerTierExclusive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1381,6 +1460,9 @@ export type PromotionMinOrderByAggregateInput = {
   currentUsageCount?: Prisma.SortOrder
   isChannelExclusive?: Prisma.SortOrder
   isOutletExclusive?: Prisma.SortOrder
+  restaurantOrderType?: Prisma.SortOrder
+  applicableForDelivery?: Prisma.SortOrder
+  isDeliveryOnly?: Prisma.SortOrder
   isCustomerTierExclusive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1566,6 +1648,10 @@ export type PromotionCreateWithoutOrganizationInput = {
   currentUsageCount?: number
   isChannelExclusive?: boolean
   isOutletExclusive?: boolean
+  restaurantOrderType?: string | null
+  applicableForDelivery?: boolean
+  isDeliveryOnly?: boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1620,6 +1706,10 @@ export type PromotionUncheckedCreateWithoutOrganizationInput = {
   currentUsageCount?: number
   isChannelExclusive?: boolean
   isOutletExclusive?: boolean
+  restaurantOrderType?: string | null
+  applicableForDelivery?: boolean
+  isDeliveryOnly?: boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1704,6 +1794,10 @@ export type PromotionScalarWhereInput = {
   currentUsageCount?: Prisma.IntFilter<"Promotion"> | number
   isChannelExclusive?: Prisma.BoolFilter<"Promotion"> | boolean
   isOutletExclusive?: Prisma.BoolFilter<"Promotion"> | boolean
+  restaurantOrderType?: Prisma.StringNullableFilter<"Promotion"> | string | null
+  applicableForDelivery?: Prisma.BoolFilter<"Promotion"> | boolean
+  isDeliveryOnly?: Prisma.BoolFilter<"Promotion"> | boolean
+  deliveryChannelIds?: Prisma.JsonNullableFilter<"Promotion">
   isCustomerTierExclusive?: Prisma.BoolFilter<"Promotion"> | boolean
   allowedCustomerTierIds?: Prisma.JsonNullableFilter<"Promotion">
   includedProductIds?: Prisma.JsonNullableFilter<"Promotion">
@@ -1754,6 +1848,10 @@ export type PromotionCreateWithoutChannelScopesInput = {
   currentUsageCount?: number
   isChannelExclusive?: boolean
   isOutletExclusive?: boolean
+  restaurantOrderType?: string | null
+  applicableForDelivery?: boolean
+  isDeliveryOnly?: boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1809,6 +1907,10 @@ export type PromotionUncheckedCreateWithoutChannelScopesInput = {
   currentUsageCount?: number
   isChannelExclusive?: boolean
   isOutletExclusive?: boolean
+  restaurantOrderType?: string | null
+  applicableForDelivery?: boolean
+  isDeliveryOnly?: boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1878,6 +1980,10 @@ export type PromotionUpdateWithoutChannelScopesInput = {
   currentUsageCount?: Prisma.IntFieldUpdateOperationsInput | number
   isChannelExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOutletExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  restaurantOrderType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicableForDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeliveryOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1933,6 +2039,10 @@ export type PromotionUncheckedUpdateWithoutChannelScopesInput = {
   currentUsageCount?: Prisma.IntFieldUpdateOperationsInput | number
   isChannelExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOutletExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  restaurantOrderType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicableForDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeliveryOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1986,6 +2096,10 @@ export type PromotionCreateWithoutOutletScopesInput = {
   currentUsageCount?: number
   isChannelExclusive?: boolean
   isOutletExclusive?: boolean
+  restaurantOrderType?: string | null
+  applicableForDelivery?: boolean
+  isDeliveryOnly?: boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2041,6 +2155,10 @@ export type PromotionUncheckedCreateWithoutOutletScopesInput = {
   currentUsageCount?: number
   isChannelExclusive?: boolean
   isOutletExclusive?: boolean
+  restaurantOrderType?: string | null
+  applicableForDelivery?: boolean
+  isDeliveryOnly?: boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2110,6 +2228,10 @@ export type PromotionUpdateWithoutOutletScopesInput = {
   currentUsageCount?: Prisma.IntFieldUpdateOperationsInput | number
   isChannelExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOutletExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  restaurantOrderType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicableForDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeliveryOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2165,6 +2287,10 @@ export type PromotionUncheckedUpdateWithoutOutletScopesInput = {
   currentUsageCount?: Prisma.IntFieldUpdateOperationsInput | number
   isChannelExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOutletExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  restaurantOrderType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicableForDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeliveryOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2218,6 +2344,10 @@ export type PromotionCreateWithoutTiersInput = {
   currentUsageCount?: number
   isChannelExclusive?: boolean
   isOutletExclusive?: boolean
+  restaurantOrderType?: string | null
+  applicableForDelivery?: boolean
+  isDeliveryOnly?: boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2273,6 +2403,10 @@ export type PromotionUncheckedCreateWithoutTiersInput = {
   currentUsageCount?: number
   isChannelExclusive?: boolean
   isOutletExclusive?: boolean
+  restaurantOrderType?: string | null
+  applicableForDelivery?: boolean
+  isDeliveryOnly?: boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2342,6 +2476,10 @@ export type PromotionUpdateWithoutTiersInput = {
   currentUsageCount?: Prisma.IntFieldUpdateOperationsInput | number
   isChannelExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOutletExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  restaurantOrderType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicableForDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeliveryOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2397,6 +2535,10 @@ export type PromotionUncheckedUpdateWithoutTiersInput = {
   currentUsageCount?: Prisma.IntFieldUpdateOperationsInput | number
   isChannelExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOutletExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  restaurantOrderType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicableForDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeliveryOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2450,6 +2592,10 @@ export type PromotionCreateWithoutUsagesInput = {
   currentUsageCount?: number
   isChannelExclusive?: boolean
   isOutletExclusive?: boolean
+  restaurantOrderType?: string | null
+  applicableForDelivery?: boolean
+  isDeliveryOnly?: boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2505,6 +2651,10 @@ export type PromotionUncheckedCreateWithoutUsagesInput = {
   currentUsageCount?: number
   isChannelExclusive?: boolean
   isOutletExclusive?: boolean
+  restaurantOrderType?: string | null
+  applicableForDelivery?: boolean
+  isDeliveryOnly?: boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2574,6 +2724,10 @@ export type PromotionUpdateWithoutUsagesInput = {
   currentUsageCount?: Prisma.IntFieldUpdateOperationsInput | number
   isChannelExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOutletExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  restaurantOrderType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicableForDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeliveryOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2629,6 +2783,10 @@ export type PromotionUncheckedUpdateWithoutUsagesInput = {
   currentUsageCount?: Prisma.IntFieldUpdateOperationsInput | number
   isChannelExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOutletExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  restaurantOrderType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicableForDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeliveryOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2682,6 +2840,10 @@ export type PromotionCreateManyOrganizationInput = {
   currentUsageCount?: number
   isChannelExclusive?: boolean
   isOutletExclusive?: boolean
+  restaurantOrderType?: string | null
+  applicableForDelivery?: boolean
+  isDeliveryOnly?: boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2732,6 +2894,10 @@ export type PromotionUpdateWithoutOrganizationInput = {
   currentUsageCount?: Prisma.IntFieldUpdateOperationsInput | number
   isChannelExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOutletExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  restaurantOrderType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicableForDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeliveryOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2786,6 +2952,10 @@ export type PromotionUncheckedUpdateWithoutOrganizationInput = {
   currentUsageCount?: Prisma.IntFieldUpdateOperationsInput | number
   isChannelExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOutletExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  restaurantOrderType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicableForDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeliveryOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2840,6 +3010,10 @@ export type PromotionUncheckedUpdateManyWithoutOrganizationInput = {
   currentUsageCount?: Prisma.IntFieldUpdateOperationsInput | number
   isChannelExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isOutletExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  restaurantOrderType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicableForDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeliveryOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isCustomerTierExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2949,6 +3123,10 @@ export type PromotionSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   currentUsageCount?: boolean
   isChannelExclusive?: boolean
   isOutletExclusive?: boolean
+  restaurantOrderType?: boolean
+  applicableForDelivery?: boolean
+  isDeliveryOnly?: boolean
+  deliveryChannelIds?: boolean
   isCustomerTierExclusive?: boolean
   allowedCustomerTierIds?: boolean
   includedProductIds?: boolean
@@ -3008,6 +3186,10 @@ export type PromotionSelectScalar = {
   currentUsageCount?: boolean
   isChannelExclusive?: boolean
   isOutletExclusive?: boolean
+  restaurantOrderType?: boolean
+  applicableForDelivery?: boolean
+  isDeliveryOnly?: boolean
+  deliveryChannelIds?: boolean
   isCustomerTierExclusive?: boolean
   allowedCustomerTierIds?: boolean
   includedProductIds?: boolean
@@ -3018,7 +3200,7 @@ export type PromotionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PromotionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "voucherCode" | "isVoucher" | "type" | "status" | "priority" | "stackingMode" | "stackGroup" | "ignoreOtherPromo" | "isMultiple" | "startDate" | "endDate" | "applyTarget" | "discountValue" | "maxDiscountAmount" | "minSpendAmount" | "minQuantity" | "buyQty" | "getQty" | "getDiscountPercent" | "rewardType" | "rewardProductId" | "domainConditions" | "targetCategoryIds" | "minCategorySpend" | "minCategoryQty" | "usageLimitGlobal" | "usageLimitPerCustomer" | "usageLimitPerDay" | "usageLimitPerWeek" | "usageLimitPerMonth" | "usageLimitPerYear" | "usageLimitPerCustomerPerDay" | "currentUsageCount" | "isChannelExclusive" | "isOutletExclusive" | "isCustomerTierExclusive" | "allowedCustomerTierIds" | "includedProductIds" | "excludedProductIds" | "includedCategoryIds" | "excludedCategoryIds" | "createdAt" | "updatedAt", ExtArgs["result"]["promotion"]>
+export type PromotionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "voucherCode" | "isVoucher" | "type" | "status" | "priority" | "stackingMode" | "stackGroup" | "ignoreOtherPromo" | "isMultiple" | "startDate" | "endDate" | "applyTarget" | "discountValue" | "maxDiscountAmount" | "minSpendAmount" | "minQuantity" | "buyQty" | "getQty" | "getDiscountPercent" | "rewardType" | "rewardProductId" | "domainConditions" | "targetCategoryIds" | "minCategorySpend" | "minCategoryQty" | "usageLimitGlobal" | "usageLimitPerCustomer" | "usageLimitPerDay" | "usageLimitPerWeek" | "usageLimitPerMonth" | "usageLimitPerYear" | "usageLimitPerCustomerPerDay" | "currentUsageCount" | "isChannelExclusive" | "isOutletExclusive" | "restaurantOrderType" | "applicableForDelivery" | "isDeliveryOnly" | "deliveryChannelIds" | "isCustomerTierExclusive" | "allowedCustomerTierIds" | "includedProductIds" | "excludedProductIds" | "includedCategoryIds" | "excludedCategoryIds" | "createdAt" | "updatedAt", ExtArgs["result"]["promotion"]>
 export type PromotionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   channelScopes?: boolean | Prisma.Promotion$channelScopesArgs<ExtArgs>
@@ -3078,6 +3260,10 @@ export type $PromotionPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     currentUsageCount: number
     isChannelExclusive: boolean
     isOutletExclusive: boolean
+    restaurantOrderType: string | null
+    applicableForDelivery: boolean
+    isDeliveryOnly: boolean
+    deliveryChannelIds: runtime.JsonValue | null
     isCustomerTierExclusive: boolean
     allowedCustomerTierIds: runtime.JsonValue | null
     includedProductIds: runtime.JsonValue | null
@@ -3500,6 +3686,10 @@ export interface PromotionFieldRefs {
   readonly currentUsageCount: Prisma.FieldRef<"Promotion", 'Int'>
   readonly isChannelExclusive: Prisma.FieldRef<"Promotion", 'Boolean'>
   readonly isOutletExclusive: Prisma.FieldRef<"Promotion", 'Boolean'>
+  readonly restaurantOrderType: Prisma.FieldRef<"Promotion", 'String'>
+  readonly applicableForDelivery: Prisma.FieldRef<"Promotion", 'Boolean'>
+  readonly isDeliveryOnly: Prisma.FieldRef<"Promotion", 'Boolean'>
+  readonly deliveryChannelIds: Prisma.FieldRef<"Promotion", 'Json'>
   readonly isCustomerTierExclusive: Prisma.FieldRef<"Promotion", 'Boolean'>
   readonly allowedCustomerTierIds: Prisma.FieldRef<"Promotion", 'Json'>
   readonly includedProductIds: Prisma.FieldRef<"Promotion", 'Json'>

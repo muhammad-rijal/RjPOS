@@ -20,6 +20,7 @@ import {
   UpdateCartLineDto,
   UpdateCartRestaurantContextDto,
 } from './pos.dto';
+import { getStartAndEndOfDayInTimezone, DEFAULT_OUTLET_TIMEZONE } from '../common/timezone.util';
 
 @Injectable()
 export class PosCartService {
@@ -64,7 +65,7 @@ export class PosCartService {
     }
 
     // 2. Look for existing ACTIVE cart for this session & user (or session if shared in restaurant)
-    const existingCart = await this.db.posCart.findFirst({
+    const activeCarts = await this.db.posCart.findMany({
       where: {
         organizationId,
         posSessionId,
@@ -87,20 +88,36 @@ export class PosCartService {
         table: { include: { section: true } },
         waiter: { select: { id: true, displayName: true, email: true } },
       },
+      orderBy: { updatedAt: 'desc' },
     });
 
-    if (existingCart) {
-      return this.formatCartResponse(existingCart);
+    if (activeCarts.length > 0) {
+      const existingCart = activeCarts[0];
+      // Clean up duplicate older active carts if any
+      if (activeCarts.length > 1) {
+        for (let i = 1; i < activeCarts.length; i++) {
+          const duplicate = activeCarts[i];
+          if (!duplicate) continue;
+          if (duplicate.lines.length === 0 && !duplicate.tableId) {
+            await this.db.posCart.delete({ where: { id: duplicate.id } }).catch(() => {});
+          } else {
+            await this.db.posCart.update({ where: { id: duplicate.id }, data: { status: 'HOLD' } }).catch(() => {});
+          }
+        }
+      }
+      return this.formatCartResponse(existingCart!);
     }
 
     // 3. Create new cart
-    const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const outlet = await this.db.outlet.findFirst({
+      where: { id: session.outletId, organizationId },
+      select: { timezone: true },
+    });
+    const { startOfDay, dateStr } = getStartAndEndOfDayInTimezone(new Date(), outlet?.timezone || DEFAULT_OUTLET_TIMEZONE);
     const cartCount = await this.db.posCart.count({
       where: {
         organizationId,
-        createdAt: {
-          gte: new Date(new Date().setHours(0, 0, 0, 0)),
-        },
+        createdAt: { gte: startOfDay },
       },
     });
     const cartNumber = `CART-${dateStr}-${(cartCount + 1).toString().padStart(4, '0')}`;
@@ -193,7 +210,10 @@ export class PosCartService {
     if (dto.productId) {
       product = await this.db.product.findFirst({
         where: { id: dto.productId, organizationId, isArchived: false },
-        include: { baseUom: true },
+        include: {
+          baseUom: true,
+          bomParent: { include: { items: { include: { product: { include: { stockBalances: true } } } } } },
+        },
       });
       if (dto.variantId) {
         resolvedVariant = await this.db.productVariant.findFirst({
@@ -203,12 +223,15 @@ export class PosCartService {
     } else if (dto.barcode) {
       product = await this.db.product.findFirst({
         where: { barcode: dto.barcode, organizationId, isArchived: false },
-        include: { baseUom: true },
+        include: {
+          baseUom: true,
+          bomParent: { include: { items: { include: { product: { include: { stockBalances: true } } } } } },
+        },
       });
       if (!product) {
         resolvedVariant = await this.db.productVariant.findFirst({
           where: { barcode: dto.barcode, organizationId, isActive: true },
-          include: { product: { include: { baseUom: true } } },
+          include: { product: { include: { baseUom: true, bomParent: { include: { items: { include: { product: { include: { stockBalances: true } } } } } } } } },
         });
         if (resolvedVariant) {
           product = resolvedVariant.product;
@@ -217,12 +240,15 @@ export class PosCartService {
     } else if (dto.sku) {
       product = await this.db.product.findFirst({
         where: { sku: dto.sku, organizationId, isArchived: false },
-        include: { baseUom: true },
+        include: {
+          baseUom: true,
+          bomParent: { include: { items: { include: { product: { include: { stockBalances: true } } } } } },
+        },
       });
       if (!product) {
         resolvedVariant = await this.db.productVariant.findFirst({
           where: { sku: dto.sku, organizationId, isActive: true },
-          include: { product: { include: { baseUom: true } } },
+          include: { product: { include: { baseUom: true, bomParent: { include: { items: { include: { product: { include: { stockBalances: true } } } } } } } } },
         });
         if (resolvedVariant) {
           product = resolvedVariant.product;
@@ -243,13 +269,22 @@ export class PosCartService {
       where: {
         outletId: cart.outletId,
         productId: product.id,
-        variantId: resolvedVariantId,
       },
     });
     if (outletPriceOverride?.isSoldOut) {
       throw new BadRequestException(
         `Menu "${product.name}" sedang HABIS (86 / Sold Out) di cabang ini dan tidak dapat dipesan.`,
       );
+    }
+
+    let variantOutletPrice = null;
+    if (resolvedVariantId) {
+      variantOutletPrice = await this.db.productVariantOutletPrice.findFirst({
+        where: {
+          outletId: cart.outletId,
+          variantId: resolvedVariantId,
+        },
+      });
     }
 
     if (dto.parentLineId) {
@@ -267,7 +302,12 @@ export class PosCartService {
       _max: { batchRound: true },
     });
     const nextBatchRound = (sentLinesAgg._max.batchRound || 0) + 1;
-    const unitPackagingFee = Number(product.takeawayPackagingFee || 0);
+    const isCartTakeAway = cart.diningType === 'TAKE_AWAY' || cart.diningType === 'DELIVERY';
+    const isLineTakeAway = Boolean(dto.isTakeAway || isCartTakeAway);
+    const unitPackagingFee = isLineTakeAway ? Number(product.takeawayPackagingFee || 0) : 0;
+    const resolvedKitchenNotes = dto.isTakeAway
+      ? (dto.kitchenNotes && !dto.kitchenNotes.includes('[BUNGKUS') ? `[BUNGKUS / TAKE-AWAY] ${dto.kitchenNotes}` : (dto.kitchenNotes || '[BUNGKUS / TAKE-AWAY]'))
+      : (dto.kitchenNotes ?? null);
 
     if (product.hasVariants && !resolvedVariantId) {
       const activeVariantsCount = await this.db.productVariant.count({
@@ -310,9 +350,33 @@ export class PosCartService {
 
     const isLotManaged = (product.isLotTracked || lotBalances.length > 0) && (product.type === 'STORABLE' || product.type === 'COMBO');
 
+    const hasActiveKitBom = Boolean(
+      (product as any).bomParent && (product as any).bomParent.bomType === 'KIT' && (product as any).bomParent.isActive
+    );
+
+    // Validate raw ingredients availability for active KiT BoM
+    if (hasActiveKitBom && (product as any).bomParent?.items) {
+      const kitBom = (product as any).bomParent;
+      const yieldQty = Number(kitBom.yieldQuantity || 1);
+      const batchBottlenecks = kitBom.items.map((bi: any) => {
+        const rawBalances = bi.product?.stockBalances || [];
+        const rawAvail = rawBalances
+          .filter((b: any) => b.warehouseId === cart.warehouseId)
+          .reduce((s: number, b: any) => s + (b.qtyAvailable ?? b.qtyOnHand ?? 0), 0);
+        const reqQty = Number(bi.quantity || 1);
+        return reqQty > 0 ? Math.floor(rawAvail / reqQty) : 0;
+      });
+      const estimatedPortions = Math.max(0, Math.min(...batchBottlenecks)) * yieldQty;
+      if (estimatedPortions < quantity) {
+        throw new BadRequestException(
+          `Bahan baku untuk menu "${product.name}" tidak mencukupi (Tersisa: ${estimatedPortions} porsi, Diminta: ${quantity} porsi).`,
+        );
+      }
+    }
+
     if (dto.lotId) {
       // 1. Specific lot requested by cashier
-      if (product.type === 'STORABLE' || product.type === 'COMBO') {
+      if (!hasActiveKitBom && (product.type === 'STORABLE' || product.type === 'COMBO')) {
         await this.inventoryService.reserveStock(organizationId, cashierUserId, {
           warehouseId: cart.warehouseId,
           productId: product.id,
@@ -332,9 +396,14 @@ export class PosCartService {
       });
 
       const discountAmount = dto.discountAmount ?? 0;
-      const unitPrice = outletPriceOverride
+      const baseProductPrice = Number(product.baseSellingPrice || 0);
+      const unitPrice = variantOutletPrice?.sellingPrice != null
+        ? Math.max(0, Number(variantOutletPrice.sellingPrice))
+        : outletPriceOverride?.sellingPrice != null
         ? Math.max(0, Number(outletPriceOverride.sellingPrice) + variantExtraPrice)
-        : Math.max(0, pricing.unitPriceWithMarkup + variantExtraPrice);
+        : pricing?.unitPriceWithMarkup != null && pricing.unitPriceWithMarkup > 0
+        ? Math.max(0, pricing.unitPriceWithMarkup + variantExtraPrice)
+        : Math.max(0, baseProductPrice + variantExtraPrice);
       const lineSubtotal = Math.max(0, unitPrice * quantity - discountAmount);
       const taxAmount = pricing.taxRate > 0 ? lineSubtotal * (pricing.taxRate / 100) : 0;
 
@@ -347,6 +416,7 @@ export class PosCartService {
           uomId,
           kitchenStatus: 'UNSENT',
           parentLineId: dto.parentLineId ?? null,
+          isTakeAway: dto.isTakeAway ?? false,
         },
       });
 
@@ -365,9 +435,10 @@ export class PosCartService {
             taxRate: pricing.taxRate,
             taxAmount: updatedTax,
             subtotal: updatedSubtotal,
+            isTakeAway: dto.isTakeAway ?? false,
             packagingFee: unitPackagingFee * updatedQty,
             notes: dto.notes ?? existingLine.notes,
-            kitchenNotes: dto.kitchenNotes ?? existingLine.kitchenNotes,
+            kitchenNotes: resolvedKitchenNotes ?? existingLine.kitchenNotes,
           },
         });
       } else {
@@ -385,9 +456,10 @@ export class PosCartService {
             taxRate: pricing.taxRate,
             taxAmount,
             subtotal: lineSubtotal,
+            isTakeAway: dto.isTakeAway ?? false,
             packagingFee: unitPackagingFee * quantity,
             kitchenStatus: 'UNSENT',
-            kitchenNotes: dto.kitchenNotes ?? null,
+            kitchenNotes: resolvedKitchenNotes,
             batchRound: nextBatchRound,
             notes: dto.notes ?? null,
           },
@@ -426,9 +498,14 @@ export class PosCartService {
         });
 
         const discountAmount = dto.discountAmount ? (dto.discountAmount * (alloc.qtyAllocated / qtyInBase)) : 0;
-        const unitPrice = outletPriceOverride
+        const baseProductPrice = Number(product.baseSellingPrice || 0);
+        const unitPrice = variantOutletPrice?.sellingPrice != null
+          ? Math.max(0, Number(variantOutletPrice.sellingPrice))
+          : outletPriceOverride?.sellingPrice != null
           ? Math.max(0, Number(outletPriceOverride.sellingPrice) + variantExtraPrice)
-          : Math.max(0, pricing.unitPriceWithMarkup + variantExtraPrice);
+          : pricing?.unitPriceWithMarkup != null && pricing.unitPriceWithMarkup > 0
+          ? Math.max(0, pricing.unitPriceWithMarkup + variantExtraPrice)
+          : Math.max(0, baseProductPrice + variantExtraPrice);
         const lineSubtotal = Math.max(0, unitPrice * lineQty - discountAmount);
         const taxAmount = pricing.taxRate > 0 ? lineSubtotal * (pricing.taxRate / 100) : 0;
 
@@ -441,6 +518,7 @@ export class PosCartService {
             uomId,
             kitchenStatus: 'UNSENT',
             parentLineId: dto.parentLineId ?? null,
+            isTakeAway: dto.isTakeAway ?? false,
           },
         });
 
@@ -459,9 +537,10 @@ export class PosCartService {
               taxRate: pricing.taxRate,
               taxAmount: updatedTax,
               subtotal: updatedSubtotal,
+              isTakeAway: dto.isTakeAway ?? false,
               packagingFee: unitPackagingFee * updatedQty,
               notes: dto.notes ?? existingLine.notes,
-              kitchenNotes: dto.kitchenNotes ?? existingLine.kitchenNotes,
+              kitchenNotes: resolvedKitchenNotes ?? existingLine.kitchenNotes,
             },
           });
         } else {
@@ -479,9 +558,10 @@ export class PosCartService {
               taxRate: pricing.taxRate,
               taxAmount,
               subtotal: lineSubtotal,
+              isTakeAway: dto.isTakeAway ?? false,
               packagingFee: unitPackagingFee * lineQty,
               kitchenStatus: 'UNSENT',
-              kitchenNotes: dto.kitchenNotes ?? null,
+              kitchenNotes: resolvedKitchenNotes,
               batchRound: nextBatchRound,
               notes: dto.notes ?? null,
             },
@@ -490,7 +570,7 @@ export class PosCartService {
       }
     } else {
       // 3. Standard Non-Lot Product
-      if (product.type === 'STORABLE' || product.type === 'COMBO') {
+      if (!hasActiveKitBom && (product.type === 'STORABLE' || product.type === 'COMBO')) {
         await this.inventoryService.reserveStock(organizationId, cashierUserId, {
           warehouseId: cart.warehouseId,
           productId: product.id,
@@ -509,9 +589,14 @@ export class PosCartService {
       });
 
       const discountAmount = dto.discountAmount ?? 0;
-      const unitPrice = outletPriceOverride
+      const baseProductPrice = Number(product.baseSellingPrice || 0);
+      const unitPrice = variantOutletPrice?.sellingPrice != null
+        ? Math.max(0, Number(variantOutletPrice.sellingPrice))
+        : outletPriceOverride?.sellingPrice != null
         ? Math.max(0, Number(outletPriceOverride.sellingPrice) + variantExtraPrice)
-        : Math.max(0, pricing.unitPriceWithMarkup + variantExtraPrice);
+        : pricing?.unitPriceWithMarkup != null && pricing.unitPriceWithMarkup > 0
+        ? Math.max(0, pricing.unitPriceWithMarkup + variantExtraPrice)
+        : Math.max(0, baseProductPrice + variantExtraPrice);
       const lineSubtotal = Math.max(0, unitPrice * quantity - discountAmount);
       const taxAmount = pricing.taxRate > 0 ? lineSubtotal * (pricing.taxRate / 100) : 0;
 
@@ -524,6 +609,7 @@ export class PosCartService {
           uomId,
           kitchenStatus: 'UNSENT',
           parentLineId: dto.parentLineId ?? null,
+          isTakeAway: dto.isTakeAway ?? false,
         },
       });
 
@@ -542,9 +628,10 @@ export class PosCartService {
             taxRate: pricing.taxRate,
             taxAmount: updatedTax,
             subtotal: updatedSubtotal,
+            isTakeAway: dto.isTakeAway ?? false,
             packagingFee: unitPackagingFee * updatedQty,
             notes: dto.notes ?? existingLine.notes,
-            kitchenNotes: dto.kitchenNotes ?? existingLine.kitchenNotes,
+            kitchenNotes: resolvedKitchenNotes ?? existingLine.kitchenNotes,
           },
         });
       } else {
@@ -562,9 +649,10 @@ export class PosCartService {
             taxRate: pricing.taxRate,
             taxAmount,
             subtotal: lineSubtotal,
+            isTakeAway: dto.isTakeAway ?? false,
             packagingFee: unitPackagingFee * quantity,
             kitchenStatus: 'UNSENT',
-            kitchenNotes: dto.kitchenNotes ?? null,
+            kitchenNotes: resolvedKitchenNotes,
             batchRound: nextBatchRound,
             notes: dto.notes ?? null,
           },
@@ -595,7 +683,7 @@ export class PosCartService {
 
     const line = await this.db.posCartLine.findFirst({
       where: { id: lineId, cartId },
-      include: { product: true },
+      include: { product: { include: { bomParent: true } } },
     });
     if (!line) {
       throw new NotFoundException('Cart line item not found');
@@ -622,12 +710,20 @@ export class PosCartService {
           notes: dto.notes ?? line.notes ?? undefined,
         });
       }
-      // Allow updating notes/discount only if quantity isn't reduced
+
+      // Allow updating isTakeAway, packaging fee, and notes even if already sent to kitchen
+      const unitPackagingFee = Number(line.product.takeawayPackagingFee || 0);
+      const newIsTakeAway = dto.isTakeAway !== undefined ? dto.isTakeAway : line.isTakeAway;
+      const isCartTakeAway = cart.diningType === 'TAKE_AWAY' || cart.diningType === 'DELIVERY';
+      const effectiveIsTakeAway = Boolean(newIsTakeAway || isCartTakeAway);
+      const linePackagingFee = effectiveIsTakeAway ? unitPackagingFee * line.quantity : 0;
+
       await this.db.posCartLine.update({
         where: { id: lineId },
         data: {
           notes: dto.notes !== undefined ? dto.notes : line.notes,
           kitchenNotes: dto.kitchenNotes !== undefined ? dto.kitchenNotes : line.kitchenNotes,
+          ...(dto.isTakeAway !== undefined ? { isTakeAway: dto.isTakeAway, packagingFee: linePackagingFee } : {}),
         },
       });
       return this.getCartById(organizationId, cartId);
@@ -656,8 +752,13 @@ export class PosCartService {
 
     const newLotId = dto.lotId !== undefined ? (dto.lotId || null) : line.lotId;
 
+    const hasActiveKitBom = Boolean(
+      (line.product as any).bomParent && (line.product as any).bomParent.bomType === 'KIT' && (line.product as any).bomParent.isActive
+    );
+
     // Adjust reservation if quantity, uom, or lotId changed (always in Base UOM)
     if (
+      !hasActiveKitBom &&
       (line.product.type === 'STORABLE' || line.product.type === 'COMBO') &&
       (newQtyBase !== oldQtyBase || newUomId !== line.uomId || newLotId !== line.lotId)
     ) {
@@ -687,16 +788,31 @@ export class PosCartService {
       where: {
         outletId: cart.outletId,
         productId: line.productId,
-        variantId: line.variantId ?? null,
       },
     });
 
-    const unitPrice = outletPriceOverride
+    let variantOutletPrice = null;
+    if (line.variantId) {
+      variantOutletPrice = await this.db.productVariantOutletPrice.findFirst({
+        where: {
+          outletId: cart.outletId,
+          variantId: line.variantId,
+        },
+      });
+    }
+
+    const unitPrice = variantOutletPrice?.sellingPrice != null
+      ? Number(variantOutletPrice.sellingPrice)
+      : outletPriceOverride?.sellingPrice != null
       ? Number(outletPriceOverride.sellingPrice)
       : pricing.unitPriceWithMarkup;
     const subtotal = Math.max(0, unitPrice * newQty - newDiscount);
     const taxAmount = pricing.taxRate > 0 ? subtotal * (pricing.taxRate / 100) : 0;
     const unitPackagingFee = Number(line.product.takeawayPackagingFee || 0);
+    const newIsTakeAway = dto.isTakeAway !== undefined ? dto.isTakeAway : line.isTakeAway;
+    const isCartTakeAway = cart.diningType === 'TAKE_AWAY' || cart.diningType === 'DELIVERY';
+    const effectiveIsTakeAway = Boolean(newIsTakeAway || isCartTakeAway);
+    const linePackagingFee = effectiveIsTakeAway ? unitPackagingFee * newQty : 0;
 
     await this.db.posCartLine.update({
       where: { id: lineId },
@@ -709,10 +825,95 @@ export class PosCartService {
         taxRate: pricing.taxRate,
         taxAmount,
         subtotal,
-        packagingFee: unitPackagingFee * newQty,
+        isTakeAway: newIsTakeAway,
+        packagingFee: linePackagingFee,
         parentLineId: dto.parentLineId !== undefined ? dto.parentLineId : line.parentLineId,
         kitchenNotes: dto.kitchenNotes !== undefined ? dto.kitchenNotes : line.kitchenNotes,
         notes: dto.notes !== undefined ? dto.notes : line.notes,
+      },
+    });
+
+    return this.getCartById(organizationId, cartId);
+  }
+
+  async splitLineForTakeaway(
+    organizationId: string,
+    _cashierUserId: string,
+    cartId: string,
+    lineId: string,
+    takeAwayQty: number,
+  ) {
+    const cart = await this.db.posCart.findFirst({
+      where: { id: cartId, organizationId },
+      include: { lines: { include: { product: true } } },
+    });
+    if (!cart) throw new NotFoundException('Keranjang tidak ditemukan');
+
+    const line = cart.lines.find((l) => l.id === lineId);
+    if (!line) throw new NotFoundException('Baris pesanan tidak ditemukan');
+
+    if (line.kitchenStatus && line.kitchenStatus !== 'UNSENT') {
+      throw new BadRequestException('Item yang sudah dikirim ke dapur tidak dapat dipecah.');
+    }
+
+    if (takeAwayQty <= 0 || takeAwayQty >= line.quantity) {
+      throw new BadRequestException(
+        `Kuantitas bungkus harus lebih dari 0 dan kurang dari total porsi saat ini (${line.quantity}).`,
+      );
+    }
+
+    const remainingDineInQty = line.quantity - takeAwayQty;
+    const unitPrice = line.unitPrice;
+    const unitPackagingFee = Number(line.product?.takeawayPackagingFee || 0);
+
+    // Proportionally split discount if any
+    const originalDiscount = line.discountAmount || 0;
+    const remainingDiscount = (originalDiscount * remainingDineInQty) / line.quantity;
+    const takeAwayDiscount = originalDiscount - remainingDiscount;
+
+    const remainingSubtotal = Math.max(0, unitPrice * remainingDineInQty - remainingDiscount);
+    const takeAwaySubtotal = Math.max(0, unitPrice * takeAwayQty - takeAwayDiscount);
+
+    const remainingTax = line.taxRate > 0 ? remainingSubtotal * (line.taxRate / 100) : 0;
+    const takeAwayTax = line.taxRate > 0 ? takeAwaySubtotal * (line.taxRate / 100) : 0;
+
+    // 1. Update original line with remaining Dine-In quantity
+    await this.db.posCartLine.update({
+      where: { id: lineId },
+      data: {
+        quantity: remainingDineInQty,
+        discountAmount: remainingDiscount,
+        subtotal: remainingSubtotal,
+        taxAmount: remainingTax,
+        packagingFee: line.isTakeAway ? unitPackagingFee * remainingDineInQty : 0,
+      },
+    });
+
+    // 2. Create new separate line for Take-Away
+    const takeAwayKitchenNotes = line.kitchenNotes
+      ? (line.kitchenNotes.includes('[BUNGKUS') ? line.kitchenNotes : `[BUNGKUS / TAKE-AWAY] ${line.kitchenNotes}`)
+      : '[BUNGKUS / TAKE-AWAY]';
+
+    await this.db.posCartLine.create({
+      data: {
+        cartId: cart.id,
+        productId: line.productId,
+        variantId: line.variantId,
+        lotId: line.lotId,
+        uomId: line.uomId,
+        parentLineId: line.parentLineId,
+        quantity: takeAwayQty,
+        unitPrice,
+        discountAmount: takeAwayDiscount,
+        taxRate: line.taxRate,
+        taxAmount: takeAwayTax,
+        subtotal: takeAwaySubtotal,
+        isTakeAway: true,
+        packagingFee: unitPackagingFee * takeAwayQty,
+        kitchenStatus: 'UNSENT',
+        kitchenNotes: takeAwayKitchenNotes,
+        batchRound: line.batchRound ?? 1,
+        notes: line.notes,
       },
     });
 
@@ -766,6 +967,14 @@ export class PosCartService {
   }
 
   async clearCart(organizationId: string, _cashierUserId: string, cartId: string) {
+    const cart = await this.db.posCart.findFirst({
+      where: { id: cartId, organizationId },
+      include: { lines: true, table: true },
+    });
+    if (!cart) {
+      throw new NotFoundException('Keranjang tidak ditemukan');
+    }
+
     const sentLinesCount = await this.db.posCartLine.count({
       where: { cartId, kitchenStatus: { not: 'UNSENT' } },
     });
@@ -783,6 +992,68 @@ export class PosCartService {
     PosCartService.cartManualDiscountStore.delete(cartId);
     PosCartService.cartExcludedPromotionsStore.delete(cartId);
     PosCartService.cartForcedPromotionsStore.delete(cartId);
+
+    // If a table is attached to this cart, release the table back to AVAILABLE if no unpaid sent orders exist
+    if (cart.tableId) {
+      const activeOrderOnTable = cart.table?.currentOrderId
+        ? await this.db.salesOrder.findFirst({
+            where: { id: cart.table.currentOrderId, organizationId },
+            include: { lines: true },
+          })
+        : null;
+
+      if (!activeOrderOnTable || activeOrderOnTable.lines.length === 0 || (activeOrderOnTable.status === 'DRAFT' && cart.lines.length === 0)) {
+        if (activeOrderOnTable && activeOrderOnTable.lines.length === 0) {
+          await this.db.salesOrder.delete({ where: { id: activeOrderOnTable.id } }).catch(() => {});
+        } else if (activeOrderOnTable && activeOrderOnTable.status === 'DRAFT' && cart.lines.length === 0) {
+          await this.db.salesOrder.update({
+            where: { id: activeOrderOnTable.id },
+            data: { status: 'VOIDED', tableOrderStatus: 'CANCELLED', voidReason: 'Keranjang kosong dibersihkan kasir' },
+          }).catch(() => {});
+        }
+        await this.db.restaurantTable.update({
+          where: { id: cart.tableId },
+          data: {
+            status: 'AVAILABLE',
+            currentOrderId: null,
+            occupiedSince: null,
+          },
+        }).catch(() => {});
+      }
+
+      // Free any other empty carts tied to this table
+      const otherTableCarts = await this.db.posCart.findMany({
+        where: {
+          tableId: cart.tableId,
+          organizationId,
+          status: { in: ['ACTIVE', 'HOLD'] },
+          NOT: { id: cartId },
+        },
+        include: { lines: true },
+      });
+      for (const otc of otherTableCarts) {
+        if (otc.lines.length === 0) {
+          await this.db.posCart.delete({ where: { id: otc.id } }).catch(() => {});
+        } else {
+          await this.db.posCart.update({ where: { id: otc.id }, data: { tableId: null } }).catch(() => {});
+        }
+      }
+    }
+
+    // Reset tableId, customer, and notes on this cart
+    await this.db.posCart.update({
+      where: { id: cartId },
+      data: {
+        tableId: null,
+        customerName: null,
+        customerId: null,
+        notes: null,
+        voucherCode: null,
+        queueNumber: null,
+        diningType: 'DINE_IN',
+        guestCount: 1,
+      },
+    });
 
     return this.getCartById(organizationId, cartId);
   }
@@ -804,16 +1075,12 @@ export class PosCartService {
       throw new BadRequestException('Active cart not found to hold');
     }
 
-    const updated = await this.db.posCart.update({
+    // 1. Mark target cart as HOLD
+    await this.db.posCart.update({
       where: { id: cartId },
       data: {
         status: 'HOLD',
         notes: dto?.notes ?? cart.notes,
-      },
-      include: {
-        lines: { include: { product: { include: { baseUom: true } }, variant: true, uom: true, lot: true } },
-        customer: true,
-        salesChannel: true,
       },
     });
 
@@ -826,7 +1093,86 @@ export class PosCartService {
       metadata: { cartNumber: cart.cartNumber, notes: dto?.notes },
     });
 
-    return this.formatCartResponse(updated);
+    // 2. Clean up any other lingering ACTIVE carts in this session:
+    // If empty without table, delete. If has items, hold them so session is not polluted.
+    const session = await this.db.posSession.findFirst({
+      where: { id: cart.posSessionId, organizationId },
+      include: { outlet: true },
+    });
+    const isRestaurantOutlet = session?.outlet?.outletType === 'RESTAURANT';
+
+    const otherActiveCarts = await this.db.posCart.findMany({
+      where: {
+        organizationId,
+        posSessionId: cart.posSessionId,
+        status: 'ACTIVE',
+      },
+      include: { lines: true },
+    });
+
+    for (const ac of otherActiveCarts) {
+      if (ac.lines.length === 0) {
+        if (ac.tableId) {
+          await this.db.restaurantTable.updateMany({
+            where: { id: ac.tableId, currentOrderId: null },
+            data: { status: 'AVAILABLE', occupiedSince: null },
+          }).catch(() => {});
+        }
+        await this.db.posCart.delete({ where: { id: ac.id } });
+      } else {
+        await this.db.posCart.update({
+          where: { id: ac.id },
+          data: { status: 'HOLD' },
+        });
+      }
+    }
+
+    // 3. Create a fresh clean ACTIVE cart for this session immediately
+    const targetOutletId = session ? session.outletId : cart.outletId;
+    const outlet = await this.db.outlet.findFirst({
+      where: { id: targetOutletId, organizationId },
+      select: { timezone: true },
+    });
+    const { startOfDay, dateStr } = getStartAndEndOfDayInTimezone(new Date(), outlet?.timezone || DEFAULT_OUTLET_TIMEZONE);
+    const cartCount = await this.db.posCart.count({
+      where: {
+        organizationId,
+        createdAt: { gte: startOfDay },
+      },
+    });
+    const cartNumber = `CART-${dateStr}-${(cartCount + 1).toString().padStart(4, '0')}`;
+
+    const newCart = await this.db.posCart.create({
+      data: {
+        organizationId,
+        outletId: session ? session.outletId : cart.outletId,
+        warehouseId: session ? session.warehouseId : cart.warehouseId,
+        registerId: session ? session.registerId : cart.registerId,
+        cashierUserId: session ? session.cashierUserId : cashierUserId,
+        waiterUserId: isRestaurantOutlet ? cashierUserId : null,
+        posSessionId: cart.posSessionId,
+        cartNumber,
+        status: 'ACTIVE',
+      },
+      include: {
+        lines: {
+          include: {
+            product: { include: { baseUom: true } },
+            variant: true,
+            uom: true,
+            lot: true,
+          },
+          orderBy: { createdAt: 'asc' },
+        },
+        customer: true,
+        salesChannel: true,
+        outlet: true,
+        table: { include: { section: true } },
+        waiter: { select: { id: true, displayName: true, email: true } },
+      },
+    });
+
+    return this.formatCartResponse(newCart);
   }
 
   async listHeldCarts(organizationId: string, posSessionId: string) {
@@ -840,6 +1186,9 @@ export class PosCartService {
         lines: { include: { product: { include: { baseUom: true } }, variant: true, uom: true, lot: true } },
         customer: { include: { memberLevel: true } },
         salesChannel: true,
+        outlet: true,
+        table: { include: { section: true } },
+        waiter: { select: { id: true, displayName: true, email: true } },
       },
       orderBy: { updatedAt: 'desc' },
     });
@@ -859,24 +1208,33 @@ export class PosCartService {
       throw new NotFoundException('Held cart not found');
     }
 
-    // Check if cashier has an empty active cart, if so delete it
-    const activeEmptyCart = await this.db.posCart.findFirst({
+    // Clean up any other active carts in this session:
+    // If empty without table, delete. If has items, hold them.
+    const otherActiveCarts = await this.db.posCart.findMany({
       where: {
         organizationId,
         posSessionId: cart.posSessionId,
-        cashierUserId,
         status: 'ACTIVE',
+        NOT: { id: cartId },
       },
       include: { lines: true },
     });
-    if (activeEmptyCart && activeEmptyCart.lines.length === 0) {
-      await this.db.posCart.delete({ where: { id: activeEmptyCart.id } });
-    } else if (activeEmptyCart && activeEmptyCart.lines.length > 0) {
-      // Automatically hold the current active cart
-      await this.db.posCart.update({
-        where: { id: activeEmptyCart.id },
-        data: { status: 'HOLD' },
-      });
+
+    for (const ac of otherActiveCarts) {
+      if (ac.lines.length === 0) {
+        if (ac.tableId) {
+          await this.db.restaurantTable.updateMany({
+            where: { id: ac.tableId, currentOrderId: null },
+            data: { status: 'AVAILABLE', occupiedSince: null },
+          }).catch(() => {});
+        }
+        await this.db.posCart.delete({ where: { id: ac.id } });
+      } else {
+        await this.db.posCart.update({
+          where: { id: ac.id },
+          data: { status: 'HOLD' },
+        });
+      }
     }
 
     const restored = await this.db.posCart.update({
@@ -886,6 +1244,9 @@ export class PosCartService {
         lines: { include: { product: { include: { baseUom: true } }, variant: true, uom: true, lot: true } },
         customer: true,
         salesChannel: true,
+        outlet: true,
+        table: { include: { section: true } },
+        waiter: { select: { id: true, displayName: true, email: true } },
       },
     });
 
@@ -939,7 +1300,10 @@ export class PosCartService {
 
     await this.db.posCart.update({
       where: { id: cartId },
-      data: { customerId: dto.customerId ?? null },
+      data: {
+        customerId: dto.customerId ?? null,
+        ...(dto.customerName !== undefined ? { customerName: dto.customerName ? dto.customerName.trim() : null } : {}),
+      },
     });
 
     return this.getCartById(organizationId, cartId);
@@ -1478,7 +1842,7 @@ export class PosCartService {
         ...(outletId
           ? {
               outletPrices: {
-                where: { outletId, variantId: null },
+                where: { outletId },
                 select: { sellingPrice: true, isSoldOut: true },
               },
             }
@@ -1914,6 +2278,13 @@ export class PosCartService {
         ? await this.db.outlet.findUnique({ where: { id: cart.outletId } })
         : null);
     const isRestaurantOutlet = outlet?.outletType === 'RESTAURANT';
+    const diningType = cart.diningType || 'DINE_IN';
+    const channelFoldsPackaging =
+      (cart.salesChannel as any)?.basePriceMode === 'BASE_PLUS_TAKEAWAY_FEE';
+    const isEligiblePackaging =
+      isRestaurantOutlet &&
+      (diningType === 'TAKE_AWAY' || diningType === 'DELIVERY') &&
+      !channelFoldsPackaging;
 
     let rawSubtotal = 0;
     let manualLineDiscount = 0;
@@ -1939,11 +2310,14 @@ export class PosCartService {
         maxBatchRound = l.batchRound;
       }
 
-      const linePackagingFee = Number(
-        l.packagingFee !== undefined && l.packagingFee !== null
-          ? l.packagingFee
-          : Number(l.product?.takeawayPackagingFee || 0) * l.quantity,
-      );
+      const isLineTakeAway = Boolean(l.isTakeAway);
+      const linePackagingFee = (isEligiblePackaging || isLineTakeAway) && !channelFoldsPackaging
+        ? Number(
+            l.packagingFee !== undefined && l.packagingFee !== null && l.packagingFee > 0
+              ? l.packagingFee
+              : Number(l.product?.takeawayPackagingFee || 0) * l.quantity,
+          )
+        : 0;
 
       return {
         id: l.id,
@@ -1965,6 +2339,7 @@ export class PosCartService {
         categoryId: l.product?.categoryId,
         isAddon: Boolean(l.product?.isAddon),
         parentLineId: l.parentLineId ?? null,
+        isTakeAway: isLineTakeAway,
         packagingFee: linePackagingFee,
         kitchenStatus: kStatus,
         kitchenNotes: l.kitchenNotes ?? null,
@@ -1983,6 +2358,7 @@ export class PosCartService {
     const excludedPromotionIds = Array.from(PosCartService.cartExcludedPromotionsStore.get(cart.id) || []);
     const forcedPromotionIds = Array.from(PosCartService.cartForcedPromotionsStore.get(cart.id) || []);
 
+    const isDelivery = cart.diningType === 'DELIVERY' || Boolean(cart.salesChannel?.name?.toLowerCase().includes('delivery') || cart.salesChannel?.code?.toLowerCase().includes('delivery'));
     const promoContext = {
       organizationId: cart.organizationId,
       outletId: cart.outletId,
@@ -1990,6 +2366,8 @@ export class PosCartService {
       customerId: cart.customerId ?? undefined,
       memberLevelId: cart.customer?.memberLevelId ?? undefined,
       voucherCode: cart.voucherCode ?? undefined,
+      diningType: cart.diningType ?? 'DINE_IN',
+      isDelivery,
       subtotal: rawSubtotal,
       totalQuantity: totalItemsCount,
       excludedPromotionIds,
@@ -2048,16 +2426,14 @@ export class PosCartService {
     const netSubtotal = Math.max(0, rawSubtotal - promoResult.totalDiscount - loyaltyDiscount - cartManualDiscount);
 
     // 4. Restaurant-Specific Charges (Zero Retail Regression: only active when outletType === 'RESTAURANT')
-    const diningType = cart.diningType ?? 'DINE_IN';
     let packagingFeeTotal = 0;
     let activeServiceChargeRate = 0;
     let serviceChargeAmount = 0;
     let totalTax = baseLinesTax;
 
     if (isRestaurantOutlet) {
-      // 4a. Takeaway Packaging Fee (active for TAKE_AWAY or DELIVERY unless SalesChannel already folded it into base price)
-      const channelFoldsPackaging = cart.salesChannel?.basePriceMode === 'BASE_PLUS_TAKEAWAY_FEE';
-      if ((diningType === 'TAKE_AWAY' || diningType === 'DELIVERY') && !channelFoldsPackaging) {
+      // 4a. Takeaway Packaging Fee (active for TAKE_AWAY or DELIVERY or any line marked isTakeAway, unless SalesChannel already folded it into base price)
+      if (!channelFoldsPackaging) {
         packagingFeeTotal = candidateLines.reduce(
           (sum: number, l: any) => (l.kitchenStatus === 'VOIDED' ? sum : sum + Number(l.packagingFee || 0)),
           0,
@@ -2103,6 +2479,8 @@ export class PosCartService {
       cashierUserId: cart.cashierUserId,
       diningType,
       tableId: cart.tableId ?? null,
+      queueNumber: cart.queueNumber ?? null,
+      formattedQueueNumber: cart.queueNumber ? `#${String(cart.queueNumber).padStart(3, '0')}` : null,
       table: cart.table
         ? {
             id: cart.table.id,
@@ -2185,6 +2563,59 @@ export class PosCartService {
   // RESTAURANT POS OPERATIONS: CONTEXT, TABLE BILLS, SEND TO KITCHEN & GUEST CHECK (M12-012 .. M12-015)
   // -------------------------------------------------------------------------
 
+  /**
+   * Generates the next sequential queue number for Take-Away / Delivery orders,
+   * automatically resetting back to 1 every calendar day for each outlet.
+   */
+  async getNextDailyQueueNumber(organizationId: string, outletId: string): Promise<number> {
+    const outlet = await this.db.outlet.findFirst({
+      where: { id: outletId, organizationId },
+      select: { timezone: true },
+    });
+    const outletTz = outlet?.timezone || DEFAULT_OUTLET_TIMEZONE;
+    const { startOfDay, endOfDay } = getStartAndEndOfDayInTimezone(new Date(), outletTz);
+
+    const [highestCart, highestOrder] = await Promise.all([
+      this.db.posCart.findFirst({
+        where: {
+          organizationId,
+          outletId,
+          queueNumber: { not: null },
+          OR: [
+            // Any currently open or held cart in this outlet preserves its queue number
+            { status: { in: ['ACTIVE', 'HOLD'] } },
+            // Any cart created or updated within today's operational day
+            { createdAt: { gte: startOfDay, lte: endOfDay } },
+            { updatedAt: { gte: startOfDay, lte: endOfDay } },
+          ],
+        },
+        orderBy: { queueNumber: 'desc' },
+        select: { queueNumber: true },
+      }),
+      this.db.salesOrder.findFirst({
+        where: {
+          organizationId,
+          outletId,
+          queueNumber: { not: null },
+          OR: [
+            { status: 'DRAFT' },
+            { orderDate: { gte: startOfDay, lte: endOfDay } },
+            { createdAt: { gte: startOfDay, lte: endOfDay } },
+            { updatedAt: { gte: startOfDay, lte: endOfDay } },
+          ],
+        },
+        orderBy: { queueNumber: 'desc' },
+        select: { queueNumber: true },
+      }),
+    ]);
+
+    const maxQueue = Math.max(
+      highestCart?.queueNumber || 0,
+      highestOrder?.queueNumber || 0,
+    );
+    return maxQueue + 1;
+  }
+
   async updateRestaurantContext(
     organizationId: string,
     actorUserId: string,
@@ -2214,6 +2645,53 @@ export class PosCartService {
       if (!targetTable) {
         throw new BadRequestException('Meja restoran tidak ditemukan di cabang ini.');
       }
+
+      if (cart.tableId) {
+        const sentLines = await this.db.posCartLine.count({
+          where: { cartId, kitchenStatus: { not: 'UNSENT' } },
+        });
+        if (sentLines > 0) {
+          throw new BadRequestException(
+            'Pesanan sudah dikirim ke dapur. Pemindahan meja wajib dilakukan melalui fitur resmi Pindah Meja (Transfer Table).',
+          );
+        }
+      }
+    }
+
+    // If unassigning or switching table, free the previous table if it has no active items
+    if (cart.tableId && cart.tableId !== newTableId) {
+      const prevTable = await this.db.restaurantTable.findFirst({
+        where: { id: cart.tableId, organizationId },
+      });
+      if (prevTable) {
+        const activeOrder = prevTable.currentOrderId
+          ? await this.db.salesOrder.findFirst({
+              where: { id: prevTable.currentOrderId, organizationId },
+              include: { lines: true },
+            })
+          : null;
+
+        if (!activeOrder || activeOrder.lines.length === 0) {
+          if (activeOrder && activeOrder.lines.length === 0) {
+            await this.db.salesOrder.delete({ where: { id: activeOrder.id } }).catch(() => {});
+          }
+          await this.db.restaurantTable.update({
+            where: { id: cart.tableId },
+            data: { status: 'AVAILABLE', currentOrderId: null, occupiedSince: null },
+          }).catch(() => {});
+        }
+      }
+    }
+
+    let newQueueNumber = cart.queueNumber;
+    if (dto.queueNumber !== undefined) {
+      newQueueNumber = dto.queueNumber;
+    } else if (newDiningType === 'TAKE_AWAY' || newDiningType === 'DELIVERY') {
+      if (!newQueueNumber) {
+        newQueueNumber = await this.getNextDailyQueueNumber(organizationId, cart.outletId);
+      }
+    } else if (newDiningType === 'DINE_IN') {
+      newQueueNumber = null;
     }
 
     await this.db.posCart.update({
@@ -2221,6 +2699,7 @@ export class PosCartService {
       data: {
         diningType: newDiningType,
         tableId: newTableId,
+        queueNumber: newQueueNumber,
         guestCount: dto.guestCount !== undefined ? dto.guestCount : cart.guestCount,
         customerName: dto.customerName !== undefined ? dto.customerName : cart.customerName,
         waiterUserId: dto.waiterUserId !== undefined ? dto.waiterUserId : (cart.waiterUserId ?? actorUserId),
@@ -2424,11 +2903,11 @@ export class PosCartService {
     }
 
     // Otherwise create a new cart bound to this table
-    const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const { startOfDay, dateStr } = getStartAndEndOfDayInTimezone(new Date(), table.outlet?.timezone || DEFAULT_OUTLET_TIMEZONE);
     const cartCount = await this.db.posCart.count({
       where: {
         organizationId,
-        createdAt: { gte: new Date(new Date().setHours(0, 0, 0, 0)) },
+        createdAt: { gte: startOfDay },
       },
     });
     const cartNumber = `CART-${dateStr}-${(cartCount + 1).toString().padStart(4, '0')}`;
@@ -2510,10 +2989,18 @@ export class PosCartService {
       );
     }
 
+    // Auto-generate daily queue number for Take-away or Delivery if not yet assigned
+    let activeQueueNumber = cart.queueNumber;
+    if ((cart.diningType === 'TAKE_AWAY' || cart.diningType === 'DELIVERY') && !activeQueueNumber) {
+      activeQueueNumber = await this.getNextDailyQueueNumber(organizationId, cart.outletId);
+      await this.db.posCart.update({ where: { id: cart.id }, data: { queueNumber: activeQueueNumber } });
+      cart.queueNumber = activeQueueNumber;
+    }
+
     // Format cart to get accurate totals (service charge, packaging fee, tax, etc.)
     const formatted = await this.formatCartResponse(cart);
 
-    return this.db.$transaction(async (tx) => {
+    const txResult = await this.db.$transaction(async (tx) => {
       // 1. Find existing open SalesOrder for this table/cart if any
       let openOrder: any = cart.table?.currentOrderId
         ? await tx.salesOrder.findFirst({
@@ -2543,13 +3030,16 @@ export class PosCartService {
       const currentRound = existingMaxRound + 1;
       const isAdditional = currentRound > 1;
 
-      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const { startOfDay: outletStartOfDay, dateStr } = getStartAndEndOfDayInTimezone(
+        new Date(),
+        cart.outlet?.timezone || DEFAULT_OUTLET_TIMEZONE,
+      );
 
       if (!openOrder) {
         const orderCount = await tx.salesOrder.count({
           where: {
             organizationId,
-            createdAt: { gte: new Date(new Date().setHours(0, 0, 0, 0)) },
+            createdAt: { gte: outletStartOfDay },
           },
         });
         const orderNumber = `ORD-${dateStr}-${(orderCount + 1).toString().padStart(4, '0')}`;
@@ -2571,6 +3061,7 @@ export class PosCartService {
             orderType: 'POS_DIRECT',
             diningType: cart.diningType,
             tableId: cart.tableId,
+            queueNumber: activeQueueNumber ?? null,
             guestCount: cart.guestCount ?? 1,
             customerName: cart.customerName ?? cart.customer?.name ?? null,
             tableOrderStatus: 'ORDERED',
@@ -2594,6 +3085,7 @@ export class PosCartService {
           data: {
             diningType: cart.diningType,
             tableId: cart.tableId,
+            queueNumber: activeQueueNumber ?? openOrder.queueNumber ?? null,
             guestCount: cart.guestCount ?? openOrder.guestCount,
             customerName: cart.customerName ?? openOrder.customerName,
             tableOrderStatus: 'ORDERED',
@@ -2631,12 +3123,15 @@ export class PosCartService {
             unitPrice: cl.unitPrice,
             unitCost: cl.product.basePurchasePrice,
             discountAmount: cl.discountAmount,
+            isTakeAway: cl.isTakeAway ?? false,
             packagingFee: cl.packagingFee ?? 0,
             taxRate: cl.taxRate,
             taxAmount: cl.taxAmount,
             subtotal: cl.subtotal,
             kitchenStatus: 'SENT',
-            kitchenNotes: cl.kitchenNotes ?? cl.notes ?? null,
+            kitchenNotes: cl.isTakeAway && (!cl.kitchenNotes || !cl.kitchenNotes.includes('[BUNGKUS'))
+              ? `[BUNGKUS / TAKE-AWAY] ${cl.kitchenNotes ?? cl.notes ?? ''}`.trim()
+              : (cl.kitchenNotes ?? cl.notes ?? null),
             batchRound: currentRound,
             notes: cl.notes,
           },
@@ -2672,12 +3167,15 @@ export class PosCartService {
             unitPrice: cl.unitPrice,
             unitCost: cl.product.basePurchasePrice,
             discountAmount: cl.discountAmount,
+            isTakeAway: cl.isTakeAway ?? false,
             packagingFee: cl.packagingFee ?? 0,
             taxRate: cl.taxRate,
             taxAmount: cl.taxAmount,
             subtotal: cl.subtotal,
             kitchenStatus: 'SENT',
-            kitchenNotes: cl.kitchenNotes ?? cl.notes ?? null,
+            kitchenNotes: cl.isTakeAway && (!cl.kitchenNotes || !cl.kitchenNotes.includes('[BUNGKUS'))
+              ? `[BUNGKUS / TAKE-AWAY] ${cl.kitchenNotes ?? cl.notes ?? ''}`.trim()
+              : (cl.kitchenNotes ?? cl.notes ?? null),
             batchRound: currentRound,
             notes: cl.notes,
           },
@@ -2754,7 +3252,7 @@ export class PosCartService {
       let ticketCounter = await tx.kitchenTicket.count({
         where: {
           salesOrder: { organizationId },
-          createdAt: { gte: new Date(new Date().setHours(0, 0, 0, 0)) },
+          createdAt: { gte: outletStartOfDay },
         },
       });
 
@@ -2869,10 +3367,7 @@ export class PosCartService {
         },
       });
 
-      const updatedCart = await this.getCartById(organizationId, cartId);
-
       return {
-        cart: updatedCart,
         salesOrder: {
           id: openOrder.id,
           orderNumber: openOrder.orderNumber,
@@ -2884,6 +3379,15 @@ export class PosCartService {
         tickets: createdTickets,
       };
     });
+
+    // 6. Fetch updatedCart AFTER the transaction is fully committed to MySQL
+    // This ensures all lines reflect kitchenStatus: 'SENT' and unsentItemsCount: 0
+    const updatedCart = await this.getCartById(organizationId, cartId);
+
+    return {
+      cart: updatedCart,
+      ...txResult,
+    };
   }
 
   async getGuestCheckBill(organizationId: string, cartId: string) {
@@ -2912,7 +3416,9 @@ export class PosCartService {
         cartId: formatted.id,
         cartNumber: formatted.cartNumber,
         diningType: formatted.diningType,
-        tableName: formatted.table?.name ?? (formatted.diningType === 'TAKE_AWAY' ? 'Take-Away' : 'Delivery'),
+        queueNumber: formatted.queueNumber ?? null,
+        formattedQueueNumber: formatted.formattedQueueNumber ?? null,
+        tableName: formatted.table?.name ?? (formatted.diningType === 'TAKE_AWAY' ? 'Take-Away' : formatted.diningType === 'DELIVERY' ? 'Delivery' : 'Tanpa Meja'),
         sectionName: formatted.table?.sectionName ?? null,
         guestCount: formatted.guestCount ?? 1,
         customerName: formatted.customerName || formatted.customer?.name || 'Tamu Umum',

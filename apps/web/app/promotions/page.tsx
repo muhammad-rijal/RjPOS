@@ -54,6 +54,10 @@ interface Promotion {
   excludedCategoryIds?: string[];
   outletScopes?: { outletId: string; outlet?: { id: string; name: string } }[];
   channelScopes?: { salesChannelId: string; salesChannel?: { id: string; name: string } }[];
+  restaurantOrderType?: 'ALL' | 'DINE_IN' | 'TAKE_AWAY';
+  applicableForDelivery?: boolean;
+  isDeliveryOnly?: boolean;
+  deliveryChannelIds?: string[] | null;
   tiers?: any[];
 }
 
@@ -72,7 +76,7 @@ export default function PromotionsPage() {
   const [products, setProducts] = useState<any[]>([]);
   const [outlets, setOutlets] = useState<any[]>([]);
   const [memberTiers, setMemberTiers] = useState<any[]>([]);
-  const [salesChannels] = useState<any[]>([
+  const [salesChannels, setSalesChannels] = useState<any[]>([
     { id: 'pos_store', name: 'Kasir Toko (POS)' },
     { id: 'online_store', name: 'Toko Online / Web' },
     { id: 'marketplace', name: 'Marketplace Integration' },
@@ -145,6 +149,10 @@ export default function PromotionsPage() {
     outletIds: [] as string[],
     isChannelExclusive: false,
     salesChannelIds: [] as string[],
+    restaurantOrderType: 'ALL' as 'ALL' | 'DINE_IN' | 'TAKE_AWAY',
+    applicableForDelivery: false,
+    isDeliveryOnly: false,
+    deliveryChannelIds: [] as string[],
     isCustomerTierExclusive: false,
     allowedCustomerTierIds: [] as string[],
     usageLimitGlobal: 0,
@@ -160,12 +168,13 @@ export default function PromotionsPage() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [promoRes, catRes, prodRes, outletRes, tierRes] = await Promise.all([
+      const [promoRes, catRes, prodRes, outletRes, tierRes, channelRes] = await Promise.all([
         api.get<Promotion[]>('/promotions').catch(() => []),
         api.get<any[]>('/catalog/categories?limit=500').catch(() => []),
         api.get<any[]>('/catalog/products?limit=500').catch(() => []),
         api.get<any[]>('/company/outlets').catch(() => []),
         api.get<any[]>('/contacts/member-levels').catch(() => []),
+        api.get<any[]>('/company/order-types').catch(() => []),
       ]);
 
       setPromotions(Array.isArray(promoRes) ? promoRes : (promoRes as any)?.data || (promoRes as any)?.items || []);
@@ -173,6 +182,11 @@ export default function PromotionsPage() {
       setProducts(Array.isArray(prodRes) ? prodRes : (prodRes as any)?.items || (prodRes as any)?.data || []);
       setOutlets(Array.isArray(outletRes) ? outletRes : (outletRes as any)?.data || (outletRes as any)?.items || []);
       setMemberTiers(Array.isArray(tierRes) ? tierRes : (tierRes as any)?.data || (tierRes as any)?.items || []);
+
+      const dynamicChannels = Array.isArray(channelRes) ? channelRes : (channelRes as any)?.data || [];
+      if (dynamicChannels.length > 0) {
+        setSalesChannels(dynamicChannels);
+      }
     } catch (e) {
       console.error('Failed to load promotions & master data:', e);
     } finally {
@@ -220,6 +234,10 @@ export default function PromotionsPage() {
       outletIds: [],
       isChannelExclusive: false,
       salesChannelIds: [],
+      restaurantOrderType: 'ALL',
+      applicableForDelivery: false,
+      isDeliveryOnly: false,
+      deliveryChannelIds: [],
       isCustomerTierExclusive: false,
       allowedCustomerTierIds: [],
       usageLimitGlobal: 0,
@@ -286,6 +304,10 @@ export default function PromotionsPage() {
       outletIds: p.outletScopes ? p.outletScopes.map((o) => o.outletId) : [],
       isChannelExclusive: !!p.isChannelExclusive,
       salesChannelIds: p.channelScopes ? p.channelScopes.map((c) => c.salesChannelId) : [],
+      restaurantOrderType: (p.restaurantOrderType as any) || 'ALL',
+      applicableForDelivery: !!p.applicableForDelivery,
+      isDeliveryOnly: !!p.isDeliveryOnly,
+      deliveryChannelIds: Array.isArray(p.deliveryChannelIds) ? (p.deliveryChannelIds as string[]) : [],
       isCustomerTierExclusive: !!p.isCustomerTierExclusive,
       allowedCustomerTierIds: p.allowedCustomerTierIds || [],
       usageLimitGlobal: p.usageLimitGlobal ?? 0,
@@ -373,6 +395,10 @@ export default function PromotionsPage() {
         outletIds: formData.isOutletExclusive ? formData.outletIds : [],
         isChannelExclusive: formData.isChannelExclusive,
         salesChannelIds: formData.isChannelExclusive ? formData.salesChannelIds : [],
+        restaurantOrderType: formData.isChannelExclusive ? 'ALL' : (formData.restaurantOrderType || 'ALL'),
+        applicableForDelivery: !formData.isChannelExclusive && formData.applicableForDelivery,
+        isDeliveryOnly: false,
+        deliveryChannelIds: !formData.isChannelExclusive && formData.applicableForDelivery && formData.deliveryChannelIds.length > 0 ? formData.deliveryChannelIds : undefined,
         isCustomerTierExclusive: formData.isCustomerTierExclusive,
         allowedCustomerTierIds: formData.isCustomerTierExclusive ? formData.allowedCustomerTierIds : undefined,
         // Periodic Quotas
@@ -714,13 +740,32 @@ export default function PromotionsPage() {
                     <tr key={p.id}>
                       <td>
                         <div style={{ fontWeight: 700, color: 'var(--text-main)' }}>{p.name}</div>
-                        <div style={{ display: 'flex', gap: '6px', alignItems: 'center', marginTop: '2px' }}>
+                        <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap', marginTop: '2px' }}>
                           <span className="badge badge-sand" style={{ fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
                             {p.code}
                           </span>
                           {p.voucherCode && (
                             <span className="badge badge-primary" style={{ fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
                               🎟️ {p.voucherCode}
+                            </span>
+                          )}
+                          {p.isDeliveryOnly ? (
+                            <span className="badge badge-warning" style={{ fontSize: '10px' }}>
+                              🛵 Khusus Delivery
+                            </span>
+                          ) : p.applicableForDelivery ? (
+                            <span className="badge badge-info" style={{ fontSize: '10px' }}>
+                              🛵 Delivery OK
+                            </span>
+                          ) : null}
+                          {p.restaurantOrderType === 'DINE_IN' && (
+                            <span className="badge badge-neutral" style={{ fontSize: '10px', color: '#2563eb' }}>
+                              🍽️ Resto Dine-In
+                            </span>
+                          )}
+                          {p.restaurantOrderType === 'TAKE_AWAY' && (
+                            <span className="badge badge-neutral" style={{ fontSize: '10px', color: '#ea580c' }}>
+                              🛍️ Resto Take-Away
                             </span>
                           )}
                           {p.priority && p.priority > 10 && (
@@ -1620,7 +1665,226 @@ export default function PromotionsPage() {
             {/* TAB 3: CHANNELS, OUTLETS & CUSTOMER TIERS */}
             {activeModalTab === 'CHANNELS' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                {/* Outlets Scope */}
+                {/* 1. CAKUPAN SALURAN PENJUALAN & TIPE PESANAN (SALES CHANNELS & RESTAURANT ORDER TYPE SCOPES) */}
+                <div style={{ background: 'var(--bg-canvas)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  <div style={{ borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px' }}>
+                    <div style={{ fontWeight: 800, fontSize: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span>🌐</span> {locale === 'id' ? 'Cakupan Saluran Penjualan & Tipe Pesanan' : 'Sales Channel & Order Type Scopes'}
+                    </div>
+                    <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
+                      {locale === 'id'
+                        ? 'Konfigurasikan pembatasan tipe pesanan restoran (Dine-In/Take-Away), saluran penjualan ritel, dan pesanan delivery.'
+                        : 'Configure restrictions for restaurant order types (Dine-In/Take-Away), retail sales channels, and delivery orders.'}
+                    </p>
+                  </div>
+
+                  {/* 1.1 Batasi Saluran Penjualan Tertentu (isChannelExclusive) */}
+                  <div>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 700, fontSize: '13px' }}>
+                      <input
+                        type="checkbox"
+                        checked={formData.isChannelExclusive}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setFormData({
+                            ...formData,
+                            isChannelExclusive: checked,
+                            ...(checked ? { restaurantOrderType: 'ALL', applicableForDelivery: false } : {}),
+                          });
+                        }}
+                      />
+                      <span>🎯 {locale === 'id' ? 'Batasi Hanya untuk Saluran Penjualan Tertentu?' : 'Restrict to Specific Sales Channels?'}</span>
+                    </label>
+                    <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 24px' }}>
+                      {locale === 'id'
+                        ? 'Jika dicentang, promo hanya berlaku pada saluran penjualan yang dipilih (misal: Kasir Toko Fisik, Toko Online, GoFood, GrabFood, ShopeeFood, dll.). Opsi tipe resto & delivery di bawah akan dinonaktifkan karena sudah dikendalikan oleh saluran ini.'
+                        : 'If checked, promo applies only to selected sales channels (e.g. Store POS, Online, GoFood, GrabFood, etc.). Resto and delivery options below will be disabled as they are controlled by these channels.'}
+                    </p>
+                    {formData.isChannelExclusive && (
+                      <div style={{ marginTop: '10px', marginLeft: '24px' }}>
+                        <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
+                          {locale === 'id' ? 'Pilih saluran penjualan yang diizinkan:' : 'Select allowed sales channels:'}
+                        </p>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                          {salesChannels.map((c) => {
+                            const checked = formData.salesChannelIds.includes(c.id);
+                            return (
+                              <label
+                                key={c.id}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '6px',
+                                  fontSize: '12px',
+                                  padding: '6px 12px',
+                                  background: checked ? 'var(--color-primary-subtle)' : 'var(--bg-surface)',
+                                  border: checked ? '1px solid var(--brand-ocean)' : '1px solid var(--border-color)',
+                                  borderRadius: '6px',
+                                  cursor: 'pointer',
+                                  fontWeight: checked ? 700 : 400,
+                                }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={(e) => {
+                                    if (e.target.checked) {
+                                      setFormData({ ...formData, salesChannelIds: [...formData.salesChannelIds, c.id] });
+                                    } else {
+                                      setFormData({ ...formData, salesChannelIds: formData.salesChannelIds.filter((id) => id !== c.id) });
+                                    }
+                                  }}
+                                />
+                                <span>{c.name}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 1.2 Restaurant Order Type Scope (Disabled jika isChannelExclusive) */}
+                  <div style={{ borderTop: '1px dashed var(--border-subtle)', paddingTop: '12px', opacity: formData.isChannelExclusive ? 0.45 : 1 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                      <label style={{ fontWeight: 700, fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}>
+                        <span>🍽️</span> {locale === 'id' ? 'Tipe Pesanan Restoran (Restaurant Order Type Scope)' : 'Restaurant Order Type Scope'}
+                      </label>
+                      {formData.isChannelExclusive && (
+                        <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
+                          🔒 {locale === 'id' ? 'Dinonaktifkan (Dibatasi oleh Saluran Penjualan di atas)' : 'Disabled (Controlled by Sales Channels above)'}
+                        </span>
+                      )}
+                    </div>
+                    <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
+                      {formData.isChannelExclusive
+                        ? (locale === 'id'
+                            ? 'Pilihan ini dinonaktifkan karena promo telah dibatasi secara spesifik ke Saluran Penjualan tertentu di atas.'
+                            : 'This option is disabled because promo is restricted to specific sales channels above.')
+                        : (locale === 'id'
+                            ? 'Pilih apakah promo umum berlaku untuk semua tipe pesanan restoran, hanya makan di meja (Dine-In), atau hanya bungkus bawa pulang (Take-Away):'
+                            : 'Choose whether general promo applies to all restaurant order types, Dine-In only, or Take-Away only:')}
+                    </p>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px' }}>
+                      {[
+                        { key: 'ALL', label: '🍽️🛍️ Semua (Dine-In & Take-Away)' },
+                        { key: 'DINE_IN', label: '🍽️ Hanya Dine-In (Meja)' },
+                        { key: 'TAKE_AWAY', label: '🛍️ Hanya Take-Away (Bungkus)' },
+                      ].map((opt) => {
+                        const isSelected = (formData.restaurantOrderType || 'ALL') === opt.key;
+                        return (
+                          <button
+                            key={opt.key}
+                            type="button"
+                            disabled={formData.isChannelExclusive}
+                            className={`btn btn-sm ${isSelected ? 'btn-primary' : 'btn-secondary'}`}
+                            onClick={() => !formData.isChannelExclusive && setFormData({ ...formData, restaurantOrderType: opt.key as any })}
+                            style={{
+                              fontWeight: isSelected ? 700 : 500,
+                              padding: '8px 12px',
+                              textAlign: 'center',
+                              cursor: formData.isChannelExclusive ? 'not-allowed' : 'pointer',
+                            }}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {!formData.isChannelExclusive && (
+                      <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '6px' }}>
+                        ℹ️ {locale === 'id'
+                          ? 'Konsistensi Logika: Promo dievaluasi berdasarkan jenis keranjang. Jika pesanan meja (Dine-In) memiliki sebagian makanan yang dibungkus, transaksi tetap dianggap Dine-In.'
+                          : 'Logic Consistency: Evaluated by order dining type. If a Dine-In table order includes items to take away, the order is still treated as Dine-In.'}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* 1.3 Delivery Promotion Rules (Disabled jika isChannelExclusive) */}
+                  <div style={{ borderTop: '1px dashed var(--border-subtle)', paddingTop: '12px', opacity: formData.isChannelExclusive ? 0.45 : 1 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: formData.isChannelExclusive ? 'not-allowed' : 'pointer', fontWeight: 700, fontSize: '13px', margin: 0 }}>
+                        <input
+                          type="checkbox"
+                          disabled={formData.isChannelExclusive}
+                          checked={!formData.isChannelExclusive && formData.applicableForDelivery}
+                          onChange={(e) => {
+                            if (!formData.isChannelExclusive) {
+                              setFormData({
+                                ...formData,
+                                applicableForDelivery: e.target.checked,
+                              });
+                            }
+                          }}
+                        />
+                        <span>🛵 {locale === 'id' ? 'Berlaku untuk Pesanan Delivery / Pengiriman' : 'Applicable for Delivery Orders'}</span>
+                      </label>
+                      {formData.isChannelExclusive && (
+                        <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
+                          🔒 {locale === 'id' ? 'Dinonaktifkan (Dibatasi oleh Saluran Penjualan di atas)' : 'Disabled (Controlled by Sales Channels above)'}
+                        </span>
+                      )}
+                    </div>
+                    <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 24px', marginBottom: 0 }}>
+                      {formData.isChannelExclusive
+                        ? (locale === 'id'
+                            ? 'Opsi ini dinonaktifkan karena status delivery dikendalikan langsung oleh Saluran Penjualan yang Anda pilih di atas.'
+                            : 'This option is disabled because delivery status is controlled directly by selected Sales Channels above.')
+                        : (locale === 'id'
+                            ? 'Secara default, promo toko umum tidak berlaku untuk pesanan online delivery kecuali dicentang. Diskon promo dan min. belanja dihitung setelah harga ditambah markup channel delivery.'
+                            : 'By default, general store promo does not apply to delivery unless checked. Discount and min. spend are calculated after delivery channel markup is applied.')}
+                    </p>
+
+                    {/* Channel Selection for Delivery */}
+                    {!formData.isChannelExclusive && formData.applicableForDelivery && (
+                      <div style={{ marginTop: '12px', paddingLeft: '24px' }}>
+                        <div style={{ fontSize: '12px', fontWeight: 700, marginBottom: '6px' }}>
+                          {locale === 'id' ? 'Pilih Saluran Delivery yang Berhak (Kosongkan jika berlaku untuk semua saluran delivery):' : 'Select Eligible Delivery Channels (Leave empty for all delivery channels):'}
+                        </div>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                          {salesChannels.map((c) => {
+                            const checked = formData.deliveryChannelIds.includes(c.id);
+                            return (
+                              <label
+                                key={c.id}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '6px',
+                                  fontSize: '12px',
+                                  padding: '6px 12px',
+                                  background: checked ? 'var(--color-primary-subtle)' : 'var(--bg-surface)',
+                                  border: checked ? '1px solid var(--brand-ocean)' : '1px solid var(--border-color)',
+                                  borderRadius: '6px',
+                                  cursor: 'pointer',
+                                  fontWeight: checked ? 700 : 400,
+                                }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={(e) => {
+                                    if (e.target.checked) {
+                                      setFormData({ ...formData, deliveryChannelIds: [...formData.deliveryChannelIds, c.id] });
+                                    } else {
+                                      setFormData({ ...formData, deliveryChannelIds: formData.deliveryChannelIds.filter((id) => id !== c.id) });
+                                    }
+                                  }}
+                                />
+                                <span>🛵 {c.name}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                        <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '6px', marginBottom: 0 }}>
+                          ℹ️ {locale === 'id' ? 'Kosongkan jika ingin promo berlaku di seluruh layanan delivery. Centang channel tertentu jika hanya berlaku di GoFood, GrabFood, atau ShopeeFood saja.' : 'Leave empty to apply to all delivery services. Select specific channels if limited to GoFood, GrabFood, etc.'}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* 2. Outlets Scope */}
                 <div style={{ background: 'var(--bg-canvas)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 700, fontSize: '13px' }}>
                     <input
@@ -1674,61 +1938,7 @@ export default function PromotionsPage() {
                   )}
                 </div>
 
-                {/* Sales Channels Scope */}
-                <div style={{ background: 'var(--bg-canvas)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 700, fontSize: '13px' }}>
-                    <input
-                      type="checkbox"
-                      checked={formData.isChannelExclusive}
-                      onChange={(e) => setFormData({ ...formData, isChannelExclusive: e.target.checked })}
-                    />
-                    <span>🌐 Batasi Hanya untuk Saluran Penjualan Tertentu?</span>
-                  </label>
-                  {formData.isChannelExclusive && (
-                    <div style={{ marginTop: '12px' }}>
-                      <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                        Pilih saluran penjualan yang diizinkan (POS Toko, Online, Marketplace, dll.):
-                      </p>
-                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                        {salesChannels.map((c) => {
-                          const checked = formData.salesChannelIds.includes(c.id);
-                          return (
-                            <label
-                              key={c.id}
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '6px',
-                                fontSize: '12px',
-                                padding: '6px 12px',
-                                background: checked ? 'var(--color-primary-subtle)' : 'var(--bg-surface)',
-                                border: checked ? '1px solid var(--brand-ocean)' : '1px solid var(--border-color)',
-                                borderRadius: '6px',
-                                cursor: 'pointer',
-                                fontWeight: checked ? 700 : 400,
-                              }}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={checked}
-                                onChange={(e) => {
-                                  if (e.target.checked) {
-                                    setFormData({ ...formData, salesChannelIds: [...formData.salesChannelIds, c.id] });
-                                  } else {
-                                    setFormData({ ...formData, salesChannelIds: formData.salesChannelIds.filter((id) => id !== c.id) });
-                                  }
-                                }}
-                              />
-                              <span>{c.name}</span>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Member Tiers Scope */}
+                {/* 3. Member Tiers Scope */}
                 <div style={{ background: 'var(--bg-canvas)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 700, fontSize: '13px' }}>
                     <input

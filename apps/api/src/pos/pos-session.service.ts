@@ -13,6 +13,7 @@ import {
   OpenPosSessionDto,
   PosCashInOutDto,
 } from './pos.dto';
+import { getStartAndEndOfDayInTimezone, DEFAULT_OUTLET_TIMEZONE } from '../common/timezone.util';
 
 @Injectable()
 export class PosSessionService {
@@ -114,14 +115,12 @@ export class PosSessionService {
       );
     }
 
-    // 3. Generate session number: SES-YYYYMMDD-XXXX
-    const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    // 3. Generate session number: SES-YYYYMMDD-XXXX using outlet's timezone
+    const { startOfDay, dateStr } = getStartAndEndOfDayInTimezone(new Date(), outlet.timezone || DEFAULT_OUTLET_TIMEZONE);
     const sessionCount = await this.db.posSession.count({
       where: {
         organizationId,
-        createdAt: {
-          gte: new Date(new Date().setHours(0, 0, 0, 0)),
-        },
+        createdAt: { gte: startOfDay },
       },
     });
     const sessionNumber = `SES-${dateStr}-${(sessionCount + 1).toString().padStart(4, '0')}`;

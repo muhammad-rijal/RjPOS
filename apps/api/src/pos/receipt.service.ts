@@ -1,5 +1,6 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
+import { formatDateTimeInTimezone, DEFAULT_OUTLET_TIMEZONE } from '../common/timezone.util';
 
 export type ReceiptPayload = {
   header: {
@@ -25,6 +26,10 @@ export type ReceiptPayload = {
     warehouseName: string;
     customerName?: string | null;
     salesChannelName?: string | null;
+    diningType?: string | null;
+    tableName?: string | null;
+    queueNumber?: number | null;
+    formattedQueueNumber?: string | null;
   };
   items: Array<{
     name: string;
@@ -83,6 +88,7 @@ export class ReceiptService {
         cashier: { select: { displayName: true, email: true } },
         customer: true,
         salesChannel: true,
+        table: true,
         lines: {
           include: {
             product: {
@@ -262,12 +268,25 @@ export class ReceiptService {
       textLines.push(`             *** ${copyLabel} ***`);
     }
 
-    const orderDateStr = order.orderDate ? new Date(order.orderDate).toISOString().replace('T', ' ').slice(0, 19) : '-';
+    const outletTz = order.outlet?.timezone || DEFAULT_OUTLET_TIMEZONE;
+    const orderDateStr = formatDateTimeInTimezone(order.orderDate, outletTz);
     textLines.push(`TAX INVOICE: ${invoiceNumber}`);
     textLines.push(`ORDER NO   : ${order.orderNumber}`);
     textLines.push(`DATE       : ${orderDateStr}`);
     textLines.push(`CASHIER    : ${order.cashier?.displayName ?? order.cashier?.email ?? 'Kasir'}`);
     textLines.push(`REGISTER   : ${order.register?.name ?? 'POS'}`);
+    if (order.diningType) {
+      const diningLabel = order.diningType === 'TAKE_AWAY' ? 'TAKE-AWAY' : order.diningType === 'DELIVERY' ? 'DELIVERY' : 'DINE-IN';
+      textLines.push(`SERVICE    : ${diningLabel}`);
+    }
+    if ((order as any).table?.name || order.tableId) {
+      textLines.push(`TABLE      : Meja ${(order as any).table?.name ?? order.tableId}`);
+    }
+    if (order.queueNumber) {
+      textLines.push('========================================');
+      textLines.push(`      *** NO. ANTREAN: #${String(order.queueNumber).padStart(3, '0')} ***`);
+      textLines.push('========================================');
+    }
     if (order.customer) textLines.push(`CUSTOMER   : ${order.customer.name}`);
     if (order.salesChannel) textLines.push(`CHANNEL    : ${order.salesChannel.name}`);
     textLines.push('----------------------------------------');
@@ -348,13 +367,17 @@ export class ReceiptService {
         copyLabel,
         orderNumber: order.orderNumber,
         invoiceNumber,
-        date: order.orderDate ? new Date(order.orderDate).toISOString() : new Date().toISOString(),
+        date: formatDateTimeInTimezone(order.orderDate || new Date(), outletTz),
         cashierName: order.cashier?.displayName ?? order.cashier?.email ?? 'Kasir',
         registerName: order.register?.name ?? 'POS',
         outletName: order.outlet?.name ?? 'RjPOS Outlet',
         warehouseName: order.warehouse?.name ?? 'Gudang Utama',
-        customerName: order.customer?.name ?? null,
+        customerName: order.customer?.name ?? (order as any).customerName ?? null,
         salesChannelName: order.salesChannel?.name ?? null,
+        diningType: order.diningType ?? null,
+        tableName: (order as any).table?.name ?? null,
+        queueNumber: order.queueNumber ?? null,
+        formattedQueueNumber: order.queueNumber ? `#${String(order.queueNumber).padStart(3, '0')}` : null,
       },
       items: displayedItems,
       financials: {

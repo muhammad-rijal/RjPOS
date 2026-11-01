@@ -60,6 +60,7 @@ export type SalesOrderLineMinAggregateOutputType = {
   quantity: number | null
   unitPrice: number | null
   packagingFee: number | null
+  isTakeAway: boolean | null
   unitCost: number | null
   discountAmount: number | null
   taxRate: number | null
@@ -82,6 +83,7 @@ export type SalesOrderLineMaxAggregateOutputType = {
   quantity: number | null
   unitPrice: number | null
   packagingFee: number | null
+  isTakeAway: boolean | null
   unitCost: number | null
   discountAmount: number | null
   taxRate: number | null
@@ -104,6 +106,7 @@ export type SalesOrderLineCountAggregateOutputType = {
   quantity: number
   unitPrice: number
   packagingFee: number
+  isTakeAway: number
   unitCost: number
   discountAmount: number
   taxRate: number
@@ -152,6 +155,7 @@ export type SalesOrderLineMinAggregateInputType = {
   quantity?: true
   unitPrice?: true
   packagingFee?: true
+  isTakeAway?: true
   unitCost?: true
   discountAmount?: true
   taxRate?: true
@@ -174,6 +178,7 @@ export type SalesOrderLineMaxAggregateInputType = {
   quantity?: true
   unitPrice?: true
   packagingFee?: true
+  isTakeAway?: true
   unitCost?: true
   discountAmount?: true
   taxRate?: true
@@ -196,6 +201,7 @@ export type SalesOrderLineCountAggregateInputType = {
   quantity?: true
   unitPrice?: true
   packagingFee?: true
+  isTakeAway?: true
   unitCost?: true
   discountAmount?: true
   taxRate?: true
@@ -305,6 +311,7 @@ export type SalesOrderLineGroupByOutputType = {
   quantity: number
   unitPrice: number
   packagingFee: number
+  isTakeAway: boolean
   unitCost: number
   discountAmount: number
   taxRate: number
@@ -350,6 +357,7 @@ export type SalesOrderLineWhereInput = {
   quantity?: Prisma.FloatFilter<"SalesOrderLine"> | number
   unitPrice?: Prisma.FloatFilter<"SalesOrderLine"> | number
   packagingFee?: Prisma.FloatFilter<"SalesOrderLine"> | number
+  isTakeAway?: Prisma.BoolFilter<"SalesOrderLine"> | boolean
   unitCost?: Prisma.FloatFilter<"SalesOrderLine"> | number
   discountAmount?: Prisma.FloatFilter<"SalesOrderLine"> | number
   taxRate?: Prisma.FloatFilter<"SalesOrderLine"> | number
@@ -378,6 +386,7 @@ export type SalesOrderLineOrderByWithRelationInput = {
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   packagingFee?: Prisma.SortOrder
+  isTakeAway?: Prisma.SortOrder
   unitCost?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
@@ -410,6 +419,7 @@ export type SalesOrderLineWhereUniqueInput = Prisma.AtLeast<{
   quantity?: Prisma.FloatFilter<"SalesOrderLine"> | number
   unitPrice?: Prisma.FloatFilter<"SalesOrderLine"> | number
   packagingFee?: Prisma.FloatFilter<"SalesOrderLine"> | number
+  isTakeAway?: Prisma.BoolFilter<"SalesOrderLine"> | boolean
   unitCost?: Prisma.FloatFilter<"SalesOrderLine"> | number
   discountAmount?: Prisma.FloatFilter<"SalesOrderLine"> | number
   taxRate?: Prisma.FloatFilter<"SalesOrderLine"> | number
@@ -438,6 +448,7 @@ export type SalesOrderLineOrderByWithAggregationInput = {
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   packagingFee?: Prisma.SortOrder
+  isTakeAway?: Prisma.SortOrder
   unitCost?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
@@ -468,6 +479,7 @@ export type SalesOrderLineScalarWhereWithAggregatesInput = {
   quantity?: Prisma.FloatWithAggregatesFilter<"SalesOrderLine"> | number
   unitPrice?: Prisma.FloatWithAggregatesFilter<"SalesOrderLine"> | number
   packagingFee?: Prisma.FloatWithAggregatesFilter<"SalesOrderLine"> | number
+  isTakeAway?: Prisma.BoolWithAggregatesFilter<"SalesOrderLine"> | boolean
   unitCost?: Prisma.FloatWithAggregatesFilter<"SalesOrderLine"> | number
   discountAmount?: Prisma.FloatWithAggregatesFilter<"SalesOrderLine"> | number
   taxRate?: Prisma.FloatWithAggregatesFilter<"SalesOrderLine"> | number
@@ -485,6 +497,7 @@ export type SalesOrderLineCreateInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   unitCost?: number
   discountAmount?: number
   taxRate?: number
@@ -513,6 +526,7 @@ export type SalesOrderLineUncheckedCreateInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   unitCost?: number
   discountAmount?: number
   taxRate?: number
@@ -531,6 +545,7 @@ export type SalesOrderLineUpdateInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -559,6 +574,7 @@ export type SalesOrderLineUncheckedUpdateInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -582,6 +598,7 @@ export type SalesOrderLineCreateManyInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   unitCost?: number
   discountAmount?: number
   taxRate?: number
@@ -599,6 +616,7 @@ export type SalesOrderLineUpdateManyMutationInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -621,6 +639,7 @@ export type SalesOrderLineUncheckedUpdateManyInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -659,6 +678,7 @@ export type SalesOrderLineCountOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   packagingFee?: Prisma.SortOrder
+  isTakeAway?: Prisma.SortOrder
   unitCost?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
@@ -693,6 +713,7 @@ export type SalesOrderLineMaxOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   packagingFee?: Prisma.SortOrder
+  isTakeAway?: Prisma.SortOrder
   unitCost?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
@@ -715,6 +736,7 @@ export type SalesOrderLineMinOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   packagingFee?: Prisma.SortOrder
+  isTakeAway?: Prisma.SortOrder
   unitCost?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
@@ -973,6 +995,7 @@ export type SalesOrderLineCreateWithoutUomInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   unitCost?: number
   discountAmount?: number
   taxRate?: number
@@ -999,6 +1022,7 @@ export type SalesOrderLineUncheckedCreateWithoutUomInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   unitCost?: number
   discountAmount?: number
   taxRate?: number
@@ -1051,6 +1075,7 @@ export type SalesOrderLineScalarWhereInput = {
   quantity?: Prisma.FloatFilter<"SalesOrderLine"> | number
   unitPrice?: Prisma.FloatFilter<"SalesOrderLine"> | number
   packagingFee?: Prisma.FloatFilter<"SalesOrderLine"> | number
+  isTakeAway?: Prisma.BoolFilter<"SalesOrderLine"> | boolean
   unitCost?: Prisma.FloatFilter<"SalesOrderLine"> | number
   discountAmount?: Prisma.FloatFilter<"SalesOrderLine"> | number
   taxRate?: Prisma.FloatFilter<"SalesOrderLine"> | number
@@ -1068,6 +1093,7 @@ export type SalesOrderLineCreateWithoutProductInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   unitCost?: number
   discountAmount?: number
   taxRate?: number
@@ -1094,6 +1120,7 @@ export type SalesOrderLineUncheckedCreateWithoutProductInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   unitCost?: number
   discountAmount?: number
   taxRate?: number
@@ -1138,6 +1165,7 @@ export type SalesOrderLineCreateWithoutVariantInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   unitCost?: number
   discountAmount?: number
   taxRate?: number
@@ -1164,6 +1192,7 @@ export type SalesOrderLineUncheckedCreateWithoutVariantInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   unitCost?: number
   discountAmount?: number
   taxRate?: number
@@ -1208,6 +1237,7 @@ export type SalesOrderLineCreateWithoutLotInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   unitCost?: number
   discountAmount?: number
   taxRate?: number
@@ -1234,6 +1264,7 @@ export type SalesOrderLineUncheckedCreateWithoutLotInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   unitCost?: number
   discountAmount?: number
   taxRate?: number
@@ -1278,6 +1309,7 @@ export type SalesOrderLineCreateWithoutSalesOrderInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   unitCost?: number
   discountAmount?: number
   taxRate?: number
@@ -1304,6 +1336,7 @@ export type SalesOrderLineUncheckedCreateWithoutSalesOrderInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   unitCost?: number
   discountAmount?: number
   taxRate?: number
@@ -1348,6 +1381,7 @@ export type SalesOrderLineCreateWithoutTicketItemsInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   unitCost?: number
   discountAmount?: number
   taxRate?: number
@@ -1375,6 +1409,7 @@ export type SalesOrderLineUncheckedCreateWithoutTicketItemsInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   unitCost?: number
   discountAmount?: number
   taxRate?: number
@@ -1408,6 +1443,7 @@ export type SalesOrderLineUpdateWithoutTicketItemsInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1435,6 +1471,7 @@ export type SalesOrderLineUncheckedUpdateWithoutTicketItemsInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1456,6 +1493,7 @@ export type SalesOrderLineCreateManyUomInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   unitCost?: number
   discountAmount?: number
   taxRate?: number
@@ -1473,6 +1511,7 @@ export type SalesOrderLineUpdateWithoutUomInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1499,6 +1538,7 @@ export type SalesOrderLineUncheckedUpdateWithoutUomInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1521,6 +1561,7 @@ export type SalesOrderLineUncheckedUpdateManyWithoutUomInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1542,6 +1583,7 @@ export type SalesOrderLineCreateManyProductInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   unitCost?: number
   discountAmount?: number
   taxRate?: number
@@ -1559,6 +1601,7 @@ export type SalesOrderLineUpdateWithoutProductInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1585,6 +1628,7 @@ export type SalesOrderLineUncheckedUpdateWithoutProductInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1607,6 +1651,7 @@ export type SalesOrderLineUncheckedUpdateManyWithoutProductInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1628,6 +1673,7 @@ export type SalesOrderLineCreateManyVariantInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   unitCost?: number
   discountAmount?: number
   taxRate?: number
@@ -1645,6 +1691,7 @@ export type SalesOrderLineUpdateWithoutVariantInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1671,6 +1718,7 @@ export type SalesOrderLineUncheckedUpdateWithoutVariantInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1693,6 +1741,7 @@ export type SalesOrderLineUncheckedUpdateManyWithoutVariantInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1714,6 +1763,7 @@ export type SalesOrderLineCreateManyLotInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   unitCost?: number
   discountAmount?: number
   taxRate?: number
@@ -1731,6 +1781,7 @@ export type SalesOrderLineUpdateWithoutLotInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1757,6 +1808,7 @@ export type SalesOrderLineUncheckedUpdateWithoutLotInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1779,6 +1831,7 @@ export type SalesOrderLineUncheckedUpdateManyWithoutLotInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1800,6 +1853,7 @@ export type SalesOrderLineCreateManySalesOrderInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   unitCost?: number
   discountAmount?: number
   taxRate?: number
@@ -1817,6 +1871,7 @@ export type SalesOrderLineUpdateWithoutSalesOrderInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1843,6 +1898,7 @@ export type SalesOrderLineUncheckedUpdateWithoutSalesOrderInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1865,6 +1921,7 @@ export type SalesOrderLineUncheckedUpdateManyWithoutSalesOrderInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1918,6 +1975,7 @@ export type SalesOrderLineSelect<ExtArgs extends runtime.Types.Extensions.Intern
   quantity?: boolean
   unitPrice?: boolean
   packagingFee?: boolean
+  isTakeAway?: boolean
   unitCost?: boolean
   discountAmount?: boolean
   taxRate?: boolean
@@ -1949,6 +2007,7 @@ export type SalesOrderLineSelectScalar = {
   quantity?: boolean
   unitPrice?: boolean
   packagingFee?: boolean
+  isTakeAway?: boolean
   unitCost?: boolean
   discountAmount?: boolean
   taxRate?: boolean
@@ -1960,7 +2019,7 @@ export type SalesOrderLineSelectScalar = {
   notes?: boolean
 }
 
-export type SalesOrderLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "salesOrderId" | "productId" | "variantId" | "lotId" | "uomId" | "parentLineId" | "quantity" | "unitPrice" | "packagingFee" | "unitCost" | "discountAmount" | "taxRate" | "taxAmount" | "subtotal" | "kitchenStatus" | "kitchenNotes" | "batchRound" | "notes", ExtArgs["result"]["salesOrderLine"]>
+export type SalesOrderLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "salesOrderId" | "productId" | "variantId" | "lotId" | "uomId" | "parentLineId" | "quantity" | "unitPrice" | "packagingFee" | "isTakeAway" | "unitCost" | "discountAmount" | "taxRate" | "taxAmount" | "subtotal" | "kitchenStatus" | "kitchenNotes" | "batchRound" | "notes", ExtArgs["result"]["salesOrderLine"]>
 export type SalesOrderLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   salesOrder?: boolean | Prisma.SalesOrderDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -1992,6 +2051,7 @@ export type $SalesOrderLinePayload<ExtArgs extends runtime.Types.Extensions.Inte
     quantity: number
     unitPrice: number
     packagingFee: number
+    isTakeAway: boolean
     unitCost: number
     discountAmount: number
     taxRate: number
@@ -2386,6 +2446,7 @@ export interface SalesOrderLineFieldRefs {
   readonly quantity: Prisma.FieldRef<"SalesOrderLine", 'Float'>
   readonly unitPrice: Prisma.FieldRef<"SalesOrderLine", 'Float'>
   readonly packagingFee: Prisma.FieldRef<"SalesOrderLine", 'Float'>
+  readonly isTakeAway: Prisma.FieldRef<"SalesOrderLine", 'Boolean'>
   readonly unitCost: Prisma.FieldRef<"SalesOrderLine", 'Float'>
   readonly discountAmount: Prisma.FieldRef<"SalesOrderLine", 'Float'>
   readonly taxRate: Prisma.FieldRef<"SalesOrderLine", 'Float'>

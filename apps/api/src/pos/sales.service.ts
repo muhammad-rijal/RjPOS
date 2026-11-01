@@ -26,6 +26,7 @@ import {
   VoidPaymentDto,
   VoidSaleDto,
 } from './pos.dto';
+import { getStartAndEndOfDayInTimezone, DEFAULT_OUTLET_TIMEZONE } from '../common/timezone.util';
 
 @Injectable()
 export class SalesService {
@@ -250,19 +251,45 @@ export class SalesService {
       const orderStatus = 'COMPLETED';
       const invoiceStatus = isFullyPaid ? 'PAID' : totalPaid > 0 ? 'PARTIALLY_PAID' : 'UNPAID';
 
-      // 4. Generate Document Numbers
-      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-      const orderCount = await tx.salesOrder.count({
-        where: {
-          organizationId,
-          createdAt: {
-            gte: new Date(new Date().setHours(0, 0, 0, 0)),
-          },
-        },
-      });
+      // 4. Generate Document Numbers (Collision-Proof) using outlet timezone
+      const outletTz = cart.outlet?.timezone || DEFAULT_OUTLET_TIMEZONE;
+      const { dateStr } = getStartAndEndOfDayInTimezone(new Date(), outletTz);
+      const ordPrefix = `ORD-${dateStr}-`;
+      const invPrefix = `INV-${dateStr}-`;
 
-      const orderNumber = `ORD-${dateStr}-${(orderCount + 1).toString().padStart(4, '0')}`;
-      const invoiceNumber = `INV-${dateStr}-${(orderCount + 1).toString().padStart(4, '0')}`;
+      const latestOrder = await tx.salesOrder.findFirst({
+        where: { organizationId, orderNumber: { startsWith: ordPrefix } },
+        orderBy: { orderNumber: 'desc' },
+        select: { orderNumber: true },
+      });
+      let nextOrdSeq = 1;
+      if (latestOrder?.orderNumber) {
+        const parts = latestOrder.orderNumber.split('-');
+        const n = parseInt(parts[parts.length - 1] ?? '', 10);
+        if (!isNaN(n)) nextOrdSeq = n + 1;
+      }
+      let orderNumber = `${ordPrefix}${nextOrdSeq.toString().padStart(4, '0')}`;
+      while (await tx.salesOrder.findFirst({ where: { organizationId, orderNumber }, select: { id: true } })) {
+        nextOrdSeq += 1;
+        orderNumber = `${ordPrefix}${nextOrdSeq.toString().padStart(4, '0')}`;
+      }
+
+      const latestInv = await tx.salesInvoice.findFirst({
+        where: { organizationId, invoiceNumber: { startsWith: invPrefix } },
+        orderBy: { invoiceNumber: 'desc' },
+        select: { invoiceNumber: true },
+      });
+      let nextInvSeq = 1;
+      if (latestInv?.invoiceNumber) {
+        const parts = latestInv.invoiceNumber.split('-');
+        const n = parseInt(parts[parts.length - 1] ?? '', 10);
+        if (!isNaN(n)) nextInvSeq = n + 1;
+      }
+      let invoiceNumber = `${invPrefix}${nextInvSeq.toString().padStart(4, '0')}`;
+      while (await tx.salesInvoice.findFirst({ where: { organizationId, invoiceNumber }, select: { id: true } })) {
+        nextInvSeq += 1;
+        invoiceNumber = `${invPrefix}${nextInvSeq.toString().padStart(4, '0')}`;
+      }
 
       // 5. Check if an Open SalesOrder already exists for this Restaurant Table / Cart
       let existingOpenOrder = isRestaurantOutlet
@@ -280,6 +307,11 @@ export class SalesService {
           })
         : null;
 
+      let queueNumber = cart.queueNumber;
+      if ((cart.diningType === 'TAKE_AWAY' || cart.diningType === 'DELIVERY') && !queueNumber) {
+        queueNumber = await this.posCartService.getNextDailyQueueNumber(organizationId, cart.outletId);
+      }
+
       let salesOrder: any;
       if (existingOpenOrder) {
         salesOrder = await tx.salesOrder.update({
@@ -290,6 +322,7 @@ export class SalesService {
             salesChannelId: cart.salesChannelId,
             status: orderStatus,
             tableOrderStatus: 'COMPLETED',
+            queueNumber: queueNumber ?? existingOpenOrder.queueNumber ?? null,
             subtotal: rawSubtotal,
             discountAmount: totalDiscount,
             serviceChargeAmount,
@@ -331,6 +364,7 @@ export class SalesService {
               unitPrice: line.unitPrice,
               unitCost: line.product.basePurchasePrice,
               discountAmount: totalLineDisc,
+              isTakeAway: line.isTakeAway ?? false,
               packagingFee: line.packagingFee ?? 0,
               taxRate: line.taxRate,
               taxAmount: line.taxAmount,
@@ -360,6 +394,7 @@ export class SalesService {
             orderType: 'POS_DIRECT',
             diningType: cart.diningType ?? 'DINE_IN',
             tableId: cart.tableId ?? null,
+            queueNumber: queueNumber ?? null,
             guestCount: cart.guestCount ?? null,
             customerName: cart.customerName ?? null,
             tableOrderStatus: 'COMPLETED',
@@ -402,6 +437,7 @@ export class SalesService {
               unitPrice: line.unitPrice,
               unitCost: line.product.basePurchasePrice,
               discountAmount: totalLineDisc,
+              isTakeAway: line.isTakeAway ?? false,
               packagingFee: line.packagingFee ?? 0,
               taxRate: line.taxRate,
               taxAmount: line.taxAmount,
@@ -483,7 +519,7 @@ export class SalesService {
       // 8. Create SalesPayments
       let paymentIndex = 1;
       for (const p of dto.payments) {
-        const paymentNumber = `PAY-${dateStr}-${(orderCount + 1).toString().padStart(4, '0')}-${paymentIndex}`;
+        const paymentNumber = `PAY-${dateStr}-${nextOrdSeq.toString().padStart(4, '0')}-${paymentIndex}`;
         await tx.salesPayment.create({
           data: {
             organizationId,
@@ -1043,6 +1079,9 @@ export class SalesService {
         totalAmount: salesOrder.totalAmount,
         grandTotal: salesOrder.totalAmount,
         paidAmount: salesOrder.paidAmount,
+        diningType: salesOrder.diningType,
+        queueNumber: salesOrder.queueNumber,
+        formattedQueueNumber: salesOrder.queueNumber ? `#${String(salesOrder.queueNumber).padStart(3, '0')}` : null,
         outstandingAmount: salesInvoice.outstandingAmount,
         changeAmount: salesOrder.changeAmount,
         cartId: cart.id,
@@ -1429,7 +1468,8 @@ export class SalesService {
       }
 
       let totalRefundAmount = 0;
-      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const outletTz = order.outlet?.timezone || DEFAULT_OUTLET_TIMEZONE;
+      const { dateStr } = getStartAndEndOfDayInTimezone(new Date(), outletTz);
       const returnCount = await tx.salesReturn.count({ where: { organizationId } });
       const returnNumber = `RET-${dateStr}-${(returnCount + 1).toString().padStart(4, '0')}`;
 
@@ -2270,7 +2310,10 @@ export class SalesService {
         }
       }
 
-      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const outlet = dto.outletId
+        ? await tx.outlet.findFirst({ where: { id: dto.outletId, organizationId }, select: { timezone: true } })
+        : null;
+      const { dateStr } = getStartAndEndOfDayInTimezone(new Date(), outlet?.timezone || DEFAULT_OUTLET_TIMEZONE);
       const invoiceCount = await tx.salesInvoice.count({ where: { organizationId } });
       const invoiceNumber = `INV-${dateStr}-${(invoiceCount + 1).toString().padStart(4, '0')}`;
 
@@ -2851,7 +2894,10 @@ export class SalesService {
       }
 
       const totalAmount = subtotal + totalTax;
-      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const outlet = dto.outletId
+        ? await tx.outlet.findFirst({ where: { id: dto.outletId, organizationId }, select: { timezone: true } })
+        : null;
+      const { dateStr } = getStartAndEndOfDayInTimezone(new Date(), outlet?.timezone || DEFAULT_OUTLET_TIMEZONE);
       const orderCount = await tx.salesOrder.count({ where: { organizationId } });
       const orderNumber = `SO-${dateStr}-${(orderCount + 1).toString().padStart(4, '0')}`;
 

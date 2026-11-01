@@ -58,6 +58,7 @@ export type PosCartLineMinAggregateOutputType = {
   quantity: number | null
   unitPrice: number | null
   packagingFee: number | null
+  isTakeAway: boolean | null
   discountAmount: number | null
   taxRate: number | null
   taxAmount: number | null
@@ -81,6 +82,7 @@ export type PosCartLineMaxAggregateOutputType = {
   quantity: number | null
   unitPrice: number | null
   packagingFee: number | null
+  isTakeAway: boolean | null
   discountAmount: number | null
   taxRate: number | null
   taxAmount: number | null
@@ -104,6 +106,7 @@ export type PosCartLineCountAggregateOutputType = {
   quantity: number
   unitPrice: number
   packagingFee: number
+  isTakeAway: number
   discountAmount: number
   taxRate: number
   taxAmount: number
@@ -151,6 +154,7 @@ export type PosCartLineMinAggregateInputType = {
   quantity?: true
   unitPrice?: true
   packagingFee?: true
+  isTakeAway?: true
   discountAmount?: true
   taxRate?: true
   taxAmount?: true
@@ -174,6 +178,7 @@ export type PosCartLineMaxAggregateInputType = {
   quantity?: true
   unitPrice?: true
   packagingFee?: true
+  isTakeAway?: true
   discountAmount?: true
   taxRate?: true
   taxAmount?: true
@@ -197,6 +202,7 @@ export type PosCartLineCountAggregateInputType = {
   quantity?: true
   unitPrice?: true
   packagingFee?: true
+  isTakeAway?: true
   discountAmount?: true
   taxRate?: true
   taxAmount?: true
@@ -307,6 +313,7 @@ export type PosCartLineGroupByOutputType = {
   quantity: number
   unitPrice: number
   packagingFee: number
+  isTakeAway: boolean
   discountAmount: number
   taxRate: number
   taxAmount: number
@@ -353,6 +360,7 @@ export type PosCartLineWhereInput = {
   quantity?: Prisma.FloatFilter<"PosCartLine"> | number
   unitPrice?: Prisma.FloatFilter<"PosCartLine"> | number
   packagingFee?: Prisma.FloatFilter<"PosCartLine"> | number
+  isTakeAway?: Prisma.BoolFilter<"PosCartLine"> | boolean
   discountAmount?: Prisma.FloatFilter<"PosCartLine"> | number
   taxRate?: Prisma.FloatFilter<"PosCartLine"> | number
   taxAmount?: Prisma.FloatFilter<"PosCartLine"> | number
@@ -381,6 +389,7 @@ export type PosCartLineOrderByWithRelationInput = {
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   packagingFee?: Prisma.SortOrder
+  isTakeAway?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
@@ -413,6 +422,7 @@ export type PosCartLineWhereUniqueInput = Prisma.AtLeast<{
   quantity?: Prisma.FloatFilter<"PosCartLine"> | number
   unitPrice?: Prisma.FloatFilter<"PosCartLine"> | number
   packagingFee?: Prisma.FloatFilter<"PosCartLine"> | number
+  isTakeAway?: Prisma.BoolFilter<"PosCartLine"> | boolean
   discountAmount?: Prisma.FloatFilter<"PosCartLine"> | number
   taxRate?: Prisma.FloatFilter<"PosCartLine"> | number
   taxAmount?: Prisma.FloatFilter<"PosCartLine"> | number
@@ -441,6 +451,7 @@ export type PosCartLineOrderByWithAggregationInput = {
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   packagingFee?: Prisma.SortOrder
+  isTakeAway?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
@@ -472,6 +483,7 @@ export type PosCartLineScalarWhereWithAggregatesInput = {
   quantity?: Prisma.FloatWithAggregatesFilter<"PosCartLine"> | number
   unitPrice?: Prisma.FloatWithAggregatesFilter<"PosCartLine"> | number
   packagingFee?: Prisma.FloatWithAggregatesFilter<"PosCartLine"> | number
+  isTakeAway?: Prisma.BoolWithAggregatesFilter<"PosCartLine"> | boolean
   discountAmount?: Prisma.FloatWithAggregatesFilter<"PosCartLine"> | number
   taxRate?: Prisma.FloatWithAggregatesFilter<"PosCartLine"> | number
   taxAmount?: Prisma.FloatWithAggregatesFilter<"PosCartLine"> | number
@@ -490,6 +502,7 @@ export type PosCartLineCreateInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
@@ -518,6 +531,7 @@ export type PosCartLineUncheckedCreateInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
@@ -536,6 +550,7 @@ export type PosCartLineUpdateInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -564,6 +579,7 @@ export type PosCartLineUncheckedUpdateInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -587,6 +603,7 @@ export type PosCartLineCreateManyInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
@@ -605,6 +622,7 @@ export type PosCartLineUpdateManyMutationInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -628,6 +646,7 @@ export type PosCartLineUncheckedUpdateManyInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -667,6 +686,7 @@ export type PosCartLineCountOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   packagingFee?: Prisma.SortOrder
+  isTakeAway?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
@@ -701,6 +721,7 @@ export type PosCartLineMaxOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   packagingFee?: Prisma.SortOrder
+  isTakeAway?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
@@ -724,6 +745,7 @@ export type PosCartLineMinOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   packagingFee?: Prisma.SortOrder
+  isTakeAway?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
   taxAmount?: Prisma.SortOrder
@@ -967,6 +989,7 @@ export type PosCartLineCreateWithoutUomInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
@@ -993,6 +1016,7 @@ export type PosCartLineUncheckedCreateWithoutUomInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
@@ -1045,6 +1069,7 @@ export type PosCartLineScalarWhereInput = {
   quantity?: Prisma.FloatFilter<"PosCartLine"> | number
   unitPrice?: Prisma.FloatFilter<"PosCartLine"> | number
   packagingFee?: Prisma.FloatFilter<"PosCartLine"> | number
+  isTakeAway?: Prisma.BoolFilter<"PosCartLine"> | boolean
   discountAmount?: Prisma.FloatFilter<"PosCartLine"> | number
   taxRate?: Prisma.FloatFilter<"PosCartLine"> | number
   taxAmount?: Prisma.FloatFilter<"PosCartLine"> | number
@@ -1063,6 +1088,7 @@ export type PosCartLineCreateWithoutProductInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
@@ -1089,6 +1115,7 @@ export type PosCartLineUncheckedCreateWithoutProductInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
@@ -1133,6 +1160,7 @@ export type PosCartLineCreateWithoutVariantInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
@@ -1159,6 +1187,7 @@ export type PosCartLineUncheckedCreateWithoutVariantInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
@@ -1203,6 +1232,7 @@ export type PosCartLineCreateWithoutLotInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
@@ -1229,6 +1259,7 @@ export type PosCartLineUncheckedCreateWithoutLotInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
@@ -1273,6 +1304,7 @@ export type PosCartLineCreateWithoutCartInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
@@ -1299,6 +1331,7 @@ export type PosCartLineUncheckedCreateWithoutCartInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
@@ -1347,6 +1380,7 @@ export type PosCartLineCreateManyUomInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
@@ -1365,6 +1399,7 @@ export type PosCartLineUpdateWithoutUomInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1391,6 +1426,7 @@ export type PosCartLineUncheckedUpdateWithoutUomInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1413,6 +1449,7 @@ export type PosCartLineUncheckedUpdateManyWithoutUomInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1435,6 +1472,7 @@ export type PosCartLineCreateManyProductInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
@@ -1453,6 +1491,7 @@ export type PosCartLineUpdateWithoutProductInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1479,6 +1518,7 @@ export type PosCartLineUncheckedUpdateWithoutProductInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1501,6 +1541,7 @@ export type PosCartLineUncheckedUpdateManyWithoutProductInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1523,6 +1564,7 @@ export type PosCartLineCreateManyVariantInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
@@ -1541,6 +1583,7 @@ export type PosCartLineUpdateWithoutVariantInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1567,6 +1610,7 @@ export type PosCartLineUncheckedUpdateWithoutVariantInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1589,6 +1633,7 @@ export type PosCartLineUncheckedUpdateManyWithoutVariantInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1611,6 +1656,7 @@ export type PosCartLineCreateManyLotInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
@@ -1629,6 +1675,7 @@ export type PosCartLineUpdateWithoutLotInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1655,6 +1702,7 @@ export type PosCartLineUncheckedUpdateWithoutLotInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1677,6 +1725,7 @@ export type PosCartLineUncheckedUpdateManyWithoutLotInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1699,6 +1748,7 @@ export type PosCartLineCreateManyCartInput = {
   quantity: number
   unitPrice?: number
   packagingFee?: number
+  isTakeAway?: boolean
   discountAmount?: number
   taxRate?: number
   taxAmount?: number
@@ -1717,6 +1767,7 @@ export type PosCartLineUpdateWithoutCartInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1743,6 +1794,7 @@ export type PosCartLineUncheckedUpdateWithoutCartInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1765,6 +1817,7 @@ export type PosCartLineUncheckedUpdateManyWithoutCartInput = {
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   packagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  isTakeAway?: Prisma.BoolFieldUpdateOperationsInput | boolean
   discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
   taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1790,6 +1843,7 @@ export type PosCartLineSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   quantity?: boolean
   unitPrice?: boolean
   packagingFee?: boolean
+  isTakeAway?: boolean
   discountAmount?: boolean
   taxRate?: boolean
   taxAmount?: boolean
@@ -1820,6 +1874,7 @@ export type PosCartLineSelectScalar = {
   quantity?: boolean
   unitPrice?: boolean
   packagingFee?: boolean
+  isTakeAway?: boolean
   discountAmount?: boolean
   taxRate?: boolean
   taxAmount?: boolean
@@ -1832,7 +1887,7 @@ export type PosCartLineSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PosCartLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "cartId" | "productId" | "variantId" | "lotId" | "uomId" | "parentLineId" | "quantity" | "unitPrice" | "packagingFee" | "discountAmount" | "taxRate" | "taxAmount" | "subtotal" | "kitchenStatus" | "kitchenNotes" | "batchRound" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["posCartLine"]>
+export type PosCartLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "cartId" | "productId" | "variantId" | "lotId" | "uomId" | "parentLineId" | "quantity" | "unitPrice" | "packagingFee" | "isTakeAway" | "discountAmount" | "taxRate" | "taxAmount" | "subtotal" | "kitchenStatus" | "kitchenNotes" | "batchRound" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["posCartLine"]>
 export type PosCartLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   cart?: boolean | Prisma.PosCartDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -1861,6 +1916,7 @@ export type $PosCartLinePayload<ExtArgs extends runtime.Types.Extensions.Interna
     quantity: number
     unitPrice: number
     packagingFee: number
+    isTakeAway: boolean
     discountAmount: number
     taxRate: number
     taxAmount: number
@@ -2255,6 +2311,7 @@ export interface PosCartLineFieldRefs {
   readonly quantity: Prisma.FieldRef<"PosCartLine", 'Float'>
   readonly unitPrice: Prisma.FieldRef<"PosCartLine", 'Float'>
   readonly packagingFee: Prisma.FieldRef<"PosCartLine", 'Float'>
+  readonly isTakeAway: Prisma.FieldRef<"PosCartLine", 'Boolean'>
   readonly discountAmount: Prisma.FieldRef<"PosCartLine", 'Float'>
   readonly taxRate: Prisma.FieldRef<"PosCartLine", 'Float'>
   readonly taxAmount: Prisma.FieldRef<"PosCartLine", 'Float'>

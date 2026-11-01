@@ -269,7 +269,7 @@ export default function OutletsPage() {
     promoBannerList: [...DEFAULT_PROMO_BANNER_ITEMS],
     enableCustomerRating: true,
     customerRatingTimeoutSeconds: 10,
-    timezone: 'Asia/Jakarta',
+    timezone: 'Asia/Makassar',
     allowNegativeStockMode: 'INHERIT',
     allocationPolicy: 'FIFO',
     outletType: 'RETAIL',
@@ -529,7 +529,7 @@ export default function OutletsPage() {
       promoBannerList: [...DEFAULT_PROMO_BANNER_ITEMS],
       enableCustomerRating: true,
       customerRatingTimeoutSeconds: 10,
-      timezone: 'Asia/Jakarta',
+      timezone: 'Asia/Makassar',
       allowNegativeStockMode: 'INHERIT',
       allocationPolicy: 'FIFO',
       outletType: 'RETAIL',
@@ -569,7 +569,7 @@ export default function OutletsPage() {
       promoBannerList: parsedPromoList,
       enableCustomerRating: outlet.enableCustomerRating !== false,
       customerRatingTimeoutSeconds: outlet.customerRatingTimeoutSeconds || 10,
-      timezone: outlet.timezone || 'Asia/Jakarta',
+      timezone: outlet.timezone || 'Asia/Makassar',
       allowNegativeStockMode: (outlet as any).allowNegativeStockMode || 'INHERIT',
       allocationPolicy: outlet.allocationPolicy || 'FIFO',
       outletType: (outlet.outletType as OutletType) || 'RETAIL',
@@ -1122,6 +1122,19 @@ export default function OutletsPage() {
                           <span className="badge" style={{ backgroundColor: 'rgba(37, 141, 203, 0.1)', color: 'var(--brand-ocean)', fontSize: '10px', fontWeight: 700 }}>
                             🔄 {o.allocationPolicy || 'FIFO'}
                           </span>
+                          <span
+                            className="badge"
+                            style={{
+                              backgroundColor: 'rgba(139, 92, 246, 0.12)',
+                              color: '#7c3aed',
+                              border: '1px solid rgba(139, 92, 246, 0.25)',
+                              fontSize: '10px',
+                              fontWeight: 700,
+                            }}
+                            title={locale === 'id' ? `Zona Waktu: ${o.timezone || 'Asia/Makassar'}` : `Timezone: ${o.timezone || 'Asia/Makassar'}`}
+                          >
+                            🕒 {(o.timezone || 'Asia/Makassar').replace('Asia/', '')}
+                          </span>
                           {o.outletType === 'RESTAURANT' && (
                             <span
                               className="badge"
@@ -1480,6 +1493,44 @@ export default function OutletsPage() {
                   <option value="INACTIVE">{t('outlet.statusInactive')}</option>
                 </select>
               </div>
+            </div>
+
+            {/* Zona Waktu Operasional Outlet */}
+            <div className="form-group" style={{ marginBottom: '16px' }}>
+              <label className="form-label" style={{ fontWeight: 600 }}>
+                {locale === 'id' ? '🕒 Zona Waktu Operasional (Timezone) *' : '🕒 Operational Timezone *'}
+              </label>
+              <select
+                className="form-select"
+                value={outletForm.timezone}
+                onChange={(e) => setOutletForm((prev) => ({ ...prev, timezone: e.target.value }))}
+                required
+              >
+                <optgroup label={locale === 'id' ? 'Indonesia' : 'Indonesia Timezones'}>
+                  <option value="Asia/Makassar">
+                    ⭐ Asia/Makassar — WITA (UTC+8: Makassar, Bali, Balikpapan, Manado) [Default]
+                  </option>
+                  <option value="Asia/Jakarta">
+                    Asia/Jakarta — WIB (UTC+7: Jakarta, Bandung, Surabaya, Medan)
+                  </option>
+                  <option value="Asia/Jayapura">
+                    Asia/Jayapura — WIT (UTC+9: Jayapura, Ambon, Sorong)
+                  </option>
+                </optgroup>
+                <optgroup label={locale === 'id' ? 'Internasional / Sekitar' : 'Regional & International'}>
+                  <option value="Asia/Singapore">Asia/Singapore (UTC+8)</option>
+                  <option value="Asia/Kuala_Lumpur">Asia/Kuala_Lumpur (UTC+8)</option>
+                  <option value="Asia/Bangkok">Asia/Bangkok (UTC+7)</option>
+                  <option value="Asia/Tokyo">Asia/Tokyo (UTC+9)</option>
+                  <option value="Australia/Perth">Australia/Perth (UTC+8)</option>
+                  <option value="UTC">UTC (Coordinated Universal Time)</option>
+                </optgroup>
+              </select>
+              <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0 0' }}>
+                {locale === 'id'
+                  ? 'Zona waktu outlet digunakan untuk jam transaksi, pergantian hari nomor antrean Take-Away, jam cetak struk kasir, dan penomoran dokumen POS.'
+                  : 'Outlet timezone is used for transaction timestamps, daily queue reset, thermal receipt printing, and POS document sequencing.'}
+              </p>
             </div>
 
             {/* Konfigurasi Operasional Restoran (Muncul hanya jika outletType === 'RESTAURANT') */}

@@ -74,7 +74,7 @@ export class UpdateCompanyDto {
   @IsOptional()
   currency?: string;
 
-  @ApiPropertyOptional({ type: String, example: 'Asia/Jakarta' })
+  @ApiPropertyOptional({ type: String, example: 'Asia/Makassar' })
   @IsString()
   @IsOptional()
   timezone?: string;
@@ -131,7 +131,7 @@ export class CreateOutletDto {
   @IsOptional()
   promoBannerText?: string;
 
-  @ApiPropertyOptional({ type: String, example: 'Asia/Jakarta' })
+  @ApiPropertyOptional({ type: String, example: 'Asia/Makassar' })
   @IsString()
   @IsOptional()
   timezone?: string;
@@ -274,7 +274,7 @@ export class UpdateOutletDto {
   @IsOptional()
   promoBannerText?: string;
 
-  @ApiPropertyOptional({ type: String, example: 'Asia/Jakarta' })
+  @ApiPropertyOptional({ type: String, example: 'Asia/Makassar' })
   @IsString()
   @IsOptional()
   timezone?: string;

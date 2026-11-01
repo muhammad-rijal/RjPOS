@@ -162,7 +162,7 @@ export class CompanyService {
         promoMediaUrl: dto.promoMediaUrl,
         promoMediaType: dto.promoMediaType ?? 'IMAGE',
         promoBannerText: dto.promoBannerText,
-        timezone: dto.timezone ?? 'Asia/Jakarta',
+        timezone: dto.timezone ?? 'Asia/Makassar',
         address: dto.address,
         phone: dto.phone,
         email: dto.email,

@@ -609,7 +609,7 @@ model Outlet {
   code              String             @db.VarChar(50)
   name              String             @db.VarChar(150)
   status            OutletStatus       @default(ACTIVE)
-  timezone          String             @default("Asia/Jakarta") @db.VarChar(64)
+  timezone          String             @default("Asia/Makassar") @db.VarChar(64)
   logoUrl           String?            @db.LongText
   promoMediaUrl     String?            @db.LongText
   promoMediaType    String?            @default("IMAGE") @db.VarChar(20)
@@ -1896,6 +1896,7 @@ model PosCart {
   loyaltyDiscountAmount Float         @default(0)
   diningType            DiningType?
   tableId               String?
+  queueNumber           Int?
   waiterUserId          String?
   guestCount            Int?          @default(1)
   customerName          String?       @db.VarChar(150)
@@ -1929,6 +1930,7 @@ model PosCartLine {
   quantity       Float
   unitPrice      Float             @default(0)
   packagingFee   Float             @default(0)
+  isTakeAway     Boolean           @default(false)
   discountAmount Float             @default(0)
   taxRate        Float             @default(0)
   taxAmount      Float             @default(0)
@@ -1964,6 +1966,7 @@ model SalesOrder {
   orderType         SalesOrderType    @default(POS_DIRECT)
   diningType        DiningType?
   tableId           String?
+  queueNumber       Int?
   waiterUserId      String?
   guestCount        Int?              @default(1)
   customerName      String?           @db.VarChar(150)
@@ -2025,6 +2028,7 @@ model SalesOrderLine {
   quantity       Float
   unitPrice      Float             @default(0)
   packagingFee   Float             @default(0)
+  isTakeAway     Boolean           @default(false)
   unitCost       Float             @default(0)
   discountAmount Float             @default(0)
   taxRate        Float             @default(0)
@@ -2437,6 +2441,10 @@ model Promotion {
   currentUsageCount           Int                     @default(0)
   isChannelExclusive      Boolean                 @default(false)
   isOutletExclusive       Boolean                 @default(false)
+  restaurantOrderType     String?                 @default("ALL") @db.VarChar(20)
+  applicableForDelivery   Boolean                 @default(false)
+  isDeliveryOnly          Boolean                 @default(false)
+  deliveryChannelIds      Json?
   isCustomerTierExclusive Boolean                 @default(false)
   allowedCustomerTierIds  Json?
   includedProductIds      Json?

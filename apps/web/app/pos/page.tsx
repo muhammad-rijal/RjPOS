@@ -105,6 +105,7 @@ interface CartLine {
   uom?: { id: string; name: string; code: string };
   parentLineId?: string | null;
   isAddon?: boolean;
+  isTakeAway?: boolean;
   packagingFee?: number;
   kitchenStatus?: 'UNSENT' | 'SENT' | 'COOKING' | 'SERVED' | 'VOIDED';
   kitchenNotes?: string | null;
@@ -168,6 +169,8 @@ interface PosCart {
   restaurantPaymentTiming?: 'PAY_LATER' | 'PAY_FIRST';
   diningType?: 'DINE_IN' | 'TAKE_AWAY' | 'DELIVERY';
   tableId?: string | null;
+  queueNumber?: number | null;
+  formattedQueueNumber?: string | null;
   table?: {
     id: string;
     name: string;
@@ -179,6 +182,7 @@ interface PosCart {
   } | null;
   guestCount?: number | null;
   customerName?: string | null;
+  notes?: string | null;
   waiterUserId?: string | null;
   waiter?: { id: string; displayName?: string; email?: string } | null;
   customerId?: string;
@@ -240,6 +244,8 @@ interface ReceiptData {
   diningType?: string;
   tableName?: string;
   guestCount?: number;
+  queueNumber?: number;
+  formattedQueueNumber?: string;
   items: { name: string; qty: number; uom?: string; price: number; total: number; lotNumber?: string; expiryDate?: string; comboItems?: Array<{ id?: string; name: string; quantity: number }> }[];
   subtotal: number;
   discount: number;
@@ -308,6 +314,10 @@ export default function PosPage() {
   const [editLineDiscountType, setEditLineDiscountType] = useState<'NOMINAL' | 'PERCENTAGE'>('NOMINAL');
   const [editLineDiscount, setEditLineDiscount] = useState<string>('0');
   const [editLineNotes, setEditLineNotes] = useState<string>('');
+  const [editLineIsTakeAway, setEditLineIsTakeAway] = useState<boolean>(false);
+  const [splitTakeawayLine, setSplitTakeawayLine] = useState<CartLine | null>(null);
+  const [splitTakeawayQty, setSplitTakeawayQty] = useState<number>(1);
+  const [splittingInProgress, setSplittingInProgress] = useState<boolean>(false);
 
 
 
@@ -434,6 +444,7 @@ export default function PosPage() {
 
   // Restaurant Mode POS State (Only active when activeOutlet.outletType === 'RESTAURANT')
   const [tablePickerModalOpen, setTablePickerModalOpen] = useState(false);
+  const [tableModalViewMode, setTableModalViewMode] = useState<'LAYOUT' | 'LIST'>('LAYOUT');
   const [restaurantSections, setRestaurantSections] = useState<any[]>([]);
   const [selectedRestSectionId, setSelectedRestSectionId] = useState<string>('ALL');
   const [loadingRestaurantTables, setLoadingRestaurantTables] = useState(false);
@@ -456,6 +467,13 @@ export default function PosPage() {
       cart?.outletType === 'RESTAURANT'
     );
   }, [currentOutletObj, activeOutlet, cart?.outletType]);
+
+  const occupiedTablesCount = useMemo(() => {
+    return restaurantSections.reduce((total, sec) => {
+      const occInSec = (sec.tables || []).filter((t: any) => Boolean(t.activeCart || t.status === 'OCCUPIED')).length;
+      return total + occInSec;
+    }, 0);
+  }, [restaurantSections]);
 
   const isWaiterOnly = useMemo(() => {
     const roles: string[] = Array.isArray((user as any)?.roles)
@@ -935,22 +953,55 @@ export default function PosPage() {
       return;
     }
     try {
-      const res = await api.post<PosCart>('/pos/carts/open-table', {
-        posSessionId: activeSession.id,
-        tableId: table.id,
-        guestCount: table.activeCart?.guestCount || cart?.guestCount || Math.min(2, table.capacity || 2),
-      });
-      setCart(res);
-      setCustomerNameDraft(res.customerName || '');
-      syncToCustomerDisplay(res, 'SCANNING');
-      setTablePickerModalOpen(false);
-      loadRestaurantTablesForPos(false);
-      showNotification(
-        'success',
-        table.activeCart
-          ? `🍽️ Membuka Open Bill Meja ${table.name} (${table.activeCart.lineCount} menu)`
-          : `🍽️ Meja ${table.name} dipilih untuk pesanan baru`,
-      );
+      // 1. Jika meja yang diklik adalah meja yang sedang aktif di keranjang kasir saat ini
+      if (cart && cart.tableId === table.id) {
+        setTablePickerModalOpen(false);
+        showNotification('info', `Meja ${table.name} sudah aktif di keranjang saat ini.`);
+        return;
+      }
+
+      // 2. Jika keranjang saat ini SUDAH terikat ke meja lain (misal Meja 01)
+      //    ATAU meja tujuan sudah terisi (OCCUPIED / memiliki activeCart):
+      //    -> BUKA / SWITCH ke meja tersebut melalui `open-table`.
+      //    Pesanan meja sebelumnya TIDAK BOLEH berpindah ke meja baru, melainkan ditahan (HOLD) dengan aman di mejanya sendiri.
+      if (cart?.tableId || table.activeCart || table.status === 'OCCUPIED') {
+        const res = await api.post<PosCart>('/pos/carts/open-table', {
+          posSessionId: activeSession.id,
+          tableId: table.id,
+          guestCount: table.activeCart?.guestCount || Math.min(2, table.capacity || 2),
+        });
+        setCart(res);
+        setCustomerNameDraft(res.customerName || '');
+        syncToCustomerDisplay(res, 'SCANNING');
+        setTablePickerModalOpen(false);
+        loadRestaurantTablesForPos(false);
+        refreshHeldCartsCount(activeSession.id);
+        showNotification(
+          'success',
+          table.activeCart || table.status === 'OCCUPIED'
+            ? `🍽️ Membuka pesanan Meja ${table.name}${table.activeCart ? ` (${table.activeCart.lineCount} item • ${formatCurrency(table.activeCart.grandTotal || 0)})` : ''}`
+            : `🍽️ Membuka pesanan baru untuk Meja ${table.name}`,
+        );
+        return;
+      }
+
+      // 3. Skenario hanya berlaku jika keranjang saat ini BELUM memiliki meja (walk-in baru tanpa meja)
+      //    DAN meja yang diklik adalah meja KOSONG (Available)
+      if (cart && !cart.tableId) {
+        const res = await api.put<PosCart>(`/pos/carts/${cart.id}/restaurant-context`, {
+          diningType: 'DINE_IN',
+          tableId: table.id,
+          guestCount: cart.guestCount || Math.min(2, table.capacity || 2),
+        });
+        setCart(res);
+        setCustomerNameDraft(res.customerName || '');
+        syncToCustomerDisplay(res, 'SCANNING');
+        setTablePickerModalOpen(false);
+        loadRestaurantTablesForPos(false);
+        refreshHeldCartsCount(activeSession.id);
+        showNotification('success', `🪑 Meja ${table.name} berhasil dipilih untuk pesanan ini!`);
+        return;
+      }
     } catch (err: any) {
       showNotification('error', err.message || 'Gagal membuka meja');
     }
@@ -959,9 +1010,13 @@ export default function PosPage() {
   const handleMarkTableAvailableFromPos = async (e: React.MouseEvent, table: any) => {
     e.stopPropagation();
     try {
-      await api.patch(`/restaurant/tables/${table.id}/status`, { status: 'AVAILABLE' });
+      await api.put(`/restaurant/tables/${table.id}/status`, { status: 'AVAILABLE' });
       showNotification('success', `✨ Meja ${table.name} ditandai Bersih & Tersedia (Available)`);
       await loadRestaurantTablesForPos(false);
+      if (activeSession?.id) {
+        refreshHeldCartsCount(activeSession.id);
+        await loadCart(activeSession.id);
+      }
     } catch (err: any) {
       showNotification('error', err.message || 'Gagal memperbarui status meja');
     }
@@ -980,6 +1035,8 @@ export default function PosPage() {
       if (res?.cart) {
         setCart(res.cart);
         syncToCustomerDisplay(res.cart, 'SCANNING');
+      } else if (activeSession?.id) {
+        await loadCart(activeSession.id, false);
       }
       await loadRestaurantTablesForPos(false);
       const roundLabel = res.isAdditional ? `Round #${res.roundNumber} [TAMBAHAN]` : `Round #${res.roundNumber}`;
@@ -1424,20 +1481,30 @@ export default function PosPage() {
   };
 
   // Assign Customer
-  const handleAssignCustomer = async (cust?: Customer) => {
+  const handleAssignCustomer = async (cust?: Customer, customName?: string) => {
     if (!cart) return;
     if (cust && cust.status === 'BLOCKED') {
       showNotification('error', `Pelanggan "${cust.name}" sedang DIBLOKIR (BLOCKED). Transaksi kasir tidak diizinkan.`);
       return;
     }
     try {
+      const finalName = cust ? cust.name : (customName !== undefined ? (customName.trim() || null) : (customerNameDraft.trim() || null));
       const res = await api.put<PosCart>(`/pos/carts/${cart.id}/customer`, {
         customerId: cust ? cust.id : null,
+        customerName: finalName,
       });
       setCart(res);
+      setCustomerNameDraft(res.customerName || '');
       syncToCustomerDisplay(res, 'SCANNING');
       setCustomerModalOpen(false);
-      showNotification('success', cust ? `Pelanggan: ${cust.name}` : 'Pelanggan Walk-in diatur');
+      showNotification(
+        'success',
+        cust
+          ? `Pelanggan: ${cust.name}`
+          : finalName
+          ? `Pelanggan Walk-in: ${finalName}`
+          : (locale === 'id' ? 'Pelanggan Walk-in diatur' : 'Walk-in Guest set')
+      );
     } catch (err: any) {
       showNotification('error', err.message || 'Gagal menetapkan pelanggan');
     }
@@ -1579,6 +1646,7 @@ export default function PosPage() {
     setEditLineDiscountType('NOMINAL');
     setEditLineDiscount(String(line.discountAmount || line.manualDiscount || 0));
     setEditLineNotes(line.notes || '');
+    setEditLineIsTakeAway(Boolean(line.isTakeAway));
     setAvailableLots([]);
     setActiveLotPolicy('FIFO');
     setLoadingLots(true);
@@ -1637,6 +1705,7 @@ export default function PosPage() {
           uomId: editLineUomId || undefined,
           discountAmount: Math.min((editingLine.unitPrice || 0) * firstQty, Math.max(0, computedDiscount)),
           notes: editLineNotes.trim(),
+          isTakeAway: editLineIsTakeAway,
         });
 
         // 2. Synchronize remaining lot entries
@@ -1650,6 +1719,7 @@ export default function PosPage() {
               lotId,
               uomId: editLineUomId || undefined,
               notes: editLineNotes.trim(),
+              isTakeAway: editLineIsTakeAway,
             });
           } else {
             await api.post<PosCart>(`/pos/carts/${cart.id}/items`, {
@@ -1658,6 +1728,7 @@ export default function PosPage() {
               lotId,
               uomId: editLineUomId || undefined,
               notes: editLineNotes.trim(),
+              isTakeAway: editLineIsTakeAway,
             });
           }
         }
@@ -1691,6 +1762,7 @@ export default function PosPage() {
         uomId: editLineUomId || undefined,
         discountAmount: Math.min(grossSubtotal, Math.max(0, computedDiscount)),
         notes: editLineNotes.trim(),
+        isTakeAway: editLineIsTakeAway,
       });
       setCart(res);
       syncToCustomerDisplay(res, 'SCANNING');
@@ -1698,6 +1770,46 @@ export default function PosPage() {
       showNotification('success', 'Rincian item keranjang berhasil diperbarui');
     } catch (err: any) {
       showNotification('error', err.message || 'Gagal memperbarui rincian item');
+    }
+  };
+
+  // Toggle Take-Away for Cart Line (Restaurant Mode)
+  const handleToggleTakeaway = async (line: CartLine, isTakeAway: boolean) => {
+    if (!cart) return;
+    try {
+      const res = await api.put<PosCart>(`/pos/carts/${cart.id}/items/${line.id}`, {
+        isTakeAway,
+      });
+      setCart(res);
+      syncToCustomerDisplay(res, 'SCANNING');
+      showNotification('success', isTakeAway ? 'Item diset untuk dibungkus (Take-Away)' : 'Item diset untuk makan di meja (Dine-In)');
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal mengubah status bungkus item');
+    }
+  };
+
+  // Open Split Take-Away Modal
+  const handleOpenSplitTakeaway = (line: CartLine) => {
+    setSplitTakeawayLine(line);
+    setSplitTakeawayQty(1);
+  };
+
+  // Confirm Split Take-Away
+  const handleConfirmSplitTakeaway = async () => {
+    if (!cart || !splitTakeawayLine) return;
+    setSplittingInProgress(true);
+    try {
+      const res = await api.post<PosCart>(`/pos/carts/${cart.id}/items/${splitTakeawayLine.id}/split-takeaway`, {
+        takeAwayQty: splitTakeawayQty,
+      });
+      setCart(res);
+      syncToCustomerDisplay(res, 'SCANNING');
+      setSplitTakeawayLine(null);
+      showNotification('success', `${splitTakeawayQty} porsi berhasil dipisahkan ke baris Bungkus (Take-Away)!`);
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal memecah porsi take-away');
+    } finally {
+      setSplittingInProgress(false);
     }
   };
 
@@ -1717,26 +1829,60 @@ export default function PosPage() {
 
   // Clear Cart Dialog Trigger
   const handleClearCart = () => {
-    if (!cart || !cart.lines?.length) return;
+    if (!cart) return;
+    const hasItems = (cart.lines?.length || 0) > 0;
+    const hasTable = Boolean(cart.tableId);
+    const hasCustomer = Boolean(cart.customerName || cart.customer);
+    const hasNotes = Boolean(cart.notes);
+    if (!hasItems && !hasTable && !hasCustomer && !hasNotes) return;
     setClearCartConfirmOpen(true);
   };
 
   // Confirm Clear Cart
   const handleConfirmClearCart = async () => {
-    if (!cart || !cart.lines?.length) return;
+    if (!cart) return;
     setClearingCart(true);
     try {
       const res = await api.delete<PosCart>(`/pos/carts/${cart.id}/items`);
       setCart(res);
       setVoucherInput('');
       setPointsInput('0');
+      setCustomerNameDraft('');
       syncToCustomerDisplay(res, 'IDLE');
-      showNotification('success', locale === 'id' ? 'Keranjang berhasil dikosongkan' : 'Cart cleared successfully');
+      loadRestaurantTablesForPos(false);
+      refreshHeldCartsCount(activeSession?.id);
+      showNotification('success', locale === 'id' ? 'Keranjang & Meja berhasil dikosongkan' : 'Cart & Table cleared successfully');
       setClearCartConfirmOpen(false);
     } catch (err: any) {
       showNotification('error', err.message || (locale === 'id' ? 'Gagal mengosongkan keranjang' : 'Failed to clear cart'));
     } finally {
       setClearingCart(false);
+    }
+  };
+
+  // Detach Table directly from cart
+  const handleDetachTable = async () => {
+    if (!cart || !cart.tableId) return;
+    const sentCount = (cart.lines || []).filter((l: any) => l.kitchenStatus === 'SENT').length;
+    if (sentCount > 0) {
+      showNotification(
+        'warning',
+        locale === 'id'
+          ? 'Pesanan sudah dikirim ke dapur. Meja tidak dapat dilepas tanpa proses Void.'
+          : 'Order sent to kitchen. Cannot detach table without Void.',
+      );
+      return;
+    }
+    try {
+      const res = await api.put<PosCart>(`/pos/carts/${cart.id}/restaurant-context`, {
+        tableId: null,
+        diningType: 'DINE_IN',
+      });
+      setCart(res);
+      loadRestaurantTablesForPos(false);
+      showNotification('success', locale === 'id' ? 'Meja berhasil dilepas dari keranjang ini' : 'Table detached from order');
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal melepas meja');
     }
   };
 
@@ -1747,13 +1893,22 @@ export default function PosPage() {
       return;
     }
     try {
-      await api.post(`/pos/carts/${cart.id}/hold`, { notes: holdNote });
+      const res = await api.post<PosCart>(`/pos/carts/${cart.id}/hold`, { notes: holdNote });
       setHoldModalOpen(false);
       setHoldNote('');
-      showNotification('success', 'Transaksi berhasil ditahan');
+      showNotification('success', locale === 'id' ? 'Transaksi berhasil ditahan' : 'Transaction held successfully');
+      if (res && res.id) {
+        setCart(res);
+        setCustomerNameDraft('');
+        syncToCustomerDisplay(res, 'IDLE');
+      } else if (activeSession) {
+        await loadCart(activeSession.id);
+      }
       if (activeSession) {
-        loadCart(activeSession.id);
         refreshHeldCartsCount(activeSession.id);
+        if (isRestaurantOutlet) {
+          loadRestaurantTablesForPos(false);
+        }
       }
     } catch (err: any) {
       showNotification('error', err.message || 'Gagal menahan transaksi');
@@ -1779,11 +1934,13 @@ export default function PosPage() {
     try {
       const res = await api.post<PosCart>(`/pos/carts/${cartId}/restore`, {});
       setCart(res);
+      setCustomerNameDraft(res.customerName || '');
       syncToCustomerDisplay(res, 'SCANNING');
       setHeldCartsModalOpen(false);
-      showNotification('success', 'Transaksi tertahan berhasil dipulihkan!');
+      showNotification('success', res.table ? `Transaksi Meja ${res.table.name} berhasil dipulihkan!` : 'Transaksi tertahan berhasil dipulihkan!');
       if (activeSession) {
         refreshHeldCartsCount(activeSession.id);
+        loadRestaurantTablesForPos(false);
       }
     } catch (err: any) {
       showNotification('error', err.message || 'Gagal memulihkan transaksi');
@@ -1957,11 +2114,24 @@ export default function PosPage() {
 
       const receipt: ReceiptData = {
         orderNumber: res.orderNumber || res.invoiceNumber || 'POS-' + Date.now(),
-        date: new Date().toLocaleString(locale === 'id' ? 'id-ID' : 'en-US'),
+        date: new Date().toLocaleString(locale === 'id' ? 'id-ID' : 'en-US', {
+          timeZone: activeOutlet?.timezone || 'Asia/Makassar',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false,
+        }),
         cashier: user?.displayName || user?.email || 'Kasir',
         customer: cart.customer?.name || 'Walk-in Customer',
         register: activeSession?.register?.name || 'POS Main',
         outletName: activeOutlet?.name || 'RjPOS Store',
+        diningType: res.diningType || cart.diningType,
+        tableName: cart.table?.name,
+        queueNumber: res.queueNumber ?? cart.queueNumber ?? undefined,
+        formattedQueueNumber: (res.queueNumber || cart.queueNumber) ? `#${String(res.queueNumber || cart.queueNumber).padStart(3, '0')}` : undefined,
         items: cart.lines.flatMap((l: any) => {
           const prodObj = l.product || products.find((p) => p.id === l.productId);
           const isCombo = prodObj?.type === 'COMBO';
@@ -2248,19 +2418,35 @@ export default function PosPage() {
               className="pos-btn-secondary"
               onClick={() => loadRestaurantTablesForPos(true)}
               disabled={!activeSession}
-              title="Buka Denah Meja & Daftar Open Bill Restoran"
+              title="Buka Denah Meja & Pemantauan Open Bill Seluruh Meja"
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
                 fontWeight: 700,
-                backgroundColor: cart?.table ? 'rgba(16, 185, 129, 0.16)' : 'rgba(56, 189, 248, 0.14)',
-                borderColor: cart?.table ? '#10b981' : '#0284c7',
-                color: cart?.table ? '#059669' : 'var(--brand-ocean)',
+                backgroundColor: occupiedTablesCount > 0 ? 'rgba(234, 179, 8, 0.12)' : 'rgba(56, 189, 248, 0.12)',
+                borderColor: occupiedTablesCount > 0 ? '#f59e0b' : '#0284c7',
+                color: occupiedTablesCount > 0 ? '#b45309' : 'var(--brand-ocean)',
               }}
             >
-              <span>🪑</span>
-              <span>{cart?.table ? `Meja: ${cart.table.name}` : 'Denah Meja'}</span>
+              <span>🗺️</span>
+              <span>Denah Meja</span>
+              {occupiedTablesCount > 0 && (
+                <span
+                  style={{
+                    fontSize: '10px',
+                    fontWeight: 800,
+                    padding: '1px 6px',
+                    borderRadius: '99px',
+                    backgroundColor: 'rgba(234, 179, 8, 0.25)',
+                    color: '#b45309',
+                    border: '1px solid #f59e0b',
+                  }}
+                  title={`${occupiedTablesCount} meja memiliki pesanan aktif`}
+                >
+                  {occupiedTablesCount} Terisi
+                </span>
+              )}
             </button>
           )}
 
@@ -2478,48 +2664,86 @@ export default function PosPage() {
         <div className="pos-body-grid">
           {/* Left Column: Product Catalog & Search */}
           <section className="pos-catalog-panel">
-            {/* Search & Barcode Input */}
-            <div className="pos-search-wrapper">
-              <span className="pos-search-icon">🔍</span>
-              <input
-              ref={searchInputRef}
-              type="text"
-              className="pos-search-input"
-              placeholder="Pindai barcode atau cari nama/SKU produk... [F2]"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={async (e) => {
-                if (e.key === 'Enter' && searchQuery.trim()) {
-                  e.preventDefault();
-                  const q = searchQuery.trim();
-                  try {
-                    const targetWhId = activeSession?.warehouseId || openWarehouseId || activeWarehouse?.id || '';
-                    const prod = await api.get<any>(`/catalog/products/by-barcode/${encodeURIComponent(q)}${targetWhId ? `?warehouseId=${targetWhId}` : ''}`);
-                    if (prod && prod.id) {
-                      handleAddToCart(prod);
-                      setSearchQuery('');
-                      return;
+            {/* Catalog Top Toolbar: Dining/Service Mode Selector + Search Bar */}
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', width: '100%', flexShrink: 0 }}>
+              {isRestaurantOutlet && (
+                <div style={{ display: 'inline-flex', gap: '3px', background: 'var(--bg-canvas)', padding: '3px', borderRadius: '8px', border: '1px solid var(--border-subtle)', flexShrink: 0 }}>
+                  {(
+                    [
+                      { code: 'DINE_IN', label: '🍽️ Dine-In' },
+                      { code: 'TAKE_AWAY', label: '🛍️ Take-Away' },
+                      { code: 'DELIVERY', label: '🛵 Delivery' },
+                    ] as const
+                  ).map((dt) => {
+                    const active = (cart?.diningType || 'DINE_IN') === dt.code;
+                    return (
+                      <button
+                        key={dt.code}
+                        type="button"
+                        onClick={() => handleUpdateRestaurantContext({ diningType: dt.code })}
+                        style={{
+                          padding: '6px 10px',
+                          borderRadius: '6px',
+                          fontSize: '12px',
+                          fontWeight: active ? 800 : 600,
+                          border: active ? '1px solid #0284c7' : '1px solid transparent',
+                          background: active ? '#0284c7' : 'transparent',
+                          color: active ? '#fff' : 'var(--text-main)',
+                          cursor: 'pointer',
+                          whiteSpace: 'nowrap',
+                          transition: 'all 0.15s ease',
+                        }}
+                      >
+                        {dt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Search & Barcode Input */}
+              <div className="pos-search-wrapper" style={{ flex: 1, minWidth: 0 }}>
+                <span className="pos-search-icon">🔍</span>
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  className="pos-search-input"
+                  placeholder="Pindai barcode atau cari nama/SKU produk... [F2]"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={async (e) => {
+                    if (e.key === 'Enter' && searchQuery.trim()) {
+                      e.preventDefault();
+                      const q = searchQuery.trim();
+                      try {
+                        const targetWhId = activeSession?.warehouseId || openWarehouseId || activeWarehouse?.id || '';
+                        const prod = await api.get<any>(`/catalog/products/by-barcode/${encodeURIComponent(q)}${targetWhId ? `?warehouseId=${targetWhId}` : ''}`);
+                        if (prod && prod.id) {
+                          handleAddToCart(prod);
+                          setSearchQuery('');
+                          return;
+                        }
+                      } catch {
+                        if (products.length === 1 && products[0]) {
+                          handleAddToCart(products[0]);
+                          setSearchQuery('');
+                        }
+                      }
                     }
-                  } catch {
-                    if (products.length === 1 && products[0]) {
-                      handleAddToCart(products[0]);
-                      setSearchQuery('');
-                    }
-                  }
-                }
-              }}
-              autoFocus
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                className="pos-search-clear"
-                onClick={() => setSearchQuery('')}
-              >
-                ✕
-              </button>
-            )}
-          </div>
+                  }}
+                  autoFocus
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    className="pos-search-clear"
+                    onClick={() => setSearchQuery('')}
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+            </div>
 
           {/* Category Tabs */}
           <div className="pos-category-scroller">
@@ -2587,6 +2811,30 @@ export default function PosPage() {
                             {prod.name.substring(0, 2).toUpperCase()}
                           </div>
                         )}
+                        {isRestaurantOutlet && prod.isAddon && (
+                          <span
+                            style={{
+                              position: 'absolute',
+                              top: '4px',
+                              left: '4px',
+                              background: 'rgba(139, 92, 246, 0.92)',
+                              color: '#ffffff',
+                              border: '1px solid rgba(168, 85, 247, 0.6)',
+                              borderRadius: 'var(--radius-sm, 6px)',
+                              padding: '2px 6px',
+                              fontSize: '10px',
+                              fontWeight: 700,
+                              zIndex: 2,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '3px',
+                              boxShadow: '0 2px 4px rgba(0,0,0,0.25)',
+                              backdropFilter: 'blur(4px)',
+                            }}
+                          >
+                            ➕ Add-on
+                          </span>
+                        )}
                         {isSoldOut ? (
                           <span
                             className="stock-pill"
@@ -2598,18 +2846,6 @@ export default function PosPage() {
                             }}
                           >
                             🚫 HABIS (86)
-                          </span>
-                        ) : isRestaurantOutlet && prod.isAddon ? (
-                          <span
-                            className="stock-pill"
-                            style={{
-                              background: 'rgba(139, 92, 246, 0.85)',
-                              color: '#fff',
-                              borderColor: '#a78bfa',
-                              fontWeight: 700,
-                            }}
-                          >
-                            ➕ Add-on / Topping
                           </span>
                         ) : isRestaurantOutlet && prod.hasActiveKitBom ? (
                           <span
@@ -2648,7 +2884,19 @@ export default function PosPage() {
                             Paket: {prod.availableStock ?? prod.quantityOnHand ?? 0} {prod.baseUom?.code || prod.uom?.code || ''}
                           </span>
                         ) : isStorable ? (
-                          <span className="stock-pill">
+                          <span
+                            className="stock-pill"
+                            style={
+                              prod.isAddon
+                                ? {
+                                    background: 'rgba(109, 40, 217, 0.75)',
+                                    borderColor: '#a78bfa',
+                                    borderWidth: '1px',
+                                    borderStyle: 'solid',
+                                  }
+                                : undefined
+                            }
+                          >
                             Stok: {prod.availableStock ?? prod.quantityOnHand ?? 0} {prod.baseUom?.code || prod.uom?.code || ''}
                           </span>
                         ) : (
@@ -2722,101 +2970,177 @@ export default function PosPage() {
         <section className="pos-cart-panel">
           {/* Cart Header with Customer & Channel selectors */}
           <div className="pos-cart-header">
-            <div className="cart-header-top">
-              <h3>{locale === 'id' ? `Keranjang Belanja (${cart?.lines?.length || 0} item)` : `Shopping Cart (${cart?.lines?.length || 0} items)`}</h3>
-              <button
-                type="button"
-                className="btn btn-sm"
-                onClick={handleClearCart}
-                disabled={!cart || !cart.lines || cart.lines.length === 0}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  padding: '4px 10px',
-                  borderRadius: '6px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  color: 'var(--color-danger)',
-                  background: 'rgba(239, 68, 68, 0.08)',
-                  border: '1px solid rgba(239, 68, 68, 0.25)',
-                  cursor: (!cart || !cart.lines || cart.lines.length === 0) ? 'not-allowed' : 'pointer',
-                  opacity: (!cart || !cart.lines || cart.lines.length === 0) ? 0.4 : 1,
-                  transition: 'all 0.15s ease',
-                }}
-                title={locale === 'id' ? 'Kosongkan seluruh isi keranjang' : 'Clear all items in cart'}
-              >
-                🗑️ {locale === 'id' ? 'Kosongkan' : 'Clear'}
-              </button>
+            <div className="cart-header-top" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, overflow: 'hidden' }}>
+                <h3 style={{ margin: 0, fontSize: '14.5px', fontWeight: 800, whiteSpace: 'nowrap' }}>
+                  {locale === 'id' ? 'Keranjang' : 'Cart'}
+                </h3>
+                {cart?.cartNumber && (
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      padding: '2px 7px',
+                      borderRadius: '5px',
+                      background: 'rgba(37, 141, 203, 0.12)',
+                      color: 'var(--brand-ocean)',
+                      border: '1px solid rgba(37, 141, 203, 0.28)',
+                      whiteSpace: 'nowrap',
+                    }}
+                    title="Nomor Keranjang Aktif"
+                  >
+                    🏷️ #{cart.cartNumber}
+                  </span>
+                )}
+                <span style={{ fontSize: '11px', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                  ({cart?.lines?.length || 0} item)
+                </span>
+              </div>
+
+              {(() => {
+                const canClearCart = Boolean(
+                  cart && (
+                    (cart.lines && cart.lines.length > 0) ||
+                    cart.tableId ||
+                    cart.customerName ||
+                    cart.customer ||
+                    cart.notes ||
+                    cart.voucherCode
+                  ),
+                );
+                return (
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={handleClearCart}
+                    disabled={!canClearCart}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      padding: '3px 8px',
+                      borderRadius: '6px',
+                      fontSize: '11.5px',
+                      fontWeight: 600,
+                      color: 'var(--color-danger)',
+                      background: 'rgba(239, 68, 68, 0.08)',
+                      border: '1px solid rgba(239, 68, 68, 0.25)',
+                      cursor: !canClearCart ? 'not-allowed' : 'pointer',
+                      opacity: !canClearCart ? 0.4 : 1,
+                      transition: 'all 0.15s ease',
+                      flexShrink: 0,
+                    }}
+                    title={locale === 'id' ? 'Kosongkan keranjang & lepas meja' : 'Clear cart & detach table'}
+                  >
+                    🗑️ {locale === 'id' ? 'Kosongkan' : 'Clear'}
+                  </button>
+                );
+              })()}
             </div>
 
-            {/* Quick Customer & Channel Selector Bar */}
-            <div className="cart-meta-selectors">
-              <button
-                type="button"
-                className="cart-meta-btn"
-                onClick={() => setCustomerModalOpen(true)}
-              >
-                👤 {cart?.customer ? cart.customer.name : 'Walk-in (Umum)'} ▾
-              </button>
-              <button
-                type="button"
-                className="cart-meta-btn"
-                onClick={() => setChannelModalOpen(true)}
-              >
-                🏷️ {cart?.salesChannel ? cart.salesChannel.name : 'Channel Reguler'} ▾
-              </button>
+            {/* Quick Customer Free-Text & Channel Selector Bar */}
+            <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                {cart?.customer ? (
+                  <div
+                    style={{
+                      flex: 1,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '4px 10px',
+                      borderRadius: '6px',
+                      background: 'rgba(37, 141, 203, 0.12)',
+                      border: '1px solid var(--brand-ocean)',
+                      fontSize: '12px',
+                    }}
+                  >
+                    <span style={{ fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                      👤 {cart.customer.name} <small style={{ opacity: 0.85 }}>({typeof cart.customer.memberLevel === 'object' ? (cart.customer.memberLevel as any)?.name : (cart.customer.memberLevel || 'Member')})</small>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleAssignCustomer(undefined, '')}
+                      style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--color-danger)', fontWeight: 800, fontSize: '13px', padding: '0 4px' }}
+                      title={locale === 'id' ? 'Lepas member / kembali ke walk-in' : 'Remove member / back to walk-in'}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ) : (
+                  <div style={{ position: 'relative', flex: 1 }}>
+                    <span style={{ position: 'absolute', left: '8px', top: '50%', transform: 'translateY(-50%)', fontSize: '12px', opacity: 0.6, pointerEvents: 'none' }}>👤</span>
+                    <input
+                      type="text"
+                      className="form-control"
+                      style={{ paddingLeft: '28px', height: '32px', fontSize: '12px', width: '100%' }}
+                      placeholder={locale === 'id' ? 'Nama Tamu / Pemesan (Walk-in)...' : 'Walk-in Guest / Customer Name...'}
+                      value={customerNameDraft}
+                      onChange={(e) => setCustomerNameDraft(e.target.value)}
+                      onBlur={() => {
+                        if (customerNameDraft !== (cart?.customerName || '')) {
+                          handleAssignCustomer(undefined, customerNameDraft);
+                        }
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleAssignCustomer(undefined, customerNameDraft);
+                        }
+                      }}
+                    />
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  style={{ height: '32px', padding: '0 8px', fontSize: '11px', whiteSpace: 'nowrap' }}
+                  onClick={() => setCustomerModalOpen(true)}
+                  title={locale === 'id' ? 'Cari Member Terdaftar' : 'Search Registered Member'}
+                >
+                  👥 Member ▾
+                </button>
+              </div>
+
+              {/* Channel Selector: Only display if Delivery mode (Restaurant) or if Sales Channel is explicitly selected / active */}
+              {(isRestaurantOutlet ? (cart?.diningType === 'DELIVERY') : Boolean(cart?.salesChannelId || cart?.salesChannel)) && (
+                <button
+                  type="button"
+                  className="cart-meta-btn"
+                  onClick={() => setChannelModalOpen(true)}
+                  style={{
+                    width: '100%',
+                    border: (isRestaurantOutlet && cart?.diningType === 'DELIVERY' && !cart?.salesChannel) ? '1px dashed #f59e0b' : undefined,
+                    background: (isRestaurantOutlet && cart?.diningType === 'DELIVERY' && !cart?.salesChannel) ? 'rgba(245, 158, 11, 0.12)' : undefined,
+                  }}
+                  title={locale === 'id' ? 'Pilih saluran penjualan delivery / online' : 'Select delivery / online sales channel'}
+                >
+                  🛵 {cart?.salesChannel ? cart.salesChannel.name : (locale === 'id' ? 'Pilih Saluran Delivery ▾' : 'Select Delivery Channel ▾')}
+                </button>
+              )}
             </div>
 
-            {/* Restaurant Mode Context Bar: Dining Type, Table Selector & Pax Counter (M12-012) */}
-            {isRestaurantOutlet && (
-              <div
-                style={{
-                  marginTop: '8px',
-                  padding: '8px 10px',
-                  borderRadius: '8px',
-                  background: 'rgba(2, 132, 199, 0.06)',
-                  border: '1px solid rgba(2, 132, 199, 0.22)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '7px',
-                }}
-              >
-                {/* Segmented Dining Type Selector */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '5px' }}>
-                  {(
-                    [
-                      { code: 'DINE_IN', label: '🍽️ Dine-In' },
-                      { code: 'TAKE_AWAY', label: '🛍️ Take-Away' },
-                      { code: 'DELIVERY', label: '🛵 Delivery' },
-                    ] as const
-                  ).map((dt) => {
-                    const active = (cart?.diningType || 'DINE_IN') === dt.code;
-                    return (
-                      <button
-                        key={dt.code}
-                        type="button"
-                        onClick={() => handleUpdateRestaurantContext({ diningType: dt.code })}
-                        style={{
-                          padding: '5px 8px',
-                          borderRadius: '6px',
-                          fontSize: '11.5px',
-                          fontWeight: active ? 800 : 600,
-                          border: active ? '1px solid #0284c7' : '1px solid var(--border-subtle)',
-                          background: active ? '#0284c7' : 'var(--bg-surface)',
-                          color: active ? '#fff' : 'var(--text-main)',
-                          cursor: 'pointer',
-                          transition: 'all 0.15s ease',
-                        }}
-                      >
-                        {dt.label}
-                      </button>
-                    );
-                  })}
-                </div>
+            {/* Restaurant Mode: Table Selector & Pax Row for Dine-In ONLY */}
+            {isRestaurantOutlet && (cart?.diningType || 'DINE_IN') === 'DINE_IN' && (() => {
+              const rawName = cart?.table?.name || '';
+              const displayTableName = rawName.toLowerCase().startsWith('meja') ? rawName : `Meja ${rawName}`;
+              const hasTable = Boolean(cart?.table);
 
-                {/* Dine-In Table & Pax Row OR Takeaway/Delivery Customer Queue Name */}
-                {(cart?.diningType || 'DINE_IN') === 'DINE_IN' ? (
+              return (
+                <div
+                  style={{
+                    marginTop: '8px',
+                    padding: '8px 10px',
+                    borderRadius: '8px',
+                    background: hasTable ? 'rgba(16, 185, 129, 0.06)' : 'rgba(245, 158, 11, 0.08)',
+                    border: hasTable ? '1px solid rgba(16, 185, 129, 0.28)' : '1px dashed rgba(245, 158, 11, 0.45)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '6px',
+                  }}
+                >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'space-between' }}>
                     <button
                       type="button"
@@ -2830,32 +3154,69 @@ export default function PosPage() {
                         borderRadius: '6px',
                         fontSize: '12px',
                         fontWeight: 700,
-                        background: cart?.table ? 'rgba(16, 185, 129, 0.14)' : 'rgba(245, 158, 11, 0.15)',
-                        border: cart?.table ? '1px solid #10b981' : '1px dashed #f59e0b',
-                        color: cart?.table ? '#059669' : '#d97706',
+                        background: hasTable ? 'var(--bg-surface)' : 'rgba(245, 158, 11, 0.15)',
+                        border: hasTable ? '1px solid rgba(16, 185, 129, 0.4)' : '1px solid rgba(245, 158, 11, 0.3)',
+                        color: hasTable ? '#059669' : '#d97706',
                         cursor: 'pointer',
+                        minWidth: 0,
                       }}
+                      title={hasTable ? 'Ganti Meja' : 'Pilih Meja Restoran'}
                     >
-                      <span>
-                        🪑 {cart?.table ? `Meja ${cart.table.name}${cart.table.sectionName ? ` (${cart.table.sectionName})` : ''}` : 'Pilih Nomor Meja...'}
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                        <span>🪑</span>
+                        <span>{hasTable ? displayTableName : (locale === 'id' ? 'Pilih Meja... (Wajib)' : 'Select Table... (Req)')}</span>
+                        {cart?.table?.sectionName && (
+                          <span style={{ fontSize: '10px', opacity: 0.75, fontWeight: 500 }}>({cart.table.sectionName})</span>
+                        )}
                       </span>
-                      <span style={{ fontSize: '10px', opacity: 0.85 }}>Ganti ▾</span>
+                      <span style={{ fontSize: '10.5px', opacity: 0.85, marginLeft: '6px', flexShrink: 0, fontWeight: 700 }}>
+                        {hasTable ? (locale === 'id' ? 'Ganti ▾' : 'Change ▾') : (locale === 'id' ? 'Pilih ▾' : 'Select ▾')}
+                      </span>
                     </button>
 
+                    {hasTable && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDetachTable();
+                        }}
+                        title={locale === 'id' ? 'Lepas meja dari keranjang ini' : 'Detach table from cart'}
+                        style={{
+                          padding: '6px 9px',
+                          borderRadius: '6px',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          color: 'var(--color-danger)',
+                          background: 'rgba(239, 68, 68, 0.12)',
+                          border: '1px solid rgba(239, 68, 68, 0.3)',
+                          cursor: 'pointer',
+                          whiteSpace: 'nowrap',
+                          flexShrink: 0,
+                        }}
+                      >
+                        ✕ {locale === 'id' ? 'Lepas' : 'Release'}
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Pax Counter row */}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '11.5px', color: 'var(--text-muted)', padding: '0 2px' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <span>👥</span>
+                      <span>{locale === 'id' ? 'Jumlah Tamu:' : 'Guests:'}</span>
+                    </span>
                     <div
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: '4px',
-                        padding: '3px 7px',
+                        gap: '6px',
+                        padding: '2px 8px',
                         borderRadius: '6px',
                         background: 'var(--bg-surface)',
                         border: '1px solid var(--border-subtle)',
-                        fontSize: '11.5px',
                       }}
-                      title="Jumlah Tamu (Pax)"
                     >
-                      <span>👥</span>
                       <button
                         type="button"
                         onClick={() =>
@@ -2863,11 +3224,11 @@ export default function PosPage() {
                             guestCount: Math.max(1, (cart?.guestCount || 2) - 1),
                           })
                         }
-                        style={{ border: 'none', background: 'transparent', fontWeight: 800, cursor: 'pointer', padding: '0 4px', color: 'var(--text-main)' }}
+                        style={{ border: 'none', background: 'transparent', fontWeight: 800, cursor: 'pointer', padding: '0 4px', color: 'var(--text-main)', fontSize: '13px' }}
                       >
-                        -
+                        −
                       </button>
-                      <strong style={{ minWidth: '18px', textAlign: 'center' }}>{cart?.guestCount || 1}</strong>
+                      <strong style={{ minWidth: '18px', textAlign: 'center', color: 'var(--text-main)' }}>{cart?.guestCount || 1}</strong>
                       <button
                         type="button"
                         onClick={() =>
@@ -2875,30 +3236,62 @@ export default function PosPage() {
                             guestCount: (cart?.guestCount || 1) + 1,
                           })
                         }
-                        style={{ border: 'none', background: 'transparent', fontWeight: 800, cursor: 'pointer', padding: '0 4px', color: 'var(--text-main)' }}
+                        style={{ border: 'none', background: 'transparent', fontWeight: 800, cursor: 'pointer', padding: '0 4px', color: 'var(--text-main)', fontSize: '13px' }}
                       >
                         +
                       </button>
-                      <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Pax</span>
+                      <span style={{ fontSize: '10.5px', opacity: 0.8 }}>Pax</span>
                     </div>
                   </div>
-                ) : (
-                  <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="🏷️ Nama Pemesan / Nomor Antrean (mis. Budi #12)..."
-                      value={customerNameDraft}
-                      onChange={(e) => setCustomerNameDraft(e.target.value)}
-                      onBlur={() => {
-                        if (customerNameDraft !== (cart?.customerName || '')) {
-                          handleUpdateRestaurantContext({ customerName: customerNameDraft.trim() || null });
-                        }
-                      }}
-                      style={{ height: '30px', fontSize: '11.5px', flex: 1, padding: '4px 8px' }}
-                    />
+                </div>
+              );
+            })()}
+
+            {/* Restaurant Mode: Take-Away & Delivery Daily Queue Number Banner */}
+            {isRestaurantOutlet && (cart?.diningType === 'TAKE_AWAY' || cart?.diningType === 'DELIVERY') && (
+              <div
+                style={{
+                  marginTop: '8px',
+                  padding: '7px 12px',
+                  borderRadius: '8px',
+                  background: cart?.diningType === 'TAKE_AWAY' ? 'rgba(168, 85, 247, 0.08)' : 'rgba(59, 130, 246, 0.08)',
+                  border: cart?.diningType === 'TAKE_AWAY' ? '1px solid rgba(168, 85, 247, 0.35)' : '1px solid rgba(59, 130, 246, 0.35)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '8px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                  <span style={{ fontSize: '18px', flexShrink: 0 }}>
+                    {cart.diningType === 'TAKE_AWAY' ? '🛍️' : '🛵'}
+                  </span>
+                  <div style={{ minWidth: 0, overflow: 'hidden' }}>
+                    <div style={{ fontSize: '10.5px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+                      {cart.diningType === 'TAKE_AWAY' ? (locale === 'id' ? 'Antrean Take-Away (Bungkus)' : 'Take-Away Queue') : (locale === 'id' ? 'Antrean Delivery' : 'Delivery Queue')}
+                    </div>
+                    <div style={{ fontSize: '14.5px', fontWeight: 800, color: cart.diningType === 'TAKE_AWAY' ? '#9333ea' : '#2563eb', fontFamily: 'var(--font-mono)' }}>
+                      No. Antrean {cart.formattedQueueNumber || (cart.queueNumber ? `#${String(cart.queueNumber).padStart(3, '0')}` : '#...')}
+                    </div>
                   </div>
-                )}
+                </div>
+
+                <span
+                  style={{
+                    fontSize: '10.5px',
+                    fontWeight: 700,
+                    padding: '2px 8px',
+                    borderRadius: '99px',
+                    background: cart.diningType === 'TAKE_AWAY' ? 'rgba(168, 85, 247, 0.16)' : 'rgba(59, 130, 246, 0.16)',
+                    color: cart.diningType === 'TAKE_AWAY' ? '#7e22ce' : '#1d4ed8',
+                    border: '1px solid currentColor',
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0,
+                  }}
+                  title={locale === 'id' ? 'Nomor antrean harian (tereset otomatis setiap hari)' : 'Daily queue number (resets daily)'}
+                >
+                  📅 {locale === 'id' ? 'Harian' : 'Daily'}
+                </span>
               </div>
             )}
           </div>
@@ -2939,12 +3332,12 @@ export default function PosPage() {
                           : undefined
                     }
                   >
+                    {/* Baris 1: Info Produk & Subtotal Harga */}
                     <div className="cart-line-main" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', width: '100%' }}>
-
                       <div
                         className="cart-line-name cursor-pointer"
                         onClick={() => handleOpenEditLine(line)}
-                        title="Klik untuk edit diskon atau catatan item"
+                        title={locale === 'id' ? 'Klik untuk edit diskon atau rincian item' : 'Click to edit item discount or details'}
                         style={{ cursor: 'pointer', flex: '1 1 auto', minWidth: 0, overflowWrap: 'break-word', wordBreak: 'break-word' }}
                       >
                         <strong style={{ display: 'block', fontSize: '13px', lineHeight: '1.35', color: 'var(--text-main)' }}>
@@ -2953,15 +3346,16 @@ export default function PosPage() {
                           )}
                           {line.product?.name || line.productName || products.find((p) => p.id === line.productId)?.name || 'Produk'}
                         </strong>
+
                         {line.variantName && (
-                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginTop: '3px' }}>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
                             <span
                               style={{
-                                fontSize: '11px',
+                                fontSize: '10.5px',
                                 fontWeight: 700,
                                 color: 'var(--brand-ocean)',
                                 backgroundColor: 'rgba(37, 141, 203, 0.1)',
-                                padding: '2px 7px',
+                                padding: '1px 6px',
                                 borderRadius: '4px',
                                 border: '1px solid rgba(37, 141, 203, 0.25)',
                               }}
@@ -2970,61 +3364,66 @@ export default function PosPage() {
                             </span>
                           </div>
                         )}
-                        {isRestaurantOutlet && (
-                          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px', marginTop: '3px' }}>
-                            {isLockedSent ? (
+
+                        <div className="text-xs text-muted" style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '3px' }}>
+                          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}>
+                            <span>
+                              {formatCurrency(line.unitPrice)} x {line.quantity} {line.product?.baseUom?.code || line.uom?.code || line.uomName || ''}
+                            </span>
+
+                            {line.notes && <span className="text-info">📝 {line.notes}</span>}
+
+                            {isRestaurantOutlet && isLockedSent && (
                               <span
                                 style={{
                                   fontSize: '10px',
-                                  fontWeight: 800,
-                                  padding: '1px 6px',
+                                  fontWeight: 700,
+                                  padding: '0 5px',
                                   borderRadius: '4px',
                                   backgroundColor: 'rgba(16, 185, 129, 0.15)',
                                   color: '#10b981',
                                   border: '1px solid rgba(16, 185, 129, 0.35)',
                                 }}
                               >
-                                🔒 Terkirim Dapur [Round #{line.batchRound || 1}{(line.batchRound || 1) > 1 ? ' • TAMBAHAN' : ''}]
+                                🔒 {locale === 'id' ? 'Dapur' : 'Kitchen'} [R#{line.batchRound || 1}]
                               </span>
-                            ) : (
+                            )}
+
+                            {isRestaurantOutlet && !isLockedSent && (cart?.unsentItemsCount ?? 0) > 0 && (
                               <span
                                 style={{
                                   fontSize: '10px',
                                   fontWeight: 700,
-                                  padding: '1px 6px',
+                                  padding: '0 5px',
                                   borderRadius: '4px',
                                   backgroundColor: 'rgba(245, 158, 11, 0.14)',
                                   color: '#f59e0b',
                                   border: '1px solid rgba(245, 158, 11, 0.3)',
                                 }}
                               >
-                                🆕 Belum Dikirim [Round #{line.batchRound || 1}{(line.batchRound || 1) > 1 ? ' • TAMBAHAN' : ''}]
+                                🆕 {locale === 'id' ? 'Baru' : 'New'} [R#{line.batchRound || 1}]
                               </span>
                             )}
+
                             {Number(line.packagingFee || 0) > 0 && (
                               <span
                                 style={{
                                   fontSize: '10px',
                                   fontWeight: 700,
-                                  padding: '1px 6px',
+                                  padding: '0 5px',
                                   borderRadius: '4px',
                                   backgroundColor: 'rgba(56, 189, 248, 0.12)',
                                   color: '#38bdf8',
                                 }}
                               >
-                                🛍️ Kemasan +{formatCurrency(Number(line.packagingFee) * line.quantity)}
+                                🛍️ +{formatCurrency(Number(line.packagingFee) * line.quantity)}
                               </span>
                             )}
                           </div>
-                        )}
-                        <div className="text-xs text-muted" style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '2px' }}>
-                          <div>
-                            {formatCurrency(line.unitPrice)} x {line.quantity} {line.product?.baseUom?.code || line.uom?.code || line.uomName || ''}
-                            {line.notes && <span className="text-info ml-2"> 📝 {line.notes}</span>}
-                          </div>
+
                           {isRestaurantOutlet && line.kitchenNotes && (
                             <div style={{ fontSize: '11px', color: '#f97316', fontWeight: 700 }}>
-                              🌶️ Catatan Dapur: {line.kitchenNotes}
+                              🌶️ Catatan: {line.kitchenNotes}
                             </div>
                           )}
 
@@ -3033,13 +3432,10 @@ export default function PosPage() {
                             const pObj = line.product || products.find((p) => p.id === line.productId);
                             if (pObj?.type === 'COMBO' && pObj?.comboItems && pObj.comboItems.length > 0) {
                               return (
-                                <div style={{ marginTop: '4px', paddingLeft: '8px', borderLeft: '2px solid rgba(59, 130, 246, 0.45)', display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                                  <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
-                                    📦 {locale === 'id' ? 'Komponen Paket Combo:' : 'Combo Components:'}
-                                  </span>
+                                <div style={{ marginTop: '2px', paddingLeft: '6px', borderLeft: '2px solid rgba(59, 130, 246, 0.45)', display: 'flex', flexDirection: 'column', gap: '1px' }}>
                                   {pObj.comboItems.map((ci: any) => (
-                                    <span key={ci.id} style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                                      • {ci.quantity * line.quantity}x {ci.componentProduct?.name || 'Item'} ({ci.componentProduct?.sku || ''})
+                                    <span key={ci.id} style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>
+                                      • {ci.quantity * line.quantity}x {ci.componentProduct?.name || 'Item'}
                                     </span>
                                   ))}
                                 </div>
@@ -3047,65 +3443,20 @@ export default function PosPage() {
                             }
                             return null;
                           })()}
-                          {line.lot?.lotNumber ? (
-                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
+
+                          {line.lot?.lotNumber && (
+                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                               <span
                                 className="badge badge-primary"
-                                style={{ fontSize: '10px', padding: '2px 6px', fontFamily: 'var(--font-mono)', cursor: 'pointer' }}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleOpenEditLine(line);
-                                }}
-                                title="Klik untuk sesuaikan lot / tanggal expired"
+                                style={{ fontSize: '10px', padding: '1px 5px', fontFamily: 'var(--font-mono)' }}
                               >
-                                🏷️ Lot: {line.lot.lotNumber} {line.lot.expiryDate ? `(Exp: ${new Date(line.lot.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')})` : ''} ⚙️
+                                🏷️ Lot: {line.lot.lotNumber} {line.lot.expiryDate ? `(Exp: ${new Date(line.lot.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')})` : ''}
                               </span>
-                            </div>
-                          ) : (
-                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
-                              <span
-                                className="badge badge-neutral"
-                                style={{ fontSize: '10px', padding: '2px 6px', cursor: 'pointer', opacity: 0.85 }}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleOpenEditLine(line);
-                                }}
-                                title="Klik untuk pilih lot atau ubah item"
-                              >
-                                🏷️ Alokasi Lot / Edit ⚙️
-                              </span>
-                            </div>
-                          )}
-
-                          {/* Quick Restaurant Add-on & Kitchen Note Trigger */}
-                          {isRestaurantOutlet && !isChildAddon && (
-                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', marginTop: '3px' }}>
-                              <button
-                                type="button"
-                                className="btn btn-xs"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setAddonPickerLine(line);
-                                  setKitchenNoteInput(line.kitchenNotes || '');
-                                }}
-                                style={{
-                                  fontSize: '10px',
-                                  padding: '2px 7px',
-                                  borderRadius: '4px',
-                                  backgroundColor: 'rgba(168, 85, 247, 0.14)',
-                                  color: '#c084fc',
-                                  border: '1px solid rgba(168, 85, 247, 0.35)',
-                                  fontWeight: 700,
-                                  cursor: 'pointer',
-                                }}
-                              >
-                                ➕ Add-on / 🌶️ Catatan Dapur
-                              </button>
                             </div>
                           )}
 
                           {hasDisc && (
-                            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px', marginTop: '1px' }}>
                               {promoDisc > 0 && (
                                 <span className="badge badge-success" style={{ fontSize: '10px', padding: '1px 5px' }}>
                                   🏷️ {line.promoName || line.promoCode || 'Promo'}: -{formatCurrency(promoDisc)}
@@ -3113,41 +3464,178 @@ export default function PosPage() {
                               )}
                               {manualDisc > 0 && (
                                 <span className="badge badge-warning" style={{ fontSize: '10px', padding: '1px 5px' }}>
-                                  ✏️ Diskon Manual: -{formatCurrency(manualDisc)}
+                                  ✏️ Diskon: -{formatCurrency(manualDisc)}
                                 </span>
                               )}
                             </div>
                           )}
                         </div>
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0, marginTop: '2px' }}>
+
+                      {/* Subtotal Harga Item */}
+                      <div className="cart-line-subtotal" style={{ textAlign: 'right', flexShrink: 0 }}>
+                        {hasDisc && (
+                          <div style={{ textDecoration: 'line-through', fontSize: '11px', color: 'var(--text-muted)' }}>
+                            {formatCurrency(line.unitPrice * line.quantity)}
+                          </div>
+                        )}
+                        <div style={{ fontWeight: 800, fontSize: '13px', color: hasDisc ? 'var(--color-success)' : 'inherit' }}>
+                          {formatCurrency(netSub)}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Baris 2: Sub-baris Aksi Terpadu di Bagian Bawah Item */}
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '6px',
+                        width: '100%',
+                        marginTop: '6px',
+                        paddingTop: '6px',
+                        borderTop: '1px dashed var(--border-subtle)',
+                      }}
+                    >
+                      {/* Sisi Kiri: Aksi Cepat Item Mini */}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
+                        {/* Quick Restaurant Add-on & Kitchen Note */}
+                        {isRestaurantOutlet && !isChildAddon && (
+                          <button
+                            type="button"
+                            className="btn btn-xs"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setAddonPickerLine(line);
+                              setKitchenNoteInput(line.kitchenNotes || '');
+                            }}
+                            style={{
+                              fontSize: '10.5px',
+                              padding: '2px 7px',
+                              borderRadius: '5px',
+                              backgroundColor: 'rgba(168, 85, 247, 0.12)',
+                              color: '#c084fc',
+                              border: '1px solid rgba(168, 85, 247, 0.3)',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                            }}
+                            title={locale === 'id' ? 'Tambah Add-on / Catatan Dapur' : 'Add Add-on / Kitchen Notes'}
+                          >
+                            ➕ Add-on
+                          </button>
+                        )}
+
+                        {/* Tombol Cerdas [🛍️ Bungkus]: Muncul saat Dine-In jika ada lebih dari 1 item atau porsi > 1 */}
+                        {isRestaurantOutlet && (cart?.diningType || 'DINE_IN') === 'DINE_IN' && (Boolean(line.isTakeAway) || (cart?.lines?.length || 0) > 1 || line.quantity > 1) && (
+                          line.isTakeAway ? (
+                            <button
+                              type="button"
+                              className="btn btn-xs"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleToggleTakeaway(line, false);
+                              }}
+                              title={locale === 'id' ? 'Klik untuk kembalikan porsi ini menjadi makan di tempat' : 'Click to serve this portion dine-in'}
+                              style={{
+                                fontSize: '10.5px',
+                                padding: '2px 8px',
+                                borderRadius: '5px',
+                                backgroundColor: 'rgba(234, 88, 12, 0.18)',
+                                color: '#ea580c',
+                                border: '1px solid #ea580c',
+                                fontWeight: 800,
+                                cursor: 'pointer',
+                                transition: 'all 0.15s ease',
+                              }}
+                            >
+                              🛍️ {locale === 'id' ? 'Bungkus ✓' : 'Take-Away ✓'}
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className="btn btn-xs"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (line.quantity === 1) {
+                                  handleToggleTakeaway(line, true);
+                                } else {
+                                  handleOpenSplitTakeaway(line);
+                                }
+                              }}
+                              title={line.quantity > 1 ? (locale === 'id' ? 'Pecah atau bungkus porsi ini untuk dibawa pulang' : 'Split or take away this portion') : (locale === 'id' ? 'Bungkus porsi ini untuk dibawa pulang' : 'Take away this portion')}
+                              style={{
+                                fontSize: '10.5px',
+                                padding: '2px 8px',
+                                borderRadius: '5px',
+                                backgroundColor: 'var(--bg-canvas)',
+                                color: 'var(--text-main)',
+                                border: '1px solid var(--border-subtle)',
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                                transition: 'all 0.15s ease',
+                              }}
+                            >
+                              🛍️ {locale === 'id' ? 'Bungkus' : 'Take-Away'}
+                            </button>
+                          )
+                        )}
+
+                        {/* Edit Rincian Item (Diskon Manual, Lot, Catatan) */}
                         <button
                           type="button"
-                          className="btn btn-secondary btn-xs"
+                          className="btn btn-xs btn-secondary"
                           onClick={() => handleOpenEditLine(line)}
-                          title="Edit rincian item"
+                          title={locale === 'id' ? 'Edit rincian, diskon, atau lot item' : 'Edit item details, discount, or lot'}
                           style={{
-                            padding: '4px 6px',
-                            fontSize: '12px',
-                            lineHeight: 1,
-                            borderRadius: '6px',
+                            padding: '2px 7px',
+                            fontSize: '10.5px',
+                            borderRadius: '5px',
+                            fontWeight: 600,
                             border: '1px solid var(--border-subtle)',
                             background: 'var(--bg-canvas)',
                           }}
                         >
-                          ✏️
+                          ✏️ {locale === 'id' ? 'Edit' : 'Edit'}
                         </button>
+                      </div>
+
+                      {/* Sisi Kanan: Kontrol Qty Stepper & Tombol Hapus */}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                        <div className="qty-stepper" style={{ height: '26px' }}>
+                          <button
+                            type="button"
+                            className="stepper-btn"
+                            disabled={isLockedSent}
+                            title={isLockedSent ? 'Item sudah dikirim ke dapur' : undefined}
+                            onClick={() => !isLockedSent && handleUpdateLineQty(line, line.quantity - 1)}
+                            style={isLockedSent ? { opacity: 0.35, cursor: 'not-allowed' } : undefined}
+                          >
+                            -
+                          </button>
+                          <span className="stepper-val" style={{ minWidth: '22px', fontSize: '12px' }}>{line.quantity}</span>
+                          <button
+                            type="button"
+                            className="stepper-btn"
+                            disabled={isLockedSent}
+                            title={isLockedSent ? 'Item sudah dikirim ke dapur (klik produk di katalog untuk tambah Round baru)' : undefined}
+                            onClick={() => !isLockedSent && handleUpdateLineQty(line, line.quantity + 1)}
+                            style={isLockedSent ? { opacity: 0.35, cursor: 'not-allowed' } : undefined}
+                          >
+                            +
+                          </button>
+                        </div>
+
                         {!isLockedSent && (
                           <button
                             type="button"
                             className="btn btn-ghost btn-xs text-danger"
                             onClick={() => handleRemoveLine(line.id)}
-                            title="Hapus baris"
+                            title={locale === 'id' ? 'Hapus baris' : 'Remove item'}
                             style={{
-                              padding: '4px 6px',
-                              fontSize: '12px',
-                              lineHeight: 1,
-                              borderRadius: '6px',
+                              padding: '3px 6px',
+                              fontSize: '11px',
+                              borderRadius: '5px',
                               border: '1px solid rgba(239, 68, 68, 0.2)',
                               background: 'rgba(239, 68, 68, 0.08)',
                             }}
@@ -3155,43 +3643,6 @@ export default function PosPage() {
                             🗑️
                           </button>
                         )}
-                      </div>
-                    </div>
-
-                    <div className="cart-line-controls">
-                      <div className="qty-stepper">
-                        <button
-                          type="button"
-                          className="stepper-btn"
-                          disabled={isLockedSent}
-                          title={isLockedSent ? 'Item sudah dikirim ke dapur' : undefined}
-                          onClick={() => !isLockedSent && handleUpdateLineQty(line, line.quantity - 1)}
-                          style={isLockedSent ? { opacity: 0.35, cursor: 'not-allowed' } : undefined}
-                        >
-                          -
-                        </button>
-                        <span className="stepper-val">{line.quantity}</span>
-                        <button
-                          type="button"
-                          className="stepper-btn"
-                          disabled={isLockedSent}
-                          title={isLockedSent ? 'Item sudah dikirim ke dapur (klik produk di katalog untuk tambah Round baru)' : undefined}
-                          onClick={() => !isLockedSent && handleUpdateLineQty(line, line.quantity + 1)}
-                          style={isLockedSent ? { opacity: 0.35, cursor: 'not-allowed' } : undefined}
-                        >
-                          +
-                        </button>
-                      </div>
-
-                      <div className="cart-line-subtotal" style={{ textAlign: 'right' }}>
-                        {hasDisc && (
-                          <div style={{ textDecoration: 'line-through', fontSize: '11px', color: 'var(--text-muted)' }}>
-                            {formatCurrency(line.unitPrice * line.quantity)}
-                          </div>
-                        )}
-                        <div style={{ fontWeight: 700, color: hasDisc ? 'var(--color-success)' : 'inherit' }}>
-                          {formatCurrency(netSub)}
-                        </div>
                       </div>
                     </div>
                   </div>
@@ -3402,49 +3853,72 @@ export default function PosPage() {
             </div>
           </div>
 
-          {/* Restaurant Kitchen Routing & Guest Check Bar */}
+          {/* Restaurant Kitchen Routing & Guest Check Bar (Compact & Sleek) */}
           {isRestaurantOutlet && (
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: '1.5fr 1fr',
-                gap: '8px',
-                padding: '10px 16px 0 16px',
+                gridTemplateColumns: '1.4fr 1fr',
+                gap: '6px',
+                padding: '6px 14px 2px 14px',
                 background: 'var(--bg-surface)',
                 borderTop: '1px solid var(--border-subtle)',
               }}
             >
-              <button
-                type="button"
-                onClick={handleSendToKitchen}
-                disabled={sendingToKitchen || !cart || !cart.lines || (cart?.unsentItemsCount ?? 0) === 0}
-                style={{
-                  background: (cart?.unsentItemsCount ?? 0) > 0
-                    ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)'
-                    : 'var(--bg-canvas)',
-                  color: (cart?.unsentItemsCount ?? 0) > 0 ? '#ffffff' : 'var(--text-muted)',
-                  border: (cart?.unsentItemsCount ?? 0) > 0 ? '1px solid #059669' : '1px solid var(--border-subtle)',
-                  borderRadius: 'var(--radius-md)',
-                  padding: '8px 12px',
-                  fontWeight: 800,
-                  fontSize: '12px',
-                  cursor: ((cart?.unsentItemsCount ?? 0) === 0 || sendingToKitchen) ? 'not-allowed' : 'pointer',
-                  opacity: ((cart?.unsentItemsCount ?? 0) === 0 || sendingToKitchen) ? 0.6 : 1,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '2px',
-                }}
-                title="Kirim item baru (UNSENT) ke stasiun KDS dapur"
-              >
-                <span>{sendingToKitchen ? '⏳ Mengirim ke Dapur...' : '🍳 Kirim ke Dapur (KDS)'}</span>
-                <small style={{ fontSize: '10px', opacity: 0.9, fontWeight: 600 }}>
-                  {(cart?.unsentItemsCount ?? 0) > 0
-                    ? `${cart?.unsentItemsCount} item baru • Round #${cart?.currentRound || 1}`
-                    : 'Semua item sudah terkirim ✓'}
-                </small>
-              </button>
+              {(() => {
+                const isDineInMissingTable = (cart?.diningType || 'DINE_IN') === 'DINE_IN' && !cart?.tableId;
+                const unsentCount = (cart?.unsentItemsCount !== undefined && cart?.unsentItemsCount !== null)
+                  ? cart.unsentItemsCount
+                  : (cart?.lines || []).filter((l: any) => !l.kitchenStatus || l.kitchenStatus === 'UNSENT').reduce((s: number, l: any) => s + (l.quantity || 1), 0);
+                const isKitchenDisabled = sendingToKitchen || !cart || !cart.lines || unsentCount === 0 || isDineInMissingTable;
+
+                return (
+                  <button
+                    type="button"
+                    onClick={handleSendToKitchen}
+                    disabled={isKitchenDisabled}
+                    style={{
+                      background: isDineInMissingTable && unsentCount > 0
+                        ? 'rgba(245, 158, 11, 0.12)'
+                        : unsentCount > 0
+                        ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)'
+                        : 'rgba(16, 185, 129, 0.1)',
+                      color: isDineInMissingTable && unsentCount > 0
+                        ? '#d97706'
+                        : unsentCount > 0 ? '#ffffff' : '#10b981',
+                      border: isDineInMissingTable && unsentCount > 0
+                        ? '1px dashed #f59e0b'
+                        : unsentCount > 0 ? '1px solid #059669' : '1px solid rgba(16, 185, 129, 0.35)',
+                      borderRadius: 'var(--radius-md)',
+                      padding: '7px 10px',
+                      fontWeight: 700,
+                      fontSize: '11.5px',
+                      cursor: isKitchenDisabled ? 'not-allowed' : 'pointer',
+                      opacity: isKitchenDisabled && unsentCount === 0 ? 0.9 : (isKitchenDisabled ? 0.65 : 1),
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '5px',
+                      whiteSpace: 'nowrap',
+                      transition: 'all 0.15s ease',
+                    }}
+                    title={isDineInMissingTable ? 'Pilih Nomor Meja terlebih dahulu untuk pesanan Makan di Tempat (Dine-in)!' : unsentCount > 0 ? 'Kirim item baru (UNSENT) ke stasiun KDS dapur' : 'Semua pesanan saat ini sudah terkirim ke dapur'}
+                  >
+                    <span>
+                      {sendingToKitchen
+                        ? '⏳ Mengirim...'
+                        : unsentCount > 0
+                        ? '🍳 Kirim Dapur'
+                        : '✓ Terkirim ke Dapur'}
+                    </span>
+                    {isDineInMissingTable && unsentCount > 0 ? (
+                      <span style={{ fontSize: '10px', background: 'rgba(217, 119, 6, 0.25)', padding: '1px 5px', borderRadius: '4px', fontWeight: 800 }}>⚠️ Pilih Meja</span>
+                    ) : unsentCount > 0 ? (
+                      <span style={{ fontSize: '10px', background: 'rgba(0, 0, 0, 0.25)', padding: '1px 5px', borderRadius: '99px', fontWeight: 800 }}>+{unsentCount}</span>
+                    ) : null}
+                  </button>
+                );
+              })()}
 
               <button
                 type="button"
@@ -3455,82 +3929,52 @@ export default function PosPage() {
                   border: '1px solid rgba(168, 85, 247, 0.35)',
                   color: '#c084fc',
                   borderRadius: 'var(--radius-md)',
-                  padding: '8px 10px',
+                  padding: '7px 10px',
                   fontWeight: 700,
                   fontSize: '11.5px',
                   cursor: (!cart || !cart.lines || cart.lines.length === 0) ? 'not-allowed' : 'pointer',
                   opacity: (!cart || !cart.lines || cart.lines.length === 0) ? 0.5 : 1,
                   display: 'flex',
-                  flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '2px',
+                  gap: '5px',
+                  whiteSpace: 'nowrap',
+                  transition: 'all 0.15s ease',
                 }}
                 title="Cetak Tagihan Sementara (Guest Check Bill) untuk meja"
               >
                 <span>🧾 Tagihan Sementara</span>
-                <small style={{ fontSize: '10px', opacity: 0.85 }}>Guest Check</small>
               </button>
             </div>
           )}
 
-          {/* Cart Bottom Action: Pay & Hold */}
-          <div className="pos-cart-actions" style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '8px', padding: '12px 16px', borderTop: isRestaurantOutlet ? 'none' : '1px solid var(--border-subtle)', background: 'var(--bg-surface)' }}>
-            {isRestaurantOutlet ? (
-              <button
-                type="button"
-                onClick={() => {
-                  loadRestaurantTablesForPos();
-                  setTablePickerModalOpen(true);
-                }}
-                style={{
-                  background: 'rgba(56, 189, 248, 0.12)',
-                  border: '1px solid rgba(56, 189, 248, 0.35)',
-                  color: '#38bdf8',
-                  borderRadius: 'var(--radius-md)',
-                  padding: '10px 12px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '2px',
-                }}
-                title="Pilih atau Pindah Meja (Open Bill)"
-              >
-                <span style={{ fontSize: '12.5px', fontWeight: 800 }}>🪑 Pindah / Meja</span>
-                <small style={{ fontSize: '10px', opacity: 0.85 }}>
-                  {cart?.table ? `Meja ${cart.table.tableNumber}` : 'Pilih Meja'}
-                </small>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleHoldCart}
-                disabled={!cart || !cart.lines || cart.lines.length === 0}
-                style={{
-                  background: 'rgba(234, 179, 8, 0.12)',
-                  border: '1px solid rgba(234, 179, 8, 0.35)',
-                  color: 'var(--color-warning)',
-                  borderRadius: 'var(--radius-md)',
-                  padding: '10px 12px',
-                  fontWeight: 700,
-                  cursor: (!cart || !cart.lines || cart.lines.length === 0) ? 'not-allowed' : 'pointer',
-                  opacity: (!cart || !cart.lines || cart.lines.length === 0) ? 0.5 : 1,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '2px',
-                  transition: 'all 0.15s ease',
-                }}
-                title="Tahan transaksi saat ini [F8]"
-              >
-                <span style={{ fontSize: '13px', fontWeight: 800 }}>📋 Hold [F8]</span>
-                <small style={{ fontSize: '10px', opacity: 0.85 }}>{locale === 'id' ? 'Simpan Nota' : 'Hold Cart'}</small>
-              </button>
-            )}
+          {/* Cart Bottom Action: Pay & Hold (Compact & Sleek) */}
+          <div className="pos-cart-actions" style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '6px', padding: '6px 14px 10px 14px', borderTop: isRestaurantOutlet ? 'none' : '1px solid var(--border-subtle)', background: 'var(--bg-surface)' }}>
+            <button
+              type="button"
+              onClick={() => setHoldModalOpen(true)}
+              disabled={!cart || !cart.lines || cart.lines.length === 0}
+              style={{
+                background: 'rgba(234, 179, 8, 0.12)',
+                border: '1px solid rgba(234, 179, 8, 0.35)',
+                color: 'var(--color-warning)',
+                borderRadius: 'var(--radius-md)',
+                padding: '8px 10px',
+                fontWeight: 700,
+                fontSize: '12px',
+                cursor: (!cart || !cart.lines || cart.lines.length === 0) ? 'not-allowed' : 'pointer',
+                opacity: (!cart || !cart.lines || cart.lines.length === 0) ? 0.5 : 1,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '4px',
+                whiteSpace: 'nowrap',
+                transition: 'all 0.15s ease',
+              }}
+              title={locale === 'id' ? 'Tahan transaksi saat ini [F8]' : 'Hold current cart [F8]'}
+            >
+              <span>📋 {locale === 'id' ? 'Tahan [F8]' : 'Hold [F8]'}</span>
+            </button>
 
             <button
               type="button"
@@ -3542,7 +3986,7 @@ export default function PosPage() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '8px 14px',
+                padding: '8px 12px',
                 borderRadius: 'var(--radius-md)',
                 background: (!cart || !cart.lines || cart.lines.length === 0 || (isRestaurantOutlet && isWaiterOnly))
                   ? 'var(--bg-canvas)'
@@ -3557,21 +4001,16 @@ export default function PosPage() {
                 opacity: (!cart || !cart.lines || cart.lines.length === 0 || (isRestaurantOutlet && isWaiterOnly)) ? 0.6 : 1,
                 boxShadow: (!cart || !cart.lines || cart.lines.length === 0 || (isRestaurantOutlet && isWaiterOnly))
                   ? 'none'
-                  : '0 3px 10px rgba(2, 132, 199, 0.28)',
-                transition: 'all 0.2s ease-in-out',
+                  : '0 2px 8px rgba(2, 132, 199, 0.28)',
+                transition: 'all 0.15s ease',
               }}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                <span style={{ fontSize: '13px', fontWeight: 700, letterSpacing: '0.2px' }}>
-                  {isRestaurantOutlet && isWaiterOnly ? '🔒 Bayar di Kasir' : '💳 Bayar [F4]'}
-                </span>
-                <small style={{ fontSize: '10px', opacity: 0.85, fontWeight: 500 }}>
-                  {isRestaurantOutlet && isWaiterOnly ? 'Khusus Kasir' : `${cart?.lines?.length || 0} item`}
-                </small>
-              </div>
-              <div style={{ fontSize: '14px', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>
+              <span style={{ fontSize: '12.5px', fontWeight: 800 }}>
+                {isRestaurantOutlet && isWaiterOnly ? '🔒 Kasir Only' : '💳 Bayar [F4]'}
+              </span>
+              <span style={{ fontSize: '13.5px', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>
                 {formatCurrency(cart?.grandTotal || 0)} →
-              </div>
+              </span>
             </button>
           </div>
         </section>
@@ -4388,6 +4827,38 @@ export default function PosPage() {
                   />
                 </div>
 
+                {/* Opsi Penyajian: Makan di Tempat vs Dibungkus (Mode Restoran) */}
+                {isRestaurantOutlet && (
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', marginBottom: '6px', display: 'block' }}>
+                      {locale === 'id' ? 'Cara Penyajian' : 'Serving Method'}
+                    </label>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                      <button
+                        type="button"
+                        className={`btn ${!editLineIsTakeAway ? 'btn-primary' : 'btn-secondary'}`}
+                        onClick={() => setEditLineIsTakeAway(false)}
+                        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '10px', fontWeight: 700 }}
+                      >
+                        🍽️ {locale === 'id' ? 'Makan di Tempat' : 'Dine-In'}
+                      </button>
+                      <button
+                        type="button"
+                        className={`btn ${editLineIsTakeAway ? 'btn-primary' : 'btn-secondary'}`}
+                        onClick={() => setEditLineIsTakeAway(true)}
+                        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '10px', fontWeight: 700 }}
+                      >
+                        🛍️ {locale === 'id' ? 'Dibungkus' : 'Take-Away'}
+                      </button>
+                    </div>
+                    {editLineIsTakeAway && (
+                      <p style={{ fontSize: '11px', color: '#ea580c', marginTop: '4px', fontWeight: 600 }}>
+                        ℹ️ {locale === 'id' ? 'Item ini akan dikenakan biaya kemasan jika dikonfigurasi, dan diproses sebagai pesanan bungkus.' : 'This item will apply packaging fee if configured, and processed as take-away order.'}
+                      </p>
+                    )}
+                  </div>
+                )}
+
                 {/* Subtotal Calculation Box */}
                 <div style={{ background: 'rgba(56, 189, 248, 0.08)', border: '1px solid rgba(56, 189, 248, 0.25)', padding: '12px 16px', borderRadius: '10px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--text-muted)' }}>
@@ -4411,16 +4882,113 @@ export default function PosPage() {
                 {/* Action Buttons */}
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-subtle)', paddingTop: '14px', marginTop: '4px' }}>
                   <button type="button" className="btn btn-secondary" onClick={() => setEditingLine(null)}>
-                    Batal
+                    {locale === 'id' ? 'Batal' : 'Cancel'}
                   </button>
                   <button type="submit" className="btn btn-primary" style={{ padding: '8px 20px', fontWeight: 800 }}>
-                    ✓ Simpan Perubahan
+                    {locale === 'id' ? '✓ Simpan Perubahan' : '✓ Save Changes'}
                   </button>
                 </div>
               </form>
             </div>
           );
         })()}
+      </ModalPortal>
+
+      {/* Modal: Pecah Porsi untuk Dibungkus */}
+      <ModalPortal isOpen={Boolean(splitTakeawayLine)} onClose={() => setSplitTakeawayLine(null)}>
+        {splitTakeawayLine && (
+          <div className="modal-card" style={{ maxWidth: '420px', width: '92vw', padding: '20px', background: 'var(--bg-surface)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-lg)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>
+                🛍️ {locale === 'id' ? 'Pecah Porsi Bungkus' : 'Split Portion for Take-Away'}
+              </h3>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setSplitTakeawayLine(null)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div style={{ background: 'var(--bg-canvas)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-subtle)', marginBottom: '16px' }}>
+              <strong style={{ display: 'block', fontSize: '14px', color: 'var(--text-main)' }}>
+                {splitTakeawayLine.product?.name || splitTakeawayLine.productName || 'Produk'}
+              </strong>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                {locale === 'id' ? 'Total pesanan saat ini:' : 'Total current quantity:'} <strong>{splitTakeawayLine.quantity} {locale === 'id' ? 'porsi' : 'portions'}</strong>
+              </div>
+            </div>
+
+            <div className="form-group" style={{ marginBottom: '16px' }}>
+              <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', marginBottom: '8px', display: 'block', textAlign: 'center' }}>
+                {locale === 'id' ? 'Berapa porsi yang ingin DIBUNGKUS pulang?' : 'How many portions to TAKE AWAY?'}
+              </label>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ width: '40px', height: '40px', fontSize: '18px', fontWeight: 800 }}
+                  onClick={() => setSplitTakeawayQty(Math.max(1, splitTakeawayQty - 1))}
+                  disabled={splitTakeawayQty <= 1}
+                >
+                  -
+                </button>
+                <span style={{ fontSize: '20px', fontWeight: 800, fontFamily: 'var(--font-mono)', minWidth: '40px', textAlign: 'center' }}>
+                  {splitTakeawayQty}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ width: '40px', height: '40px', fontSize: '18px', fontWeight: 800 }}
+                  onClick={() => setSplitTakeawayQty(Math.min(splitTakeawayLine.quantity - 1, splitTakeawayQty + 1))}
+                  disabled={splitTakeawayQty >= splitTakeawayLine.quantity - 1}
+                >
+                  +
+                </button>
+              </div>
+              <div style={{ textAlign: 'center', fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px' }}>
+                {splitTakeawayLine.quantity - splitTakeawayQty} {locale === 'id' ? 'porsi di meja' : 'portions dine-in'} • {splitTakeawayQty} {locale === 'id' ? 'porsi dibungkus' : 'portions take-away'}
+              </div>
+            </div>
+
+            {/* Opsi Bungkus Seluruh Porsi */}
+            <div style={{ marginBottom: '16px', textAlign: 'center' }}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={async () => {
+                  const targetLine = splitTakeawayLine;
+                  setSplitTakeawayLine(null);
+                  await handleToggleTakeaway(targetLine, true);
+                }}
+                style={{ fontSize: '12px', color: 'var(--brand-ocean)' }}
+              >
+                🛍️ {locale === 'id' ? `Bungkus Semua (${splitTakeawayLine.quantity} porsi) tanpa dipecah` : `Take away all (${splitTakeawayLine.quantity} portions)`}
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setSplitTakeawayLine(null)}
+                disabled={splittingInProgress}
+              >
+                {locale === 'id' ? 'Batal' : 'Cancel'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={handleConfirmSplitTakeaway}
+                disabled={splittingInProgress}
+                style={{ fontWeight: 800 }}
+              >
+                {splittingInProgress ? (locale === 'id' ? 'Memproses...' : 'Processing...') : (locale === 'id' ? `✓ Pecah ${splitTakeawayQty} Porsi Bungkus` : `✓ Split ${splitTakeawayQty} Portions`)}
+              </button>
+            </div>
+          </div>
+        )}
       </ModalPortal>
 
       {/* Modal: Thermal Receipt Preview (58mm / 80mm format) */}
@@ -4508,8 +5076,18 @@ export default function PosPage() {
                   <div>Tgl: {receiptData.date}</div>
                   <div>Kasir: {receiptData.cashier}</div>
                   <div>Reg: {receiptData.register}</div>
+                  {receiptData.diningType && (
+                    <div>Layanan: {receiptData.diningType === 'TAKE_AWAY' ? 'Take-Away (Bungkus)' : receiptData.diningType === 'DELIVERY' ? 'Delivery' : 'Dine-In'}</div>
+                  )}
+                  {receiptData.tableName && <div>Meja: {receiptData.tableName}</div>}
                   <div>{locale === 'id' ? 'Pelanggan:' : 'Customer:'} {receiptData.customer}</div>
                 </div>
+                {receiptData.queueNumber && (
+                  <div style={{ textAlign: 'center', margin: '6px 0', padding: '5px', border: '1.5px dashed #000', borderRadius: '4px', background: '#f8fafc' }}>
+                    <div style={{ fontSize: '9.5px', fontWeight: 700, letterSpacing: '0.5px' }}>NOMOR ANTREAN</div>
+                    <div style={{ fontSize: '20px', fontWeight: 900, fontFamily: 'monospace' }}>#{String(receiptData.queueNumber).padStart(3, '0')}</div>
+                  </div>
+                )}
                 <p style={{ margin: '4px 0' }}>--------------------------------</p>
 
                 <div>
@@ -4650,48 +5228,86 @@ export default function PosPage() {
         )}
       </ModalPortal>
 
-      {/* Modal: Hold Cart Note */}
+      {/* Modal: Hold Cart Note (Standard Template) */}
       <ModalPortal isOpen={holdModalOpen} onClose={() => setHoldModalOpen(false)}>
-        <div className="modal-content modal-sm" style={{ maxWidth: '450px', width: '100%' }}>
-          <div className="modal-header">
-            <h3>{locale === 'id' ? 'Tahan Transaksi (Hold Cart)' : 'Hold Current Transaction'}</h3>
-            <button
-              type="button"
-              className="modal-close"
-              onClick={() => setHoldModalOpen(false)}
-            >
-              ✕
-            </button>
+        <div className="modal-card modal-card-md" style={{ maxWidth: '480px', width: '92vw', padding: '24px', background: 'var(--bg-surface)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-xl)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div style={{ fontSize: '22px', background: 'rgba(234, 179, 8, 0.14)', padding: '6px 10px', borderRadius: '8px' }}>📋</div>
+              <div>
+                <h3 style={{ fontSize: '18px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+                  {locale === 'id' ? 'Tahan Transaksi Keranjang' : 'Hold Current Transaction'}
+                </h3>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
+                  {locale === 'id' ? 'Simpan nota sementara untuk melayani pelanggan berikutnya' : 'Park this cart temporarily to serve next customer'}
+                </p>
+              </div>
+            </div>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setHoldModalOpen(false)}>✕</button>
           </div>
-          <div className="modal-body">
-            <div className="form-group">
-              <label className="form-label">Catatan Transaksi (Opsional)</label>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleHoldCart();
+            }}
+            style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+          >
+            {cart && (
+              <div style={{ background: 'var(--bg-canvas)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-subtle)', fontSize: '12px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Nomor Keranjang:</span>
+                  <strong style={{ fontFamily: 'var(--font-mono)' }}>#{cart.cartNumber}</strong>
+                </div>
+                {cart.table && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: 'var(--text-muted)' }}>Meja Restoran:</span>
+                    <strong style={{ color: '#10b981' }}>Meja {cart.table.name}</strong>
+                  </div>
+                )}
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Pelanggan / Tamu:</span>
+                  <strong>{cart.customer?.name || cart.customerName || (locale === 'id' ? 'Tamu Umum' : 'Walk-in Guest')}</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed var(--border-subtle)', paddingTop: '4px', marginTop: '2px' }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Total Nilai:</span>
+                  <strong style={{ color: 'var(--brand-ocean)' }}>{formatCurrency(cart.grandTotal || cart.subtotal || 0)}</strong>
+                </div>
+              </div>
+            )}
+
+            <div className="form-group" style={{ margin: 0 }}>
+              <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', marginBottom: '6px', display: 'block' }}>
+                {locale === 'id' ? 'Catatan Transaksi Tertahan (Opsional)' : 'Hold Notes (Optional)'}
+              </label>
               <input
                 type="text"
                 className="form-control"
-                placeholder="Contoh: Meja 5 / Pelanggan ambil dompet"
+                placeholder={locale === 'id' ? 'Contoh: Tamu ambil dompet / Meja 5 tambah teman...' : 'E.g. Guest taking wallet / Table 5 waiting friend...'}
                 value={holdNote}
                 onChange={(e) => setHoldNote(e.target.value)}
                 autoFocus
+                style={{ height: '40px', fontSize: '13px' }}
               />
             </div>
-          </div>
-          <div className="modal-footer">
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => setHoldModalOpen(false)}
-            >
-              Batal
-            </button>
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={handleHoldCart}
-            >
-              Tahan Sekarang
-            </button>
-          </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-subtle)', paddingTop: '16px' }}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setHoldModalOpen(false)}
+              >
+                {locale === 'id' ? 'Batal' : 'Cancel'}
+              </button>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                style={{ fontWeight: 800, padding: '8px 18px' }}
+              >
+                📋 {locale === 'id' ? 'Tahan Sekarang' : 'Hold Now'}
+              </button>
+            </div>
+          </form>
         </div>
       </ModalPortal>
 
@@ -4819,33 +5435,66 @@ export default function PosPage() {
           </div>
 
           <div className="customer-selection-list" style={{ maxHeight: '340px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <button
-              type="button"
+            <div
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                width: '100%',
-                padding: '12px 16px',
                 borderRadius: '8px',
                 border: !cart?.customerId ? '2px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
-                background: !cart?.customerId ? 'rgba(37, 141, 203, 0.14)' : 'var(--bg-canvas)',
-                color: 'var(--text-main)',
-                cursor: 'pointer',
-                textAlign: 'left',
-                transition: 'all 0.15s ease',
+                background: !cart?.customerId ? 'rgba(37, 141, 203, 0.08)' : 'var(--bg-canvas)',
+                padding: '12px 14px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '10px',
               }}
-              onClick={() => handleAssignCustomer(undefined)}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div style={{ fontSize: '20px', background: 'rgba(255,255,255,0.06)', padding: '8px', borderRadius: '8px' }}>🚶</div>
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text-main)' }}>Pelanggan Walk-in (Umum)</div>
-                  <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Transaksi standar tanpa akun membership</div>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  cursor: 'pointer',
+                }}
+                onClick={() => handleAssignCustomer(undefined, customerNameDraft)}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div style={{ fontSize: '20px', background: 'rgba(255,255,255,0.06)', padding: '8px', borderRadius: '8px' }}>🚶</div>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text-main)' }}>
+                      {locale === 'id' ? 'Pelanggan Walk-in (Umum)' : 'Walk-in Guest (General)'}
+                    </div>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                      {locale === 'id' ? 'Transaksi standar tanpa akun membership' : 'Standard transaction without member account'}
+                    </div>
+                  </div>
                 </div>
+                <span className="badge badge-subtle">{locale === 'id' ? 'Umum' : 'Walk-in'}</span>
               </div>
-              <span className="badge badge-subtle">Umum</span>
-            </button>
+
+              {/* Free-text Walk-in Name Input */}
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', borderTop: '1px dashed var(--border-subtle)', paddingTop: '10px' }}>
+                <input
+                  type="text"
+                  className="form-control"
+                  style={{ height: '36px', fontSize: '12.5px', flex: 1 }}
+                  placeholder={locale === 'id' ? 'Nama Tamu / Pemesan (mis. Ibu Citra / Pak Budi / Meja Depan)...' : 'Guest / Customer Name (e.g. Mrs. Citra / Mr. Budi)...'}
+                  value={customerNameDraft}
+                  onChange={(e) => setCustomerNameDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAssignCustomer(undefined, customerNameDraft);
+                    }
+                  }}
+                />
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  style={{ height: '36px', padding: '0 14px', whiteSpace: 'nowrap' }}
+                  onClick={() => handleAssignCustomer(undefined, customerNameDraft)}
+                >
+                  ✓ {locale === 'id' ? 'Terapkan' : 'Apply'}
+                </button>
+              </div>
+            </div>
 
             {(Array.isArray(customers) ? customers : [])
               .filter((c) =>
@@ -5437,23 +6086,59 @@ export default function PosPage() {
                     borderRadius: '8px',
                     border: '1px solid var(--border-subtle)',
                     background: 'var(--bg-canvas)',
+                    gap: '12px',
                   }}
                 >
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text-main)' }}>
-                      {hc.notes || `Pesanan #${hc.cartNumber || hc.id.substring(0, 8)}`}
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      <strong style={{ fontSize: '14px', color: 'var(--text-main)', fontFamily: 'var(--font-mono)' }}>
+                        🏷️ #{hc.cartNumber || hc.id.substring(0, 8)}
+                      </strong>
+
+                      {/* Nomor Meja Jika Ada */}
+                      {hc.table && (
+                        <span
+                          style={{
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            padding: '2px 7px',
+                            borderRadius: '4px',
+                            background: 'rgba(16, 185, 129, 0.15)',
+                            color: '#10b981',
+                            border: '1px solid rgba(16, 185, 129, 0.35)',
+                          }}
+                        >
+                          🪑 Meja {hc.table.name}
+                        </span>
+                      )}
+
+                      {/* Order Type Badge & Queue Number */}
+                      <span className="badge badge-subtle" style={{ fontSize: '10.5px' }}>
+                        {hc.diningType === 'TAKE_AWAY'
+                          ? `🛍️ Take-Away${hc.queueNumber ? ` • #${String(hc.queueNumber).padStart(3, '0')}` : ''}`
+                          : hc.diningType === 'DELIVERY'
+                          ? `🛵 Delivery${hc.queueNumber ? ` • #${String(hc.queueNumber).padStart(3, '0')}` : ''}`
+                          : '🍽️ Dine-In'}
+                      </span>
                     </div>
-                    <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                      {hc.lines?.length || 0} macam item • Total: <strong style={{ color: 'var(--brand-ocean)' }}>{formatCurrency(hc.grandTotal || 0)}</strong>
+
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
+                      👤 <strong>{hc.customerName || hc.customer?.name || (locale === 'id' ? 'Tamu Umum' : 'Walk-in Guest')}</strong>
+                      {hc.notes && <span style={{ marginLeft: '6px', fontStyle: 'italic', color: '#f59e0b' }}>📝 &quot;{hc.notes}&quot;</span>}
+                    </div>
+
+                    <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                      {hc.lines?.length || 0} item • Total: <strong style={{ color: 'var(--brand-ocean)' }}>{formatCurrency(hc.grandTotal || hc.subtotal || 0)}</strong>
                     </div>
                   </div>
+
                   <button
                     type="button"
                     className="btn btn-primary btn-sm"
-                    style={{ fontWeight: 700 }}
+                    style={{ fontWeight: 700, whiteSpace: 'nowrap' }}
                     onClick={() => handleRestoreCart(hc.id)}
                   >
-                    Pulihkan →
+                    {locale === 'id' ? 'Pulihkan →' : 'Restore →'}
                   </button>
                 </div>
               ))
@@ -5884,8 +6569,20 @@ export default function PosPage() {
       {/* Confirmation Modal for Clearing Cart */}
       <ConfirmationModal
         isOpen={clearCartConfirmOpen}
-        title={locale === 'id' ? 'Kosongkan Keranjang Belanja?' : 'Clear Shopping Cart?'}
-        description={locale === 'id' ? 'Semua produk yang telah dimasukkan ke keranjang kasir saat ini akan dihapus.' : 'All items currently in the cashier cart will be cleared.'}
+        title={
+          cart?.table
+            ? (locale === 'id' ? `Kosongkan Keranjang & Lepas Meja ${cart.table.name}?` : `Clear Cart & Release Table ${cart.table.name}?`)
+            : (locale === 'id' ? 'Kosongkan Keranjang Belanja?' : 'Clear Shopping Cart?')
+        }
+        description={
+          cart?.table
+            ? (locale === 'id'
+                ? `Meja ${cart.table.name} akan dilepaskan kembali ke status Tersedia (Available) dan semua produk/informasi pada keranjang akan dibersihkan.`
+                : `Table ${cart.table.name} will be released back to Available and all items/details in this cart will be cleared.`)
+            : (locale === 'id'
+                ? 'Semua produk yang telah dimasukkan ke keranjang kasir saat ini akan dihapus.'
+                : 'All items currently in the cashier cart will be cleared.')
+        }
         confirmLabel={locale === 'id' ? 'Ya, Kosongkan' : 'Yes, Clear'}
         cancelLabel={locale === 'id' ? 'Batal' : 'Cancel'}
         variant="danger"
@@ -6670,13 +7367,13 @@ export default function PosPage() {
         <div
           className="modal-card"
           style={{
-            maxWidth: '920px',
+            maxWidth: '1020px',
             width: '96%',
             padding: 0,
             overflow: 'hidden',
             display: 'flex',
             flexDirection: 'column',
-            maxHeight: '88vh',
+            maxHeight: '90vh',
           }}
         >
           <div
@@ -6698,6 +7395,44 @@ export default function PosPage() {
               </p>
             </div>
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              {/* Switcher: Layout Grid vs List View */}
+              <div style={{ display: 'inline-flex', background: 'var(--bg-canvas)', borderRadius: '8px', padding: '2px', border: '1px solid var(--border-subtle)' }}>
+                <button
+                  type="button"
+                  onClick={() => setTableModalViewMode('LAYOUT')}
+                  style={{
+                    padding: '4px 10px',
+                    borderRadius: '6px',
+                    fontSize: '11.5px',
+                    fontWeight: tableModalViewMode === 'LAYOUT' ? 800 : 600,
+                    background: tableModalViewMode === 'LAYOUT' ? '#10b981' : 'transparent',
+                    color: tableModalViewMode === 'LAYOUT' ? '#fff' : 'var(--text-main)',
+                    border: 'none',
+                    cursor: 'pointer',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  🪑 {locale === 'id' ? 'Layout Denah' : 'Floor Plan'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTableModalViewMode('LIST')}
+                  style={{
+                    padding: '4px 10px',
+                    borderRadius: '6px',
+                    fontSize: '11.5px',
+                    fontWeight: tableModalViewMode === 'LIST' ? 800 : 600,
+                    background: tableModalViewMode === 'LIST' ? '#10b981' : 'transparent',
+                    color: tableModalViewMode === 'LIST' ? '#fff' : 'var(--text-main)',
+                    border: 'none',
+                    cursor: 'pointer',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  📋 {locale === 'id' ? 'Daftar Kanban' : 'Kanban List'}
+                </button>
+              </div>
+
               <button
                 type="button"
                 className="btn btn-secondary btn-xs"
@@ -6721,7 +7456,7 @@ export default function PosPage() {
             style={{
               display: 'flex',
               gap: '8px',
-              padding: '12px 20px',
+              padding: '10px 20px',
               borderBottom: '1px solid var(--border-subtle)',
               overflowX: 'auto',
               backgroundColor: 'var(--bg-subtle)',
@@ -6731,7 +7466,7 @@ export default function PosPage() {
               type="button"
               onClick={() => setSelectedRestSectionId('ALL')}
               style={{
-                padding: '6px 14px',
+                padding: '5px 14px',
                 borderRadius: '20px',
                 fontSize: '12px',
                 fontWeight: 700,
@@ -6739,6 +7474,7 @@ export default function PosPage() {
                 background: selectedRestSectionId === 'ALL' ? 'rgba(16, 185, 129, 0.18)' : 'var(--bg-surface)',
                 color: selectedRestSectionId === 'ALL' ? '#10b981' : 'var(--text-main)',
                 cursor: 'pointer',
+                whiteSpace: 'nowrap',
               }}
             >
               Semua Ruangan ({restaurantSections.reduce((acc, s) => acc + (s.tables?.length || 0), 0)})
@@ -6749,7 +7485,7 @@ export default function PosPage() {
                 type="button"
                 onClick={() => setSelectedRestSectionId(sec.id)}
                 style={{
-                  padding: '6px 14px',
+                  padding: '5px 14px',
                   borderRadius: '20px',
                   fontSize: '12px',
                   fontWeight: 700,
@@ -6757,6 +7493,7 @@ export default function PosPage() {
                   background: selectedRestSectionId === sec.id ? 'rgba(16, 185, 129, 0.18)' : 'var(--bg-surface)',
                   color: selectedRestSectionId === sec.id ? '#10b981' : 'var(--text-main)',
                   cursor: 'pointer',
+                  whiteSpace: 'nowrap',
                 }}
               >
                 {sec.name} ({sec.tables?.length || 0})
@@ -6764,52 +7501,335 @@ export default function PosPage() {
             ))}
           </div>
 
-          {/* Table Cards Grid */}
-          <div style={{ padding: '20px', overflowY: 'auto', flex: 1 }}>
+          {/* Status Legend Bar */}
+          {(() => {
+            const allTables = restaurantSections.flatMap((s: any) => s.tables || []);
+            const availCount = allTables.filter((t: any) => t.status === 'AVAILABLE').length;
+            const occCount = allTables.filter((t: any) => t.status === 'OCCUPIED').length;
+            const resCount = allTables.filter((t: any) => t.status === 'RESERVED').length;
+            const cleanCount = allTables.filter((t: any) => t.status === 'CLEANING').length;
+
+            return (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '7px 20px',
+                  background: 'var(--bg-surface)',
+                  borderBottom: '1px solid var(--border-subtle)',
+                  fontSize: '11px',
+                  flexWrap: 'wrap',
+                  gap: '8px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10b981' }} />
+                    <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? 'Kosong' : 'Available'}</span>
+                    <strong style={{ color: '#10b981' }}>({availCount})</strong>
+                  </span>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#f59e0b' }} />
+                    <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? 'Terisi (Open Bill)' : 'Occupied'}</span>
+                    <strong style={{ color: '#f59e0b' }}>({occCount})</strong>
+                  </span>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#3b82f6' }} />
+                    <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? 'Reservasi' : 'Reserved'}</span>
+                    <strong style={{ color: '#3b82f6' }}>({resCount})</strong>
+                  </span>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#ef4444' }} />
+                    <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? 'Dibersihkan' : 'Cleaning'}</span>
+                    <strong style={{ color: '#ef4444' }}>({cleanCount})</strong>
+                  </span>
+                </div>
+
+                {cart?.table && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: 'var(--text-muted)', fontSize: '11px' }}>
+                    <span>Aktif di Keranjang:</span>
+                    <span style={{ padding: '2px 7px', borderRadius: '4px', background: 'rgba(16, 185, 129, 0.15)', color: '#059669', fontWeight: 800 }}>
+                      🪑 {cart.table.name}
+                    </span>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* Table Cards Grid / List View */}
+          <div style={{ padding: '16px 20px', overflowY: 'auto', flex: 1 }}>
             {loadingRestaurantTables ? (
               <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
                 ⏳ Memuat denah meja restoran...
               </div>
-            ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: '14px' }}>
-                {restaurantSections
-                  .filter((sec: any) => selectedRestSectionId === 'ALL' || sec.id === selectedRestSectionId)
-                  .flatMap((sec: any) =>
-                    (sec.tables || []).map((t: any) => ({ ...t, sectionName: sec.name })),
-                  )
-                  .map((table: any) => {
+            ) : (() => {
+              const statusColors: Record<string, { bg: string; border: string; badgeBg: string; text: string; label: string }> = {
+                AVAILABLE: {
+                  bg: 'rgba(16, 185, 129, 0.08)',
+                  border: 'rgba(16, 185, 129, 0.45)',
+                  badgeBg: '#10b981',
+                  text: '#10b981',
+                  label: 'KOSONG',
+                },
+                OCCUPIED: {
+                  bg: 'rgba(245, 158, 11, 0.12)',
+                  border: 'rgba(245, 158, 11, 0.55)',
+                  badgeBg: '#f59e0b',
+                  text: '#d97706',
+                  label: 'TERISI (OPEN BILL)',
+                },
+                RESERVED: {
+                  bg: 'rgba(59, 130, 246, 0.1)',
+                  border: 'rgba(59, 130, 246, 0.45)',
+                  badgeBg: '#3b82f6',
+                  text: '#2563eb',
+                  label: 'RESERVASI',
+                },
+                CLEANING: {
+                  bg: 'rgba(239, 68, 68, 0.1)',
+                  border: 'rgba(239, 68, 68, 0.45)',
+                  badgeBg: '#ef4444',
+                  text: '#dc2626',
+                  label: 'DIBERSIHKAN',
+                },
+              };
+
+              const displayedTables = restaurantSections
+                .filter((sec: any) => selectedRestSectionId === 'ALL' || sec.id === selectedRestSectionId)
+                .flatMap((sec: any) =>
+                  (sec.tables || []).map((t: any) => ({ ...t, sectionName: sec.name })),
+                );
+
+              if (displayedTables.length === 0) {
+                return (
+                  <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+                    📭 {locale === 'id' ? 'Tidak ada meja di ruangan ini' : 'No tables in this section'}
+                  </div>
+                );
+              }
+
+              if (tableModalViewMode === 'LAYOUT') {
+                // Mode Layout: Denah Lantai Visual 2D proporsional sesuai letak koordinat (posX, posY, shape, width, height)
+                const minX = displayedTables.length > 0 ? Math.min(...displayedTables.map((t: any) => t.posX ?? 40)) : 40;
+                const minY = displayedTables.length > 0 ? Math.min(...displayedTables.map((t: any) => t.posY ?? 40)) : 40;
+                const offsetX = selectedRestSectionId !== 'ALL' && minX > 80 ? minX - 40 : 0;
+                const offsetY = selectedRestSectionId !== 'ALL' && minY > 80 ? minY - 40 : 0;
+
+                const maxX = Math.max(780, ...displayedTables.map((t: any) => (t.posX ?? 40) - offsetX + (t.width || 110) + 70));
+                const maxY = Math.max(460, ...displayedTables.map((t: any) => (t.posY ?? 40) - offsetY + (t.height || 95) + 70));
+
+                return (
+                  <div
+                    style={{
+                      position: 'relative',
+                      minWidth: `${maxX}px`,
+                      minHeight: `${maxY}px`,
+                      borderRadius: '14px',
+                      border: '1px solid var(--border-subtle)',
+                      background: 'radial-gradient(var(--border-subtle) 1.2px, transparent 1.2px) 0 0 / 22px 22px var(--bg-surface)',
+                      overflow: 'hidden',
+                      boxShadow: 'inset 0 2px 10px rgba(0,0,0,0.03)',
+                      padding: '20px',
+                    }}
+                  >
+                    {displayedTables.map((table: any) => {
+                      const isCurrentTable = cart?.tableId === table.id;
+                      const st = statusColors[table.status] || statusColors.AVAILABLE!;
+                      const isRound = table.shape === 'ROUND';
+                      const isRect = table.shape === 'RECTANGLE';
+
+                      // Ensure comfortable dimensions so labels and badges never break
+                      const baseW = table.width || (isRect ? 130 : isRound ? 104 : 94);
+                      const baseH = table.height || (isRect ? 82 : isRound ? 104 : 90);
+                      const w = Math.max(baseW, isRect ? 120 : isRound ? 98 : 92);
+                      const h = Math.max(baseH, isRound ? 98 : 84);
+
+                      const left = (table.posX ?? 40) - offsetX;
+                      const top = (table.posY ?? 40) - offsetY;
+
+                      // Clean short name without parenthetical noise: e.g. "Meja 01", "Sofa VIP 01", "Teras 02"
+                      const rawTitle = table.code || table.name || 'Meja';
+                      const shortName = rawTitle.replace(/\s*\(.*?\)\s*/g, '').trim();
+                      const shapeIcon = isRound ? '🛋️' : isRect ? '🍽️' : '🪑';
+
+                      return (
+                        <div
+                          key={table.id}
+                          onClick={() => {
+                            if (table.status !== 'CLEANING') {
+                              handleSelectRestaurantTable(table);
+                            }
+                          }}
+                          title={`Meja ${table.tableNumber || table.code || table.name} • ${st.label} • Kapasitas ${table.capacity} Pax`}
+                          style={{
+                            position: 'absolute',
+                            left: `${left}px`,
+                            top: `${top}px`,
+                            width: `${w}px`,
+                            height: `${h}px`,
+                            borderRadius: isRound ? '999px' : '12px',
+                            background: isCurrentTable ? 'rgba(16, 185, 129, 0.14)' : st.bg,
+                            border: isCurrentTable ? '2.5px solid #10b981' : `2px solid ${st.border}`,
+                            boxShadow: isCurrentTable
+                              ? '0 0 0 4px rgba(16, 185, 129, 0.25), 0 6px 16px rgba(0,0,0,0.1)'
+                              : '0 3px 10px rgba(0,0,0,0.05)',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            padding: isRound ? '10px 8px' : '7px 8px',
+                            cursor: table.status === 'CLEANING' ? 'default' : 'pointer',
+                            transition: 'all 0.15s cubic-bezier(0.4, 0, 0.2, 1)',
+                            zIndex: isCurrentTable ? 10 : 2,
+                            userSelect: 'none',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          {/* Top micro-bar: Icon & Pax */}
+                          <div
+                            style={{
+                              width: '100%',
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              fontSize: '9.5px',
+                              fontWeight: 700,
+                              color: 'var(--text-muted)',
+                              lineHeight: 1,
+                              padding: '0 2px',
+                            }}
+                          >
+                            <span style={{ opacity: 0.85 }}>{shapeIcon}</span>
+                            <span style={{ opacity: 0.85, fontSize: '9px' }}>👥 {table.capacity}p</span>
+                          </div>
+
+                          {/* Center: Table Name & Key Info */}
+                          <div style={{ textAlign: 'center', width: '100%', minWidth: 0, padding: '0 2px' }}>
+                            <div
+                              style={{
+                                fontSize: w >= 110 ? '13px' : '11.5px',
+                                fontWeight: 900,
+                                color: 'var(--text-main)',
+                                lineHeight: 1.15,
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {shortName}
+                            </div>
+
+                            {/* Live Bill / Elapsed time if occupied */}
+                            {table.activeCart ? (
+                              <div
+                                style={{
+                                  marginTop: '2px',
+                                  fontSize: '10px',
+                                  fontWeight: 800,
+                                  color: '#d97706',
+                                  lineHeight: 1.1,
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                {formatCurrency(table.activeCart.grandTotal || table.activeCart.subtotal || 0)}
+                              </div>
+                            ) : (
+                              <div
+                                style={{
+                                  marginTop: '2px',
+                                  fontSize: '9px',
+                                  fontWeight: 700,
+                                  color: st.text,
+                                  opacity: 0.9,
+                                }}
+                              >
+                                {table.status === 'AVAILABLE' ? 'Tersedia' : st.label}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Bottom status badge or action */}
+                          {table.activeCart ? (
+                            <div
+                              style={{
+                                padding: '1px 5px',
+                                borderRadius: '99px',
+                                background: 'rgba(15, 23, 42, 0.78)',
+                                color: '#38bdf8',
+                                fontSize: '8.5px',
+                                fontWeight: 800,
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '3px',
+                                maxWidth: '100%',
+                                overflow: 'hidden',
+                              }}
+                            >
+                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                #{table.activeCart.cartNumber ? table.activeCart.cartNumber.replace(/^CART-\d+-/, '') : ''}
+                              </span>
+                              {table.occupiedMinutes !== null && table.occupiedMinutes !== undefined && (
+                                <span style={{ color: '#fbbf24', flexShrink: 0 }}>• {table.occupiedMinutes}m</span>
+                              )}
+                            </div>
+                          ) : (table.status === 'CLEANING' || (table.status === 'OCCUPIED' && (!table.activeCart || table.activeCart.lineCount === 0))) ? (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleMarkTableAvailableFromPos(e, table);
+                              }}
+                              title={table.status === 'CLEANING' ? 'Tandai meja sudah selesai dibersihkan' : 'Kosongkan meja ini karena tidak ada pesanan aktif'}
+                              style={{
+                                padding: '1px 7px',
+                                borderRadius: '4px',
+                                fontSize: '8.5px',
+                                fontWeight: 800,
+                                border: 'none',
+                                background: table.status === 'CLEANING' ? '#10b981' : 'var(--color-danger)',
+                                color: '#fff',
+                                cursor: 'pointer',
+                                lineHeight: 1.3,
+                                boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
+                              }}
+                            >
+                              {table.status === 'CLEANING' ? '🧹 Bersih' : '✨ Kosongkan'}
+                            </button>
+                          ) : isCurrentTable ? (
+                            <div
+                              style={{
+                                padding: '1px 6px',
+                                borderRadius: '99px',
+                                background: '#10b981',
+                                color: '#fff',
+                                fontSize: '8px',
+                                fontWeight: 800,
+                              }}
+                            >
+                              ✓ Aktif
+                            </div>
+                          ) : (
+                            <div style={{ height: '4px' }} />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              }
+
+              // Mode List: Tampilan Model Kartu Kanban (Grid Meja Lengkap)
+              return (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: '14px' }}>
+                  {displayedTables.map((table: any) => {
                     const isCurrentTable = cart?.tableId === table.id;
-                    const statusColors: Record<string, { bg: string; border: string; badgeBg: string; text: string; label: string }> = {
-                      AVAILABLE: {
-                        bg: 'rgba(16, 185, 129, 0.06)',
-                        border: 'rgba(16, 185, 129, 0.35)',
-                        badgeBg: '#10b981',
-                        text: '#10b981',
-                        label: 'KOSONG',
-                      },
-                      OCCUPIED: {
-                        bg: 'rgba(245, 158, 11, 0.1)',
-                        border: 'rgba(245, 158, 11, 0.45)',
-                        badgeBg: '#f59e0b',
-                        text: '#f59e0b',
-                        label: 'TERISI (OPEN BILL)',
-                      },
-                      RESERVED: {
-                        bg: 'rgba(59, 130, 246, 0.08)',
-                        border: 'rgba(59, 130, 246, 0.4)',
-                        badgeBg: '#3b82f6',
-                        text: '#3b82f6',
-                        label: 'RESERVASI',
-                      },
-                      CLEANING: {
-                        bg: 'rgba(239, 68, 68, 0.08)',
-                        border: 'rgba(239, 68, 68, 0.4)',
-                        badgeBg: '#ef4444',
-                        text: '#ef4444',
-                        label: 'DIBERSIHKAN',
-                      },
-                    };
                     const st = statusColors[table.status] || statusColors.AVAILABLE!;
+                    const rawName = table.tableNumber || table.name || 'Meja';
+                    const displayTableName = rawName.toLowerCase().startsWith('meja') ? rawName : `Meja ${rawName}`;
 
                     return (
                       <div
@@ -6835,7 +7855,7 @@ export default function PosPage() {
                         <div>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                             <span style={{ fontSize: '16px', fontWeight: 900, color: 'var(--text-main)' }}>
-                              🪑 Meja {table.tableNumber || table.name}
+                              🪑 {displayTableName}
                             </span>
                             <span
                               style={{
@@ -6869,16 +7889,22 @@ export default function PosPage() {
                               gap: '3px',
                             }}
                           >
-                            <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
-                              <span>👥 {table.activeCart.guestCount || 1} Tamu</span>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                              <strong style={{ color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
+                                🏷️ #{table.activeCart.cartNumber}
+                              </strong>
                               {table.occupiedMinutes !== null && table.occupiedMinutes !== undefined && (
-                                <span style={{ color: '#fbbf24' }}>⏱️ {table.occupiedMinutes} mnt</span>
+                                <span style={{ color: '#fbbf24', fontSize: '10px' }}>⏱️ {table.occupiedMinutes} mnt</span>
                               )}
+                            </div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600, color: 'var(--text-main)' }}>
+                              <span>👤 {table.activeCart.customerName || (locale === 'id' ? 'Tamu Umum' : 'Walk-in Guest')}</span>
+                              <span>👥 {table.activeCart.guestCount || 1} Pax</span>
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)' }}>
                               <span>🍽️ {table.activeCart.lineCount || 0} menu</span>
                               <strong style={{ color: '#38bdf8' }}>
-                                {formatCurrency(table.activeCart.subtotal || 0)}
+                                {formatCurrency(table.activeCart.grandTotal || table.activeCart.subtotal || 0)}
                               </strong>
                             </div>
                           </div>
@@ -6899,6 +7925,29 @@ export default function PosPage() {
                           >
                             ✨ Tandai Bersih & Kosongkan
                           </button>
+                        ) : table.status === 'OCCUPIED' && (!table.activeCart || table.activeCart.lineCount === 0) ? (
+                          <div style={{ display: 'flex', gap: '6px', width: '100%' }}>
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-xs"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleSelectRestaurantTable(table);
+                              }}
+                              style={{ flex: 1, fontWeight: 700, padding: '6px' }}
+                            >
+                              📂 Buka Meja
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-danger btn-xs"
+                              onClick={(e) => handleMarkTableAvailableFromPos(e, table)}
+                              style={{ fontWeight: 800, padding: '6px 10px' }}
+                              title="Kosongkan meja ini karena tidak ada pesanan menu aktif"
+                            >
+                              ✨ Kosongkan
+                            </button>
+                          </div>
                         ) : (
                           <button
                             type="button"
@@ -6910,17 +7959,18 @@ export default function PosPage() {
                             style={{ width: '100%', fontWeight: 700, padding: '6px' }}
                           >
                             {isCurrentTable
-                              ? '✓ Meja Sedang Aktif'
-                              : table.activeCart
-                                ? '📂 Buka Tagihan Meja Ini'
-                                : '➕ Buka Meja / Pindah ke Sini'}
+                              ? '✓ Meja Sedang Terbuka di Keranjang'
+                              : (table.activeCart || table.status === 'OCCUPIED')
+                                ? '📂 Buka / Pulihkan Pesanan Meja Ini →'
+                                : '➕ Pilih Meja / Mulai Pesanan'}
                           </button>
                         )}
                       </div>
                     );
                   })}
-              </div>
-            )}
+                </div>
+              );
+            })()}
           </div>
         </div>
       </ModalPortal>
@@ -7061,9 +8111,35 @@ export default function PosPage() {
                           }}
                         >
                           <span style={{ fontSize: '12px', fontWeight: 700 }}>{addonProd.name}</span>
-                          <span style={{ fontSize: '11.5px', fontWeight: 800, color: '#c084fc' }}>
-                            +{formatCurrency(addonProd.baseSellingPrice)}
-                          </span>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '2px', gap: '6px' }}>
+                            <span style={{ fontSize: '11.5px', fontWeight: 800, color: '#c084fc' }}>
+                              +{formatCurrency(addonProd.baseSellingPrice)}
+                            </span>
+                            <span
+                              style={{
+                                fontSize: '10px',
+                                fontWeight: 600,
+                                padding: '1px 5px',
+                                borderRadius: '4px',
+                                background: addonProd.isSoldOut
+                                  ? 'rgba(239, 68, 68, 0.15)'
+                                  : 'var(--bg-subtle)',
+                                color: addonProd.isSoldOut
+                                  ? 'var(--color-danger)'
+                                  : 'var(--text-muted)',
+                              }}
+                            >
+                              {addonProd.isSoldOut
+                                ? '🚫 Habis'
+                                : addonProd.hasActiveKitBom
+                                ? `Est: ${addonProd.estimatedKitPortions ?? addonProd.availableStock ?? 0}`
+                                : addonProd.hasVariants
+                                ? 'Varian'
+                                : !addonProd.type || addonProd.type === 'STORABLE'
+                                ? `Stok: ${addonProd.availableStock ?? addonProd.quantityOnHand ?? 0} ${addonProd.baseUom?.code || addonProd.uom?.code || ''}`
+                                : 'Non-Stok'}
+                            </span>
+                          </div>
                         </button>
                       ))}
                   </div>
@@ -7162,6 +8238,12 @@ export default function PosPage() {
                   <span>Tipe Layanan:</span>
                   <strong>{guestCheckData.diningType}</strong>
                 </div>
+                {(guestCheckData.orderInfo?.queueNumber || guestCheckData.queueNumber) && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#9333ea', fontWeight: 800 }}>
+                    <span>No. Antrean:</span>
+                    <strong>{guestCheckData.orderInfo?.formattedQueueNumber || `#${String(guestCheckData.orderInfo?.queueNumber || guestCheckData.queueNumber).padStart(3, '0')}`}</strong>
+                  </div>
+                )}
                 {guestCheckData.table && (
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span>Meja / Area:</span>
