@@ -7,6 +7,7 @@ import { useToast } from '@/lib/toast-context';
 import { ModalPortal } from '@/components/common/Modal';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { Pagination } from '@/components/common/Pagination';
+import { QuantityWithUomInput } from '@/components/common/QuantityWithUomInput';
 import { useI18n } from '@/lib/i18n';
 
 interface RequisitionLine {
@@ -1090,8 +1091,7 @@ export default function StockRequisitionsPage() {
                       <th style={{ width: '40px', textAlign: 'center' }}>#</th>
                       <th>Produk & SKU *</th>
                       <th style={{ width: '220px' }}>Pilihan Varian</th>
-                      <th style={{ width: '90px', textAlign: 'center' }}>Satuan</th>
-                      <th style={{ width: '110px', textAlign: 'center' }}>Qty Diminta *</th>
+                      <th style={{ width: '180px', textAlign: 'center' }}>Jumlah & Satuan *</th>
                       <th>Catatan Khusus</th>
                       <th style={{ width: '50px', textAlign: 'center' }}>Aksi</th>
                     </tr>
@@ -1142,18 +1142,16 @@ export default function StockRequisitionsPage() {
                               </span>
                             )}
                           </td>
-                          <td style={{ textAlign: 'center', fontWeight: 600 }}>
-                            {selectedProd?.baseUom?.symbol || selectedProd?.baseUom?.name || 'PCS'}
-                          </td>
-                          <td>
-                            <input
-                              type="number"
-                              min="1"
-                              step="1"
-                              value={line.qtyRequested}
-                              onChange={(e) => handleLineChange(idx, 'qtyRequested', Math.max(1, Number(e.target.value)))}
-                              className="form-input"
-                              style={{ textAlign: 'center', fontWeight: 700, color: 'var(--brand-ocean)' }}
+                          <td style={{ textAlign: 'center' }}>
+                            <QuantityWithUomInput
+                              productId={line.productId}
+                              products={products}
+                              qty={line.qtyRequested}
+                              selectedUomId={line.uomId}
+                              min={1}
+                              onChangeQty={(newQty) => handleLineChange(idx, 'qtyRequested', Math.max(1, Number(newQty) || 1))}
+                              onChangeUom={(newUomId) => handleLineChange(idx, 'uomId', newUomId)}
+                              size="sm"
                             />
                           </td>
                           <td>

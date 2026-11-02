@@ -279,11 +279,14 @@ export class InventoryService {
           fromUomId: dto.uomId,
         },
       });
-      if (conversion) {
-        const ratio = Number(conversion.conversionRatio) || 1;
-        qtyInBase = dto.quantity * ratio;
-        unitCostInBase = unitCostInBase / ratio;
+      if (!conversion || Number(conversion.conversionRatio) <= 0) {
+        throw new BadRequestException(
+          `Satuan yang dipilih tidak valid atau belum memiliki konversi untuk produk '${product.name}'. Hanya Satuan Utama dan konversi terdaftar yang diizinkan.`
+        );
       }
+      const ratio = Number(conversion.conversionRatio);
+      qtyInBase = dto.quantity * ratio;
+      unitCostInBase = unitCostInBase / ratio;
     }
 
     const isOutType = ['OUT', 'TRANSFER_OUT', 'ADJUSTMENT_OUT', 'POS_SALE', 'PURCHASE_RETURN', 'MANUFACTURE_OUT', 'KITCHEN_CONSUME', 'FOOD_WASTE'].includes(dto.movementType);

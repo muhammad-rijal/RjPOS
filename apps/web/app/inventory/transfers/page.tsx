@@ -9,6 +9,7 @@ import { ModalPortal } from '@/components/common/Modal';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { Pagination } from '@/components/common/Pagination';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
+import { QuantityWithUomInput } from '@/components/common/QuantityWithUomInput';
 import { useI18n } from '@/lib/i18n';
 
 interface TransferLine {
@@ -120,6 +121,7 @@ export default function StockTransfersPage() {
       productId: string;
       variantId?: string;
       lotId?: string;
+      uomId?: string;
       newLotNumber?: string;
       newLotExpiryDate?: string;
       isCustomLot?: boolean;
@@ -140,6 +142,7 @@ export default function StockTransfersPage() {
       productId: string;
       variantId?: string;
       lotId?: string;
+      uomId?: string;
       newLotNumber?: string;
       newLotExpiryDate?: string;
       isCustomLot?: boolean;
@@ -347,6 +350,7 @@ export default function StockTransfersPage() {
         cur.productId = productId;
         cur.variantId = '';
         cur.lotId = '';
+        cur.uomId = prod?.baseUomId || prod?.baseUom?.id || '';
         cur.isCustomLot = false;
         cur.newLotNumber = '';
         cur.newLotExpiryDate = '';
@@ -594,6 +598,7 @@ export default function StockTransfersPage() {
           productId: l.productId,
           variantId: l.variantId || undefined,
           lotId: l.lotId || undefined,
+          uomId: l.uomId || undefined,
           newLotNumber: l.newLotNumber?.trim() || undefined,
           newLotExpiryDate: l.newLotExpiryDate || undefined,
           qtySent: Number(l.qtySent),
@@ -673,6 +678,7 @@ export default function StockTransfersPage() {
           productId: l.productId,
           variantId: l.variantId || undefined,
           lotId: l.lotId || undefined,
+          uomId: l.uomId || undefined,
           newLotNumber: l.newLotNumber?.trim() || undefined,
           newLotExpiryDate: l.newLotExpiryDate || undefined,
           qtySent: Number(l.qtySent),
@@ -2624,24 +2630,34 @@ export default function StockTransfersPage() {
                           </select>
                         </div>
 
-                        <div style={{ width: '100px', flexShrink: 0 }}>
-                          <input
-                            type="number"
-                            min="1"
-                            value={line.qtySent}
-                            onChange={(e) => {
+                        <div style={{ flexShrink: 0 }}>
+                          <QuantityWithUomInput
+                            productId={line.productId}
+                            products={products}
+                            qty={line.qtySent}
+                            selectedUomId={line.uomId}
+                            min={1}
+                            onChangeQty={(val) => {
                               setManualLines((prev) => {
                                 const updated = [...prev];
                                 const cur = updated[idx];
                                 if (cur) {
-                                  cur.qtySent = Math.max(1, Number(e.target.value));
+                                  cur.qtySent = Math.max(1, Number(val) || 1);
                                 }
                                 return updated;
                               });
                             }}
-                            className="form-input"
-                            style={{ width: '100%', textAlign: 'center', fontWeight: 800, fontSize: '13px' }}
-                            placeholder="Qty"
+                            onChangeUom={(newUomId) => {
+                              setManualLines((prev) => {
+                                const updated = [...prev];
+                                const cur = updated[idx];
+                                if (cur) {
+                                  cur.uomId = newUomId;
+                                }
+                                return updated;
+                              });
+                            }}
+                            size="sm"
                           />
                         </div>
 
@@ -3242,24 +3258,34 @@ export default function StockTransfersPage() {
                           </select>
                         </div>
 
-                        <div style={{ width: '100px', flexShrink: 0 }}>
-                          <input
-                            type="number"
-                            min="1"
-                            value={line.qtySent}
-                            onChange={(e) => {
+                        <div style={{ flexShrink: 0 }}>
+                          <QuantityWithUomInput
+                            productId={line.productId}
+                            products={products}
+                            qty={line.qtySent}
+                            selectedUomId={line.uomId}
+                            min={1}
+                            onChangeQty={(val) => {
                               setReturnLines((prev) => {
                                 const updated = [...prev];
                                 const cur = updated[idx];
                                 if (cur) {
-                                  cur.qtySent = Math.max(1, Number(e.target.value));
+                                  cur.qtySent = Math.max(1, Number(val) || 1);
                                 }
                                 return updated;
                               });
                             }}
-                            className="form-input"
-                            style={{ width: '100%', textAlign: 'center', fontWeight: 800, fontSize: '13px', color: 'var(--color-warning-text)' }}
-                            placeholder="Qty"
+                            onChangeUom={(newUomId) => {
+                              setReturnLines((prev) => {
+                                const updated = [...prev];
+                                const cur = updated[idx];
+                                if (cur) {
+                                  cur.uomId = newUomId;
+                                }
+                                return updated;
+                              });
+                            }}
+                            size="sm"
                           />
                         </div>
 

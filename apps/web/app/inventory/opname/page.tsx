@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
@@ -106,6 +106,8 @@ export default function StockOpnamePage() {
   const [isAddLineModalOpen, setIsAddLineModalOpen] = useState(false);
   const [addSelectedProductId, setAddSelectedProductId] = useState('');
   const [addSelectedVariantId, setAddSelectedVariantId] = useState('');
+  const [addSelectedUomId, setAddSelectedUomId] = useState('');
+  const [selectedProductDetail, setSelectedProductDetail] = useState<any | null>(null);
   const [addLotMode, setAddLotMode] = useState<'EXISTING' | 'NEW' | 'NONE'>('NONE');
   const [addSelectedLotId, setAddSelectedLotId] = useState('');
   const [addNewLotNumber, setAddNewLotNumber] = useState('');
@@ -116,6 +118,27 @@ export default function StockOpnamePage() {
   const [selectedProductLots, setSelectedProductLots] = useState<any[]>([]);
   const [selectedVariantStockMap, setSelectedVariantStockMap] = useState<Record<string, number>>({});
   const [loadingProductMeta, setLoadingProductMeta] = useState(false);
+
+  const availableUomsForAdd = useMemo(() => {
+    if (!selectedProductDetail) return [];
+    const list: Array<{ id: string; code: string; name: string; ratio: number; isBase: boolean }> = [];
+    const baseId = selectedProductDetail.baseUom?.id || selectedProductDetail.baseUomId;
+    const baseCode = selectedProductDetail.baseUom?.code || 'PCS';
+    const baseName = selectedProductDetail.baseUom?.name || baseCode;
+    if (baseId) {
+      list.push({ id: baseId, code: baseCode, name: baseName, ratio: 1, isBase: true });
+    }
+    for (const c of (selectedProductDetail.uomConversions || [])) {
+      const fromId = c.fromUom?.id || c.fromUomId;
+      const fromCode = c.fromUom?.code || 'DUS';
+      const fromName = c.fromUom?.name || fromCode;
+      const ratio = Number(c.conversionRatio) || 1;
+      if (fromId && fromId !== baseId && !list.some((u) => u.id === fromId)) {
+        list.push({ id: fromId, code: fromCode, name: fromName, ratio, isBase: false });
+      }
+    }
+    return list;
+  }, [selectedProductDetail]);
 
   // Export & Import Opname States
   const [isExportDropdownOpen, setIsExportDropdownOpen] = useState(false);
@@ -538,6 +561,8 @@ export default function StockOpnamePage() {
     setSelectedProductVariants([]);
     setSelectedProductLots([]);
     setAddLotMode('NONE');
+    setSelectedProductDetail(null);
+    setAddSelectedUomId('');
 
     if (!productId) return;
 
@@ -547,6 +572,10 @@ export default function StockOpnamePage() {
         api.get<any>(`/catalog/products/${productId}`).catch(() => null),
         api.get<any>(`/inventory/balances?warehouseId=${targetWarehouseId}`).catch(() => []),
       ]);
+      setSelectedProductDetail(prodRes);
+      if (prodRes) {
+        setAddSelectedUomId(prodRes.baseUomId || prodRes.baseUom?.id || '');
+      }
       const balances = Array.isArray(balRes) ? balRes : (balRes?.data || balRes?.items || []);
       const map: Record<string, number> = {};
       if (Array.isArray(balances)) {
@@ -663,6 +692,13 @@ export default function StockOpnamePage() {
     }
 
     const targetVariantId = isParent ? '' : (addSelectedVariantId || '');
+    const activeUom = availableUomsForAdd.find((u) => u.id === addSelectedUomId) || availableUomsForAdd[0];
+    const ratio = activeUom?.ratio || 1;
+    const countedInBase = Math.round(Number(addCountQty || 0) * ratio * 10000) / 10000;
+    const lineNote = ratio !== 1
+      ? (addNotes ? `${addNotes} (Hitung: ${addCountQty} ${activeUom?.code || ''})` : `Hitung: ${addCountQty} ${activeUom?.code || ''}`)
+      : addNotes;
+
     const existingIndex = opnameLines.findIndex(
       (l) =>
         l.productId === addSelectedProductId &&
@@ -677,8 +713,8 @@ export default function StockOpnamePage() {
           idx === existingIndex
             ? {
                 ...l,
-                actualQty: Number(addCountQty),
-                notes: addNotes || l.notes,
+                actualQty: countedInBase,
+                notes: lineNote || l.notes,
               }
             : l,
         ),
@@ -704,9 +740,9 @@ export default function StockOpnamePage() {
         expiryDate: resolvedExpiryDate,
         newExpiryDate: resolvedNewExpiryDate,
         expectedQty,
-        actualQty: Number(addCountQty),
+        actualQty: countedInBase,
         unitCost,
-        notes: isParent ? (addNotes || 'Saldo induk non-varian sebelum dipecah varian') : (addNotes || undefined),
+        notes: isParent ? (lineNote || 'Saldo induk non-varian sebelum dipecah varian') : (lineNote || undefined),
         isManualAdded: true,
       };
 
@@ -717,6 +753,8 @@ export default function StockOpnamePage() {
     setIsAddLineModalOpen(false);
     setAddSelectedProductId('');
     setAddSelectedVariantId('');
+    setAddSelectedUomId('');
+    setSelectedProductDetail(null);
     setAddSelectedLotId('');
     setAddNewLotNumber('');
     setAddNewExpiryDate('');
@@ -1890,22 +1928,32 @@ export default function StockOpnamePage() {
                             )}
                           </td>
 
-                          <td style={{ fontWeight: 600, color: 'var(--text-muted)' }}>{line.expectedQty}</td>
+                          <td style={{ fontWeight: 600, color: 'var(--text-muted)' }}>
+                            {line.expectedQty}{' '}
+                            <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                              {catalogProducts.find((p) => p.id === line.productId)?.baseUom?.code || ''}
+                            </span>
+                          </td>
 
                           <td>
-                            <input
-                              type="number"
-                              min="0"
-                              className="form-input"
-                              style={{
-                                padding: '4px 8px',
-                                height: '32px',
-                                fontWeight: 700,
-                                borderColor: variance !== 0 ? (variance < 0 ? '#DC2626' : '#059669') : undefined,
-                              }}
-                              value={line.actualQty}
-                              onChange={(e) => handleLineActualQtyChange(line.id, Number(e.target.value))}
-                            />
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                              <input
+                                type="number"
+                                min="0"
+                                className="form-input"
+                                style={{
+                                  padding: '4px 8px',
+                                  height: '32px',
+                                  fontWeight: 700,
+                                  borderColor: variance !== 0 ? (variance < 0 ? '#DC2626' : '#059669') : undefined,
+                                }}
+                                value={line.actualQty}
+                                onChange={(e) => handleLineActualQtyChange(line.id, Number(e.target.value))}
+                              />
+                              <span style={{ fontSize: '11px', color: 'var(--text-muted)', flexShrink: 0 }}>
+                                {catalogProducts.find((p) => p.id === line.productId)?.baseUom?.code || ''}
+                              </span>
+                            </div>
                           </td>
 
                           <td
@@ -2359,16 +2407,47 @@ export default function StockOpnamePage() {
             <div className="grid-2" style={{ gap: '12px' }}>
               <div>
                 <label className="form-label" style={{ fontSize: '12px', fontWeight: 700 }}>
-                  4. Kuantitas Fisik Dihitung (Actual Qty) *
+                  4. Kuantitas Fisik Dihitung (Actual Qty) & Satuan *
                 </label>
-                <input
-                  type="number"
-                  min="0"
-                  className="form-input"
-                  style={{ fontSize: '14px', fontWeight: 700 }}
-                  value={addCountQty}
-                  onChange={(e) => setAddCountQty(Math.max(0, Number(e.target.value)))}
-                />
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    className="form-input"
+                    style={{ fontSize: '14px', fontWeight: 700, flex: '1 1 auto' }}
+                    value={addCountQty}
+                    onChange={(e) => setAddCountQty(Math.max(0, Number(e.target.value)))}
+                  />
+                  {availableUomsForAdd.length > 1 ? (
+                    <select
+                      className="form-select"
+                      style={{ width: '135px', flexShrink: 0, fontWeight: 600 }}
+                      value={addSelectedUomId}
+                      onChange={(e) => setAddSelectedUomId(e.target.value)}
+                    >
+                      {availableUomsForAdd.map((u) => (
+                        <option key={u.id} value={u.id}>
+                          {u.code} {u.ratio !== 1 ? `(${u.ratio}x)` : '(Base)'}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span
+                      className="badge badge-subtle"
+                      style={{ padding: '6px 10px', fontSize: '12px', fontWeight: 600, flexShrink: 0 }}
+                    >
+                      {availableUomsForAdd[0]?.code || selectedProductDetail?.baseUom?.code || 'Base'}
+                    </span>
+                  )}
+                </div>
+                {availableUomsForAdd.find((u) => u.id === addSelectedUomId)?.ratio !== 1 &&
+                  (availableUomsForAdd.find((u) => u.id === addSelectedUomId)?.ratio || 1) > 1 && (
+                    <div style={{ fontSize: '11.5px', color: 'var(--brand-ocean)', fontWeight: 600, marginTop: '4px' }}>
+                      = {Math.round((addCountQty || 0) * (availableUomsForAdd.find((u) => u.id === addSelectedUomId)?.ratio || 1) * 10000) / 10000}{' '}
+                      {availableUomsForAdd[0]?.code || 'Base'} (Satuan Base Stok)
+                    </div>
+                  )}
               </div>
 
               <div>

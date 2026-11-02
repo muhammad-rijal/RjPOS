@@ -1014,6 +1014,11 @@ export class StockTransferLineDto {
   @IsOptional()
   newLotExpiryDate?: string;
 
+  @ApiPropertyOptional({ type: String, description: 'Unit of Measure ID (Base or Conversion UoM)' })
+  @IsString()
+  @IsOptional()
+  uomId?: string;
+
   @ApiProperty({ type: Number, example: 20, description: 'Quantity to transfer' })
   @IsNumber()
   @Min(0.0001)

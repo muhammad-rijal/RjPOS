@@ -575,8 +575,28 @@ export class SalesService {
           if (alreadyDeducted) continue;
 
           const yieldQty = Math.max(0.0001, Number(kitBom.yieldQuantity || 1));
+          let parentRatio = 1;
+          if (ol.uomId && ol.product?.baseUomId && ol.uomId !== ol.product.baseUomId) {
+            const pConv = await tx.productUomConversion.findFirst({
+              where: { productId: ol.productId, fromUomId: ol.uomId },
+            });
+            if (pConv && Number(pConv.conversionRatio) > 0) {
+              parentRatio = Number(pConv.conversionRatio);
+            }
+          }
+          const parentQtyInBase = Number(ol.quantity || 1) * parentRatio;
+
           for (const bomItem of kitBom.items) {
-            const rawQtyNeeded = (Number(bomItem.quantity || 0) / yieldQty) * Number(ol.quantity || 1);
+            let bomItemRatio = 1;
+            if (bomItem.uomId && (bomItem as any).product?.baseUomId && bomItem.uomId !== (bomItem as any).product.baseUomId) {
+              const conv = await tx.productUomConversion.findFirst({
+                where: { productId: bomItem.productId, fromUomId: bomItem.uomId },
+              });
+              if (conv && Number(conv.conversionRatio) > 0) {
+                bomItemRatio = Number(conv.conversionRatio);
+              }
+            }
+            const rawQtyNeeded = ((Number(bomItem.quantity || 0) * bomItemRatio) / yieldQty) * parentQtyInBase;
             if (rawQtyNeeded <= 0) continue;
             const rawCost = Number(bomItem.product?.basePurchasePrice || 0);
 
@@ -2981,7 +3001,12 @@ export class SalesService {
         });
       }
 
-      const defaultUom = await tx.uom.findFirst({ where: { organizationId } });
+      const productIds = dto.lines.map((l) => l.productId);
+      const prods = await tx.product.findMany({
+        where: { id: { in: productIds } },
+        select: { id: true, name: true, baseUomId: true },
+      });
+      const prodMap = new Map(prods.map((p) => [p.id, p]));
 
       const salesOrder = await tx.salesOrder.create({
         data: {
@@ -3010,11 +3035,12 @@ export class SalesService {
             create: dto.lines.map((l) => {
               const lineSubtotal = l.quantity * l.unitPrice - (l.discountAmount || 0);
               const lineTax = l.taxRate ? (lineSubtotal * l.taxRate) / 100 : 0;
+              const p = prodMap.get(l.productId);
               return {
                 productId: l.productId,
                 variantId: l.variantId || null,
                 lotId: l.lotId || null,
-                uomId: l.uomId || defaultUom?.id || '',
+                uomId: l.uomId || p?.baseUomId || '',
                 quantity: l.quantity,
                 unitPrice: l.unitPrice,
                 discountAmount: l.discountAmount || 0,

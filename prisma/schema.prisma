@@ -813,6 +813,7 @@ model Uom {
   salesInvoiceLines  SalesInvoiceLine[]
   salesReturnLines   SalesReturnLine[]
   requisitionLines   StockRequisitionLine[]
+  transferLines      StockTransferLine[]
   bomItems           BillOfMaterialItem[]
   bomOutputs         BillOfMaterialOutput[]
   moLines            ManufacturingOrderLine[]
@@ -1737,6 +1738,7 @@ model StockTransferLine {
   productId     String
   variantId     String?
   lotId         String?
+  uomId         String?
   qtySent       Float
   qtyReceived   Float           @default(0)
   qtyFailed     Float           @default(0)
@@ -1746,6 +1748,7 @@ model StockTransferLine {
   product       Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
   variant       ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
   lot           ProductLot?     @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  uom           Uom?            @relation(fields: [uomId], references: [id], onDelete: Restrict)
 
   @@map("stock_transfer_lines")
 }

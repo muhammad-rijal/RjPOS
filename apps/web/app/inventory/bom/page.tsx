@@ -19,6 +19,35 @@ interface ProductOption {
   shelfLifeDays?: number | null;
   baseUomId: string;
   baseUom?: { id: string; code: string; name: string };
+  uomConversions?: Array<{
+    id: string;
+    fromUomId: string;
+    toUomId: string;
+    conversionRatio: number;
+    fromUom?: { id: string; code: string; name: string };
+    toUom?: { id: string; code: string; name: string };
+  }>;
+}
+
+function getAvailableUomsForProduct(p?: ProductOption | null): Array<{ id: string; code: string; name: string; ratio: number; isBase: boolean }> {
+  if (!p) return [];
+  const list: Array<{ id: string; code: string; name: string; ratio: number; isBase: boolean }> = [];
+  const baseId = p.baseUom?.id || p.baseUomId;
+  const baseCode = p.baseUom?.code || 'PCS';
+  const baseName = p.baseUom?.name || baseCode;
+  if (baseId) {
+    list.push({ id: baseId, code: baseCode, name: baseName, ratio: 1, isBase: true });
+  }
+  for (const c of (p.uomConversions || [])) {
+    const fromId = c.fromUom?.id || c.fromUomId;
+    const fromCode = c.fromUom?.code || 'DUS';
+    const fromName = c.fromUom?.name || fromCode;
+    const ratio = Number(c.conversionRatio) || 1;
+    if (fromId && fromId !== baseId && !list.some((u) => u.id === fromId)) {
+      list.push({ id: fromId, code: fromCode, name: fromName, ratio, isBase: false });
+    }
+  }
+  return list;
 }
 
 interface UomOption {
@@ -50,7 +79,7 @@ export default function BillOfMaterialsPage() {
 
   const [boms, setBoms] = useState<any[]>([]);
   const [products, setProducts] = useState<ProductOption[]>([]);
-  const [uoms, setUoms] = useState<UomOption[]>([]);
+  const [_uoms, setUoms] = useState<UomOption[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Filters
@@ -142,8 +171,11 @@ export default function BillOfMaterialsPage() {
   const liveBatchCost = useMemo(() => {
     return formData.items.reduce((sum, item) => {
       const p = productMap.get(item.productId);
+      const available = getAvailableUomsForProduct(p);
+      const uomOpt = available.find((u) => u.id === item.uomId) || available[0];
+      const ratio = uomOpt?.ratio || 1;
       const unitCost = Number(p?.basePurchasePrice || 0);
-      return sum + Number(item.quantity || 0) * unitCost;
+      return sum + Number(item.quantity || 0) * ratio * unitCost;
     }, 0);
   }, [formData.items, productMap]);
 
@@ -851,6 +883,8 @@ export default function BillOfMaterialsPage() {
                         {formData.outputs.map((out, idx) => {
                           const allocCost = liveBatchCost * (Number(out.costAllocationPercent || 0) / 100);
                           const unitEst = Number(out.targetQuantity) > 0 ? allocCost / Number(out.targetQuantity) : 0;
+                          const outProd = productMap.get(out.productId);
+                          const availableUoms = getAvailableUomsForProduct(outProd);
                           return (
                             <tr key={idx}>
                               <td>
@@ -877,17 +911,23 @@ export default function BillOfMaterialsPage() {
                                 />
                               </td>
                               <td>
-                                <select
-                                  className="form-select"
-                                  value={out.uomId}
-                                  onChange={(e) => handleUpdateOutput(idx, 'uomId', e.target.value)}
-                                >
-                                  {uoms.map((u) => (
-                                    <option key={u.id} value={u.id}>
-                                      {u.code}
-                                    </option>
-                                  ))}
-                                </select>
+                                {availableUoms.length > 1 ? (
+                                  <select
+                                    className="form-select"
+                                    value={out.uomId || availableUoms[0]?.id || ''}
+                                    onChange={(e) => handleUpdateOutput(idx, 'uomId', e.target.value)}
+                                  >
+                                    {availableUoms.map((u) => (
+                                      <option key={u.id} value={u.id}>
+                                        {u.code} {u.ratio !== 1 ? `(${u.ratio}x)` : '(Base)'}
+                                      </option>
+                                    ))}
+                                  </select>
+                                ) : (
+                                  <span className="badge badge-subtle" style={{ fontSize: '11px', fontWeight: 600 }}>
+                                    {availableUoms[0]?.code || outProd?.baseUom?.code || '-'}
+                                  </span>
+                                )}
                               </td>
                               <td>
                                 <input
@@ -953,7 +993,10 @@ export default function BillOfMaterialsPage() {
                 <tbody>
                   {formData.items.map((item, idx) => {
                     const p = productMap.get(item.productId);
-                    const estCost = Number(p?.basePurchasePrice || 0) * Number(item.quantity || 0);
+                    const availableUoms = getAvailableUomsForProduct(p);
+                    const activeUom = availableUoms.find((u) => u.id === item.uomId) || availableUoms[0];
+                    const ratio = activeUom?.ratio || 1;
+                    const estCost = Number(p?.basePurchasePrice || 0) * (Number(item.quantity || 0) * ratio);
                     return (
                       <tr key={idx}>
                         <td>
@@ -980,17 +1023,23 @@ export default function BillOfMaterialsPage() {
                           />
                         </td>
                         <td>
-                          <select
-                            className="form-select"
-                            value={item.uomId}
-                            onChange={(e) => handleUpdateItem(idx, 'uomId', e.target.value)}
-                          >
-                            {uoms.map((u) => (
-                              <option key={u.id} value={u.id}>
-                                {u.name} ({u.code})
-                              </option>
-                            ))}
-                          </select>
+                          {availableUoms.length > 1 ? (
+                            <select
+                              className="form-select"
+                              value={item.uomId || availableUoms[0]?.id || ''}
+                              onChange={(e) => handleUpdateItem(idx, 'uomId', e.target.value)}
+                            >
+                              {availableUoms.map((u) => (
+                                <option key={u.id} value={u.id}>
+                                  {u.code} {u.ratio !== 1 ? `(${u.ratio}x)` : '(Base)'}
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            <span className="badge badge-subtle" style={{ fontSize: '11px', fontWeight: 600 }}>
+                              {availableUoms[0]?.code || p?.baseUom?.code || '-'}
+                            </span>
+                          )}
                         </td>
                         <td>
                           <strong>Rp {Math.round(estCost).toLocaleString(currencyLocale)}</strong>

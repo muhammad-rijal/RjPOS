@@ -302,17 +302,36 @@ export class BomService {
     );
     const products = await this.prisma.product.findMany({
       where: { id: { in: productIds }, organizationId },
+      include: { uomConversions: true },
     });
     const productMap = new Map(products.map((p) => [p.id, p]));
 
     for (const item of dto.items) {
-      if (!productMap.has(item.productId)) {
+      const p = productMap.get(item.productId);
+      if (!p) {
         throw new NotFoundException(`Produk bahan baku (${item.productId}) tidak ditemukan.`);
+      }
+      if (item.uomId && item.uomId !== p.baseUomId) {
+        const isValidConv = (p.uomConversions ?? []).some((c: any) => c.fromUomId === item.uomId && Number(c.conversionRatio) > 0);
+        if (!isValidConv) {
+          throw new BadRequestException(
+            `Satuan yang dipilih tidak valid atau belum memiliki konversi untuk bahan baku '${p.name}'. Hanya Satuan Utama dan konversi terdaftar yang diizinkan.`
+          );
+        }
       }
     }
     for (const out of outputsToCreate) {
-      if (!productMap.has(out.productId)) {
+      const p = productMap.get(out.productId);
+      if (!p) {
         throw new NotFoundException(`Produk output (${out.productId}) tidak ditemukan.`);
+      }
+      if (out.uomId && out.uomId !== p.baseUomId) {
+        const isValidConv = (p.uomConversions ?? []).some((c: any) => c.fromUomId === out.uomId && Number(c.conversionRatio) > 0);
+        if (!isValidConv) {
+          throw new BadRequestException(
+            `Satuan yang dipilih tidak valid atau belum memiliki konversi untuk produk output '${p.name}'. Hanya Satuan Utama dan konversi terdaftar yang diizinkan.`
+          );
+        }
       }
     }
 
@@ -411,9 +430,39 @@ export class BomService {
       productIds.size > 0
         ? await this.prisma.product.findMany({
             where: { id: { in: Array.from(productIds) }, organizationId },
+            include: { uomConversions: true },
           })
         : [];
     const productMap = new Map(products.map((p) => [p.id, p]));
+
+    if (dto.items) {
+      for (const item of dto.items) {
+        const p = productMap.get(item.productId);
+        if (!p) throw new NotFoundException(`Produk komponen ${item.productId} tidak ditemukan.`);
+        if (item.uomId && item.uomId !== p.baseUomId) {
+          const isValidConv = (p.uomConversions ?? []).some((c: any) => c.fromUomId === item.uomId && Number(c.conversionRatio) > 0);
+          if (!isValidConv) {
+            throw new BadRequestException(
+              `Satuan yang dipilih tidak valid atau belum memiliki konversi untuk bahan baku '${p.name}'. Hanya Satuan Utama dan konversi terdaftar yang diizinkan.`
+            );
+          }
+        }
+      }
+    }
+    if (dto.outputs) {
+      for (const out of dto.outputs) {
+        const p = productMap.get(out.productId);
+        if (!p) throw new NotFoundException(`Produk output ${out.productId} tidak ditemukan.`);
+        if (out.uomId && out.uomId !== p.baseUomId) {
+          const isValidConv = (p.uomConversions ?? []).some((c: any) => c.fromUomId === out.uomId && Number(c.conversionRatio) > 0);
+          if (!isValidConv) {
+            throw new BadRequestException(
+              `Satuan yang dipilih tidak valid atau belum memiliki konversi untuk produk output '${p.name}'. Hanya Satuan Utama dan konversi terdaftar yang diizinkan.`
+            );
+          }
+        }
+      }
+    }
 
     await this.prisma.$transaction(async (tx) => {
       await tx.billOfMaterial.update({

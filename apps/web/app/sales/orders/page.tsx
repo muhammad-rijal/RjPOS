@@ -11,6 +11,7 @@ import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { useToast } from '@/lib/toast-context';
 import { ModalPortal } from '@/components/common/Modal';
 import { hardwareManager } from '@/lib/hardware';
+import { QuantityWithUomInput } from '@/components/common/QuantityWithUomInput';
 
 interface TaxOption {
   id: string;
@@ -25,6 +26,7 @@ interface DirectOrderLine {
   productId: string;
   variantId?: string;
   lotId?: string;
+  uomId?: string;
   quantity: number | '';
   unitPrice: number | '';
   taxRate: number;
@@ -392,6 +394,7 @@ function SalesOrdersContent() {
       updated[index].productId = productId;
       updated[index].variantId = '';
       updated[index].lotId = '';
+      updated[index].uomId = (prod as any)?.baseUomId || (prod as any)?.baseUom?.id || '';
       updated[index].unitPrice = price;
       if (!updated[index].taxRate && defaultSalesTax) {
         updated[index].taxRate = Number(defaultSalesTax.rate);
@@ -466,7 +469,7 @@ function SalesOrdersContent() {
           productId: l.productId,
           variantId: l.variantId || undefined,
           lotId: l.lotId || undefined,
-          uomId: (prod as any)?.baseUomId || (prod as any)?.uomId || (prod as any)?.baseUom?.id || undefined,
+          uomId: l.uomId || (prod as any)?.baseUomId || (prod as any)?.uomId || (prod as any)?.baseUom?.id || undefined,
           quantity: Number(l.quantity),
           unitPrice: Number(l.unitPrice) || 0,
           taxRate: Number(l.taxRate) || 0,
@@ -2329,29 +2332,34 @@ function SalesOrdersContent() {
                             </td>
 
                             <td>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                <input
-                                  type="number"
-                                  className="form-control form-control-sm"
-                                  min="0"
-                                  step="any"
-                                  placeholder="1"
-                                  value={line.quantity}
-                                  onChange={(e) => {
-                                    const val = e.target.value === '' ? '' : (parseFloat(e.target.value) || 0);
-                                    setFormLines((prev) =>
-                                      prev.map((item, i) => (i === idx ? { ...item, quantity: val } : item))
-                                    );
-                                  }}
-                                  style={{ textAlign: 'center', flex: 1, fontWeight: 700 }}
-                                  required
-                                />
-                                {(() => {
+                              <QuantityWithUomInput
+                                productId={line.productId}
+                                products={products}
+                                qty={line.quantity}
+                                selectedUomId={line.uomId}
+                                onChangeQty={(newQty) => {
+                                  const val = newQty === '' ? '' : (parseFloat(newQty) || 0);
+                                  setFormLines((prev) =>
+                                    prev.map((item, i) => (i === idx ? { ...item, quantity: val } : item))
+                                  );
+                                }}
+                                onChangeUom={(newUomId, ratio) => {
                                   const p = products.find((prod) => prod.id === line.productId);
-                                  const uom = (p as any)?.baseUom?.code || (p as any)?.baseUom?.name || (p as any)?.uom?.code || (p as any)?.uom?.name || '';
-                                  return uom ? <span style={{ fontSize: '11px', color: 'var(--text-muted)', whiteSpace: 'nowrap', fontWeight: 600 }}>{uom}</span> : null;
-                                })()}
-                              </div>
+                                  const basePrice = Number((p as any)?.baseSellingPrice ?? (p as any)?.sellingPrice ?? (p as any)?.price ?? 0);
+                                  setFormLines((prev) =>
+                                    prev.map((item, i) =>
+                                      i === idx
+                                        ? {
+                                            ...item,
+                                            uomId: newUomId,
+                                            unitPrice: basePrice * (ratio || 1),
+                                          }
+                                        : item
+                                    )
+                                  );
+                                }}
+                                size="sm"
+                              />
                             </td>
                             <td>
                               <input

@@ -917,6 +917,7 @@ export class LogisticsService {
       productId: string;
       variantId?: string | null;
       lotId?: string | null;
+      uomId?: string | null;
       qtySent: number;
     }> = [];
 
@@ -935,6 +936,7 @@ export class LogisticsService {
         productId: l.productId,
         variantId: l.variantId || null,
         lotId,
+        uomId: l.uomId || null,
         qtySent: Number(l.qtySent),
       });
     }
@@ -955,6 +957,7 @@ export class LogisticsService {
               productId: l.productId,
               variantId: l.variantId || null,
               lotId: l.lotId || null,
+              uomId: l.uomId || null,
               qtySent: l.qtySent,
               qtyReceived: 0,
             })),
@@ -978,6 +981,7 @@ export class LogisticsService {
               productId: l.productId,
               variantId: l.variantId || null,
               lotId: l.lotId || null,
+              uomId: l.uomId || null,
               qtySent: l.qtySent,
               qtyReceived: 0,
             })),
@@ -1033,13 +1037,23 @@ export class LogisticsService {
     return this.db.$transaction(async (tx) => {
       // 1. Deduct stock from source DC warehouse for each line
       for (const line of transfer.lines) {
+        let qtyToAllocate = line.qtySent;
+        if (line.uomId && line.product.baseUomId && line.uomId !== line.product.baseUomId) {
+          const conv = await tx.productUomConversion.findFirst({
+            where: { productId: line.productId, fromUomId: line.uomId },
+          });
+          if (conv && Number(conv.conversionRatio) > 0) {
+            qtyToAllocate = line.qtySent * Number(conv.conversionRatio);
+          }
+        }
+
         if (!line.lotId && line.product.isLotTracked) {
           // Automatic FEFO / FIFO / LIFO allocation if lot was not selected
           const allocs = await this.inventoryService.allocateStock(
             organizationId,
             transfer.fromWarehouseId,
             line.productId,
-            line.qtySent,
+            qtyToAllocate,
             line.variantId,
           );
           for (const alloc of allocs) {
@@ -1092,6 +1106,7 @@ export class LogisticsService {
               productId: line.productId,
               variantId: line.variantId || undefined,
               lotId: line.lotId || undefined,
+              uomId: line.uomId || undefined,
               movementType: StockMovementTypeEnum.TRANSFER_OUT,
               quantity: line.qtySent,
               referenceType: 'STOCK_TRANSFER',
@@ -1217,6 +1232,7 @@ export class LogisticsService {
               productId: line.productId,
               variantId: line.variantId || undefined,
               lotId: line.lotId || undefined,
+              uomId: line.uomId || undefined,
               movementType: StockMovementTypeEnum.TRANSFER_IN,
               quantity: qtyReceived,
               referenceType: 'STOCK_TRANSFER',
@@ -1237,6 +1253,7 @@ export class LogisticsService {
               productId: line.productId,
               variantId: line.variantId || undefined,
               lotId: line.lotId || undefined,
+              uomId: line.uomId || undefined,
               movementType: StockMovementTypeEnum.TRANSFER_IN,
               quantity: qtyFailed,
               referenceType: 'STOCK_TRANSFER',
@@ -1407,6 +1424,7 @@ export class LogisticsService {
               productId: line.productId,
               variantId: line.variantId || undefined,
               lotId: line.lotId || undefined,
+              uomId: line.uomId || undefined,
               movementType: StockMovementTypeEnum.TRANSFER_IN,
               quantity: line.qtySent,
               referenceType: 'STOCK_TRANSFER',
@@ -1472,6 +1490,7 @@ export class LogisticsService {
               productId: targetLine.productId,
               variantId: targetLine.variantId || undefined,
               lotId: targetLine.lotId || undefined,
+              uomId: targetLine.uomId || undefined,
               movementType: StockMovementTypeEnum.TRANSFER_IN,
               quantity: failedQty,
               referenceType: 'STOCK_TRANSFER',
@@ -1562,6 +1581,7 @@ export class LogisticsService {
       productId: string;
       variantId?: string | null;
       lotId?: string | null;
+      uomId?: string | null;
       qtySent: number;
     }> = [];
 
@@ -1892,6 +1912,7 @@ export class LogisticsService {
               productId: line.productId,
               variantId: line.variantId || undefined,
               lotId: line.lotId || undefined,
+              uomId: line.uomId || undefined,
               movementType: StockMovementTypeEnum.TRANSFER_IN,
               quantity: qtyReceived,
               referenceType: 'STOCK_TRANSFER',
@@ -1912,6 +1933,7 @@ export class LogisticsService {
               productId: line.productId,
               variantId: line.variantId || undefined,
               lotId: line.lotId || undefined,
+              uomId: line.uomId || undefined,
               movementType: StockMovementTypeEnum.TRANSFER_IN,
               quantity: qtyFailed,
               referenceType: 'STOCK_TRANSFER',

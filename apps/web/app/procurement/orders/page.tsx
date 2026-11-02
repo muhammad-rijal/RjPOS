@@ -449,11 +449,8 @@ export default function PurchaseOrdersPage() {
         notes: formData.notes,
         lines: formData.lines.map((l) => {
           const prod = products.find((p) => p.id === l.productId);
-          const ratio = Number(l.conversionRatio) || 1;
           const rawQty = Number(l.qty || 1);
-          const baseQty = rawQty * ratio;
           const rawUnitPrice = Number(l.unitPrice || 0);
-          const baseUnitPrice = ratio > 1 ? rawUnitPrice / ratio : rawUnitPrice;
           const lineTaxRate = (l.taxIds || []).reduce((rateAcc, taxId) => {
             const foundTax = taxes.find((t) => t.id === taxId);
             return rateAcc + (foundTax?.rate || 0);
@@ -461,10 +458,10 @@ export default function PurchaseOrdersPage() {
           return {
             productId: l.productId,
             variantId: l.variantId || undefined,
-            uomId: prod?.baseUomId || l.uomId || undefined,
-            qtyOrdered: baseQty,
-            qty: baseQty,
-            unitPrice: baseUnitPrice,
+            uomId: l.uomId || prod?.baseUomId || undefined,
+            qtyOrdered: rawQty,
+            qty: rawQty,
+            unitPrice: rawUnitPrice,
             taxRate: lineTaxRate,
             taxIds: l.taxIds || [],
           };

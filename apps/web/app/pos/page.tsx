@@ -4714,6 +4714,29 @@ export default function PosPage() {
           const baseUomLabel = editingLine.product?.baseUom?.name || editingLine.product?.baseUom?.code || editingLine.uom?.name || editingLine.uom?.code || 'Satuan Utama';
           const baseUomCode = editingLine.product?.baseUom?.code || editingLine.uom?.code || 'Pcs';
 
+          const prodForEdit = editingLine.product;
+          const availableUomsForEdit: Array<{ id: string; code: string; name: string; ratio: number; isBase: boolean }> = (() => {
+            const list: Array<{ id: string; code: string; name: string; ratio: number; isBase: boolean }> = [];
+            if (!prodForEdit) return list;
+            const bId = prodForEdit.baseUom?.id || prodForEdit.baseUomId || '';
+            const bCode = prodForEdit.baseUom?.code || 'PCS';
+            const bName = prodForEdit.baseUom?.name || bCode;
+            if (bId) list.push({ id: bId, code: bCode, name: bName, ratio: 1, isBase: true });
+            for (const c of (prodForEdit.uomConversions || [])) {
+              const fromId = c.fromUom?.id || c.fromUomId;
+              const fromCode = c.fromUom?.code || 'DUS';
+              const fromName = c.fromUom?.name || fromCode;
+              const ratio = Number(c.conversionRatio) || 1;
+              if (fromId && fromId !== bId && !list.some((u) => u.id === fromId)) {
+                list.push({ id: fromId, code: fromCode, name: fromName, ratio, isBase: false });
+              }
+            }
+            return list;
+          })();
+          const activeUomObj = availableUomsForEdit.find((u) => u.id === editLineUomId) || availableUomsForEdit[0];
+          const activeRatio = activeUomObj?.ratio || 1;
+          const isNonBaseSelected = Boolean(activeUomObj && !activeUomObj.isBase && activeRatio > 1);
+
           return (
             <div className="modal-card modal-card-md" style={{ maxWidth: '540px', width: '92vw', padding: '24px', background: 'var(--bg-surface)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-xl)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
@@ -4942,21 +4965,49 @@ export default function PosPage() {
                         onChange={(e) => setEditLineQty(Math.max(1, parseInt(e.target.value) || 1))}
                         style={{ height: '42px', fontSize: '18px', fontWeight: 700, paddingRight: '75px', width: '100%', fontFamily: 'var(--font-mono)' }}
                       />
-                      <span
-                        style={{
-                          position: 'absolute',
-                          right: '8px',
-                          fontWeight: 700,
-                          fontSize: '12px',
-                          padding: '3px 8px',
-                          borderRadius: '6px',
-                          background: 'var(--bg-canvas)',
-                          border: '1px solid var(--border-color)',
-                          color: 'var(--text-muted)',
-                        }}
-                      >
-                        {baseUomCode}
-                      </span>
+                      {availableUomsForEdit.length > 1 ? (
+                        <select
+                          value={editLineUomId || activeUomObj?.id || ''}
+                          onChange={(e) => setEditLineUomId(e.target.value)}
+                          className="form-select"
+                          style={{
+                            position: 'absolute',
+                            right: '6px',
+                            width: 'auto',
+                            fontWeight: 700,
+                            fontSize: '12px',
+                            padding: '2px 8px',
+                            borderRadius: '6px',
+                            background: 'rgba(56, 189, 248, 0.12)',
+                            border: '1px solid var(--border-color)',
+                            color: 'var(--brand-ocean)',
+                            cursor: 'pointer',
+                          }}
+                          title={locale === 'id' ? 'Pilih satuan terdaftar untuk produk ini' : 'Select registered unit for this product'}
+                        >
+                          {availableUomsForEdit.map((u) => (
+                            <option key={u.id} value={u.id} style={{ backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)' }}>
+                              {u.code} {u.isBase ? '' : `(x${u.ratio})`}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <span
+                          style={{
+                            position: 'absolute',
+                            right: '8px',
+                            fontWeight: 700,
+                            fontSize: '12px',
+                            padding: '3px 8px',
+                            borderRadius: '6px',
+                            background: 'var(--bg-canvas)',
+                            border: '1px solid var(--border-color)',
+                            color: 'var(--text-muted)',
+                          }}
+                        >
+                          {baseUomCode}
+                        </span>
+                      )}
                     </div>
                     <button
                       type="button"
@@ -4967,6 +5018,11 @@ export default function PosPage() {
                       +
                     </button>
                   </div>
+                  {isNonBaseSelected && (
+                    <div style={{ marginTop: '6px', fontSize: '12px', color: 'var(--brand-ocean)', fontWeight: 700 }}>
+                      ⚡ = {(editLineQty * activeRatio).toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')} {baseUomCode} ({locale === 'id' ? 'Satuan Utama' : 'Base Unit'})
+                    </div>
+                  )}
                   {/* Quick Qty Buttons */}
                   <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '8px' }}>
                     {[1, 2, 5, 10, 12, 24].map((q) => (

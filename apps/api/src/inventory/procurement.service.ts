@@ -84,7 +84,7 @@ export class ProcurementService {
           }
         }
 
-        let uomId = product?.baseUomId || line.uomId;
+        let uomId = line.uomId || product?.baseUomId;
         if (!uomId) {
           const firstUom = await this.db.uom.findFirst({
             where: { organizationId },
@@ -96,16 +96,15 @@ export class ProcurementService {
         let qtyOrdered = Number(line.qtyOrdered ?? (line as any).qty ?? 1);
         let unitPrice = Number(line.unitPrice ?? product?.basePurchasePrice ?? 0);
 
-        // UOM Conversion: Convert input quantity and unitPrice strictly to Base UOM
+        // Validate that chosen UoM is valid (either base UoM or registered conversion)
         if (line.uomId && product?.baseUomId && line.uomId !== product.baseUomId) {
           const conv = await this.db.productUomConversion.findFirst({
             where: { productId: product.id, fromUomId: line.uomId },
           });
-          const ratio = Number(conv?.conversionRatio) || 1;
-          if (ratio > 0) {
-            qtyOrdered = qtyOrdered * ratio;
-            unitPrice = unitPrice / ratio;
-            uomId = product.baseUomId;
+          if (!conv || Number(conv.conversionRatio) <= 0) {
+            throw new BadRequestException(
+              `Satuan '${line.uomId}' tidak valid atau belum memiliki konversi untuk produk '${product.name}'. Hanya Satuan Utama dan konversi terdaftar yang diizinkan.`
+            );
           }
         }
 
@@ -603,7 +602,20 @@ export class ProcurementService {
       if (line.poLineId) {
         const poLine = await this.db.purchaseOrderLine.findUnique({ where: { id: line.poLineId } });
         if (poLine) {
-          const newQtyReceived = poLine.qtyReceived + qtyReceived;
+          let qtyReceivedInPoUom = Number(line.qtyReceived ?? (line as any).qty ?? 1);
+          if (line.uomId && poLine.uomId && line.uomId !== poLine.uomId) {
+            const inputConv = await this.db.productUomConversion.findFirst({
+              where: { productId: product.id, fromUomId: line.uomId },
+            });
+            const inputRatio = Number(inputConv?.conversionRatio) || 1;
+            const inBase = qtyReceivedInPoUom * inputRatio;
+            const poConv = await this.db.productUomConversion.findFirst({
+              where: { productId: product.id, fromUomId: poLine.uomId },
+            });
+            const poRatio = Number(poConv?.conversionRatio) || 1;
+            qtyReceivedInPoUom = poRatio > 0 ? inBase / poRatio : inBase;
+          }
+          const newQtyReceived = poLine.qtyReceived + qtyReceivedInPoUom;
           await this.db.purchaseOrderLine.update({
             where: { id: line.poLineId },
             data: { qtyReceived: newQtyReceived },

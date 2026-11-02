@@ -325,15 +325,19 @@ export class PosCartService {
     const uomId = dto.uomId ?? product.baseUomId;
     const quantity = Math.max(0.0001, dto.quantity);
 
-    // Calculate quantity in Base UOM for reservation
+    let conversionRatio = 1;
     let qtyInBase = quantity;
     if (uomId && uomId !== product.baseUomId) {
       const conv = await this.db.productUomConversion.findFirst({
         where: { productId: product.id, fromUomId: uomId },
       });
-      if (conv) {
-        qtyInBase = quantity * (Number(conv.conversionRatio) || 1);
+      if (!conv || Number(conv.conversionRatio) <= 0) {
+        throw new BadRequestException(
+          `Satuan yang dipilih tidak valid atau belum memiliki konversi untuk produk '${product.name}'. Hanya Satuan Utama dan konversi terdaftar yang diizinkan.`
+        );
       }
+      conversionRatio = Number(conv.conversionRatio);
+      qtyInBase = quantity * conversionRatio;
     }
 
     // Check if product is lot-tracked or has positive lot balances in this warehouse
@@ -396,14 +400,14 @@ export class PosCartService {
       });
 
       const discountAmount = dto.discountAmount ?? 0;
-      const baseProductPrice = Number(product.baseSellingPrice || 0);
+      const baseProductPrice = Number(product.baseSellingPrice || 0) * conversionRatio;
       const unitPrice = variantOutletPrice?.sellingPrice != null
-        ? Math.max(0, Number(variantOutletPrice.sellingPrice))
+        ? Math.max(0, Number(variantOutletPrice.sellingPrice) * conversionRatio)
         : outletPriceOverride?.sellingPrice != null
-        ? Math.max(0, Number(outletPriceOverride.sellingPrice) + variantExtraPrice)
+        ? Math.max(0, (Number(outletPriceOverride.sellingPrice) + variantExtraPrice) * conversionRatio)
         : pricing?.unitPriceWithMarkup != null && pricing.unitPriceWithMarkup > 0
-        ? Math.max(0, pricing.unitPriceWithMarkup + variantExtraPrice)
-        : Math.max(0, baseProductPrice + variantExtraPrice);
+        ? Math.max(0, (pricing.unitPriceWithMarkup + variantExtraPrice) * conversionRatio)
+        : Math.max(0, baseProductPrice + variantExtraPrice * conversionRatio);
       const lineSubtotal = Math.max(0, unitPrice * quantity - discountAmount);
       const taxAmount = pricing.taxRate > 0 ? lineSubtotal * (pricing.taxRate / 100) : 0;
 
@@ -589,14 +593,14 @@ export class PosCartService {
       });
 
       const discountAmount = dto.discountAmount ?? 0;
-      const baseProductPrice = Number(product.baseSellingPrice || 0);
+      const baseProductPrice = Number(product.baseSellingPrice || 0) * conversionRatio;
       const unitPrice = variantOutletPrice?.sellingPrice != null
-        ? Math.max(0, Number(variantOutletPrice.sellingPrice))
+        ? Math.max(0, Number(variantOutletPrice.sellingPrice) * conversionRatio)
         : outletPriceOverride?.sellingPrice != null
-        ? Math.max(0, Number(outletPriceOverride.sellingPrice) + variantExtraPrice)
+        ? Math.max(0, (Number(outletPriceOverride.sellingPrice) + variantExtraPrice) * conversionRatio)
         : pricing?.unitPriceWithMarkup != null && pricing.unitPriceWithMarkup > 0
-        ? Math.max(0, pricing.unitPriceWithMarkup + variantExtraPrice)
-        : Math.max(0, baseProductPrice + variantExtraPrice);
+        ? Math.max(0, (pricing.unitPriceWithMarkup + variantExtraPrice) * conversionRatio)
+        : Math.max(0, baseProductPrice + variantExtraPrice * conversionRatio);
       const lineSubtotal = Math.max(0, unitPrice * quantity - discountAmount);
       const taxAmount = pricing.taxRate > 0 ? lineSubtotal * (pricing.taxRate / 100) : 0;
 
@@ -742,12 +746,19 @@ export class PosCartService {
       if (conv) oldQtyBase = line.quantity * (Number(conv.conversionRatio) || 1);
     }
 
+    let conversionRatio = 1;
     let newQtyBase = newQty;
     if (newUomId && newUomId !== line.product.baseUomId) {
       const conv = await this.db.productUomConversion.findFirst({
         where: { productId: line.productId, fromUomId: newUomId },
       });
-      if (conv) newQtyBase = newQty * (Number(conv.conversionRatio) || 1);
+      if (!conv || Number(conv.conversionRatio) <= 0) {
+        throw new BadRequestException(
+          `Satuan yang dipilih tidak valid atau belum memiliki konversi untuk produk '${line.product.name}'. Hanya Satuan Utama dan konversi terdaftar yang diizinkan.`
+        );
+      }
+      conversionRatio = Number(conv.conversionRatio);
+      newQtyBase = newQty * conversionRatio;
     }
 
     const newLotId = dto.lotId !== undefined ? (dto.lotId || null) : line.lotId;
@@ -802,9 +813,9 @@ export class PosCartService {
     }
 
     const unitPrice = variantOutletPrice?.sellingPrice != null
-      ? Number(variantOutletPrice.sellingPrice)
+      ? Number(variantOutletPrice.sellingPrice) * conversionRatio
       : outletPriceOverride?.sellingPrice != null
-      ? Number(outletPriceOverride.sellingPrice)
+      ? Number(outletPriceOverride.sellingPrice) * conversionRatio
       : pricing.unitPriceWithMarkup;
     const subtotal = Math.max(0, unitPrice * newQty - newDiscount);
     const taxAmount = pricing.taxRate > 0 ? subtotal * (pricing.taxRate / 100) : 0;
@@ -3344,8 +3355,28 @@ export class PosCartService {
             const kitBom = rawBom && rawBom.bomType === 'KIT' && rawBom.isActive ? rawBom : null;
             if (kitBom && kitBom.items && kitBom.items.length > 0) {
               const yieldQty = Number(kitBom.yieldQuantity || 1);
+              let parentRatio = 1;
+              if (item.cartLine.uomId && item.cartLine.product?.baseUomId && item.cartLine.uomId !== item.cartLine.product.baseUomId) {
+                const pConv = await tx.productUomConversion.findFirst({
+                  where: { productId: item.cartLine.productId, fromUomId: item.cartLine.uomId },
+                });
+                if (pConv && Number(pConv.conversionRatio) > 0) {
+                  parentRatio = Number(pConv.conversionRatio);
+                }
+              }
+              const parentQtyInBase = Number(item.cartLine.quantity) * parentRatio;
+
               for (const bomItem of kitBom.items) {
-                const rawQtyNeeded = (Number(bomItem.quantity || 0) / yieldQty) * Number(item.cartLine.quantity);
+                let bomItemRatio = 1;
+                if (bomItem.uomId && (bomItem as any).product?.baseUomId && bomItem.uomId !== (bomItem as any).product.baseUomId) {
+                  const conv = await tx.productUomConversion.findFirst({
+                    where: { productId: bomItem.productId, fromUomId: bomItem.uomId },
+                  });
+                  if (conv && Number(conv.conversionRatio) > 0) {
+                    bomItemRatio = Number(conv.conversionRatio);
+                  }
+                }
+                const rawQtyNeeded = ((Number(bomItem.quantity || 0) * bomItemRatio) / yieldQty) * parentQtyInBase;
                 if (rawQtyNeeded <= 0) continue;
                 const rawCost = Number(bomItem.product?.basePurchasePrice || 0);
 
@@ -3498,8 +3529,28 @@ export class PosCartService {
             const kitBom = rawBom && rawBom.bomType === 'KIT' && rawBom.isActive ? rawBom : null;
             if (kitBom && kitBom.items && kitBom.items.length > 0) {
               const yieldQty = Number(kitBom.yieldQuantity || 1);
+              let parentRatio = 1;
+              if (unrouted.cartLine.uomId && unrouted.cartLine.product?.baseUomId && unrouted.cartLine.uomId !== unrouted.cartLine.product.baseUomId) {
+                const pConv = await tx.productUomConversion.findFirst({
+                  where: { productId: unrouted.cartLine.productId, fromUomId: unrouted.cartLine.uomId },
+                });
+                if (pConv && Number(pConv.conversionRatio) > 0) {
+                  parentRatio = Number(pConv.conversionRatio);
+                }
+              }
+              const parentQtyInBase = Number(unrouted.cartLine.quantity) * parentRatio;
+
               for (const bomItem of kitBom.items) {
-                const rawQtyNeeded = (Number(bomItem.quantity || 0) / yieldQty) * Number(unrouted.cartLine.quantity);
+                let bomItemRatio = 1;
+                if (bomItem.uomId && (bomItem as any).product?.baseUomId && bomItem.uomId !== (bomItem as any).product.baseUomId) {
+                  const conv = await tx.productUomConversion.findFirst({
+                    where: { productId: bomItem.productId, fromUomId: bomItem.uomId },
+                  });
+                  if (conv && Number(conv.conversionRatio) > 0) {
+                    bomItemRatio = Number(conv.conversionRatio);
+                  }
+                }
+                const rawQtyNeeded = ((Number(bomItem.quantity || 0) * bomItemRatio) / yieldQty) * parentQtyInBase;
                 if (rawQtyNeeded <= 0) continue;
                 const rawCost = Number(bomItem.product?.basePurchasePrice || 0);
 

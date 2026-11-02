@@ -7806,6 +7806,7 @@ export const StockTransferLineScalarFieldEnum = {
   productId: 'productId',
   variantId: 'variantId',
   lotId: 'lotId',
+  uomId: 'uomId',
   qtySent: 'qtySent',
   qtyReceived: 'qtyReceived',
   qtyFailed: 'qtyFailed',
@@ -9365,6 +9366,7 @@ export const StockTransferLineOrderByRelevanceFieldEnum = {
   productId: 'productId',
   variantId: 'variantId',
   lotId: 'lotId',
+  uomId: 'uomId',
   failureReason: 'failureReason'
 } as const
 
