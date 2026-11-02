@@ -9,6 +9,7 @@ import { ModalPortal } from '@/components/common/Modal';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { Pagination } from '@/components/common/Pagination';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
+import { useI18n } from '@/lib/i18n';
 
 interface TransferLine {
   id: string;
@@ -70,6 +71,8 @@ interface StockTransfer {
 }
 
 export default function StockTransfersPage() {
+  const { locale } = useI18n();
+  const isId = locale === 'id';
   const { showToast } = useToast();
   const { activeOutlet, selectedOutletIds } = useAuth();
 
@@ -850,10 +853,10 @@ export default function StockTransfersPage() {
     if (!detailItem) return;
     setConfirmModal({
       isOpen: true,
-      title: 'Validasi Pengeluaran Retur Toko',
+      title: isId ? 'Validasi Pengeluaran Retur Toko' : 'Store Return Dispatch Validation',
       message: `Validasi pengeluaran fisik barang retur dari toko (${detailItem.fromWarehouse?.name})? Stok fisik toko akan langsung dipotong.`,
       variant: 'warning',
-      confirmLabel: 'Kirim Retur Toko',
+      confirmLabel: isId ? 'Kirim Retur Toko' : 'Dispatch Return',
       onConfirm: async () => {
         setSubmitting(true);
         try {
@@ -964,10 +967,10 @@ export default function StockTransfersPage() {
   const handleQuickValidateReturnOut = (t: StockTransfer) => {
     setConfirmModal({
       isOpen: true,
-      title: 'Validasi Pengeluaran Retur Toko',
+      title: isId ? 'Validasi Pengeluaran Retur Toko' : 'Store Return Dispatch Validation',
       message: `Validasi pengeluaran fisik barang retur dari toko (${t.fromWarehouse?.name})?`,
       variant: 'warning',
-      confirmLabel: 'Kirim Retur',
+      confirmLabel: isId ? 'Kirim Retur' : 'Dispatch Return',
       onConfirm: async () => {
         setSubmitting(true);
         try {
@@ -997,7 +1000,7 @@ export default function StockTransfersPage() {
       case 'DRAFT':
         return <span className="badge badge-secondary">Draft</span>;
       case 'WAITING_APPROVAL':
-        return <span className="badge badge-warning">Menunggu Validasi Retur</span>;
+        return <span className="badge badge-warning">{isId ? 'Menunggu Validasi Retur' : 'Awaiting Return Validation'}</span>;
       case 'READY_TO_DISPATCH':
         return <span className="badge badge-info font-medium">Siap Kirim</span>;
       case 'IN_TRANSIT':
@@ -1052,7 +1055,7 @@ export default function StockTransfersPage() {
             onClick={handleOpenReturn}
             className="btn btn-secondary"
           >
-            <span>🔄 + Retur Cabang ke DC</span>
+            <span>🔄 + {isId ? 'Retur Cabang ke DC' : 'Branch Return to DC'}</span>
           </button>
           <button
             type="button"
@@ -1143,7 +1146,7 @@ export default function StockTransfersPage() {
               { id: 'ALL', label: 'Semua Transfer' },
               { id: 'OUT', label: '📤 Transfer OUT (Pengirim)' },
               { id: 'IN', label: '📥 Transfer IN (Penerima)' },
-              { id: 'RETURN', label: '🔄 Retur Antar-Cabang' },
+              { id: 'RETURN', label: isId ? '🔄 Retur Antar-Cabang' : '🔄 Inter-Branch Returns' },
             ].map((tab) => {
               const isActive = directionFilter === tab.id;
               return (
@@ -1178,7 +1181,7 @@ export default function StockTransfersPage() {
                   setSearch(e.target.value);
                   setPage(1);
                 }}
-                placeholder="🔍 Cari nomor dokumen (TRF/RET), nama gudang asal, tujuan, atau catatan..."
+                placeholder={isId ? "🔍 Cari nomor dokumen (TRF/RET), nama gudang asal, tujuan, atau catatan..." : "🔍 Search document# (TRF/RET), origin/destination warehouse, notes..."}
                 className="form-input"
               />
             </div>
@@ -1196,7 +1199,7 @@ export default function StockTransfersPage() {
                 <option value="READY_TO_DISPATCH">Siap Kirim</option>
                 <option value="IN_TRANSIT">🚚 Dalam Perjalanan</option>
                 <option value="RECEIVED">✓ Selesai Diterima</option>
-                <option value="WAITING_APPROVAL">Menunggu Validasi Retur</option>
+                <option value="WAITING_APPROVAL">{isId ? "Menunggu Validasi Retur" : "Awaiting Return Validation"}</option>
                 <option value="CANCELLED">Dibatalkan / Gagal Kirim</option>
               </select>
             </div>
@@ -1219,12 +1222,12 @@ export default function StockTransfersPage() {
             <tr>
               <th>Nomor Transfer</th>
               <th>Arah Dokumen</th>
-              <th>Gudang Asal</th>
-              <th>Gudang Tujuan</th>
+              <th>{isId ? "Gudang Asal" : "Origin Warehouse"}</th>
+              <th>{isId ? "Gudang Tujuan" : "Destination Warehouse"}</th>
               <th style={{ textAlign: 'center' }}>Item</th>
               <th>Status</th>
               <th>Permintaan / Batch</th>
-              <th style={{ textAlign: 'right' }}>Aksi</th>
+              <th style={{ textAlign: 'right' }}>{isId ? "Aksi" : "Actions"}</th>
             </tr>
           </thead>
           <tbody>
@@ -1299,7 +1302,7 @@ export default function StockTransfersPage() {
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{totalQty} pcs dikirim</div>
                       {['RECEIVED', 'PARTIALLY_RECEIVED'].includes(t.status) && (
                         <div style={{ fontSize: '10.5px', marginTop: '2px', fontWeight: 700, color: totalFailed > 0 ? 'var(--color-warning-text)' : 'var(--color-success-text)' }}>
-                          ✓ {totalReceived} diterima {totalFailed > 0 ? `• ⚠️ ${totalFailed} gagal/retur` : ''}
+                          {isId ? `✓ ${totalReceived} diterima ${totalFailed > 0 ? `• ⚠️ ${totalFailed} gagal/retur` : ''}` : `✓ ${totalReceived} received ${totalFailed > 0 ? `• ⚠️ ${totalFailed} failed/returned` : ''}`}
                         </div>
                       )}
                     </td>
@@ -1355,13 +1358,13 @@ export default function StockTransfersPage() {
                             onClick: () => handleQuickFailure(t),
                           }] : []),
                           ...(t.isReturnTransfer && t.direction === 'OUT' && t.status === 'WAITING_APPROVAL' ? [{
-                            label: 'Validasi Keluar Retur (Toko)',
+                            label: isId ? 'Validasi Keluar Retur (Toko)' : 'Validate Return Dispatch (Store)',
                             icon: <span>🛡️</span>,
                             variant: 'primary' as const,
                             onClick: () => handleQuickValidateReturnOut(t),
                           }] : []),
                           ...(t.isReturnTransfer && t.direction === 'IN' && t.status === 'IN_TRANSIT' ? [{
-                            label: 'Validasi Terima Retur (DC)',
+                            label: isId ? 'Validasi Terima Retur (DC)' : 'Validate Return Receipt (DC)',
                             icon: <span>🏢</span>,
                             variant: 'success' as const,
                             onClick: () => handleQuickValidateReturnIn(t),
@@ -1413,7 +1416,7 @@ export default function StockTransfersPage() {
           >
             {/* Header */}
             <div
-              className="card-header"
+              className="card-header no-print"
               style={{
                 padding: '18px 24px',
                 margin: 0,
@@ -1458,7 +1461,7 @@ export default function StockTransfersPage() {
             </div>
 
             {/* Body */}
-            <div style={{ padding: '24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '20px', flex: 1 }}>
+            <div className="no-print" style={{ padding: '24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '20px', flex: 1 }}>
               {/* Linked Pair Notification Banner */}
               {detailItem.linkedTransfer && (
                 <div
@@ -1502,9 +1505,9 @@ export default function StockTransfersPage() {
                   }}
                 >
                   <div style={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span>⚠️ Penanda Barang: Ada Kendala / Gagal Kirim / Selisih Terima</span>
+                    <span>⚠️ {isId ? 'Penanda Barang: Ada Kendala / Gagal Kirim / Selisih Terima' : 'Item Marker: Issue / Delivery Failure / Receipt Discrepancy'}</span>
                   </div>
-                  <div>Alasan: {detailItem.failureReason || 'Sebagian barang tidak diterima di gudang tujuan'}</div>
+                  <div>{isId ? 'Alasan:' : 'Reason:'} {detailItem.failureReason || (isId ? 'Sebagian barang tidak diterima di gudang tujuan' : 'Some items were not received at destination warehouse')}</div>
                   {detailItem.failedAt && (
                     <div style={{ fontSize: '11px', opacity: 0.85 }}>
                       Waktu Pelaporan/Validasi: {new Date(detailItem.failedAt).toLocaleString('id-ID')}
@@ -1611,7 +1614,7 @@ export default function StockTransfersPage() {
                         <th>Lot / Batch</th>
                         <th style={{ width: '90px', textAlign: 'center' }}>Qty Dikirim</th>
                         <th style={{ width: '100px', textAlign: 'center' }}>Qty Diterima</th>
-                        <th style={{ width: '130px', textAlign: 'center' }}>Qty Gagal & Retur</th>
+                        <th style={{ width: '130px', textAlign: 'center' }}>{isId ? "Qty Gagal & Retur" : "Failed & Returned Qty"}</th>
                         <th style={{ width: '130px', textAlign: 'center' }}>Status Baris</th>
                       </tr>
                     </thead>
@@ -1728,13 +1731,23 @@ export default function StockTransfersPage() {
                 background: 'var(--bg-surface)',
               }}
             >
-              <button
-                type="button"
-                onClick={() => setIsDetailOpen(false)}
-                className="btn btn-secondary"
-              >
-                Tutup
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <button
+                  type="button"
+                  onClick={() => setIsDetailOpen(false)}
+                  className="btn btn-secondary"
+                >
+                  {isId ? 'Tutup' : 'Close'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="btn btn-secondary"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                >
+                  🖨️ {isId ? 'Cetak Surat Jalan (A4)' : 'Print Transfer Note (A4)'}
+                </button>
+              </div>
 
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
                 {/* 1. Transfer OUT Actions */}
@@ -1822,6 +1835,155 @@ export default function StockTransfersPage() {
                     )}
                   </>
                 )}
+              </div>
+            </div>
+
+            {/* DEDICATED OFFICIAL A4 SURAT JALAN / BUKTI MUTASI TRANSFER STOK (PRINT ONLY) */}
+            <div className="printable-a4 print-only" style={{ display: 'none', background: '#ffffff', color: '#000000', padding: '16px' }}>
+              {/* Header / Kop */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2.5px solid #000', paddingBottom: '10px', marginBottom: '14px' }}>
+                <div>
+                  <h2 style={{ fontSize: '18px', fontWeight: 900, margin: '0 0 2px', textTransform: 'uppercase' }}>
+                    {detailItem.fromWarehouse?.name || 'SURAT JALAN TRANSFER INVENTARIS'}
+                  </h2>
+                  <p style={{ margin: 0, fontSize: '9pt', color: '#475569' }}>
+                    Gudang Pengirim: <b>{detailItem.fromWarehouse?.name}</b> ({detailItem.fromWarehouse?.code})
+                  </p>
+                  <p style={{ margin: 0, fontSize: '8.5pt', color: '#64748b' }}>
+                    Waktu Cetak: {new Date().toLocaleString(isId ? 'id-ID' : 'en-US')}
+                  </p>
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <div style={{ fontSize: '17px', fontWeight: 900, letterSpacing: '0.5px' }}>
+                    {isId ? 'SURAT JALAN & TRANSFER STOK' : 'STOCK TRANSFER NOTE'}
+                  </div>
+                  <div style={{ fontSize: '11pt', fontWeight: 700, fontFamily: 'monospace', marginTop: '2px' }}>
+                    NO: {detailItem.transferNumber}
+                  </div>
+                  <div style={{ fontSize: '8.5pt', color: '#64748b', marginTop: '2px' }}>
+                    Tipe: <b style={{ textTransform: 'uppercase' }}>{detailItem.direction === 'OUT' ? 'TRANSFER KELUAR (OUT)' : 'TRANSFER MASUK (IN)'}</b> | Status: <b>{detailItem.status}</b>
+                  </div>
+                </div>
+              </div>
+
+              {/* Info Details Grid */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '4px', padding: '10px 14px', marginBottom: '14px', fontSize: '9pt' }}>
+                <div>
+                  <div style={{ marginBottom: '4px' }}>
+                    <span style={{ color: '#64748b' }}>Gudang Asal (Pengirim): </span>
+                    <b>{detailItem.fromWarehouse?.name} ({detailItem.fromWarehouse?.code})</b>
+                  </div>
+                  <div style={{ marginBottom: '4px' }}>
+                    <span style={{ color: '#64748b' }}>Gudang Tujuan (Penerima): </span>
+                    <b>{detailItem.toWarehouse?.name} ({detailItem.toWarehouse?.code})</b>
+                  </div>
+                  <div>
+                    <span style={{ color: '#64748b' }}>Dibuat Oleh: </span>
+                    <b>{detailItem.createdBy?.displayName || '-'}</b>
+                  </div>
+                </div>
+                <div>
+                  <div style={{ marginBottom: '4px' }}>
+                    <span style={{ color: '#64748b' }}>Tanggal Dibuat: </span>
+                    <b>{new Date(detailItem.createdAt).toLocaleDateString(isId ? 'id-ID' : 'en-US')}</b>
+                  </div>
+                  <div style={{ marginBottom: '4px' }}>
+                    <span style={{ color: '#64748b' }}>Armada / Batch: </span>
+                    <b>{detailItem.deliveryBatch ? `${detailItem.deliveryBatch.batchNumber} (${detailItem.deliveryBatch.vehicleNumber} - ${detailItem.deliveryBatch.driverName})` : (isId ? 'Pengiriman Langsung / Internal' : 'Direct / Internal')}</b>
+                  </div>
+                  <div>
+                    <span style={{ color: '#64748b' }}>Catatan: </span>
+                    <span>{detailItem.notes || '-'}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Items Table */}
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '9pt', marginBottom: '16px' }}>
+                <thead>
+                  <tr style={{ background: '#f1f5f9', borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
+                    <th style={{ padding: '6px 8px', textAlign: 'center', width: '35px' }}>No</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'left', width: '130px' }}>Kode / SKU</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'left' }}>Nama Produk & Varian</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'left', width: '120px' }}>Lot & Exp</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'right', width: '70px' }}>Qty Kirim</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'right', width: '70px' }}>Qty Terima</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'right', width: '70px' }}>Qty Gagal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {detailItem.lines.map((ln, idx) => (
+                    <tr key={ln.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                      <td style={{ padding: '6px 8px', textAlign: 'center' }}>{idx + 1}</td>
+                      <td style={{ padding: '6px 8px', fontFamily: 'monospace' }}>
+                        {ln.variant?.sku || ln.product?.sku || '-'}
+                      </td>
+                      <td style={{ padding: '6px 8px' }}>
+                        <b>{ln.product?.name}</b>
+                        {ln.variant && <div style={{ fontSize: '8pt', color: '#475569' }}>Varian: {ln.variant.variantName}</div>}
+                      </td>
+                      <td style={{ padding: '6px 8px', fontSize: '8.5pt' }}>
+                        {ln.lot ? (
+                          <>
+                            <b>{ln.lot.lotNumber}</b>
+                            {ln.lot.expiryDate && (
+                              <div style={{ color: '#64748b' }}>
+                                Exp: {new Date(ln.lot.expiryDate).toLocaleDateString(isId ? 'id-ID' : 'en-US')}
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <span style={{ color: '#94a3b8' }}>-</span>
+                        )}
+                      </td>
+                      <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 700 }}>
+                        {Number(ln.qtySent).toLocaleString(isId ? 'id-ID' : 'en-US')} {ln.product?.baseUom?.name || ''}
+                      </td>
+                      <td style={{ padding: '6px 8px', textAlign: 'right' }}>
+                        {ln.qtyReceived !== null && ln.qtyReceived !== undefined ? Number(ln.qtyReceived).toLocaleString(isId ? 'id-ID' : 'en-US') : '-'}
+                      </td>
+                      <td style={{ padding: '6px 8px', textAlign: 'right', color: ln.qtyFailed ? '#b91c1c' : '#64748b' }}>
+                        {ln.qtyFailed ? Number(ln.qtyFailed).toLocaleString(isId ? 'id-ID' : 'en-US') : '-'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr style={{ borderTop: '1.5px solid #000', fontWeight: 900 }}>
+                    <td colSpan={4} style={{ padding: '8px', textAlign: 'right' }}>TOTAL BARANG:</td>
+                    <td style={{ padding: '8px', textAlign: 'right' }}>
+                      {detailItem.lines.reduce((acc, curr) => acc + Number(curr.qtySent || 0), 0).toLocaleString(isId ? 'id-ID' : 'en-US')}
+                    </td>
+                    <td style={{ padding: '8px', textAlign: 'right' }}>
+                      {detailItem.lines.reduce((acc, curr) => acc + Number(curr.qtyReceived || 0), 0).toLocaleString(isId ? 'id-ID' : 'en-US')}
+                    </td>
+                    <td style={{ padding: '8px', textAlign: 'right', color: '#b91c1c' }}>
+                      {detailItem.lines.reduce((acc, curr) => acc + Number(curr.qtyFailed || 0), 0).toLocaleString(isId ? 'id-ID' : 'en-US')}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+
+              {/* 3 Signature Blocks */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '20px', marginTop: '24px', textAlign: 'center', fontSize: '9pt' }}>
+                <div>
+                  <div style={{ fontWeight: 700, marginBottom: '50px' }}>Diserahkan Oleh (Gudang Asal)</div>
+                  <div style={{ borderTop: '1px solid #000', paddingTop: '4px', width: '80%', margin: '0 auto' }}>
+                    ( {detailItem.createdBy?.displayName || 'Petugas Gudang'} )
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontWeight: 700, marginBottom: '50px' }}>Dibawa Oleh (Sopir / Kurir)</div>
+                  <div style={{ borderTop: '1px solid #000', paddingTop: '4px', width: '80%', margin: '0 auto' }}>
+                    ( {detailItem.deliveryBatch?.driverName || 'Sopir / Kurir'} )
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontWeight: 700, marginBottom: '50px' }}>Diterima Oleh (Gudang Tujuan)</div>
+                  <div style={{ borderTop: '1px solid #000', paddingTop: '4px', width: '80%', margin: '0 auto' }}>
+                    ( ........................................ )
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1948,7 +2110,7 @@ export default function StockTransfersPage() {
                   rows={3}
                   value={failureReason}
                   onChange={(e) => setFailureReason(e.target.value)}
-                  placeholder="Contoh: Armada mengalami kendala mesin / barang basah / toko tutup..."
+                  placeholder={isId ? "Contoh: Armada mengalami kendala mesin / barang basah / toko tutup..." : "e.g.: Vehicle breakdown / wet packages / store closed..."}
                   className="form-input"
                   style={{ width: '100%', fontSize: '13px' }}
                 />
@@ -2116,7 +2278,7 @@ export default function StockTransfersPage() {
                 className="form-select"
                 style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
               >
-                <option value="">-- Pilih Batch Armada Aktif --</option>
+                <option value="">{isId ? "-- Pilih Batch Armada Aktif --" : "-- Select Active Delivery Batch --"}</option>
                 {activeBatches.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.batchNumber} - {b.vehicleNumber} ({b.driverName})
@@ -2229,7 +2391,7 @@ export default function StockTransfersPage() {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, fontSize: '13px', color: 'var(--brand-ocean)' }}>
-                  <span>📤 Cabang & Gudang Asal (Pengirim)</span>
+                  <span>📤 {isId ? "Cabang & Gudang Asal (Pengirim)" : "Origin Branch & Warehouse (Sender)"}</span>
                 </div>
 
                 <div>
@@ -2306,7 +2468,7 @@ export default function StockTransfersPage() {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, fontSize: '13px', color: 'var(--color-success-text, #10b981)' }}>
-                  <span>📥 Cabang & Gudang Tujuan (Penerima)</span>
+                  <span>📥 {isId ? "Cabang & Gudang Tujuan (Penerima)" : "Destination Branch & Warehouse (Receiver)"}</span>
                 </div>
 
                 <div>
@@ -2363,7 +2525,7 @@ export default function StockTransfersPage() {
             {manualFromOutletId === manualToOutletId && (
               <div style={{ padding: '8px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--color-info-bg)', border: '1px solid var(--border-subtle)', color: 'var(--color-info-text)', fontSize: '11.5px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span>ℹ️</span>
-                <span>Transfer internal antar-gudang pada cabang yang sama (misal: pemindahan dari gudang penyimpanan ke gudang display/toko).</span>
+                <span>{isId ? "Transfer internal antar-gudang pada cabang yang sama (misal: pemindahan dari gudang penyimpanan ke gudang display/toko)." : "Internal transfer between warehouses at the same branch (e.g. storage to display)."}</span>
               </div>
             )}
 
@@ -2453,7 +2615,7 @@ export default function StockTransfersPage() {
                             className="form-select"
                             style={{ width: '100%', fontSize: '13px' }}
                           >
-                            <option value="">-- Pilih Produk / SKU --</option>
+                            <option value="">{isId ? "-- Pilih Produk / SKU --" : "-- Select Product / SKU --"}</option>
                             {products.map((p) => (
                               <option key={p.id} value={p.id}>
                                 {p.name} ({p.sku}) {p.isLotTracked ? '🏷️ [Wajib Lot]' : ''}
@@ -2510,7 +2672,7 @@ export default function StockTransfersPage() {
                               className="form-select"
                               style={{ flex: 1, fontSize: '12px' }}
                             >
-                              <option value="">-- Pilih Varian Wajib --</option>
+                              <option value="">{isId ? "-- Pilih Varian Wajib --" : "-- Select Required Variant --"}</option>
                               {prod.variants?.map((v: any) => (
                                 <option key={v.id} value={v.id}>
                                   {v.variantName} ({v.sku})
@@ -2834,7 +2996,7 @@ export default function StockTransfersPage() {
                 <h2 style={{ fontSize: '17px', fontWeight: 800, color: 'var(--color-warning-text)', margin: 0 }}>
                   Pengajuan Retur Stok Cabang ke DC
                 </h2>
-                <span className="badge badge-warning" style={{ fontSize: '11px' }}>Dual Validation Retur</span>
+                <span className="badge badge-warning" style={{ fontSize: '11px' }}>{isId ? "Dual Validation Retur" : "Dual Return Validation"}</span>
               </div>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
                 Pilih outlet toko dan gudang pengirim, serta outlet DC tujuan untuk alur retur stok fisik.
@@ -2868,7 +3030,7 @@ export default function StockTransfersPage() {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, fontSize: '13px', color: 'var(--color-warning-text)' }}>
-                  <span>🏪 Outlet & Gudang Toko (Pengirim Retur)</span>
+                  <span>🏪 {isId ? "Outlet & Gudang Toko (Pengirim Retur)" : "Store Outlet & Warehouse (Return Sender)"}</span>
                 </div>
 
                 <div>
@@ -2933,7 +3095,7 @@ export default function StockTransfersPage() {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, fontSize: '13px', color: 'var(--brand-ocean)' }}>
-                  <span>🏢 Outlet & Gudang DC Logistik (Penerima Retur)</span>
+                  <span>🏢 {isId ? "Outlet & Gudang DC Logistik (Penerima Retur)" : "Logistics DC Outlet & Warehouse (Return Receiver)"}</span>
                 </div>
 
                 <div>
@@ -3001,7 +3163,7 @@ export default function StockTransfersPage() {
                 type="text"
                 value={returnNotes}
                 onChange={(e) => setReturnNotes(e.target.value)}
-                placeholder="Contoh: Kelebihan alokasi stok / retur mendekati expired..."
+                placeholder={isId ? "Contoh: Kelebihan alokasi stok / retur mendekati expired..." : "e.g.: Overstock allocation / near expiration return..."}
                 className="form-input"
                 style={{ width: '100%', fontSize: '13px' }}
               />
@@ -3071,7 +3233,7 @@ export default function StockTransfersPage() {
                             className="form-select"
                             style={{ width: '100%', fontSize: '13px' }}
                           >
-                            <option value="">-- Pilih Produk / SKU --</option>
+                            <option value="">{isId ? "-- Pilih Produk / SKU --" : "-- Select Product / SKU --"}</option>
                             {products.map((p) => (
                               <option key={p.id} value={p.id}>
                                 {p.name} ({p.sku}) {p.isLotTracked ? '🏷️ [Wajib Lot]' : ''}
@@ -3128,7 +3290,7 @@ export default function StockTransfersPage() {
                               className="form-select"
                               style={{ flex: 1, fontSize: '12px' }}
                             >
-                              <option value="">-- Pilih Varian Wajib --</option>
+                              <option value="">{isId ? "-- Pilih Varian Wajib --" : "-- Select Required Variant --"}</option>
                               {prod.variants?.map((v: any) => (
                                 <option key={v.id} value={v.id}>
                                   {v.variantName} ({v.sku})
@@ -3455,7 +3617,7 @@ export default function StockTransfersPage() {
                   </span>
                 </div>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
-                  Dari: <strong>{receiveTransferTarget.fromWarehouse?.name}</strong> ➔ Masuk Ke Gudang:{' '}
+                  {isId ? 'Dari: ' : 'From: '}<strong>{receiveTransferTarget.fromWarehouse?.name}</strong> ➔ {isId ? 'Masuk Ke Gudang: ' : 'Into Warehouse: '}
                   <strong>{receiveTransferTarget.toWarehouse?.name}</strong>
                 </p>
               </div>
@@ -3609,7 +3771,7 @@ export default function StockTransfersPage() {
                                     },
                                   }));
                                 }}
-                                placeholder="Contoh: Kemasan rusak / bocor / kurang..."
+                                placeholder={isId ? "Contoh: Kemasan rusak / bocor / kurang..." : "e.g.: Damaged packaging / leaking / short shipment..."}
                                 className="form-input"
                                 style={{ width: '100%', fontSize: '12px', border: '1px solid var(--color-danger)' }}
                               />
@@ -3635,7 +3797,7 @@ export default function StockTransfersPage() {
                   type="text"
                   value={receiveNotes}
                   onChange={(e) => setReceiveNotes(e.target.value)}
-                  placeholder="Contoh: Diterima oleh staf gudang toko, box dalam keadaan tersegel..."
+                  placeholder={isId ? "Contoh: Diterima oleh staf gudang toko, box dalam keadaan tersegel..." : "e.g.: Received by store staff, seals intact..."}
                   className="form-input"
                   style={{ width: '100%', fontSize: '12.5px' }}
                 />

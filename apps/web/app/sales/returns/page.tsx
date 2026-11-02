@@ -710,7 +710,7 @@ function SalesReturnsContent() {
         <div className="modal-card" style={{ maxWidth: '700px' }}>
           {selectedReturn && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
+              <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
                 <div>
                   <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>
                     Bukti Retur Penjualan #{selectedReturn.returnNumber}
@@ -722,71 +722,87 @@ function SalesReturnsContent() {
                 <button className="btn btn-ghost" onClick={() => setDetailModalOpen(false)}>✕</button>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', background: 'var(--bg-secondary)', padding: '12px', borderRadius: '8px', fontSize: '13px' }}>
-                <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>No. Pesanan Penjualan</div>
-                  <strong>#{selectedReturn.salesOrder?.orderNumber || '-'}</strong>
+              <div className="printable-a4" style={{ background: '#ffffff', color: '#000000', padding: '16px', borderRadius: '8px' }}>
+                <div style={{ textAlign: 'center', borderBottom: '2px solid #000', paddingBottom: '8px', marginBottom: '14px' }}>
+                  <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, textTransform: 'uppercase' }}>
+                    {locale === 'id' ? 'NOTA RETUR PENJUALAN' : 'SALES RETURN CREDIT MEMO'}
+                  </h2>
+                  <div style={{ fontSize: '12px', fontWeight: 700 }}>#{selectedReturn.returnNumber}</div>
                 </div>
-                <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Pelanggan</div>
-                  <strong>{selectedReturn.salesOrder?.customer?.name || 'Pelanggan Umum'}</strong>
-                </div>
-                <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Alasan Retur</div>
-                  <strong style={{ color: 'var(--color-warning)' }}>{selectedReturn.reason}</strong>
-                </div>
-                <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Otorisasi Supervisor</div>
-                  <strong>✓ {selectedReturn.authorizedBySupervisor?.displayName || selectedReturn.authorizedBySupervisor?.email || 'Supervisor'}</strong>
-                </div>
-              </div>
 
-              <div>
-                <h4 style={{ fontSize: '14px', fontWeight: 700, marginBottom: '8px' }}>Rincian Barang Diretur</h4>
-                <div style={{ border: '1px solid var(--border-color)', borderRadius: '6px', overflow: 'hidden' }}>
-                  <table className="table" style={{ margin: 0, fontSize: '13px' }}>
-                    <thead>
-                      <tr>
-                        <th>Item Produk</th>
-                        <th style={{ textAlign: 'center' }}>Jumlah</th>
-                        <th style={{ textAlign: 'right' }}>Harga Satuan</th>
-                        <th style={{ textAlign: 'right' }}>Subtotal</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(selectedReturn.lines || []).map((line) => (
-                        <tr key={line.id}>
-                          <td>
-                            <strong>{line.product?.name || 'Produk'}</strong>
-                            <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>SKU: {line.product?.sku || '-'}</div>
-                          </td>
-                          <td style={{ textAlign: 'center', fontWeight: 700 }}>{line.quantity} Unit</td>
-                          <td style={{ textAlign: 'right' }}>{fmtCurrency(line.unitPrice)}</td>
-                          <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-danger)' }}>
-                            {fmtCurrency(line.subtotal || line.quantity * line.unitPrice)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                    <tfoot>
-                      <tr style={{ background: 'var(--bg-secondary)' }}>
-                        <td colSpan={3} style={{ textAlign: 'right', fontWeight: 700 }}>Total Pengembalian Dana (Refund):</td>
-                        <td style={{ textAlign: 'right', fontWeight: 700, fontSize: '15px', color: 'var(--color-danger)' }}>
-                          {fmtCurrency(selectedReturn.refundAmount)}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', padding: '10px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '12px', marginBottom: '14px' }}>
+                  <div>
+                    <div><strong>Customer:</strong> {selectedReturn.salesOrder?.customer?.name || 'Pelanggan Umum'}</div>
+                    <div><strong>No. Order:</strong> #{selectedReturn.salesOrder?.orderNumber || '-'}</div>
+                    <div><strong>Tgl Retur:</strong> {fmtDate(selectedReturn.returnDate || selectedReturn.createdAt)}</div>
+                  </div>
+                  <div>
+                    <div><strong>Alasan:</strong> {selectedReturn.reason || 'Klaim Retur'}</div>
+                    <div><strong>Status:</strong> {selectedReturn.status}</div>
+                    <div><strong>Otorisator:</strong> {selectedReturn.authorizedBySupervisor?.displayName || selectedReturn.authorizedBySupervisor?.email || 'Supervisor'}</div>
+                  </div>
+                </div>
+
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px', marginBottom: '14px' }}>
+                  <thead>
+                    <tr style={{ background: '#f1f5f9', borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
+                      <th style={{ padding: '6px 8px', textAlign: 'left' }}>Item Produk</th>
+                      <th style={{ padding: '6px 8px', textAlign: 'center', width: '80px' }}>Jumlah</th>
+                      <th style={{ padding: '6px 8px', textAlign: 'right', width: '120px' }}>Harga Satuan</th>
+                      <th style={{ padding: '6px 8px', textAlign: 'right', width: '120px' }}>Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(selectedReturn.lines || []).map((line) => (
+                      <tr key={line.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                        <td style={{ padding: '6px 8px' }}>
+                          <strong>{line.product?.name || 'Produk'}</strong>
+                          <div style={{ fontSize: '10px', color: '#64748b' }}>SKU: {line.product?.sku || '-'}</div>
+                        </td>
+                        <td style={{ padding: '6px 8px', textAlign: 'center', fontWeight: 700 }}>{line.quantity} Unit</td>
+                        <td style={{ padding: '6px 8px', textAlign: 'right' }}>{fmtCurrency(line.unitPrice)}</td>
+                        <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 700, color: '#b91c1c' }}>
+                          {fmtCurrency(line.subtotal || line.quantity * line.unitPrice)}
                         </td>
                       </tr>
-                    </tfoot>
-                  </table>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr style={{ borderTop: '2px solid #000', fontWeight: 800 }}>
+                      <td colSpan={3} style={{ padding: '8px', textAlign: 'right' }}>Total Pengembalian Dana:</td>
+                      <td style={{ padding: '8px', textAlign: 'right', fontSize: '13px', color: '#b91c1c' }}>
+                        {fmtCurrency(selectedReturn.refundAmount)}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+
+                {selectedReturn.notes && (
+                  <div style={{ fontSize: '11px', color: '#475569', marginBottom: '16px' }}>
+                    <strong>Catatan:</strong> {selectedReturn.notes}
+                  </div>
+                )}
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', textAlign: 'center', marginTop: '24px', fontSize: '11px' }}>
+                  <div>
+                    <div>Diserahkan Oleh,</div>
+                    <div style={{ height: '45px' }} />
+                    <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( Pelanggan )</div>
+                  </div>
+                  <div>
+                    <div>Diterima Petugas,</div>
+                    <div style={{ height: '45px' }} />
+                    <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( Admin / Kasir )</div>
+                  </div>
+                  <div>
+                    <div>Disetujui Oleh,</div>
+                    <div style={{ height: '45px' }} />
+                    <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( Supervisor )</div>
+                  </div>
                 </div>
               </div>
 
-              {selectedReturn.notes && (
-                <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                  <strong>Catatan: </strong> {selectedReturn.notes}
-                </div>
-              )}
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
+              <div className="no-print" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
                 <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
                   🖨️ Cetak Bukti Retur
                 </button>

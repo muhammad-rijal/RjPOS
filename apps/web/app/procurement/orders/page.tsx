@@ -122,6 +122,25 @@ export default function PurchaseOrdersPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
+  // PO Detail & Print Modal State
+  const [detailPo, setDetailPo] = useState<any | null>(null);
+  const [detailPoOpen, setDetailPoOpen] = useState(false);
+  const [loadingPoDetail, setLoadingPoDetail] = useState(false);
+
+  const handleOpenPoDetail = async (po: PurchaseOrderItem) => {
+    setDetailPo(po);
+    setDetailPoOpen(true);
+    setLoadingPoDetail(true);
+    try {
+      const full = await api.get<any>(`/procurement/orders/${po.id}`);
+      setDetailPo(full);
+    } catch {
+      // Keep existing po
+    } finally {
+      setLoadingPoDetail(false);
+    }
+  };
+
   // Modal State: Create PO
   const [modalOpen, setModalOpen] = useState(false);
   const [formData, setFormData] = useState<{
@@ -639,8 +658,8 @@ export default function PurchaseOrdersPage() {
                       align="right"
                       actions={[
                         {
-                          label: 'Lihat Detail',
-                          href: `/procurement/orders/${po.id}`,
+                          label: locale === 'id' ? 'Lihat & Cetak PO' : 'View & Print PO',
+                          onClick: () => handleOpenPoDetail(po),
                           icon: (
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
@@ -1106,6 +1125,237 @@ export default function PurchaseOrdersPage() {
             </div>
           </form>
         </div>
+      </ModalPortal>
+
+      {/* Detail & Print PO Modal */}
+      <ModalPortal isOpen={detailPoOpen && Boolean(detailPo)} onClose={() => setDetailPoOpen(false)}>
+        {detailPo && (
+          <div className="card modal-card-lg" style={{ maxWidth: '840px', width: '96vw', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)', margin: 'auto' }}>
+            <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
+              <div>
+                <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>
+                  📄 Purchase Order #{detailPo.poNumber}
+                </h3>
+                <span className={`badge ${detailPo.status === 'APPROVED' ? 'badge-success' : detailPo.status === 'REJECTED' ? 'badge-danger' : 'badge-warning'}`} style={{ marginTop: '4px' }}>
+                  {detailPo.status}
+                </span>
+              </div>
+              <button className="btn btn-ghost" onClick={() => setDetailPoOpen(false)}>✕</button>
+            </div>
+
+            {loadingPoDetail ? (
+              <div className="no-print" style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                {locale === 'id' ? 'Memuat rincian PO...' : 'Loading PO details...'}
+              </div>
+            ) : (
+              <>
+                {/* On-screen preview */}
+                <div className="no-print" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', background: 'var(--bg-subtle)', padding: '14px', borderRadius: '8px', fontSize: '13px' }}>
+                    <div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Supplier / Vendor</div>
+                      <strong>{detailPo.supplier?.name || '-'}</strong>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Gudang Penerima</div>
+                      <strong>{detailPo.warehouse?.name || '-'}</strong>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Tanggal Pemesanan</div>
+                      <strong>{new Date(detailPo.orderDate || detailPo.createdAt).toLocaleDateString(currencyLocale)}</strong>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Estimasi Pengiriman</div>
+                      <strong>{detailPo.expectedDate ? new Date(detailPo.expectedDate).toLocaleDateString(currencyLocale) : '-'}</strong>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 style={{ fontSize: '14px', fontWeight: 700, marginBottom: '8px' }}>Rincian Barang Pesanan</h4>
+                    <table className="table" style={{ width: '100%', fontSize: '13px' }}>
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>Produk / SKU</th>
+                          <th style={{ textAlign: 'center' }}>Qty</th>
+                          <th style={{ textAlign: 'right' }}>Estimasi Harga Beli</th>
+                          <th style={{ textAlign: 'right' }}>Subtotal</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(detailPo.lines || []).map((l: any, idx: number) => (
+                          <tr key={l.id || idx}>
+                            <td>{idx + 1}</td>
+                            <td>
+                              <strong>{l.product?.name || l.productName || 'Produk'}</strong>
+                              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>SKU: {l.product?.sku || l.sku || '-'}</div>
+                            </td>
+                            <td style={{ textAlign: 'center', fontWeight: 700 }}>
+                              {Number(l.quantity || l.qty || 0).toLocaleString()} {l.uom?.code || 'PCS'}
+                            </td>
+                            <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
+                              Rp {Number(l.unitPrice || l.unitCost || 0).toLocaleString(currencyLocale)}
+                            </td>
+                            <td style={{ textAlign: 'right', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>
+                              Rp {Number(l.subtotal || (l.quantity || l.qty || 0) * (l.unitPrice || l.unitCost || 0)).toLocaleString(currencyLocale)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                      <tfoot>
+                        <tr style={{ background: 'var(--bg-subtle)', fontWeight: 800 }}>
+                          <td colSpan={4} style={{ textAlign: 'right' }}>Total Pembelian:</td>
+                          <td style={{ textAlign: 'right', color: 'var(--brand-ocean)', fontSize: '15px', fontFamily: 'var(--font-mono)' }}>
+                            Rp {Number(detailPo.totalAmount || 0).toLocaleString(currencyLocale)}
+                          </td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+
+                  {detailPo.notes && (
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                      <strong>Catatan Khusus:</strong> {detailPo.notes}
+                    </div>
+                  )}
+                </div>
+
+                {/* DEDICATED OFFICIAL A4 PURCHASE ORDER SHEET (PRINT ONLY) */}
+                <div className="printable-a4 print-only" style={{ display: 'none', background: '#ffffff', color: '#000000', padding: '16px' }}>
+                  {/* Kop Surat Perusahaan */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2.5px solid #000', paddingBottom: '12px', marginBottom: '14px' }}>
+                    <div>
+                      {activeOutlet?.logoUrl && (
+                        <img src={activeOutlet.logoUrl} alt="Logo" style={{ maxHeight: '45px', marginBottom: '4px', objectFit: 'contain' }} />
+                      )}
+                      <h2 style={{ fontSize: '18px', fontWeight: 900, margin: '0 0 2px', textTransform: 'uppercase' }}>
+                        {activeOutlet?.name || 'RjPOS ENTERPRISE'}
+                      </h2>
+                      <p style={{ margin: 0, fontSize: '9pt', color: '#475569' }}>
+                        {activeOutlet?.address || 'Pusat Logistik & Backoffice'}
+                      </p>
+                      <p style={{ margin: 0, fontSize: '8.5pt', color: '#64748b' }}>
+                        Telp: {activeOutlet?.phone || '-'} | Email: {activeOutlet?.email || '-'}
+                      </p>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <div style={{ fontSize: '18px', fontWeight: 900, letterSpacing: '0.5px' }}>
+                        SURAT PESANAN PEMBELIAN
+                      </div>
+                      <div style={{ fontSize: '12pt', fontWeight: 800, fontFamily: 'monospace', marginTop: '2px' }}>
+                        PO #{detailPo.poNumber}
+                      </div>
+                      <div style={{ fontSize: '8.5pt', color: '#64748b', marginTop: '2px' }}>
+                        Status: <b style={{ textTransform: 'uppercase' }}>{detailPo.status}</b>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Metadata Grid */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', fontSize: '9pt', marginBottom: '14px' }}>
+                    <div style={{ border: '1px solid #cbd5e1', borderRadius: '4px', padding: '10px' }}>
+                      <div style={{ fontSize: '8pt', textTransform: 'uppercase', color: '#64748b', fontWeight: 700, marginBottom: '4px' }}>
+                        Pemasok / Vendor (Supplier):
+                      </div>
+                      <div style={{ fontSize: '11pt', fontWeight: 800 }}>{detailPo.supplier?.name || '-'}</div>
+                      <div style={{ fontSize: '8.5pt', color: '#64748b', marginTop: '2px' }}>Kode: {detailPo.supplier?.code || '-'}</div>
+                    </div>
+
+                    <div style={{ border: '1px solid #cbd5e1', borderRadius: '4px', padding: '10px' }}>
+                      <div style={{ fontSize: '8pt', textTransform: 'uppercase', color: '#64748b', fontWeight: 700, marginBottom: '4px' }}>
+                        Pengiriman & Penerimaan:
+                      </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr', gap: '3px', fontSize: '8.5pt' }}>
+                        <span style={{ color: '#64748b' }}>Tanggal PO:</span>
+                        <strong>{new Date(detailPo.orderDate || detailPo.createdAt).toLocaleDateString('id-ID')}</strong>
+                        <span style={{ color: '#64748b' }}>Estimasi Kirim:</span>
+                        <strong>{detailPo.expectedDate ? new Date(detailPo.expectedDate).toLocaleDateString('id-ID') : '-'}</strong>
+                        <span style={{ color: '#64748b' }}>Gudang Tujuan:</span>
+                        <strong>{detailPo.warehouse?.name || '-'}</strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Tabel Barang Pesanan */}
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '8.5pt', marginBottom: '16px' }}>
+                    <thead>
+                      <tr style={{ background: '#f1f5f9', borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
+                        <th style={{ padding: '6px', textAlign: 'center', width: '30px' }}>No</th>
+                        <th style={{ padding: '6px', textAlign: 'left' }}>Deskripsi Barang</th>
+                        <th style={{ padding: '6px', textAlign: 'left', width: '110px' }}>SKU</th>
+                        <th style={{ padding: '6px', textAlign: 'center', width: '70px' }}>Qty</th>
+                        <th style={{ padding: '6px', textAlign: 'center', width: '60px' }}>Satuan</th>
+                        <th style={{ padding: '6px', textAlign: 'right', width: '110px' }}>Harga Satuan</th>
+                        <th style={{ padding: '6px', textAlign: 'right', width: '120px' }}>Subtotal</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(detailPo.lines || []).map((l: any, idx: number) => (
+                        <tr key={l.id || idx} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                          <td style={{ padding: '6px', textAlign: 'center' }}>{idx + 1}</td>
+                          <td style={{ padding: '6px' }}><strong>{l.product?.name || l.productName || 'Produk'}</strong></td>
+                          <td style={{ padding: '6px', fontFamily: 'monospace' }}>{l.product?.sku || l.sku || '-'}</td>
+                          <td style={{ padding: '6px', textAlign: 'center', fontWeight: 700 }}>
+                            {Number(l.quantity || l.qty || 0).toLocaleString()}
+                          </td>
+                          <td style={{ padding: '6px', textAlign: 'center' }}>{l.uom?.code || 'PCS'}</td>
+                          <td style={{ padding: '6px', textAlign: 'right' }}>
+                            Rp {Number(l.unitPrice || l.unitCost || 0).toLocaleString('id-ID')}
+                          </td>
+                          <td style={{ padding: '6px', textAlign: 'right', fontWeight: 700 }}>
+                            Rp {Number(l.subtotal || (l.quantity || l.qty || 0) * (l.unitPrice || l.unitCost || 0)).toLocaleString('id-ID')}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                    <tfoot>
+                      <tr style={{ borderTop: '2px solid #000', fontWeight: 800 }}>
+                        <td colSpan={6} style={{ padding: '8px', textAlign: 'right' }}>TOTAL PURCHASE ORDER:</td>
+                        <td style={{ padding: '8px', textAlign: 'right', fontSize: '11pt' }}>
+                          Rp {Number(detailPo.totalAmount || 0).toLocaleString('id-ID')}
+                        </td>
+                      </tr>
+                    </tfoot>
+                  </table>
+
+                  {detailPo.notes && (
+                    <div style={{ fontSize: '8.5pt', color: '#475569', marginBottom: '20px' }}>
+                      <strong>Instruksi Pengiriman & Catatan:</strong> {detailPo.notes}
+                    </div>
+                  )}
+
+                  {/* 3 Kolom Tanda Tangan */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', textAlign: 'center', marginTop: '30px', fontSize: '8.5pt' }}>
+                    <div>
+                      <div>Dibuat Oleh (Purchasing),</div>
+                      <div style={{ height: '50px' }} />
+                      <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( Bagian Pengadaan )</div>
+                    </div>
+                    <div>
+                      <div>Disetujui Oleh (Finance/Manajemen),</div>
+                      <div style={{ height: '50px' }} />
+                      <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( Authorized Approver )</div>
+                    </div>
+                    <div>
+                      <div>Konfirmasi Diterima Supplier,</div>
+                      <div style={{ height: '50px' }} />
+                      <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( {detailPo.supplier?.name || 'Pemasok'} )</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="no-print" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-color)', paddingTop: '16px', marginTop: '16px' }}>
+                  <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
+                    🖨️ Cetak Surat Pesanan (PO)
+                  </button>
+                  <button type="button" className="btn btn-ghost" onClick={() => setDetailPoOpen(false)}>
+                    Tutup
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
       </ModalPortal>
 
       {/* Confirmation Modal */}

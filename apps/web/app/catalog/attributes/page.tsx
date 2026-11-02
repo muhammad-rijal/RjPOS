@@ -9,6 +9,7 @@ import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { useToast } from '@/lib/toast-context';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n';
 
 export type AttributeDisplayType = 'SELECT' | 'RADIO' | 'COLOR' | 'BUTTON';
 
@@ -33,6 +34,7 @@ export interface ProductAttributeItem {
 }
 
 export default function AttributesPage() {
+  const { locale } = useI18n();
   const { showToast } = useToast();
   const { hasPermission } = useAuth();
 
@@ -295,7 +297,7 @@ export default function AttributesPage() {
                 style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700 }}
               >
                 <span>➕</span>
-                <span>Tambah Atribut Baru</span>
+                <span>{locale === 'id' ? 'Tambah Atribut Baru' : 'Add New Attribute'}</span>
               </button>
             )}
           </div>
@@ -320,7 +322,7 @@ export default function AttributesPage() {
           <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', opacity: 0.6 }}>🔍</span>
           <input
             type="text"
-            placeholder="Cari atribut atau nilai (contoh: Ukuran, Warna, S, M, XL)..."
+            placeholder={locale === 'id' ? 'Cari atribut atau nilai (contoh: Ukuran, Warna, S, M, XL)...' : 'Search attribute or value (e.g.: Size, Color, S, M, XL)...'}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             style={{

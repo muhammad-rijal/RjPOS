@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n';
 import { useToast } from '@/lib/toast-context';
 import { Pagination } from '@/components/common/Pagination';
 
@@ -48,6 +49,7 @@ interface WasteLogsResponse {
 export default function RestaurantWasteLogsPage() {
   const router = useRouter();
   const { activeOutlet } = useAuth();
+  const { locale } = useI18n();
   const { showToast } = useToast();
 
   const [outlets, setOutlets] = useState<OutletOption[]>([]);
@@ -124,7 +126,7 @@ export default function RestaurantWasteLogsPage() {
       <div className="page-header-container">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <h1 className="page-title">🗑️ Buku Kerugian Limbah Dapur (Food Waste Log)</h1>
+            <h1 className="page-title">{locale === 'id' ? '🗑️ Buku Kerugian Limbah Dapur (Food Waste Log)' : '🗑️ Kitchen Food Waste & Spoilage Log'}</h1>
             <span
               style={{
                 fontSize: '11px',
@@ -135,11 +137,13 @@ export default function RestaurantWasteLogsPage() {
                 color: '#dc2626',
               }}
             >
-              Audit Kerugian F&B (M12-019 / M12-026)
+              {locale === 'id' ? 'Audit Kerugian F&B (M12-019 / M12-026)' : 'F&B Loss Audit (M12-019 / M12-026)'}
             </span>
           </div>
           <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
-            Pencatatan resmi menu masak yang dibuang (spoilage / voided after cooking) tanpa mengembalikan stok fisik secara keliru (No Auto-Restock Rule).
+            {locale === 'id'
+              ? 'Pencatatan resmi menu masak yang dibuang (spoilage / voided after cooking) tanpa mengembalikan stok fisik secara keliru (No Auto-Restock Rule).'
+              : 'Official audit records of cooked food waste (spoilage / voided after cooking) without erroneous stock restoration (No Auto-Restock Rule).'}
           </p>
         </div>
 
@@ -151,7 +155,7 @@ export default function RestaurantWasteLogsPage() {
             value={selectedOutletId}
             onChange={(e) => setSelectedOutletId(e.target.value)}
           >
-            <option value="">Semua Cabang Restoran</option>
+            <option value="">{locale === 'id' ? 'Semua Cabang Restoran' : 'All Restaurant Outlets'}</option>
             {outlets.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.outletType === 'RESTAURANT' ? '🍽️ ' : '🏪 '}
@@ -164,9 +168,9 @@ export default function RestaurantWasteLogsPage() {
             type="button"
             className="btn btn-secondary"
             onClick={() => router.push('/restaurant/kds')}
-            title="Buka Layar Dapur"
+            title={locale === 'id' ? 'Buka Layar Dapur' : 'Open Kitchen Screen'}
           >
-            📺 Layar Dapur (KDS)
+            📺 {locale === 'id' ? 'Layar Dapur (KDS)' : 'Kitchen Display (KDS)'}
           </button>
         </div>
       </div>
@@ -181,37 +185,37 @@ export default function RestaurantWasteLogsPage() {
       >
         <div className="card" style={{ padding: '16px', borderLeft: '4px solid #ef4444' }}>
           <div style={{ fontSize: '11px', fontWeight: 700, color: '#dc2626' }}>
-            TOTAL KERUGIAN FINANSIAL (HPP)
+            {locale === 'id' ? 'TOTAL KERUGIAN FINANSIAL (HPP)' : 'TOTAL FINANCIAL LOSS (COGS)'}
           </div>
           <div style={{ fontSize: '24px', fontWeight: 800, marginTop: '4px', color: '#dc2626' }}>
-            Rp {summary.totalWasteCost.toLocaleString('id-ID')}
+            Rp {summary.totalWasteCost.toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-            Beban operasional pengurang laba kotor
+            {locale === 'id' ? 'Beban operasional pengurang laba kotor' : 'Operating loss deducting gross profit'}
           </div>
         </div>
 
         <div className="card" style={{ padding: '16px', borderLeft: '4px solid #f59e0b' }}>
           <div style={{ fontSize: '11px', fontWeight: 700, color: '#d97706' }}>
-            TOTAL KUANTITAS MAKANAN DIBUANG
+            {locale === 'id' ? 'TOTAL KUANTITAS MAKANAN DIBUANG' : 'TOTAL QUANTITY WASTED'}
           </div>
           <div style={{ fontSize: '24px', fontWeight: 800, marginTop: '4px', color: '#d97706' }}>
-            {summary.totalWasteQty.toLocaleString('id-ID')} Porsi
+            {summary.totalWasteQty.toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')} {locale === 'id' ? 'Porsi' : 'Portions'}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-            Akumulasi fisik porsi menu yang terbuang
+            {locale === 'id' ? 'Akumulasi fisik porsi menu yang terbuang' : 'Cumulative physical food items wasted'}
           </div>
         </div>
 
         <div className="card" style={{ padding: '16px', borderLeft: '4px solid #3b82f6' }}>
           <div style={{ fontSize: '11px', fontWeight: 700, color: '#2563eb' }}>
-            TOTAL KEJADIAN PEMBUANGAN
+            {locale === 'id' ? 'TOTAL KEJADIAN PEMBUANGAN' : 'TOTAL WASTE INCIDENTS'}
           </div>
           <div style={{ fontSize: '24px', fontWeight: 800, marginTop: '4px', color: '#2563eb' }}>
-            {summary.totalRecords} Insiden
+            {summary.totalRecords} {locale === 'id' ? 'Insiden' : 'Incidents'}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-            Frekuensi void / waste yang tercatat
+            {locale === 'id' ? 'Frekuensi void / waste yang tercatat' : 'Recorded void / waste frequency'}
           </div>
         </div>
       </div>
@@ -232,7 +236,7 @@ export default function RestaurantWasteLogsPage() {
           <input
             type="text"
             className="form-input"
-            placeholder="Cari menu masakan, nomor pesanan, atau alasan pembatalan..."
+            placeholder={locale === 'id' ? 'Cari menu masakan, nomor pesanan, atau alasan pembatalan...' : 'Search item, order number, or void reason...'}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -243,7 +247,7 @@ export default function RestaurantWasteLogsPage() {
           className="btn btn-secondary btn-sm"
           onClick={() => fetchWasteLogs(selectedOutletId)}
         >
-          🔄 Segarkan Data
+          🔄 {locale === 'id' ? 'Segarkan Data' : 'Refresh'}
         </button>
       </div>
 
@@ -253,26 +257,26 @@ export default function RestaurantWasteLogsPage() {
           <table className="table" style={{ width: '100%' }}>
             <thead>
               <tr>
-                <th>Waktu & Tanggal</th>
-                <th>Menu Masakan (Produk)</th>
-                <th>Cabang / Gudang</th>
-                <th style={{ textAlign: 'center' }}>Jumlah Porsi</th>
-                <th style={{ textAlign: 'right' }}>Estimasi HPP (Rp)</th>
-                <th>Alasan Pembatalan / Pembuangan</th>
-                <th>Dicatat Oleh</th>
+                <th>{locale === 'id' ? 'Waktu & Tanggal' : 'Date & Time'}</th>
+                <th>{locale === 'id' ? 'Menu Masakan (Produk)' : 'Dish / Item'}</th>
+                <th>{locale === 'id' ? 'Cabang / Gudang' : 'Outlet / Warehouse'}</th>
+                <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Jumlah Porsi' : 'Portion Qty'}</th>
+                <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Estimasi HPP (Rp)' : 'Estimated Cost (Rp)'}</th>
+                <th>{locale === 'id' ? 'Alasan Pembatalan / Pembuangan' : 'Reason / Note'}</th>
+                <th>{locale === 'id' ? 'Dicatat Oleh' : 'Logged By'}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
                   <td colSpan={7} style={{ padding: '36px', textAlign: 'center', color: 'var(--text-secondary)' }}>
-                    Memuat data log limbah dapur...
+                    {locale === 'id' ? 'Memuat data log limbah dapur...' : 'Loading food waste records...'}
                   </td>
                 </tr>
               ) : paginatedItems.length === 0 ? (
                 <tr>
                   <td colSpan={7} style={{ padding: '36px', textAlign: 'center', color: 'var(--text-secondary)' }}>
-                    Tidak ada catatan limbah dapur yang ditemukan.
+                    {locale === 'id' ? 'Tidak ada catatan limbah dapur yang ditemukan.' : 'No food waste records found.'}
                   </td>
                 </tr>
               ) : (

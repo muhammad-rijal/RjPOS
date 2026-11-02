@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { ModalPortal } from '@/components/common/Modal';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
+import { ActionMenu } from '@/components/common/ActionMenu';
 import { Pagination } from '@/components/common/Pagination';
 
 interface LoyaltyConfig {
@@ -557,18 +558,21 @@ export default function LoyaltyPage() {
                           {t.isDefault ? <span className="badge badge-success">Default Tier</span> : '-'}
                         </td>
                         <td style={{ textAlign: 'center' }}>
-                          <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
-                            <button className="btn btn-ghost btn-sm" onClick={() => openEditTierModal(t)}>
-                              Edit
-                            </button>
-                            <button
-                              className="btn btn-ghost btn-sm"
-                              style={{ color: 'var(--color-danger)' }}
-                              onClick={() => handleDeleteTier(t)}
-                            >
-                              Hapus
-                            </button>
-                          </div>
+                          <ActionMenu
+                            items={[
+                              {
+                                label: locale === 'id' ? 'Edit Tier' : 'Edit Tier',
+                                icon: '✏️',
+                                onClick: () => openEditTierModal(t),
+                              },
+                              {
+                                label: locale === 'id' ? 'Hapus Tier' : 'Delete Tier',
+                                icon: '🗑️',
+                                variant: 'danger',
+                                onClick: () => handleDeleteTier(t),
+                              },
+                            ]}
+                          />
                         </td>
                       </tr>
                     ))

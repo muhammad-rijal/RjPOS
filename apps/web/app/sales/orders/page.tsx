@@ -320,7 +320,7 @@ function SalesOrdersContent() {
 
   const openCreateModal = async () => {
     if (activeOutlet && activeOutlet.id === 'ALL') {
-      showNotification('error', 'Silakan pilih cabang outlet spesifik pada header (bukan Semua Outlet) sebelum membuat pesanan penjualan direct.');
+      showNotification('error', locale === 'id' ? 'Silakan pilih cabang outlet spesifik pada header (bukan Semua Outlet) sebelum membuat pesanan penjualan direct.' : 'Please select a specific outlet branch in header before creating direct sales orders.');
       return;
     }
     setCreateModalOpen(true);
@@ -443,7 +443,7 @@ function SalesOrdersContent() {
   const handleCreateDirectOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formOutletId || !formWarehouseId) {
-      showNotification('error', 'Pilih Outlet dan Gudang terlebih dahulu');
+      showNotification('error', locale === 'id' ? 'Pilih Outlet dan Gudang terlebih dahulu' : 'Please select Outlet and Warehouse first');
       return;
     }
 
@@ -454,7 +454,7 @@ function SalesOrdersContent() {
     });
     if (missingVariantLine) {
       const prod = products.find((p) => p.id === missingVariantLine.productId);
-      showNotification('error', `Harap pilih varian untuk produk "${prod?.name || 'terpilih'}". Produk dengan varian wajib memilih varian.`);
+      showNotification('error', locale === 'id' ? `Harap pilih varian untuk produk "${prod?.name || 'terpilih'}". Produk dengan varian wajib memilih varian.` : `Please select variant for "${prod?.name || 'selected'}".`);
       return;
     }
 
@@ -475,7 +475,7 @@ function SalesOrdersContent() {
       });
 
     if (validLines.length === 0) {
-      showNotification('error', 'Tambahkan minimal 1 barang penjualan dengan quantity > 0');
+      showNotification('error', locale === 'id' ? 'Tambahkan minimal 1 barang penjualan dengan quantity > 0' : 'Add at least 1 sales item with quantity > 0');
       return;
     }
 
@@ -492,7 +492,7 @@ function SalesOrdersContent() {
       }
       if (formOrderMode === 'TOP_ORDER') {
         if (!formCustomerId) {
-          showNotification('error', 'Pilih Pelanggan untuk Pesanan Penjualan TOP');
+          showNotification('error', locale === 'id' ? 'Pilih Pelanggan untuk Pesanan Penjualan TOP' : 'Please select Customer for TOP Sales Order');
           setSubmittingDirectOrder(false);
           return;
         }
@@ -504,7 +504,7 @@ function SalesOrdersContent() {
           notes: formOrderNotes || `Pesanan Penjualan TOP (${formTOP})`,
           lines: validLines,
         });
-        showNotification('success', 'Pesanan Penjualan TOP berhasil dibuat! Pesanan siap dikonsolidasikan & difakturkan pada menu Faktur Penjualan.');
+        showNotification('success', locale === 'id' ? 'Pesanan Penjualan TOP berhasil dibuat! Pesanan siap dikonsolidasikan & difakturkan pada menu Faktur Penjualan.' : 'TOP Sales Order created successfully! Ready for invoicing.');
       } else {
         await api.post('/pos/invoices', {
           outletId: formOutletId,
@@ -512,10 +512,10 @@ function SalesOrdersContent() {
           customerId: formCustomerId || undefined,
           termsOfPayment: 'CASH',
           paidAmount: totals.total,
-          notes: formOrderNotes || 'Penjualan Direct Tunai (Lunas)',
+          notes: formOrderNotes || (locale === 'id' ? 'Penjualan Direct Tunai (Lunas)' : 'Direct Cash Sale (Paid)'),
           lines: validLines,
         });
-        showNotification('success', 'Penjualan direct tunai & faktur lunas berhasil diterbitkan!');
+        showNotification('success', locale === 'id' ? 'Penjualan direct tunai & faktur lunas berhasil diterbitkan!' : 'Direct sale & paid invoice generated successfully!');
       }
 
       setCreateModalOpen(false);
@@ -524,7 +524,7 @@ function SalesOrdersContent() {
       await loadOrders();
 
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal memproses pesanan penjualan');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal memproses pesanan penjualan' : 'Failed to process sales order'));
     } finally {
       setSubmittingDirectOrder(false);
     }
@@ -579,7 +579,7 @@ function SalesOrdersContent() {
         (full.returns && full.returns.length > 0) ||
         relatedReturns.length > 0
       ) {
-        showNotification('error', 'Transaksi yang telah memiliki riwayat retur atau status REFUNDED / VOIDED tidak dapat dibatalkan (VOID).');
+        showNotification('error', locale === 'id' ? 'Transaksi yang telah memiliki riwayat retur atau status REFUNDED / VOIDED tidak dapat dibatalkan (VOID).' : 'Orders with return history or REFUNDED/VOIDED status cannot be voided.');
         return;
       }
       setSelectedOrder(full);
@@ -596,7 +596,7 @@ function SalesOrdersContent() {
       const rec = await api.get<any>(`/pos/orders/${orderId}/receipt`);
       setReceiptData(rec);
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal memuat struk kasir');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal memuat struk kasir' : 'Failed to load receipt'));
     } finally {
       setReceiptLoading(false);
     }
@@ -610,7 +610,7 @@ function SalesOrdersContent() {
       return;
     }
     if (supervisors.length > 0 && !voidSupervisorUserId) {
-      showNotification('error', 'Pilih User Supervisor yang memberikan otorisasi');
+      showNotification('error', locale === 'id' ? 'Pilih User Supervisor yang memberikan otorisasi' : 'Select Authorizing Supervisor');
       return;
     }
     setVoiding(true);
@@ -642,17 +642,17 @@ function SalesOrdersContent() {
       .map(([salesOrderLineId, quantity]) => ({ salesOrderLineId, quantity }));
 
     if (linesToReturn.length === 0) {
-      showNotification('error', 'Pilih minimal 1 barang dengan jumlah retur > 0');
+      showNotification('error', locale === 'id' ? 'Pilih minimal 1 barang dengan jumlah retur > 0' : 'Select at least 1 item with return qty > 0');
       return;
     }
 
     if (!returnReason.trim() || !returnSupervisorPin.trim()) {
-      showNotification('error', 'Alasan Retur dan PIN Supervisor wajib diisi');
+      showNotification('error', locale === 'id' ? 'Alasan Retur dan PIN Supervisor wajib diisi' : 'Return Reason and Supervisor PIN are required');
       return;
     }
 
     if (supervisors.length > 0 && !returnSupervisorUserId) {
-      showNotification('error', 'Pilih User Supervisor yang memberikan otorisasi');
+      showNotification('error', locale === 'id' ? 'Pilih User Supervisor yang memberikan otorisasi' : 'Select Authorizing Supervisor');
       return;
     }
 
@@ -680,7 +680,7 @@ function SalesOrdersContent() {
       setSelectedOrder(null);
       await Promise.all([loadOrders(), loadReturns()]);
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal memproses retur penjualan');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal memproses retur penjualan' : 'Failed to process sales return'));
     } finally {
       setReturning(false);
     }
@@ -1352,11 +1352,11 @@ function SalesOrdersContent() {
                 {totalOrderRefund > 0 && (
                   <div className="alert alert-warning" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px' }}>
                     <div>
-                      <strong>⚠️ Catatan Retur Barang & Refund:</strong>
-                      <div>Transaksi ini telah mengalami retur barang sebanyak {selectedOrder.returns?.flatMap((r: any) => r.lines || []).reduce((s: number, l: any) => s + (l.quantity || 0), 0)} unit senilai <strong>{fmtCurrency(totalOrderRefund)}</strong> (termasuk pajak).</div>
+                      <strong>⚠️ {locale === 'id' ? 'Catatan Retur Barang & Refund:' : 'Item Return & Refund Notice:'}</strong>
+                      <div>{locale === 'id' ? `Transaksi ini telah mengalami retur barang sebanyak ${selectedOrder.returns?.flatMap((r: any) => r.lines || []).reduce((s: number, l: any) => s + (l.quantity || 0), 0)} unit senilai ` : `This order has refunded `}<strong>{fmtCurrency(totalOrderRefund)}</strong> {locale === 'id' ? '(termasuk pajak).' : `for ${selectedOrder.returns?.flatMap((r: any) => r.lines || []).reduce((s: number, l: any) => s + (l.quantity || 0), 0)} units (inc. tax).`}</div>
                     </div>
                     <div style={{ textAlign: 'right', whiteSpace: 'nowrap', marginLeft: '12px' }}>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Net Penjualan Bersih:</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Net Penjualan Bersih:' : 'Net Sales Amount:'}</div>
                       <strong style={{ fontSize: '16px', color: 'var(--brand-ocean)' }}>{fmtCurrency(netOrderTotal)}</strong>
                     </div>
                   </div>
@@ -1414,7 +1414,7 @@ function SalesOrdersContent() {
                     )}
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Total Diskon & Promo</div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Total Diskon & Promo' : 'Total Discounts & Promos'}</div>
                     {isFullyReturned || isPartiallyReturned || totalOrderRefund > 0 ? (
                       <div>
                         {(selectedOrder.discountAmount || 0) > 0 && (
@@ -1465,7 +1465,7 @@ function SalesOrdersContent() {
                     {totalOrderRefund > 0 && (
                       <div>
                         <div style={{ fontSize: '12px', color: 'var(--brand-ocean)', fontWeight: 700 }}>Net: {fmtCurrency(netOrderTotal)}</div>
-                        <div style={{ fontSize: '10.5px', color: 'var(--color-danger)', fontWeight: 600 }}>(-{fmtCurrency(totalOrderRefund)} Retur)</div>
+                        <div style={{ fontSize: '10.5px', color: 'var(--color-danger)', fontWeight: 600 }}>(-{fmtCurrency(totalOrderRefund)} {locale === 'id' ? 'Retur' : 'Refund'})</div>
                       </div>
                     )}
                   </div>
@@ -1780,7 +1780,7 @@ function SalesOrdersContent() {
                                   border: hasPartialReturn && inv.status === 'PAID' ? '1px solid rgba(245, 158, 11, 0.3)' : undefined,
                                   fontWeight: 600,
                                 }}>
-                                  {hasPartialReturn && inv.status === 'PAID' ? 'PARTIAL RETUR (LUNAS)' : inv.status}
+                                  {hasPartialReturn && inv.status === 'PAID' ? (locale === 'id' ? 'PARTIAL RETUR (LUNAS)' : 'PARTIAL REFUND (PAID)') : inv.status}
                                 </span>
                               </td>
                               <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
@@ -1944,7 +1944,7 @@ function SalesOrdersContent() {
                       onClick={() => openReceipt(selectedOrder.id)}
                       style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                     >
-                      <span>🖨️</span> <span>Cetak Struk</span>
+                      <span>🖨️</span> <span>{locale === 'id' ? 'Cetak Struk' : 'Print Receipt'}</span>
                     </button>
                     <button
                       type="button"
@@ -2074,7 +2074,7 @@ function SalesOrdersContent() {
                       <>
                         <SearchableSelect
                           options={[
-                            ...(formOrderMode === 'DIRECT_CASH' ? [{ value: '', label: '👤 Pelanggan Umum / Walk-in', subLabel: 'Penjualan Langsung Non-Member' }] : []),
+                            ...(formOrderMode === 'DIRECT_CASH' ? [{ value: '', label: locale === 'id' ? '👤 Pelanggan Umum / Walk-in' : '👤 Walk-in / General Customer', subLabel: locale === 'id' ? 'Penjualan Langsung Non-Member' : 'Direct Non-Member Sale' }] : []),
                             ...displayedCustomers.map((c) => {
                               const isBlocked = c.status === 'BLOCKED';
                               return {
@@ -2105,7 +2105,7 @@ function SalesOrdersContent() {
                             }
                           }}
                           placeholder={formOrderMode === 'TOP_ORDER' ? (topCustomers.length > 0 ? '-- Pilih Pelanggan TOP Berizin Kredit --' : '-- Tidak ada pelanggan dengan izin TOP --') : '-- Pelanggan Umum / Pilih Pelanggan --'}
-                          searchPlaceholder="Cari nama atau no. telepon pelanggan..."
+                          searchPlaceholder={locale === 'id' ? "Cari nama atau no. telepon pelanggan..." : "Search customer name or phone..."}
                         />
                         {formCustomerId && (() => {
                           const chosen = customers.find((c) => c.id === formCustomerId);
@@ -2232,8 +2232,8 @@ function SalesOrdersContent() {
                                 })}
                                 value={line.productId}
                                 onChange={(prodId) => handleProductChange(idx, prodId)}
-                                placeholder="-- Cari Nama / SKU Produk --"
-                                searchPlaceholder="Cari nama produk, SKU..."
+                                placeholder={locale === 'id' ? "-- Cari Nama / SKU Produk --" : "-- Search Product Name / SKU --"}
+                                searchPlaceholder={locale === 'id' ? "Cari nama produk, SKU..." : "Search product name, SKU..."}
                                 required
                               />
                               {line.productId && (() => {
@@ -2257,7 +2257,7 @@ function SalesOrdersContent() {
                                           backgroundColor: !line.variantId ? 'rgba(239, 68, 68, 0.05)' : undefined,
                                         }}
                                       >
-                                        <option value="">-- Wajib Pilih Varian --</option>
+                                        <option value="">{locale === 'id' ? "-- Wajib Pilih Varian --" : "-- Select Required Variant --"}</option>
                                         {p.variants.map((v: any) => {
                                           const combo = v.combinations?.map((c: any) => c.attributeValue?.name).filter(Boolean).join(' / ');
                                           const attrStr = combo || (v.attributeValues || [])
@@ -2444,7 +2444,7 @@ function SalesOrdersContent() {
                         <div style={{ fontSize: '13px', fontWeight: 800, fontFamily: 'var(--font-mono)', marginTop: '2px' }}>{fmtCurrency(totals.grossSubtotal)}</div>
                       </div>
                       <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '6px', padding: '8px 12px' }}>
-                        <div style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 700 }}>TOTAL DISKON</div>
+                        <div style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 700 }}>{locale === 'id' ? 'TOTAL DISKON' : 'TOTAL DISCOUNT'}</div>
                         <div style={{ fontSize: '13px', fontWeight: 800, fontFamily: 'var(--font-mono)', color: 'var(--color-warning)', marginTop: '2px' }}>
                           {totals.totalDiscount > 0 ? `-${fmtCurrency(totals.totalDiscount)}` : 'Rp 0'}
                         </div>
@@ -2456,7 +2456,7 @@ function SalesOrdersContent() {
                         </div>
                       </div>
                       <div style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '6px', padding: '8px 12px' }}>
-                        <div style={{ fontSize: '10px', color: 'var(--color-success)', fontWeight: 700 }}>GRAND TOTAL PENJUALAN</div>
+                        <div style={{ fontSize: '10px', color: 'var(--color-success)', fontWeight: 700 }}>{locale === 'id' ? 'GRAND TOTAL PENJUALAN' : 'GRAND TOTAL SALES'}</div>
                         <div style={{ fontSize: '15px', fontWeight: 800, fontFamily: 'var(--font-mono)', color: 'var(--color-success)', marginTop: '2px' }}>{fmtCurrency(totals.total)}</div>
                       </div>
                     </div>
@@ -2466,7 +2466,7 @@ function SalesOrdersContent() {
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-color)', paddingTop: '12px' }}>
                 <div>
-                  <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Total Penjualan</div>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Total Penjualan' : 'Total Sales'}</div>
                   <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
                     {fmtCurrency(calculateDirectTotal().total)}
                   </div>
@@ -2505,7 +2505,7 @@ function SalesOrdersContent() {
               <div style={{ fontSize: '12.5px', marginBottom: '16px', display: 'flex', gap: '10px', alignItems: 'flex-start', background: 'rgba(56, 189, 248, 0.08)', border: '1px solid rgba(56, 189, 248, 0.25)', borderRadius: '8px', padding: '12px' }}>
                 <span style={{ fontSize: '16px', lineHeight: 1 }}>ℹ️</span>
                 <div style={{ color: 'var(--text-main, #334155)' }}>
-                  <strong>Integrasi Faktur & Nota Kredit Otomatis:</strong> Pesanan ini terhubung dengan Faktur Penjualan (No. Faktur: <strong>{selectedOrder.invoices.map((inv) => inv.invoiceNumber).join(', ')}</strong>). Sistem akan <em>secara otomatis menerbitkan Nota Kredit (Credit Note)</em> dan menyesuaikan saldo piutang/kas serta mengembalikan stok barang ke gudang saat Anda mengonfirmasi retur ini.
+                  {locale === 'id' ? <><strong>Integrasi Faktur & Nota Kredit Otomatis:</strong> Pesanan ini terhubung dengan Faktur Penjualan (No. Faktur: <strong>{selectedOrder.invoices.map((inv) => inv.invoiceNumber).join(', ')}</strong>). Sistem akan <em>secara otomatis menerbitkan Nota Kredit (Credit Note)</em> dan menyesuaikan saldo piutang/kas serta mengembalikan stok barang ke gudang saat Anda mengonfirmasi retur ini.</> : <><strong>Automatic Invoice & Credit Note Integration:</strong> This order is linked to Sales Invoice #{' '}<strong>{selectedOrder.invoices.map((inv) => inv.invoiceNumber).join(', ')}</strong>. The system will <em>automatically issue a Credit Note</em>, adjust accounts receivable/cash, and return stock to warehouse upon return confirmation.</>}
                 </div>
               </div>
             )}
@@ -2677,7 +2677,7 @@ function SalesOrdersContent() {
 
                           {currentQty > 0 && (
                             <div style={{ textAlign: 'right', minWidth: '100px' }}>
-                              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Subtotal Retur:</div>
+                              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Subtotal Retur:' : 'Return Subtotal:'}</div>
                               <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-warning)' }}>
                                 {fmtCurrency(itemRefundAmount)}
                               </div>
@@ -2737,7 +2737,7 @@ function SalesOrdersContent() {
                       </>
                     )}
                   </optgroup>
-                  <optgroup label="Saldo Kredit Pelanggan">
+                  <optgroup label={locale === 'id' ? "Saldo Kredit Pelanggan" : "Customer Credit Balance"}>
                     <option value="CREDIT_NOTE">🎫 Nota Kredit / Deposit Pelanggan (Credit Note)</option>
                   </optgroup>
                 </select>
@@ -2811,25 +2811,26 @@ function SalesOrdersContent() {
       {/* Receipt Modal */}
       <ModalPortal isOpen={receiptModalOpen} onClose={() => setReceiptModalOpen(false)}>
         <div className="card" style={{ maxWidth: '440px', width: '100%', padding: '24px', boxShadow: 'var(--shadow-xl)' }} onClick={(e) => e.stopPropagation()}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-            <h3 style={{ fontSize: '16px', fontWeight: 700 }}>Pratinjau Struk Kasir</h3>
+          <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+            <h3 style={{ fontSize: '16px', fontWeight: 700 }}>{locale === 'id' ? 'Pratinjau Struk Kasir' : 'Receipt Preview'}</h3>
             <button className="btn btn-ghost" onClick={() => setReceiptModalOpen(false)}>✕</button>
           </div>
 
           {receiptLoading ? (
-            <div style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)' }}>Memformat struk...</div>
+            <div style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Memformat struk...' : 'Formatting receipt...'}</div>
           ) : receiptData && (
-            <div id="receipt-thermal-print" style={{
+            <div id="receipt-thermal-print" className="printable-thermal" style={{
               fontFamily: 'var(--font-mono, monospace)',
               fontSize: '12px',
-              backgroundColor: 'var(--bg-secondary)',
+              backgroundColor: '#ffffff', /* printable thermal receipt */
+              color: '#000000',
               padding: '18px 16px',
               borderRadius: '6px',
               whiteSpace: 'pre-wrap',
               lineHeight: 1.4,
               maxHeight: '65vh',
               overflowY: 'auto',
-              border: '1px dashed var(--border-color)',
+              border: '1px dashed #cbd5e1',
             }}>
               {receiptData.metadata?.copyLabel && (
                 <div style={{ textAlign: 'center', fontWeight: 700, fontSize: '11px', border: '1px solid var(--border-color)', padding: '2px 6px', marginBottom: '8px', borderRadius: '4px' }}>
@@ -3002,7 +3003,7 @@ function SalesOrdersContent() {
                 </div>
                 {(Number(receiptData.financials?.totalDiscount ?? receiptData.discount ?? 0)) > 0 && (
                   <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-danger)' }}>
-                    <span>Diskon:</span>
+                    <span>{locale === 'id' ? 'Diskon:' : 'Discount:'}</span>
                     <span>-{fmtCurrency(receiptData.financials?.totalDiscount ?? receiptData.discount)}</span>
                   </div>
                 )}
@@ -3051,7 +3052,7 @@ function SalesOrdersContent() {
                 {(Number(receiptData.financials?.totalRefund ?? 0)) > 0 && (
                   <>
                     <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--color-danger)', fontWeight: 600 }}>
-                      <span>💸 Refund Retur (Uang Kembali):</span>
+                      <span>💸 {locale === 'id' ? 'Refund Retur (Uang Kembali):' : 'Return Refund (Money Back):'}</span>
                       <span>-{fmtCurrency(receiptData.financials?.totalRefund)}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--brand-ocean)', fontWeight: 600 }}>
@@ -3076,7 +3077,7 @@ function SalesOrdersContent() {
             </div>
           )}
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px' }}>
+          <div className="no-print" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px' }}>
             <button className="btn btn-ghost" onClick={() => setReceiptModalOpen(false)}>{t('common.close')}</button>
             <button className="btn btn-primary" onClick={handleDirectPrintReceipt}>{locale === 'id' ? '🖨️ Cetak Printer Termal' : '🖨️ Print Thermal Receipt'}</button>
           </div>
@@ -3186,7 +3187,7 @@ function SalesOrdersContent() {
                   <strong style={{ fontFamily: 'var(--font-mono)' }}>{selectedReturn.salesOrder?.orderNumber || '-'}</strong>
                 </div>
                 <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Waktu Retur</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Waktu Retur' : 'Return Time'}</div>
                   <strong>{fmtDate(selectedReturn.createdAt)}</strong>
                 </div>
                 <div>
@@ -3217,7 +3218,7 @@ function SalesOrdersContent() {
                   <strong>{selectedReturn.authorizedBySupervisor?.displayName || selectedReturn.authorizedBySupervisor?.email || 'Supervisor'}</strong>
                 </div>
                 <div style={{ gridColumn: '1 / -1' }}>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Alasan Retur</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Alasan Retur' : 'Return Reason'}</div>
                   <strong style={{ color: 'var(--text-main)' }}>{selectedReturn.reason || 'Tidak ada alasan dicatat'}</strong>
                 </div>
               </div>
@@ -3295,8 +3296,9 @@ function SalesOrdersContent() {
 }
 
 export default function SalesOrdersPage() {
+  const { locale } = useI18n();
   return (
-    <Suspense fallback={<div style={{ padding: '24px', color: 'var(--text-muted)' }}>Memuat Riwayat Penjualan...</div>}>
+    <Suspense fallback={<div style={{ padding: '24px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Memuat Riwayat Penjualan...' : 'Loading Sales History...'}</div>}>
       <SalesOrdersContent />
     </Suspense>
   );

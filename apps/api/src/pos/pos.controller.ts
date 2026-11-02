@@ -24,6 +24,7 @@ import { PermissionsGuard } from '../auth/permissions.guard';
 import { RequirePermissions } from '../auth/require-permissions.decorator';
 import {
   sendEscPosToNetworkPrinter,
+  pingNetworkPrinter,
   buildTestSlipEscPos,
 } from '../common/network-printer.util';
 import {
@@ -825,6 +826,30 @@ export class PosController {
       page: page ? parseInt(page, 10) : undefined,
       limit: limit ? parseInt(limit, 10) : undefined,
     });
+  }
+
+  @Post('hardware/network-ping')
+  @ApiOperation({ summary: 'Probe TCP connection to a WiFi/LAN thermal printer without printing' })
+  @ApiBody({ type: PosNetworkPrintDto })
+  async networkPing(@Req() _req: AuthenticatedRequest, @Body() dto: PosNetworkPrintDto) {
+    if (!dto.printerIp) {
+      throw new BadRequestException('Alamat IP printer harus diisi.');
+    }
+    const result = await pingNetworkPrinter({
+      ip: dto.printerIp,
+      port: dto.printerPort || 9100,
+      timeoutMs: 2500,
+    });
+    if (!result.success) {
+      throw new BadRequestException(
+        result.error || `Printer offline atau tidak dapat dihubungi di ${dto.printerIp}:${dto.printerPort || 9100}`,
+      );
+    }
+    return {
+      success: true,
+      message: `Printer ${dto.printerIp}:${dto.printerPort || 9100} terhubung normal (${result.durationMs}ms)`,
+      durationMs: result.durationMs,
+    };
   }
 
   @Post('hardware/network-print')

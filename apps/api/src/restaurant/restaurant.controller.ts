@@ -382,6 +382,17 @@ export class RestaurantController {
     );
   }
 
+  @Post('stations/:id/ping')
+  @RequirePermissions('restaurant.stations.manage')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Probe TCP socket connection to station network printer without printing' })
+  pingStation(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
+    return this.restaurantService.pingStation(
+      request.user.organizationId,
+      id,
+    );
+  }
+
   @Post('stations/:id/test-print')
   @RequirePermissions('restaurant.stations.manage')
   @UseGuards(PermissionsGuard)

@@ -5,6 +5,7 @@ import { useAuth } from '@/lib/auth-context';
 import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
+import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
@@ -69,6 +70,23 @@ export default function StockOpnamePage() {
   const [activeSession, setActiveSession] = useState<StockOpnameSession | null>(null);
   const [editingOpnameId, setEditingOpnameId] = useState<string | null>(null);
   const [editingOpnameNumber, setEditingOpnameNumber] = useState<string>('');
+  const [cancelSessionTarget, setCancelSessionTarget] = useState<StockOpnameSession | null>(null);
+  const [cancellingSession, setCancellingSession] = useState(false);
+
+  const handleConfirmCancelSession = async () => {
+    if (!cancelSessionTarget) return;
+    setCancellingSession(true);
+    try {
+      await api.delete(`/inventory/opnames/${cancelSessionTarget.id}`);
+      showToast('success', locale === 'id' ? 'Sesi opname berhasil dihapus' : 'Opname session deleted');
+      setCancelSessionTarget(null);
+      fetchOpnameData();
+    } catch (err: any) {
+      showToast('error', err.message || (locale === 'id' ? 'Gagal menghapus sesi opname' : 'Failed to delete opname session'));
+    } finally {
+      setCancellingSession(false);
+    }
+  };
   
   // Form State for new/active opname (Outlet -> Warehouse Hierarchy)
   const [targetOutletId, setTargetOutletId] = useState('');
@@ -1472,16 +1490,8 @@ export default function StockOpnamePage() {
                               {
                                 label: locale === 'id' ? '🗑️ Batalkan Sesi Opname' : '🗑️ Cancel Opname Session',
                                 icon: '🗑️',
-                                onClick: async () => {
-                                  if (confirm(locale === 'id' ? `Yakin ingin membatalkan sesi opname ${session.opnameNumber}?` : `Delete opname session ${session.opnameNumber}?`)) {
-                                    try {
-                                      await api.delete(`/inventory/opnames/${session.id}`);
-                                      showToast('success', locale === 'id' ? 'Sesi opname berhasil dihapus' : 'Opname session deleted');
-                                      fetchOpnameData();
-                                    } catch (err: any) {
-                                      showToast('error', err.message || 'Gagal menghapus sesi opname');
-                                    }
-                                  }
+                                onClick: () => {
+                                  setCancelSessionTarget(session);
                                 },
                               },
                             ]
@@ -2804,6 +2814,27 @@ export default function StockOpnamePage() {
           </div>
         </div>
       </ModalPortal>
+
+      {/* Confirmation Modal for Cancelling Stock Opname Session */}
+      <ConfirmationModal
+        isOpen={Boolean(cancelSessionTarget)}
+        title={
+          locale === 'id'
+            ? `Batalkan Sesi Opname ${cancelSessionTarget?.opnameNumber}?`
+            : `Cancel Opname Session ${cancelSessionTarget?.opnameNumber}?`
+        }
+        description={
+          locale === 'id'
+            ? `Sesi opname ${cancelSessionTarget?.opnameNumber} akan dihapus secara permanen beserta data hitung fisik yang belum direkonsiliasi. Tindakan ini tidak dapat dibatalkan.`
+            : `Opname session ${cancelSessionTarget?.opnameNumber} will be permanently removed along with unreconciled count lines. This action cannot be undone.`
+        }
+        confirmLabel={locale === 'id' ? 'Ya, Batalkan Sesi' : 'Yes, Delete Session'}
+        cancelLabel={locale === 'id' ? 'Kembali' : 'Back'}
+        variant="danger"
+        isLoading={cancellingSession}
+        onConfirm={handleConfirmCancelSession}
+        onClose={() => setCancelSessionTarget(null)}
+      />
     </div>
   );
 }

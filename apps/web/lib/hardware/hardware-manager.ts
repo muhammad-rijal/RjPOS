@@ -1,5 +1,11 @@
 // Hardware Connection Manager: WebUSB, Web Bluetooth, Web Serial & Fallback Printer Drivers
-import { EscPosEncoder, ReceiptData, TableRunnerSlipData } from './escpos-encoder';
+import {
+  EscPosEncoder,
+  ReceiptData,
+  TableRunnerSlipData,
+  KitchenStationTicketData,
+  GuestCheckBillData,
+} from './escpos-encoder';
 import { soundSynthesizer } from './sound-synthesizer';
 
 export type PrinterConnectionType = 'WEB_USB' | 'WEB_BLUETOOTH' | 'WEB_SERIAL' | 'NETWORK_WIFI' | 'SYSTEM_DIALOG';
@@ -548,6 +554,203 @@ class HardwareManager {
     }
 
     return this.sendRawBytes(bytes);
+  }
+
+  /**
+   * Test Connection without printing (Zero paper waste)
+   */
+  public async testConnection(customIp?: string, customPort?: number): Promise<{ success: boolean; message?: string; latencyMs?: number; error?: string }> {
+    const connType = this.settings.connectionType;
+
+    if (connType === 'SYSTEM_DIALOG') {
+      return { success: true, message: 'Browser Print Dialog aktif dan siap digunakan.' };
+    }
+
+    if (connType === 'WEB_USB') {
+      if (this.usbDevice && this.usbDevice.opened) {
+        return { success: true, message: `Thermal Printer USB (${this.usbDevice.productName || 'USB Thermal'}) terhubung dan aktif.` };
+      }
+      return { success: false, error: 'Thermal Printer USB belum terhubung. Silakan klik Sambungkan USB.' };
+    }
+
+    if (connType === 'WEB_BLUETOOTH') {
+      if (this.btDevice && this.btDevice.gatt && this.btDevice.gatt.connected) {
+        return { success: true, message: `Thermal Printer Bluetooth (${this.btDevice.name || 'BT Printer'}) terhubung dan aktif.` };
+      }
+      return { success: false, error: 'Thermal Printer Bluetooth tidak terhubung. Silakan pasangkan perangkat Bluetooth.' };
+    }
+
+    if (connType === 'WEB_SERIAL') {
+      if (this.serialPort && this.serialPort.readable) {
+        return { success: true, message: 'Thermal Printer Serial COM terhubung dan siap.' };
+      }
+      return { success: false, error: 'Port Serial COM belum terhubung. Silakan klik Sambungkan Serial COM.' };
+    }
+
+    if (connType === 'NETWORK_WIFI') {
+      const ip = customIp || this.settings.networkPrinterIp;
+      const port = customPort || this.settings.networkPrinterPort || 9100;
+      if (!ip) {
+        return { success: false, error: 'Alamat IP Printer belum diisi.' };
+      }
+      try {
+        const res = await fetch('/api/pos/hardware/network-ping', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(typeof window !== 'undefined' && localStorage.getItem('rjpos_token')
+              ? { Authorization: `Bearer ${localStorage.getItem('rjpos_token')}` }
+              : {}),
+          },
+          body: JSON.stringify({ printerIp: ip, printerPort: port }),
+        });
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error(json.message || 'Gagal menghubungi printer WiFi/LAN.');
+        }
+        return {
+          success: true,
+          message: json.message || `Printer ${ip}:${port} merespons normal`,
+          latencyMs: json.durationMs,
+        };
+      } catch (err: any) {
+        return { success: false, error: err.message };
+      }
+    }
+
+    return { success: true, message: 'Printer siap digunakan.' };
+  }
+
+  /**
+   * Test connection to a specific kitchen station's printer
+   */
+  public async testStationConnection(station: {
+    id?: string;
+    name?: string;
+    printerIp?: string | null;
+    printerPort?: number | null;
+    printerInterface?: string | null;
+  }): Promise<{ success: boolean; message?: string; latencyMs?: number; error?: string }> {
+    const ip = station.printerIp?.trim();
+    const port = station.printerPort || 9100;
+
+    if (!ip) {
+      if (station.printerInterface === 'SYSTEM_DIALOG' || !station.printerInterface) {
+        return { success: true, message: `Stasiun ${station.name || ''} menggunakan Dialog Browser Standar.` };
+      }
+      return { success: false, error: 'Stasiun belum memiliki konfigurasi Alamat IP Printer.' };
+    }
+
+    try {
+      if (station.id) {
+        const res = await fetch(`/api/restaurant/stations/${station.id}/ping`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(typeof window !== 'undefined' && localStorage.getItem('rjpos_token')
+              ? { Authorization: `Bearer ${localStorage.getItem('rjpos_token')}` }
+              : {}),
+          },
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.message || 'Printer stasiun offline.');
+        return { success: true, message: json.message, latencyMs: json.durationMs };
+      } else {
+        const res = await fetch('/api/pos/hardware/network-ping', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(typeof window !== 'undefined' && localStorage.getItem('rjpos_token')
+              ? { Authorization: `Bearer ${localStorage.getItem('rjpos_token')}` }
+              : {}),
+          },
+          body: JSON.stringify({ printerIp: ip, printerPort: port }),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.message || 'Printer stasiun offline.');
+        return { success: true, message: json.message, latencyMs: json.durationMs };
+      }
+    } catch (err: any) {
+      return { success: false, error: err.message };
+    }
+  }
+
+  /**
+   * Print Kitchen Station Ticket (Orders routed to specific kitchen station)
+   */
+  public async printKitchenStationTicket(
+    station: {
+      name?: string;
+      printerIp?: string | null;
+      printerPort?: number | null;
+      printerInterface?: string | null;
+      printerPaperWidth?: number | null;
+    },
+    ticketData: KitchenStationTicketData
+  ): Promise<{ success: boolean; usedFallback?: boolean; error?: string }> {
+    const paperWidth = (ticketData.paperWidth || station.printerPaperWidth === 58 ? 58 : 80) as (58 | 80);
+    const encoder = new EscPosEncoder(paperWidth);
+    encoder.buildKitchenStationTicket(ticketData);
+    const bytes = encoder.getBytes();
+
+    // 1. If station has Network IP printer
+    if (station.printerIp && (station.printerInterface === 'NETWORK_WIFI' || !station.printerInterface)) {
+      try {
+        let binaryString = '';
+        for (let i = 0; i < bytes.length; i++) {
+          const byte = bytes[i];
+          if (byte !== undefined) binaryString += String.fromCharCode(byte);
+        }
+        const base64Data = btoa(binaryString);
+
+        const res = await fetch('/api/pos/hardware/network-print', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(typeof window !== 'undefined' && localStorage.getItem('rjpos_token')
+              ? { Authorization: `Bearer ${localStorage.getItem('rjpos_token')}` }
+              : {}),
+          },
+          body: JSON.stringify({
+            printerIp: station.printerIp,
+            printerPort: station.printerPort || 9100,
+            dataBase64: base64Data,
+            paperWidth,
+          }),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.message || `Gagal cetak tiket ke printer stasiun ${station.name}`);
+        return { success: true };
+      } catch (err: any) {
+        console.error('Kitchen station WiFi print error:', err);
+        return { success: false, error: err.message };
+      }
+    }
+
+    // 2. Otherwise send to cashier local printer
+    return await this.sendRawBytes(bytes);
+  }
+
+  /**
+   * Print Guest Check Bill (Tagihan Sementara Meja)
+   */
+  public async printGuestBill(data: GuestCheckBillData): Promise<{ success: boolean; usedFallback?: boolean; error?: string }> {
+    if (this.settings.connectionType === 'SYSTEM_DIALOG') {
+      if (typeof window !== 'undefined') window.print();
+      return { success: true, usedFallback: true };
+    }
+
+    const paperWidth = data.paperWidth || this.settings.paperWidth;
+    const encoder = new EscPosEncoder(paperWidth);
+    encoder.buildGuestCheckBill(data);
+    const bytes = encoder.getBytes();
+
+    const result = await this.sendRawBytes(bytes);
+    if (!result.success || result.usedFallback) {
+      if (typeof window !== 'undefined') window.print();
+      return { success: true, usedFallback: true, error: result.error };
+    }
+    return { success: true, usedFallback: false };
   }
 
   /**

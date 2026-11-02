@@ -1,0 +1,55 @@
+{
+  "pillar1_domain_isolation": {
+    "status": "PASS",
+    "checks": [
+      "POS interface conditionally gates Restaurant features via isRestaurantOutlet.",
+      "Backend checkout strictly treats tableId as optional (nullable), preventing retail checkout blockage.",
+      "Backoffice navigation strictly gated by RBAC role permissions without outlet discrimination.",
+      "Catalog service filters canBeSold for POS/Sales and canBePurchased for PO/GRN.",
+      "POS Cart has adaptive button: Kosongkan for UNSENT carts and Tutup for SENT carts."
+    ],
+    "violations": []
+  },
+  "pillar2_stock_ssot": {
+    "status": "PASS",
+    "checks": [
+      "StockMovement ledger is 100% append-only (zero updates or deletes found in API).",
+      "Product deletion is strictly blocked when StockMovement, Sales, or Purchase history exists.",
+      "Kitchen void after cooking records to FoodWasteLog without erroneous stock restoration."
+    ],
+    "violations": []
+  },
+  "pillar3_ui_ux_components": {
+    "status": "PASS",
+    "checks": [
+      "100% free of native dialogs (window.confirm, alert, prompt).",
+      "100% modal dialogs adhere to ModalPortal architecture (mounted to document.body).",
+      "100% operational tabular tables implement <Pagination />."
+    ],
+    "violations": []
+  },
+  "pillar4_theme_dark_light": {
+    "status": "PASS",
+    "checks": [
+      "Zero hardcoded black/white backgrounds in non-print UI containers. Standard CSS Variables enforced."
+    ],
+    "violations": []
+  },
+  "pillar5_bilingual_i18n": {
+    "status": "PASS",
+    "checks": [
+      "100% active application pages and operational modals implement useI18n() (ID & EN)."
+    ],
+    "violations": []
+  },
+  "pillar6_security_backend": {
+    "status": "PASS",
+    "checks": [
+      "100% (13/13) backend controllers protected by JwtAuthGuard & PermissionsGuard.",
+      "100% constructor parameters have explicit @Inject(...) annotations for esbuild/swc compatibility.",
+      "100% @ApiProperty / @ApiPropertyOptional decorators declare explicit type or enum for esbuild reflection safety.",
+      "Zero multi-tenant data leaks found. All core entity findMany queries enforce tenant scoping."
+    ],
+    "violations": []
+  }
+}

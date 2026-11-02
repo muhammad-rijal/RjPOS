@@ -7,6 +7,7 @@ import { useToast } from '@/lib/toast-context';
 import { ModalPortal } from '@/components/common/Modal';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { Pagination } from '@/components/common/Pagination';
+import { useI18n } from '@/lib/i18n';
 
 interface RequisitionLine {
   id?: string;
@@ -83,6 +84,7 @@ interface StockRequisition {
 }
 
 export default function StockRequisitionsPage() {
+  const { locale } = useI18n();
   const { showToast } = useToast();
 
   const [loading, setLoading] = useState(true);
@@ -602,7 +604,7 @@ export default function StockRequisitionsPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="🔍 Cari nomor permintaan (REQ), nama toko peminta, gudang DC, atau catatan..."
+              placeholder={locale === 'id' ? '🔍 Cari nomor permintaan (REQ), nama toko peminta, gudang DC, atau catatan...' : '🔍 Search requisition# (REQ), requesting store, DC warehouse, or notes...'}
               className="form-input"
             />
           </div>

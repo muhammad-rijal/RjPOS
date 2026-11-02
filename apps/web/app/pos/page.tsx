@@ -238,6 +238,8 @@ interface ReceiptData {
   orderNumber: string;
   date: string;
   cashier: string;
+  waiterName?: string;
+  channelName?: string;
   customer?: string;
   register: string;
   outletName: string;
@@ -246,11 +248,24 @@ interface ReceiptData {
   guestCount?: number;
   queueNumber?: number;
   formattedQueueNumber?: string;
-  items: { name: string; qty: number; uom?: string; price: number; total: number; lotNumber?: string; expiryDate?: string; comboItems?: Array<{ id?: string; name: string; quantity: number }> }[];
+  items: {
+    name: string;
+    qty: number;
+    uom?: string;
+    price: number;
+    originalPrice?: number;
+    discountAmount?: number;
+    total: number;
+    isCombo?: boolean;
+    lotNumber?: string;
+    expiryDate?: string;
+    comboItems?: Array<{ id?: string; name: string; quantity: number }>;
+  }[];
   subtotal: number;
   discount: number;
   packagingFee?: number;
   serviceCharge?: number;
+  rounding?: number;
   tax: number;
   grandTotal: number;
   payments: { method: string; amount: number }[];
@@ -591,20 +606,32 @@ export default function PosPage() {
         orderNumber: receiptData.orderNumber,
         date: receiptData.date,
         cashierName: receiptData.cashier,
+        waiterName: receiptData.waiterName,
         customerName: receiptData.customer,
+        diningType: receiptData.diningType,
+        channelName: receiptData.channelName,
+        tableOrRef: receiptData.tableName,
         isReprint: receiptData.isReprint,
         copyLabel: receiptData.isReprint ? 'SALINAN STRUK' : undefined,
         items: receiptData.items.map((i) => ({
           name: i.name,
           qty: i.qty,
           unitPrice: i.price,
+          originalPrice: i.originalPrice,
           subtotal: i.total,
+          discount: i.discountAmount,
+          isCombo: i.isCombo,
+          comboItems: i.comboItems,
           note: i.lotNumber ? `Lot: ${i.lotNumber}` : undefined,
         })),
         subtotal: receiptData.subtotal,
         discountTotal: receiptData.discount,
         taxAmount: receiptData.tax,
+        packagingFee: (receiptData as any).packagingFee || 0,
+        serviceCharge: (receiptData as any).serviceCharge || 0,
+        rounding: (receiptData as any).rounding || 0,
         grandTotal: receiptData.grandTotal,
+        locale: locale as 'id' | 'en',
         payments: receiptData.payments.map((p) => ({ method: p.method, amount: p.amount })),
         tenderedAmount: receiptData.payments.reduce((s, p) => s + p.amount, 0),
         changeAmount: receiptData.change,
@@ -618,11 +645,49 @@ export default function PosPage() {
     }
   };
 
-  // Notifications via unified global toast
+  // Notifications via unified global toast with automatic bilingual dictionary
   const searchInputRef = useRef<HTMLInputElement>(null);
 
+  const POS_NOTIF_EN_DICT: Record<string, string> = {
+    'Buka sesi kasir terlebih dahulu.': 'Please open a cashier session first.',
+    'Pilih Nomor Meja terlebih dahulu untuk pesanan Makan di Tempat (Dine-in)!': 'Please select a Table Number first for Dine-in orders!',
+    '🖨️ Slip Rekap Meja berhasil dicetak otomatis!': '🖨️ Table Runner Slip printed automatically!',
+    'Keranjang meja masih kosong': 'Table cart is still empty',
+    '🌶️ Catatan dapur berhasil disimpan': '🌶️ Kitchen notes saved successfully',
+    'Sesi kasir aktif Anda ditemukan dan dimuat otomatis.': 'Active cashier session found and loaded automatically.',
+    'Promo otomatis berhasil dilepas': 'Automatic promotion removed',
+    'Promo berhasil dipasang kembali': 'Promotion successfully reapplied',
+    'Promo berhasil diterapkan dan menggantikan promo bentrok': 'Promotion applied, replacing conflicting promotion',
+    'Silakan buka sesi kasir terlebih dahulu untuk mulai bertransaksi.': 'Please open a cashier session first to begin transactions.',
+    'Alokasi multi-lot fisik barang berhasil disimpan!': 'Physical lot allocations saved successfully!',
+    'Rincian item keranjang berhasil diperbarui': 'Cart line details updated successfully',
+    'Keranjang masih kosong untuk ditahan': 'Cart is empty, cannot put on hold',
+    'Voucher berhasil dilepas': 'Voucher removed',
+    'Diskon manual berhasil dilepas': 'Manual discount removed',
+    'Masukkan nominal mutasi kas yang valid': 'Enter a valid cash movement amount',
+    'Keranjang masih kosong': 'Cart is still empty',
+    'Pilih metode pembayaran terlebih dahulu': 'Please select a payment method first',
+    'Semua promo direset ke otomatis': 'All promotions reset to automatic',
+    'Gagal membuka laci': 'Failed to open cash drawer',
+    'Gagal memuat sesi kasir': 'Failed to load cashier session',
+    'Gagal memuat keranjang': 'Failed to load cart',
+    'Gagal memuat denah meja restoran': 'Failed to load restaurant floor plan',
+    'Gagal memperbarui konteks pesanan restoran': 'Failed to update restaurant order context',
+    'Gagal membuka meja': 'Failed to open table',
+    'Gagal memperbarui status meja': 'Failed to update table status',
+    'Gagal mengubah jumlah': 'Failed to update quantity',
+  };
+
   const showNotification = (type: 'success' | 'error' | 'warning' | 'info', message: string) => {
-    showToast(type, message);
+    let finalMsg = message;
+    if (locale === 'en' && typeof message === 'string') {
+      if (POS_NOTIF_EN_DICT[message]) {
+        finalMsg = POS_NOTIF_EN_DICT[message];
+      } else if (message.startsWith('Gagal ')) {
+        finalMsg = 'Failed to ' + message.slice(6);
+      }
+    }
+    showToast(type, finalMsg);
   };
 
   // Safe Format Currency (Never displays Rp NaN)
@@ -1046,6 +1111,46 @@ export default function PosPage() {
         `🍳 Pesanan ${roundLabel} (${res.sentItemsCount} item) berhasil di-order${stationNames ? ` (${stationNames})` : ''}!`,
       );
 
+      // Auto-print station tickets to kitchen printers (Print Station Routing)
+      if (res?.tickets && Array.isArray(res.tickets)) {
+        for (const ticket of res.tickets) {
+          const st = ticket.station;
+          if (
+            st &&
+            (st.printerIp ||
+              st.printerInterface === 'NETWORK_WIFI' ||
+              st.stationType === 'PRINT' ||
+              st.stationType === 'KITCHEN_PRINT')
+          ) {
+            try {
+              const ticketData = {
+                stationName: st.name || 'Dapur',
+                stationCode: st.code,
+                orderNumber: ticket.ticketNumber || res.openOrder?.orderNumber || 'ORDER',
+                tableName: cart.table?.name || (cart.diningType === 'TAKE_AWAY' ? 'Take Away' : 'Makan di Tempat'),
+                diningType: cart.diningType === 'DINE_IN' ? 'Dine In' : cart.diningType === 'TAKE_AWAY' ? 'Take Away' : 'Delivery',
+                customerName: cart.customerName || undefined,
+                waiterName: user?.displayName || (user as any)?.name || 'Kasir / Waiter',
+                orderTime: new Date().toLocaleTimeString('id-ID'),
+                roundNumber: ticket.roundNumber,
+                isAdditional: ticket.isAdditional,
+                items: (ticket.items || []).map((it: any) => ({
+                  name: it.product?.name || 'Menu',
+                  qty: it.quantity,
+                  notes: it.notes,
+                })),
+                paperWidth: (st.printerPaperWidth === 58 ? 58 : 80) as (58 | 80),
+                beep: st.printerBeep ?? true,
+                autoCut: st.printerAutoCut ?? true,
+              };
+              await hardwareManager.printKitchenStationTicket(st, ticketData);
+            } catch (ticketPrintErr: any) {
+              console.warn(`Gagal cetak tiket ke printer stasiun ${st.name}:`, ticketPrintErr);
+            }
+          }
+        }
+      }
+
       // Auto-print Table Runner Slip if configured
       if (res?.tableRunnerSlip) {
         try {
@@ -1075,6 +1180,53 @@ export default function PosPage() {
       setGuestCheckModalOpen(true);
     } catch (err: any) {
       showNotification('error', err.message || 'Gagal memuat Tagihan Sementara (Guest Check)');
+    }
+  };
+
+  const handlePrintGuestBill = async () => {
+    if (!guestCheckData) {
+      window.print();
+      return;
+    }
+    try {
+      const res = await hardwareManager.printGuestBill({
+        storeName: guestCheckData.outletName || activeOutlet?.name || 'RjPOS Resto',
+        outletName: guestCheckData.outletName,
+        address: guestCheckData.outletAddress,
+        phone: (activeOutlet as any)?.phone,
+        orderNumber: guestCheckData.orderInfo?.orderNumber || guestCheckData.orderNumber || 'BILL',
+        date: new Date().toLocaleString(locale === 'id' ? 'id-ID' : 'en-US'),
+        cashierName: guestCheckData.printedBy || user?.displayName || 'Kasir',
+        customerName: guestCheckData.customerName,
+        tableName: guestCheckData.table?.tableName || guestCheckData.table?.tableNumber,
+        diningType: guestCheckData.diningType,
+        guestCount: guestCheckData.guestCount,
+        items: (guestCheckData.lines || []).map((ln: any) => ({
+          name: ln.productName + (ln.variantName ? ` (${ln.variantName})` : ''),
+          qty: ln.quantity,
+          unitPrice: ln.unitPrice,
+          subtotal: ln.netSubtotal || ln.subtotal,
+          isAddon: Boolean(ln.parentLineId),
+          note: ln.kitchenNotes,
+        })),
+        subtotal: guestCheckData.summary?.subtotal || 0,
+        discountTotal: guestCheckData.summary?.discountTotal || 0,
+        packagingFee: guestCheckData.summary?.packagingFeeTotal || 0,
+        serviceCharge: guestCheckData.summary?.serviceChargeAmount || 0,
+        taxAmount: guestCheckData.summary?.taxTotal || 0,
+        grandTotal: guestCheckData.summary?.grandTotal || 0,
+        locale: locale as 'id' | 'en',
+      });
+      if (!res.usedFallback && res.success) {
+        showNotification(
+          'success',
+          locale === 'id'
+            ? 'Tagihan Sementara dicetak ke Thermal Printer!'
+            : 'Guest check bill sent to thermal printer!',
+        );
+      }
+    } catch {
+      window.print();
     }
   };
 
@@ -1330,22 +1482,12 @@ export default function PosPage() {
   }, [activeSession, activeOutlet?.id, outletsData, warehouses]);
 
   const [switchingWarehouse, setSwitchingWarehouse] = useState(false);
+  const [switchWarehouseTarget, setSwitchWarehouseTarget] = useState<string | null>(null);
 
-  const handleSwitchWarehouse = async (newWhId: string) => {
-    if (!activeSession || !newWhId || newWhId === activeSession.warehouseId || switchingWarehouse) return;
-
-    if (cart && cart.lines && cart.lines.length > 0) {
-      const confirmed = window.confirm(
-        locale === 'id'
-          ? 'Mengganti gudang aktif akan mengosongkan keranjang belanja yang sedang berjalan. Lanjutkan?'
-          : 'Switching active warehouse will reset the current cart. Proceed?'
-      );
-      if (!confirmed) return;
-    }
-
+  const executeSwitchWarehouse = async (newWhId: string) => {
     setSwitchingWarehouse(true);
     try {
-      const updatedSession = await api.put<any>(`/pos/sessions/${activeSession.id}/warehouse`, { warehouseId: newWhId });
+      const updatedSession = await api.put<any>(`/pos/sessions/${activeSession?.id}/warehouse`, { warehouseId: newWhId });
       setActiveSession((prev) => {
         if (!prev) return updatedSession;
         return {
@@ -1359,11 +1501,23 @@ export default function PosPage() {
       }
       showNotification('success', locale === 'id' ? 'Gudang sesi kasir berhasil dialihkan' : 'Cashier warehouse switched successfully');
       loadProducts(true, newWhId);
+      setSwitchWarehouseTarget(null);
     } catch (err: any) {
       showNotification('error', err.message || (locale === 'id' ? 'Gagal mengganti gudang sesi' : 'Failed to switch session warehouse'));
     } finally {
       setSwitchingWarehouse(false);
     }
+  };
+
+  const handleSwitchWarehouse = async (newWhId: string) => {
+    if (!activeSession || !newWhId || newWhId === activeSession.warehouseId || switchingWarehouse) return;
+
+    if (cart && cart.lines && cart.lines.length > 0) {
+      setSwitchWarehouseTarget(newWhId);
+      return;
+    }
+
+    await executeSwitchWarehouse(newWhId);
   };
 
   // Open X-Report Real-Time Modal
@@ -2161,6 +2315,8 @@ export default function PosPage() {
           hour12: false,
         }),
         cashier: user?.displayName || user?.email || 'Kasir',
+        waiterName: cart.waiter?.displayName || (cart.waiter as any)?.name || (cart.waiterUserId ? 'Waiter' : undefined),
+        channelName: cart.salesChannel?.name || 'POS Kasir',
         customer: cart.customer?.name || 'Walk-in Customer',
         register: activeSession?.register?.name || 'POS Main',
         outletName: activeOutlet?.name || 'RjPOS Store',
@@ -2179,6 +2335,11 @@ export default function PosPage() {
               }))
             : undefined;
 
+          const originalPrice = (l.originalPrice && l.originalPrice > l.unitPrice)
+            ? l.originalPrice
+            : (prodObj?.baseSellingPrice && prodObj.baseSellingPrice > l.unitPrice ? prodObj.baseSellingPrice : undefined);
+          const discountAmount = l.discountAmount || (originalPrice && originalPrice > l.unitPrice ? (originalPrice - l.unitPrice) * l.quantity : undefined);
+
           const productName = l.product?.name || l.productName || 'Produk';
           const uom = l.product?.baseUom?.code || l.uom?.code || '';
           // If the line has multiple lot allocations (multi-lot FEFO), expand each into a sub-row
@@ -2188,7 +2349,10 @@ export default function PosPage() {
               qty: alloc.quantity,
               uom,
               price: l.unitPrice,
+              originalPrice,
+              discountAmount,
               total: alloc.quantity * l.unitPrice,
+              isCombo,
               lotNumber: alloc.lot?.lotNumber || alloc.lotNumber || undefined,
               expiryDate: alloc.lot?.expiryDate
                 ? new Date(alloc.lot.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')
@@ -2198,11 +2362,15 @@ export default function PosPage() {
           }
           // Single-lot or non-lot line
           return [{
-            name: productName,
+            name: l.parentLineId ? `↳ + ${productName}` : productName,
             qty: l.quantity,
             uom,
             price: l.unitPrice,
+            originalPrice,
+            discountAmount,
             total: l.subtotal,
+            isCombo,
+            isAddon: Boolean(l.parentLineId || prodObj?.isAddon),
             lotNumber: l.lot?.lotNumber || undefined,
             expiryDate: l.lot?.expiryDate
               ? new Date(l.lot.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')
@@ -2213,7 +2381,10 @@ export default function PosPage() {
 
         subtotal: cart.subtotal,
         discount: cart.discountTotal,
+        packagingFee: (cart as any).packagingFee || 0,
+        serviceCharge: (cart as any).serviceCharge || 0,
         tax: cart.taxTotal,
+        rounding: (cart as any).rounding || 0,
         grandTotal: cart.grandTotal,
         payments: paymentsPayload.map((p) => ({
           method: isSplitMode
@@ -5069,7 +5240,7 @@ export default function PosPage() {
       <ModalPortal isOpen={receiptModalOpen && !!receiptData} onClose={() => setReceiptModalOpen(false)}>
         {receiptData && (
           <div className="modal-card modal-card-md" style={{ maxWidth: '480px', width: '92vw', padding: '24px', background: 'var(--bg-surface)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-lg)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
+            <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <div style={{ fontSize: '20px', background: 'rgba(34, 197, 94, 0.12)', padding: '4px 8px', borderRadius: '6px' }}>🧾</div>
                 <h3 style={{ margin: 0, fontWeight: 800, fontSize: '18px' }}>{locale === 'id' ? 'Struk Pembayaran' : 'Payment Receipt'}</h3>
@@ -5095,12 +5266,12 @@ export default function PosPage() {
 
             <div style={{ background: '#f1f5f9', padding: '16px', borderRadius: '8px', display: 'flex', justifyContent: 'center' }}>
               <div
-                className={`thermal-receipt-paper receipt-width-${receiptPaperWidth}`}
+                className={`printable-thermal thermal-receipt-paper receipt-width-${receiptPaperWidth}`}
                 id="thermal-receipt"
                 style={{
                   width: receiptPaperWidth === '58mm' ? '260px' : '340px',
                   padding: '16px',
-                  background: '#ffffff',
+                  background: '#ffffff', /* printable */
                   color: '#000000',
                   fontFamily: 'Courier New, monospace',
                   fontSize: receiptPaperWidth === '58mm' ? '11px' : '13px',
@@ -5111,7 +5282,7 @@ export default function PosPage() {
               >
                 {receiptData.isReprint && (
                   <div style={{ textAlign: 'center', fontWeight: 'bold', fontSize: '11px', border: '1px solid #000', padding: '2px', marginBottom: '8px' }}>
-                    *** COPY {receiptData.reprintCount || 1} - REPRINT ***
+                    *** {receiptData.reprintCount ? `COPY ${receiptData.reprintCount} - ` : ''}{locale === 'id' ? 'SALINAN STRUK' : 'REPRINT'} ***
                   </div>
                 )}
                 <div style={{ textAlign: 'center', marginBottom: '8px' }}>
@@ -5147,18 +5318,24 @@ export default function PosPage() {
 
                 <div style={{ lineHeight: '1.4', fontSize: '11px' }}>
                   <div>No: {receiptData.orderNumber}</div>
-                  <div>Tgl: {receiptData.date}</div>
-                  <div>Kasir: {receiptData.cashier}</div>
+                  <div>{locale === 'id' ? 'Tgl:' : 'Date:'} {receiptData.date}</div>
+                  <div>{locale === 'id' ? 'Kasir:' : 'Cashier:'} {receiptData.cashier}</div>
+                  {receiptData.waiterName && (
+                    <div>{locale === 'id' ? 'Pramusaji / Waiter:' : 'Waiter:'} {receiptData.waiterName}</div>
+                  )}
                   <div>Reg: {receiptData.register}</div>
                   {receiptData.diningType && (
-                    <div>Layanan: {receiptData.diningType === 'TAKE_AWAY' ? 'Take-Away (Bungkus)' : receiptData.diningType === 'DELIVERY' ? 'Delivery' : 'Dine-In'}</div>
+                    <div>{locale === 'id' ? 'Layanan:' : 'Channel:'} {receiptData.diningType === 'TAKE_AWAY' ? (locale === 'id' ? 'Take-Away (Bungkus)' : 'Take-Away') : receiptData.diningType === 'DELIVERY' ? 'Delivery' : (locale === 'id' ? 'Dine-In (Makan di Tempat)' : 'Dine-In')}</div>
                   )}
-                  {receiptData.tableName && <div>Meja: {receiptData.tableName}</div>}
+                  {receiptData.channelName && (
+                    <div>Channel: {receiptData.channelName}</div>
+                  )}
+                  {receiptData.tableName && <div>{locale === 'id' ? 'Meja:' : 'Table:'} {receiptData.tableName}</div>}
                   <div>{locale === 'id' ? 'Pelanggan:' : 'Customer:'} {receiptData.customer}</div>
                 </div>
                 {receiptData.queueNumber && (
                   <div style={{ textAlign: 'center', margin: '6px 0', padding: '5px', border: '1.5px dashed #000', borderRadius: '4px', background: '#f8fafc' }}>
-                    <div style={{ fontSize: '9.5px', fontWeight: 700, letterSpacing: '0.5px' }}>NOMOR ANTREAN</div>
+                    <div style={{ fontSize: '9.5px', fontWeight: 700, letterSpacing: '0.5px' }}>{locale === 'id' ? 'NOMOR ANTREAN' : 'QUEUE NUMBER'}</div>
                     <div style={{ fontSize: '20px', fontWeight: 900, fontFamily: 'monospace' }}>#{String(receiptData.queueNumber).padStart(3, '0')}</div>
                   </div>
                 )}
@@ -5173,21 +5350,28 @@ export default function PosPage() {
                           Lot: {item.lotNumber}{item.expiryDate ? ` · Exp: ${item.expiryDate}` : ''}
                         </div>
                       )}
-                      {item.comboItems && item.comboItems.length > 0 && (
+                      {/* Combo package child components (Only for COMBO bundle, never for KIT BoM) */}
+                      {item.isCombo && item.comboItems && item.comboItems.length > 0 && (
                         <div style={{ paddingLeft: '8px', fontSize: '0.85em', color: '#555', marginTop: '2px' }}>
                           {item.comboItems.map((ci: any, cIdx: number) => (
-                            <div key={cIdx}>• {ci.quantity}x {ci.name}</div>
+                            <div key={cIdx}>↳ Isi Combo: {ci.quantity}x {ci.name}</div>
                           ))}
                         </div>
                       )}
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '2px' }}>
-                        <span>{item.qty} {item.uom ? `${item.uom} ` : ''}x {formatCurrency(item.price)}</span>
+                        <span>
+                          {item.qty} {item.uom ? `${item.uom} ` : ''}x {formatCurrency(item.price)}
+                          {item.originalPrice && item.originalPrice > item.price && (
+                            <span style={{ fontSize: '0.85em', color: '#64748b', marginLeft: '4px' }}>
+                              <span style={{ textDecoration: 'line-through' }}>{formatCurrency(item.originalPrice)}</span>
+                              <span style={{ color: '#16a34a', fontWeight: 700, marginLeft: '3px' }}>[Promo]</span>
+                            </span>
+                          )}
+                        </span>
                         <strong>{formatCurrency(item.total)}</strong>
                       </div>
                     </div>
                   ))}
-
-
                 </div>
                 <p style={{ margin: '4px 0' }}>--------------------------------</p>
 
@@ -5198,18 +5382,36 @@ export default function PosPage() {
                   </div>
                   {receiptData.discount > 0 && (
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span>Diskon:</span>
+                      <span>{locale === 'id' ? 'Diskon:' : 'Discount:'}</span>
                       <span>-{formatCurrency(receiptData.discount)}</span>
+                    </div>
+                  )}
+                  {((receiptData as any).packagingFee || 0) > 0 && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>{locale === 'id' ? 'Biaya Kemasan:' : 'Packaging Fee:'}</span>
+                      <span>+{formatCurrency((receiptData as any).packagingFee)}</span>
+                    </div>
+                  )}
+                  {((receiptData as any).serviceCharge || 0) > 0 && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>{locale === 'id' ? 'Biaya Layanan:' : 'Service Charge:'}</span>
+                      <span>+{formatCurrency((receiptData as any).serviceCharge)}</span>
                     </div>
                   )}
                   {receiptData.tax > 0 && (
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span>Pajak (PPN):</span>
-                      <span>{formatCurrency(receiptData.tax)}</span>
+                      <span>{locale === 'id' ? 'Pajak (PPN/PB1):' : 'Tax (PPN/PB1):'}</span>
+                      <span>+{formatCurrency(receiptData.tax)}</span>
+                    </div>
+                  )}
+                  {((receiptData as any).rounding || 0) !== 0 && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>{locale === 'id' ? 'Pembulatan:' : 'Rounding:'}</span>
+                      <span>{formatCurrency((receiptData as any).rounding)}</span>
                     </div>
                   )}
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', fontSize: '14px', marginTop: '4px' }}>
-                    <span>TOTAL:</span>
+                    <span>{locale === 'id' ? 'TOTAL AKHIR:' : 'GRAND TOTAL:'}</span>
                     <span>{formatCurrency(receiptData.grandTotal)}</span>
                   </div>
                 </div>
@@ -5218,7 +5420,7 @@ export default function PosPage() {
                 <div style={{ lineHeight: '1.4' }}>
                   {receiptData.payments.map((p, idx) => (
                     <div key={idx} style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span>Bayar ({p.method}):</span>
+                      <span>{locale === 'id' ? `Bayar (${p.method}):` : `Paid (${p.method}):`}</span>
                       <span>{formatCurrency(p.amount)}</span>
                     </div>
                   ))}
@@ -5230,8 +5432,8 @@ export default function PosPage() {
 
                 <p style={{ margin: '4px 0' }}>================================</p>
                 <div style={{ textAlign: 'center', fontSize: '10px', marginTop: '8px' }}>
-                  <p style={{ margin: '0 0 2px' }}>Terima kasih atas kunjungan Anda!</p>
-                  <p style={{ margin: 0, fontStyle: 'italic' }}>Barang yang sudah dibeli dapat ditukar sesuai syarat & ketentuan.</p>
+                  <p style={{ margin: '0 0 2px' }}>{locale === 'id' ? 'Terima kasih atas kunjungan Anda!' : 'Thank you for your visit!'}</p>
+                  <p style={{ margin: 0, fontStyle: 'italic' }}>{locale === 'id' ? 'Barang yang sudah dibeli dapat ditukar sesuai syarat & ketentuan.' : 'Goods sold can be exchanged under terms & conditions.'}</p>
                 </div>
               </div>
             </div>
@@ -5269,7 +5471,7 @@ export default function PosPage() {
               </div>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px' }}>
+            <div className="no-print" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px' }}>
               <button type="button" className="btn btn-secondary" onClick={handlePrintReceipt}>
                 🖨️ {locale === 'id' ? 'Cetak Struk' : 'Print Receipt'}
               </button>
@@ -6663,6 +6865,27 @@ export default function PosPage() {
         isLoading={clearingCart}
         onConfirm={handleConfirmClearCart}
         onClose={() => setClearCartConfirmOpen(false)}
+      />
+
+      {/* Confirmation Modal for Switching Warehouse with Active Cart */}
+      <ConfirmationModal
+        isOpen={Boolean(switchWarehouseTarget)}
+        title={locale === 'id' ? 'Ganti Gudang Aktif Kasir?' : 'Switch Active Cashier Warehouse?'}
+        description={
+          locale === 'id'
+            ? 'Mengganti gudang aktif akan mengosongkan keranjang belanja yang sedang berjalan. Lanjutkan alih gudang?'
+            : 'Switching active warehouse will reset the current cart. Proceed with switching?'
+        }
+        confirmLabel={locale === 'id' ? 'Ya, Alihkan & Reset Keranjang' : 'Yes, Switch & Reset'}
+        cancelLabel={locale === 'id' ? 'Batal' : 'Cancel'}
+        variant="warning"
+        isLoading={switchingWarehouse}
+        onConfirm={() => {
+          if (switchWarehouseTarget) {
+            executeSwitchWarehouse(switchWarehouseTarget);
+          }
+        }}
+        onClose={() => setSwitchWarehouseTarget(null)}
       />
 
       {/* Variant Selection Modal */}
@@ -8258,6 +8481,7 @@ export default function PosPage() {
             }}
           >
             <div
+              className="no-print"
               style={{
                 padding: '14px 18px',
                 borderBottom: '1px solid var(--border-subtle)',
@@ -8267,7 +8491,7 @@ export default function PosPage() {
               }}
             >
               <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 800 }}>
-                🧾 Pratinjau Tagihan Sementara (Guest Check)
+                🧾 {locale === 'id' ? 'Pratinjau Tagihan Sementara (Guest Check)' : 'Guest Check Preview'}
               </h3>
               <button
                 type="button"
@@ -8279,12 +8503,13 @@ export default function PosPage() {
             </div>
 
             <div
+              className="printable-thermal"
               style={{
                 padding: '18px',
                 overflowY: 'auto',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '12px',
-                backgroundColor: '#ffffff',
+                backgroundColor: '#ffffff', /* printable */
                 color: '#0f172a',
               }}
             >
@@ -8413,6 +8638,7 @@ export default function PosPage() {
             </div>
 
             <div
+              className="no-print"
               style={{
                 padding: '12px 18px',
                 borderTop: '1px solid var(--border-subtle)',
@@ -8427,15 +8653,15 @@ export default function PosPage() {
                 className="btn btn-secondary btn-sm"
                 onClick={() => setGuestCheckModalOpen(false)}
               >
-                Tutup
+                {locale === 'id' ? 'Tutup' : 'Close'}
               </button>
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
-                onClick={() => window.print()}
+                onClick={handlePrintGuestBill}
                 style={{ fontWeight: 800 }}
               >
-                🖨️ Cetak Tagihan Sementara
+                🖨️ {locale === 'id' ? 'Cetak Tagihan Sementara' : 'Print Guest Check'}
               </button>
             </div>
           </div>

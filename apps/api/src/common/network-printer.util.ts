@@ -93,6 +93,71 @@ export async function sendEscPosToNetworkPrinter(
 }
 
 /**
+ * Probes TCP connectivity to a network thermal printer without sending any print job (zero paper waste).
+ */
+export async function pingNetworkPrinter(
+  options: NetworkPrintOptions,
+): Promise<NetworkPrintResult> {
+  const { ip, port = 9100, timeoutMs = 2500 } = options;
+  const startTime = Date.now();
+
+  return new Promise<NetworkPrintResult>((resolve) => {
+    let finished = false;
+    const socket = new net.Socket();
+
+    const finish = (result: NetworkPrintResult) => {
+      if (!finished) {
+        finished = true;
+        try {
+          socket.destroy();
+        } catch {
+          // ignore
+        }
+        resolve({
+          ...result,
+          durationMs: Date.now() - startTime,
+        });
+      }
+    };
+
+    socket.setTimeout(timeoutMs);
+
+    socket.on('timeout', () => {
+      finish({
+        success: false,
+        error: `Waktu koneksi habis (Timeout ${timeoutMs}ms) ke ${ip}:${port}. Printer offline atau IP tidak dapat dijangkau.`,
+      });
+    });
+
+    socket.on('error', (err: any) => {
+      let msg = err?.message || 'Gagal membuka koneksi TCP ke printer.';
+      if (err?.code === 'ECONNREFUSED') {
+        msg = `Koneksi ditolak oleh printer di ${ip}:${port}. Periksa kembali alamat IP dan port.`;
+      } else if (err?.code === 'EHOSTUNREACH' || err?.code === 'ENETUNREACH') {
+        msg = `Host tidak dapat dijangkau (${ip}). Pastikan berada di jaringan/subnet yang sama.`;
+      }
+      finish({
+        success: false,
+        error: msg,
+      });
+    });
+
+    try {
+      socket.connect(port, ip, () => {
+        finish({
+          success: true,
+        });
+      });
+    } catch (connectErr: any) {
+      finish({
+        success: false,
+        error: `Kesalahan inisialisasi socket printer: ${connectErr?.message || connectErr}`,
+      });
+    }
+  });
+}
+
+/**
  * Builds a standardized ESC/POS Test Slip buffer for thermal receipt printers.
  */
 export function buildTestSlipEscPos(params: {
@@ -146,8 +211,22 @@ export function buildTestSlipEscPos(params: {
 
   chunks.push(Buffer.from(`Sumber     : ${sourceLabel}\n`, 'utf8'));
   chunks.push(Buffer.from(`IP Printer : ${ip}:${port}\n`, 'utf8'));
+  chunks.push(Buffer.from(`Tipe       : [ DINE IN ]\n`, 'utf8'));
+  chunks.push(Buffer.from(`Channel    : POS KASIR\n`, 'utf8'));
+  chunks.push(Buffer.from(`Pramusaji  : Waiter Sample\n`, 'utf8'));
   chunks.push(Buffer.from(`Lebar Kts  : ${paperWidth}mm (${colWidth} kolom)\n`, 'utf8'));
   chunks.push(Buffer.from(`Waktu      : ${new Date().toLocaleString('id-ID')}\n`, 'utf8'));
+  chunks.push(Buffer.from(`${lineSeparator}\n`, 'utf8'));
+
+  // Sample Items (No real product names or real prices)
+  chunks.push(Buffer.from([0x1b, 0x45, 0x01])); // Bold ON
+  chunks.push(Buffer.from(`1x Product Sample A (Goreng)\n`, 'utf8'));
+  chunks.push(Buffer.from([0x1b, 0x45, 0x00])); // Bold OFF
+  chunks.push(Buffer.from(`   * Catatan: Sample Pedas Level XX\n`, 'utf8'));
+  chunks.push(Buffer.from([0x1b, 0x45, 0x01])); // Bold ON
+  chunks.push(Buffer.from(`2x Kit Sample B (Rebus)\n`, 'utf8'));
+  chunks.push(Buffer.from([0x1b, 0x45, 0x00])); // Bold OFF
+  chunks.push(Buffer.from(`   * Catatan: Sample Tanpa Bawang\n`, 'utf8'));
   chunks.push(Buffer.from(`${lineSeparator}\n`, 'utf8'));
 
   // 5. Test Confirmation Message

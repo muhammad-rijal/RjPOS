@@ -8,6 +8,7 @@ import { ModalPortal } from '@/components/common/Modal';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
+import { hardwareManager } from '@/lib/hardware/hardware-manager';
 
 async function apiFetch<T = any>(path: string, options?: RequestInit): Promise<T> {
   const method = (options?.method || 'GET').toUpperCase();
@@ -1962,8 +1963,8 @@ export default function KitchenDisplaySystemPage() {
       {/* ===================================================================== */}
       <ModalPortal isOpen={Boolean(printTicketModal)} onClose={() => setPrintTicketModal(null)}>
         {printTicketModal && (
-          <div className="modal-card modal-card-sm">
-            <div className="card-header">
+          <div className="modal-card modal-card-sm" style={{ maxWidth: '380px' }}>
+            <div className="card-header no-print">
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>
                 🖨️ {isId ? 'Pratinjau Slip Tiket Dapur' : 'Kitchen Ticket Slip Preview'}
               </h3>
@@ -1973,17 +1974,19 @@ export default function KitchenDisplaySystemPage() {
             </div>
 
             <div
+              className="printable-thermal"
               style={{
                 fontFamily: 'var(--font-mono)',
                 padding: '16px',
-                borderRadius: '10px',
-                background: 'var(--bg-subtle)',
-                border: '1px dashed var(--border-strong)',
+                borderRadius: '8px',
+                background: '#ffffff', /* printable kitchen ticket */
+                color: '#000000',
+                border: '1px dashed #cbd5e1',
                 fontSize: '12px',
                 lineHeight: 1.5,
               }}
             >
-              <div style={{ textAlign: 'center', fontWeight: 800, fontSize: '14px' }}>
+              <div style={{ textAlign: 'center', fontWeight: 800, fontSize: '14px', borderBottom: '2px solid #000', paddingBottom: '4px' }}>
                 *** {printTicketModal.station.name.toUpperCase()} ***
               </div>
               {printTicketModal.isAdditional && (
@@ -1991,17 +1994,25 @@ export default function KitchenDisplaySystemPage() {
                   style={{
                     textAlign: 'center',
                     fontWeight: 800,
-                    color: 'var(--color-danger)',
+                    color: '#dc2626',
                     marginTop: '4px',
                   }}
                 >
                   [TAMBAHAN / ROUND #{printTicketModal.roundNumber}]
                 </div>
               )}
-              <div style={{ borderBottom: '1px dashed var(--border-strong)', margin: '8px 0' }} />
+              <div style={{ borderBottom: '1px dashed #000', margin: '8px 0' }} />
               <div>
-                <strong>MEJA / TIPE:</strong>{' '}
-                {printTicketModal.order.tableName || printTicketModal.order.diningType}
+                <strong>LAYANAN:</strong>{' '}
+                [{printTicketModal.order.diningType === 'TAKE_AWAY' ? 'TAKEAWAY' : printTicketModal.order.diningType === 'DELIVERY' ? 'DELIVERY' : 'DINE IN'}]
+              </div>
+              <div>
+                <strong>MEJA / AREA:</strong>{' '}
+                {printTicketModal.order.tableName || '-'}
+              </div>
+              <div>
+                <strong>CHANNEL:</strong>{' '}
+                {(printTicketModal.order as any).salesChannel?.name || (printTicketModal.order as any).channelName || 'POS KASIR'}
               </div>
               <div>
                 <strong>TIKET:</strong> {printTicketModal.ticketNumber}
@@ -2014,12 +2025,12 @@ export default function KitchenDisplaySystemPage() {
                 {printTicketModal.order.guestCount} Pax)
               </div>
               <div>
-                <strong>WAITER:</strong> {printTicketModal.order.waiterName}
+                <strong>WAITER:</strong> {printTicketModal.order.waiterName || '-'}
               </div>
               <div>
                 <strong>WAKTU:</strong> {new Date(printTicketModal.createdAt).toLocaleTimeString('id-ID')}
               </div>
-              <div style={{ borderBottom: '1px dashed var(--border-strong)', margin: '8px 0' }} />
+              <div style={{ borderBottom: '1px dashed #000', margin: '8px 0' }} />
               {printTicketModal.items.map((it) => (
                 <div
                   key={it.id}
@@ -2030,14 +2041,14 @@ export default function KitchenDisplaySystemPage() {
                   }}
                 >
                   <div style={{ fontWeight: 800 }}>
-                    {it.parentLineId ? `+ ${it.quantity}x ${it.productName}` : `${it.quantity}x ${it.productName}`}
+                    {it.parentLineId ? `↳ + ${it.quantity}x ${it.productName}` : `${it.quantity}x ${it.productName}`}
                   </div>
-                  {it.notes && <div style={{ fontSize: '11px' }}>   *Catatan: {it.notes}</div>}
+                  {it.notes && <div style={{ fontSize: '11px', fontWeight: 600 }}>   * Catatan: {it.notes}</div>}
                 </div>
               ))}
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px' }}>
+            <div className="no-print" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px' }}>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
@@ -2048,9 +2059,35 @@ export default function KitchenDisplaySystemPage() {
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
-                onClick={() => window.print()}
+                onClick={async () => {
+                  try {
+                    const ticketData = {
+                      stationName: printTicketModal.station.name,
+                      stationCode: printTicketModal.station.code,
+                      orderNumber: printTicketModal.order.orderNumber,
+                      tableName: printTicketModal.order.tableName || undefined,
+                      diningType: printTicketModal.order.diningType,
+                      customerName: printTicketModal.order.customerName,
+                      waiterName: printTicketModal.order.waiterName,
+                      orderTime: new Date(printTicketModal.createdAt).toLocaleTimeString('id-ID'),
+                      roundNumber: printTicketModal.roundNumber,
+                      isAdditional: printTicketModal.isAdditional,
+                      items: printTicketModal.items.map((it) => ({
+                        name: it.productName,
+                        qty: it.quantity,
+                        notes: it.notes,
+                      })),
+                    };
+                    const res = await hardwareManager.printKitchenStationTicket(printTicketModal.station, ticketData);
+                    if (!res.usedFallback && res.success) {
+                      showToast(isId ? 'Tiket berhasil dicetak ke printer stasiun!' : 'Ticket printed to station printer!', 'success');
+                    }
+                  } catch {
+                    window.print();
+                  }
+                }}
               >
-                🖨️ {isId ? 'Cetak Sekarang' : 'Print Now'}
+                🖨️ {isId ? 'Cetak Tiket Stasiun' : 'Print Station Ticket'}
               </button>
             </div>
           </div>

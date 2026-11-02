@@ -67,6 +67,7 @@ interface ReturnableReceiptInfo {
 interface PurchaseReturnItem {
   id?: string;
   returnNumber: string;
+  status?: string;
   receiptNumber?: string;
   poNumber?: string;
   purchaseOrderId?: string;
@@ -460,7 +461,7 @@ function PurchaseReturnsContent() {
       {detailModalItem && (
         <ModalPortal isOpen={!!detailModalItem} onClose={() => setDetailModalItem(null)}>
           <div className="card" style={{ maxWidth: '680px', width: '96vw', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
+            <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
               <h3 style={{ fontSize: '18px', fontWeight: 700 }}>🔄 Dokumen Retur Pembelian</h3>
               <button
                 type="button"
@@ -471,67 +472,59 @@ function PurchaseReturnsContent() {
               </button>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', padding: '12px', backgroundColor: 'var(--bg-subtle)', borderRadius: 'var(--radius-md)' }}>
+            <div className="printable-a4" style={{ background: '#ffffff', color: '#000000', padding: '16px', borderRadius: '8px' }}>
+              <div style={{ textAlign: 'center', borderBottom: '2px solid #000', paddingBottom: '8px', marginBottom: '14px' }}>
+                <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, textTransform: 'uppercase' }}>
+                  {locale === 'id' ? 'NOTA RETUR PEMBELIAN' : 'PURCHASE DEBIT MEMO'}
+                </h2>
+                <div style={{ fontSize: '12px', fontWeight: 700 }}>#{detailModalItem.returnNumber}</div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', padding: '10px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '12px', marginBottom: '14px' }}>
                 <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Nomor Retur</div>
-                  <strong style={{ color: 'var(--color-danger)', fontFamily: 'var(--font-mono)' }}>{detailModalItem.returnNumber}</strong>
+                  <div><strong>Supplier:</strong> {detailModalItem.supplier?.name || '-'}</div>
+                  <div><strong>No. PO:</strong> #{detailModalItem.poNumber || '-'}</div>
+                  <div><strong>No. GRN:</strong> #{detailModalItem.receiptNumber || '-'}</div>
                 </div>
                 <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Nomor PO</div>
-                  <strong style={{ color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)' }}>{detailModalItem.poNumber || '-'}</strong>
-                </div>
-                <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Nomor GRN</div>
-                  <strong style={{ fontFamily: 'var(--font-mono)' }}>{detailModalItem.receiptNumber || '-'}</strong>
-                </div>
-                <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Supplier</div>
-                  <strong>{detailModalItem.supplier?.name || '-'}</strong>
-                </div>
-                <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Gudang Asal</div>
-                  <strong>{detailModalItem.warehouse?.name || '-'}</strong>
-                </div>
-                <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Tanggal Retur</div>
-                  <strong>{fmtDate(detailModalItem.createdAt)}</strong>
+                  <div><strong>Gudang Asal:</strong> {detailModalItem.warehouse?.name || '-'}</div>
+                  <div><strong>Tanggal Retur:</strong> {fmtDate(detailModalItem.createdAt)}</div>
+                  <div><strong>Status:</strong> {detailModalItem.status}</div>
                 </div>
               </div>
 
               <div>
-                <strong style={{ display: 'block', marginBottom: '8px' }}>Rincian Barang yang Diretur</strong>
-                <table className="data-table" style={{ width: '100%' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px', marginBottom: '14px' }}>
                   <thead>
-                    <tr>
-                      <th>#</th>
-                      <th>{locale === 'id' ? 'Produk' : 'Product'}</th>
-                      <th>{locale === 'id' ? 'SKU' : 'SKU'}</th>
-                      <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Qty Diretur' : 'Qty Returned'}</th>
-                      <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Harga Satuan' : 'Unit Price'}</th>
-                      <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Total Nilai' : 'Total Value'}</th>
+                    <tr style={{ background: '#f1f5f9', borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
+                      <th style={{ padding: '6px 8px', textAlign: 'center', width: '30px' }}>#</th>
+                      <th style={{ padding: '6px 8px', textAlign: 'left' }}>{locale === 'id' ? 'Produk' : 'Product'}</th>
+                      <th style={{ padding: '6px 8px', textAlign: 'left', width: '110px' }}>SKU</th>
+                      <th style={{ padding: '6px 8px', textAlign: 'center', width: '80px' }}>{locale === 'id' ? 'Qty' : 'Qty'}</th>
+                      <th style={{ padding: '6px 8px', textAlign: 'right', width: '110px' }}>{locale === 'id' ? 'Harga Satuan' : 'Unit Price'}</th>
+                      <th style={{ padding: '6px 8px', textAlign: 'right', width: '120px' }}>{locale === 'id' ? 'Total Nilai' : 'Total Value'}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {detailModalItem.lines.map((l, i) => (
-                      <tr key={l.id || i}>
-                        <td>{i + 1}</td>
-                        <td><strong>{l.product?.name || '-'}</strong></td>
-                        <td style={{ fontFamily: 'var(--font-mono)', fontSize: '11px' }}>{l.product?.sku || '-'}</td>
-                        <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-danger)', fontFamily: 'var(--font-mono)' }}>
+                      <tr key={l.id || i} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                        <td style={{ padding: '6px 8px', textAlign: 'center' }}>{i + 1}</td>
+                        <td style={{ padding: '6px 8px' }}><strong>{l.product?.name || '-'}</strong></td>
+                        <td style={{ padding: '6px 8px', fontFamily: 'monospace', fontSize: '10px' }}>{l.product?.sku || '-'}</td>
+                        <td style={{ padding: '6px 8px', textAlign: 'center', fontWeight: 700, color: '#b91c1c' }}>
                           {Number(l.quantity).toLocaleString()}
                         </td>
-                        <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>{fmtCurrency(l.unitCost)}</td>
-                        <td style={{ textAlign: 'right', fontWeight: 700, fontFamily: 'var(--font-mono)', color: 'var(--color-danger)' }}>
+                        <td style={{ padding: '6px 8px', textAlign: 'right' }}>{fmtCurrency(l.unitCost)}</td>
+                        <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 700, color: '#b91c1c' }}>
                           {fmtCurrency(l.totalCost)}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                   <tfoot>
-                    <tr style={{ fontWeight: 700, backgroundColor: 'var(--bg-subtle)' }}>
-                      <td colSpan={5} style={{ textAlign: 'right' }}>Total Nilai Retur:</td>
-                      <td style={{ textAlign: 'right', color: 'var(--color-danger)', fontFamily: 'var(--font-mono)' }}>
+                    <tr style={{ borderTop: '2px solid #000', fontWeight: 800 }}>
+                      <td colSpan={5} style={{ padding: '8px', textAlign: 'right' }}>Total Nilai Retur:</td>
+                      <td style={{ padding: '8px', textAlign: 'right', fontSize: '13px', color: '#b91c1c' }}>
                         {fmtCurrency(detailModalItem.totalAmount)}
                       </td>
                     </tr>
@@ -540,14 +533,31 @@ function PurchaseReturnsContent() {
               </div>
 
               {detailModalItem.notes && (
-                <div style={{ padding: '12px', backgroundColor: 'var(--bg-subtle)', borderRadius: 'var(--radius-md)' }}>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px' }}>Catatan / Alasan Retur</div>
-                  <div>{detailModalItem.notes}</div>
+                <div style={{ fontSize: '11px', color: '#475569', marginBottom: '16px' }}>
+                  <strong>Catatan / Alasan Retur:</strong> {detailModalItem.notes}
                 </div>
               )}
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', textAlign: 'center', marginTop: '24px', fontSize: '11px' }}>
+                <div>
+                  <div>Petugas Gudang Pengirim,</div>
+                  <div style={{ height: '45px' }} />
+                  <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( Bagian Gudang )</div>
+                </div>
+                <div>
+                  <div>Kurir / Ekspedisi,</div>
+                  <div style={{ height: '45px' }} />
+                  <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( Driver / Pengantar )</div>
+                </div>
+                <div>
+                  <div>Diterima Supplier,</div>
+                  <div style={{ height: '45px' }} />
+                  <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( {detailModalItem.supplier?.name || 'Supplier'} )</div>
+                </div>
+              </div>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px', paddingTop: '12px', borderTop: '1px solid var(--border-subtle)' }}>
+            <div className="no-print" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px', paddingTop: '12px', borderTop: '1px solid var(--border-subtle)' }}>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"

@@ -63,6 +63,7 @@ interface Promotion {
 
 export default function PromotionsPage() {
   const { t, locale } = useI18n();
+  const isId = locale === 'id';
   const { showToast } = useToast();
   const [promotions, setPromotions] = useState<Promotion[]>([]);
   const [loading, setLoading] = useState(true);
@@ -332,26 +333,26 @@ export default function PromotionsPage() {
   const handleSavePromo = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.code.trim()) {
-      setFormError('Nama promosi dan kode unik wajib diisi.');
+      setFormError(isId ? 'Nama promosi dan kode unik wajib diisi.' : 'Promotion name and unique code are required.');
       return;
     }
     if (formData.isVoucher && !formData.voucherCode.trim()) {
-      setFormError('Kode voucher kupon wajib diisi jika tipe adalah voucher.');
+      setFormError(isId ? 'Kode voucher kupon wajib diisi jika tipe adalah voucher.' : 'Coupon voucher code is required if type is voucher.');
       return;
     }
 
     if (formData.scopeMode === 'SPECIFIC_CATEGORIES' && formData.includedCategoryIds.length === 0) {
-      setFormError('Silakan pilih minimal satu kategori produk.');
+      setFormError(isId ? 'Silakan pilih minimal satu kategori produk.' : 'Please select at least one product category.');
       return;
     }
 
     if (formData.scopeMode === 'SPECIFIC_PRODUCTS' && formData.includedProductIds.length === 0) {
-      setFormError('Silakan pilih minimal satu produk tertentu.');
+      setFormError(isId ? 'Silakan pilih minimal satu produk tertentu.' : 'Please select at least one specific product.');
       return;
     }
 
     if (formData.type === 'BUY_X_GET_Y' && formData.rewardType === 'SPECIFIC_PRODUCT' && !formData.rewardProductId) {
-      setFormError('Silakan pilih produk hadiah gratis khusus (Freebie SKU).');
+      setFormError(isId ? 'Silakan pilih produk hadiah gratis khusus (Freebie SKU).' : 'Please select a freebie gift product (Freebie SKU).');
       return;
     }
 
@@ -510,7 +511,7 @@ export default function PromotionsPage() {
       case 'BUY_X_GET_Y':
         return <span className="badge badge-primary">🎁 Buy X Get Y</span>;
       case 'TIERED_DISCOUNT':
-        return <span className="badge badge-sand">📊 Diskon Bertingkat</span>;
+        return <span className="badge badge-sand">📊 {isId ? 'Diskon Bertingkat' : 'Tiered Discount'}</span>;
       case 'BUNDLE_PRICE':
         return <span className="badge badge-warning">📦 Paket Bundle</span>;
       default:
@@ -640,7 +641,7 @@ export default function PromotionsPage() {
               <input
                 type="text"
                 className="form-input"
-                placeholder="🔍 Cari nama promo, kode kupon..."
+                placeholder={isId ? '🔍 Cari nama promo, kode kupon...' : '🔍 Search promo name, coupon code...'}
                 value={tableSearch}
                 onChange={(e) => setTableSearch(e.target.value)}
                 style={{ height: '36px' }}
@@ -665,10 +666,10 @@ export default function PromotionsPage() {
               style={{ width: '180px', height: '36px' }}
             >
               <option value="ALL">Semua Tipe Promo</option>
-              <option value="PERCENTAGE">Diskon Persen (%)</option>
+              <option value="PERCENTAGE">{isId ? 'Diskon Persen (%)' : 'Percentage Discount (%)'}</option>
               <option value="FIXED_AMOUNT">Potongan Tetap (Rp)</option>
               <option value="BUY_X_GET_Y">Buy X Get Y</option>
-              <option value="TIERED_DISCOUNT">Diskon Bertingkat</option>
+              <option value="TIERED_DISCOUNT">{isId ? 'Diskon Bertingkat' : 'Tiered Discount'}</option>
               <option value="BUNDLE_PRICE">Paket Bundle</option>
             </select>
           </div>
@@ -931,7 +932,7 @@ export default function PromotionsPage() {
                     <input
                       type="text"
                       className="form-input"
-                      placeholder="Contoh: Diskon Kategori Makanan 20%"
+                      placeholder={isId ? 'Contoh: Diskon Kategori Makanan 20%' : 'e.g.: 20% Off Food Category'}
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       required
@@ -952,20 +953,20 @@ export default function PromotionsPage() {
 
                 <div className="grid-3" style={{ gap: '16px' }}>
                   <div className="form-group">
-                    <label className="form-label">Tipe Promosi / Diskon *</label>
+                    <label className="form-label">{isId ? 'Tipe Promosi / Diskon *' : 'Promotion / Discount Type *'}</label>
                     <select
                       className="form-select"
                       value={formData.type}
                       onChange={(e) => setFormData({ ...formData, type: e.target.value as any })}
                     >
-                      <option value="PERCENTAGE">Diskon Persentase (%)</option>
+                      <option value="PERCENTAGE">{isId ? 'Diskon Persentase (%)' : 'Percentage Discount (%)'}</option>
                       <option value="FIXED_AMOUNT">Potongan Nominal Tetap (Rp)</option>
                       <option value="BUY_X_GET_Y">Beli X Gratis Y (BXGY)</option>
-                      <option value="TIERED_DISCOUNT">Diskon Bertingkat Kuantitas (Tiered)</option>
+                      <option value="TIERED_DISCOUNT">{isId ? 'Diskon Bertingkat Kuantitas (Tiered)' : 'Tiered Volume Discount'}</option>
                     </select>
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Target Aplikasi Diskon</label>
+                    <label className="form-label">{isId ? 'Target Aplikasi Diskon' : 'Discount Application Target'}</label>
                     <select
                       className="form-select"
                       value={formData.applyTarget}
@@ -1073,7 +1074,7 @@ export default function PromotionsPage() {
                   {formData.type === 'PERCENTAGE' && (
                     <>
                       <div className="form-group">
-                        <label className="form-label">Persentase Diskon (%) *</label>
+                        <label className="form-label">{isId ? 'Persentase Diskon (%) *' : 'Discount Percentage (%) *'}</label>
                         <input
                           type="number"
                           min="1"
@@ -1148,7 +1149,7 @@ export default function PromotionsPage() {
                             checked={formData.rewardType === 'SAME_OR_CATEGORY'}
                             onChange={() => setFormData({ ...formData, rewardType: 'SAME_OR_CATEGORY' })}
                           />
-                          <span>Mode A: Item Sama / Kategori Sama (Diskon item termurah di keranjang)</span>
+                          <span>{isId ? 'Mode A: Item Sama / Kategori Sama (Diskon item termurah di keranjang)' : 'Mode A: Same Item / Category (Discount cheapest item in cart)'}</span>
                         </label>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', cursor: 'pointer', fontWeight: formData.rewardType === 'SPECIFIC_PRODUCT' ? 700 : 400 }}>
                           <input
@@ -1165,14 +1166,14 @@ export default function PromotionsPage() {
                       {/* Reward Product Picker if SPECIFIC_PRODUCT */}
                       {formData.rewardType === 'SPECIFIC_PRODUCT' && (
                         <div className="form-group" style={{ margin: 0 }}>
-                          <label className="form-label">Pilih Produk Hadiah / Freebie SKU *</label>
+                          <label className="form-label">{isId ? 'Pilih Produk Hadiah / Freebie SKU *' : 'Select Gift Product / Freebie SKU *'}</label>
                           <select
                             className="form-select"
                             value={formData.rewardProductId}
                             onChange={(e) => setFormData({ ...formData, rewardProductId: e.target.value })}
                             required={formData.rewardType === 'SPECIFIC_PRODUCT'}
                           >
-                            <option value="">-- Pilih Produk Hadiah --</option>
+                            <option value="">{isId ? '-- Pilih Produk Hadiah --' : '-- Select Gift Product --'}</option>
                             {products.map((p) => (
                               <option key={p.id} value={p.id}>
                                 🎁 {p.name} ({p.sku || p.code}) - Rp {(p.baseSellingPrice || 0).toLocaleString('id-ID')}
@@ -1209,7 +1210,7 @@ export default function PromotionsPage() {
                           />
                         </div>
                         <div className="form-group">
-                          <label className="form-label">Diskon Barang Hadiah (%)</label>
+                          <label className="form-label">{isId ? 'Diskon Barang Hadiah (%)' : 'Gift Item Discount (%)'}</label>
                           <input
                             type="number"
                             min="1"
@@ -1298,8 +1299,8 @@ export default function PromotionsPage() {
                   <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                     {[
                       { key: 'ALL_CATALOG', label: '🌐 Seluruh Katalog Produk', desc: 'Berlaku untuk semua produk di toko' },
-                      { key: 'SPECIFIC_CATEGORIES', label: '📂 Kategori Tertentu (+ Sub-Kategori)', desc: 'Pilih kategori (otomatis mencakup sub-kategori turunan)' },
-                      { key: 'SPECIFIC_PRODUCTS', label: '🏷️ Produk Tertentu', desc: 'Pilih produk-produk spesifik' },
+                      { key: 'SPECIFIC_CATEGORIES', label: isId ? '📂 Kategori Tertentu (+ Sub-Kategori)' : '📂 Specific Categories (+ Sub-Categories)', desc: isId ? 'Pilih kategori (otomatis mencakup sub-kategori turunan)' : 'Select categories (automatically includes sub-categories)' },
+                      { key: 'SPECIFIC_PRODUCTS', label: isId ? '🏷️ Produk Tertentu' : '🏷️ Specific Products', desc: isId ? 'Pilih produk-produk spesifik' : 'Select specific individual products' },
                     ].map((mode) => (
                       <button
                         key={mode.key}
@@ -1357,7 +1358,7 @@ export default function PromotionsPage() {
                     <input
                       type="text"
                       className="form-input form-input-sm"
-                      placeholder="🔍 Cari nama kategori..."
+                      placeholder={isId ? '🔍 Cari nama kategori...' : '🔍 Search category name...'}
                       value={catSearch}
                       onChange={(e) => setCatSearch(e.target.value)}
                     />
@@ -1462,7 +1463,7 @@ export default function PromotionsPage() {
                     <input
                       type="text"
                       className="form-input form-input-sm"
-                      placeholder="🔍 Cari nama produk atau SKU..."
+                      placeholder={isId ? '🔍 Cari nama produk atau SKU...' : '🔍 Search product name or SKU...'}
                       value={prodSearch}
                       onChange={(e) => setProdSearch(e.target.value)}
                     />
@@ -1573,7 +1574,7 @@ export default function PromotionsPage() {
                     <input
                       type="text"
                       className="form-input form-input-sm"
-                      placeholder="🔍 Cari produk yang ingin dikecualikan..."
+                      placeholder={isId ? '🔍 Cari produk yang ingin dikecualikan...' : '🔍 Search products to exclude...'}
                       value={excludedProdSearch}
                       onChange={(e) => setExcludedProdSearch(e.target.value)}
                     />
@@ -1892,7 +1893,7 @@ export default function PromotionsPage() {
                       checked={formData.isOutletExclusive}
                       onChange={(e) => setFormData({ ...formData, isOutletExclusive: e.target.checked })}
                     />
-                    <span>🏢 Batasi Hanya untuk Outlet / Cabang Tertentu?</span>
+                    <span>🏢 {isId ? 'Batasi Hanya untuk Outlet / Cabang Tertentu?' : 'Restrict to Specific Outlets / Branches?'}</span>
                   </label>
                   {formData.isOutletExclusive && (
                     <div style={{ marginTop: '12px' }}>
@@ -2115,7 +2116,7 @@ export default function PromotionsPage() {
             {activeModalTab === 'TIERS' && formData.type === 'TIERED_DISCOUNT' && (
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                  <h4 style={{ fontSize: '14px', fontWeight: 700 }}>Tingkatan Diskon Bertingkat (Volume Tiering)</h4>
+                  <h4 style={{ fontSize: '14px', fontWeight: 700 }}>{isId ? 'Tingkatan Diskon Bertingkat (Volume Tiering)' : 'Tiered Discount Levels (Volume Tiering)'}</h4>
                   <button
                     type="button"
                     className="btn btn-secondary btn-xs"
@@ -2330,7 +2331,7 @@ export default function PromotionsPage() {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div className="form-group">
-                    <label className="form-label">Tipe Diskon</label>
+                    <label className="form-label">{isId ? 'Tipe Diskon' : 'Discount Type'}</label>
                     <select
                       className="form-select"
                       value={batchForm.type}
@@ -2367,7 +2368,7 @@ export default function PromotionsPage() {
                     />
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Maks. Diskon (0 = Bebas)</label>
+                    <label className="form-label">{isId ? 'Maks. Diskon (0 = Bebas)' : 'Max Discount (0 = Unlimited)'}</label>
                     <input
                       type="number"
                       className="form-input"

@@ -3290,8 +3290,32 @@ export class PosCartService {
             },
           },
           include: {
-            station: { select: { id: true, name: true, code: true, stationType: true } },
-            items: true,
+            station: {
+              select: {
+                id: true,
+                name: true,
+                code: true,
+                stationType: true,
+                printerInterface: true,
+                printerDeviceName: true,
+                printerIp: true,
+                printerPort: true,
+                printerPaperWidth: true,
+                printerAutoCut: true,
+                printerBeep: true,
+                printerFeedLines: true,
+              },
+            },
+            items: {
+              include: {
+                salesOrderLine: {
+                  include: {
+                    product: { select: { name: true, sku: true } },
+                    variant: { select: { variantName: true, sku: true } },
+                  },
+                },
+              },
+            },
           },
         });
         createdTickets.push(ticket);

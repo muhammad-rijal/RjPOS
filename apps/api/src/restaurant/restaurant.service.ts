@@ -11,6 +11,7 @@ import { InventoryService } from '../inventory/inventory.service';
 import { StockMovementTypeEnum } from '../inventory/inventory.dto';
 import {
   sendEscPosToNetworkPrinter,
+  pingNetworkPrinter,
   buildTestSlipEscPos,
 } from '../common/network-printer.util';
 import {
@@ -2097,6 +2098,39 @@ export class RestaurantService {
     });
 
     return { stationsCreated: starterStations.length };
+  }
+
+  async pingStation(organizationId: string, id: string) {
+    const station = await this.prisma.kitchenStation.findFirst({
+      where: { id, organizationId },
+      include: { outlet: true },
+    });
+    if (!station) {
+      throw new NotFoundException('Stasiun dapur tidak ditemukan');
+    }
+    if (!station.printerIp) {
+      throw new BadRequestException(
+        'Stasiun ini belum memiliki alamat IP Printer Thermal.',
+      );
+    }
+
+    const result = await pingNetworkPrinter({
+      ip: station.printerIp,
+      port: station.printerPort || 9100,
+      timeoutMs: 2500,
+    });
+
+    if (!result.success) {
+      throw new BadRequestException(
+        result.error || `Printer offline atau tidak dapat dihubungi di ${station.printerIp}:${station.printerPort || 9100}`,
+      );
+    }
+
+    return {
+      success: true,
+      message: `Printer stasiun ${station.name} (${station.printerIp}:${station.printerPort || 9100}) terhubung normal (${result.durationMs}ms)`,
+      durationMs: result.durationMs,
+    };
   }
 
   async testPrintStation(organizationId: string, id: string) {

@@ -1,8 +1,11 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { useI18n } from '@/lib/i18n';
 import { hardwareManager, HardwareSettings, soundSynthesizer } from '@/lib/hardware';
 import { useToast } from '@/lib/toast-context';
+import { ModalPortal } from '@/components/common/Modal';
+import { generateBarcode128Svg } from '@/lib/barcode-svg';
 
 interface HardwareSettingsModalProps {
   isOpen: boolean;
@@ -10,10 +13,13 @@ interface HardwareSettingsModalProps {
   locale?: 'id' | 'en';
 }
 
-export function HardwareSettingsModal({ isOpen, onClose, locale = 'id' }: HardwareSettingsModalProps) {
+export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale }: HardwareSettingsModalProps) {
+  const { locale: contextLocale } = useI18n();
+  const locale = propLocale || contextLocale || 'id';
   const { showToast } = useToast();
   const [settings, setSettings] = useState<HardwareSettings>(hardwareManager.getSettings());
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
+  const [isSampleReceiptOpen, setIsSampleReceiptOpen] = useState(false);
 
   // Barcode Test Sandbox State
   const [testBarcodeValue, setTestBarcodeValue] = useState('');
@@ -120,22 +126,46 @@ export function HardwareSettingsModal({ isOpen, onClose, locale = 'id' }: Hardwa
     );
   };
 
-  const handleTestPrint = async () => {
-    setLoadingAction('test_print');
+  const handleTestConnection = async () => {
+    setLoadingAction('test_connection');
     try {
-      const res = await hardwareManager.testPrint();
+      const res = await hardwareManager.testConnection();
       if (res.success) {
         showToast(
-          locale === 'id' ? 'Struk uji cetak ESC/POS berhasil dikirim!' : 'Test print sent successfully!',
+          res.message || (locale === 'id' ? 'Printer berhasil terhubung!' : 'Printer connected successfully!'),
           'success'
         );
       } else {
-        showToast(res.error || 'Gagal mengirim uji cetak', 'error');
+        showToast(res.error || (locale === 'id' ? 'Koneksi printer gagal' : 'Printer connection failed'), 'error');
       }
     } catch (e: any) {
-      showToast(e.message || 'Error uji cetak', 'error');
+      showToast(e.message || 'Error uji koneksi', 'error');
     } finally {
       setLoadingAction(null);
+    }
+  };
+
+  const handleTestPrint = async () => {
+    // Open sample receipt preview modal so user can inspect sample data & print cleanly without blank screen
+    setIsSampleReceiptOpen(true);
+
+    if (settings.connectionType !== 'SYSTEM_DIALOG') {
+      setLoadingAction('test_print');
+      try {
+        const res = await hardwareManager.testPrint();
+        if (res.success) {
+          showToast(
+            locale === 'id' ? 'Struk uji cetak ESC/POS berhasil dikirim ke printer!' : 'Test print sent successfully!',
+            'success'
+          );
+        } else {
+          showToast(res.error || 'Gagal mengirim uji cetak ke printer fisik', 'error');
+        }
+      } catch (e: any) {
+        showToast(e.message || 'Error uji cetak', 'error');
+      } finally {
+        setLoadingAction(null);
+      }
     }
   };
 
@@ -203,8 +233,9 @@ export function HardwareSettingsModal({ isOpen, onClose, locale = 'id' }: Hardwa
   const isSerialSupported = hardwareManager.isWebSerialSupported();
 
   return (
-    <div
-      className="modal-backdrop"
+    <>
+      <div
+        className="modal-backdrop"
       style={{
         position: 'fixed',
         top: 0,
@@ -476,7 +507,18 @@ export function HardwareSettingsModal({ isOpen, onClose, locale = 'id' }: Hardwa
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '8px' }}>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={handleTestConnection}
+                disabled={loadingAction === 'test_connection'}
+                className="btn btn-secondary btn-sm"
+                style={{ fontSize: '0.8rem', padding: '6px 14px', fontWeight: 600 }}
+              >
+                🔌 {loadingAction === 'test_connection'
+                  ? (locale === 'id' ? 'Menguji...' : 'Testing...')
+                  : (locale === 'id' ? 'Uji Koneksi (Test Connection)' : 'Test Connection')}
+              </button>
               <button
                 type="button"
                 onClick={handleTestPrint}
@@ -484,7 +526,9 @@ export function HardwareSettingsModal({ isOpen, onClose, locale = 'id' }: Hardwa
                 className="btn btn-secondary btn-sm"
                 style={{ fontSize: '0.8rem', padding: '6px 14px', fontWeight: 600 }}
               >
-                🖨️ {locale === 'id' ? 'Uji Cetak Struk (Test Print)' : 'Test Print'}
+                🖨️ {loadingAction === 'test_print'
+                  ? (locale === 'id' ? 'Mencetak...' : 'Printing...')
+                  : (locale === 'id' ? 'Uji Cetak (Test Print)' : 'Test Print')}
               </button>
             </div>
           </div>
@@ -776,5 +820,257 @@ export function HardwareSettingsModal({ isOpen, onClose, locale = 'id' }: Hardwa
         </div>
       </div>
     </div>
+
+    {/* =====================================================================
+        MODAL PREVIEW STRUK SAMPLE TEST PRINT (ELIMINATES BLANK WHITE SCREEN)
+       ===================================================================== */}
+    <ModalPortal isOpen={isSampleReceiptOpen} onClose={() => setIsSampleReceiptOpen(false)}>
+        <div
+          className="modal-card"
+          style={{
+            maxWidth: '460px',
+            width: '100%',
+            maxHeight: '92vh',
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+            background: 'var(--bg-surface)',
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Header (No-Print) */}
+          <div
+            className="card-header no-print"
+            style={{
+              padding: '14px 18px',
+              borderBottom: '1px solid var(--border-subtle)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{ fontSize: '18px' }}>🧾</span>
+              <div>
+                <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 800 }}>
+                  {locale === 'id' ? 'Uji Cetak Struk (Data Sample)' : 'Test Print Receipt (Sample Data)'}
+                </h4>
+                <p style={{ margin: 0, fontSize: '11px', color: 'var(--text-muted)' }}>
+                  {locale === 'id' ? 'Format contoh struk thermal dengan data dummy (bukan produk asli)' : 'Sample dummy receipt with mock values'}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsSampleReceiptOpen(false)}
+              className="btn btn-ghost btn-sm"
+              style={{ width: '28px', height: '28px', padding: 0 }}
+            >
+              ✕
+            </button>
+          </div>
+
+          {/* Body: Thermal Printable Container */}
+          <div style={{ padding: '16px', overflowY: 'auto', flex: 1, background: 'var(--bg-subtle)', display: 'flex', justifyContent: 'center' }}>
+            <div
+              id="test-receipt-printable"
+              className="printable-thermal"
+              style={{
+                width: settings.paperWidth === 58 ? '220px' : '300px',
+                background: '#ffffff', /* printable thermal paper */
+                color: '#000000',
+                padding: '16px 14px',
+                borderRadius: '6px',
+                boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
+                fontFamily: 'monospace, "Courier New", Courier',
+                fontSize: settings.paperWidth === 58 ? '10px' : '11px',
+                lineHeight: 1.4,
+              }}
+            >
+              {/* Kop Outlet Sample */}
+              <div style={{ textAlign: 'center', marginBottom: '8px' }}>
+                <div style={{ fontWeight: 900, fontSize: '14px', letterSpacing: '0.5px' }}>OUTLET SAMPLE RJPOS</div>
+                <div style={{ fontSize: '9px', color: '#475569' }}>Jl. Sample No. XX, Kota Sample</div>
+                <div style={{ fontSize: '9px', color: '#475569' }}>Telp: 08XX-XXXX-XXXX</div>
+              </div>
+
+              <div style={{ borderBottom: '1px dashed #000', margin: '6px 0' }} />
+
+              {/* Transaction Metadata */}
+              <div style={{ fontSize: '9.5px', marginBottom: '6px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Waktu:</span>
+                  <span>{new Date().toLocaleString('id-ID')}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>No. Struk:</span>
+                  <span style={{ fontWeight: 700 }}>SAMPLE-STRUK-#001</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Kasir:</span>
+                  <span>Kasir Sample</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Waiter / Pramusaji:</span>
+                  <span>Waiter Sample</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Tipe Layanan:</span>
+                  <span>Dine In (Makan di Tempat)</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Channel:</span>
+                  <span>POS Kasir</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Meja / Tamu:</span>
+                  <span>Meja Sample #XX</span>
+                </div>
+              </div>
+
+              <div style={{ borderBottom: '1px dashed #000', margin: '6px 0' }} />
+
+              {/* Sample Items Table (Only sample names & Rp. XX.XXX) */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '6px' }}>
+                {/* Item 1: Promo item with Normal Price & Promo Price per line */}
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+                    <span>Product Sample A [PROMO]</span>
+                    <span>Rp. XX.XXX</span>
+                  </div>
+                  <div style={{ fontSize: '9px', color: '#475569' }}>
+                    1 x Rp. XX.XXX <span style={{ textDecoration: 'line-through', color: '#94a3b8' }}>(Normal: Rp. XX.XXX)</span>
+                  </div>
+                  <div style={{ fontSize: '8.5px', color: '#334155', paddingLeft: '8px' }}>
+                    ↳ + Add-on Sample (Rp. XX.XXX)
+                  </div>
+                </div>
+
+                {/* Item 2: Kit Sample -> BoM kit does NOT display raw ingredients to customer */}
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+                    <span>Kit Sample B</span>
+                    <span>Rp. XX.XXX</span>
+                  </div>
+                  <div style={{ fontSize: '9px', color: '#475569' }}>1 x Rp. XX.XXX</div>
+                </div>
+
+                {/* Item 3: Combo Sample -> Combo bundle displays child menu package components */}
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+                    <span>Combo Paket Sample C</span>
+                    <span>Rp. XX.XXX</span>
+                  </div>
+                  <div style={{ fontSize: '9px', color: '#475569' }}>1 x Rp. XX.XXX</div>
+                  <div style={{ fontSize: '8.5px', color: '#334155', paddingLeft: '8px' }}>
+                    ↳ Isi Combo: 1x Sample Ayam Goreng
+                  </div>
+                  <div style={{ fontSize: '8.5px', color: '#334155', paddingLeft: '8px' }}>
+                    ↳ Isi Combo: 1x Sample Nasi Putih
+                  </div>
+                  <div style={{ fontSize: '8.5px', color: '#334155', paddingLeft: '8px' }}>
+                    ↳ Isi Combo: 1x Sample Es Teh Manis
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ borderBottom: '1px dashed #000', margin: '6px 0' }} />
+
+              {/* Financial Breakdown */}
+              <div style={{ fontSize: '9.5px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Subtotal:</span>
+                  <span>Rp. XX.XXX</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Diskon Sample:</span>
+                  <span>-Rp. XX.XXX</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Biaya Kemasan Sample:</span>
+                  <span>Rp. XX.XXX</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Service Charge Sample:</span>
+                  <span>Rp. XX.XXX</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Pajak PB1 Sample (10%):</span>
+                  <span>Rp. XX.XXX</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Pembulatan Sample:</span>
+                  <span>Rp. XX.XXX</span>
+                </div>
+
+                <div style={{ borderBottom: '1.5px solid #000', margin: '4px 0' }} />
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 900, fontSize: '12px' }}>
+                  <span>TOTAL TAGIHAN:</span>
+                  <span>Rp. XX.XXX</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Bayar Tunai:</span>
+                  <span>Rp. XX.XXX</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Kembalian:</span>
+                  <span>Rp. XX.XXX</span>
+                </div>
+              </div>
+
+              <div style={{ borderBottom: '1px dashed #000', margin: '6px 0' }} />
+
+              {/* Barcode & Footer */}
+              <div style={{ textAlign: 'center', marginTop: '6px' }}>
+                <div
+                  style={{ width: '85%', margin: '0 auto 4px auto' }}
+                  dangerouslySetInnerHTML={{ __html: generateBarcode128Svg('SAMPLE-12345', 30) }}
+                />
+                <div style={{ fontSize: '8.5px', letterSpacing: '1px' }}>SAMPLE-12345</div>
+                <div style={{ marginTop: '6px', fontWeight: 800, fontSize: '10px' }}>
+                  *** UJI CETAK STRUK BERHASIL ***
+                </div>
+                <div style={{ fontSize: '8px', color: '#64748b' }}>
+                  Thermal Printer {settings.paperWidth}mm Normal
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Footer (No-Print) */}
+          <div
+            className="card-footer no-print"
+            style={{
+              padding: '12px 18px',
+              borderTop: '1px solid var(--border-subtle)',
+              background: 'var(--bg-surface)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setIsSampleReceiptOpen(false)}
+              className="btn btn-secondary btn-sm"
+            >
+              {locale === 'id' ? 'Tutup' : 'Close'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                window.print();
+                hardwareManager.testPrint();
+              }}
+              className="btn btn-primary btn-sm"
+              style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700 }}
+            >
+              🖨️ {locale === 'id' ? 'Cetak Fisik Sekarang' : 'Print Physical Now'}
+            </button>
+          </div>
+        </div>
+      </ModalPortal>
+    </>
   );
 }

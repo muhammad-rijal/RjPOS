@@ -1499,7 +1499,28 @@ export class CatalogService {
     });
     if (!existing) throw new NotFoundException(`Product with ID ${productId} not found`);
 
-    await this.prisma.stockMovement.deleteMany({ where: { productId } });
+    // SSoT Protection: Pastikan tidak menghapus produk yang memiliki ledger mutasi fisik atau riwayat transaksi keuangan
+    const movementCount = await this.prisma.stockMovement.count({ where: { productId } });
+    if (movementCount > 0) {
+      throw new BadRequestException(
+        `Produk "${existing.name}" (${existing.sku}) tidak dapat dihapus permanen karena memiliki ${movementCount} riwayat mutasi stok. Silakan gunakan fitur Arsipkan / Nonaktifkan produk untuk menjaga integritas buku besar inventaris.`
+      );
+    }
+
+    const salesCount = await this.prisma.salesOrderLine.count({ where: { productId } });
+    if (salesCount > 0) {
+      throw new BadRequestException(
+        `Produk "${existing.name}" (${existing.sku}) tidak dapat dihapus permanen karena telah tercatat dalam transaksi penjualan. Silakan gunakan fitur Arsipkan / Nonaktifkan produk.`
+      );
+    }
+
+    const poCount = await this.prisma.purchaseOrderLine.count({ where: { productId } });
+    if (poCount > 0) {
+      throw new BadRequestException(
+        `Produk "${existing.name}" (${existing.sku}) tidak dapat dihapus permanen karena telah tercatat dalam pesanan pembelian (PO). Silakan gunakan fitur Arsipkan / Nonaktifkan produk.`
+      );
+    }
+
     await this.prisma.stockReservation.deleteMany({ where: { productId } });
     await this.prisma.stockBalance.deleteMany({ where: { productId } });
     await this.prisma.productLot.deleteMany({ where: { productId } });

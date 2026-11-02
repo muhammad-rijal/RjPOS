@@ -37,7 +37,8 @@ interface SalesInvoiceItem {
   outstandingAmount: number;
   notes?: string;
   outlet?: { id: string; name: string };
-  customer?: { id: string; name: string; phone?: string; email?: string; creditLimit?: number; allowTop?: boolean };
+  customer?: { id: string; name: string; phone?: string; email?: string; address?: string; taxId?: string; creditLimit?: number; allowTop?: boolean };
+  paymentTerms?: string;
   lines?: {
     id: string;
     productId?: string;
@@ -933,7 +934,7 @@ function SalesInvoicesContent() {
       {/* Invoice Detail Modal */}
       <ModalPortal isOpen={detailModalOpen} onClose={() => setDetailModalOpen(false)}>
         <div className="card" style={{ maxWidth: '800px', width: '96vw', maxHeight: '90vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)', margin: 'auto' }} onClick={(e) => e.stopPropagation()}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+          <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
             <div>
               <h2 style={{ fontSize: '18px', fontWeight: 700 }}>Faktur Penjualan #{selectedInvoice?.invoiceNumber}</h2>
               {(() => {
@@ -993,7 +994,8 @@ function SalesInvoicesContent() {
             const hasReturn = totalReturnedUnits > 0 || effectiveRefundAmount > 0;
 
             return (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <>
+            <div className="no-print" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {selectedInvoice.status === 'VOIDED' && (
                 <div style={{ background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.25)', borderRadius: '8px', padding: '12px 16px', fontSize: '13px', color: 'var(--color-danger)' }}>
                   <strong>❌ Faktur ini telah Dibatalkan (VOID):</strong>
@@ -1345,6 +1347,184 @@ function SalesInvoicesContent() {
                 </button>
               </div>
             </div>
+
+            {/* DEDICATED OFFICIAL A4 CORPORATE SALES INVOICE (PRINT ONLY) */}
+            <div className="printable-a4 print-only" style={{ display: 'none' }}>
+              {/* Kop Surat Perusahaan */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2.5px solid #0f172a', paddingBottom: '12px', marginBottom: '14px' }}>
+                <div>
+                  {activeOutlet?.logoUrl && (
+                    <img src={activeOutlet.logoUrl} alt="Logo" style={{ maxHeight: '45px', marginBottom: '4px', objectFit: 'contain' }} />
+                  )}
+                  <h2 style={{ fontSize: '18px', fontWeight: 900, margin: '0 0 2px', textTransform: 'uppercase' }}>
+                    {activeOutlet?.name || 'RjPOS ENTERPRISE'}
+                  </h2>
+                  <p style={{ margin: 0, fontSize: '9pt', color: '#475569', lineHeight: 1.3 }}>
+                    {activeOutlet?.address || 'Alamat Kantor / Outlet Utama'}
+                  </p>
+                  <p style={{ margin: 0, fontSize: '8.5pt', color: '#64748b' }}>
+                    Telp: {activeOutlet?.phone || '-'} | Email: {activeOutlet?.email || '-'}
+                  </p>
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <div style={{ fontSize: '18px', fontWeight: 900, color: '#0f172a', letterSpacing: '1px' }}>
+                    {locale === 'id' ? 'FAKTUR PENJUALAN' : 'SALES INVOICE'}
+                  </div>
+                  <div style={{ fontSize: '10.5pt', fontWeight: 700, fontFamily: 'monospace', marginTop: '2px' }}>
+                    #{selectedInvoice.invoiceNumber}
+                  </div>
+                  <div style={{ fontSize: '8.5pt', color: '#64748b', marginTop: '3px' }}>
+                    Status: <b style={{ textTransform: 'uppercase' }}>{selectedInvoice.status}</b>
+                  </div>
+                </div>
+              </div>
+
+              {/* Grid Metadata Invoice & Customer */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px', fontSize: '9pt' }}>
+                <div style={{ border: '1px solid #cbd5e1', borderRadius: '4px', padding: '10px' }}>
+                  <div style={{ fontSize: '8pt', textTransform: 'uppercase', color: '#64748b', fontWeight: 700, marginBottom: '4px' }}>
+                    {locale === 'id' ? 'Tagihan Kepada (Pelanggan):' : 'Billed To (Customer):'}
+                  </div>
+                  <div style={{ fontSize: '11pt', fontWeight: 800 }}>{selectedInvoice.customer?.name || 'Pelanggan Umum'}</div>
+                  <div style={{ fontSize: '8.5pt', color: '#475569', marginTop: '2px' }}>{selectedInvoice.customer?.address || 'Alamat tidak tercantum'}</div>
+                  <div style={{ fontSize: '8.5pt', color: '#64748b', marginTop: '2px' }}>
+                    Telp: {selectedInvoice.customer?.phone || '-'} | Email: {selectedInvoice.customer?.email || '-'}
+                  </div>
+                  {selectedInvoice.customer?.taxId && (
+                    <div style={{ fontSize: '8.5pt', color: '#334155', marginTop: '2px' }}>NPWP: {selectedInvoice.customer.taxId}</div>
+                  )}
+                </div>
+
+                <div style={{ border: '1px solid #cbd5e1', borderRadius: '4px', padding: '10px' }}>
+                  <div style={{ fontSize: '8pt', textTransform: 'uppercase', color: '#64748b', fontWeight: 700, marginBottom: '4px' }}>
+                    {locale === 'id' ? 'Rincian Transaksi:' : 'Transaction Details:'}
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr', gap: '3px', fontSize: '8.5pt' }}>
+                    <span style={{ color: '#64748b' }}>{locale === 'id' ? 'Tanggal Faktur:' : 'Invoice Date:'}</span>
+                    <strong>{fmtDate(selectedInvoice.invoiceDate)}</strong>
+                    <span style={{ color: '#64748b' }}>{locale === 'id' ? 'Jatuh Tempo:' : 'Due Date:'}</span>
+                    <strong>{fmtDate(selectedInvoice.dueDate)}</strong>
+                    <span style={{ color: '#64748b' }}>No. Sales Order:</span>
+                    <span>{selectedInvoice.salesOrder?.orderNumber || '-'}</span>
+                    <span style={{ color: '#64748b' }}>{locale === 'id' ? 'Syarat Bayar:' : 'Payment Terms:'}</span>
+                    <span>{selectedInvoice.paymentTerms || 'Cash on Delivery (COD)'}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Tabel Produk A4 */}
+              <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '14px', fontSize: '8.5pt' }}>
+                <thead>
+                  <tr style={{ background: '#f1f5f9', borderTop: '1px solid #0f172a', borderBottom: '1px solid #0f172a' }}>
+                    <th style={{ padding: '6px 8px', textAlign: 'center', width: '30px' }}>No</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'left' }}>{locale === 'id' ? 'Deskripsi Barang / SKU' : 'Item Description / SKU'}</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'center', width: '60px' }}>Qty</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'center', width: '50px' }}>Satuan</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'right', width: '90px' }}>Harga Satuan</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'right', width: '70px' }}>Diskon</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'right', width: '70px' }}>PPN</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'right', width: '100px' }}>Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {selectedInvoice.lines?.map((l, idx) => (
+                    <tr key={l.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                      <td style={{ padding: '6px 8px', textAlign: 'center' }}>{idx + 1}</td>
+                      <td style={{ padding: '6px 8px' }}>
+                        <div style={{ fontWeight: 700 }}>{l.product?.name}</div>
+                        <div style={{ fontSize: '7.5pt', color: '#64748b' }}>SKU: {l.product?.sku}</div>
+                      </td>
+                      <td style={{ padding: '6px 8px', textAlign: 'center', fontWeight: 600 }}>{Number(l.quantity).toLocaleString()}</td>
+                      <td style={{ padding: '6px 8px', textAlign: 'center' }}>{l.uom?.name || l.product?.baseUom?.code || 'PCS'}</td>
+                      <td style={{ padding: '6px 8px', textAlign: 'right' }}>{fmtCurrency(l.unitPrice)}</td>
+                      <td style={{ padding: '6px 8px', textAlign: 'right', color: '#b91c1c' }}>
+                        {Number(l.discountAmount || 0) > 0 ? `-${fmtCurrency(Number(l.discountAmount || 0))}` : '-'}
+                      </td>
+                      <td style={{ padding: '6px 8px', textAlign: 'right' }}>
+                        {Number(l.taxAmount || 0) > 0 ? fmtCurrency(Number(l.taxAmount || 0)) : '-'}
+                      </td>
+                      <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 700 }}>
+                        {fmtCurrency(Number(l.subtotal || 0) + Number(l.taxAmount || 0))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+              {/* Financial Summary & Bank Information */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '16px', marginBottom: '20px' }}>
+                <div style={{ border: '1px solid #e2e8f0', borderRadius: '4px', padding: '10px', fontSize: '8.5pt' }}>
+                  <div style={{ fontWeight: 700, marginBottom: '4px' }}>{locale === 'id' ? 'Instruksi Pembayaran Transfer Bank:' : 'Bank Transfer Information:'}</div>
+                  <div style={{ lineHeight: 1.4 }}>
+                    <div>Bank: <b>BCA / Mandiri / BNI</b></div>
+                    <div>No. Rekening: <b>123-456-7890</b></div>
+                    <div>Atas Nama: <b>{activeOutlet?.name || 'RjPOS Enterprise'}</b></div>
+                    <div style={{ marginTop: '4px', fontSize: '8pt', color: '#64748b' }}>
+                      {locale === 'id'
+                        ? 'Harap cantumkan nomor faktur pada berita transfer dan kirimkan bukti bayar.'
+                        : 'Please specify the invoice number on the transfer remarks.'}
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ fontSize: '9pt', lineHeight: 1.5 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '2px 0' }}>
+                    <span>Subtotal:</span>
+                    <span>{fmtCurrency(selectedInvoice.subtotal ?? selectedInvoice.totalAmount)}</span>
+                  </div>
+                  {Number(selectedInvoice.discountAmount || 0) > 0 && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '2px 0', color: '#b91c1c' }}>
+                      <span>Total Diskon:</span>
+                      <span>-{fmtCurrency(selectedInvoice.discountAmount)}</span>
+                    </div>
+                  )}
+                  {Number(selectedInvoice.taxAmount || 0) > 0 && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '2px 0' }}>
+                      <span>PPN / Pajak:</span>
+                      <span>+{fmtCurrency(selectedInvoice.taxAmount)}</span>
+                    </div>
+                  )}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '2px solid #0f172a', paddingTop: '4px', fontWeight: 900, fontSize: '11pt', marginTop: '4px' }}>
+                    <span>TOTAL TAGIHAN:</span>
+                    <span>{fmtCurrency(selectedInvoice.totalAmount)}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '2px 0', color: '#15803d', fontWeight: 600 }}>
+                    <span>Total Terbayar:</span>
+                    <span>{fmtCurrency(selectedInvoice.paidAmount || 0)}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #cbd5e1', paddingTop: '4px', fontWeight: 800, color: selectedInvoice.outstandingAmount > 0.01 ? '#b91c1c' : '#15803d' }}>
+                    <span>SISA PIUTANG:</span>
+                    <span>{fmtCurrency(selectedInvoice.outstandingAmount || 0)}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* 3 Signature Blocks */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', textAlign: 'center', marginTop: '24px', fontSize: '8.5pt' }}>
+                <div>
+                  <div>Dibuat Oleh,</div>
+                  <div style={{ height: '55px' }} />
+                  <div style={{ borderTop: '1px solid #000', margin: '0 16px', paddingTop: '2px', fontWeight: 700 }}>
+                    ( Admin Penjualan )
+                  </div>
+                </div>
+                <div>
+                  <div>Diserahkan Oleh,</div>
+                  <div style={{ height: '55px' }} />
+                  <div style={{ borderTop: '1px solid #000', margin: '0 16px', paddingTop: '2px', fontWeight: 700 }}>
+                    ( Bagian Gudang / Ekspedisi )
+                  </div>
+                </div>
+                <div>
+                  <div>Diterima Oleh,</div>
+                  <div style={{ height: '55px' }} />
+                  <div style={{ borderTop: '1px solid #000', margin: '0 16px', paddingTop: '2px', fontWeight: 700 }}>
+                    ( {selectedInvoice.customer?.name || 'Pelanggan'} )
+                  </div>
+                </div>
+              </div>
+            </div>
+            </>
             );
           })()}
         </div>

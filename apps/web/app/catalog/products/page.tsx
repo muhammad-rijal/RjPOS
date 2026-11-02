@@ -8,6 +8,7 @@ import { ModalPortal } from '@/components/common/Modal';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { useToast } from '@/lib/toast-context';
+import { generateBarcode128Svg } from '@/lib/barcode-svg';
 
 interface ProductItem {
   id: string;
@@ -206,7 +207,7 @@ function MultiTaxSelectDropdown({
   onChange,
   accentColor = 'var(--brand-ocean)',
   accentBg = 'rgba(37, 141, 203, 0.12)',
-  placeholder = 'Pilih Pajak (bisa pilih > 1)...',
+  placeholder,
   helperText,
 }: {
   label?: string;
@@ -221,6 +222,8 @@ function MultiTaxSelectDropdown({
   helperText?: string;
 }) {
   const { locale } = useI18n();
+  const defaultPlaceholder = locale === 'id' ? 'Pilih Pajak (bisa pilih > 1)...' : 'Select Taxes (can select > 1)...';
+  const effectivePlaceholder = placeholder || defaultPlaceholder;
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -272,7 +275,7 @@ function MultiTaxSelectDropdown({
             {icon && <span>{icon}</span>} {label}
           </label>
           <span style={{ fontSize: '11px', color: accentColor, fontWeight: 700 }}>
-            {selectedTaxIds.length > 0 ? `${selectedTaxIds.length} dipilih (Total ${totalTaxRate}%)` : '0 dipilih'}
+            {selectedTaxIds.length > 0 ? (locale === 'id' ? `${selectedTaxIds.length} dipilih (Total ${totalTaxRate}%)` : `${selectedTaxIds.length} selected (Total ${totalTaxRate}%)`) : (locale === 'id' ? '0 dipilih' : '0 selected')}
           </span>
         </div>
       )}
@@ -302,7 +305,7 @@ function MultiTaxSelectDropdown({
       >
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', flex: 1, alignItems: 'center' }}>
           {selectedTaxObjects.length === 0 ? (
-            <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>{placeholder}</span>
+            <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>{effectivePlaceholder}</span>
           ) : (
             selectedTaxObjects.map((tax) => (
               <span
@@ -765,6 +768,13 @@ export default function ProductsPage() {
   const [stockModalProductId, setStockModalProductId] = useState<string | null>(null);
   const [stockBreakdownData, setStockBreakdownData] = useState<ProductWarehouseBreakdownResponse | null>(null);
   const [stockBreakdownLoading, setStockBreakdownLoading] = useState(false);
+
+  // Modal State: Barcode & Price Tag Label Printing
+  const [isBarcodeLabelModalOpen, setIsBarcodeLabelModalOpen] = useState(false);
+  const [selectedProductForLabel, setSelectedProductForLabel] = useState<ProductItem | null>(null);
+  const [labelType, setLabelType] = useState<'barcode_thermal' | 'shelf_price_tag'>('barcode_thermal');
+  const [labelCopies, setLabelCopies] = useState<number>(1);
+  const [selectedVariantIdForLabel, setSelectedVariantIdForLabel] = useState<string>('all');
   const [stockModalOnlyWithStock, setStockModalOnlyWithStock] = useState(true);
 
   const openStockModal = async (productId: string) => {
@@ -776,7 +786,7 @@ export default function ProductsPage() {
       setStockBreakdownData(res);
     } catch (err: any) {
       console.warn('Could not load warehouse stock breakdown:', err);
-      showNotification('error', err.message || 'Gagal memuat sebaran stok gudang');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal memuat sebaran stok gudang' : 'Failed to load warehouse stock distribution'));
     } finally {
       setStockBreakdownLoading(false);
     }
@@ -1818,7 +1828,7 @@ export default function ProductsPage() {
   const handleImportSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!importFile) {
-      setImportErrors(['Silakan pilih file CSV terlebih dahulu.']);
+      setImportErrors([locale === 'id' ? 'Silakan pilih file CSV terlebih dahulu.' : 'Please select a CSV file first.']);
       return;
     }
 
@@ -2277,13 +2287,32 @@ export default function ProductsPage() {
                             ]
                           : []),
                         {
-                          label: 'Lihat Stok Gudang',
+                          label: locale === 'id' ? 'Lihat Stok Gudang' : 'View Warehouse Stock',
                           onClick: () => openStockModal(p.id),
                           icon: (
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                               <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
                               <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
                               <line x1="12" y1="22.08" x2="12" y2="12" />
+                            </svg>
+                          ),
+                        },
+                        {
+                          label: locale === 'id' ? 'Cetak Label Barcode / Rak' : 'Print Barcode / Shelf Label',
+                          onClick: () => {
+                            setSelectedProductForLabel(p);
+                            setSelectedVariantIdForLabel('all');
+                            setLabelCopies(1);
+                            setIsBarcodeLabelModalOpen(true);
+                          },
+                          icon: (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <line x1="3" y1="5" x2="3" y2="19" />
+                              <line x1="6" y1="5" x2="6" y2="19" />
+                              <line x1="10" y1="5" x2="10" y2="19" />
+                              <line x1="13" y1="5" x2="13" y2="19" />
+                              <line x1="17" y1="5" x2="17" y2="19" />
+                              <line x1="21" y1="5" x2="21" y2="19" />
                             </svg>
                           ),
                         },
@@ -2456,7 +2485,7 @@ export default function ProductsPage() {
               }}
             >
               <span>🏢</span>
-              <span>2. Pengaturan per Outlet ({displayOutlets.length} Cabang)</span>
+              <span>2. {locale === 'id' ? `Pengaturan per Outlet (${displayOutlets.length} Cabang)` : `Per-Outlet Configuration (${displayOutlets.length} Outlets)`}</span>
             </button>
 
             <button
@@ -3174,7 +3203,7 @@ export default function ProductsPage() {
                         {/* Master Sales Taxes */}
                         <div style={{ backgroundColor: 'var(--bg-surface)', padding: '14px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
                           <MultiTaxSelectDropdown
-                            label="Pajak Penjualan Master (Sales)"
+                            label={locale === 'id' ? 'Pajak Penjualan Master (Sales)' : 'Master Sales Taxes'}
                             icon="🛒"
                             scope="SALES"
                             taxes={taxes}
@@ -3182,15 +3211,15 @@ export default function ProductsPage() {
                             onChange={(ids) => setFormData((prev) => ({ ...prev, salesTaxIds: ids }))}
                             accentColor="var(--brand-ocean)"
                             accentBg="rgba(37, 141, 203, 0.12)"
-                            placeholder="Pilih Pajak Penjualan (bisa pilih > 1)..."
-                            helperText="Pajak yang dikenakan saat produk ini dijual di POS/Penjualan (bisa pilih lebih dari 1)."
+                            placeholder={locale === 'id' ? 'Pilih Pajak Penjualan (bisa pilih > 1)...' : 'Select Sales Taxes (can select > 1)...'}
+                            helperText={locale === 'id' ? 'Pajak yang dikenakan saat produk ini dijual di POS/Penjualan (bisa pilih lebih dari 1).' : 'Taxes applied when sold via POS or Sales Orders (multiple allowed).'}
                           />
                         </div>
 
                         {/* Master Purchase Taxes */}
                         <div style={{ backgroundColor: 'var(--bg-surface)', padding: '14px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
                           <MultiTaxSelectDropdown
-                            label="Pajak Pembelian Master (Purchase)"
+                            label={locale === 'id' ? 'Pajak Pembelian Master (Purchase)' : 'Master Purchase Taxes'}
                             icon="📦"
                             scope="PURCHASE"
                             taxes={taxes}
@@ -3198,8 +3227,8 @@ export default function ProductsPage() {
                             onChange={(ids) => setFormData((prev) => ({ ...prev, purchaseTaxIds: ids }))}
                             accentColor="#A16207"
                             accentBg="rgba(234, 179, 8, 0.12)"
-                            placeholder="Pilih Pajak Pembelian (bisa pilih > 1)..."
-                            helperText="Default pajak saat produk dipesan di PO / Pembelian (bisa pilih lebih dari 1)."
+                            placeholder={locale === 'id' ? 'Pilih Pajak Pembelian (bisa pilih > 1)...' : 'Select Purchase Taxes (can select > 1)...'}
+                            helperText={locale === 'id' ? 'Default pajak saat produk dipesan di PO / Pembelian (bisa pilih lebih dari 1).' : 'Default taxes applied when ordered via PO / Procurement (multiple allowed).'}
                           />
                         </div>
                       </div>
@@ -4002,7 +4031,7 @@ export default function ProductsPage() {
                                         className="btn btn-primary-outline btn-xs"
                                         style={{ fontSize: '11px', padding: '2px 8px', fontWeight: 600 }}
                                       >
-                                        ⚙️ Kustomisasi
+                                        ⚙️ {locale === 'id' ? 'Kustomisasi' : 'Customize'}
                                       </button>
                                     ) : (
                                       <button
@@ -4011,19 +4040,19 @@ export default function ProductsPage() {
                                         className="btn btn-ghost btn-xs"
                                         style={{ fontSize: '11px', color: 'var(--text-muted)' }}
                                       >
-                                        🔄 Ikuti Master
+                                        🔄 {locale === 'id' ? 'Ikuti Master' : 'Follow Master'}
                                       </button>
                                     )}
                                   </div>
                                   {op.salesTaxIds === null ? (
                                     <div style={{ fontSize: '11px', color: 'var(--brand-ocean)', backgroundColor: 'var(--bg-subtle)', padding: '8px 10px', borderRadius: '6px' }}>
-                                      🌐 <strong>Mengikuti Master:</strong>{' '}
+                                      🌐 <strong>{locale === 'id' ? 'Mengikuti Master:' : 'Following Master:'}</strong>{' '}
                                       {formData.salesTaxIds.length > 0
                                         ? taxes
                                             .filter((t) => formData.salesTaxIds.includes(t.id))
                                             .map((t) => `${t.name} (${t.rate}%)`)
                                             .join(', ')
-                                        : 'Tanpa Pajak'}
+                                        : (locale === 'id' ? 'Tanpa Pajak' : 'No Tax')}
                                     </div>
                                   ) : (
                                     <MultiTaxSelectDropdown
@@ -4033,8 +4062,8 @@ export default function ProductsPage() {
                                       onChange={(ids) => updateCurrentOutletField('salesTaxIds', ids)}
                                       accentColor="var(--brand-ocean)"
                                       accentBg="rgba(37, 141, 203, 0.12)"
-                                      placeholder="Pilih Pajak Penjualan Outlet..."
-                                      helperText="Pajak khusus penjualan di outlet ini (bisa > 1)."
+                                      placeholder={locale === 'id' ? 'Pilih Pajak Penjualan Outlet...' : 'Select Outlet Sales Taxes...'}
+                                      helperText={locale === 'id' ? 'Pajak khusus penjualan di outlet ini (bisa > 1).' : 'Specific sales taxes for this outlet (can select > 1).'}
                                     />
                                   )}
                                 </div>
@@ -4043,7 +4072,7 @@ export default function ProductsPage() {
                                 <div style={{ backgroundColor: 'var(--bg-surface)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
                                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                                     <label style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                      <span>📦</span> Pajak Pembelian Outlet
+                                      <span>📦</span> {locale === 'id' ? 'Pajak Pembelian Outlet' : 'Outlet Purchase Taxes'}
                                     </label>
                                     {op.purchaseTaxIds === null ? (
                                       <button
@@ -4083,8 +4112,8 @@ export default function ProductsPage() {
                                       onChange={(ids) => updateCurrentOutletField('purchaseTaxIds', ids)}
                                       accentColor="#A16207"
                                       accentBg="rgba(234, 179, 8, 0.12)"
-                                      placeholder="Pilih Pajak Pembelian Outlet..."
-                                      helperText="Pajak khusus pengadaan di outlet ini (bisa > 1)."
+                                      placeholder={locale === 'id' ? 'Pilih Pajak Pembelian Outlet...' : 'Select Outlet Purchase Taxes...'}
+                                      helperText={locale === 'id' ? 'Pajak khusus pengadaan di outlet ini (bisa > 1).' : 'Specific purchase taxes for this outlet (can select > 1).'}
                                     />
                                   )}
                                 </div>
@@ -4160,7 +4189,7 @@ export default function ProductsPage() {
                               width: '20px',
                               left: formData.hasVariants ? '25px' : '3px',
                               bottom: '3px',
-                              backgroundColor: '#fff',
+                              backgroundColor: 'var(--text-inverse, #ffffff)',
                               borderRadius: '50%',
                               transition: 'all 0.2s ease',
                               boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
@@ -4498,7 +4527,7 @@ export default function ProductsPage() {
                           <div style={{ marginTop: '14px', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px', color: 'var(--text-muted)' }}>
                             <span>💡</span>
                             <span>
-                              Kombinasi varian di atas akan otomatis disimpan dan di-sinkronisasikan saat Anda menekan tombol <strong>Simpan</strong>. Barcode khusus dan foto individual tiap varian dapat diatur kapan saja di menu Varian Produk.
+                              {locale === 'id' ? 'Kombinasi varian di atas akan otomatis disimpan dan di-sinkronisasikan saat Anda menekan tombol ' : 'The variant combinations above will be automatically saved when you click '}<strong>{locale === 'id' ? 'Simpan' : 'Save'}</strong>.{locale === 'id' ? ' Barcode khusus dan foto individual tiap varian dapat diatur kapan saja di menu Varian Produk.' : ' Custom barcodes and photos for each variant can be managed anytime in Product Variants.'}
                             </span>
                           </div>
                         </div>
@@ -4865,7 +4894,7 @@ export default function ProductsPage() {
                       <strong>{stockBreakdownData.product.name}</strong> • SKU: <code style={{ fontFamily: 'var(--font-mono)' }}>{stockBreakdownData.product.sku}</code> • Satuan: {stockBreakdownData.product.uomName}
                     </>
                   ) : (
-                    'Memuat data saldo stok...'
+                    locale === 'id' ? 'Memuat data saldo stok...' : 'Loading stock balance data...'
                   )}
                 </p>
               </div>
@@ -4970,7 +4999,7 @@ export default function ProductsPage() {
                             onChange={(e) => setStockModalOnlyWithStock(e.target.checked)}
                             style={{ accentColor: 'var(--brand-ocean)', cursor: 'pointer' }}
                           />
-                          <span>Hanya gudang yang ada stok ({warehousesWithStock.length}/{stockBreakdownData.warehouses.length})</span>
+                          <span>{locale === 'id' ? `Hanya gudang yang ada stok (${warehousesWithStock.length}/${stockBreakdownData.warehouses.length})` : `Only warehouses with stock (${warehousesWithStock.length}/${stockBreakdownData.warehouses.length})`}</span>
                         </label>
                       </div>
 
@@ -5288,6 +5317,306 @@ export default function ProductsPage() {
             <button type="submit" className="btn btn-primary btn-sm">{locale === 'id' ? 'Simpan & Pilih' : 'Save & Select'}</button>
           </div>
         </form>
+      </ModalPortal>
+
+      {/* Modal: Barcode & Shelf Price Tag Printing */}
+      <ModalPortal
+        isOpen={isBarcodeLabelModalOpen && Boolean(selectedProductForLabel)}
+        onClose={() => setIsBarcodeLabelModalOpen(false)}
+      >
+        {selectedProductForLabel && (
+          <div
+            className="modal-card modal-card-lg"
+            style={{
+              width: '100%',
+              maxWidth: '720px',
+              backgroundColor: 'var(--bg-surface)',
+              borderRadius: '16px',
+              border: '1px solid var(--border-strong)',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.45)',
+              overflow: 'hidden',
+              margin: 'auto',
+              maxHeight: '90vh',
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div
+              className="no-print"
+              style={{
+                padding: '16px 20px',
+                borderBottom: '1px solid var(--border-subtle)',
+                background: 'var(--bg-subtle)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontSize: '18px' }}>🏷️</span>
+                <div>
+                  <h3 style={{ fontSize: '15px', fontWeight: 800, margin: 0 }}>
+                    {locale === 'id' ? 'Cetak Label Barcode & Rak' : 'Print Barcode & Shelf Labels'}
+                  </h3>
+                  <p style={{ margin: 0, fontSize: '11px', color: 'var(--text-muted)' }}>
+                    {selectedProductForLabel.name} ({selectedProductForLabel.sku})
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsBarcodeLabelModalOpen(false)}
+                className="btn btn-ghost btn-sm"
+                style={{ borderRadius: '50%', width: '28px', height: '28px', padding: 0 }}
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Modal Controls (No Print) */}
+            <div
+              className="no-print"
+              style={{
+                padding: '16px 20px',
+                borderBottom: '1px solid var(--border-subtle)',
+                background: 'var(--bg-card)',
+                display: 'grid',
+                gridTemplateColumns: '1.2fr 1fr 1fr',
+                gap: '12px',
+                alignItems: 'end',
+              }}
+            >
+              <div>
+                <label className="form-label" style={{ fontSize: '11px', fontWeight: 700, marginBottom: '4px' }}>
+                  {locale === 'id' ? 'Format Label:' : 'Label Format:'}
+                </label>
+                <select
+                  className="form-input form-select"
+                  value={labelType}
+                  onChange={(e) => setLabelType(e.target.value as any)}
+                  style={{ fontSize: '12px', padding: '6px 10px' }}
+                >
+                  <option value="barcode_thermal">🏷️ Stiker Barcode Produk (40x30mm)</option>
+                  <option value="shelf_price_tag">🔖 Label Rak Toko (70x35mm)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="form-label" style={{ fontSize: '11px', fontWeight: 700, marginBottom: '4px' }}>
+                  {locale === 'id' ? 'Jumlah Salinan (Pcs):' : 'Copies:'}
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="100"
+                  className="form-input"
+                  value={labelCopies}
+                  onChange={(e) => setLabelCopies(Math.max(1, Math.min(100, parseInt(e.target.value) || 1)))}
+                  style={{ fontSize: '12px', padding: '6px 10px' }}
+                />
+              </div>
+
+              {selectedProductForLabel.hasVariants && selectedProductForLabel.variants && selectedProductForLabel.variants.length > 0 && (
+                <div>
+                  <label className="form-label" style={{ fontSize: '11px', fontWeight: 700, marginBottom: '4px' }}>
+                    {locale === 'id' ? 'Varian:' : 'Variant:'}
+                  </label>
+                  <select
+                    className="form-input form-select"
+                    value={selectedVariantIdForLabel}
+                    onChange={(e) => setSelectedVariantIdForLabel(e.target.value)}
+                    style={{ fontSize: '12px', padding: '6px 10px' }}
+                  >
+                    <option value="all">{locale === 'id' ? 'Produk Utama / Semua' : 'Main Product / All'}</option>
+                    {selectedProductForLabel.variants.map((v: any) => (
+                      <option key={v.id} value={v.id}>
+                        {v.variantName} ({v.sku})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="btn btn-primary btn-sm"
+                  style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontWeight: 700 }}
+                >
+                  🖨️ {locale === 'id' ? 'Cetak' : 'Print'}
+                </button>
+              </div>
+            </div>
+
+            {/* Live Preview & Printable Container */}
+            <div
+              style={{
+                padding: '20px',
+                overflowY: 'auto',
+                flex: 1,
+                background: 'var(--bg-subtle)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '12px',
+              }}
+            >
+              <div
+                className="printable-thermal"
+                style={{
+                  background: '#ffffff', /* printable thermal paper */
+                  color: '#000000',
+                  padding: '12px',
+                  borderRadius: '8px',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px',
+                }}
+              >
+                {Array.from({ length: labelCopies }).map((_, copyIdx) => {
+                  const activeVariant = selectedVariantIdForLabel !== 'all' && selectedProductForLabel.variants
+                    ? selectedProductForLabel.variants.find((v: any) => v.id === selectedVariantIdForLabel)
+                    : null;
+                  const barcodeValue = activeVariant?.barcode || activeVariant?.sku || selectedProductForLabel.barcode || selectedProductForLabel.sku || '000000';
+                  const displayName = activeVariant ? `${selectedProductForLabel.name} - ${activeVariant.variantName}` : selectedProductForLabel.name;
+                  const displayPrice = activeVariant?.sellingPrice ?? selectedProductForLabel.baseSellingPrice;
+                  const svgHtml = generateBarcode128Svg(barcodeValue, labelType === 'barcode_thermal' ? 28 : 24);
+
+                  if (labelType === 'barcode_thermal') {
+                    return (
+                      <div
+                        key={copyIdx}
+                        style={{
+                          width: '180px',
+                          border: '1px dashed #94a3b8',
+                          padding: '6px 8px',
+                          background: '#ffffff', /* printable sticker */
+                          color: '#000000',
+                          textAlign: 'center',
+                          fontFamily: 'system-ui, -apple-system, sans-serif',
+                          pageBreakInside: 'avoid',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <div style={{ fontSize: '8px', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#475569', fontWeight: 700 }}>
+                          {selectedProductForLabel.brand?.name || 'RjPOS RETAIL'}
+                        </div>
+                        <div
+                          style={{
+                            fontSize: '10px',
+                            fontWeight: 800,
+                            lineHeight: 1.2,
+                            maxHeight: '24px',
+                            overflow: 'hidden',
+                            marginTop: '2px',
+                            marginBottom: '4px',
+                          }}
+                        >
+                          {displayName}
+                        </div>
+
+                        {/* Barcode SVG */}
+                        <div
+                          style={{ width: '100%', maxWidth: '160px', margin: '0 auto' }}
+                          dangerouslySetInnerHTML={{ __html: svgHtml }}
+                        />
+
+                        <div style={{ fontSize: '8.5px', fontFamily: 'monospace', letterSpacing: '1px', marginTop: '1px', color: '#334155' }}>
+                          {barcodeValue}
+                        </div>
+
+                        <div style={{ fontSize: '13px', fontWeight: 900, marginTop: '3px', color: '#000000' }}>
+                          Rp {Number(displayPrice || 0).toLocaleString('id-ID')}
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  // Shelf Price Tag (70x35mm)
+                  return (
+                    <div
+                      key={copyIdx}
+                      style={{
+                        width: '280px',
+                        border: '2px solid #000000',
+                        borderRadius: '4px',
+                        padding: '8px 10px',
+                        background: '#ffffff', /* printable shelf tag */
+                        color: '#000000',
+                        fontFamily: 'system-ui, -apple-system, sans-serif',
+                        pageBreakInside: 'avoid',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid #cbd5e1', paddingBottom: '4px', marginBottom: '6px' }}>
+                        <div>
+                          <div style={{ fontSize: '8px', textTransform: 'uppercase', color: '#64748b', fontWeight: 700 }}>
+                            {selectedProductForLabel.category?.name || 'UMUM'}
+                          </div>
+                          <div style={{ fontSize: '12px', fontWeight: 800, lineHeight: 1.2 }}>
+                            {displayName}
+                          </div>
+                        </div>
+                        <div style={{ textAlign: 'right' }}>
+                          <span style={{ fontSize: '8px', border: '1px solid #000', padding: '1px 4px', fontWeight: 700 }}>
+                            {selectedProductForLabel.baseUom?.code || 'PCS'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div>
+                          <div
+                            style={{ width: '130px', margin: '0 0 2px 0' }}
+                            dangerouslySetInnerHTML={{ __html: svgHtml }}
+                          />
+                          <div style={{ fontSize: '8.5px', fontFamily: 'monospace', color: '#475569' }}>
+                            {barcodeValue}
+                          </div>
+                        </div>
+                        <div style={{ textAlign: 'right' }}>
+                          <div style={{ fontSize: '7.5px', color: '#64748b', textTransform: 'uppercase' }}>Harga Satuan</div>
+                          <div style={{ fontSize: '16px', fontWeight: 900, letterSpacing: '-0.5px' }}>
+                            Rp {Number(displayPrice || 0).toLocaleString('id-ID')}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div
+              className="no-print"
+              style={{
+                padding: '12px 20px',
+                borderTop: '1px solid var(--border-subtle)',
+                background: 'var(--bg-subtle)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                ℹ️ Format thermal bersih otomatis tanpa latar belakang gelap.
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsBarcodeLabelModalOpen(false)}
+                className="btn btn-secondary btn-sm"
+              >
+                {t('common.close') || 'Tutup'}
+              </button>
+            </div>
+          </div>
+        )}
       </ModalPortal>
     </div>
   );

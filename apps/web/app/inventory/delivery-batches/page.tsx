@@ -8,6 +8,7 @@ import { ModalPortal } from '@/components/common/Modal';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { Pagination } from '@/components/common/Pagination';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
+import { useI18n } from '@/lib/i18n';
 
 interface TransferSummary {
   id: string;
@@ -67,6 +68,7 @@ interface DeliveryBatch {
 }
 
 export default function DeliveryBatchesPage() {
+  const { locale } = useI18n();
   const { showToast } = useToast();
 
   const [loading, setLoading] = useState(true);
@@ -592,7 +594,7 @@ export default function DeliveryBatchesPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="🔍 Cari nomor batch (BATCH), nomor plat polisi, nama pengemudi / sopir..."
+              placeholder={locale === 'id' ? '🔍 Cari nomor batch (BATCH), nomor plat polisi, nama pengemudi / sopir...' : '🔍 Search batch number (BATCH), license plate, driver name...'}
               className="form-input"
             />
           </div>
@@ -606,7 +608,7 @@ export default function DeliveryBatchesPage() {
               }}
               className="form-select"
             >
-              <option value="ALL">Semua Status Pengiriman</option>
+              <option value="ALL">{locale === 'id' ? 'Semua Status Pengiriman' : 'All Shipping Status'}</option>
               <option value="DRAFT">Draft / Persiapan Muat</option>
               <option value="READY_TO_DISPATCH">Siap Berangkat</option>
               <option value="IN_TRANSIT">🚚 Dalam Perjalanan</option>
@@ -1199,7 +1201,7 @@ export default function DeliveryBatchesPage() {
           >
             {/* Header */}
             <div
-              className="card-header"
+              className="card-header no-print"
               style={{
                 padding: '18px 24px',
                 margin: 0,
@@ -1232,7 +1234,7 @@ export default function DeliveryBatchesPage() {
             </div>
 
             {/* Body */}
-            <div style={{ padding: '24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '20px', flex: 1 }}>
+            <div className="no-print" style={{ padding: '24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '20px', flex: 1 }}>
               {/* Fleet & Driver KPI Card */}
               <div
                 style={{
@@ -1380,8 +1382,147 @@ export default function DeliveryBatchesPage() {
               </div>
             </div>
 
+            {/* DEDICATED OFFICIAL A4 DELIVERY MANIFEST / SURAT JALAN (PRINT ONLY) */}
+            <div className="printable-a4 print-only" style={{ display: 'none', background: '#ffffff', color: '#000000', padding: '16px' }}>
+              {/* Kop Surat Logistik */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2.5px solid #000', paddingBottom: '10px', marginBottom: '14px' }}>
+                <div>
+                  <h2 style={{ fontSize: '18px', fontWeight: 900, margin: '0 0 2px', textTransform: 'uppercase' }}>
+                    {detailItem.sourceWarehouse?.outlet?.name || 'PUSAT DISTRIBUSI LOGISTIK'}
+                  </h2>
+                  <p style={{ margin: 0, fontSize: '9pt', color: '#475569' }}>
+                    Gudang Pengirim: <b>{detailItem.sourceWarehouse?.name}</b>
+                  </p>
+                  <p style={{ margin: 0, fontSize: '8.5pt', color: '#64748b' }}>
+                    Waktu Cetak: {new Date().toLocaleString('id-ID')}
+                  </p>
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <div style={{ fontSize: '17px', fontWeight: 900, letterSpacing: '0.5px' }}>
+                    SURAT JALAN & MANIFES PENGIRIMAN
+                  </div>
+                  <div style={{ fontSize: '11pt', fontWeight: 700, fontFamily: 'monospace', marginTop: '2px' }}>
+                    BATCH #{detailItem.batchNumber}
+                  </div>
+                  <div style={{ fontSize: '8.5pt', color: '#64748b', marginTop: '2px' }}>
+                    Status: <b style={{ textTransform: 'uppercase' }}>{detailItem.status}</b>
+                  </div>
+                </div>
+              </div>
+
+              {/* Info Armada & Pengemudi */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', padding: '10px', border: '1px solid #cbd5e1', borderRadius: '4px', fontSize: '8.5pt', marginBottom: '14px' }}>
+                <div>
+                  <span style={{ color: '#64748b' }}>Kendaraan / Plat No:</span>
+                  <div style={{ fontWeight: 800, fontSize: '10pt', fontFamily: 'monospace' }}>{detailItem.vehicleNumber} ({detailItem.vehicleType})</div>
+                </div>
+                <div>
+                  <span style={{ color: '#64748b' }}>Sopir / Kurir:</span>
+                  <div style={{ fontWeight: 700 }}>{detailItem.driverName} ({detailItem.driverPhone || 'No telp -'})</div>
+                </div>
+                <div>
+                  <span style={{ color: '#64748b' }}>Waktu Berangkat:</span>
+                  <div style={{ fontWeight: 600 }}>
+                    {detailItem.departureTime ? new Date(detailItem.departureTime).toLocaleString('id-ID') : 'Menunggu Keberangkatan'}
+                  </div>
+                </div>
+              </div>
+
+              {/* Tabel Manifes Surat Jalan per Toko/Gudang */}
+              <div style={{ marginBottom: '14px' }}>
+                <div style={{ fontWeight: 700, fontSize: '9.5pt', marginBottom: '6px' }}>
+                  Daftar Muatan Dokumen Transfer ({detailItem.transfers?.length || 0} Surat Jalan):
+                </div>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '8.5pt' }}>
+                  <thead>
+                    <tr style={{ background: '#f1f5f9', borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
+                      <th style={{ padding: '6px', textAlign: 'center', width: '30px' }}>No</th>
+                      <th style={{ padding: '6px', textAlign: 'left', width: '130px' }}>No. Transfer</th>
+                      <th style={{ padding: '6px', textAlign: 'left' }}>Outlet / Gudang Tujuan</th>
+                      <th style={{ padding: '6px', textAlign: 'center', width: '70px' }}>Jumlah SKU</th>
+                      <th style={{ padding: '6px', textAlign: 'center', width: '90px' }}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {detailItem.transfers?.map((t: any, idx: number) => (
+                      <tr key={t.id || idx} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                        <td style={{ padding: '6px', textAlign: 'center' }}>{idx + 1}</td>
+                        <td style={{ padding: '6px', fontFamily: 'monospace', fontWeight: 700 }}>{t.transferNumber}</td>
+                        <td style={{ padding: '6px' }}>
+                          <b>{t.toWarehouse?.outlet?.name ? `${t.toWarehouse.outlet.name} — ` : ''}{t.toWarehouse?.name}</b>
+                        </td>
+                        <td style={{ padding: '6px', textAlign: 'center', fontWeight: 600 }}>{t.lines?.length || 0} SKU</td>
+                        <td style={{ padding: '6px', textAlign: 'center', fontSize: '8pt' }}>{t.status}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Rincian Muatan Fisik Barang */}
+              <div style={{ marginBottom: '16px' }}>
+                <div style={{ fontWeight: 700, fontSize: '9.5pt', marginBottom: '6px' }}>
+                  Rincian Fisik Barang dalam Armada:
+                </div>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '8pt' }}>
+                  <thead>
+                    <tr style={{ background: '#f8fafc', borderTop: '1px solid #cbd5e1', borderBottom: '1px solid #cbd5e1' }}>
+                      <th style={{ padding: '5px', textAlign: 'center', width: '25px' }}>#</th>
+                      <th style={{ padding: '5px', textAlign: 'left' }}>Nama Produk</th>
+                      <th style={{ padding: '5px', textAlign: 'left', width: '100px' }}>SKU</th>
+                      <th style={{ padding: '5px', textAlign: 'center', width: '80px' }}>No. Transfer</th>
+                      <th style={{ padding: '5px', textAlign: 'center', width: '70px' }}>Qty Muat</th>
+                      <th style={{ padding: '5px', textAlign: 'center', width: '70px' }}>Cek Toko [v]</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(() => {
+                      let counter = 0;
+                      return detailItem.transfers?.flatMap((t: any) =>
+                        (t.lines || []).map((l: any) => {
+                          counter++;
+                          return (
+                            <tr key={l.id || counter} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                              <td style={{ padding: '4px', textAlign: 'center' }}>{counter}</td>
+                              <td style={{ padding: '4px' }}><b>{l.product?.name || '-'}</b></td>
+                              <td style={{ padding: '4px', fontFamily: 'monospace' }}>{l.product?.sku || '-'}</td>
+                              <td style={{ padding: '4px', textAlign: 'center', fontSize: '7.5pt' }}>{t.transferNumber}</td>
+                              <td style={{ padding: '4px', textAlign: 'center', fontWeight: 700 }}>
+                                {Number(l.quantitySent || l.quantityRequested || 0).toLocaleString()} {l.product?.baseUom?.code || 'PCS'}
+                              </td>
+                              <td style={{ padding: '4px', textAlign: 'center' }}>[ &nbsp; ]</td>
+                            </tr>
+                          );
+                        })
+                      );
+                    })()}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* 3 Kolom Tanda Tangan Resmi */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', textAlign: 'center', marginTop: '28px', fontSize: '8.5pt' }}>
+                <div>
+                  <div>Petugas Gudang Asal (DC),</div>
+                  <div style={{ height: '50px' }} />
+                  <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( Bagian Gudang DC )</div>
+                </div>
+                <div>
+                  <div>Pengemudi / Sopir Ekspedisi,</div>
+                  <div style={{ height: '50px' }} />
+                  <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( {detailItem.driverName} )</div>
+                </div>
+                <div>
+                  <div>Petugas Penerima Outlet/Toko,</div>
+                  <div style={{ height: '50px' }} />
+                  <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( Kepala Toko / Penerima )</div>
+                </div>
+              </div>
+            </div>
+
             {/* Footer Actions */}
             <div
+              className="no-print"
               style={{
                 padding: '16px 24px',
                 borderTop: '1px solid var(--border-subtle)',

@@ -9,6 +9,7 @@ import { ActionMenu } from '@/components/common/ActionMenu';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { useToast } from '@/lib/toast-context';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n';
 
 export interface VariantOutletPriceItem {
   id?: string;
@@ -71,6 +72,7 @@ export interface VariantListItem {
 }
 
 export default function VariantsPage() {
+  const { locale } = useI18n();
   const { showToast } = useToast();
   const { hasPermission } = useAuth();
 
@@ -358,7 +360,7 @@ export default function VariantsPage() {
           <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', opacity: 0.6 }}>🔍</span>
           <input
             type="text"
-            placeholder="Cari SKU, Barcode, atau nama varian..."
+            placeholder={locale === 'id' ? 'Cari SKU, Barcode, atau nama varian...' : 'Search SKU, Barcode, or variant name...'}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
