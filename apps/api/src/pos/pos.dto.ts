@@ -3,6 +3,7 @@ import {
   IsArray,
   IsBoolean,
   IsEnum,
+  IsInt,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -853,6 +854,35 @@ export class PaySalesInvoiceDto {
   @IsString()
   @IsOptional()
   notes?: string;
+}
+
+export class PosNetworkPrintDto {
+  @ApiProperty({ type: String, example: '192.168.1.200' })
+  @IsString()
+  @IsNotEmpty()
+  printerIp!: string;
+
+  @ApiPropertyOptional({ type: Number, example: 9100, default: 9100 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  printerPort?: number;
+
+  @ApiPropertyOptional({ type: String, description: 'Base64 encoded ESC/POS byte sequence' })
+  @IsOptional()
+  @IsString()
+  dataBase64?: string;
+
+  @ApiPropertyOptional({ type: Boolean, default: false })
+  @IsOptional()
+  @IsBoolean()
+  isTestPrint?: boolean;
+
+  @ApiPropertyOptional({ type: Number, default: 80 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  paperWidth?: number;
 }
 
 

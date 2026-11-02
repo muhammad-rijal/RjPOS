@@ -7012,6 +7012,16 @@ export const OutletScalarFieldEnum = {
   allowNegativeStockMode: 'allowNegativeStockMode',
   enableCustomerRating: 'enableCustomerRating',
   customerRatingTimeoutSeconds: 'customerRatingTimeoutSeconds',
+  unroutedStockDeductTrigger: 'unroutedStockDeductTrigger',
+  unroutedStockWarehouseId: 'unroutedStockWarehouseId',
+  printTableRunnerSlip: 'printTableRunnerSlip',
+  tableRunnerPrinterInterface: 'tableRunnerPrinterInterface',
+  tableRunnerPrinterDeviceName: 'tableRunnerPrinterDeviceName',
+  tableRunnerPrinterIp: 'tableRunnerPrinterIp',
+  tableRunnerPrinterPort: 'tableRunnerPrinterPort',
+  tableRunnerPaperWidth: 'tableRunnerPaperWidth',
+  tableRunnerAutoCut: 'tableRunnerAutoCut',
+  tableRunnerFeedLines: 'tableRunnerFeedLines',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -7139,6 +7149,8 @@ export const ProductScalarFieldEnum = {
   hasVariants: 'hasVariants',
   isAddon: 'isAddon',
   takeawayPackagingFee: 'takeawayPackagingFee',
+  canBeSold: 'canBeSold',
+  canBePurchased: 'canBePurchased',
   shelfLifeDays: 'shelfLifeDays',
   isArchived: 'isArchived',
   archivedAt: 'archivedAt',
@@ -8568,8 +8580,16 @@ export const KitchenStationScalarFieldEnum = {
   name: 'name',
   stationType: 'stationType',
   deductTrigger: 'deductTrigger',
+  isChecker: 'isChecker',
+  printerInterface: 'printerInterface',
+  printerDeviceName: 'printerDeviceName',
   printerIp: 'printerIp',
   printerPort: 'printerPort',
+  printerPaperWidth: 'printerPaperWidth',
+  printerAutoCut: 'printerAutoCut',
+  printerBeep: 'printerBeep',
+  printerFeedLines: 'printerFeedLines',
+  printKitchenNotes: 'printKitchenNotes',
   includedCategoryIds: 'includedCategoryIds',
   excludedCategoryIds: 'excludedCategoryIds',
   includedProductIds: 'includedProductIds',
@@ -8771,7 +8791,11 @@ export const OutletOrderByRelevanceFieldEnum = {
   socialMedia: 'socialMedia',
   receiptHeaderNotes: 'receiptHeaderNotes',
   receiptFooter: 'receiptFooter',
-  allowNegativeStockMode: 'allowNegativeStockMode'
+  allowNegativeStockMode: 'allowNegativeStockMode',
+  unroutedStockWarehouseId: 'unroutedStockWarehouseId',
+  tableRunnerPrinterInterface: 'tableRunnerPrinterInterface',
+  tableRunnerPrinterDeviceName: 'tableRunnerPrinterDeviceName',
+  tableRunnerPrinterIp: 'tableRunnerPrinterIp'
 } as const
 
 export type OutletOrderByRelevanceFieldEnum = (typeof OutletOrderByRelevanceFieldEnum)[keyof typeof OutletOrderByRelevanceFieldEnum]
@@ -9843,6 +9867,8 @@ export const KitchenStationOrderByRelevanceFieldEnum = {
   warehouseId: 'warehouseId',
   code: 'code',
   name: 'name',
+  printerInterface: 'printerInterface',
+  printerDeviceName: 'printerDeviceName',
   printerIp: 'printerIp'
 } as const
 
@@ -10020,6 +10046,13 @@ export type EnumServiceChargeScopeFieldRefInput<$PrismaModel> = FieldRefInputTyp
  * Reference to a field of type 'TaxCalculationBase'
  */
 export type EnumTaxCalculationBaseFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaxCalculationBase'>
+    
+
+
+/**
+ * Reference to a field of type 'StockDeductTrigger'
+ */
+export type EnumStockDeductTriggerFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StockDeductTrigger'>
     
 
 
@@ -10384,13 +10417,6 @@ export type EnumManufacturingOrderStatusFieldRefInput<$PrismaModel> = FieldRefIn
  * Reference to a field of type 'KitchenStationType'
  */
 export type EnumKitchenStationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'KitchenStationType'>
-    
-
-
-/**
- * Reference to a field of type 'StockDeductTrigger'
- */
-export type EnumStockDeductTriggerFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StockDeductTrigger'>
     
 
 

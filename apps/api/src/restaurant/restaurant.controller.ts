@@ -382,6 +382,17 @@ export class RestaurantController {
     );
   }
 
+  @Post('stations/:id/test-print')
+  @RequirePermissions('restaurant.stations.manage')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Send a test print slip to station network thermal printer' })
+  testPrintStation(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
+    return this.restaurantService.testPrintStation(
+      request.user.organizationId,
+      id,
+    );
+  }
+
   // =========================================================================
   // 4. KITCHEN DISPLAY SYSTEM (KDS), MENU "86" & FOOD WASTE (M12-018, M12-019)
   // =========================================================================

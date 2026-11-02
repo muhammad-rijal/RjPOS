@@ -182,6 +182,16 @@ export class CompanyService {
         serviceChargeRate: dto.serviceChargeRate ?? 0,
         serviceChargeScope: (dto.serviceChargeScope as any) ?? 'DINE_IN_ONLY',
         taxCalculationBase: (dto.taxCalculationBase as any) ?? 'AFTER_SERVICE_CHARGE',
+        unroutedStockDeductTrigger: (dto.unroutedStockDeductTrigger as any) ?? 'ON_SEND_ORDER',
+        unroutedStockWarehouseId: dto.unroutedStockWarehouseId,
+        printTableRunnerSlip: dto.printTableRunnerSlip ?? true,
+        tableRunnerPrinterInterface: dto.tableRunnerPrinterInterface ?? 'CASHIER_ACTIVE',
+        tableRunnerPrinterDeviceName: dto.tableRunnerPrinterDeviceName,
+        tableRunnerPrinterIp: dto.tableRunnerPrinterIp,
+        tableRunnerPrinterPort: dto.tableRunnerPrinterPort ?? 9100,
+        tableRunnerPaperWidth: dto.tableRunnerPaperWidth ?? 80,
+        tableRunnerAutoCut: dto.tableRunnerAutoCut ?? true,
+        tableRunnerFeedLines: dto.tableRunnerFeedLines ?? 3,
       },
     });
 
@@ -270,6 +280,16 @@ export class CompanyService {
         serviceChargeRate: dto.serviceChargeRate,
         serviceChargeScope: dto.serviceChargeScope as any,
         taxCalculationBase: dto.taxCalculationBase as any,
+        unroutedStockDeductTrigger: dto.unroutedStockDeductTrigger as any,
+        unroutedStockWarehouseId: dto.unroutedStockWarehouseId,
+        printTableRunnerSlip: dto.printTableRunnerSlip,
+        tableRunnerPrinterInterface: dto.tableRunnerPrinterInterface,
+        tableRunnerPrinterDeviceName: dto.tableRunnerPrinterDeviceName,
+        tableRunnerPrinterIp: dto.tableRunnerPrinterIp,
+        tableRunnerPrinterPort: dto.tableRunnerPrinterPort,
+        tableRunnerPaperWidth: dto.tableRunnerPaperWidth,
+        tableRunnerAutoCut: dto.tableRunnerAutoCut,
+        tableRunnerFeedLines: dto.tableRunnerFeedLines,
       },
     });
 

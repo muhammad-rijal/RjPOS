@@ -27,6 +27,8 @@ interface ProductItem {
   purchaseTaxIds?: string[];
   isLotTracked: boolean;
   isExpiryTracked?: boolean;
+  canBeSold?: boolean;
+  canBePurchased?: boolean;
   isAddon?: boolean;
   takeawayPackagingFee?: number;
   shelfLifeDays?: number | null;
@@ -800,6 +802,8 @@ export default function ProductsPage() {
     purchaseTaxIds: string[];
     isLotTracked: boolean;
     isExpiryTracked: boolean;
+    canBeSold: boolean;
+    canBePurchased: boolean;
     isAddon: boolean;
     takeawayPackagingFee: number;
     shelfLifeDays: number | '';
@@ -832,6 +836,8 @@ export default function ProductsPage() {
     purchaseTaxIds: [],
     isLotTracked: false,
     isExpiryTracked: false,
+    canBeSold: true,
+    canBePurchased: true,
     isAddon: false,
     takeawayPackagingFee: 0,
     shelfLifeDays: '',
@@ -1329,6 +1335,8 @@ export default function ProductsPage() {
       purchaseTaxIds: [],
       isLotTracked: false,
       isExpiryTracked: false,
+      canBeSold: true,
+      canBePurchased: true,
       isAddon: false,
       takeawayPackagingFee: 0,
       shelfLifeDays: '',
@@ -1415,6 +1423,8 @@ export default function ProductsPage() {
       purchaseTaxIds: Array.isArray(p.purchaseTaxIds) ? p.purchaseTaxIds : [],
       isLotTracked: p.isLotTracked,
       isExpiryTracked: Boolean(p.isExpiryTracked),
+      canBeSold: p.canBeSold !== undefined ? Boolean(p.canBeSold) : true,
+      canBePurchased: p.canBePurchased !== undefined ? Boolean(p.canBePurchased) : true,
       isAddon: Boolean(p.isAddon),
       takeawayPackagingFee: Number(p.takeawayPackagingFee || 0),
       shelfLifeDays: p.shelfLifeDays != null ? Number(p.shelfLifeDays) : '',
@@ -1635,6 +1645,8 @@ export default function ProductsPage() {
         purchaseTaxIds: formData.purchaseTaxIds,
         isLotTracked: Boolean(formData.isLotTracked),
         isExpiryTracked: Boolean(formData.isExpiryTracked),
+        canBeSold: Boolean(formData.canBeSold),
+        canBePurchased: Boolean(formData.canBePurchased),
         isAddon: Boolean(formData.isAddon),
         takeawayPackagingFee: Number(formData.takeawayPackagingFee) || 0,
         shelfLifeDays: formData.shelfLifeDays !== '' ? Number(formData.shelfLifeDays) : null,
@@ -2220,7 +2232,19 @@ export default function ProductsPage() {
                   {/* Badges / Status */}
                   <td>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
-                      {p.isLotTracked && <span className="badge badge-primary">Lot Tracked</span>}
+                      <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                        {p.canBeSold !== false && (
+                          <span className="badge badge-success" style={{ fontSize: '10px', padding: '2px 5px' }} title="Dapat Dijual (POS & Sales)">
+                            🛒 Jual
+                          </span>
+                        )}
+                        {p.canBePurchased !== false && (
+                          <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 5px' }} title="Dapat Dibeli (PO)">
+                            📦 Beli
+                          </span>
+                        )}
+                      </div>
+                      {p.isLotTracked && <span className="badge badge-neutral" style={{ fontSize: '10px' }}>Lot & Exp</span>}
                       {p.isArchived ? (
                         <span className="badge badge-danger">Archived</span>
                       ) : (
@@ -3244,14 +3268,14 @@ export default function ProductsPage() {
                         </div>
                       </div>
 
-                      {/* Lot Tracking Checkbox */}
+                      {/* Sales & PO Availability Checkboxes */}
                       <div
                         style={{
                           padding: '12px 14px',
                           borderRadius: '8px',
                           backgroundColor: 'var(--bg-subtle)',
                           border: '1px solid var(--border-subtle)',
-                          marginBottom: '16px',
+                          marginBottom: '14px',
                           display: 'grid',
                           gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
                           gap: '12px',
@@ -3260,16 +3284,18 @@ export default function ProductsPage() {
                         <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
                           <input
                             type="checkbox"
-                            checked={formData.isLotTracked}
-                            onChange={(e) => setFormData((prev) => ({ ...prev, isLotTracked: e.target.checked }))}
+                            checked={formData.canBeSold}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, canBeSold: e.target.checked }))}
                             style={{ width: '16px', height: '16px', accentColor: 'var(--brand-ocean)', cursor: 'pointer' }}
                           />
                           <div>
                             <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)' }}>
-                              {t('product.lotTracked')}
+                              🛒 {locale === 'id' ? 'Dapat Dijual (Can be Sold)' : 'Can be Sold'}
                             </span>
                             <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginTop: '1px' }}>
-                              {t('product.isLotTrackedDesc')}
+                              {locale === 'id'
+                                ? 'Muncul di Kasir POS dan Pesanan Penjualan (Sales Orders).'
+                                : 'Visible in POS cashier and Sales Orders.'}
                             </span>
                           </div>
                         </label>
@@ -3277,22 +3303,54 @@ export default function ProductsPage() {
                         <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
                           <input
                             type="checkbox"
-                            checked={formData.isExpiryTracked}
+                            checked={formData.canBePurchased}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, canBePurchased: e.target.checked }))}
+                            style={{ width: '16px', height: '16px', accentColor: 'var(--brand-ocean)', cursor: 'pointer' }}
+                          />
+                          <div>
+                            <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)' }}>
+                              📦 {locale === 'id' ? 'Dapat Dibeli (Can be Purchased)' : 'Can be Purchased'}
+                            </span>
+                            <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginTop: '1px' }}>
+                              {locale === 'id'
+                                ? 'Muncul di Pesanan Pembelian (Purchase Orders / PO) & Penerimaan Barang.'
+                                : 'Visible in Purchase Orders (PO) & Goods Receipts.'}
+                            </span>
+                          </div>
+                        </label>
+                      </div>
+
+                      {/* Unified Lot & Expiry Tracking Checkbox */}
+                      <div
+                        style={{
+                          padding: '12px 14px',
+                          borderRadius: '8px',
+                          backgroundColor: 'var(--bg-subtle)',
+                          border: '1px solid var(--border-subtle)',
+                          marginBottom: '16px',
+                        }}
+                      >
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
+                          <input
+                            type="checkbox"
+                            checked={formData.isLotTracked}
                             onChange={(e) =>
                               setFormData((prev) => ({
                                 ...prev,
+                                isLotTracked: e.target.checked,
                                 isExpiryTracked: e.target.checked,
-                                isLotTracked: e.target.checked ? true : prev.isLotTracked,
                               }))
                             }
                             style={{ width: '16px', height: '16px', accentColor: 'var(--brand-ocean)', cursor: 'pointer' }}
                           />
                           <div>
                             <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)' }}>
-                              📅 Lacak Tanggal Kedaluwarsa (Expiry Tracked)
+                              🏷️📅 {locale === 'id' ? 'Lacak Lot & Tanggal Kedaluwarsa (Lot & Expiry Tracking)' : 'Lot & Expiry Tracking'}
                             </span>
-                            <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginTop: '1px' }}>
-                              Wajib catat tanggal expired per batch/lot (FEFO).
+                            <span style={{ fontSize: '11.5px', color: 'var(--text-muted)', display: 'block', marginTop: '2px' }}>
+                              {locale === 'id'
+                                ? 'Wajibkan pencatatan nomor batch/lot produksi dan tanggal kedaluwarsa pada setiap transaksi masuk dan keluar (alokasi FEFO otomatis).'
+                                : 'Mandate batch/lot number and expiration date tracking on all stock movements (automatic FEFO allocation).'}
                             </span>
                           </div>
                         </label>

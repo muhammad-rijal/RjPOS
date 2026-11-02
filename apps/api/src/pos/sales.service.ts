@@ -619,6 +619,32 @@ export class SalesService {
         }
       }
 
+      // In Restaurant outlets, track prior kitchen deductions (ON_SEND_ORDER or ON_START_COOKING)
+      // to ensure storable items without BoM KiT are not deducted twice upon payment.
+      const priorKitchenMovements = isRestaurantOutlet
+        ? await tx.stockMovement.findMany({
+            where: {
+              organizationId,
+              referenceType: 'KITCHEN_CONSUME',
+              referenceId: {
+                in: (
+                  await tx.salesOrderLine.findMany({
+                    where: { salesOrderId: salesOrder.id },
+                    select: { id: true },
+                  })
+                ).map((ol) => ol.id),
+              },
+            },
+            select: { productId: true, quantity: true },
+          })
+        : [];
+
+      const alreadyDeductedQtyByProduct = new Map<string, number>();
+      for (const m of priorKitchenMovements) {
+        const cur = alreadyDeductedQtyByProduct.get(m.productId) || 0;
+        alreadyDeductedQtyByProduct.set(m.productId, cur + Math.abs(Number(m.quantity)));
+      }
+
       for (const line of cart.lines) {
         const hasActiveKitBom =
           isRestaurantOutlet &&
@@ -641,6 +667,21 @@ export class SalesService {
             if (conversion) {
               const ratio = Number(conversion.conversionRatio) || 1;
               lineQtyInBase = line.quantity * ratio;
+            }
+          }
+
+          // In restaurant outlet, check if this storable product was already deducted earlier
+          // (e.g. via ON_SEND_ORDER or ON_START_COOKING)
+          if (isRestaurantOutlet) {
+            const alreadyDeductedQty = alreadyDeductedQtyByProduct.get(line.productId) || 0;
+            if (alreadyDeductedQty >= lineQtyInBase) {
+              // Entire quantity was already deducted in the kitchen!
+              alreadyDeductedQtyByProduct.set(line.productId, alreadyDeductedQty - lineQtyInBase);
+              continue;
+            } else if (alreadyDeductedQty > 0) {
+              // Partial quantity was already deducted, only deduct the remaining
+              lineQtyInBase -= alreadyDeductedQty;
+              alreadyDeductedQtyByProduct.set(line.productId, 0);
             }
           }
 

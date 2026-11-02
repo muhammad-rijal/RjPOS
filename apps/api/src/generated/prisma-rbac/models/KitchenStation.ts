@@ -27,10 +27,14 @@ export type AggregateKitchenStation = {
 
 export type KitchenStationAvgAggregateOutputType = {
   printerPort: number | null
+  printerPaperWidth: number | null
+  printerFeedLines: number | null
 }
 
 export type KitchenStationSumAggregateOutputType = {
   printerPort: number | null
+  printerPaperWidth: number | null
+  printerFeedLines: number | null
 }
 
 export type KitchenStationMinAggregateOutputType = {
@@ -42,8 +46,16 @@ export type KitchenStationMinAggregateOutputType = {
   name: string | null
   stationType: $Enums.KitchenStationType | null
   deductTrigger: $Enums.StockDeductTrigger | null
+  isChecker: boolean | null
+  printerInterface: string | null
+  printerDeviceName: string | null
   printerIp: string | null
   printerPort: number | null
+  printerPaperWidth: number | null
+  printerAutoCut: boolean | null
+  printerBeep: boolean | null
+  printerFeedLines: number | null
+  printKitchenNotes: boolean | null
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -58,8 +70,16 @@ export type KitchenStationMaxAggregateOutputType = {
   name: string | null
   stationType: $Enums.KitchenStationType | null
   deductTrigger: $Enums.StockDeductTrigger | null
+  isChecker: boolean | null
+  printerInterface: string | null
+  printerDeviceName: string | null
   printerIp: string | null
   printerPort: number | null
+  printerPaperWidth: number | null
+  printerAutoCut: boolean | null
+  printerBeep: boolean | null
+  printerFeedLines: number | null
+  printKitchenNotes: boolean | null
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -74,8 +94,16 @@ export type KitchenStationCountAggregateOutputType = {
   name: number
   stationType: number
   deductTrigger: number
+  isChecker: number
+  printerInterface: number
+  printerDeviceName: number
   printerIp: number
   printerPort: number
+  printerPaperWidth: number
+  printerAutoCut: number
+  printerBeep: number
+  printerFeedLines: number
+  printKitchenNotes: number
   includedCategoryIds: number
   excludedCategoryIds: number
   includedProductIds: number
@@ -89,10 +117,14 @@ export type KitchenStationCountAggregateOutputType = {
 
 export type KitchenStationAvgAggregateInputType = {
   printerPort?: true
+  printerPaperWidth?: true
+  printerFeedLines?: true
 }
 
 export type KitchenStationSumAggregateInputType = {
   printerPort?: true
+  printerPaperWidth?: true
+  printerFeedLines?: true
 }
 
 export type KitchenStationMinAggregateInputType = {
@@ -104,8 +136,16 @@ export type KitchenStationMinAggregateInputType = {
   name?: true
   stationType?: true
   deductTrigger?: true
+  isChecker?: true
+  printerInterface?: true
+  printerDeviceName?: true
   printerIp?: true
   printerPort?: true
+  printerPaperWidth?: true
+  printerAutoCut?: true
+  printerBeep?: true
+  printerFeedLines?: true
+  printKitchenNotes?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -120,8 +160,16 @@ export type KitchenStationMaxAggregateInputType = {
   name?: true
   stationType?: true
   deductTrigger?: true
+  isChecker?: true
+  printerInterface?: true
+  printerDeviceName?: true
   printerIp?: true
   printerPort?: true
+  printerPaperWidth?: true
+  printerAutoCut?: true
+  printerBeep?: true
+  printerFeedLines?: true
+  printKitchenNotes?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -136,8 +184,16 @@ export type KitchenStationCountAggregateInputType = {
   name?: true
   stationType?: true
   deductTrigger?: true
+  isChecker?: true
+  printerInterface?: true
+  printerDeviceName?: true
   printerIp?: true
   printerPort?: true
+  printerPaperWidth?: true
+  printerAutoCut?: true
+  printerBeep?: true
+  printerFeedLines?: true
+  printKitchenNotes?: true
   includedCategoryIds?: true
   excludedCategoryIds?: true
   includedProductIds?: true
@@ -243,8 +299,16 @@ export type KitchenStationGroupByOutputType = {
   name: string
   stationType: $Enums.KitchenStationType
   deductTrigger: $Enums.StockDeductTrigger
+  isChecker: boolean
+  printerInterface: string | null
+  printerDeviceName: string | null
   printerIp: string | null
   printerPort: number | null
+  printerPaperWidth: number
+  printerAutoCut: boolean
+  printerBeep: boolean
+  printerFeedLines: number
+  printKitchenNotes: boolean
   includedCategoryIds: runtime.JsonValue | null
   excludedCategoryIds: runtime.JsonValue | null
   includedProductIds: runtime.JsonValue | null
@@ -286,8 +350,16 @@ export type KitchenStationWhereInput = {
   name?: Prisma.StringFilter<"KitchenStation"> | string
   stationType?: Prisma.EnumKitchenStationTypeFilter<"KitchenStation"> | $Enums.KitchenStationType
   deductTrigger?: Prisma.EnumStockDeductTriggerFilter<"KitchenStation"> | $Enums.StockDeductTrigger
+  isChecker?: Prisma.BoolFilter<"KitchenStation"> | boolean
+  printerInterface?: Prisma.StringNullableFilter<"KitchenStation"> | string | null
+  printerDeviceName?: Prisma.StringNullableFilter<"KitchenStation"> | string | null
   printerIp?: Prisma.StringNullableFilter<"KitchenStation"> | string | null
   printerPort?: Prisma.IntNullableFilter<"KitchenStation"> | number | null
+  printerPaperWidth?: Prisma.IntFilter<"KitchenStation"> | number
+  printerAutoCut?: Prisma.BoolFilter<"KitchenStation"> | boolean
+  printerBeep?: Prisma.BoolFilter<"KitchenStation"> | boolean
+  printerFeedLines?: Prisma.IntFilter<"KitchenStation"> | number
+  printKitchenNotes?: Prisma.BoolFilter<"KitchenStation"> | boolean
   includedCategoryIds?: Prisma.JsonNullableFilter<"KitchenStation">
   excludedCategoryIds?: Prisma.JsonNullableFilter<"KitchenStation">
   includedProductIds?: Prisma.JsonNullableFilter<"KitchenStation">
@@ -310,8 +382,16 @@ export type KitchenStationOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   stationType?: Prisma.SortOrder
   deductTrigger?: Prisma.SortOrder
+  isChecker?: Prisma.SortOrder
+  printerInterface?: Prisma.SortOrderInput | Prisma.SortOrder
+  printerDeviceName?: Prisma.SortOrderInput | Prisma.SortOrder
   printerIp?: Prisma.SortOrderInput | Prisma.SortOrder
   printerPort?: Prisma.SortOrderInput | Prisma.SortOrder
+  printerPaperWidth?: Prisma.SortOrder
+  printerAutoCut?: Prisma.SortOrder
+  printerBeep?: Prisma.SortOrder
+  printerFeedLines?: Prisma.SortOrder
+  printKitchenNotes?: Prisma.SortOrder
   includedCategoryIds?: Prisma.SortOrderInput | Prisma.SortOrder
   excludedCategoryIds?: Prisma.SortOrderInput | Prisma.SortOrder
   includedProductIds?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -339,8 +419,16 @@ export type KitchenStationWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"KitchenStation"> | string
   stationType?: Prisma.EnumKitchenStationTypeFilter<"KitchenStation"> | $Enums.KitchenStationType
   deductTrigger?: Prisma.EnumStockDeductTriggerFilter<"KitchenStation"> | $Enums.StockDeductTrigger
+  isChecker?: Prisma.BoolFilter<"KitchenStation"> | boolean
+  printerInterface?: Prisma.StringNullableFilter<"KitchenStation"> | string | null
+  printerDeviceName?: Prisma.StringNullableFilter<"KitchenStation"> | string | null
   printerIp?: Prisma.StringNullableFilter<"KitchenStation"> | string | null
   printerPort?: Prisma.IntNullableFilter<"KitchenStation"> | number | null
+  printerPaperWidth?: Prisma.IntFilter<"KitchenStation"> | number
+  printerAutoCut?: Prisma.BoolFilter<"KitchenStation"> | boolean
+  printerBeep?: Prisma.BoolFilter<"KitchenStation"> | boolean
+  printerFeedLines?: Prisma.IntFilter<"KitchenStation"> | number
+  printKitchenNotes?: Prisma.BoolFilter<"KitchenStation"> | boolean
   includedCategoryIds?: Prisma.JsonNullableFilter<"KitchenStation">
   excludedCategoryIds?: Prisma.JsonNullableFilter<"KitchenStation">
   includedProductIds?: Prisma.JsonNullableFilter<"KitchenStation">
@@ -363,8 +451,16 @@ export type KitchenStationOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   stationType?: Prisma.SortOrder
   deductTrigger?: Prisma.SortOrder
+  isChecker?: Prisma.SortOrder
+  printerInterface?: Prisma.SortOrderInput | Prisma.SortOrder
+  printerDeviceName?: Prisma.SortOrderInput | Prisma.SortOrder
   printerIp?: Prisma.SortOrderInput | Prisma.SortOrder
   printerPort?: Prisma.SortOrderInput | Prisma.SortOrder
+  printerPaperWidth?: Prisma.SortOrder
+  printerAutoCut?: Prisma.SortOrder
+  printerBeep?: Prisma.SortOrder
+  printerFeedLines?: Prisma.SortOrder
+  printKitchenNotes?: Prisma.SortOrder
   includedCategoryIds?: Prisma.SortOrderInput | Prisma.SortOrder
   excludedCategoryIds?: Prisma.SortOrderInput | Prisma.SortOrder
   includedProductIds?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -391,8 +487,16 @@ export type KitchenStationScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"KitchenStation"> | string
   stationType?: Prisma.EnumKitchenStationTypeWithAggregatesFilter<"KitchenStation"> | $Enums.KitchenStationType
   deductTrigger?: Prisma.EnumStockDeductTriggerWithAggregatesFilter<"KitchenStation"> | $Enums.StockDeductTrigger
+  isChecker?: Prisma.BoolWithAggregatesFilter<"KitchenStation"> | boolean
+  printerInterface?: Prisma.StringNullableWithAggregatesFilter<"KitchenStation"> | string | null
+  printerDeviceName?: Prisma.StringNullableWithAggregatesFilter<"KitchenStation"> | string | null
   printerIp?: Prisma.StringNullableWithAggregatesFilter<"KitchenStation"> | string | null
   printerPort?: Prisma.IntNullableWithAggregatesFilter<"KitchenStation"> | number | null
+  printerPaperWidth?: Prisma.IntWithAggregatesFilter<"KitchenStation"> | number
+  printerAutoCut?: Prisma.BoolWithAggregatesFilter<"KitchenStation"> | boolean
+  printerBeep?: Prisma.BoolWithAggregatesFilter<"KitchenStation"> | boolean
+  printerFeedLines?: Prisma.IntWithAggregatesFilter<"KitchenStation"> | number
+  printKitchenNotes?: Prisma.BoolWithAggregatesFilter<"KitchenStation"> | boolean
   includedCategoryIds?: Prisma.JsonNullableWithAggregatesFilter<"KitchenStation">
   excludedCategoryIds?: Prisma.JsonNullableWithAggregatesFilter<"KitchenStation">
   includedProductIds?: Prisma.JsonNullableWithAggregatesFilter<"KitchenStation">
@@ -408,8 +512,16 @@ export type KitchenStationCreateInput = {
   name: string
   stationType?: $Enums.KitchenStationType
   deductTrigger?: $Enums.StockDeductTrigger
+  isChecker?: boolean
+  printerInterface?: string | null
+  printerDeviceName?: string | null
   printerIp?: string | null
   printerPort?: number | null
+  printerPaperWidth?: number
+  printerAutoCut?: boolean
+  printerBeep?: boolean
+  printerFeedLines?: number
+  printKitchenNotes?: boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -432,8 +544,16 @@ export type KitchenStationUncheckedCreateInput = {
   name: string
   stationType?: $Enums.KitchenStationType
   deductTrigger?: $Enums.StockDeductTrigger
+  isChecker?: boolean
+  printerInterface?: string | null
+  printerDeviceName?: string | null
   printerIp?: string | null
   printerPort?: number | null
+  printerPaperWidth?: number
+  printerAutoCut?: boolean
+  printerBeep?: boolean
+  printerFeedLines?: number
+  printKitchenNotes?: boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -450,8 +570,16 @@ export type KitchenStationUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stationType?: Prisma.EnumKitchenStationTypeFieldUpdateOperationsInput | $Enums.KitchenStationType
   deductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  isChecker?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printerDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  printerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  printerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerBeep?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
+  printKitchenNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -474,8 +602,16 @@ export type KitchenStationUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stationType?: Prisma.EnumKitchenStationTypeFieldUpdateOperationsInput | $Enums.KitchenStationType
   deductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  isChecker?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printerDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  printerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  printerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerBeep?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
+  printKitchenNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -495,8 +631,16 @@ export type KitchenStationCreateManyInput = {
   name: string
   stationType?: $Enums.KitchenStationType
   deductTrigger?: $Enums.StockDeductTrigger
+  isChecker?: boolean
+  printerInterface?: string | null
+  printerDeviceName?: string | null
   printerIp?: string | null
   printerPort?: number | null
+  printerPaperWidth?: number
+  printerAutoCut?: boolean
+  printerBeep?: boolean
+  printerFeedLines?: number
+  printKitchenNotes?: boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -512,8 +656,16 @@ export type KitchenStationUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stationType?: Prisma.EnumKitchenStationTypeFieldUpdateOperationsInput | $Enums.KitchenStationType
   deductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  isChecker?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printerDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  printerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  printerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerBeep?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
+  printKitchenNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -532,8 +684,16 @@ export type KitchenStationUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stationType?: Prisma.EnumKitchenStationTypeFieldUpdateOperationsInput | $Enums.KitchenStationType
   deductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  isChecker?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printerDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  printerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  printerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerBeep?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
+  printKitchenNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -573,8 +733,16 @@ export type KitchenStationCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   stationType?: Prisma.SortOrder
   deductTrigger?: Prisma.SortOrder
+  isChecker?: Prisma.SortOrder
+  printerInterface?: Prisma.SortOrder
+  printerDeviceName?: Prisma.SortOrder
   printerIp?: Prisma.SortOrder
   printerPort?: Prisma.SortOrder
+  printerPaperWidth?: Prisma.SortOrder
+  printerAutoCut?: Prisma.SortOrder
+  printerBeep?: Prisma.SortOrder
+  printerFeedLines?: Prisma.SortOrder
+  printKitchenNotes?: Prisma.SortOrder
   includedCategoryIds?: Prisma.SortOrder
   excludedCategoryIds?: Prisma.SortOrder
   includedProductIds?: Prisma.SortOrder
@@ -586,6 +754,8 @@ export type KitchenStationCountOrderByAggregateInput = {
 
 export type KitchenStationAvgOrderByAggregateInput = {
   printerPort?: Prisma.SortOrder
+  printerPaperWidth?: Prisma.SortOrder
+  printerFeedLines?: Prisma.SortOrder
 }
 
 export type KitchenStationMaxOrderByAggregateInput = {
@@ -597,8 +767,16 @@ export type KitchenStationMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   stationType?: Prisma.SortOrder
   deductTrigger?: Prisma.SortOrder
+  isChecker?: Prisma.SortOrder
+  printerInterface?: Prisma.SortOrder
+  printerDeviceName?: Prisma.SortOrder
   printerIp?: Prisma.SortOrder
   printerPort?: Prisma.SortOrder
+  printerPaperWidth?: Prisma.SortOrder
+  printerAutoCut?: Prisma.SortOrder
+  printerBeep?: Prisma.SortOrder
+  printerFeedLines?: Prisma.SortOrder
+  printKitchenNotes?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -613,8 +791,16 @@ export type KitchenStationMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   stationType?: Prisma.SortOrder
   deductTrigger?: Prisma.SortOrder
+  isChecker?: Prisma.SortOrder
+  printerInterface?: Prisma.SortOrder
+  printerDeviceName?: Prisma.SortOrder
   printerIp?: Prisma.SortOrder
   printerPort?: Prisma.SortOrder
+  printerPaperWidth?: Prisma.SortOrder
+  printerAutoCut?: Prisma.SortOrder
+  printerBeep?: Prisma.SortOrder
+  printerFeedLines?: Prisma.SortOrder
+  printKitchenNotes?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -622,6 +808,8 @@ export type KitchenStationMinOrderByAggregateInput = {
 
 export type KitchenStationSumOrderByAggregateInput = {
   printerPort?: Prisma.SortOrder
+  printerPaperWidth?: Prisma.SortOrder
+  printerFeedLines?: Prisma.SortOrder
 }
 
 export type KitchenStationScalarRelationFilter = {
@@ -759,10 +947,6 @@ export type EnumKitchenStationTypeFieldUpdateOperationsInput = {
   set?: $Enums.KitchenStationType
 }
 
-export type EnumStockDeductTriggerFieldUpdateOperationsInput = {
-  set?: $Enums.StockDeductTrigger
-}
-
 export type KitchenStationCreateNestedOneWithoutTicketsInput = {
   create?: Prisma.XOR<Prisma.KitchenStationCreateWithoutTicketsInput, Prisma.KitchenStationUncheckedCreateWithoutTicketsInput>
   connectOrCreate?: Prisma.KitchenStationCreateOrConnectWithoutTicketsInput
@@ -783,8 +967,16 @@ export type KitchenStationCreateWithoutOrganizationInput = {
   name: string
   stationType?: $Enums.KitchenStationType
   deductTrigger?: $Enums.StockDeductTrigger
+  isChecker?: boolean
+  printerInterface?: string | null
+  printerDeviceName?: string | null
   printerIp?: string | null
   printerPort?: number | null
+  printerPaperWidth?: number
+  printerAutoCut?: boolean
+  printerBeep?: boolean
+  printerFeedLines?: number
+  printKitchenNotes?: boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -805,8 +997,16 @@ export type KitchenStationUncheckedCreateWithoutOrganizationInput = {
   name: string
   stationType?: $Enums.KitchenStationType
   deductTrigger?: $Enums.StockDeductTrigger
+  isChecker?: boolean
+  printerInterface?: string | null
+  printerDeviceName?: string | null
   printerIp?: string | null
   printerPort?: number | null
+  printerPaperWidth?: number
+  printerAutoCut?: boolean
+  printerBeep?: boolean
+  printerFeedLines?: number
+  printKitchenNotes?: boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -855,8 +1055,16 @@ export type KitchenStationScalarWhereInput = {
   name?: Prisma.StringFilter<"KitchenStation"> | string
   stationType?: Prisma.EnumKitchenStationTypeFilter<"KitchenStation"> | $Enums.KitchenStationType
   deductTrigger?: Prisma.EnumStockDeductTriggerFilter<"KitchenStation"> | $Enums.StockDeductTrigger
+  isChecker?: Prisma.BoolFilter<"KitchenStation"> | boolean
+  printerInterface?: Prisma.StringNullableFilter<"KitchenStation"> | string | null
+  printerDeviceName?: Prisma.StringNullableFilter<"KitchenStation"> | string | null
   printerIp?: Prisma.StringNullableFilter<"KitchenStation"> | string | null
   printerPort?: Prisma.IntNullableFilter<"KitchenStation"> | number | null
+  printerPaperWidth?: Prisma.IntFilter<"KitchenStation"> | number
+  printerAutoCut?: Prisma.BoolFilter<"KitchenStation"> | boolean
+  printerBeep?: Prisma.BoolFilter<"KitchenStation"> | boolean
+  printerFeedLines?: Prisma.IntFilter<"KitchenStation"> | number
+  printKitchenNotes?: Prisma.BoolFilter<"KitchenStation"> | boolean
   includedCategoryIds?: Prisma.JsonNullableFilter<"KitchenStation">
   excludedCategoryIds?: Prisma.JsonNullableFilter<"KitchenStation">
   includedProductIds?: Prisma.JsonNullableFilter<"KitchenStation">
@@ -872,8 +1080,16 @@ export type KitchenStationCreateWithoutOutletInput = {
   name: string
   stationType?: $Enums.KitchenStationType
   deductTrigger?: $Enums.StockDeductTrigger
+  isChecker?: boolean
+  printerInterface?: string | null
+  printerDeviceName?: string | null
   printerIp?: string | null
   printerPort?: number | null
+  printerPaperWidth?: number
+  printerAutoCut?: boolean
+  printerBeep?: boolean
+  printerFeedLines?: number
+  printKitchenNotes?: boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -894,8 +1110,16 @@ export type KitchenStationUncheckedCreateWithoutOutletInput = {
   name: string
   stationType?: $Enums.KitchenStationType
   deductTrigger?: $Enums.StockDeductTrigger
+  isChecker?: boolean
+  printerInterface?: string | null
+  printerDeviceName?: string | null
   printerIp?: string | null
   printerPort?: number | null
+  printerPaperWidth?: number
+  printerAutoCut?: boolean
+  printerBeep?: boolean
+  printerFeedLines?: number
+  printKitchenNotes?: boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -938,8 +1162,16 @@ export type KitchenStationCreateWithoutWarehouseInput = {
   name: string
   stationType?: $Enums.KitchenStationType
   deductTrigger?: $Enums.StockDeductTrigger
+  isChecker?: boolean
+  printerInterface?: string | null
+  printerDeviceName?: string | null
   printerIp?: string | null
   printerPort?: number | null
+  printerPaperWidth?: number
+  printerAutoCut?: boolean
+  printerBeep?: boolean
+  printerFeedLines?: number
+  printKitchenNotes?: boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -960,8 +1192,16 @@ export type KitchenStationUncheckedCreateWithoutWarehouseInput = {
   name: string
   stationType?: $Enums.KitchenStationType
   deductTrigger?: $Enums.StockDeductTrigger
+  isChecker?: boolean
+  printerInterface?: string | null
+  printerDeviceName?: string | null
   printerIp?: string | null
   printerPort?: number | null
+  printerPaperWidth?: number
+  printerAutoCut?: boolean
+  printerBeep?: boolean
+  printerFeedLines?: number
+  printKitchenNotes?: boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1004,8 +1244,16 @@ export type KitchenStationCreateWithoutTicketsInput = {
   name: string
   stationType?: $Enums.KitchenStationType
   deductTrigger?: $Enums.StockDeductTrigger
+  isChecker?: boolean
+  printerInterface?: string | null
+  printerDeviceName?: string | null
   printerIp?: string | null
   printerPort?: number | null
+  printerPaperWidth?: number
+  printerAutoCut?: boolean
+  printerBeep?: boolean
+  printerFeedLines?: number
+  printKitchenNotes?: boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1027,8 +1275,16 @@ export type KitchenStationUncheckedCreateWithoutTicketsInput = {
   name: string
   stationType?: $Enums.KitchenStationType
   deductTrigger?: $Enums.StockDeductTrigger
+  isChecker?: boolean
+  printerInterface?: string | null
+  printerDeviceName?: string | null
   printerIp?: string | null
   printerPort?: number | null
+  printerPaperWidth?: number
+  printerAutoCut?: boolean
+  printerBeep?: boolean
+  printerFeedLines?: number
+  printKitchenNotes?: boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1060,8 +1316,16 @@ export type KitchenStationUpdateWithoutTicketsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stationType?: Prisma.EnumKitchenStationTypeFieldUpdateOperationsInput | $Enums.KitchenStationType
   deductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  isChecker?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printerDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  printerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  printerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerBeep?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
+  printKitchenNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1083,8 +1347,16 @@ export type KitchenStationUncheckedUpdateWithoutTicketsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stationType?: Prisma.EnumKitchenStationTypeFieldUpdateOperationsInput | $Enums.KitchenStationType
   deductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  isChecker?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printerDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  printerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  printerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerBeep?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
+  printKitchenNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1102,8 +1374,16 @@ export type KitchenStationCreateManyOrganizationInput = {
   name: string
   stationType?: $Enums.KitchenStationType
   deductTrigger?: $Enums.StockDeductTrigger
+  isChecker?: boolean
+  printerInterface?: string | null
+  printerDeviceName?: string | null
   printerIp?: string | null
   printerPort?: number | null
+  printerPaperWidth?: number
+  printerAutoCut?: boolean
+  printerBeep?: boolean
+  printerFeedLines?: number
+  printKitchenNotes?: boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1119,8 +1399,16 @@ export type KitchenStationUpdateWithoutOrganizationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stationType?: Prisma.EnumKitchenStationTypeFieldUpdateOperationsInput | $Enums.KitchenStationType
   deductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  isChecker?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printerDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  printerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  printerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerBeep?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
+  printKitchenNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1141,8 +1429,16 @@ export type KitchenStationUncheckedUpdateWithoutOrganizationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stationType?: Prisma.EnumKitchenStationTypeFieldUpdateOperationsInput | $Enums.KitchenStationType
   deductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  isChecker?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printerDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  printerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  printerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerBeep?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
+  printKitchenNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1161,8 +1457,16 @@ export type KitchenStationUncheckedUpdateManyWithoutOrganizationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stationType?: Prisma.EnumKitchenStationTypeFieldUpdateOperationsInput | $Enums.KitchenStationType
   deductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  isChecker?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printerDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  printerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  printerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerBeep?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
+  printKitchenNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1180,8 +1484,16 @@ export type KitchenStationCreateManyOutletInput = {
   name: string
   stationType?: $Enums.KitchenStationType
   deductTrigger?: $Enums.StockDeductTrigger
+  isChecker?: boolean
+  printerInterface?: string | null
+  printerDeviceName?: string | null
   printerIp?: string | null
   printerPort?: number | null
+  printerPaperWidth?: number
+  printerAutoCut?: boolean
+  printerBeep?: boolean
+  printerFeedLines?: number
+  printKitchenNotes?: boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1197,8 +1509,16 @@ export type KitchenStationUpdateWithoutOutletInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stationType?: Prisma.EnumKitchenStationTypeFieldUpdateOperationsInput | $Enums.KitchenStationType
   deductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  isChecker?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printerDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  printerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  printerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerBeep?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
+  printKitchenNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1219,8 +1539,16 @@ export type KitchenStationUncheckedUpdateWithoutOutletInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stationType?: Prisma.EnumKitchenStationTypeFieldUpdateOperationsInput | $Enums.KitchenStationType
   deductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  isChecker?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printerDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  printerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  printerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerBeep?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
+  printKitchenNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1239,8 +1567,16 @@ export type KitchenStationUncheckedUpdateManyWithoutOutletInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stationType?: Prisma.EnumKitchenStationTypeFieldUpdateOperationsInput | $Enums.KitchenStationType
   deductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  isChecker?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printerDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  printerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  printerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerBeep?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
+  printKitchenNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1258,8 +1594,16 @@ export type KitchenStationCreateManyWarehouseInput = {
   name: string
   stationType?: $Enums.KitchenStationType
   deductTrigger?: $Enums.StockDeductTrigger
+  isChecker?: boolean
+  printerInterface?: string | null
+  printerDeviceName?: string | null
   printerIp?: string | null
   printerPort?: number | null
+  printerPaperWidth?: number
+  printerAutoCut?: boolean
+  printerBeep?: boolean
+  printerFeedLines?: number
+  printKitchenNotes?: boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1275,8 +1619,16 @@ export type KitchenStationUpdateWithoutWarehouseInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stationType?: Prisma.EnumKitchenStationTypeFieldUpdateOperationsInput | $Enums.KitchenStationType
   deductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  isChecker?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printerDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  printerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  printerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerBeep?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
+  printKitchenNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1297,8 +1649,16 @@ export type KitchenStationUncheckedUpdateWithoutWarehouseInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stationType?: Prisma.EnumKitchenStationTypeFieldUpdateOperationsInput | $Enums.KitchenStationType
   deductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  isChecker?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printerDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  printerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  printerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerBeep?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
+  printKitchenNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1317,8 +1677,16 @@ export type KitchenStationUncheckedUpdateManyWithoutWarehouseInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stationType?: Prisma.EnumKitchenStationTypeFieldUpdateOperationsInput | $Enums.KitchenStationType
   deductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  isChecker?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printerDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   printerPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  printerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  printerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerBeep?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  printerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
+  printKitchenNotes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1368,8 +1736,16 @@ export type KitchenStationSelect<ExtArgs extends runtime.Types.Extensions.Intern
   name?: boolean
   stationType?: boolean
   deductTrigger?: boolean
+  isChecker?: boolean
+  printerInterface?: boolean
+  printerDeviceName?: boolean
   printerIp?: boolean
   printerPort?: boolean
+  printerPaperWidth?: boolean
+  printerAutoCut?: boolean
+  printerBeep?: boolean
+  printerFeedLines?: boolean
+  printKitchenNotes?: boolean
   includedCategoryIds?: boolean
   excludedCategoryIds?: boolean
   includedProductIds?: boolean
@@ -1395,8 +1771,16 @@ export type KitchenStationSelectScalar = {
   name?: boolean
   stationType?: boolean
   deductTrigger?: boolean
+  isChecker?: boolean
+  printerInterface?: boolean
+  printerDeviceName?: boolean
   printerIp?: boolean
   printerPort?: boolean
+  printerPaperWidth?: boolean
+  printerAutoCut?: boolean
+  printerBeep?: boolean
+  printerFeedLines?: boolean
+  printKitchenNotes?: boolean
   includedCategoryIds?: boolean
   excludedCategoryIds?: boolean
   includedProductIds?: boolean
@@ -1406,7 +1790,7 @@ export type KitchenStationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type KitchenStationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "warehouseId" | "code" | "name" | "stationType" | "deductTrigger" | "printerIp" | "printerPort" | "includedCategoryIds" | "excludedCategoryIds" | "includedProductIds" | "excludedProductIds" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["kitchenStation"]>
+export type KitchenStationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "warehouseId" | "code" | "name" | "stationType" | "deductTrigger" | "isChecker" | "printerInterface" | "printerDeviceName" | "printerIp" | "printerPort" | "printerPaperWidth" | "printerAutoCut" | "printerBeep" | "printerFeedLines" | "printKitchenNotes" | "includedCategoryIds" | "excludedCategoryIds" | "includedProductIds" | "excludedProductIds" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["kitchenStation"]>
 export type KitchenStationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
@@ -1432,8 +1816,16 @@ export type $KitchenStationPayload<ExtArgs extends runtime.Types.Extensions.Inte
     name: string
     stationType: $Enums.KitchenStationType
     deductTrigger: $Enums.StockDeductTrigger
+    isChecker: boolean
+    printerInterface: string | null
+    printerDeviceName: string | null
     printerIp: string | null
     printerPort: number | null
+    printerPaperWidth: number
+    printerAutoCut: boolean
+    printerBeep: boolean
+    printerFeedLines: number
+    printKitchenNotes: boolean
     includedCategoryIds: runtime.JsonValue | null
     excludedCategoryIds: runtime.JsonValue | null
     includedProductIds: runtime.JsonValue | null
@@ -1822,8 +2214,16 @@ export interface KitchenStationFieldRefs {
   readonly name: Prisma.FieldRef<"KitchenStation", 'String'>
   readonly stationType: Prisma.FieldRef<"KitchenStation", 'KitchenStationType'>
   readonly deductTrigger: Prisma.FieldRef<"KitchenStation", 'StockDeductTrigger'>
+  readonly isChecker: Prisma.FieldRef<"KitchenStation", 'Boolean'>
+  readonly printerInterface: Prisma.FieldRef<"KitchenStation", 'String'>
+  readonly printerDeviceName: Prisma.FieldRef<"KitchenStation", 'String'>
   readonly printerIp: Prisma.FieldRef<"KitchenStation", 'String'>
   readonly printerPort: Prisma.FieldRef<"KitchenStation", 'Int'>
+  readonly printerPaperWidth: Prisma.FieldRef<"KitchenStation", 'Int'>
+  readonly printerAutoCut: Prisma.FieldRef<"KitchenStation", 'Boolean'>
+  readonly printerBeep: Prisma.FieldRef<"KitchenStation", 'Boolean'>
+  readonly printerFeedLines: Prisma.FieldRef<"KitchenStation", 'Int'>
+  readonly printKitchenNotes: Prisma.FieldRef<"KitchenStation", 'Boolean'>
   readonly includedCategoryIds: Prisma.FieldRef<"KitchenStation", 'Json'>
   readonly excludedCategoryIds: Prisma.FieldRef<"KitchenStation", 'Json'>
   readonly includedProductIds: Prisma.FieldRef<"KitchenStation", 'Json'>

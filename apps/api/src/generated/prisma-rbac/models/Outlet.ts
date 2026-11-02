@@ -28,11 +28,17 @@ export type AggregateOutlet = {
 export type OutletAvgAggregateOutputType = {
   serviceChargeRate: number | null
   customerRatingTimeoutSeconds: number | null
+  tableRunnerPrinterPort: number | null
+  tableRunnerPaperWidth: number | null
+  tableRunnerFeedLines: number | null
 }
 
 export type OutletSumAggregateOutputType = {
   serviceChargeRate: number | null
   customerRatingTimeoutSeconds: number | null
+  tableRunnerPrinterPort: number | null
+  tableRunnerPaperWidth: number | null
+  tableRunnerFeedLines: number | null
 }
 
 export type OutletMinAggregateOutputType = {
@@ -65,6 +71,16 @@ export type OutletMinAggregateOutputType = {
   allowNegativeStockMode: string | null
   enableCustomerRating: boolean | null
   customerRatingTimeoutSeconds: number | null
+  unroutedStockDeductTrigger: $Enums.StockDeductTrigger | null
+  unroutedStockWarehouseId: string | null
+  printTableRunnerSlip: boolean | null
+  tableRunnerPrinterInterface: string | null
+  tableRunnerPrinterDeviceName: string | null
+  tableRunnerPrinterIp: string | null
+  tableRunnerPrinterPort: number | null
+  tableRunnerPaperWidth: number | null
+  tableRunnerAutoCut: boolean | null
+  tableRunnerFeedLines: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -99,6 +115,16 @@ export type OutletMaxAggregateOutputType = {
   allowNegativeStockMode: string | null
   enableCustomerRating: boolean | null
   customerRatingTimeoutSeconds: number | null
+  unroutedStockDeductTrigger: $Enums.StockDeductTrigger | null
+  unroutedStockWarehouseId: string | null
+  printTableRunnerSlip: boolean | null
+  tableRunnerPrinterInterface: string | null
+  tableRunnerPrinterDeviceName: string | null
+  tableRunnerPrinterIp: string | null
+  tableRunnerPrinterPort: number | null
+  tableRunnerPaperWidth: number | null
+  tableRunnerAutoCut: boolean | null
+  tableRunnerFeedLines: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -133,6 +159,16 @@ export type OutletCountAggregateOutputType = {
   allowNegativeStockMode: number
   enableCustomerRating: number
   customerRatingTimeoutSeconds: number
+  unroutedStockDeductTrigger: number
+  unroutedStockWarehouseId: number
+  printTableRunnerSlip: number
+  tableRunnerPrinterInterface: number
+  tableRunnerPrinterDeviceName: number
+  tableRunnerPrinterIp: number
+  tableRunnerPrinterPort: number
+  tableRunnerPaperWidth: number
+  tableRunnerAutoCut: number
+  tableRunnerFeedLines: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -142,11 +178,17 @@ export type OutletCountAggregateOutputType = {
 export type OutletAvgAggregateInputType = {
   serviceChargeRate?: true
   customerRatingTimeoutSeconds?: true
+  tableRunnerPrinterPort?: true
+  tableRunnerPaperWidth?: true
+  tableRunnerFeedLines?: true
 }
 
 export type OutletSumAggregateInputType = {
   serviceChargeRate?: true
   customerRatingTimeoutSeconds?: true
+  tableRunnerPrinterPort?: true
+  tableRunnerPaperWidth?: true
+  tableRunnerFeedLines?: true
 }
 
 export type OutletMinAggregateInputType = {
@@ -179,6 +221,16 @@ export type OutletMinAggregateInputType = {
   allowNegativeStockMode?: true
   enableCustomerRating?: true
   customerRatingTimeoutSeconds?: true
+  unroutedStockDeductTrigger?: true
+  unroutedStockWarehouseId?: true
+  printTableRunnerSlip?: true
+  tableRunnerPrinterInterface?: true
+  tableRunnerPrinterDeviceName?: true
+  tableRunnerPrinterIp?: true
+  tableRunnerPrinterPort?: true
+  tableRunnerPaperWidth?: true
+  tableRunnerAutoCut?: true
+  tableRunnerFeedLines?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -213,6 +265,16 @@ export type OutletMaxAggregateInputType = {
   allowNegativeStockMode?: true
   enableCustomerRating?: true
   customerRatingTimeoutSeconds?: true
+  unroutedStockDeductTrigger?: true
+  unroutedStockWarehouseId?: true
+  printTableRunnerSlip?: true
+  tableRunnerPrinterInterface?: true
+  tableRunnerPrinterDeviceName?: true
+  tableRunnerPrinterIp?: true
+  tableRunnerPrinterPort?: true
+  tableRunnerPaperWidth?: true
+  tableRunnerAutoCut?: true
+  tableRunnerFeedLines?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -247,6 +309,16 @@ export type OutletCountAggregateInputType = {
   allowNegativeStockMode?: true
   enableCustomerRating?: true
   customerRatingTimeoutSeconds?: true
+  unroutedStockDeductTrigger?: true
+  unroutedStockWarehouseId?: true
+  printTableRunnerSlip?: true
+  tableRunnerPrinterInterface?: true
+  tableRunnerPrinterDeviceName?: true
+  tableRunnerPrinterIp?: true
+  tableRunnerPrinterPort?: true
+  tableRunnerPaperWidth?: true
+  tableRunnerAutoCut?: true
+  tableRunnerFeedLines?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -368,6 +440,16 @@ export type OutletGroupByOutputType = {
   allowNegativeStockMode: string | null
   enableCustomerRating: boolean
   customerRatingTimeoutSeconds: number
+  unroutedStockDeductTrigger: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId: string | null
+  printTableRunnerSlip: boolean
+  tableRunnerPrinterInterface: string | null
+  tableRunnerPrinterDeviceName: string | null
+  tableRunnerPrinterIp: string | null
+  tableRunnerPrinterPort: number | null
+  tableRunnerPaperWidth: number
+  tableRunnerAutoCut: boolean
+  tableRunnerFeedLines: number
   createdAt: Date
   updatedAt: Date
   _count: OutletCountAggregateOutputType | null
@@ -425,6 +507,16 @@ export type OutletWhereInput = {
   allowNegativeStockMode?: Prisma.StringNullableFilter<"Outlet"> | string | null
   enableCustomerRating?: Prisma.BoolFilter<"Outlet"> | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFilter<"Outlet"> | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFilter<"Outlet"> | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.StringNullableFilter<"Outlet"> | string | null
+  printTableRunnerSlip?: Prisma.BoolFilter<"Outlet"> | boolean
+  tableRunnerPrinterInterface?: Prisma.StringNullableFilter<"Outlet"> | string | null
+  tableRunnerPrinterDeviceName?: Prisma.StringNullableFilter<"Outlet"> | string | null
+  tableRunnerPrinterIp?: Prisma.StringNullableFilter<"Outlet"> | string | null
+  tableRunnerPrinterPort?: Prisma.IntNullableFilter<"Outlet"> | number | null
+  tableRunnerPaperWidth?: Prisma.IntFilter<"Outlet"> | number
+  tableRunnerAutoCut?: Prisma.BoolFilter<"Outlet"> | boolean
+  tableRunnerFeedLines?: Prisma.IntFilter<"Outlet"> | number
   createdAt?: Prisma.DateTimeFilter<"Outlet"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Outlet"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -485,6 +577,16 @@ export type OutletOrderByWithRelationInput = {
   allowNegativeStockMode?: Prisma.SortOrderInput | Prisma.SortOrder
   enableCustomerRating?: Prisma.SortOrder
   customerRatingTimeoutSeconds?: Prisma.SortOrder
+  unroutedStockDeductTrigger?: Prisma.SortOrder
+  unroutedStockWarehouseId?: Prisma.SortOrderInput | Prisma.SortOrder
+  printTableRunnerSlip?: Prisma.SortOrder
+  tableRunnerPrinterInterface?: Prisma.SortOrderInput | Prisma.SortOrder
+  tableRunnerPrinterDeviceName?: Prisma.SortOrderInput | Prisma.SortOrder
+  tableRunnerPrinterIp?: Prisma.SortOrderInput | Prisma.SortOrder
+  tableRunnerPrinterPort?: Prisma.SortOrderInput | Prisma.SortOrder
+  tableRunnerPaperWidth?: Prisma.SortOrder
+  tableRunnerAutoCut?: Prisma.SortOrder
+  tableRunnerFeedLines?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
@@ -550,6 +652,16 @@ export type OutletWhereUniqueInput = Prisma.AtLeast<{
   allowNegativeStockMode?: Prisma.StringNullableFilter<"Outlet"> | string | null
   enableCustomerRating?: Prisma.BoolFilter<"Outlet"> | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFilter<"Outlet"> | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFilter<"Outlet"> | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.StringNullableFilter<"Outlet"> | string | null
+  printTableRunnerSlip?: Prisma.BoolFilter<"Outlet"> | boolean
+  tableRunnerPrinterInterface?: Prisma.StringNullableFilter<"Outlet"> | string | null
+  tableRunnerPrinterDeviceName?: Prisma.StringNullableFilter<"Outlet"> | string | null
+  tableRunnerPrinterIp?: Prisma.StringNullableFilter<"Outlet"> | string | null
+  tableRunnerPrinterPort?: Prisma.IntNullableFilter<"Outlet"> | number | null
+  tableRunnerPaperWidth?: Prisma.IntFilter<"Outlet"> | number
+  tableRunnerAutoCut?: Prisma.BoolFilter<"Outlet"> | boolean
+  tableRunnerFeedLines?: Prisma.IntFilter<"Outlet"> | number
   createdAt?: Prisma.DateTimeFilter<"Outlet"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Outlet"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
@@ -610,6 +722,16 @@ export type OutletOrderByWithAggregationInput = {
   allowNegativeStockMode?: Prisma.SortOrderInput | Prisma.SortOrder
   enableCustomerRating?: Prisma.SortOrder
   customerRatingTimeoutSeconds?: Prisma.SortOrder
+  unroutedStockDeductTrigger?: Prisma.SortOrder
+  unroutedStockWarehouseId?: Prisma.SortOrderInput | Prisma.SortOrder
+  printTableRunnerSlip?: Prisma.SortOrder
+  tableRunnerPrinterInterface?: Prisma.SortOrderInput | Prisma.SortOrder
+  tableRunnerPrinterDeviceName?: Prisma.SortOrderInput | Prisma.SortOrder
+  tableRunnerPrinterIp?: Prisma.SortOrderInput | Prisma.SortOrder
+  tableRunnerPrinterPort?: Prisma.SortOrderInput | Prisma.SortOrder
+  tableRunnerPaperWidth?: Prisma.SortOrder
+  tableRunnerAutoCut?: Prisma.SortOrder
+  tableRunnerFeedLines?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.OutletCountOrderByAggregateInput
@@ -652,6 +774,16 @@ export type OutletScalarWhereWithAggregatesInput = {
   allowNegativeStockMode?: Prisma.StringNullableWithAggregatesFilter<"Outlet"> | string | null
   enableCustomerRating?: Prisma.BoolWithAggregatesFilter<"Outlet"> | boolean
   customerRatingTimeoutSeconds?: Prisma.IntWithAggregatesFilter<"Outlet"> | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerWithAggregatesFilter<"Outlet"> | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.StringNullableWithAggregatesFilter<"Outlet"> | string | null
+  printTableRunnerSlip?: Prisma.BoolWithAggregatesFilter<"Outlet"> | boolean
+  tableRunnerPrinterInterface?: Prisma.StringNullableWithAggregatesFilter<"Outlet"> | string | null
+  tableRunnerPrinterDeviceName?: Prisma.StringNullableWithAggregatesFilter<"Outlet"> | string | null
+  tableRunnerPrinterIp?: Prisma.StringNullableWithAggregatesFilter<"Outlet"> | string | null
+  tableRunnerPrinterPort?: Prisma.IntNullableWithAggregatesFilter<"Outlet"> | number | null
+  tableRunnerPaperWidth?: Prisma.IntWithAggregatesFilter<"Outlet"> | number
+  tableRunnerAutoCut?: Prisma.BoolWithAggregatesFilter<"Outlet"> | boolean
+  tableRunnerFeedLines?: Prisma.IntWithAggregatesFilter<"Outlet"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Outlet"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Outlet"> | Date | string
 }
@@ -685,6 +817,16 @@ export type OutletCreateInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -745,6 +887,16 @@ export type OutletUncheckedCreateInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -803,6 +955,16 @@ export type OutletUpdateInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -863,6 +1025,16 @@ export type OutletUncheckedUpdateInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -922,6 +1094,16 @@ export type OutletCreateManyInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -955,6 +1137,16 @@ export type OutletUpdateManyMutationInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -989,6 +1181,16 @@ export type OutletUncheckedUpdateManyInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1049,6 +1251,16 @@ export type OutletCountOrderByAggregateInput = {
   allowNegativeStockMode?: Prisma.SortOrder
   enableCustomerRating?: Prisma.SortOrder
   customerRatingTimeoutSeconds?: Prisma.SortOrder
+  unroutedStockDeductTrigger?: Prisma.SortOrder
+  unroutedStockWarehouseId?: Prisma.SortOrder
+  printTableRunnerSlip?: Prisma.SortOrder
+  tableRunnerPrinterInterface?: Prisma.SortOrder
+  tableRunnerPrinterDeviceName?: Prisma.SortOrder
+  tableRunnerPrinterIp?: Prisma.SortOrder
+  tableRunnerPrinterPort?: Prisma.SortOrder
+  tableRunnerPaperWidth?: Prisma.SortOrder
+  tableRunnerAutoCut?: Prisma.SortOrder
+  tableRunnerFeedLines?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1056,6 +1268,9 @@ export type OutletCountOrderByAggregateInput = {
 export type OutletAvgOrderByAggregateInput = {
   serviceChargeRate?: Prisma.SortOrder
   customerRatingTimeoutSeconds?: Prisma.SortOrder
+  tableRunnerPrinterPort?: Prisma.SortOrder
+  tableRunnerPaperWidth?: Prisma.SortOrder
+  tableRunnerFeedLines?: Prisma.SortOrder
 }
 
 export type OutletMaxOrderByAggregateInput = {
@@ -1088,6 +1303,16 @@ export type OutletMaxOrderByAggregateInput = {
   allowNegativeStockMode?: Prisma.SortOrder
   enableCustomerRating?: Prisma.SortOrder
   customerRatingTimeoutSeconds?: Prisma.SortOrder
+  unroutedStockDeductTrigger?: Prisma.SortOrder
+  unroutedStockWarehouseId?: Prisma.SortOrder
+  printTableRunnerSlip?: Prisma.SortOrder
+  tableRunnerPrinterInterface?: Prisma.SortOrder
+  tableRunnerPrinterDeviceName?: Prisma.SortOrder
+  tableRunnerPrinterIp?: Prisma.SortOrder
+  tableRunnerPrinterPort?: Prisma.SortOrder
+  tableRunnerPaperWidth?: Prisma.SortOrder
+  tableRunnerAutoCut?: Prisma.SortOrder
+  tableRunnerFeedLines?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1122,6 +1347,16 @@ export type OutletMinOrderByAggregateInput = {
   allowNegativeStockMode?: Prisma.SortOrder
   enableCustomerRating?: Prisma.SortOrder
   customerRatingTimeoutSeconds?: Prisma.SortOrder
+  unroutedStockDeductTrigger?: Prisma.SortOrder
+  unroutedStockWarehouseId?: Prisma.SortOrder
+  printTableRunnerSlip?: Prisma.SortOrder
+  tableRunnerPrinterInterface?: Prisma.SortOrder
+  tableRunnerPrinterDeviceName?: Prisma.SortOrder
+  tableRunnerPrinterIp?: Prisma.SortOrder
+  tableRunnerPrinterPort?: Prisma.SortOrder
+  tableRunnerPaperWidth?: Prisma.SortOrder
+  tableRunnerAutoCut?: Prisma.SortOrder
+  tableRunnerFeedLines?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1129,6 +1364,9 @@ export type OutletMinOrderByAggregateInput = {
 export type OutletSumOrderByAggregateInput = {
   serviceChargeRate?: Prisma.SortOrder
   customerRatingTimeoutSeconds?: Prisma.SortOrder
+  tableRunnerPrinterPort?: Prisma.SortOrder
+  tableRunnerPaperWidth?: Prisma.SortOrder
+  tableRunnerFeedLines?: Prisma.SortOrder
 }
 
 export type OutletScalarRelationFilter = {
@@ -1224,6 +1462,18 @@ export type EnumTaxCalculationBaseFieldUpdateOperationsInput = {
 
 export type NullableEnumAllocationPolicyFieldUpdateOperationsInput = {
   set?: $Enums.AllocationPolicy | null
+}
+
+export type EnumStockDeductTriggerFieldUpdateOperationsInput = {
+  set?: $Enums.StockDeductTrigger
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type OutletCreateNestedOneWithoutWarehousesInput = {
@@ -1599,6 +1849,16 @@ export type OutletCreateWithoutOrganizationInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
@@ -1657,6 +1917,16 @@ export type OutletUncheckedCreateWithoutOrganizationInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -1745,6 +2015,16 @@ export type OutletScalarWhereInput = {
   allowNegativeStockMode?: Prisma.StringNullableFilter<"Outlet"> | string | null
   enableCustomerRating?: Prisma.BoolFilter<"Outlet"> | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFilter<"Outlet"> | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFilter<"Outlet"> | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.StringNullableFilter<"Outlet"> | string | null
+  printTableRunnerSlip?: Prisma.BoolFilter<"Outlet"> | boolean
+  tableRunnerPrinterInterface?: Prisma.StringNullableFilter<"Outlet"> | string | null
+  tableRunnerPrinterDeviceName?: Prisma.StringNullableFilter<"Outlet"> | string | null
+  tableRunnerPrinterIp?: Prisma.StringNullableFilter<"Outlet"> | string | null
+  tableRunnerPrinterPort?: Prisma.IntNullableFilter<"Outlet"> | number | null
+  tableRunnerPaperWidth?: Prisma.IntFilter<"Outlet"> | number
+  tableRunnerAutoCut?: Prisma.BoolFilter<"Outlet"> | boolean
+  tableRunnerFeedLines?: Prisma.IntFilter<"Outlet"> | number
   createdAt?: Prisma.DateTimeFilter<"Outlet"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Outlet"> | Date | string
 }
@@ -1778,6 +2058,16 @@ export type OutletCreateWithoutDefaultForUsersInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -1837,6 +2127,16 @@ export type OutletUncheckedCreateWithoutDefaultForUsersInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -1910,6 +2210,16 @@ export type OutletUpdateWithoutDefaultForUsersInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -1969,6 +2279,16 @@ export type OutletUncheckedUpdateWithoutDefaultForUsersInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -2026,6 +2346,16 @@ export type OutletCreateWithoutWarehousesInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -2085,6 +2415,16 @@ export type OutletUncheckedCreateWithoutWarehousesInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -2158,6 +2498,16 @@ export type OutletUpdateWithoutWarehousesInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -2217,6 +2567,16 @@ export type OutletUncheckedUpdateWithoutWarehousesInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -2274,6 +2634,16 @@ export type OutletCreateWithoutRegistersInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -2333,6 +2703,16 @@ export type OutletUncheckedCreateWithoutRegistersInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -2406,6 +2786,16 @@ export type OutletUpdateWithoutRegistersInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -2465,6 +2855,16 @@ export type OutletUncheckedUpdateWithoutRegistersInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -2522,6 +2922,16 @@ export type OutletCreateWithoutDocumentSequencesInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -2581,6 +2991,16 @@ export type OutletUncheckedCreateWithoutDocumentSequencesInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -2654,6 +3074,16 @@ export type OutletUpdateWithoutDocumentSequencesInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -2713,6 +3143,16 @@ export type OutletUncheckedUpdateWithoutDocumentSequencesInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -2770,6 +3210,16 @@ export type OutletCreateWithoutProductPricesInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -2829,6 +3279,16 @@ export type OutletUncheckedCreateWithoutProductPricesInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -2902,6 +3362,16 @@ export type OutletUpdateWithoutProductPricesInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -2961,6 +3431,16 @@ export type OutletUncheckedUpdateWithoutProductPricesInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -3018,6 +3498,16 @@ export type OutletCreateWithoutVariantOutletPricesInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -3077,6 +3567,16 @@ export type OutletUncheckedCreateWithoutVariantOutletPricesInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -3150,6 +3650,16 @@ export type OutletUpdateWithoutVariantOutletPricesInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -3209,6 +3719,16 @@ export type OutletUncheckedUpdateWithoutVariantOutletPricesInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -3266,6 +3786,16 @@ export type OutletCreateWithoutUserAccessInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -3325,6 +3855,16 @@ export type OutletUncheckedCreateWithoutUserAccessInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
@@ -3398,6 +3938,16 @@ export type OutletUpdateWithoutUserAccessInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -3457,6 +4007,16 @@ export type OutletUncheckedUpdateWithoutUserAccessInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
@@ -3514,6 +4074,16 @@ export type OutletCreateWithoutPurchaseOrdersInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -3573,6 +4143,16 @@ export type OutletUncheckedCreateWithoutPurchaseOrdersInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -3646,6 +4226,16 @@ export type OutletUpdateWithoutPurchaseOrdersInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -3705,6 +4295,16 @@ export type OutletUncheckedUpdateWithoutPurchaseOrdersInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -3762,6 +4362,16 @@ export type OutletCreateWithoutPurchaseInvoicesInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -3821,6 +4431,16 @@ export type OutletUncheckedCreateWithoutPurchaseInvoicesInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -3894,6 +4514,16 @@ export type OutletUpdateWithoutPurchaseInvoicesInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -3953,6 +4583,16 @@ export type OutletUncheckedUpdateWithoutPurchaseInvoicesInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -4010,6 +4650,16 @@ export type OutletCreateWithoutRequisitionsInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -4069,6 +4719,16 @@ export type OutletUncheckedCreateWithoutRequisitionsInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -4142,6 +4802,16 @@ export type OutletUpdateWithoutRequisitionsInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -4201,6 +4871,16 @@ export type OutletUncheckedUpdateWithoutRequisitionsInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -4258,6 +4938,16 @@ export type OutletCreateWithoutPosSessionsInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -4317,6 +5007,16 @@ export type OutletUncheckedCreateWithoutPosSessionsInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -4390,6 +5090,16 @@ export type OutletUpdateWithoutPosSessionsInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -4449,6 +5159,16 @@ export type OutletUncheckedUpdateWithoutPosSessionsInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -4506,6 +5226,16 @@ export type OutletCreateWithoutPosCartsInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -4565,6 +5295,16 @@ export type OutletUncheckedCreateWithoutPosCartsInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -4638,6 +5378,16 @@ export type OutletUpdateWithoutPosCartsInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -4697,6 +5447,16 @@ export type OutletUncheckedUpdateWithoutPosCartsInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -4754,6 +5514,16 @@ export type OutletCreateWithoutSalesOrdersInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -4813,6 +5583,16 @@ export type OutletUncheckedCreateWithoutSalesOrdersInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -4886,6 +5666,16 @@ export type OutletUpdateWithoutSalesOrdersInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -4945,6 +5735,16 @@ export type OutletUncheckedUpdateWithoutSalesOrdersInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -5002,6 +5802,16 @@ export type OutletCreateWithoutSalesInvoicesInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -5061,6 +5871,16 @@ export type OutletUncheckedCreateWithoutSalesInvoicesInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -5134,6 +5954,16 @@ export type OutletUpdateWithoutSalesInvoicesInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -5193,6 +6023,16 @@ export type OutletUncheckedUpdateWithoutSalesInvoicesInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -5250,6 +6090,16 @@ export type OutletCreateWithoutSalesPaymentsInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -5309,6 +6159,16 @@ export type OutletUncheckedCreateWithoutSalesPaymentsInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -5382,6 +6242,16 @@ export type OutletUpdateWithoutSalesPaymentsInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -5441,6 +6311,16 @@ export type OutletUncheckedUpdateWithoutSalesPaymentsInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -5498,6 +6378,16 @@ export type OutletCreateWithoutSalesReturnsInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -5557,6 +6447,16 @@ export type OutletUncheckedCreateWithoutSalesReturnsInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -5630,6 +6530,16 @@ export type OutletUpdateWithoutSalesReturnsInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -5689,6 +6599,16 @@ export type OutletUncheckedUpdateWithoutSalesReturnsInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -5746,6 +6666,16 @@ export type OutletCreateWithoutCreditNotesInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -5805,6 +6735,16 @@ export type OutletUncheckedCreateWithoutCreditNotesInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -5878,6 +6818,16 @@ export type OutletUpdateWithoutCreditNotesInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -5937,6 +6887,16 @@ export type OutletUncheckedUpdateWithoutCreditNotesInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -5994,6 +6954,16 @@ export type OutletCreateWithoutConsolidatedBillingsInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -6053,6 +7023,16 @@ export type OutletUncheckedCreateWithoutConsolidatedBillingsInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -6126,6 +7106,16 @@ export type OutletUpdateWithoutConsolidatedBillingsInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -6185,6 +7175,16 @@ export type OutletUncheckedUpdateWithoutConsolidatedBillingsInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -6242,6 +7242,16 @@ export type OutletCreateWithoutPromotionScopesInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -6301,6 +7311,16 @@ export type OutletUncheckedCreateWithoutPromotionScopesInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -6374,6 +7394,16 @@ export type OutletUpdateWithoutPromotionScopesInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -6433,6 +7463,16 @@ export type OutletUncheckedUpdateWithoutPromotionScopesInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -6490,6 +7530,16 @@ export type OutletCreateWithoutRestaurantSectionsInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -6549,6 +7599,16 @@ export type OutletUncheckedCreateWithoutRestaurantSectionsInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -6622,6 +7682,16 @@ export type OutletUpdateWithoutRestaurantSectionsInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -6681,6 +7751,16 @@ export type OutletUncheckedUpdateWithoutRestaurantSectionsInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -6738,6 +7818,16 @@ export type OutletCreateWithoutRestaurantTablesInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -6797,6 +7887,16 @@ export type OutletUncheckedCreateWithoutRestaurantTablesInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -6870,6 +7970,16 @@ export type OutletUpdateWithoutRestaurantTablesInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -6929,6 +8039,16 @@ export type OutletUncheckedUpdateWithoutRestaurantTablesInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -6986,6 +8106,16 @@ export type OutletCreateWithoutManufacturingOrdersInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -7045,6 +8175,16 @@ export type OutletUncheckedCreateWithoutManufacturingOrdersInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -7118,6 +8258,16 @@ export type OutletUpdateWithoutManufacturingOrdersInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -7177,6 +8327,16 @@ export type OutletUncheckedUpdateWithoutManufacturingOrdersInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -7234,6 +8394,16 @@ export type OutletCreateWithoutKitchenStationsInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -7293,6 +8463,16 @@ export type OutletUncheckedCreateWithoutKitchenStationsInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -7366,6 +8546,16 @@ export type OutletUpdateWithoutKitchenStationsInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -7425,6 +8615,16 @@ export type OutletUncheckedUpdateWithoutKitchenStationsInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -7482,6 +8682,16 @@ export type OutletCreateWithoutFoodWasteLogsInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -7541,6 +8751,16 @@ export type OutletUncheckedCreateWithoutFoodWasteLogsInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -7614,6 +8834,16 @@ export type OutletUpdateWithoutFoodWasteLogsInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -7673,6 +8903,16 @@ export type OutletUncheckedUpdateWithoutFoodWasteLogsInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -7730,6 +8970,16 @@ export type OutletCreateWithoutRestaurantReservationsInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
@@ -7789,6 +9039,16 @@ export type OutletUncheckedCreateWithoutRestaurantReservationsInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
@@ -7862,6 +9122,16 @@ export type OutletUpdateWithoutRestaurantReservationsInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
@@ -7921,6 +9191,16 @@ export type OutletUncheckedUpdateWithoutRestaurantReservationsInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -7978,6 +9258,16 @@ export type OutletCreateManyOrganizationInput = {
   allowNegativeStockMode?: string | null
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -8011,6 +9301,16 @@ export type OutletUpdateWithoutOrganizationInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
@@ -8069,6 +9369,16 @@ export type OutletUncheckedUpdateWithoutOrganizationInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
@@ -8127,6 +9437,16 @@ export type OutletUncheckedUpdateManyWithoutOrganizationInput = {
   allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -8408,6 +9728,16 @@ export type OutletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   allowNegativeStockMode?: boolean
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: boolean
+  unroutedStockDeductTrigger?: boolean
+  unroutedStockWarehouseId?: boolean
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: boolean
+  tableRunnerPrinterDeviceName?: boolean
+  tableRunnerPrinterIp?: boolean
+  tableRunnerPrinterPort?: boolean
+  tableRunnerPaperWidth?: boolean
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -8471,11 +9801,21 @@ export type OutletSelectScalar = {
   allowNegativeStockMode?: boolean
   enableCustomerRating?: boolean
   customerRatingTimeoutSeconds?: boolean
+  unroutedStockDeductTrigger?: boolean
+  unroutedStockWarehouseId?: boolean
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: boolean
+  tableRunnerPrinterDeviceName?: boolean
+  tableRunnerPrinterIp?: boolean
+  tableRunnerPrinterPort?: boolean
+  tableRunnerPaperWidth?: boolean
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OutletOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "status" | "timezone" | "logoUrl" | "promoMediaUrl" | "promoMediaType" | "promoBannerText" | "address" | "phone" | "email" | "website" | "socialMedia" | "receiptHeaderNotes" | "receiptFooter" | "isDefault" | "isHeadquarters" | "outletType" | "restaurantPaymentTiming" | "enableServiceCharge" | "serviceChargeRate" | "serviceChargeScope" | "taxCalculationBase" | "allocationPolicy" | "allowNegativeStockMode" | "enableCustomerRating" | "customerRatingTimeoutSeconds" | "createdAt" | "updatedAt", ExtArgs["result"]["outlet"]>
+export type OutletOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "status" | "timezone" | "logoUrl" | "promoMediaUrl" | "promoMediaType" | "promoBannerText" | "address" | "phone" | "email" | "website" | "socialMedia" | "receiptHeaderNotes" | "receiptFooter" | "isDefault" | "isHeadquarters" | "outletType" | "restaurantPaymentTiming" | "enableServiceCharge" | "serviceChargeRate" | "serviceChargeScope" | "taxCalculationBase" | "allocationPolicy" | "allowNegativeStockMode" | "enableCustomerRating" | "customerRatingTimeoutSeconds" | "unroutedStockDeductTrigger" | "unroutedStockWarehouseId" | "printTableRunnerSlip" | "tableRunnerPrinterInterface" | "tableRunnerPrinterDeviceName" | "tableRunnerPrinterIp" | "tableRunnerPrinterPort" | "tableRunnerPaperWidth" | "tableRunnerAutoCut" | "tableRunnerFeedLines" | "createdAt" | "updatedAt", ExtArgs["result"]["outlet"]>
 export type OutletInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   userAccess?: boolean | Prisma.Outlet$userAccessArgs<ExtArgs>
@@ -8566,6 +9906,16 @@ export type $OutletPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     allowNegativeStockMode: string | null
     enableCustomerRating: boolean
     customerRatingTimeoutSeconds: number
+    unroutedStockDeductTrigger: $Enums.StockDeductTrigger
+    unroutedStockWarehouseId: string | null
+    printTableRunnerSlip: boolean
+    tableRunnerPrinterInterface: string | null
+    tableRunnerPrinterDeviceName: string | null
+    tableRunnerPrinterIp: string | null
+    tableRunnerPrinterPort: number | null
+    tableRunnerPaperWidth: number
+    tableRunnerAutoCut: boolean
+    tableRunnerFeedLines: number
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["outlet"]>
@@ -8992,6 +10342,16 @@ export interface OutletFieldRefs {
   readonly allowNegativeStockMode: Prisma.FieldRef<"Outlet", 'String'>
   readonly enableCustomerRating: Prisma.FieldRef<"Outlet", 'Boolean'>
   readonly customerRatingTimeoutSeconds: Prisma.FieldRef<"Outlet", 'Int'>
+  readonly unroutedStockDeductTrigger: Prisma.FieldRef<"Outlet", 'StockDeductTrigger'>
+  readonly unroutedStockWarehouseId: Prisma.FieldRef<"Outlet", 'String'>
+  readonly printTableRunnerSlip: Prisma.FieldRef<"Outlet", 'Boolean'>
+  readonly tableRunnerPrinterInterface: Prisma.FieldRef<"Outlet", 'String'>
+  readonly tableRunnerPrinterDeviceName: Prisma.FieldRef<"Outlet", 'String'>
+  readonly tableRunnerPrinterIp: Prisma.FieldRef<"Outlet", 'String'>
+  readonly tableRunnerPrinterPort: Prisma.FieldRef<"Outlet", 'Int'>
+  readonly tableRunnerPaperWidth: Prisma.FieldRef<"Outlet", 'Int'>
+  readonly tableRunnerAutoCut: Prisma.FieldRef<"Outlet", 'Boolean'>
+  readonly tableRunnerFeedLines: Prisma.FieldRef<"Outlet", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Outlet", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Outlet", 'DateTime'>
 }

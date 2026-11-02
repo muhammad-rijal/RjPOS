@@ -29,8 +29,9 @@ interface KitchenStation {
   id: string;
   code: string;
   name: string;
-  stationType: 'KITCHEN' | 'BAR' | 'PASTRY' | 'CHECKER_PRINT';
+  stationType: string;
   deductTrigger: 'ON_START_COOKING' | 'ON_SEND_ORDER' | 'ON_PAYMENT';
+  isChecker?: boolean;
   effectiveWarehouse?: { id: string; code: string; name: string } | null;
 }
 
@@ -52,6 +53,9 @@ interface KdsTicketItem {
   doneAt: string | null;
   checkedAt: string | null;
   hasKitBom: boolean;
+  isCheckerScreen?: boolean;
+  stationName?: string;
+  stationCode?: string;
   kitBom?: {
     id: string;
     code: string;
@@ -71,6 +75,7 @@ interface KdsTicket {
   ticketNumber: string;
   roundNumber: number;
   isAdditional: boolean;
+  isCheckerScreen?: boolean;
   createdAt: string;
   elapsedMinutes: number;
   isOverdue: boolean;
@@ -960,6 +965,9 @@ export default function KitchenDisplaySystemPage() {
                   ? 'var(--color-success)'
                   : 'var(--border-strong)';
 
+                const activeStation = stations.find((s) => s.id === selectedStationId);
+                const isCheckerTicket = Boolean(ticket.isCheckerScreen || activeStation?.isChecker);
+
                 return (
                   <div
                     key={ticket.id}
@@ -1002,6 +1010,21 @@ export default function KitchenDisplaySystemPage() {
                               ? '🛍️ TAKE-AWAY'
                               : '🛵 DELIVERY'}
                           </span>
+
+                          {/* Checker Badge */}
+                          {isCheckerTicket && (
+                            <span
+                              className="badge"
+                              style={{
+                                fontWeight: 800,
+                                fontSize: '11px',
+                                background: 'rgba(139, 92, 246, 0.15)',
+                                color: '#7c3aed',
+                              }}
+                            >
+                              ✅ CHECKER
+                            </span>
+                          )}
 
                           {/* Prominent Additional Order Badge [TAMBAHAN / ROUND #2] */}
                           {ticket.isAdditional && (
@@ -1202,36 +1225,65 @@ export default function KitchenDisplaySystemPage() {
                                   gap: '8px',
                                 }}
                               >
-                                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                                  {item.status === 'NEW' && (
-                                    <button
-                                      type="button"
-                                      className="btn btn-primary btn-sm"
-                                      disabled={busyItemId === item.id}
-                                      onClick={() => handleItemStatusChange(item, 'COOKING')}
-                                    >
-                                      🔥 {isId ? 'Mulai Masak' : 'Start Cooking'}
-                                    </button>
-                                  )}
-                                  {(item.status === 'NEW' || item.status === 'COOKING') && (
-                                    <button
-                                      type="button"
-                                      className="btn btn-secondary btn-sm"
-                                      disabled={busyItemId === item.id}
-                                      onClick={() => handleItemStatusChange(item, 'DONE')}
-                                    >
-                                      🔔 {isId ? 'Matang (Done)' : 'Mark Done'}
-                                    </button>
-                                  )}
-                                  {item.status === 'DONE' && (
-                                    <button
-                                      type="button"
-                                      className="btn btn-primary btn-sm"
-                                      disabled={busyItemId === item.id}
-                                      onClick={() => handleItemStatusChange(item, 'CHECKED')}
-                                    >
-                                      ✅ {isId ? 'Sajikan (Check)' : 'Serve (Check)'}
-                                    </button>
+                                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+                                  {isCheckerTicket ? (
+                                    <>
+                                      {item.status === 'NEW' && (
+                                        <span style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: 600 }}>
+                                          ⏳ {isId ? 'Menunggu Koki' : 'Waiting for Cook'}{' '}
+                                          {item.stationName ? `(${item.stationName})` : ''}
+                                        </span>
+                                      )}
+                                      {item.status === 'COOKING' && (
+                                        <span style={{ fontSize: '11.5px', color: '#ea580c', fontWeight: 700 }}>
+                                          🔥 {isId ? 'Sedang Dimasak' : 'Cooking in Progress'}{' '}
+                                          {item.stationName ? `(${item.stationName})` : ''}
+                                        </span>
+                                      )}
+                                      {item.status === 'DONE' && (
+                                        <button
+                                          type="button"
+                                          className="btn btn-primary btn-sm"
+                                          disabled={busyItemId === item.id}
+                                          onClick={() => handleItemStatusChange(item, 'CHECKED')}
+                                        >
+                                          🛎️ {isId ? 'Check / Sajikan' : 'Check / Serve'}
+                                        </button>
+                                      )}
+                                    </>
+                                  ) : (
+                                    <>
+                                      {item.status === 'NEW' && (
+                                        <button
+                                          type="button"
+                                          className="btn btn-primary btn-sm"
+                                          disabled={busyItemId === item.id}
+                                          onClick={() => handleItemStatusChange(item, 'COOKING')}
+                                        >
+                                          🔥 {isId ? 'Mulai Masak' : 'Start Cooking'}
+                                        </button>
+                                      )}
+                                      {(item.status === 'NEW' || item.status === 'COOKING') && (
+                                        <button
+                                          type="button"
+                                          className="btn btn-secondary btn-sm"
+                                          disabled={busyItemId === item.id}
+                                          onClick={() => handleItemStatusChange(item, 'DONE')}
+                                        >
+                                          🔔 {isId ? 'Matang (Done)' : 'Mark Done'}
+                                        </button>
+                                      )}
+                                      {item.status === 'DONE' && (
+                                        <button
+                                          type="button"
+                                          className="btn btn-primary btn-sm"
+                                          disabled={busyItemId === item.id}
+                                          onClick={() => handleItemStatusChange(item, 'CHECKED')}
+                                        >
+                                          ✅ {isId ? 'Sajikan (Check)' : 'Serve (Check)'}
+                                        </button>
+                                      )}
+                                    </>
                                   )}
                                 </div>
 
@@ -1293,40 +1345,72 @@ export default function KitchenDisplaySystemPage() {
 
                       {ticket.ticketStatus !== 'COMPLETED' && (
                         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                          {ticket.ticketStatus === 'NEW' && (
-                            <button
-                              type="button"
-                              className="btn btn-secondary btn-sm"
-                              disabled={busyTicketId === ticket.id}
-                              onClick={() =>
-                                setBumpConfirm({ ticket, targetStatus: 'COOKING' })
-                              }
-                            >
-                              🔥 {isId ? 'Masak Semua' : 'Cook All'}
-                            </button>
+                          {isCheckerTicket ? (
+                            (() => {
+                              const activeItems = ticket.items.filter((i) => i.status !== 'VOIDED');
+                              const allDoneOrChecked =
+                                activeItems.length > 0 &&
+                                activeItems.every((i) => i.status === 'DONE' || i.status === 'CHECKED');
+                              const hasDoneItems = activeItems.some((i) => i.status === 'DONE');
+
+                              return (
+                                <button
+                                  type="button"
+                                  className="btn btn-primary btn-sm"
+                                  disabled={busyTicketId === ticket.id || !allDoneOrChecked || !hasDoneItems}
+                                  onClick={() =>
+                                    setBumpConfirm({ ticket, targetStatus: 'CHECKED' })
+                                  }
+                                  title={
+                                    !allDoneOrChecked
+                                      ? isId
+                                        ? 'Semua item harus matang dari koki sebelum disajikan'
+                                        : 'All items must be cooked before serving'
+                                      : undefined
+                                  }
+                                >
+                                  🛎️ {isId ? 'Check & Sajikan Semua' : 'Check & Serve All'}
+                                </button>
+                              );
+                            })()
+                          ) : (
+                            <>
+                              {ticket.ticketStatus === 'NEW' && (
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-sm"
+                                  disabled={busyTicketId === ticket.id}
+                                  onClick={() =>
+                                    setBumpConfirm({ ticket, targetStatus: 'COOKING' })
+                                  }
+                                >
+                                  🔥 {isId ? 'Masak Semua' : 'Cook All'}
+                                </button>
+                              )}
+                              {(ticket.ticketStatus === 'NEW' || ticket.ticketStatus === 'COOKING') && (
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-sm"
+                                  disabled={busyTicketId === ticket.id}
+                                  onClick={() =>
+                                    setBumpConfirm({ ticket, targetStatus: 'DONE' })
+                                  }
+                                >
+                                  🔔 {isId ? 'Matang Semua' : 'Done All'}
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-sm"
+                                disabled={busyTicketId === ticket.id}
+                                onClick={() =>
+                                  setBumpConfirm({ ticket, targetStatus: 'CHECKED' })
+                                }
+                              >
+                                ✅ {isId ? 'Bump / Sajikan' : 'Bump Ticket'}
+                              </button>
+                            </>
                           )}
-                          {(ticket.ticketStatus === 'NEW' || ticket.ticketStatus === 'COOKING') && (
-                            <button
-                              type="button"
-                              className="btn btn-secondary btn-sm"
-                              disabled={busyTicketId === ticket.id}
-                              onClick={() =>
-                                setBumpConfirm({ ticket, targetStatus: 'DONE' })
-                              }
-                            >
-                              🔔 {isId ? 'Matang Semua' : 'Done All'}
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            className="btn btn-primary btn-sm"
-                            disabled={busyTicketId === ticket.id}
-                            onClick={() =>
-                              setBumpConfirm({ ticket, targetStatus: 'CHECKED' })
-                            }
-                          >
-                            ✅ {isId ? 'Bump / Sajikan' : 'Bump Ticket'}
-                          </button>
                         </div>
                       )}
                     </div>

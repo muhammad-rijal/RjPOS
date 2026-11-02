@@ -31,7 +31,7 @@ export enum TableStatusEnum {
 export enum KitchenStationTypeEnum {
   KITCHEN = 'KITCHEN',
   PRINT = 'PRINT',
-  CHECKER_PRINT = 'CHECKER_PRINT',
+  KITCHEN_PRINT = 'KITCHEN_PRINT',
 }
 
 export enum StockDeductTriggerEnum {
@@ -378,6 +378,21 @@ export class CreateKitchenStationDto {
   @IsEnum(StockDeductTriggerEnum)
   deductTrigger?: StockDeductTriggerEnum;
 
+  @ApiPropertyOptional({ type: Boolean, default: false, description: 'Whether this station serves as global checker receiving all items' })
+  @IsOptional()
+  @IsBoolean()
+  isChecker?: boolean;
+
+  @ApiPropertyOptional({ type: String, example: 'NETWORK_WIFI', default: 'NETWORK_WIFI', description: 'Printer connection interface: NETWORK_WIFI, WEB_BLUETOOTH, WEB_USB, WEB_SERIAL, SYSTEM_DIALOG' })
+  @IsOptional()
+  @IsString()
+  printerInterface?: string;
+
+  @ApiPropertyOptional({ type: String, example: 'Panda PRJ-80' })
+  @IsOptional()
+  @IsString()
+  printerDeviceName?: string | null;
+
   @ApiPropertyOptional({ type: String, example: '192.168.1.201' })
   @IsOptional()
   @IsString()
@@ -389,6 +404,33 @@ export class CreateKitchenStationDto {
   @Type(() => Number)
   @IsInt()
   printerPort?: number | null;
+
+  @ApiPropertyOptional({ type: Number, example: 80, default: 80 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  printerPaperWidth?: number;
+
+  @ApiPropertyOptional({ type: Boolean, default: true })
+  @IsOptional()
+  @IsBoolean()
+  printerAutoCut?: boolean;
+
+  @ApiPropertyOptional({ type: Boolean, default: true })
+  @IsOptional()
+  @IsBoolean()
+  printerBeep?: boolean;
+
+  @ApiPropertyOptional({ type: Number, example: 3, default: 3 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  printerFeedLines?: number;
+
+  @ApiPropertyOptional({ type: Boolean, default: true })
+  @IsOptional()
+  @IsBoolean()
+  printKitchenNotes?: boolean;
 
   @ApiPropertyOptional({ type: [String] })
   @IsOptional()
@@ -448,6 +490,21 @@ export class UpdateKitchenStationDto {
   @IsEnum(StockDeductTriggerEnum)
   deductTrigger?: StockDeductTriggerEnum;
 
+  @ApiPropertyOptional({ type: Boolean, description: 'Whether this station serves as global checker receiving all items' })
+  @IsOptional()
+  @IsBoolean()
+  isChecker?: boolean;
+
+  @ApiPropertyOptional({ type: String, description: 'Printer connection interface' })
+  @IsOptional()
+  @IsString()
+  printerInterface?: string;
+
+  @ApiPropertyOptional({ type: String })
+  @IsOptional()
+  @IsString()
+  printerDeviceName?: string | null;
+
   @ApiPropertyOptional({ type: String })
   @IsOptional()
   @IsString()
@@ -459,6 +516,33 @@ export class UpdateKitchenStationDto {
   @Type(() => Number)
   @IsInt()
   printerPort?: number | null;
+
+  @ApiPropertyOptional({ type: Number, example: 80 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  printerPaperWidth?: number;
+
+  @ApiPropertyOptional({ type: Boolean })
+  @IsOptional()
+  @IsBoolean()
+  printerAutoCut?: boolean;
+
+  @ApiPropertyOptional({ type: Boolean })
+  @IsOptional()
+  @IsBoolean()
+  printerBeep?: boolean;
+
+  @ApiPropertyOptional({ type: Number, example: 3 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  printerFeedLines?: number;
+
+  @ApiPropertyOptional({ type: Boolean })
+  @IsOptional()
+  @IsBoolean()
+  printKitchenNotes?: boolean;
 
   @ApiPropertyOptional({ type: [String] })
   @IsOptional()

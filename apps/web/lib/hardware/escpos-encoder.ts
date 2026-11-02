@@ -43,6 +43,31 @@ export interface ReceiptData {
   barcodeContent?: string;
 }
 
+export interface TableRunnerSlipItem {
+  name: string;
+  notes?: string | null;
+}
+
+export interface TableRunnerSlipData {
+  orderNumber: string;
+  tableName: string;
+  diningType: string;
+  roundNumber: number;
+  isAdditional: boolean;
+  guestCount: number;
+  customerName: string;
+  waiterName: string;
+  orderTime: string;
+  items: TableRunnerSlipItem[];
+  printerInterface?: string;
+  printerDeviceName?: string | null;
+  printerIp?: string | null;
+  printerPort?: number;
+  paperWidth?: number;
+  autoCut?: boolean;
+  feedLines?: number;
+}
+
 export class EscPosEncoder {
   private buffer: number[] = [];
   private paperWidth: 58 | 80 = 80;
@@ -342,6 +367,52 @@ export class EscPosEncoder {
 
     this.textLine('Powered by RjPOS Cloud POS System');
     this.cut(false);
+
+    return this;
+  }
+
+  public buildTableRunnerSlip(data: TableRunnerSlipData): this {
+    if (data.paperWidth === 58 || data.paperWidth === 80) {
+      this.setPaperWidth(data.paperWidth);
+    }
+    this.init();
+    this.alignCenter();
+    this.bold(true).doubleSize(true).textLine('SLIP REKAP MEJA').doubleSize(false).bold(false);
+    this.textLine('(Table Runner / Waiter Slip)');
+    this.divider('=');
+
+    this.alignLeft();
+    this.twoColumnLine('Meja', data.tableName || '-');
+    this.twoColumnLine('No Order', data.orderNumber || '-');
+    this.twoColumnLine('Tipe', `${data.diningType || 'Dine In'} (${data.guestCount || 1} Tamu)`);
+    const roundStr = data.isAdditional ? `Round #${data.roundNumber} [TAMBAHAN]` : `Round #${data.roundNumber} [AWAL]`;
+    this.twoColumnLine('Round', roundStr);
+    this.twoColumnLine('Waiter/Kasir', data.waiterName || '-');
+    this.twoColumnLine('Waktu', data.orderTime || new Date().toLocaleTimeString('id-ID'));
+    this.divider('-');
+
+    // Checklist Items
+    for (const item of data.items) {
+      this.bold(true).textLine(`[ ] ${item.name}`).bold(false);
+      if (item.notes) {
+        this.textLine(`    ${item.notes}`);
+      }
+    }
+
+    this.divider('-');
+    this.alignCenter();
+    this.textLine(`Total: ${data.items.length} Baris Menu`);
+    this.textLine('Tandai [v] saat disajikan ke meja');
+    this.divider('=');
+
+    const feed = data.feedLines ?? 3;
+    if (feed > 0) {
+      this.lineFeed(feed);
+    }
+
+    if (data.autoCut !== false) {
+      this.cut(false);
+    }
 
     return this;
   }

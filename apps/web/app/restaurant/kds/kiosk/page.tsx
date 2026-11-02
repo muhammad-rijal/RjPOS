@@ -10,6 +10,7 @@ interface KitchenStation {
   code: string;
   name: string;
   stationType: string;
+  isChecker?: boolean;
 }
 
 interface KioskItem {
@@ -21,6 +22,9 @@ interface KioskItem {
   quantity: number;
   notes: string | null;
   status: 'NEW' | 'COOKING' | 'DONE' | 'CHECKED' | 'VOIDED';
+  isCheckerScreen?: boolean;
+  stationName?: string;
+  stationCode?: string;
 }
 
 interface KioskTicket {
@@ -28,6 +32,7 @@ interface KioskTicket {
   ticketNumber: string;
   roundNumber: number;
   isAdditional: boolean;
+  isCheckerScreen?: boolean;
   createdAt: string;
   elapsedMinutes: number;
   isOverdue: boolean;
@@ -433,6 +438,9 @@ export default function KdsKioskPage() {
                 ? 'var(--color-success)'
                 : 'var(--border-strong)';
 
+              const activeStation = stations.find((s) => s.id === stationId);
+              const isCheckerTicket = Boolean(ticket.isCheckerScreen || activeStation?.isChecker);
+
               const activeItems = ticket.items.filter((i) => i.status !== 'VOIDED' && i.status !== 'CHECKED');
               const nextBump: 'COOKING' | 'DONE' | 'CHECKED' =
                 ticket.ticketStatus === 'NEW' ? 'COOKING' : ticket.ticketStatus === 'COOKING' ? 'DONE' : 'CHECKED';
@@ -491,6 +499,19 @@ export default function KdsKioskPage() {
                         {ticket.ticketNumber}
                       </span>
                       <span className="badge badge-neutral">{ticket.station.name}</span>
+                      {isCheckerTicket && (
+                        <span
+                          className="badge"
+                          style={{
+                            fontWeight: 800,
+                            fontSize: '12px',
+                            background: 'rgba(139, 92, 246, 0.2)',
+                            color: '#7c3aed',
+                          }}
+                        >
+                          ✅ CHECKER
+                        </span>
+                      )}
                       {ticket.isAdditional && (
                         <span className="badge badge-danger" style={{ fontWeight: 800, fontSize: '13px' }}>
                           🔥 {isId ? `TAMBAHAN / ROUND #${ticket.roundNumber}` : `ADD-ON / ROUND #${ticket.roundNumber}`}
@@ -582,38 +603,88 @@ export default function KdsKioskPage() {
 
                           {!voided && !checked && (
                             <div style={{ marginTop: '10px' }}>
-                              {item.status === 'NEW' && (
-                                <button
-                                  type="button"
-                                  className="btn btn-primary kds-kiosk-btn"
-                                  style={{ width: '100%' }}
-                                  disabled={busyId === item.id}
-                                  onClick={() => changeItemStatus(item, 'COOKING')}
-                                >
-                                  🔥 {isId ? 'MULAI MASAK' : 'START COOKING'}
-                                </button>
-                              )}
-                              {item.status === 'COOKING' && (
-                                <button
-                                  type="button"
-                                  className="btn btn-primary kds-kiosk-btn"
-                                  style={{ width: '100%' }}
-                                  disabled={busyId === item.id}
-                                  onClick={() => changeItemStatus(item, 'DONE')}
-                                >
-                                  🔔 {isId ? 'MATANG' : 'MARK DONE'}
-                                </button>
-                              )}
-                              {item.status === 'DONE' && (
-                                <button
-                                  type="button"
-                                  className="btn btn-primary kds-kiosk-btn"
-                                  style={{ width: '100%' }}
-                                  disabled={busyId === item.id}
-                                  onClick={() => changeItemStatus(item, 'CHECKED')}
-                                >
-                                  ✅ {isId ? 'SAJIKAN' : 'SERVE'}
-                                </button>
+                              {isCheckerTicket ? (
+                                <>
+                                  {item.status === 'NEW' && (
+                                    <div
+                                      style={{
+                                        padding: '8px 12px',
+                                        borderRadius: '8px',
+                                        background: 'var(--bg-subtle)',
+                                        textAlign: 'center',
+                                        fontSize: '13px',
+                                        fontWeight: 700,
+                                        color: 'var(--text-muted)',
+                                      }}
+                                    >
+                                      ⏳ {isId ? 'Menunggu Koki' : 'Waiting for Cook'}{' '}
+                                      {item.stationName ? `(${item.stationName})` : ''}
+                                    </div>
+                                  )}
+                                  {item.status === 'COOKING' && (
+                                    <div
+                                      style={{
+                                        padding: '8px 12px',
+                                        borderRadius: '8px',
+                                        background: 'rgba(234, 88, 12, 0.12)',
+                                        textAlign: 'center',
+                                        fontSize: '13px',
+                                        fontWeight: 800,
+                                        color: '#ea580c',
+                                      }}
+                                    >
+                                      🔥 {isId ? 'Sedang Dimasak' : 'Cooking in Progress'}{' '}
+                                      {item.stationName ? `(${item.stationName})` : ''}
+                                    </div>
+                                  )}
+                                  {item.status === 'DONE' && (
+                                    <button
+                                      type="button"
+                                      className="btn btn-primary kds-kiosk-btn"
+                                      style={{ width: '100%' }}
+                                      disabled={busyId === item.id}
+                                      onClick={() => changeItemStatus(item, 'CHECKED')}
+                                    >
+                                      🛎️ {isId ? 'CHECK / SAJIKAN' : 'CHECK / SERVE'}
+                                    </button>
+                                  )}
+                                </>
+                              ) : (
+                                <>
+                                  {item.status === 'NEW' && (
+                                    <button
+                                      type="button"
+                                      className="btn btn-primary kds-kiosk-btn"
+                                      style={{ width: '100%' }}
+                                      disabled={busyId === item.id}
+                                      onClick={() => changeItemStatus(item, 'COOKING')}
+                                    >
+                                      🔥 {isId ? 'MULAI MASAK' : 'START COOKING'}
+                                    </button>
+                                  )}
+                                  {item.status === 'COOKING' && (
+                                    <button
+                                      type="button"
+                                      className="btn btn-primary kds-kiosk-btn"
+                                      style={{ width: '100%' }}
+                                      disabled={busyId === item.id}
+                                      onClick={() => changeItemStatus(item, 'DONE')}
+                                    >
+                                      🔔 {isId ? 'MATANG' : 'MARK DONE'}
+                                    </button>
+                                  )}
+                                  {item.status === 'DONE' && (
+                                    <button
+                                      type="button"
+                                      className="btn btn-primary kds-kiosk-btn"
+                                      style={{ width: '100%' }}
+                                      disabled={busyId === item.id}
+                                      onClick={() => changeItemStatus(item, 'CHECKED')}
+                                    >
+                                      ✅ {isId ? 'SAJIKAN' : 'SERVE'}
+                                    </button>
+                                  )}
+                                </>
                               )}
                             </div>
                           )}
@@ -631,15 +702,32 @@ export default function KdsKioskPage() {
                         borderTop: '1px solid var(--border-subtle)',
                       }}
                     >
-                      <button
-                        type="button"
-                        className="btn btn-secondary kds-kiosk-btn"
-                        style={{ width: '100%', fontWeight: 800 }}
-                        disabled={busyId === ticket.id}
-                        onClick={() => bumpTicket(ticket, nextBump)}
-                      >
-                        {bumpLabel}
-                      </button>
+                      {isCheckerTicket ? (
+                        (() => {
+                          const allDone = activeItems.every((i) => i.status === 'DONE');
+                          return (
+                            <button
+                              type="button"
+                              className="btn btn-primary kds-kiosk-btn"
+                              style={{ width: '100%', fontWeight: 800 }}
+                              disabled={busyId === ticket.id || !allDone}
+                              onClick={() => bumpTicket(ticket, 'CHECKED')}
+                            >
+                              🛎️ {isId ? 'CHECK & SAJIKAN SEMUA' : 'CHECK & SERVE ALL'}
+                            </button>
+                          );
+                        })()
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-secondary kds-kiosk-btn"
+                          style={{ width: '100%', fontWeight: 800 }}
+                          disabled={busyId === ticket.id}
+                          onClick={() => bumpTicket(ticket, nextBump)}
+                        >
+                          {bumpLabel}
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>

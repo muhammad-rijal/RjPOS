@@ -1,8 +1,8 @@
 // Hardware Connection Manager: WebUSB, Web Bluetooth, Web Serial & Fallback Printer Drivers
-import { EscPosEncoder, ReceiptData } from './escpos-encoder';
+import { EscPosEncoder, ReceiptData, TableRunnerSlipData } from './escpos-encoder';
 import { soundSynthesizer } from './sound-synthesizer';
 
-export type PrinterConnectionType = 'WEB_USB' | 'WEB_BLUETOOTH' | 'WEB_SERIAL' | 'SYSTEM_DIALOG';
+export type PrinterConnectionType = 'WEB_USB' | 'WEB_BLUETOOTH' | 'WEB_SERIAL' | 'NETWORK_WIFI' | 'SYSTEM_DIALOG';
 
 export interface HardwareSettings {
   connectionType: PrinterConnectionType;
@@ -11,6 +11,8 @@ export interface HardwareSettings {
   drawerPin: 2 | 5;
   soundFeedbackEnabled: boolean;
   pairedDeviceName?: string;
+  networkPrinterIp?: string;
+  networkPrinterPort?: number;
   // Barcode Scanner Specific Settings
   barcodeScannerEnabled: boolean;
   barcodeMinLength: number;
@@ -25,6 +27,8 @@ const DEFAULT_SETTINGS: HardwareSettings = {
   autoKickDrawerOnCash: true,
   drawerPin: 2,
   soundFeedbackEnabled: true,
+  networkPrinterIp: '',
+  networkPrinterPort: 9100,
   barcodeScannerEnabled: true,
   barcodeMinLength: 3,
   barcodeMaxIntervalMs: 50,
@@ -405,7 +409,45 @@ class HardwareManager {
       }
     }
 
-    // 4. If connectionType is SYSTEM_DIALOG or device is not active, fallback to browser print dialog
+    // 4. Network WiFi / Ethernet IP ESC/POS Transmission via backend relay
+    if (connectionType === 'NETWORK_WIFI' && this.settings.networkPrinterIp) {
+      try {
+        let binaryString = '';
+        for (let i = 0; i < bytes.length; i++) {
+          const byte = bytes[i];
+          if (byte !== undefined) {
+            binaryString += String.fromCharCode(byte);
+          }
+        }
+        const base64Data = btoa(binaryString);
+
+        const res = await fetch('/api/pos/hardware/network-print', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(typeof window !== 'undefined' && localStorage.getItem('rjpos_token')
+              ? { Authorization: `Bearer ${localStorage.getItem('rjpos_token')}` }
+              : {}),
+          },
+          body: JSON.stringify({
+            printerIp: this.settings.networkPrinterIp,
+            printerPort: this.settings.networkPrinterPort || 9100,
+            dataBase64: base64Data,
+            paperWidth: this.settings.paperWidth,
+          }),
+        });
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error(json.message || 'Gagal mengirim cetakan ke printer WiFi/LAN.');
+        }
+        return { success: true };
+      } catch (netErr: any) {
+        console.error('Network WiFi printer send error:', netErr);
+        return { success: false, error: `WiFi Printer Error: ${netErr.message}` };
+      }
+    }
+
+    // 5. If connectionType is SYSTEM_DIALOG or device is not active, fallback to browser print dialog
     return { success: true, usedFallback: true };
   }
 
@@ -445,9 +487,103 @@ class HardwareManager {
   }
 
   /**
+   * Print Table Runner Slip (Waiter Checklist Slip)
+   */
+  public async printTableRunnerSlip(data: TableRunnerSlipData): Promise<{ success: boolean; usedFallback?: boolean; error?: string }> {
+    const targetInterface = data.printerInterface || 'CASHIER_ACTIVE';
+    const paperWidth = (data.paperWidth === 58 ? 58 : 80) as (58 | 80);
+
+    const encoder = new EscPosEncoder(paperWidth);
+    encoder.buildTableRunnerSlip(data);
+    const bytes = encoder.getBytes();
+
+    // 1. If targeting specific Network WiFi printer
+    if (targetInterface === 'NETWORK_WIFI' && data.printerIp) {
+      try {
+        let binaryString = '';
+        for (let i = 0; i < bytes.length; i++) {
+          const byte = bytes[i];
+          if (byte !== undefined) binaryString += String.fromCharCode(byte);
+        }
+        const base64Data = btoa(binaryString);
+
+        const res = await fetch('/api/pos/hardware/network-print', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(typeof window !== 'undefined' && localStorage.getItem('rjpos_token')
+              ? { Authorization: `Bearer ${localStorage.getItem('rjpos_token')}` }
+              : {}),
+          },
+          body: JSON.stringify({
+            printerIp: data.printerIp,
+            printerPort: data.printerPort || 9100,
+            dataBase64: base64Data,
+            paperWidth,
+          }),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.message || 'Gagal cetak Slip Meja ke printer WiFi.');
+        return { success: true };
+      } catch (err: any) {
+        console.error('Table runner WiFi print error:', err);
+        return { success: false, error: err.message };
+      }
+    }
+
+    // 2. If target is CASHIER_ACTIVE, use currently active POS connection
+    if (targetInterface === 'CASHIER_ACTIVE') {
+      if (this.settings.connectionType === 'SYSTEM_DIALOG') {
+        // Fallback to browser dialog
+        if (typeof window !== 'undefined') window.print();
+        return { success: true, usedFallback: true };
+      }
+      return this.sendRawBytes(bytes);
+    }
+
+    // 3. If target is local hardware (WEB_USB / WEB_BLUETOOTH / WEB_SERIAL)
+    if (targetInterface === 'SYSTEM_DIALOG') {
+      if (typeof window !== 'undefined') window.print();
+      return { success: true, usedFallback: true };
+    }
+
+    return this.sendRawBytes(bytes);
+  }
+
+  /**
    * Test Print directly to thermal printer
    */
   public async testPrint(): Promise<{ success: boolean; error?: string; usedFallback?: boolean }> {
+    if (this.settings.connectionType === 'NETWORK_WIFI') {
+      if (!this.settings.networkPrinterIp) {
+        return { success: false, error: 'Silakan isi Alamat IP Printer WiFi/LAN terlebih dahulu.' };
+      }
+      try {
+        const res = await fetch('/api/pos/hardware/network-print', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(typeof window !== 'undefined' && localStorage.getItem('rjpos_token')
+              ? { Authorization: `Bearer ${localStorage.getItem('rjpos_token')}` }
+              : {}),
+          },
+          body: JSON.stringify({
+            printerIp: this.settings.networkPrinterIp,
+            printerPort: this.settings.networkPrinterPort || 9100,
+            isTestPrint: true,
+            paperWidth: this.settings.paperWidth,
+          }),
+        });
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error(json.message || 'Gagal menghubungi printer WiFi/LAN.');
+        }
+        return { success: true };
+      } catch (err: any) {
+        return { success: false, error: err.message };
+      }
+    }
+
     const encoder = new EscPosEncoder(this.settings.paperWidth);
     encoder.buildTestReceipt(this.settings.paperWidth);
     const bytes = encoder.getBytes();

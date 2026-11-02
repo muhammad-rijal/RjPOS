@@ -62,6 +62,8 @@ export type ProductMinAggregateOutputType = {
   hasVariants: boolean | null
   isAddon: boolean | null
   takeawayPackagingFee: number | null
+  canBeSold: boolean | null
+  canBePurchased: boolean | null
   shelfLifeDays: number | null
   isArchived: boolean | null
   archivedAt: Date | null
@@ -92,6 +94,8 @@ export type ProductMaxAggregateOutputType = {
   hasVariants: boolean | null
   isAddon: boolean | null
   takeawayPackagingFee: number | null
+  canBeSold: boolean | null
+  canBePurchased: boolean | null
   shelfLifeDays: number | null
   isArchived: boolean | null
   archivedAt: Date | null
@@ -124,6 +128,8 @@ export type ProductCountAggregateOutputType = {
   hasVariants: number
   isAddon: number
   takeawayPackagingFee: number
+  canBeSold: number
+  canBePurchased: number
   shelfLifeDays: number
   isArchived: number
   archivedAt: number
@@ -170,6 +176,8 @@ export type ProductMinAggregateInputType = {
   hasVariants?: true
   isAddon?: true
   takeawayPackagingFee?: true
+  canBeSold?: true
+  canBePurchased?: true
   shelfLifeDays?: true
   isArchived?: true
   archivedAt?: true
@@ -200,6 +208,8 @@ export type ProductMaxAggregateInputType = {
   hasVariants?: true
   isAddon?: true
   takeawayPackagingFee?: true
+  canBeSold?: true
+  canBePurchased?: true
   shelfLifeDays?: true
   isArchived?: true
   archivedAt?: true
@@ -232,6 +242,8 @@ export type ProductCountAggregateInputType = {
   hasVariants?: true
   isAddon?: true
   takeawayPackagingFee?: true
+  canBeSold?: true
+  canBePurchased?: true
   shelfLifeDays?: true
   isArchived?: true
   archivedAt?: true
@@ -351,6 +363,8 @@ export type ProductGroupByOutputType = {
   hasVariants: boolean
   isAddon: boolean
   takeawayPackagingFee: number
+  canBeSold: boolean
+  canBePurchased: boolean
   shelfLifeDays: number | null
   isArchived: boolean
   archivedAt: Date | null
@@ -406,6 +420,8 @@ export type ProductWhereInput = {
   hasVariants?: Prisma.BoolFilter<"Product"> | boolean
   isAddon?: Prisma.BoolFilter<"Product"> | boolean
   takeawayPackagingFee?: Prisma.FloatFilter<"Product"> | number
+  canBeSold?: Prisma.BoolFilter<"Product"> | boolean
+  canBePurchased?: Prisma.BoolFilter<"Product"> | boolean
   shelfLifeDays?: Prisma.IntNullableFilter<"Product"> | number | null
   isArchived?: Prisma.BoolFilter<"Product"> | boolean
   archivedAt?: Prisma.DateTimeNullableFilter<"Product"> | Date | string | null
@@ -470,6 +486,8 @@ export type ProductOrderByWithRelationInput = {
   hasVariants?: Prisma.SortOrder
   isAddon?: Prisma.SortOrder
   takeawayPackagingFee?: Prisma.SortOrder
+  canBeSold?: Prisma.SortOrder
+  canBePurchased?: Prisma.SortOrder
   shelfLifeDays?: Prisma.SortOrderInput | Prisma.SortOrder
   isArchived?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -541,6 +559,8 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   hasVariants?: Prisma.BoolFilter<"Product"> | boolean
   isAddon?: Prisma.BoolFilter<"Product"> | boolean
   takeawayPackagingFee?: Prisma.FloatFilter<"Product"> | number
+  canBeSold?: Prisma.BoolFilter<"Product"> | boolean
+  canBePurchased?: Prisma.BoolFilter<"Product"> | boolean
   shelfLifeDays?: Prisma.IntNullableFilter<"Product"> | number | null
   isArchived?: Prisma.BoolFilter<"Product"> | boolean
   archivedAt?: Prisma.DateTimeNullableFilter<"Product"> | Date | string | null
@@ -605,6 +625,8 @@ export type ProductOrderByWithAggregationInput = {
   hasVariants?: Prisma.SortOrder
   isAddon?: Prisma.SortOrder
   takeawayPackagingFee?: Prisma.SortOrder
+  canBeSold?: Prisma.SortOrder
+  canBePurchased?: Prisma.SortOrder
   shelfLifeDays?: Prisma.SortOrderInput | Prisma.SortOrder
   isArchived?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -645,6 +667,8 @@ export type ProductScalarWhereWithAggregatesInput = {
   hasVariants?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
   isAddon?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
   takeawayPackagingFee?: Prisma.FloatWithAggregatesFilter<"Product"> | number
+  canBeSold?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
+  canBePurchased?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
   shelfLifeDays?: Prisma.IntNullableWithAggregatesFilter<"Product"> | number | null
   isArchived?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
   archivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Product"> | Date | string | null
@@ -673,6 +697,8 @@ export type ProductCreateInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -737,6 +763,8 @@ export type ProductUncheckedCreateInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -793,6 +821,8 @@ export type ProductUpdateInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -857,6 +887,8 @@ export type ProductUncheckedUpdateInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -917,6 +949,8 @@ export type ProductCreateManyInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -945,6 +979,8 @@ export type ProductUpdateManyMutationInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -977,6 +1013,8 @@ export type ProductUncheckedUpdateManyInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1040,6 +1078,8 @@ export type ProductCountOrderByAggregateInput = {
   hasVariants?: Prisma.SortOrder
   isAddon?: Prisma.SortOrder
   takeawayPackagingFee?: Prisma.SortOrder
+  canBeSold?: Prisma.SortOrder
+  canBePurchased?: Prisma.SortOrder
   shelfLifeDays?: Prisma.SortOrder
   isArchived?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
@@ -1077,6 +1117,8 @@ export type ProductMaxOrderByAggregateInput = {
   hasVariants?: Prisma.SortOrder
   isAddon?: Prisma.SortOrder
   takeawayPackagingFee?: Prisma.SortOrder
+  canBeSold?: Prisma.SortOrder
+  canBePurchased?: Prisma.SortOrder
   shelfLifeDays?: Prisma.SortOrder
   isArchived?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
@@ -1107,6 +1149,8 @@ export type ProductMinOrderByAggregateInput = {
   hasVariants?: Prisma.SortOrder
   isAddon?: Prisma.SortOrder
   takeawayPackagingFee?: Prisma.SortOrder
+  canBeSold?: Prisma.SortOrder
+  canBePurchased?: Prisma.SortOrder
   shelfLifeDays?: Prisma.SortOrder
   isArchived?: Prisma.SortOrder
   archivedAt?: Prisma.SortOrder
@@ -1309,14 +1353,6 @@ export type NullableEnumInvoicePolicyFieldUpdateOperationsInput = {
 
 export type NullableBoolFieldUpdateOperationsInput = {
   set?: boolean | null
-}
-
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
 }
 
 export type ProductCreateNestedOneWithoutWarehouseSettingsInput = {
@@ -1734,6 +1770,8 @@ export type ProductCreateWithoutOrganizationInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -1796,6 +1834,8 @@ export type ProductUncheckedCreateWithoutOrganizationInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -1885,6 +1925,8 @@ export type ProductScalarWhereInput = {
   hasVariants?: Prisma.BoolFilter<"Product"> | boolean
   isAddon?: Prisma.BoolFilter<"Product"> | boolean
   takeawayPackagingFee?: Prisma.FloatFilter<"Product"> | number
+  canBeSold?: Prisma.BoolFilter<"Product"> | boolean
+  canBePurchased?: Prisma.BoolFilter<"Product"> | boolean
   shelfLifeDays?: Prisma.IntNullableFilter<"Product"> | number | null
   isArchived?: Prisma.BoolFilter<"Product"> | boolean
   archivedAt?: Prisma.DateTimeNullableFilter<"Product"> | Date | string | null
@@ -1913,6 +1955,8 @@ export type ProductCreateWithoutCategoryInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -1975,6 +2019,8 @@ export type ProductUncheckedCreateWithoutCategoryInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -2057,6 +2103,8 @@ export type ProductCreateWithoutBrandInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -2119,6 +2167,8 @@ export type ProductUncheckedCreateWithoutBrandInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -2201,6 +2251,8 @@ export type ProductCreateWithoutBaseUomInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -2263,6 +2315,8 @@ export type ProductUncheckedCreateWithoutBaseUomInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -2345,6 +2399,8 @@ export type ProductCreateWithoutWarehouseSettingsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -2408,6 +2464,8 @@ export type ProductUncheckedCreateWithoutWarehouseSettingsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -2479,6 +2537,8 @@ export type ProductUpdateWithoutWarehouseSettingsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2542,6 +2602,8 @@ export type ProductUncheckedUpdateWithoutWarehouseSettingsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2597,6 +2659,8 @@ export type ProductCreateWithoutOutletPricesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -2660,6 +2724,8 @@ export type ProductUncheckedCreateWithoutOutletPricesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -2731,6 +2797,8 @@ export type ProductUpdateWithoutOutletPricesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2794,6 +2862,8 @@ export type ProductUncheckedUpdateWithoutOutletPricesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2849,6 +2919,8 @@ export type ProductCreateWithoutUomConversionsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -2912,6 +2984,8 @@ export type ProductUncheckedCreateWithoutUomConversionsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -2983,6 +3057,8 @@ export type ProductUpdateWithoutUomConversionsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3046,6 +3122,8 @@ export type ProductUncheckedUpdateWithoutUomConversionsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3101,6 +3179,8 @@ export type ProductCreateWithoutComboItemsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -3164,6 +3244,8 @@ export type ProductUncheckedCreateWithoutComboItemsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -3224,6 +3306,8 @@ export type ProductCreateWithoutPartOfCombosInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -3287,6 +3371,8 @@ export type ProductUncheckedCreateWithoutPartOfCombosInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -3358,6 +3444,8 @@ export type ProductUpdateWithoutComboItemsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3421,6 +3509,8 @@ export type ProductUncheckedUpdateWithoutComboItemsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3487,6 +3577,8 @@ export type ProductUpdateWithoutPartOfCombosInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3550,6 +3642,8 @@ export type ProductUncheckedUpdateWithoutPartOfCombosInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3605,6 +3699,8 @@ export type ProductCreateWithoutAttributeLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -3668,6 +3764,8 @@ export type ProductUncheckedCreateWithoutAttributeLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -3739,6 +3837,8 @@ export type ProductUpdateWithoutAttributeLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3802,6 +3902,8 @@ export type ProductUncheckedUpdateWithoutAttributeLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3857,6 +3959,8 @@ export type ProductCreateWithoutVariantsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -3920,6 +4024,8 @@ export type ProductUncheckedCreateWithoutVariantsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -3991,6 +4097,8 @@ export type ProductUpdateWithoutVariantsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4054,6 +4162,8 @@ export type ProductUncheckedUpdateWithoutVariantsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4109,6 +4219,8 @@ export type ProductCreateWithoutLotsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -4172,6 +4284,8 @@ export type ProductUncheckedCreateWithoutLotsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -4243,6 +4357,8 @@ export type ProductUpdateWithoutLotsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4306,6 +4422,8 @@ export type ProductUncheckedUpdateWithoutLotsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4361,6 +4479,8 @@ export type ProductCreateWithoutStockMovementsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -4424,6 +4544,8 @@ export type ProductUncheckedCreateWithoutStockMovementsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -4495,6 +4617,8 @@ export type ProductUpdateWithoutStockMovementsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4558,6 +4682,8 @@ export type ProductUncheckedUpdateWithoutStockMovementsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4613,6 +4739,8 @@ export type ProductCreateWithoutStockBalancesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -4676,6 +4804,8 @@ export type ProductUncheckedCreateWithoutStockBalancesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -4747,6 +4877,8 @@ export type ProductUpdateWithoutStockBalancesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4810,6 +4942,8 @@ export type ProductUncheckedUpdateWithoutStockBalancesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4865,6 +4999,8 @@ export type ProductCreateWithoutStockReservationsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -4928,6 +5064,8 @@ export type ProductUncheckedCreateWithoutStockReservationsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -4999,6 +5137,8 @@ export type ProductUpdateWithoutStockReservationsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5062,6 +5202,8 @@ export type ProductUncheckedUpdateWithoutStockReservationsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5117,6 +5259,8 @@ export type ProductCreateWithoutPoLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -5180,6 +5324,8 @@ export type ProductUncheckedCreateWithoutPoLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -5251,6 +5397,8 @@ export type ProductUpdateWithoutPoLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5314,6 +5462,8 @@ export type ProductUncheckedUpdateWithoutPoLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5369,6 +5519,8 @@ export type ProductCreateWithoutReceiptLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -5432,6 +5584,8 @@ export type ProductUncheckedCreateWithoutReceiptLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -5503,6 +5657,8 @@ export type ProductUpdateWithoutReceiptLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5566,6 +5722,8 @@ export type ProductUncheckedUpdateWithoutReceiptLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5621,6 +5779,8 @@ export type ProductCreateWithoutInvoiceLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -5684,6 +5844,8 @@ export type ProductUncheckedCreateWithoutInvoiceLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -5755,6 +5917,8 @@ export type ProductUpdateWithoutInvoiceLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5818,6 +5982,8 @@ export type ProductUncheckedUpdateWithoutInvoiceLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5873,6 +6039,8 @@ export type ProductCreateWithoutAdjustmentLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -5936,6 +6104,8 @@ export type ProductUncheckedCreateWithoutAdjustmentLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -6007,6 +6177,8 @@ export type ProductUpdateWithoutAdjustmentLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6070,6 +6242,8 @@ export type ProductUncheckedUpdateWithoutAdjustmentLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6125,6 +6299,8 @@ export type ProductCreateWithoutOpnameLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -6188,6 +6364,8 @@ export type ProductUncheckedCreateWithoutOpnameLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -6259,6 +6437,8 @@ export type ProductUpdateWithoutOpnameLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6322,6 +6502,8 @@ export type ProductUncheckedUpdateWithoutOpnameLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6377,6 +6559,8 @@ export type ProductCreateWithoutTransferLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -6440,6 +6624,8 @@ export type ProductUncheckedCreateWithoutTransferLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -6511,6 +6697,8 @@ export type ProductUpdateWithoutTransferLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6574,6 +6762,8 @@ export type ProductUncheckedUpdateWithoutTransferLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6629,6 +6819,8 @@ export type ProductCreateWithoutRequisitionLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -6692,6 +6884,8 @@ export type ProductUncheckedCreateWithoutRequisitionLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -6763,6 +6957,8 @@ export type ProductUpdateWithoutRequisitionLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6826,6 +7022,8 @@ export type ProductUncheckedUpdateWithoutRequisitionLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6881,6 +7079,8 @@ export type ProductCreateWithoutPosCartLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -6944,6 +7144,8 @@ export type ProductUncheckedCreateWithoutPosCartLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -7015,6 +7217,8 @@ export type ProductUpdateWithoutPosCartLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7078,6 +7282,8 @@ export type ProductUncheckedUpdateWithoutPosCartLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7133,6 +7339,8 @@ export type ProductCreateWithoutSalesOrderLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -7196,6 +7404,8 @@ export type ProductUncheckedCreateWithoutSalesOrderLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -7267,6 +7477,8 @@ export type ProductUpdateWithoutSalesOrderLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7330,6 +7542,8 @@ export type ProductUncheckedUpdateWithoutSalesOrderLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7385,6 +7599,8 @@ export type ProductCreateWithoutSalesInvoiceLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -7448,6 +7664,8 @@ export type ProductUncheckedCreateWithoutSalesInvoiceLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -7519,6 +7737,8 @@ export type ProductUpdateWithoutSalesInvoiceLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7582,6 +7802,8 @@ export type ProductUncheckedUpdateWithoutSalesInvoiceLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7637,6 +7859,8 @@ export type ProductCreateWithoutSalesReturnLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -7700,6 +7924,8 @@ export type ProductUncheckedCreateWithoutSalesReturnLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -7771,6 +7997,8 @@ export type ProductUpdateWithoutSalesReturnLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7834,6 +8062,8 @@ export type ProductUncheckedUpdateWithoutSalesReturnLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -7889,6 +8119,8 @@ export type ProductCreateWithoutBomParentInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -7952,6 +8184,8 @@ export type ProductUncheckedCreateWithoutBomParentInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -8023,6 +8257,8 @@ export type ProductUpdateWithoutBomParentInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8086,6 +8322,8 @@ export type ProductUncheckedUpdateWithoutBomParentInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8141,6 +8379,8 @@ export type ProductCreateWithoutBomItemsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -8204,6 +8444,8 @@ export type ProductUncheckedCreateWithoutBomItemsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -8275,6 +8517,8 @@ export type ProductUpdateWithoutBomItemsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8338,6 +8582,8 @@ export type ProductUncheckedUpdateWithoutBomItemsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8393,6 +8639,8 @@ export type ProductCreateWithoutBomOutputsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -8456,6 +8704,8 @@ export type ProductUncheckedCreateWithoutBomOutputsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -8527,6 +8777,8 @@ export type ProductUpdateWithoutBomOutputsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8590,6 +8842,8 @@ export type ProductUncheckedUpdateWithoutBomOutputsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8645,6 +8899,8 @@ export type ProductCreateWithoutMoLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -8708,6 +8964,8 @@ export type ProductUncheckedCreateWithoutMoLinesInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -8779,6 +9037,8 @@ export type ProductUpdateWithoutMoLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8842,6 +9102,8 @@ export type ProductUncheckedUpdateWithoutMoLinesInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -8897,6 +9159,8 @@ export type ProductCreateWithoutMoOutputsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -8960,6 +9224,8 @@ export type ProductUncheckedCreateWithoutMoOutputsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -9031,6 +9297,8 @@ export type ProductUpdateWithoutMoOutputsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -9094,6 +9362,8 @@ export type ProductUncheckedUpdateWithoutMoOutputsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -9149,6 +9419,8 @@ export type ProductCreateWithoutFoodWasteLogsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -9212,6 +9484,8 @@ export type ProductUncheckedCreateWithoutFoodWasteLogsInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -9283,6 +9557,8 @@ export type ProductUpdateWithoutFoodWasteLogsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -9346,6 +9622,8 @@ export type ProductUncheckedUpdateWithoutFoodWasteLogsInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -9404,6 +9682,8 @@ export type ProductCreateManyOrganizationInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -9432,6 +9712,8 @@ export type ProductUpdateWithoutOrganizationInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -9494,6 +9776,8 @@ export type ProductUncheckedUpdateWithoutOrganizationInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -9553,6 +9837,8 @@ export type ProductUncheckedUpdateManyWithoutOrganizationInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -9584,6 +9870,8 @@ export type ProductCreateManyCategoryInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -9612,6 +9900,8 @@ export type ProductUpdateWithoutCategoryInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -9674,6 +9964,8 @@ export type ProductUncheckedUpdateWithoutCategoryInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -9733,6 +10025,8 @@ export type ProductUncheckedUpdateManyWithoutCategoryInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -9764,6 +10058,8 @@ export type ProductCreateManyBrandInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -9792,6 +10088,8 @@ export type ProductUpdateWithoutBrandInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -9854,6 +10152,8 @@ export type ProductUncheckedUpdateWithoutBrandInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -9913,6 +10213,8 @@ export type ProductUncheckedUpdateManyWithoutBrandInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -9944,6 +10246,8 @@ export type ProductCreateManyBaseUomInput = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: number
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: number | null
   isArchived?: boolean
   archivedAt?: Date | string | null
@@ -9972,6 +10276,8 @@ export type ProductUpdateWithoutBaseUomInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -10034,6 +10340,8 @@ export type ProductUncheckedUpdateWithoutBaseUomInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -10093,6 +10401,8 @@ export type ProductUncheckedUpdateManyWithoutBaseUomInput = {
   hasVariants?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAddon?: Prisma.BoolFieldUpdateOperationsInput | boolean
   takeawayPackagingFee?: Prisma.FloatFieldUpdateOperationsInput | number
+  canBeSold?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canBePurchased?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shelfLifeDays?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -10390,6 +10700,8 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: boolean
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: boolean
   isArchived?: boolean
   archivedAt?: boolean
@@ -10457,6 +10769,8 @@ export type ProductSelectScalar = {
   hasVariants?: boolean
   isAddon?: boolean
   takeawayPackagingFee?: boolean
+  canBeSold?: boolean
+  canBePurchased?: boolean
   shelfLifeDays?: boolean
   isArchived?: boolean
   archivedAt?: boolean
@@ -10464,7 +10778,7 @@ export type ProductSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "sku" | "barcode" | "imageUrl" | "description" | "type" | "categoryId" | "brandId" | "baseUomId" | "basePurchasePrice" | "baseSellingPrice" | "salesTaxIds" | "purchaseTaxIds" | "invoicePolicy" | "allocationPolicy" | "blockNegativeStock" | "isLotTracked" | "isExpiryTracked" | "hasVariants" | "isAddon" | "takeawayPackagingFee" | "shelfLifeDays" | "isArchived" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
+export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "sku" | "barcode" | "imageUrl" | "description" | "type" | "categoryId" | "brandId" | "baseUomId" | "basePurchasePrice" | "baseSellingPrice" | "salesTaxIds" | "purchaseTaxIds" | "invoicePolicy" | "allocationPolicy" | "blockNegativeStock" | "isLotTracked" | "isExpiryTracked" | "hasVariants" | "isAddon" | "takeawayPackagingFee" | "canBeSold" | "canBePurchased" | "shelfLifeDays" | "isArchived" | "archivedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
 export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   category?: boolean | Prisma.Product$categoryArgs<ExtArgs>
@@ -10562,6 +10876,8 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     hasVariants: boolean
     isAddon: boolean
     takeawayPackagingFee: number
+    canBeSold: boolean
+    canBePurchased: boolean
     shelfLifeDays: number | null
     isArchived: boolean
     archivedAt: Date | null
@@ -10992,6 +11308,8 @@ export interface ProductFieldRefs {
   readonly hasVariants: Prisma.FieldRef<"Product", 'Boolean'>
   readonly isAddon: Prisma.FieldRef<"Product", 'Boolean'>
   readonly takeawayPackagingFee: Prisma.FieldRef<"Product", 'Float'>
+  readonly canBeSold: Prisma.FieldRef<"Product", 'Boolean'>
+  readonly canBePurchased: Prisma.FieldRef<"Product", 'Boolean'>
   readonly shelfLifeDays: Prisma.FieldRef<"Product", 'Int'>
   readonly isArchived: Prisma.FieldRef<"Product", 'Boolean'>
   readonly archivedAt: Prisma.FieldRef<"Product", 'DateTime'>

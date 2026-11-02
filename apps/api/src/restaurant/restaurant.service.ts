@@ -10,6 +10,10 @@ import { AuditService } from '../audit/audit.service';
 import { InventoryService } from '../inventory/inventory.service';
 import { StockMovementTypeEnum } from '../inventory/inventory.dto';
 import {
+  sendEscPosToNetworkPrinter,
+  buildTestSlipEscPos,
+} from '../common/network-printer.util';
+import {
   BatchUpdateTableLayoutDto,
   BumpKdsTicketDto,
   CheckInReservationDto,
@@ -1655,10 +1659,15 @@ export class RestaurantService {
     }
 
     const stationType = dto.stationType ?? KitchenStationTypeEnum.KITCHEN;
-    const defaultTrigger =
-      stationType === KitchenStationTypeEnum.KITCHEN
-        ? StockDeductTriggerEnum.ON_START_COOKING
-        : StockDeductTriggerEnum.ON_SEND_ORDER;
+    let deductTrigger: StockDeductTriggerEnum;
+    if (stationType === KitchenStationTypeEnum.KITCHEN) {
+      deductTrigger = StockDeductTriggerEnum.ON_START_COOKING;
+    } else {
+      deductTrigger =
+        dto.deductTrigger && dto.deductTrigger !== StockDeductTriggerEnum.ON_START_COOKING
+          ? dto.deductTrigger
+          : StockDeductTriggerEnum.ON_SEND_ORDER;
+    }
 
     const created = await this.prisma.kitchenStation.create({
       data: {
@@ -1668,9 +1677,17 @@ export class RestaurantService {
         code,
         name: dto.name.trim(),
         stationType: stationType as any,
-        deductTrigger: (dto.deductTrigger ?? defaultTrigger) as any,
+        deductTrigger: deductTrigger as any,
+        isChecker: Boolean(dto.isChecker),
+        printerInterface: dto.printerInterface || 'NETWORK_WIFI',
+        printerDeviceName: dto.printerDeviceName?.trim() || null,
         printerIp: dto.printerIp?.trim() || null,
         printerPort: dto.printerPort ?? 9100,
+        printerPaperWidth: dto.printerPaperWidth ?? 80,
+        printerAutoCut: dto.printerAutoCut ?? true,
+        printerBeep: dto.printerBeep ?? true,
+        printerFeedLines: dto.printerFeedLines ?? 3,
+        printKitchenNotes: dto.printKitchenNotes ?? true,
         includedCategoryIds: dto.includedCategoryIds ?? [],
         excludedCategoryIds: dto.excludedCategoryIds ?? [],
         includedProductIds: dto.includedProductIds ?? [],
@@ -1746,6 +1763,14 @@ export class RestaurantService {
       }
     }
 
+    const effectiveStationType = (dto.stationType ?? existing.stationType) as KitchenStationTypeEnum;
+    let resolvedDeductTrigger = dto.deductTrigger ?? existing.deductTrigger;
+    if (effectiveStationType === KitchenStationTypeEnum.KITCHEN) {
+      resolvedDeductTrigger = StockDeductTriggerEnum.ON_START_COOKING;
+    } else if (resolvedDeductTrigger === StockDeductTriggerEnum.ON_START_COOKING) {
+      resolvedDeductTrigger = StockDeductTriggerEnum.ON_SEND_ORDER;
+    }
+
     const updated = await this.prisma.kitchenStation.update({
       where: { id },
       data: {
@@ -1754,10 +1779,18 @@ export class RestaurantService {
           : {}),
         ...(dto.code !== undefined ? { code: dto.code.trim().toUpperCase() } : {}),
         ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
-        ...(dto.stationType !== undefined ? { stationType: dto.stationType as any } : {}),
-        ...(dto.deductTrigger !== undefined ? { deductTrigger: dto.deductTrigger as any } : {}),
+        stationType: effectiveStationType as any,
+        deductTrigger: resolvedDeductTrigger as any,
+        ...(dto.isChecker !== undefined ? { isChecker: dto.isChecker } : {}),
+        ...(dto.printerInterface !== undefined ? { printerInterface: dto.printerInterface } : {}),
+        ...(dto.printerDeviceName !== undefined ? { printerDeviceName: dto.printerDeviceName?.trim() || null } : {}),
         ...(dto.printerIp !== undefined ? { printerIp: dto.printerIp?.trim() || null } : {}),
         ...(dto.printerPort !== undefined ? { printerPort: dto.printerPort ?? 9100 } : {}),
+        ...(dto.printerPaperWidth !== undefined ? { printerPaperWidth: dto.printerPaperWidth } : {}),
+        ...(dto.printerAutoCut !== undefined ? { printerAutoCut: dto.printerAutoCut } : {}),
+        ...(dto.printerBeep !== undefined ? { printerBeep: dto.printerBeep } : {}),
+        ...(dto.printerFeedLines !== undefined ? { printerFeedLines: dto.printerFeedLines } : {}),
+        ...(dto.printKitchenNotes !== undefined ? { printKitchenNotes: dto.printKitchenNotes } : {}),
         ...(dto.includedCategoryIds !== undefined
           ? { includedCategoryIds: dto.includedCategoryIds }
           : {}),
@@ -1839,6 +1872,7 @@ export class RestaurantService {
   doesProductMatchStation(
     product: { id: string; categoryId?: string | null },
     station: {
+      isChecker?: boolean;
       includedCategoryIds: unknown;
       excludedCategoryIds: unknown;
       includedProductIds: unknown;
@@ -1851,12 +1885,23 @@ export class RestaurantService {
     const incProds = new Set(this.normalizeStringArray(station.includedProductIds));
     const excProds = new Set(this.normalizeStringArray(station.excludedProductIds));
 
+    const hasFilters = incCats.size > 0 || incProds.size > 0 || excCats.size > 0 || excProds.size > 0;
+
+    if (station.isChecker && !hasFilters) {
+      return { matched: true, reason: 'Stasiun Checker (Semua Menu / Global)' };
+    }
+
     if (excProds.has(product.id)) {
       return { matched: false, reason: 'Dikecualikan spesifik (Excluded Product)' };
     }
 
     if (incProds.has(product.id)) {
-      return { matched: true, reason: 'Dipilih spesifik (Included Product)' };
+      return {
+        matched: true,
+        reason: station.isChecker
+          ? 'Diawasi Checker (Included Product)'
+          : 'Dipilih spesifik (Included Product)',
+      };
     }
 
     const catChain = product.categoryId
@@ -1869,7 +1914,12 @@ export class RestaurantService {
 
     if (incCats.size > 0) {
       if (catChain.some((catId) => incCats.has(catId))) {
-        return { matched: true, reason: 'Sesuai Kategori (Included Category)' };
+        return {
+          matched: true,
+          reason: station.isChecker
+            ? 'Diawasi Checker (Included Category)'
+            : 'Sesuai Kategori (Included Category)',
+        };
       }
       return { matched: false, reason: 'Di luar kategori stasiun' };
     }
@@ -1878,7 +1928,10 @@ export class RestaurantService {
       return { matched: false, reason: 'Tidak termasuk daftar produk spesifik' };
     }
 
-    return { matched: true, reason: 'Semua Menu (Catch-All / Checker)' };
+    return {
+      matched: true,
+      reason: station.isChecker ? 'Stasiun Checker (Semua Menu)' : 'Semua Menu (Catch-All)',
+    };
   }
 
   async buildCategoryAncestorsMap(organizationId: string): Promise<Map<string, string[]>> {
@@ -1988,18 +2041,21 @@ export class RestaurantService {
         name: 'Dapur Utama (Hot Kitchen)',
         stationType: KitchenStationTypeEnum.KITCHEN,
         deductTrigger: StockDeductTriggerEnum.ON_START_COOKING,
+        isChecker: false,
       },
       {
         code: 'ST-BAR',
         name: 'Bar & Minuman (Beverage)',
         stationType: KitchenStationTypeEnum.KITCHEN,
         deductTrigger: StockDeductTriggerEnum.ON_START_COOKING,
+        isChecker: false,
       },
       {
         code: 'ST-CHK',
-        name: 'Meja Checker / Expediter',
-        stationType: KitchenStationTypeEnum.CHECKER_PRINT,
+        name: 'Meja Checker & Print (Expediter)',
+        stationType: KitchenStationTypeEnum.KITCHEN_PRINT,
         deductTrigger: StockDeductTriggerEnum.ON_SEND_ORDER,
+        isChecker: true,
       },
     ];
 
@@ -2014,7 +2070,13 @@ export class RestaurantService {
             name: st.name,
             stationType: st.stationType as any,
             deductTrigger: st.deductTrigger as any,
+            isChecker: st.isChecker,
             printerPort: 9100,
+            printerPaperWidth: 80,
+            printerAutoCut: true,
+            printerBeep: true,
+            printerFeedLines: 3,
+            printKitchenNotes: true,
             includedCategoryIds: [],
             excludedCategoryIds: [],
             includedProductIds: [],
@@ -2035,6 +2097,50 @@ export class RestaurantService {
     });
 
     return { stationsCreated: starterStations.length };
+  }
+
+  async testPrintStation(organizationId: string, id: string) {
+    const station = await this.prisma.kitchenStation.findFirst({
+      where: { id, organizationId },
+      include: { outlet: true },
+    });
+    if (!station) {
+      throw new NotFoundException('Stasiun dapur tidak ditemukan');
+    }
+    if (!station.printerIp) {
+      throw new BadRequestException(
+        'Stasiun ini belum memiliki alamat IP Printer Thermal.',
+      );
+    }
+
+    const slipBuffer = buildTestSlipEscPos({
+      title: `TEST PRINTER [${station.code}]`,
+      sourceLabel: `${station.name} (${station.outlet?.name || 'Restoran'})`,
+      ip: station.printerIp,
+      port: station.printerPort || 9100,
+      paperWidth: station.printerPaperWidth || 80,
+      autoCut: station.printerAutoCut ?? true,
+      beep: station.printerBeep ?? true,
+      feedLines: station.printerFeedLines ?? 3,
+    });
+
+    const result = await sendEscPosToNetworkPrinter(
+      { ip: station.printerIp, port: station.printerPort || 9100, timeoutMs: 3500 },
+      slipBuffer,
+    );
+
+    if (!result.success) {
+      throw new BadRequestException(
+        result.error || 'Gagal mengirim sinyal ke printer thermal.',
+      );
+    }
+
+    return {
+      success: true,
+      message: `Uji cetak berhasil dikirim ke printer ${station.printerIp}:${station.printerPort || 9100} (${result.durationMs}ms)`,
+      bytesWritten: result.bytesWritten,
+      durationMs: result.durationMs,
+    };
   }
 
   // =========================================================================
@@ -2087,6 +2193,95 @@ export class RestaurantService {
     const rawBom = product?.bomParent;
     const kitBom = rawBom && rawBom.bomType === 'KIT' && rawBom.isActive ? rawBom : null;
     if (!kitBom || !kitBom.items || kitBom.items.length === 0) {
+      if (product?.type === 'STORABLE') {
+        const orderQty = Number(params.orderQuantity || 1);
+        let allocations: Array<{ lotId: string | null; qtyAllocated: number }> = [];
+        try {
+          const allocResult = await this.inventoryService.allocateStock(
+            params.organizationId,
+            params.targetWarehouseId,
+            params.productId,
+            orderQty,
+            tx,
+          );
+          if (Array.isArray(allocResult) && allocResult.length > 0) {
+            allocations = allocResult.map((a) => ({
+              lotId: a.lotId ?? null,
+              qtyAllocated: Number(a.qtyAllocated || orderQty),
+            }));
+          }
+        } catch {
+          allocations = [];
+        }
+
+        if (allocations.length === 0) {
+          allocations = [{ lotId: null, qtyAllocated: orderQty }];
+        }
+
+        let totalItemCost = 0;
+        const defaultUnitCost = Number(product.basePurchasePrice || 0);
+
+        for (const alloc of allocations) {
+          if (alloc.qtyAllocated <= 0) continue;
+
+          const balance = await tx.stockBalance.findFirst({
+            where: {
+              organizationId: params.organizationId,
+              warehouseId: params.targetWarehouseId,
+              productId: params.productId,
+              ...(alloc.lotId ? { lotId: alloc.lotId } : {}),
+            },
+            orderBy: { qtyOnHand: 'desc' },
+          });
+
+          const unitCost = Number(balance?.avgCost || defaultUnitCost || 0);
+          totalItemCost += alloc.qtyAllocated * unitCost;
+
+          if (balance) {
+            const newOnHand = balance.qtyOnHand - alloc.qtyAllocated;
+            await tx.stockBalance.update({
+              where: { id: balance.id },
+              data: {
+                qtyOnHand: newOnHand,
+                qtyAvailable: newOnHand - balance.qtyReserved,
+              },
+            });
+          } else {
+            await tx.stockBalance.create({
+              data: {
+                organizationId: params.organizationId,
+                warehouseId: params.targetWarehouseId,
+                productId: params.productId,
+                lotId: alloc.lotId ?? null,
+                qtyOnHand: -alloc.qtyAllocated,
+                qtyReserved: 0,
+                qtyAvailable: -alloc.qtyAllocated,
+                avgCost: unitCost,
+              },
+            });
+          }
+
+          await tx.stockMovement.create({
+            data: {
+              organizationId: params.organizationId,
+              warehouseId: params.targetWarehouseId,
+              productId: params.productId,
+              lotId: alloc.lotId ?? null,
+              movementType: StockMovementTypeEnum.KITCHEN_CONSUME as any,
+              quantity: -Math.abs(alloc.qtyAllocated),
+              unitCost,
+              totalCost: alloc.qtyAllocated * unitCost,
+              referenceType: 'KITCHEN_CONSUME',
+              referenceId: params.salesOrderLineId,
+              notes: `Potong Stok Menu (ON_START_COOKING) ${product.name} x${params.orderQuantity} [${params.ticketNumber ?? ''}]`,
+              actorUserId: params.actorUserId,
+            },
+          });
+        }
+
+        return { deducted: true, componentsDeducted: 1, totalMaterialCost: totalItemCost };
+      }
+
       return { deducted: false, componentsDeducted: 0, totalMaterialCost: 0 };
     }
 
@@ -2195,12 +2390,25 @@ export class RestaurantService {
   async listKdsTickets(organizationId: string, query: KdsTicketQueryDto) {
     const viewMode = query.viewMode || 'ACTIVE';
 
+    let targetStation: any = null;
+    if (query.stationId && query.stationId !== 'ALL') {
+      targetStation = await this.prisma.kitchenStation.findFirst({
+        where: { id: query.stationId, organizationId },
+      });
+    }
+
+    const isCheckerQuery = targetStation?.isChecker === true;
+
     const tickets = await this.prisma.kitchenTicket.findMany({
       where: {
         station: {
           organizationId,
           ...(query.outletId ? { outletId: query.outletId } : {}),
-          ...(query.stationId ? { id: query.stationId } : { stationType: { not: 'CHECKER_PRINT' as any } }),
+          ...(isCheckerQuery
+            ? { stationType: { not: 'PRINT' } }
+            : query.stationId && query.stationId !== 'ALL'
+            ? { id: query.stationId }
+            : { stationType: { not: 'PRINT' } }),
         },
         salesOrder: {
           organizationId,
@@ -2215,6 +2423,7 @@ export class RestaurantService {
             name: true,
             stationType: true,
             deductTrigger: true,
+            isChecker: true,
             warehouseId: true,
             warehouse: { select: { id: true, code: true, name: true } },
           },
@@ -2253,6 +2462,7 @@ export class RestaurantService {
                     sku: true,
                     name: true,
                     isAddon: true,
+                    categoryId: true,
                     baseUom: { select: { id: true, name: true, code: true } },
                     bomParent: {
                       select: {
@@ -2289,17 +2499,40 @@ export class RestaurantService {
     const nowMs = Date.now();
     const searchLower = query.search?.trim().toLowerCase() || '';
 
+    // If checker has selective category/product filters, evaluate matching
+    let ancestorsMap: any = null;
+    if (
+      isCheckerQuery &&
+      targetStation &&
+      (targetStation.includedCategoryIds?.length > 0 ||
+        targetStation.includedProductIds?.length > 0 ||
+        targetStation.excludedCategoryIds?.length > 0 ||
+        targetStation.excludedProductIds?.length > 0)
+    ) {
+      ancestorsMap = await this.buildCategoryAncestorsMap(organizationId);
+    }
+
     const enrichedTickets = tickets
       .map((t) => {
-        const nonVoidItems = t.items.filter((i) => i.status !== 'VOIDED');
+        const candidateItems =
+          isCheckerQuery && ancestorsMap
+            ? t.items.filter((item) => {
+                const prod = item.salesOrderLine?.product;
+                if (!prod) return false;
+                return this.doesProductMatchStation(prod, targetStation, ancestorsMap).matched;
+              })
+            : t.items;
+
+        const nonVoidItems = candidateItems.filter((i) => i.status !== 'VOIDED');
         const allTerminal =
-          t.items.length > 0 &&
-          t.items.every((i) => i.status === 'CHECKED' || i.status === 'VOIDED');
+          candidateItems.length > 0 &&
+          candidateItems.every((i) => i.status === 'CHECKED' || i.status === 'VOIDED');
 
         const hasNew = nonVoidItems.some((i) => i.status === 'NEW');
         const hasCooking = nonVoidItems.some((i) => i.status === 'COOKING');
         const allDoneUnchecked =
-          nonVoidItems.length > 0 && nonVoidItems.every((i) => i.status === 'DONE' || i.status === 'CHECKED');
+          nonVoidItems.length > 0 &&
+          nonVoidItems.every((i) => i.status === 'DONE' || i.status === 'CHECKED');
 
         let ticketStatus: 'NEW' | 'COOKING' | 'DONE' | 'COMPLETED' = 'NEW';
         if (allTerminal) {
@@ -2316,7 +2549,7 @@ export class RestaurantService {
         );
 
         // Organize items into Main Dishes + attached Child Add-ons (via salesOrderLine.parentLineId or item.parentLineId)
-        const formattedItems = t.items.map((item) => {
+        const formattedItems = candidateItems.map((item) => {
           const sol = item.salesOrderLine;
           return {
             id: item.id,
@@ -2335,6 +2568,9 @@ export class RestaurantService {
             cookingStartedAt: item.cookingStartedAt,
             doneAt: item.doneAt,
             checkedAt: item.checkedAt,
+            stationName: t.station?.name ?? null,
+            stationCode: t.station?.code ?? null,
+            isCheckerScreen: isCheckerQuery,
             hasKitBom: Boolean(
               sol?.product?.bomParent &&
                 sol.product.bomParent.bomType === 'KIT' &&
@@ -2354,6 +2590,7 @@ export class RestaurantService {
           isOverdue: !allTerminal && elapsedMinutes >= 15,
           isWarning: !allTerminal && elapsedMinutes >= 8 && elapsedMinutes < 15,
           ticketStatus,
+          isCheckerScreen: isCheckerQuery,
           station: t.station,
           order: {
             id: t.salesOrder.id,
@@ -2372,6 +2609,7 @@ export class RestaurantService {
           items: formattedItems,
         };
       })
+      .filter((t) => t.items.length > 0)
       .filter((t) => {
         if (viewMode === 'ACTIVE' && t.ticketStatus === 'COMPLETED') return false;
         if (viewMode === 'COMPLETED' && t.ticketStatus !== 'COMPLETED') return false;

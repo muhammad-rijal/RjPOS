@@ -308,6 +308,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale = 'id' }: Hardwa
               {settings.connectionType === 'WEB_USB' && `⚡ USB: ${settings.pairedDeviceName || 'Connected'}`}
               {settings.connectionType === 'WEB_BLUETOOTH' && `📶 Bluetooth: ${settings.pairedDeviceName || 'Connected'}`}
               {settings.connectionType === 'WEB_SERIAL' && `🔌 Serial: ${settings.pairedDeviceName || 'Connected'}`}
+              {settings.connectionType === 'NETWORK_WIFI' && `🌐 WiFi/LAN: ${settings.networkPrinterIp || 'Belum diisi'}`}
               {settings.connectionType === 'SYSTEM_DIALOG' && (locale === 'id' ? '📄 Dialog Sistem Browser' : '📄 Browser Dialog')}
             </span>
           </div>
@@ -317,7 +318,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale = 'id' }: Hardwa
             <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '8px' }}>
               {locale === 'id' ? 'Pilih Jalur Koneksi Printer:' : 'Select Printer Interface:'}
             </label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '8px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '8px' }}>
               <button
                 type="button"
                 onClick={handleConnectUsb}
@@ -356,6 +357,17 @@ export function HardwareSettingsModal({ isOpen, onClose, locale = 'id' }: Hardwa
 
               <button
                 type="button"
+                onClick={() => handleUpdate({ connectionType: 'NETWORK_WIFI', pairedDeviceName: settings.networkPrinterIp || 'WiFi Printer' })}
+                className={`btn ${settings.connectionType === 'NETWORK_WIFI' ? 'btn-primary' : 'btn-secondary'}`}
+                style={{ padding: '10px 8px', fontSize: '0.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}
+              >
+                <span style={{ fontSize: '1.2rem' }}>🌐</span>
+                <span style={{ fontWeight: 600 }}>WiFi / LAN IP</span>
+                <span style={{ fontSize: '0.68rem', opacity: 0.8 }}>Network ESC/POS</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={handleResetToSystem}
                 className={`btn ${settings.connectionType === 'SYSTEM_DIALOG' ? 'btn-primary' : 'btn-secondary'}`}
                 style={{ padding: '10px 8px', fontSize: '0.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}
@@ -365,6 +377,66 @@ export function HardwareSettingsModal({ isOpen, onClose, locale = 'id' }: Hardwa
                 <span style={{ fontSize: '0.68rem', opacity: 0.8 }}>Universal</span>
               </button>
             </div>
+
+            {/* WiFi / Network IP Configuration Box */}
+            {settings.connectionType === 'NETWORK_WIFI' && (
+              <div
+                style={{
+                  marginTop: '12px',
+                  padding: '12px 14px',
+                  borderRadius: '10px',
+                  border: '1px solid var(--border-subtle, #e2e8f0)',
+                  background: 'var(--bg-surface, #ffffff)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '8px',
+                }}
+              >
+                <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                  🌐 {locale === 'id' ? 'Konfigurasi Printer Thermal WiFi / LAN' : 'WiFi / LAN Printer Configuration'}
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '8px' }}>
+                  <div>
+                    <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>
+                      Alamat IP Printer WiFi / LAN
+                    </label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      style={{ fontSize: '0.85rem', padding: '6px 10px' }}
+                      placeholder="Contoh: 192.168.1.200"
+                      value={settings.networkPrinterIp || ''}
+                      onChange={(e) =>
+                        handleUpdate({
+                          networkPrinterIp: e.target.value.trim(),
+                          pairedDeviceName: e.target.value.trim() ? `WiFi: ${e.target.value.trim()}` : undefined,
+                        })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>
+                      Port RAW (Default: 9100)
+                    </label>
+                    <input
+                      type="number"
+                      className="form-input"
+                      style={{ fontSize: '0.85rem', padding: '6px 10px' }}
+                      placeholder="9100"
+                      value={settings.networkPrinterPort || 9100}
+                      onChange={(e) =>
+                        handleUpdate({
+                          networkPrinterPort: Number(e.target.value) || 9100,
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  💡 Pastikan tablet/komputer kasir berada pada jaringan WiFi atau switch LAN yang sama dengan printer thermal.
+                </div>
+              </div>
+            )}
 
             {/* Helper Action for Unbranded / Custom Named Bluetooth Printers */}
             <div style={{ marginTop: '8px', fontSize: '0.75rem', color: 'var(--text-muted, #64748b)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>

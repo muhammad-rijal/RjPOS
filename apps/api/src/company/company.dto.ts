@@ -33,6 +33,12 @@ export enum ServiceChargeScopeEnum {
   DINE_IN_AND_TAKEAWAY = 'DINE_IN_AND_TAKEAWAY',
 }
 
+export enum StockDeductTriggerEnum {
+  ON_START_COOKING = 'ON_START_COOKING',
+  ON_SEND_ORDER = 'ON_SEND_ORDER',
+  ON_PAYMENT = 'ON_PAYMENT',
+}
+
 export enum TaxCalculationBaseEnum {
   AFTER_SERVICE_CHARGE = 'AFTER_SERVICE_CHARGE',
   BEFORE_SERVICE_CHARGE = 'BEFORE_SERVICE_CHARGE',
@@ -236,6 +242,56 @@ export class CreateOutletDto {
   @IsEnum(TaxCalculationBaseEnum)
   @IsOptional()
   taxCalculationBase?: TaxCalculationBaseEnum;
+
+  @ApiPropertyOptional({ enum: StockDeductTriggerEnum, default: StockDeductTriggerEnum.ON_SEND_ORDER, description: 'Default stock deduction trigger for unrouted menu items' })
+  @IsEnum(StockDeductTriggerEnum)
+  @IsOptional()
+  unroutedStockDeductTrigger?: StockDeductTriggerEnum;
+
+  @ApiPropertyOptional({ type: String, description: 'Default warehouse for unrouted restaurant stock deduction' })
+  @IsString()
+  @IsOptional()
+  unroutedStockWarehouseId?: string;
+
+  @ApiPropertyOptional({ type: Boolean, default: true, description: 'Auto-print Table Runner Slip upon sending order' })
+  @IsBoolean()
+  @IsOptional()
+  printTableRunnerSlip?: boolean;
+
+  @ApiPropertyOptional({ type: String, default: 'CASHIER_ACTIVE', description: 'Table runner printer interface (CASHIER_ACTIVE, NETWORK_WIFI, WEB_BLUETOOTH, WEB_USB, WEB_SERIAL, SYSTEM_DIALOG)' })
+  @IsString()
+  @IsOptional()
+  tableRunnerPrinterInterface?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Table runner printer device name if bluetooth/usb/serial' })
+  @IsString()
+  @IsOptional()
+  tableRunnerPrinterDeviceName?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Table runner printer IP address if network/wifi' })
+  @IsString()
+  @IsOptional()
+  tableRunnerPrinterIp?: string;
+
+  @ApiPropertyOptional({ type: Number, default: 9100, description: 'Table runner printer port' })
+  @IsInt()
+  @IsOptional()
+  tableRunnerPrinterPort?: number;
+
+  @ApiPropertyOptional({ type: Number, default: 80, description: 'Table runner paper width in mm (58 or 80)' })
+  @IsInt()
+  @IsOptional()
+  tableRunnerPaperWidth?: number;
+
+  @ApiPropertyOptional({ type: Boolean, default: true, description: 'Auto cut paper for table runner slip' })
+  @IsBoolean()
+  @IsOptional()
+  tableRunnerAutoCut?: boolean;
+
+  @ApiPropertyOptional({ type: Number, default: 3, description: 'Feed lines for table runner slip' })
+  @IsInt()
+  @IsOptional()
+  tableRunnerFeedLines?: number;
 }
 
 export class UpdateOutletDto {
@@ -374,6 +430,56 @@ export class UpdateOutletDto {
   @IsEnum(TaxCalculationBaseEnum)
   @IsOptional()
   taxCalculationBase?: TaxCalculationBaseEnum;
+
+  @ApiPropertyOptional({ enum: StockDeductTriggerEnum, description: 'Default stock deduction trigger for unrouted menu items' })
+  @IsEnum(StockDeductTriggerEnum)
+  @IsOptional()
+  unroutedStockDeductTrigger?: StockDeductTriggerEnum;
+
+  @ApiPropertyOptional({ type: String, description: 'Default warehouse for unrouted restaurant stock deduction' })
+  @IsString()
+  @IsOptional()
+  unroutedStockWarehouseId?: string;
+
+  @ApiPropertyOptional({ type: Boolean, default: true, description: 'Auto-print Table Runner Slip upon sending order' })
+  @IsBoolean()
+  @IsOptional()
+  printTableRunnerSlip?: boolean;
+
+  @ApiPropertyOptional({ type: String, default: 'CASHIER_ACTIVE', description: 'Table runner printer interface (CASHIER_ACTIVE, NETWORK_WIFI, WEB_BLUETOOTH, WEB_USB, WEB_SERIAL, SYSTEM_DIALOG)' })
+  @IsString()
+  @IsOptional()
+  tableRunnerPrinterInterface?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Table runner printer device name if bluetooth/usb/serial' })
+  @IsString()
+  @IsOptional()
+  tableRunnerPrinterDeviceName?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Table runner printer IP address if network/wifi' })
+  @IsString()
+  @IsOptional()
+  tableRunnerPrinterIp?: string;
+
+  @ApiPropertyOptional({ type: Number, default: 9100, description: 'Table runner printer port' })
+  @IsInt()
+  @IsOptional()
+  tableRunnerPrinterPort?: number;
+
+  @ApiPropertyOptional({ type: Number, default: 80, description: 'Table runner paper width in mm (58 or 80)' })
+  @IsInt()
+  @IsOptional()
+  tableRunnerPaperWidth?: number;
+
+  @ApiPropertyOptional({ type: Boolean, default: true, description: 'Auto cut paper for table runner slip' })
+  @IsBoolean()
+  @IsOptional()
+  tableRunnerAutoCut?: boolean;
+
+  @ApiPropertyOptional({ type: Number, default: 3, description: 'Feed lines for table runner slip' })
+  @IsInt()
+  @IsOptional()
+  tableRunnerFeedLines?: number;
 }
 
 export class CreateWarehouseDto {

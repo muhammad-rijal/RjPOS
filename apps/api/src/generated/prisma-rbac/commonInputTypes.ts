@@ -329,6 +329,24 @@ export type EnumAllocationPolicyNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumAllocationPolicyNullableFilter<$PrismaModel> | $Enums.AllocationPolicy | null
 }
 
+export type EnumStockDeductTriggerFilter<$PrismaModel = never> = {
+  equals?: $Enums.StockDeductTrigger | Prisma.EnumStockDeductTriggerFieldRefInput<$PrismaModel>
+  in?: $Enums.StockDeductTrigger[]
+  notIn?: $Enums.StockDeductTrigger[]
+  not?: Prisma.NestedEnumStockDeductTriggerFilter<$PrismaModel> | $Enums.StockDeductTrigger
+}
+
+export type IntNullableFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
+  in?: number[] | null
+  notIn?: number[] | null
+  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedIntNullableFilter<$PrismaModel> | number | null
+}
+
 export type EnumOutletStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.OutletStatus | Prisma.EnumOutletStatusFieldRefInput<$PrismaModel>
   in?: $Enums.OutletStatus[]
@@ -403,6 +421,32 @@ export type EnumAllocationPolicyNullableWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAllocationPolicyNullableFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAllocationPolicyNullableFilter<$PrismaModel>
+}
+
+export type EnumStockDeductTriggerWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StockDeductTrigger | Prisma.EnumStockDeductTriggerFieldRefInput<$PrismaModel>
+  in?: $Enums.StockDeductTrigger[]
+  notIn?: $Enums.StockDeductTrigger[]
+  not?: Prisma.NestedEnumStockDeductTriggerWithAggregatesFilter<$PrismaModel> | $Enums.StockDeductTrigger
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStockDeductTriggerFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStockDeductTriggerFilter<$PrismaModel>
+}
+
+export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
+  in?: number[] | null
+  notIn?: number[] | null
+  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _avg?: Prisma.NestedFloatNullableFilter<$PrismaModel>
+  _sum?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
 }
 
 export type EnumWarehouseStatusFilter<$PrismaModel = never> = {
@@ -499,17 +543,6 @@ export type BoolNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedBoolNullableFilter<$PrismaModel> | boolean | null
 }
 
-export type IntNullableFilter<$PrismaModel = never> = {
-  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
-  in?: number[] | null
-  notIn?: number[] | null
-  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedIntNullableFilter<$PrismaModel> | number | null
-}
-
 export type EnumProductTypeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.ProductType | Prisma.EnumProductTypeFieldRefInput<$PrismaModel>
   in?: $Enums.ProductType[]
@@ -563,22 +596,6 @@ export type BoolNullableWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedBoolNullableFilter<$PrismaModel>
   _max?: Prisma.NestedBoolNullableFilter<$PrismaModel>
-}
-
-export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
-  in?: number[] | null
-  notIn?: number[] | null
-  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _avg?: Prisma.NestedFloatNullableFilter<$PrismaModel>
-  _sum?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _min?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
 }
 
 export type FloatNullableFilter<$PrismaModel = never> = {
@@ -1380,13 +1397,6 @@ export type EnumKitchenStationTypeFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumKitchenStationTypeFilter<$PrismaModel> | $Enums.KitchenStationType
 }
 
-export type EnumStockDeductTriggerFilter<$PrismaModel = never> = {
-  equals?: $Enums.StockDeductTrigger | Prisma.EnumStockDeductTriggerFieldRefInput<$PrismaModel>
-  in?: $Enums.StockDeductTrigger[]
-  notIn?: $Enums.StockDeductTrigger[]
-  not?: Prisma.NestedEnumStockDeductTriggerFilter<$PrismaModel> | $Enums.StockDeductTrigger
-}
-
 export type EnumKitchenStationTypeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.KitchenStationType | Prisma.EnumKitchenStationTypeFieldRefInput<$PrismaModel>
   in?: $Enums.KitchenStationType[]
@@ -1395,16 +1405,6 @@ export type EnumKitchenStationTypeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumKitchenStationTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumKitchenStationTypeFilter<$PrismaModel>
-}
-
-export type EnumStockDeductTriggerWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.StockDeductTrigger | Prisma.EnumStockDeductTriggerFieldRefInput<$PrismaModel>
-  in?: $Enums.StockDeductTrigger[]
-  notIn?: $Enums.StockDeductTrigger[]
-  not?: Prisma.NestedEnumStockDeductTriggerWithAggregatesFilter<$PrismaModel> | $Enums.StockDeductTrigger
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumStockDeductTriggerFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumStockDeductTriggerFilter<$PrismaModel>
 }
 
 export type EnumKitchenItemStatusFilter<$PrismaModel = never> = {
@@ -1763,6 +1763,13 @@ export type NestedEnumAllocationPolicyNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumAllocationPolicyNullableFilter<$PrismaModel> | $Enums.AllocationPolicy | null
 }
 
+export type NestedEnumStockDeductTriggerFilter<$PrismaModel = never> = {
+  equals?: $Enums.StockDeductTrigger | Prisma.EnumStockDeductTriggerFieldRefInput<$PrismaModel>
+  in?: $Enums.StockDeductTrigger[]
+  notIn?: $Enums.StockDeductTrigger[]
+  not?: Prisma.NestedEnumStockDeductTriggerFilter<$PrismaModel> | $Enums.StockDeductTrigger
+}
+
 export type NestedEnumOutletStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.OutletStatus | Prisma.EnumOutletStatusFieldRefInput<$PrismaModel>
   in?: $Enums.OutletStatus[]
@@ -1837,6 +1844,43 @@ export type NestedEnumAllocationPolicyNullableWithAggregatesFilter<$PrismaModel 
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAllocationPolicyNullableFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAllocationPolicyNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumStockDeductTriggerWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StockDeductTrigger | Prisma.EnumStockDeductTriggerFieldRefInput<$PrismaModel>
+  in?: $Enums.StockDeductTrigger[]
+  notIn?: $Enums.StockDeductTrigger[]
+  not?: Prisma.NestedEnumStockDeductTriggerWithAggregatesFilter<$PrismaModel> | $Enums.StockDeductTrigger
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStockDeductTriggerFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStockDeductTriggerFilter<$PrismaModel>
+}
+
+export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
+  in?: number[] | null
+  notIn?: number[] | null
+  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _avg?: Prisma.NestedFloatNullableFilter<$PrismaModel>
+  _sum?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
+}
+
+export type NestedFloatNullableFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.FloatFieldRefInput<$PrismaModel> | null
+  in?: number[] | null
+  notIn?: number[] | null
+  lt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
 }
 
 export type NestedEnumWarehouseStatusFilter<$PrismaModel = never> = {
@@ -1959,33 +2003,6 @@ export type NestedBoolNullableWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedBoolNullableFilter<$PrismaModel>
   _max?: Prisma.NestedBoolNullableFilter<$PrismaModel>
-}
-
-export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
-  in?: number[] | null
-  notIn?: number[] | null
-  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _avg?: Prisma.NestedFloatNullableFilter<$PrismaModel>
-  _sum?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _min?: Prisma.NestedIntNullableFilter<$PrismaModel>
-  _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
-}
-
-export type NestedFloatNullableFilter<$PrismaModel = never> = {
-  equals?: number | Prisma.FloatFieldRefInput<$PrismaModel> | null
-  in?: number[] | null
-  notIn?: number[] | null
-  lt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
-  lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
-  gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
-  gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
 }
 
 export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -2776,13 +2793,6 @@ export type NestedEnumKitchenStationTypeFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumKitchenStationTypeFilter<$PrismaModel> | $Enums.KitchenStationType
 }
 
-export type NestedEnumStockDeductTriggerFilter<$PrismaModel = never> = {
-  equals?: $Enums.StockDeductTrigger | Prisma.EnumStockDeductTriggerFieldRefInput<$PrismaModel>
-  in?: $Enums.StockDeductTrigger[]
-  notIn?: $Enums.StockDeductTrigger[]
-  not?: Prisma.NestedEnumStockDeductTriggerFilter<$PrismaModel> | $Enums.StockDeductTrigger
-}
-
 export type NestedEnumKitchenStationTypeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.KitchenStationType | Prisma.EnumKitchenStationTypeFieldRefInput<$PrismaModel>
   in?: $Enums.KitchenStationType[]
@@ -2791,16 +2801,6 @@ export type NestedEnumKitchenStationTypeWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumKitchenStationTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumKitchenStationTypeFilter<$PrismaModel>
-}
-
-export type NestedEnumStockDeductTriggerWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.StockDeductTrigger | Prisma.EnumStockDeductTriggerFieldRefInput<$PrismaModel>
-  in?: $Enums.StockDeductTrigger[]
-  notIn?: $Enums.StockDeductTrigger[]
-  not?: Prisma.NestedEnumStockDeductTriggerWithAggregatesFilter<$PrismaModel> | $Enums.StockDeductTrigger
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumStockDeductTriggerFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumStockDeductTriggerFilter<$PrismaModel>
 }
 
 export type NestedEnumKitchenItemStatusFilter<$PrismaModel = never> = {

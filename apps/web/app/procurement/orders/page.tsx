@@ -154,7 +154,7 @@ export default function PurchaseOrdersPage() {
         api.get<PurchaseOrderItem[]>('/procurement/purchase-orders'),
         api.get<{ items: SupplierOption[] }>('/contacts/suppliers?limit=100'),
         api.get<any[]>('/company/outlets'),
-        api.get<{ items: ProductOption[] }>('/catalog/products?limit=200'),
+        api.get<{ items: ProductOption[] }>('/catalog/products?limit=200&canBePurchased=true'),
         api.get<TaxOption[]>('/company/taxes'),
       ]);
 

@@ -735,6 +735,16 @@ export class CreateProductDto {
   @IsOptional()
   takeawayPackagingFee?: number;
 
+  @ApiPropertyOptional({ type: Boolean, default: true, description: 'Whether product can be sold in POS and Sales Orders' })
+  @IsBoolean()
+  @IsOptional()
+  canBeSold?: boolean;
+
+  @ApiPropertyOptional({ type: Boolean, default: true, description: 'Whether product can be purchased in Purchase Orders' })
+  @IsBoolean()
+  @IsOptional()
+  canBePurchased?: boolean;
+
   @ApiPropertyOptional({ type: Number, description: 'Default shelf-life days for auto-expiry lot generation in Manufacturing Orders' })
   @IsInt()
   @Min(0)
@@ -891,6 +901,16 @@ export class UpdateProductDto {
   @IsOptional()
   takeawayPackagingFee?: number;
 
+  @ApiPropertyOptional({ type: Boolean, description: 'Whether product can be sold in POS and Sales Orders' })
+  @IsBoolean()
+  @IsOptional()
+  canBeSold?: boolean;
+
+  @ApiPropertyOptional({ type: Boolean, description: 'Whether product can be purchased in Purchase Orders' })
+  @IsBoolean()
+  @IsOptional()
+  canBePurchased?: boolean;
+
   @ApiPropertyOptional({ type: Number, description: 'Default shelf-life days for auto-expiry lot generation in Manufacturing Orders' })
   @IsInt()
   @Min(0)
@@ -981,6 +1001,14 @@ export class ProductQueryDto {
   @ApiPropertyOptional({ type: Boolean, description: 'Filter by isAddon (Add-on / Topping products)' })
   @IsOptional()
   isAddon?: boolean | string;
+
+  @ApiPropertyOptional({ type: Boolean, description: 'Filter by canBeSold (Saleable products for POS/Sales)' })
+  @IsOptional()
+  canBeSold?: boolean | string;
+
+  @ApiPropertyOptional({ type: Boolean, description: 'Filter by canBePurchased (Purchasable products for PO)' })
+  @IsOptional()
+  canBePurchased?: boolean | string;
 
   @ApiPropertyOptional({ type: Number, example: 1, default: 1 })
   @IsInt()

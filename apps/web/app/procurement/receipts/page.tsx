@@ -147,7 +147,7 @@ export default function GoodsReceiptPage() {
         api.get<PurchaseReceiptItem[]>('/procurement/purchase-receipts'),
         api.get<PurchaseOrderItem[]>('/procurement/purchase-orders'),
         api.get<any[]>('/company/outlets'),
-        api.get<any>('/catalog/products?limit=100'),
+        api.get<any>('/catalog/products?limit=100&canBePurchased=true'),
       ]);
 
       if (reqId === latestReqIdRef.current) {

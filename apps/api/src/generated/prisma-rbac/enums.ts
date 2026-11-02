@@ -537,7 +537,7 @@ export type ManufacturingOrderStatus = (typeof ManufacturingOrderStatus)[keyof t
 export const KitchenStationType = {
   KITCHEN: 'KITCHEN',
   PRINT: 'PRINT',
-  CHECKER_PRINT: 'CHECKER_PRINT'
+  KITCHEN_PRINT: 'KITCHEN_PRINT'
 } as const
 
 export type KitchenStationType = (typeof KitchenStationType)[keyof typeof KitchenStationType]

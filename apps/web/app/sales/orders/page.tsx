@@ -329,7 +329,7 @@ function SalesOrdersContent() {
         api.get<any[]>('/company/outlets').catch(() => []),
         api.get<any[]>('/company/warehouses').catch(() => []),
         api.get<any>('/contacts/customers?limit=500').catch(() => []),
-        api.get<{ items: any[] }>('/catalog/products?limit=500').catch(() => ({ items: [] })),
+        api.get<{ items: any[] }>('/catalog/products?limit=500&canBeSold=true').catch(() => ({ items: [] })),
         api.get<TaxOption[]>('/company/taxes').catch(() => []),
       ]);
       const outList = Array.isArray(outs) ? outs : (outs as any)?.data || [];

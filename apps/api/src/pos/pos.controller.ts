@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   ForbiddenException,
+  BadRequestException,
   Get,
   Inject,
   Param,
@@ -22,6 +23,10 @@ import { JwtAuthGuard, type AuthenticatedRequest } from '../auth/jwt-auth.guard'
 import { PermissionsGuard } from '../auth/permissions.guard';
 import { RequirePermissions } from '../auth/require-permissions.decorator';
 import {
+  sendEscPosToNetworkPrinter,
+  buildTestSlipEscPos,
+} from '../common/network-printer.util';
+import {
   AddCartItemDto,
   ApplyManualDiscountDto,
   ApplyVoucherDto,
@@ -37,6 +42,7 @@ import {
   OpenTableCartDto,
   PaySalesInvoiceDto,
   PosCashInOutDto,
+  PosNetworkPrintDto,
   PromotionActionDto,
   RedeemCartPointsDto,
   ReprintReceiptDto,
@@ -819,6 +825,44 @@ export class PosController {
       page: page ? parseInt(page, 10) : undefined,
       limit: limit ? parseInt(limit, 10) : undefined,
     });
+  }
+
+  @Post('hardware/network-print')
+  @ApiOperation({ summary: 'Relay ESC/POS binary data or test slip to a WiFi/LAN thermal printer via TCP socket' })
+  @ApiBody({ type: PosNetworkPrintDto })
+  async networkPrint(@Req() req: AuthenticatedRequest, @Body() dto: PosNetworkPrintDto) {
+    let buffer: Buffer;
+
+    if (dto.isTestPrint || !dto.dataBase64) {
+      buffer = buildTestSlipEscPos({
+        title: 'UJI CETAK POS KASIR',
+        sourceLabel: `Kasir POS (User: ${req.user.email || req.user.sub})`,
+        ip: dto.printerIp,
+        port: dto.printerPort || 9100,
+        paperWidth: dto.paperWidth || 80,
+        autoCut: true,
+        beep: true,
+        feedLines: 3,
+      });
+    } else {
+      buffer = Buffer.from(dto.dataBase64, 'base64');
+    }
+
+    const result = await sendEscPosToNetworkPrinter(
+      { ip: dto.printerIp, port: dto.printerPort || 9100, timeoutMs: 3500 },
+      buffer,
+    );
+
+    if (!result.success) {
+      throw new BadRequestException(result.error || 'Gagal mengirim cetakan ke printer WiFi/LAN.');
+    }
+
+    return {
+      success: true,
+      message: `Struk berhasil dikirim ke printer network ${dto.printerIp}:${dto.printerPort || 9100}`,
+      bytesWritten: result.bytesWritten,
+      durationMs: result.durationMs,
+    };
   }
 }
 

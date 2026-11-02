@@ -366,6 +366,12 @@ export class CatalogService {
     if (query?.isAddon !== undefined && query.isAddon !== '') {
       where.isAddon = String(query.isAddon) === 'true' || query.isAddon === true;
     }
+    if (query?.canBeSold !== undefined && query.canBeSold !== '') {
+      where.canBeSold = String(query.canBeSold) === 'true' || query.canBeSold === true;
+    }
+    if (query?.canBePurchased !== undefined && query.canBePurchased !== '') {
+      where.canBePurchased = String(query.canBePurchased) === 'true' || query.canBePurchased === true;
+    }
     if (query?.search) {
       where.OR = [
         { name: { contains: query.search } },
@@ -982,6 +988,8 @@ export class CatalogService {
         isExpiryTracked: dto.isExpiryTracked ? Boolean(dto.isExpiryTracked) : false,
         isAddon: dto.isAddon ? Boolean(dto.isAddon) : false,
         takeawayPackagingFee: dto.takeawayPackagingFee !== undefined ? Number(dto.takeawayPackagingFee) : 0,
+        canBeSold: dto.canBeSold !== undefined ? Boolean(dto.canBeSold) : true,
+        canBePurchased: dto.canBePurchased !== undefined ? Boolean(dto.canBePurchased) : true,
         shelfLifeDays: dto.shelfLifeDays !== undefined && dto.shelfLifeDays !== null ? Number(dto.shelfLifeDays) : null,
         isArchived: dto.isArchived !== undefined ? Boolean(dto.isArchived) : false,
         archivedAt: dto.isArchived ? new Date() : null,
@@ -1237,6 +1245,8 @@ export class CatalogService {
         isExpiryTracked: dto.isExpiryTracked !== undefined ? Boolean(dto.isExpiryTracked) : undefined,
         isAddon: dto.isAddon !== undefined ? Boolean(dto.isAddon) : undefined,
         takeawayPackagingFee: dto.takeawayPackagingFee !== undefined ? Number(dto.takeawayPackagingFee) : undefined,
+        canBeSold: dto.canBeSold !== undefined ? Boolean(dto.canBeSold) : undefined,
+        canBePurchased: dto.canBePurchased !== undefined ? Boolean(dto.canBePurchased) : undefined,
         shelfLifeDays: dto.shelfLifeDays !== undefined ? (dto.shelfLifeDays !== null ? Number(dto.shelfLifeDays) : null) : undefined,
         isArchived: dto.isArchived !== undefined ? Boolean(dto.isArchived) : undefined,
         archivedAt: dto.isArchived !== undefined ? (dto.isArchived ? new Date() : null) : undefined,

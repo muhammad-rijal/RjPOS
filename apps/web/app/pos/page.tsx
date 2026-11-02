@@ -517,7 +517,7 @@ export default function PosPage() {
       try {
         const targetOutletId = activeSession?.outletId || activeOutlet?.id || '';
         const targetWhId = activeSession?.warehouseId || activeWarehouse?.id || '';
-        const res = await api.get<any>(`/catalog/products?search=${encodeURIComponent(barcode.trim())}&outletId=${targetOutletId}&warehouseId=${targetWhId}&limit=5`);
+        const res = await api.get<any>(`/catalog/products?search=${encodeURIComponent(barcode.trim())}&outletId=${targetOutletId}&warehouseId=${targetWhId}&canBeSold=true&limit=5`);
         const list = Array.isArray(res) ? res : (res as any)?.items || [];
         found = list.find(
           (p: any) =>
@@ -1043,8 +1043,20 @@ export default function PosPage() {
       const stationNames = (res.tickets || []).map((t: any) => t.station?.name).filter(Boolean).join(', ');
       showNotification(
         'success',
-        `🍳 Pesanan ${roundLabel} (${res.sentItemsCount} item) terkirim ke Dapur${stationNames ? ` (${stationNames})` : ''}!`,
+        `🍳 Pesanan ${roundLabel} (${res.sentItemsCount} item) berhasil di-order${stationNames ? ` (${stationNames})` : ''}!`,
       );
+
+      // Auto-print Table Runner Slip if configured
+      if (res?.tableRunnerSlip) {
+        try {
+          const printRes = await hardwareManager.printTableRunnerSlip(res.tableRunnerSlip);
+          if (printRes.success && !printRes.usedFallback) {
+            showNotification('info', '🖨️ Slip Rekap Meja berhasil dicetak otomatis!');
+          }
+        } catch (printErr: any) {
+          console.warn('Gagal cetak otomatis Slip Rekap Meja:', printErr);
+        }
+      }
     } catch (err: any) {
       showNotification('error', err.message || 'Gagal mengirim pesanan ke dapur');
     } finally {
@@ -1153,6 +1165,7 @@ export default function PosPage() {
       if (searchQuery.trim()) {
         params.append('search', searchQuery.trim());
       }
+      params.append('canBeSold', 'true');
       const res = await api.get<any>(`/catalog/products?${params.toString()}`);
       if (requestId !== loadRequestIdRef.current) return;
 
@@ -1838,6 +1851,29 @@ export default function PosPage() {
     setClearCartConfirmOpen(true);
   };
 
+  // Close / Suspend Active Cart (Holds the table order safely and opens a fresh clean cart)
+  const handleCloseCart = async () => {
+    if (!cart || !activeSession) return;
+    try {
+      const res = await api.post<PosCart>(`/pos/carts/${cart.id}/hold`, {});
+      setCart(res);
+      setVoucherInput('');
+      setPointsInput('0');
+      setCustomerNameDraft('');
+      syncToCustomerDisplay(res, 'IDLE');
+      loadRestaurantTablesForPos(false);
+      refreshHeldCartsCount(activeSession.id);
+      showNotification(
+        'info',
+        locale === 'id'
+          ? 'Pesanan meja ditutup & tersimpan. Keranjang baru siap digunakan.'
+          : 'Table order closed & saved. New cart is ready.',
+      );
+    } catch (err: any) {
+      showNotification('error', err.message || 'Gagal menutup keranjang');
+    }
+  };
+
   // Confirm Clear Cart
   const handleConfirmClearCart = async () => {
     if (!cart) return;
@@ -1868,8 +1904,8 @@ export default function PosPage() {
       showNotification(
         'warning',
         locale === 'id'
-          ? 'Pesanan sudah dikirim ke dapur. Meja tidak dapat dilepas tanpa proses Void.'
-          : 'Order sent to kitchen. Cannot detach table without Void.',
+          ? 'Pesanan sudah di-order. Meja tidak dapat dilepas tanpa proses Void.'
+          : 'Order already placed. Cannot detach table without Void.',
       );
       return;
     }
@@ -2999,6 +3035,44 @@ export default function PosPage() {
               </div>
 
               {(() => {
+                const hasOrderedItems = Boolean(
+                  (cart?.lines || []).some(
+                    (l: any) => l.kitchenStatus && l.kitchenStatus !== 'UNSENT',
+                  ) || ((cart as any)?.roundNumber && (cart as any).roundNumber > 0)
+                );
+
+                if (hasOrderedItems) {
+                  return (
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={handleCloseCart}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        padding: '3px 8px',
+                        borderRadius: '6px',
+                        fontSize: '11.5px',
+                        fontWeight: 700,
+                        color: 'var(--text-main)',
+                        background: 'var(--bg-subtle)',
+                        border: '1px solid var(--border-subtle)',
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                        flexShrink: 0,
+                      }}
+                      title={
+                        locale === 'id'
+                          ? 'Tutup meja ini dan buka transaksi baru (pesanan meja tetap aman tersimpan)'
+                          : 'Close this table and open a new cart (order remains safely stored)'
+                      }
+                    >
+                      ✕ {locale === 'id' ? 'Tutup' : 'Close'}
+                    </button>
+                  );
+                }
+
                 const canClearCart = Boolean(
                   cart && (
                     (cart.lines && cart.lines.length > 0) ||
@@ -3607,7 +3681,7 @@ export default function PosPage() {
                             type="button"
                             className="stepper-btn"
                             disabled={isLockedSent}
-                            title={isLockedSent ? 'Item sudah dikirim ke dapur' : undefined}
+                            title={isLockedSent ? 'Item sudah di-order' : undefined}
                             onClick={() => !isLockedSent && handleUpdateLineQty(line, line.quantity - 1)}
                             style={isLockedSent ? { opacity: 0.35, cursor: 'not-allowed' } : undefined}
                           >
@@ -3618,7 +3692,7 @@ export default function PosPage() {
                             type="button"
                             className="stepper-btn"
                             disabled={isLockedSent}
-                            title={isLockedSent ? 'Item sudah dikirim ke dapur (klik produk di katalog untuk tambah Round baru)' : undefined}
+                            title={isLockedSent ? 'Item sudah di-order (klik produk di katalog untuk tambah Round baru)' : undefined}
                             onClick={() => !isLockedSent && handleUpdateLineQty(line, line.quantity + 1)}
                             style={isLockedSent ? { opacity: 0.35, cursor: 'not-allowed' } : undefined}
                           >
@@ -3902,14 +3976,14 @@ export default function PosPage() {
                       whiteSpace: 'nowrap',
                       transition: 'all 0.15s ease',
                     }}
-                    title={isDineInMissingTable ? 'Pilih Nomor Meja terlebih dahulu untuk pesanan Makan di Tempat (Dine-in)!' : unsentCount > 0 ? 'Kirim item baru (UNSENT) ke stasiun KDS dapur' : 'Semua pesanan saat ini sudah terkirim ke dapur'}
+                    title={isDineInMissingTable ? 'Pilih Nomor Meja terlebih dahulu untuk pesanan Makan di Tempat (Dine-in)!' : unsentCount > 0 ? 'Kirim pesanan baru (Order) ke stasiun dapur' : 'Semua pesanan saat ini sudah di-order'}
                   >
                     <span>
                       {sendingToKitchen
-                        ? '⏳ Mengirim...'
+                        ? '⏳ Memproses...'
                         : unsentCount > 0
-                        ? '🍳 Kirim Dapur'
-                        : '✓ Terkirim ke Dapur'}
+                        ? '🍳 Order'
+                        : '✓ Sudah Order'}
                     </span>
                     {isDineInMissingTable && unsentCount > 0 ? (
                       <span style={{ fontSize: '10px', background: 'rgba(217, 119, 6, 0.25)', padding: '1px 5px', borderRadius: '4px', fontWeight: 800 }}>⚠️ Pilih Meja</span>

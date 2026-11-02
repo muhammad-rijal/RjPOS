@@ -3214,36 +3214,44 @@ export class PosCartService {
       const stationBuckets = new Map<string, { station: any; items: Array<{ orderLine: any; cartLine: any }> }>();
 
       if (stations.length > 0) {
-        for (const st of stations) {
+        // Separate production/cooking stations from checker/monitoring stations.
+        // Each order line is placed into at most ONE production station bucket so that exactly 1 KitchenTicketItem is created!
+        const productionStations = stations.filter((s) => !s.isChecker);
+        const eligibleStations = productionStations.length > 0 ? productionStations : stations;
+
+        for (const st of eligibleStations) {
           stationBuckets.set(st.id, { station: st, items: [] });
         }
 
-        // Route main lines first, and keep track of which stations each parent cartLine went to
-        const parentStationsMap = new Map<string, string[]>();
+        // Route main lines: place each line into exactly ONE station bucket
+        const parentStationMap = new Map<string, string>();
 
         for (const entry of createdOrderLines.filter((e) => !e.cartLine.parentLineId)) {
-          const matchedStationIds: string[] = [];
-          for (const st of stations) {
+          for (const st of eligibleStations) {
             if (this.restaurantService.doesProductMatchStation(entry.cartLine.product, st, ancestorsMap).matched) {
               stationBuckets.get(st.id)!.items.push(entry);
-              matchedStationIds.push(st.id);
+              parentStationMap.set(entry.cartLine.id, st.id);
+              break; // Ensure each line is placed in only ONE station!
             }
           }
-          // Fallback to first active station if unrouted so kitchen never misses an order
-          if (matchedStationIds.length === 0 && stations[0]) {
-            stationBuckets.get(stations[0].id)!.items.push(entry);
-            matchedStationIds.push(stations[0].id);
-          }
-          parentStationsMap.set(entry.cartLine.id, matchedStationIds);
         }
 
-        // Route child Add-on lines to the same station(s) as their parent main dish
+        // Route child Add-on lines to the same station as their parent main dish
         for (const entry of createdOrderLines.filter((e) => !!e.cartLine.parentLineId)) {
-          const targetStationIds =
-            (entry.cartLine.parentLineId && parentStationsMap.get(entry.cartLine.parentLineId)) ||
-            (stations[0] ? [stations[0].id] : []);
-          for (const stId of targetStationIds) {
-            stationBuckets.get(stId)?.items.push(entry);
+          const targetStationId =
+            entry.cartLine.parentLineId && parentStationMap.get(entry.cartLine.parentLineId);
+          if (targetStationId && stationBuckets.has(targetStationId)) {
+            stationBuckets.get(targetStationId)!.items.push(entry);
+          }
+        }
+      }
+
+      // Collect line IDs that are routed to any KITCHEN station (where cook starts cooking)
+      const linesWithKitchenCookingTrigger = new Set<string>();
+      for (const [, bucket] of stationBuckets.entries()) {
+        if (bucket.station.stationType === 'KITCHEN' || bucket.station.deductTrigger === 'ON_START_COOKING') {
+          for (const item of bucket.items) {
+            linesWithKitchenCookingTrigger.add(item.orderLine.id);
           }
         }
       }
@@ -3260,6 +3268,7 @@ export class PosCartService {
         if (bucket.items.length === 0) continue;
         ticketCounter += 1;
         const ticketNumber = `KT-${dateStr}-${ticketCounter.toString().padStart(4, '0')}`;
+        const isKitchenPrintChecker = bucket.station.stationType === 'KITCHEN_PRINT';
 
         const ticket = await tx.kitchenTicket.create({
           data: {
@@ -3275,7 +3284,7 @@ export class PosCartService {
                 variantId: item.cartLine.variantId ?? null,
                 parentLineId: item.orderLine.parentLineId ?? null,
                 quantity: item.cartLine.quantity,
-                status: 'NEW',
+                status: isKitchenPrintChecker ? 'DONE' : 'NEW',
                 notes: item.cartLine.kitchenNotes ?? item.cartLine.notes ?? null,
               })),
             },
@@ -3288,9 +3297,15 @@ export class PosCartService {
         createdTickets.push(ticket);
 
         // 5. If KitchenStation has deductTrigger === 'ON_SEND_ORDER', deduct KIT BoM raw ingredients immediately
+        // BUT if the same item is also routed to a KITCHEN station, prioritize ON_START_COOKING!
         if (bucket.station.deductTrigger === 'ON_SEND_ORDER') {
           const targetWhId = bucket.station.warehouseId || cart.warehouseId;
           for (const item of bucket.items) {
+            // Prioritize KITCHEN station (ON_START_COOKING) when cook starts cooking on KDS
+            if (linesWithKitchenCookingTrigger.has(item.orderLine.id)) {
+              continue;
+            }
+
             // Avoid double deduction if same SalesOrderLine routed to multiple stations
             const alreadyDeducted = await tx.stockMovement.findFirst({
               where: {
@@ -3346,9 +3361,269 @@ export class PosCartService {
                   },
                 });
               }
+            } else if (item.cartLine.product?.type === 'STORABLE') {
+              // Direct Storable item without BoM KiT (e.g. Canned Drink, Bottled Beverage, Retail Snack)
+              let lineQtyInBase = Number(item.cartLine.quantity);
+              if (item.cartLine.uomId && item.cartLine.uomId !== item.cartLine.product.baseUomId) {
+                const conversion = await tx.productUomConversion.findFirst({
+                  where: {
+                    productId: item.cartLine.productId,
+                    fromUomId: item.cartLine.uomId,
+                  },
+                });
+                if (conversion) {
+                  const ratio = Number(conversion.conversionRatio) || 1;
+                  lineQtyInBase = item.cartLine.quantity * ratio;
+                }
+              }
+
+              const rawBalance = await tx.stockBalance.findFirst({
+                where: {
+                  organizationId,
+                  warehouseId: targetWhId,
+                  productId: item.cartLine.productId,
+                },
+                orderBy: { qtyOnHand: 'desc' },
+              });
+
+              if (rawBalance) {
+                const newOnHand = rawBalance.qtyOnHand - lineQtyInBase;
+                await tx.stockBalance.update({
+                  where: { id: rawBalance.id },
+                  data: {
+                    qtyOnHand: newOnHand,
+                    qtyAvailable: newOnHand - rawBalance.qtyReserved,
+                  },
+                });
+              } else {
+                await tx.stockBalance.create({
+                  data: {
+                    organizationId,
+                    warehouseId: targetWhId,
+                    productId: item.cartLine.productId,
+                    qtyOnHand: -lineQtyInBase,
+                    qtyReserved: 0,
+                    qtyAvailable: -lineQtyInBase,
+                    avgCost: Number(item.cartLine.product?.basePurchasePrice || 0),
+                  },
+                });
+              }
+
+              const rawCost = Number(item.cartLine.product?.basePurchasePrice || 0);
+              await tx.stockMovement.create({
+                data: {
+                  organizationId,
+                  warehouseId: targetWhId,
+                  productId: item.cartLine.productId,
+                  movementType: 'KITCHEN_CONSUME' as any,
+                  quantity: -Math.abs(lineQtyInBase),
+                  unitCost: rawCost,
+                  totalCost: lineQtyInBase * rawCost,
+                  referenceType: 'KITCHEN_CONSUME',
+                  referenceId: item.orderLine.id,
+                  notes: `Potong Stok Menu (ON_SEND_ORDER) ${item.cartLine.product.name} x${item.cartLine.quantity} [${ticket.ticketNumber}]`,
+                  actorUserId,
+                },
+              });
             }
           }
         }
+      }
+
+      // 6. Handle Unrouted Items: If not mapped to any station, deduct according to outlet default settings
+      const allRoutedLineIds = new Set<string>();
+      for (const [, bucket] of stationBuckets.entries()) {
+        for (const item of bucket.items) {
+          allRoutedLineIds.add(item.orderLine.id);
+        }
+      }
+
+      const outletSettings = await tx.outlet.findUnique({
+        where: { id: cart.outletId },
+        select: {
+          unroutedStockDeductTrigger: true,
+          unroutedStockWarehouseId: true,
+          printTableRunnerSlip: true,
+          tableRunnerPrinterInterface: true,
+          tableRunnerPrinterDeviceName: true,
+          tableRunnerPrinterIp: true,
+          tableRunnerPrinterPort: true,
+          tableRunnerPaperWidth: true,
+          tableRunnerAutoCut: true,
+          tableRunnerFeedLines: true,
+        },
+      });
+
+      const unroutedEntries = createdOrderLines.filter((e) => !allRoutedLineIds.has(e.orderLine.id));
+      if (unroutedEntries.length > 0) {
+        const unroutedTrigger = outletSettings?.unroutedStockDeductTrigger ?? 'ON_SEND_ORDER';
+        const unroutedWhId = outletSettings?.unroutedStockWarehouseId || cart.warehouseId;
+
+        if (unroutedTrigger === 'ON_SEND_ORDER') {
+          for (const unrouted of unroutedEntries) {
+            const alreadyDeducted = await tx.stockMovement.findFirst({
+              where: {
+                organizationId,
+                referenceType: 'KITCHEN_CONSUME',
+                referenceId: unrouted.orderLine.id,
+              },
+            });
+            if (alreadyDeducted) continue;
+
+            const rawBom = unrouted.cartLine.product?.bomParent;
+            const kitBom = rawBom && rawBom.bomType === 'KIT' && rawBom.isActive ? rawBom : null;
+            if (kitBom && kitBom.items && kitBom.items.length > 0) {
+              const yieldQty = Number(kitBom.yieldQuantity || 1);
+              for (const bomItem of kitBom.items) {
+                const rawQtyNeeded = (Number(bomItem.quantity || 0) / yieldQty) * Number(unrouted.cartLine.quantity);
+                if (rawQtyNeeded <= 0) continue;
+                const rawCost = Number(bomItem.product?.basePurchasePrice || 0);
+
+                const rawBalance = await tx.stockBalance.findFirst({
+                  where: {
+                    organizationId,
+                    warehouseId: unroutedWhId,
+                    productId: bomItem.productId,
+                  },
+                  orderBy: { qtyOnHand: 'desc' },
+                });
+
+                if (rawBalance) {
+                  const newOnHand = rawBalance.qtyOnHand - rawQtyNeeded;
+                  await tx.stockBalance.update({
+                    where: { id: rawBalance.id },
+                    data: {
+                      qtyOnHand: newOnHand,
+                      qtyAvailable: newOnHand - rawBalance.qtyReserved,
+                    },
+                  });
+                }
+
+                await tx.stockMovement.create({
+                  data: {
+                    organizationId,
+                    warehouseId: unroutedWhId,
+                    productId: bomItem.productId,
+                    movementType: 'KITCHEN_CONSUME' as any,
+                    quantity: -Math.abs(rawQtyNeeded),
+                    unitCost: rawCost,
+                    totalCost: rawQtyNeeded * rawCost,
+                    referenceType: 'KITCHEN_CONSUME',
+                    referenceId: unrouted.orderLine.id,
+                    notes: `Potong Resep BoM KiT (UNROUTED ON_SEND_ORDER) ${unrouted.cartLine.product.name} x${unrouted.cartLine.quantity}`,
+                    actorUserId,
+                  },
+                });
+              }
+            } else if (unrouted.cartLine.product?.type === 'STORABLE') {
+              // Direct Storable item without BoM KiT (Unrouted)
+              let lineQtyInBase = Number(unrouted.cartLine.quantity);
+              if (unrouted.cartLine.uomId && unrouted.cartLine.uomId !== unrouted.cartLine.product.baseUomId) {
+                const conversion = await tx.productUomConversion.findFirst({
+                  where: {
+                    productId: unrouted.cartLine.productId,
+                    fromUomId: unrouted.cartLine.uomId,
+                  },
+                });
+                if (conversion) {
+                  const ratio = Number(conversion.conversionRatio) || 1;
+                  lineQtyInBase = unrouted.cartLine.quantity * ratio;
+                }
+              }
+
+              const rawBalance = await tx.stockBalance.findFirst({
+                where: {
+                  organizationId,
+                  warehouseId: unroutedWhId,
+                  productId: unrouted.cartLine.productId,
+                },
+                orderBy: { qtyOnHand: 'desc' },
+              });
+
+              if (rawBalance) {
+                const newOnHand = rawBalance.qtyOnHand - lineQtyInBase;
+                await tx.stockBalance.update({
+                  where: { id: rawBalance.id },
+                  data: {
+                    qtyOnHand: newOnHand,
+                    qtyAvailable: newOnHand - rawBalance.qtyReserved,
+                  },
+                });
+              } else {
+                await tx.stockBalance.create({
+                  data: {
+                    organizationId,
+                    warehouseId: unroutedWhId,
+                    productId: unrouted.cartLine.productId,
+                    qtyOnHand: -lineQtyInBase,
+                    qtyReserved: 0,
+                    qtyAvailable: -lineQtyInBase,
+                    avgCost: Number(unrouted.cartLine.product?.basePurchasePrice || 0),
+                  },
+                });
+              }
+
+              const rawCost = Number(unrouted.cartLine.product?.basePurchasePrice || 0);
+              await tx.stockMovement.create({
+                data: {
+                  organizationId,
+                  warehouseId: unroutedWhId,
+                  productId: unrouted.cartLine.productId,
+                  movementType: 'KITCHEN_CONSUME' as any,
+                  quantity: -Math.abs(lineQtyInBase),
+                  unitCost: rawCost,
+                  totalCost: lineQtyInBase * rawCost,
+                  referenceType: 'KITCHEN_CONSUME',
+                  referenceId: unrouted.orderLine.id,
+                  notes: `Potong Stok Menu (UNROUTED ON_SEND_ORDER) ${unrouted.cartLine.product.name} x${unrouted.cartLine.quantity}`,
+                  actorUserId,
+                },
+              });
+            }
+          }
+        }
+      }
+
+      let tableRunnerSlip: any = null;
+      if (outletSettings?.printTableRunnerSlip) {
+        const tableName = openOrder.table?.name ?? openOrder.table?.code ?? 'Tanpa Meja';
+        const sectionName = openOrder.table?.section?.name ?? '';
+        const waiterName = openOrder.waiter?.displayName ?? 'Kasir / Waiter';
+        const diningTypeLabel =
+          openOrder.diningType === 'DINE_IN'
+            ? 'Dine In'
+            : openOrder.diningType === 'TAKE_AWAY'
+            ? 'Take Away'
+            : 'Delivery';
+
+        const linesFormatted = createdOrderLines.map((entry) => {
+          const isTakeAway = entry.cartLine.isTakeAway;
+          const notes = entry.cartLine.kitchenNotes ?? entry.cartLine.notes;
+          return {
+            name: `${entry.cartLine.quantity}x ${entry.cartLine.product.name}${isTakeAway ? ' [BUNGKUS]' : ''}`,
+            notes: notes ? `Catatan: ${notes}` : null,
+          };
+        });
+
+        tableRunnerSlip = {
+          orderNumber: openOrder.orderNumber,
+          tableName: sectionName ? `${tableName} (${sectionName})` : tableName,
+          diningType: diningTypeLabel,
+          roundNumber: currentRound,
+          isAdditional,
+          guestCount: openOrder.guestCount ?? 1,
+          customerName: openOrder.customerName || 'Tamu Umum',
+          waiterName,
+          orderTime: new Date().toLocaleTimeString('id-ID'),
+          printerInterface: outletSettings.tableRunnerPrinterInterface ?? 'CASHIER_ACTIVE',
+          printerDeviceName: outletSettings.tableRunnerPrinterDeviceName,
+          printerIp: outletSettings.tableRunnerPrinterIp,
+          printerPort: outletSettings.tableRunnerPrinterPort ?? 9100,
+          paperWidth: outletSettings.tableRunnerPaperWidth ?? 80,
+          autoCut: outletSettings.tableRunnerAutoCut ?? true,
+          feedLines: outletSettings.tableRunnerFeedLines ?? 3,
+          items: linesFormatted,
+        };
       }
 
       await this.audit.record({
@@ -3377,6 +3652,7 @@ export class PosCartService {
         isAdditional,
         sentItemsCount: unsentLines.length,
         tickets: createdTickets,
+        tableRunnerSlip,
       };
     });
 

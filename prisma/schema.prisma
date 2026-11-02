@@ -380,7 +380,7 @@ enum ManufacturingOrderStatus {
 enum KitchenStationType {
   KITCHEN
   PRINT
-  CHECKER_PRINT
+  KITCHEN_PRINT
 }
 
 enum StockDeductTrigger {
@@ -633,6 +633,16 @@ model Outlet {
   allowNegativeStockMode String?       @default("INHERIT") @db.VarChar(20)
   enableCustomerRating Boolean           @default(true)
   customerRatingTimeoutSeconds Int       @default(10)
+  unroutedStockDeductTrigger StockDeductTrigger @default(ON_SEND_ORDER)
+  unroutedStockWarehouseId String?
+  printTableRunnerSlip        Boolean            @default(true)
+  tableRunnerPrinterInterface String?            @default("CASHIER_ACTIVE") @db.VarChar(30)
+  tableRunnerPrinterDeviceName String?           @db.VarChar(150)
+  tableRunnerPrinterIp        String?            @db.VarChar(100)
+  tableRunnerPrinterPort      Int?               @default(9100)
+  tableRunnerPaperWidth       Int                @default(80)
+  tableRunnerAutoCut          Boolean            @default(true)
+  tableRunnerFeedLines        Int                @default(3)
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
   organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
@@ -837,6 +847,8 @@ model Product {
   hasVariants       Boolean                @default(false)
   isAddon           Boolean                @default(false)
   takeawayPackagingFee Float               @default(0)
+  canBeSold         Boolean                @default(true)
+  canBePurchased    Boolean                @default(true)
   shelfLifeDays     Int?                   @default(0)
   isArchived        Boolean                @default(false)
   archivedAt        DateTime?
@@ -2764,8 +2776,16 @@ model KitchenStation {
   name                String             @db.VarChar(100)
   stationType         KitchenStationType @default(KITCHEN)
   deductTrigger       StockDeductTrigger @default(ON_START_COOKING)
+  isChecker           Boolean            @default(false)
+  printerInterface    String?            @default("NETWORK_WIFI") @db.VarChar(30)
+  printerDeviceName   String?            @db.VarChar(150)
   printerIp           String?            @db.VarChar(100)
   printerPort         Int?               @default(9100)
+  printerPaperWidth   Int                @default(80)
+  printerAutoCut      Boolean            @default(true)
+  printerBeep         Boolean            @default(true)
+  printerFeedLines    Int                @default(3)
+  printKitchenNotes   Boolean            @default(true)
   includedCategoryIds Json?
   excludedCategoryIds Json?
   includedProductIds  Json?
