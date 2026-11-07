@@ -244,7 +244,15 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
     { code: 'BTL', name: 'Botol', symbol: 'btl' },
     { code: 'TUBE', name: 'Tube', symbol: 'tube' },
     { code: 'JAR', name: 'Jar / Pot', symbol: 'jar' },
-    { code: 'BOX', name: 'Box / Kotak', symbol: 'box' },
+    { code: 'BOX', name: 'Box / Kotak (12 Pcs)', symbol: 'box' },
+    { code: 'PACK', name: 'Pack (6 Pcs)', symbol: 'pck' },
+    { code: 'DUS', name: 'Kardus / Karton Besar (48 Pcs)', symbol: 'dus' },
+    { code: 'LUSIN', name: 'Lusin (12 Pcs)', symbol: 'lsn' },
+    { code: 'SET', name: 'Set / Paket', symbol: 'set' },
+    { code: 'KG', name: 'Kilogram', symbol: 'kg' },
+    { code: 'GRAM', name: 'Gram', symbol: 'g' },
+    { code: 'LITER', name: 'Liter', symbol: 'L' },
+    { code: 'ML', name: 'Mililiter', symbol: 'ml' },
   ];
   const uomMap = new Map<string, string>();
   for (const uom of defaultUoms) {

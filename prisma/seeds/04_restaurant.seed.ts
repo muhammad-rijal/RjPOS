@@ -23,6 +23,13 @@ export async function seedRestaurant(prisma: PrismaClient, organizationId: strin
       email: 'bistro.gi@glowglam.id',
       receiptHeaderNotes: 'Glow & Glam Cafe & Bistro\nGrand Indonesia Skybridge Lt. 3',
       receiptFooter: 'Terima kasih atas kunjungan Anda di Glow & Glam Bistro!',
+      printTableRunnerSlip: true,
+      tableRunnerPrinterInterface: 'NETWORK_WIFI',
+      tableRunnerPrinterIp: '192.168.1.203',
+      tableRunnerPrinterPort: 9100,
+      tableRunnerPaperWidth: 80,
+      tableRunnerAutoCut: true,
+      tableRunnerFeedLines: 2,
     },
     create: {
       organizationId,
@@ -41,6 +48,13 @@ export async function seedRestaurant(prisma: PrismaClient, organizationId: strin
       email: 'bistro.gi@glowglam.id',
       receiptHeaderNotes: 'Glow & Glam Cafe & Bistro\nGrand Indonesia Skybridge Lt. 3',
       receiptFooter: 'Terima kasih atas kunjungan Anda di Glow & Glam Bistro!',
+      printTableRunnerSlip: true,
+      tableRunnerPrinterInterface: 'NETWORK_WIFI',
+      tableRunnerPrinterIp: '192.168.1.203',
+      tableRunnerPrinterPort: 9100,
+      tableRunnerPaperWidth: 80,
+      tableRunnerAutoCut: true,
+      tableRunnerFeedLines: 2,
     },
   });
 
@@ -204,6 +218,10 @@ export async function seedRestaurant(prisma: PrismaClient, organizationId: strin
     { code: 'ML', name: 'Mililiter', symbol: 'ml' },
     { code: 'KG', name: 'Kilogram', symbol: 'kg' },
     { code: 'LITER', name: 'Liter', symbol: 'L' },
+    { code: 'PACK', name: 'Pack', symbol: 'pck' },
+    { code: 'DUS', name: 'Kardus / Karton', symbol: 'dus' },
+    { code: 'KARUNG', name: 'Karung', symbol: 'krg' },
+    { code: 'BTL', name: 'Botol', symbol: 'btl' },
   ];
   const uomMap = new Map<string, string>();
   for (const u of fnbUoms) {
@@ -254,6 +272,13 @@ export async function seedRestaurant(prisma: PrismaClient, organizationId: strin
       deductTrigger: 'ON_START_COOKING',
       warehouseId: bistroWarehouse.id,
       includedCategoryIds: [catMap.get('FNB_BEV')!, catMap.get('FNB_SNACK')!].filter(Boolean),
+      printerInterface: 'NETWORK_WIFI',
+      printerIp: '192.168.1.201',
+      printerPort: 9100,
+      printerPaperWidth: 80,
+      printerAutoCut: true,
+      printerBeep: true,
+      printerFeedLines: 2,
       isActive: true,
     },
     create: {
@@ -265,6 +290,13 @@ export async function seedRestaurant(prisma: PrismaClient, organizationId: strin
       deductTrigger: 'ON_START_COOKING',
       warehouseId: bistroWarehouse.id,
       includedCategoryIds: [catMap.get('FNB_BEV')!, catMap.get('FNB_SNACK')!].filter(Boolean),
+      printerInterface: 'NETWORK_WIFI',
+      printerIp: '192.168.1.201',
+      printerPort: 9100,
+      printerPaperWidth: 80,
+      printerAutoCut: true,
+      printerBeep: true,
+      printerFeedLines: 2,
       isActive: true,
     },
   });
@@ -282,6 +314,13 @@ export async function seedRestaurant(prisma: PrismaClient, organizationId: strin
       deductTrigger: 'ON_START_COOKING',
       warehouseId: bistroWarehouse.id,
       includedCategoryIds: [catMap.get('FNB_FOOD')!].filter(Boolean),
+      printerInterface: 'NETWORK_WIFI',
+      printerIp: '192.168.1.202',
+      printerPort: 9100,
+      printerPaperWidth: 80,
+      printerAutoCut: true,
+      printerBeep: true,
+      printerFeedLines: 2,
       isActive: true,
     },
     create: {
@@ -293,6 +332,13 @@ export async function seedRestaurant(prisma: PrismaClient, organizationId: strin
       deductTrigger: 'ON_START_COOKING',
       warehouseId: bistroWarehouse.id,
       includedCategoryIds: [catMap.get('FNB_FOOD')!].filter(Boolean),
+      printerInterface: 'NETWORK_WIFI',
+      printerIp: '192.168.1.202',
+      printerPort: 9100,
+      printerPaperWidth: 80,
+      printerAutoCut: true,
+      printerBeep: true,
+      printerFeedLines: 2,
       isActive: true,
     },
   });
@@ -306,9 +352,17 @@ export async function seedRestaurant(prisma: PrismaClient, organizationId: strin
     },
     update: {
       name: 'Station Checker & Kasir Ekspedisi',
-      stationType: 'CHECKER_PRINT',
+      stationType: 'PRINT',
+      isChecker: true,
       deductTrigger: 'ON_START_COOKING',
       warehouseId: bistroWarehouse.id,
+      printerInterface: 'NETWORK_WIFI',
+      printerIp: '192.168.1.200',
+      printerPort: 9100,
+      printerPaperWidth: 80,
+      printerAutoCut: true,
+      printerBeep: true,
+      printerFeedLines: 3,
       isActive: true,
     },
     create: {
@@ -316,9 +370,17 @@ export async function seedRestaurant(prisma: PrismaClient, organizationId: strin
       outletId: bistroOutlet.id,
       code: 'CHECKER_PRINT',
       name: 'Station Checker & Kasir Ekspedisi',
-      stationType: 'CHECKER_PRINT',
+      stationType: 'PRINT',
+      isChecker: true,
       deductTrigger: 'ON_START_COOKING',
       warehouseId: bistroWarehouse.id,
+      printerInterface: 'NETWORK_WIFI',
+      printerIp: '192.168.1.200',
+      printerPort: 9100,
+      printerPaperWidth: 80,
+      printerAutoCut: true,
+      printerBeep: true,
+      printerFeedLines: 3,
       isActive: true,
     },
   });
@@ -472,6 +534,86 @@ export async function seedRestaurant(prisma: PrismaClient, organizationId: strin
         purchasePrice: raw.cost,
       },
     });
+
+    // Seed multi-satuan conversion for raw materials
+    if (raw.code === 'RAW_ESPRESSO_BEANS') {
+      const uomKg = uomMap.get('KG');
+      const uomPack = uomMap.get('PACK');
+      if (uomKg) {
+        await prisma.productUomConversion.upsert({
+          where: { productId_fromUomId_toUomId: { productId: prod.id, fromUomId: uomKg, toUomId: pUomId } },
+          update: { conversionRatio: 1000 },
+          create: { productId: prod.id, fromUomId: uomKg, toUomId: pUomId, conversionRatio: 1000 },
+        });
+      }
+      if (uomPack) {
+        await prisma.productUomConversion.upsert({
+          where: { productId_fromUomId_toUomId: { productId: prod.id, fromUomId: uomPack, toUomId: pUomId } },
+          update: { conversionRatio: 250 },
+          create: { productId: prod.id, fromUomId: uomPack, toUomId: pUomId, conversionRatio: 250 },
+        });
+      }
+    } else if (raw.code === 'RAW_MILK_UHT') {
+      const uomLiter = uomMap.get('LITER');
+      const uomDus = uomMap.get('DUS');
+      if (uomLiter) {
+        await prisma.productUomConversion.upsert({
+          where: { productId_fromUomId_toUomId: { productId: prod.id, fromUomId: uomLiter, toUomId: pUomId } },
+          update: { conversionRatio: 1000 },
+          create: { productId: prod.id, fromUomId: uomLiter, toUomId: pUomId, conversionRatio: 1000 },
+        });
+      }
+      if (uomDus) {
+        await prisma.productUomConversion.upsert({
+          where: { productId_fromUomId_toUomId: { productId: prod.id, fromUomId: uomDus, toUomId: pUomId } },
+          update: { conversionRatio: 12000 },
+          create: { productId: prod.id, fromUomId: uomDus, toUomId: pUomId, conversionRatio: 12000 },
+        });
+      }
+    } else if (raw.code === 'RAW_VANILLA_SYRUP') {
+      const uomBtl = uomMap.get('BTL');
+      if (uomBtl) {
+        await prisma.productUomConversion.upsert({
+          where: { productId_fromUomId_toUomId: { productId: prod.id, fromUomId: uomBtl, toUomId: pUomId } },
+          update: { conversionRatio: 750 },
+          create: { productId: prod.id, fromUomId: uomBtl, toUomId: pUomId, conversionRatio: 750 },
+        });
+      }
+    } else if (raw.code === 'RAW_CHICKEN_FILLET' || raw.code === 'RAW_FRIES_FROZEN') {
+      const uomKg = uomMap.get('KG');
+      const uomPack = uomMap.get('PACK');
+      if (uomKg) {
+        await prisma.productUomConversion.upsert({
+          where: { productId_fromUomId_toUomId: { productId: prod.id, fromUomId: uomKg, toUomId: pUomId } },
+          update: { conversionRatio: 1000 },
+          create: { productId: prod.id, fromUomId: uomKg, toUomId: pUomId, conversionRatio: 1000 },
+        });
+      }
+      if (uomPack) {
+        await prisma.productUomConversion.upsert({
+          where: { productId_fromUomId_toUomId: { productId: prod.id, fromUomId: uomPack, toUomId: pUomId } },
+          update: { conversionRatio: 500 },
+          create: { productId: prod.id, fromUomId: uomPack, toUomId: pUomId, conversionRatio: 500 },
+        });
+      }
+    } else if (raw.code === 'RAW_RICE_PREMIUM') {
+      const uomKg = uomMap.get('KG');
+      const uomKarung = uomMap.get('KARUNG');
+      if (uomKg) {
+        await prisma.productUomConversion.upsert({
+          where: { productId_fromUomId_toUomId: { productId: prod.id, fromUomId: uomKg, toUomId: pUomId } },
+          update: { conversionRatio: 1000 },
+          create: { productId: prod.id, fromUomId: uomKg, toUomId: pUomId, conversionRatio: 1000 },
+        });
+      }
+      if (uomKarung) {
+        await prisma.productUomConversion.upsert({
+          where: { productId_fromUomId_toUomId: { productId: prod.id, fromUomId: uomKarung, toUomId: pUomId } },
+          update: { conversionRatio: 25000 },
+          create: { productId: prod.id, fromUomId: uomKarung, toUomId: pUomId, conversionRatio: 25000 },
+        });
+      }
+    }
   }
 
   // Finished Goods (KiT Menus)
@@ -571,6 +713,17 @@ export async function seedRestaurant(prisma: PrismaClient, organizationId: strin
         sellingPrice: menu.sellingPrice,
       },
     });
+
+    // Multi-satuan conversion for Menu Items (e.g. DUS = 24 CUP or 10 PORTION)
+    const uomDus = uomMap.get('DUS');
+    if (uomDus && mUomId !== uomDus) {
+      const ratio = menu.uomCode === 'CUP' ? 24 : 10;
+      await prisma.productUomConversion.upsert({
+        where: { productId_fromUomId_toUomId: { productId: prod.id, fromUomId: uomDus, toUomId: mUomId } },
+        update: { conversionRatio: ratio },
+        create: { productId: prod.id, fromUomId: uomDus, toUomId: mUomId, conversionRatio: ratio },
+      });
+    }
 
     // BoM Recipe (KiT)
     const bomCode = `BOM-${menu.code}`;

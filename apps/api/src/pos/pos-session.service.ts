@@ -814,6 +814,29 @@ export class PosSessionService {
       },
     });
 
+    // Check held carts for this session (Pesanan Tertahan)
+    const heldCartsCount = await this.db.posCart.count({
+      where: {
+        organizationId,
+        posSessionId: sessionId,
+        status: 'HOLD',
+      },
+    });
+
+    // Determine if the cashier user closing the session already possesses a supervisor / manager / admin role
+    const cashierUser = await this.db.user.findUnique({
+      where: { id: cashierUserId },
+      include: {
+        roles: {
+          include: { role: true },
+        },
+      },
+    });
+    const cashierRoleCodes = cashierUser?.roles.map((r) => r.role.code) || [];
+    const cashierHasSupervisorRole = cashierRoleCodes.some((code) =>
+      ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'].includes(code),
+    );
+
     // POS Authorization Policy evaluation
     const policy = this.companyService.getPosAuthorizationPolicy(organizationId);
     let requireSupervisorAuth = false;
@@ -828,7 +851,10 @@ export class PosSessionService {
       requireSupervisorAuth = true;
       allowedRoles = policy.discrepancyOnly.allowedRoleCodes || allowedRoles;
       authReason = `Terdapat selisih kas fisik (Selisih: Rp ${cashDifference.toLocaleString()}): Wajib otorisasi supervisor sebelum sesi dapat ditutup.`;
-    } else if (activeSessionsInWarehouse === 1) {
+    } else if (heldCartsCount > 0) {
+      requireSupervisorAuth = true;
+      authReason = `Terdapat ${heldCartsCount} pesanan tertahan (Held Cart) yang belum diselesaikan: Penutupan sesi memerlukan otorisasi supervisor.`;
+    } else if (activeSessionsInWarehouse === 1 && !cashierHasSupervisorRole) {
       requireSupervisorAuth = true;
       authReason = 'Multi-Cashier Closing Guard (BR-009): Penutupan sesi kasir terakhir/satu-satunya di outlet ini memerlukan otorisasi supervisor.';
     }
@@ -836,20 +862,25 @@ export class PosSessionService {
     let supervisorApprovedById: string | null = null;
 
     if (requireSupervisorAuth || dto.supervisorPin) {
-      const supervisorAuth = await this.verifySupervisor(
-        organizationId,
-        dto.supervisorPin,
-        dto.supervisorUserId,
-        allowedRoles,
-      );
-
-      if (!supervisorAuth.authorized) {
-        throw new ForbiddenException(
-          `${authReason || 'Otorisasi Tutup Sesi Kasir Gagal'}: PIN Supervisor tidak valid atau tidak memiliki wewenang dari role [${allowedRoles.join(', ')}].`,
+      // If the cashier user is already an Admin / Manager / Supervisor, has no discrepancy, no held carts, and no external PIN was provided, allow self-authorization
+      if (cashierHasSupervisorRole && !hasDiscrepancy && heldCartsCount === 0 && !dto.supervisorPin) {
+        supervisorApprovedById = cashierUserId;
+      } else {
+        const supervisorAuth = await this.verifySupervisor(
+          organizationId,
+          dto.supervisorPin,
+          dto.supervisorUserId,
+          allowedRoles,
         );
-      }
 
-      supervisorApprovedById = supervisorAuth.supervisor?.id ?? null;
+        if (!supervisorAuth.authorized) {
+          throw new ForbiddenException(
+            `${authReason || 'Otorisasi Tutup Sesi Kasir Gagal'}: PIN Supervisor tidak valid atau tidak memiliki wewenang dari role [${allowedRoles.join(', ')}].`,
+          );
+        }
+
+        supervisorApprovedById = supervisorAuth.supervisor?.id ?? null;
+      }
     }
 
     // Save payment method summaries

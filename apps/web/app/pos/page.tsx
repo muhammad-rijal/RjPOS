@@ -449,6 +449,9 @@ export default function PosPage() {
   const [actualCashCounted, setActualCashCounted] = useState('');
   const [shiftClosingNotes, setShiftClosingNotes] = useState('');
   const [closingShiftProgress, setClosingShiftProgress] = useState(false);
+  const [supervisors, setSupervisors] = useState<any[]>([]);
+  const [supervisorUserId, setSupervisorUserId] = useState('');
+  const [supervisorPin, setSupervisorPin] = useState('');
 
   // Variant Selection Modal State
   const [variantModalOpen, setVariantModalOpen] = useState(false);
@@ -1546,6 +1549,14 @@ export default function PosPage() {
       const expected = (summary?.openingBalance || 0) + (summary?.cashSales || 0) + (summary?.cashIn || 0) - (summary?.cashOut || 0);
       setActualCashCounted(String(expected));
       setShiftClosingNotes('');
+      setSupervisorUserId('');
+      setSupervisorPin('');
+      try {
+        const supList = await api.get<any[]>('/company/supervisors');
+        setSupervisors(Array.isArray(supList) ? supList : []);
+      } catch {
+        // non-blocking if supervisors fail to fetch
+      }
       setCloseShiftModalOpen(true);
     } catch (err: any) {
       showNotification('error', err.message || 'Gagal menyiapkan data rekap shift');
@@ -1559,10 +1570,17 @@ export default function PosPage() {
     if (!s) return;
     setClosingShiftProgress(true);
     try {
-      const payload = {
+      const payload: any = {
         actualEndingBalance: parseFloat(actualCashCounted) || 0,
+        closingCashActual: parseFloat(actualCashCounted) || 0,
         closingNotes: shiftClosingNotes.trim(),
       };
+      if (supervisorPin.trim()) {
+        payload.supervisorPin = supervisorPin.trim();
+      }
+      if (supervisorUserId) {
+        payload.supervisorUserId = supervisorUserId;
+      }
       await api.post(`/pos/sessions/${s.id}/close`, payload);
       setCloseShiftModalOpen(false);
       showNotification('success', `Sesi #${s.sessionNumber} berhasil ditutup (Z-Report Diterbitkan).`);
@@ -6658,6 +6676,53 @@ export default function PosPage() {
                     onChange={(e) => setShiftClosingNotes(e.target.value)}
                     placeholder="Catatan kondisi laci, selisih kas, atau serah terima shift..."
                   />
+                </div>
+
+                {/* Supervisor Authorization Section */}
+                <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)' }}>
+                      🛡️ Otorisasi Supervisor (PIN)
+                    </span>
+                    <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                      Wajib jika ada selisih kas, pesanan tertahan, atau kasir terakhir (BR-009)
+                    </span>
+                  </div>
+
+                  {supervisors.length > 0 && (
+                    <div className="form-group" style={{ margin: 0 }}>
+                      <label className="form-label" style={{ fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
+                        Pilih Supervisor / Otorisator
+                      </label>
+                      <select
+                        className="form-control"
+                        style={{ height: '38px', fontSize: '13px' }}
+                        value={supervisorUserId}
+                        onChange={(e) => setSupervisorUserId(e.target.value)}
+                      >
+                        <option value="">-- Verifikasi Otomatis / Semua Supervisor --</option>
+                        {supervisors.map((sp: any) => (
+                          <option key={sp.id} value={sp.id}>
+                            {sp.displayName} ({sp.roles?.join(', ') || 'Supervisor'})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label className="form-label" style={{ fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
+                      PIN Supervisor
+                    </label>
+                    <input
+                      type="password"
+                      className="form-control"
+                      style={{ height: '38px', fontSize: '14px', letterSpacing: '3px' }}
+                      value={supervisorPin}
+                      onChange={(e) => setSupervisorPin(e.target.value)}
+                      placeholder="•••• (Default: 123456)"
+                    />
+                  </div>
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-subtle)', paddingTop: '14px', marginTop: '6px' }}>
