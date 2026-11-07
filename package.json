@@ -20,7 +20,6 @@
     "db:seed:master": "npm --workspace apps/api run db:seed:master",
     "db:seed:clean": "npm --workspace apps/api run db:seed:clean",
     "db:seed:transactions": "npm --workspace apps/api run db:seed:transactions",
-    "generate:marketing-pdf": "node scripts/generate-marketing-pdf.js",
     "db:seed:restaurant": "npm --workspace apps/api run db:seed:restaurant"
   },
   "engines": {

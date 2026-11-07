@@ -10,3 +10,4 @@ coverage/
 .vscode/*.local.json
 docs_private/
 ~$*.xlsx
+backups/
