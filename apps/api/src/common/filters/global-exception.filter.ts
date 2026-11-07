@@ -49,8 +49,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       // Handle Prisma errors cleanly
       if (err.code === 'P2002') {
         status = HttpStatus.CONFLICT;
-        const meta = err.meta as { target?: string[] } | undefined;
-        const target = Array.isArray(meta?.target) ? meta.target.join(', ') : 'field';
+        const meta = err.meta as { target?: string[] | string } | undefined;
+        const target = Array.isArray(meta?.target) ? meta.target.join(', ') : (meta?.target || 'field');
         message = `Unique constraint violation on ${target}`;
         errorName = 'Conflict';
       } else if (err.code === 'P2025') {

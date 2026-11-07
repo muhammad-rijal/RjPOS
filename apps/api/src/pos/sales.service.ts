@@ -291,6 +291,19 @@ export class SalesService {
         invoiceNumber = `${invPrefix}${nextInvSeq.toString().padStart(4, '0')}`;
       }
 
+      const payPrefix = `PAY-${dateStr}-`;
+      const latestPay = await tx.salesPayment.findFirst({
+        where: { organizationId, paymentNumber: { startsWith: payPrefix } },
+        orderBy: { paymentNumber: 'desc' },
+        select: { paymentNumber: true },
+      });
+      let nextPaySeq = 1;
+      if (latestPay?.paymentNumber) {
+        const parts = latestPay.paymentNumber.split('-');
+        const n = parseInt(parts[2] ?? '', 10);
+        if (!isNaN(n)) nextPaySeq = n + 1;
+      }
+
       // 5. Check if an Open SalesOrder already exists for this Restaurant Table / Cart
       let existingOpenOrder = isRestaurantOutlet
         ? await tx.salesOrder.findFirst({
@@ -519,7 +532,11 @@ export class SalesService {
       // 8. Create SalesPayments
       let paymentIndex = 1;
       for (const p of dto.payments) {
-        const paymentNumber = `PAY-${dateStr}-${nextOrdSeq.toString().padStart(4, '0')}-${paymentIndex}`;
+        let paymentNumber = `PAY-${dateStr}-${nextPaySeq.toString().padStart(4, '0')}-${paymentIndex}`;
+        while (await tx.salesPayment.findFirst({ where: { organizationId, paymentNumber }, select: { id: true } })) {
+          nextPaySeq += 1;
+          paymentNumber = `PAY-${dateStr}-${nextPaySeq.toString().padStart(4, '0')}-${paymentIndex}`;
+        }
         await tx.salesPayment.create({
           data: {
             organizationId,
@@ -2752,8 +2769,12 @@ export class SalesService {
 
       // 6. If paid immediately with paymentMethodId, record SalesPayment
       if (paidAmount > 0 && dto.paymentMethodId) {
-        const paymentCount = await tx.salesPayment.count({ where: { organizationId } });
-        const paymentNumber = `PAY-${dateStr}-${(paymentCount + 1).toString().padStart(4, '0')}`;
+        let nextSeq = (await tx.salesPayment.count({ where: { organizationId } })) + 1;
+        let paymentNumber = `PAY-${dateStr}-${nextSeq.toString().padStart(4, '0')}`;
+        while (await tx.salesPayment.findFirst({ where: { organizationId, paymentNumber }, select: { id: true } })) {
+          nextSeq += 1;
+          paymentNumber = `PAY-${dateStr}-${nextSeq.toString().padStart(4, '0')}`;
+        }
 
         await tx.salesPayment.create({
           data: {

@@ -107,7 +107,7 @@ export default function PromotionSimulatorPage() {
         const [prodRes, outRes, chanRes, custRes, tierRes] = await Promise.all([
           api.get<any[]>('/catalog/products').catch(() => []),
           api.get<any[]>('/company/outlets').catch(() => []),
-          api.get<any[]>('/company/settings/sales-channels').catch(() => []),
+          api.get<any[]>('/company/sales-channels').catch(() => []),
           api.get<any[]>('/contacts/customers').catch(() => []),
           api.get<any[]>('/contacts/member-levels').catch(() => []),
         ]);

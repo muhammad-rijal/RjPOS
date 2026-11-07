@@ -1315,6 +1315,89 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
     });
   }
 
+  // D. RETAIL KiT PRODUCT (Bill of Material KiT - Explodes to Base UoM components in StockMovement)
+  const kitProduct = await prisma.product.upsert({
+    where: { organizationId_sku: { organizationId, sku: 'KIT-GLOW-SET' } },
+    update: {
+      code: 'PRD-KIT-001',
+      name: 'Retail KiT: Skincare Daily Glow Set',
+      description: 'Paket bundling Retail KiT dengan BoM otomatis potong stok komponen fisik (Serum + Ceramide).',
+      type: 'STORABLE',
+      categoryId: catSkincareIdVal,
+      brandId: brandSomethincVal,
+      baseUomId: uomSet,
+      baseSellingPrice: 285000,
+      basePurchasePrice: 165000,
+      isLotTracked: false,
+      isArchived: false,
+    },
+    create: {
+      organizationId,
+      sku: 'KIT-GLOW-SET',
+      code: 'PRD-KIT-001',
+      name: 'Retail KiT: Skincare Daily Glow Set',
+      description: 'Paket bundling Retail KiT dengan BoM otomatis potong stok komponen fisik (Serum + Ceramide).',
+      type: 'STORABLE',
+      categoryId: catSkincareIdVal,
+      brandId: brandSomethincVal,
+      baseUomId: uomSet,
+      baseSellingPrice: 285000,
+      basePurchasePrice: 165000,
+      isLotTracked: false,
+      isArchived: false,
+    },
+  });
+
+  for (const ot of activeOutlets) {
+    await prisma.productOutletPrice.upsert({
+      where: { productId_outletId: { productId: kitProduct.id, outletId: ot.id } },
+      update: { purchasePrice: 165000, sellingPrice: 285000, valuationCost: 165000, isActive: true },
+      create: { productId: kitProduct.id, outletId: ot.id, purchasePrice: 165000, sellingPrice: 285000, valuationCost: 165000, isActive: true },
+    });
+  }
+
+  if (pSerum && pCeramide) {
+    const bomKit = await prisma.billOfMaterial.upsert({
+      where: { organizationId_code: { organizationId, code: 'BOM-KIT-GLOW-SET' } },
+      update: {
+        name: 'BoM KiT: Skincare Daily Glow Set',
+        bomType: 'KIT',
+        productId: kitProduct.id,
+        yieldQuantity: 1,
+        isActive: true,
+      },
+      create: {
+        organizationId,
+        code: 'BOM-KIT-GLOW-SET',
+        name: 'BoM KiT: Skincare Daily Glow Set',
+        bomType: 'KIT',
+        productId: kitProduct.id,
+        yieldQuantity: 1,
+        isActive: true,
+      },
+    });
+
+    await prisma.billOfMaterialItem.deleteMany({ where: { bomId: bomKit.id } });
+    await prisma.billOfMaterialItem.createMany({
+      data: [
+        {
+          bomId: bomKit.id,
+          productId: pSerum.id,
+          quantity: 1,
+          uomId: pSerum.baseUomId,
+          notes: 'Komponen Serum Glow 20ml',
+        },
+        {
+          bomId: bomKit.id,
+          productId: pCeramide.id,
+          quantity: 1,
+          uomId: pCeramide.baseUomId,
+          notes: 'Komponen Ceramide Moisture Gel 30g',
+        },
+      ],
+    });
+  }
+
   // 12. PROMOTIONS & VOUCHERS
   try {
     await prisma.promotionUsage.deleteMany({ where: { organizationId } });

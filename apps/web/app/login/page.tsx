@@ -8,6 +8,7 @@ import { useTheme } from '@/lib/theme-context';
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const [error, setError] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -124,17 +125,33 @@ export default function LoginPage() {
 
   const handleLogin = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!email.trim() || !password) {
+
+    const errors: { email?: string; password?: string } = {};
+    const trimmedEmail = email.trim();
+
+    if (!trimmedEmail) {
+      errors.email = t('login.emailRequired') || (locale === 'id' ? 'Alamat email wajib diisi.' : 'Email address is required.');
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      errors.email = t('login.emailInvalid') || (locale === 'id' ? 'Format alamat email tidak valid.' : 'Please enter a valid email address.');
+    }
+
+    if (!password) {
+      errors.password = t('login.passwordRequired') || (locale === 'id' ? 'Kata sandi wajib diisi.' : 'Password is required.');
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
       setError(t('login.emptyFields') || (locale === 'id' ? 'Harap masukkan email dan kata sandi.' : 'Please enter both email and password.'));
       return;
     }
 
+    setFieldErrors({});
     setError(null);
     setInfoMessage(null);
     setIsSubmitting(true);
 
     try {
-      const result = await login(email.trim(), password);
+      const result = await login(trimmedEmail, password);
       if (result.requireOtp) {
         setIsOtpStep(true);
         setTempToken(result.tempToken);
@@ -483,50 +500,92 @@ export default function LoginPage() {
                 </div>
               )}
 
-              <form onSubmit={handleLogin}>
-                <div className="form-group">
+              <form noValidate onSubmit={handleLogin}>
+                <div className="form-group" style={{ marginBottom: '16px' }}>
                   <label className="form-label" htmlFor="email">
-                    {t('login.emailLabel')}
+                    {t('login.emailLabel')} <span style={{ color: '#EF4444' }}>*</span>
                   </label>
                   <input
                     id="email"
                     type="email"
-                    className="form-input"
+                    className={`form-input ${fieldErrors.email ? 'is-invalid' : ''}`}
                     placeholder="name@company.com"
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
+                      if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
                       if (error) setError(null);
                     }}
                     autoComplete="email"
-                    required
+                    aria-invalid={!!fieldErrors.email}
+                    aria-describedby={fieldErrors.email ? 'email-error' : undefined}
                   />
+                  {fieldErrors.email && (
+                    <p
+                      id="email-error"
+                      role="alert"
+                      style={{
+                        fontSize: '12px',
+                        color: '#EF4444',
+                        fontWeight: 600,
+                        margin: '6px 0 0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        animation: 'fadeIn 0.2s ease-in-out',
+                      }}
+                    >
+                      <span aria-hidden="true">⚠️</span>
+                      <span>{fieldErrors.email}</span>
+                    </p>
+                  )}
                 </div>
 
-                <div className="form-group">
+                <div className="form-group" style={{ marginBottom: '20px' }}>
                   <label className="form-label" htmlFor="password">
-                    {t('login.passwordLabel')}
+                    {t('login.passwordLabel')} <span style={{ color: '#EF4444' }}>*</span>
                   </label>
                   <input
                     id="password"
                     type="password"
-                    className="form-input"
+                    className={`form-input ${fieldErrors.password ? 'is-invalid' : ''}`}
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
+                      if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }));
                       if (error) setError(null);
                     }}
                     autoComplete="current-password"
-                    required
+                    aria-invalid={!!fieldErrors.password}
+                    aria-describedby={fieldErrors.password ? 'password-error' : undefined}
                   />
+                  {fieldErrors.password && (
+                    <p
+                      id="password-error"
+                      role="alert"
+                      style={{
+                        fontSize: '12px',
+                        color: '#EF4444',
+                        fontWeight: 600,
+                        margin: '6px 0 0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        animation: 'fadeIn 0.2s ease-in-out',
+                      }}
+                    >
+                      <span aria-hidden="true">⚠️</span>
+                      <span>{fieldErrors.password}</span>
+                    </p>
+                  )}
                 </div>
 
                 <button
                   type="submit"
                   className="btn btn-primary btn-lg"
                   disabled={isSubmitting}
-                  style={{ width: '100%', marginTop: '12px' }}
+                  style={{ width: '100%', marginTop: '4px' }}
                 >
                   {isSubmitting ? t('login.verifying') : t('login.signInBtn')}
                 </button>

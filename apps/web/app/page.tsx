@@ -280,7 +280,7 @@ export default function DashboardPage() {
             </div>
           </Link>
 
-          <Link href="/finance/profit-loss" className="card" style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+          <Link href="/reports" className="card" style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
             <div
               style={{
                 width: '48px',

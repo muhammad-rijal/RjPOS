@@ -82,7 +82,7 @@ export default function DebtsPage() {
       const [debtsRes, custRes, pmRes] = await Promise.all([
         fetch(url, { headers }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
         fetch(getApiUrl('/contacts/customers'), { headers }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
-        fetch(getApiUrl('/company/settings/payment-methods'), { headers }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+        fetch(getApiUrl('/company/payment-methods'), { headers }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
       ]);
 
       if (reqId === latestReqIdRef.current) {
