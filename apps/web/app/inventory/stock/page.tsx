@@ -1190,14 +1190,14 @@ export default function StockOverviewPage() {
                                                     <table style={{ width: '100%', fontSize: '11.5px', borderCollapse: 'collapse' }}>
                                                       <thead>
                                                         <tr style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-muted)' }}>
-                                                          <th style={{ textAlign: 'left', padding: '6px 10px' }}>Nomor Lot / Batch</th>
-                                                          <th style={{ textAlign: 'left', padding: '6px 10px' }}>Tgl Kedaluwarsa</th>
+                                                          <th style={{ textAlign: 'left', padding: '6px 10px' }}>{locale === 'id' ? 'Nomor Lot / Batch' : 'Lot / Batch Number'}</th>
+                                                          <th style={{ textAlign: 'left', padding: '6px 10px' }}>{locale === 'id' ? 'Tgl Kedaluwarsa' : 'Expiry Date'}</th>
                                                           <th style={{ textAlign: 'left', padding: '6px 10px' }}>Status</th>
-                                                          <th style={{ textAlign: 'left', padding: '6px 10px' }}>Gudang</th>
-                                                          <th style={{ textAlign: 'right', padding: '6px 10px' }}>Stok Fisik</th>
-                                                          <th style={{ textAlign: 'right', padding: '6px 10px' }}>Stok Tersedia</th>
-                                                          <th style={{ textAlign: 'right', padding: '6px 10px' }}>HPP Satuan</th>
-                                                          <th style={{ textAlign: 'right', padding: '6px 10px' }}>Total Valuasi</th>
+                                                          <th style={{ textAlign: 'left', padding: '6px 10px' }}>{locale === 'id' ? 'Gudang' : 'Warehouse'}</th>
+                                                          <th style={{ textAlign: 'right', padding: '6px 10px' }}>{locale === 'id' ? 'Stok Fisik' : 'Physical Stock'}</th>
+                                                          <th style={{ textAlign: 'right', padding: '6px 10px' }}>{locale === 'id' ? 'Stok Tersedia' : 'Available Stock'}</th>
+                                                          <th style={{ textAlign: 'right', padding: '6px 10px' }}>{locale === 'id' ? 'HPP Satuan' : 'Unit Cost'}</th>
+                                                          <th style={{ textAlign: 'right', padding: '6px 10px' }}>{locale === 'id' ? 'Total Valuasi' : 'Total Valuation'}</th>
                                                         </tr>
                                                       </thead>
                                                       <tbody>
@@ -1383,14 +1383,14 @@ export default function StockOverviewPage() {
                                                   <table style={{ width: '100%', fontSize: '11.5px', borderCollapse: 'collapse' }}>
                                                     <thead>
                                                       <tr style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-muted)' }}>
-                                                        <th style={{ textAlign: 'left', padding: '6px 10px' }}>Nomor Lot / Batch</th>
-                                                        <th style={{ textAlign: 'left', padding: '6px 10px' }}>Tgl Kedaluwarsa (Exp)</th>
+                                                        <th style={{ textAlign: 'left', padding: '6px 10px' }}>{locale === 'id' ? 'Nomor Lot / Batch' : 'Lot / Batch Number'}</th>
+                                                        <th style={{ textAlign: 'left', padding: '6px 10px' }}>{locale === 'id' ? 'Tgl Kedaluwarsa (Exp)' : 'Expiry Date'}</th>
                                                         <th style={{ textAlign: 'left', padding: '6px 10px' }}>Status</th>
-                                                        <th style={{ textAlign: 'left', padding: '6px 10px' }}>Gudang</th>
-                                                        <th style={{ textAlign: 'right', padding: '6px 10px' }}>Stok Fisik</th>
-                                                        <th style={{ textAlign: 'right', padding: '6px 10px' }}>Stok Tersedia</th>
-                                                        <th style={{ textAlign: 'right', padding: '6px 10px' }}>HPP Satuan</th>
-                                                        <th style={{ textAlign: 'right', padding: '6px 10px' }}>Total Valuasi Lot</th>
+                                                        <th style={{ textAlign: 'left', padding: '6px 10px' }}>{locale === 'id' ? 'Gudang' : 'Warehouse'}</th>
+                                                        <th style={{ textAlign: 'right', padding: '6px 10px' }}>{locale === 'id' ? 'Stok Fisik' : 'Physical Stock'}</th>
+                                                        <th style={{ textAlign: 'right', padding: '6px 10px' }}>{locale === 'id' ? 'Stok Tersedia' : 'Available Stock'}</th>
+                                                        <th style={{ textAlign: 'right', padding: '6px 10px' }}>{locale === 'id' ? 'HPP Satuan' : 'Unit Cost'}</th>
+                                                        <th style={{ textAlign: 'right', padding: '6px 10px' }}>{locale === 'id' ? 'Total Valuasi Lot' : 'Total Lot Valuation'}</th>
                                                       </tr>
                                                     </thead>
                                                     <tbody>
@@ -1919,14 +1919,14 @@ export default function StockOverviewPage() {
               <table className="data-table" style={{ fontSize: '12px' }}>
                 <thead>
                   <tr>
-                    <th style={{ width: '35px' }}>No</th>
-                    <th>Produk & SKU</th>
-                    <th>Gudang & Outlet</th>
-                    <th>Kasir & Register</th>
-                    <th>Lot / Batch</th>
-                    <th style={{ textAlign: 'right' }}>Qty Reserved</th>
-                    <th>Waktu / Expired</th>
-                    <th style={{ textAlign: 'center' }}>Aksi</th>
+                    <th style={{ width: '35px' }}>#</th>
+                    <th>{locale === 'id' ? 'Produk & SKU' : 'Product & SKU'}</th>
+                    <th>{locale === 'id' ? 'Gudang & Outlet' : 'Warehouse & Outlet'}</th>
+                    <th>{locale === 'id' ? 'Kasir & Register' : 'Cashier & Register'}</th>
+                    <th>{locale === 'id' ? 'Lot / Batch' : 'Lot / Batch'}</th>
+                    <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Qty Reserved' : 'Reserved Qty'}</th>
+                    <th>{locale === 'id' ? 'Waktu / Expired' : 'Time / Expiry'}</th>
+                    <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Aksi' : 'Action'}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1946,9 +1946,9 @@ export default function StockOverviewPage() {
                           <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>🏬 {res.warehouse?.outlet?.name || '-'}</span>
                         </td>
                         <td>
-                          <div style={{ fontWeight: 600 }}>{res.cashier?.displayName || res.cashier?.email || 'Kasir'}</div>
+                          <div style={{ fontWeight: 600 }}>{res.cashier?.displayName || res.cashier?.email || (locale === 'id' ? 'Kasir' : 'Cashier')}</div>
                           <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-                            {res.cartInfo?.sessionNumber ? `Sesi #${res.cartInfo.sessionNumber}` : ''} {res.cartInfo?.registerName ? `• ${res.cartInfo.registerName}` : ''}
+                            {res.cartInfo?.sessionNumber ? `${locale === 'id' ? 'Sesi' : 'Session'} #${res.cartInfo.sessionNumber}` : ''} {res.cartInfo?.registerName ? `• ${res.cartInfo.registerName}` : ''}
                           </div>
                         </td>
                         <td>

@@ -1173,9 +1173,9 @@ export default function PurchaseOrdersPage() {
                       <thead>
                         <tr>
                           <th>#</th>
-                          <th>Produk / SKU</th>
+                          <th>{locale === 'id' ? 'Produk / SKU' : 'Product / SKU'}</th>
                           <th style={{ textAlign: 'center' }}>Qty</th>
-                          <th style={{ textAlign: 'right' }}>Estimasi Harga Beli</th>
+                          <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Estimasi Harga Beli' : 'Est. Purchase Price'}</th>
                           <th style={{ textAlign: 'right' }}>Subtotal</th>
                         </tr>
                       </thead>
@@ -1278,11 +1278,11 @@ export default function PurchaseOrdersPage() {
                     <thead>
                       <tr style={{ background: '#f1f5f9', borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
                         <th style={{ padding: '6px', textAlign: 'center', width: '30px' }}>No</th>
-                        <th style={{ padding: '6px', textAlign: 'left' }}>Deskripsi Barang</th>
+                        <th style={{ padding: '6px', textAlign: 'left' }}>{locale === 'id' ? 'Deskripsi Barang' : 'Item Description'}</th>
                         <th style={{ padding: '6px', textAlign: 'left', width: '110px' }}>SKU</th>
                         <th style={{ padding: '6px', textAlign: 'center', width: '70px' }}>Qty</th>
-                        <th style={{ padding: '6px', textAlign: 'center', width: '60px' }}>Satuan</th>
-                        <th style={{ padding: '6px', textAlign: 'right', width: '110px' }}>Harga Satuan</th>
+                        <th style={{ padding: '6px', textAlign: 'center', width: '60px' }}>{locale === 'id' ? 'Satuan' : 'Unit'}</th>
+                        <th style={{ padding: '6px', textAlign: 'right', width: '110px' }}>{locale === 'id' ? 'Harga Satuan' : 'Unit Price'}</th>
                         <th style={{ padding: '6px', textAlign: 'right', width: '120px' }}>Subtotal</th>
                       </tr>
                     </thead>

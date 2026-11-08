@@ -148,8 +148,10 @@ export async function seedRestaurant(prisma: PrismaClient, organizationId: strin
 
   const restaurantStaff = [
     { email: 'waiter@rjpos.local', displayName: 'Dimas Anggara (Waiter Bistro)', roleCode: 'WAITER' },
-    { email: 'chef@rjpos.local', displayName: 'Chef Junaidi (Head Chef Kitchen)', roleCode: 'KITCHEN_STAFF' },
+    { email: 'chef@rjpos.local', displayName: 'Chef Junaidi (Head Chef / SPV Dapur)', roleCode: 'KITCHEN_SUPERVISOR' },
+    { email: 'linecook@rjpos.local', displayName: 'Bambang Sudrajat (Line Cook KDS)', roleCode: 'KITCHEN_STAFF' },
     { email: 'barista@rjpos.local', displayName: 'Fajar Nugraha (Barista / KDS Bar)', roleCode: 'KITCHEN_STAFF' },
+    { email: 'prep.kitchen@rjpos.local', displayName: 'Agus Santoso (Staff Produksi BoM)', roleCode: 'KITCHEN_PRODUCTION' },
     { email: 'kasir.bistro@rjpos.local', displayName: 'Maya Sandrina (Kasir Bistro)', roleCode: 'CASHIER' },
   ];
 

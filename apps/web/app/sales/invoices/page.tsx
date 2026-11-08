@@ -1419,10 +1419,10 @@ function SalesInvoicesContent() {
                     <th style={{ padding: '6px 8px', textAlign: 'center', width: '30px' }}>No</th>
                     <th style={{ padding: '6px 8px', textAlign: 'left' }}>{locale === 'id' ? 'Deskripsi Barang / SKU' : 'Item Description / SKU'}</th>
                     <th style={{ padding: '6px 8px', textAlign: 'center', width: '60px' }}>Qty</th>
-                    <th style={{ padding: '6px 8px', textAlign: 'center', width: '50px' }}>Satuan</th>
-                    <th style={{ padding: '6px 8px', textAlign: 'right', width: '90px' }}>Harga Satuan</th>
-                    <th style={{ padding: '6px 8px', textAlign: 'right', width: '70px' }}>Diskon</th>
-                    <th style={{ padding: '6px 8px', textAlign: 'right', width: '70px' }}>PPN</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'center', width: '50px' }}>{locale === 'id' ? 'Satuan' : 'Unit'}</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'right', width: '90px' }}>{locale === 'id' ? 'Harga Satuan' : 'Unit Price'}</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'right', width: '70px' }}>{locale === 'id' ? 'Diskon' : 'Discount'}</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'right', width: '70px' }}>{locale === 'id' ? 'PPN' : 'VAT'}</th>
                     <th style={{ padding: '6px 8px', textAlign: 'right', width: '100px' }}>Subtotal</th>
                   </tr>
                 </thead>
@@ -1624,11 +1624,11 @@ function SalesInvoicesContent() {
                     <table className="data-table" style={{ margin: 0 }}>
                       <thead>
                         <tr>
-                          <th style={{ width: '40px', textAlign: 'center' }}>Pilih</th>
-                          <th>No. Pesanan (SO)</th>
-                          <th>Tanggal Pesanan</th>
-                          <th>Rincian Item</th>
-                          <th style={{ textAlign: 'right' }}>Total Pesanan</th>
+                          <th style={{ width: '40px', textAlign: 'center' }}>{locale === 'id' ? 'Pilih' : 'Select'}</th>
+                          <th>{locale === 'id' ? 'No. Pesanan (SO)' : 'Order No. (SO)'}</th>
+                          <th>{locale === 'id' ? 'Tanggal Pesanan' : 'Order Date'}</th>
+                          <th>{locale === 'id' ? 'Rincian Item' : 'Item Details'}</th>
+                          <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Total Pesanan' : 'Total Order'}</th>
                         </tr>
                       </thead>
                       <tbody>

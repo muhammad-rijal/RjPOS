@@ -12,6 +12,8 @@ COPY packages/contracts/package.json ./packages/contracts/
 COPY apps/web/package.json ./apps/web/
 COPY apps/api/package.json ./apps/api/
 
+ENV UV_USE_IO_URING=0
+
 RUN npm ci
 
 # Stage: Development (for local hot-reload dev in Docker)

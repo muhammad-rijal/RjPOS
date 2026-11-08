@@ -308,6 +308,78 @@ export class FinanceController {
     return this.reporting.getCustomerCohortReport(req.user.organizationId, query, allowedOutletIds);
   }
 
+  @Get('reports/tax-service')
+  @RequirePermissions('reports.view')
+  @ApiOperation({ summary: 'Tax, Service Charge & Packaging Fee Collection Report' })
+  getTaxServiceReport(@Req() req: AuthenticatedRequest, @Query() query: ReportFilterDto) {
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, query.outletId);
+    return this.reporting.getTaxServiceReport(req.user.organizationId, query, allowedOutletIds);
+  }
+
+  @Get('reports/discounts-void')
+  @RequirePermissions('reports.view')
+  @ApiOperation({ summary: 'Discounts, Promotions & Void Transaction Audit Report' })
+  getDiscountVoidReport(@Req() req: AuthenticatedRequest, @Query() query: ReportFilterDto) {
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, query.outletId);
+    return this.reporting.getDiscountVoidReport(req.user.organizationId, query, allowedOutletIds);
+  }
+
+  @Get('reports/petty-cash')
+  @RequirePermissions('reports.view')
+  @ApiOperation({ summary: 'Petty Cash & Cash Drawer Adjustments (Cash In / Out) Report' })
+  getPettyCashReport(@Req() req: AuthenticatedRequest, @Query() query: ReportFilterDto) {
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, query.outletId);
+    return this.reporting.getPettyCashReport(req.user.organizationId, query, allowedOutletIds);
+  }
+
+  @Get('reports/kitchen-waste')
+  @RequirePermissions('reports.view')
+  @ApiOperation({ summary: 'Kitchen Food Waste & Loss Tracking Report' })
+  getKitchenWasteReport(@Req() req: AuthenticatedRequest, @Query() query: ReportFilterDto) {
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, query.outletId);
+    return this.reporting.getKitchenWasteReport(req.user.organizationId, query, allowedOutletIds);
+  }
+
+  @Get('reports/stock-movements')
+  @RequirePermissions('reports.view')
+  @ApiOperation({ summary: 'Stock Movement Ledger, Inventory Flow & Opname Discrepancy Report' })
+  getStockMovementsReport(@Req() req: AuthenticatedRequest, @Query() query: ReportFilterDto) {
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, query.outletId);
+    return this.reporting.getStockMovementReport(req.user.organizationId, query, allowedOutletIds);
+  }
+
+  @Get('reports/payment-reconciliation')
+  @RequirePermissions('reports.view')
+  @ApiOperation({ summary: 'Payment Reconciliation, Payment Channels & MDR Settlement Report' })
+  getPaymentReconciliationReport(@Req() req: AuthenticatedRequest, @Query() query: ReportFilterDto) {
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, query.outletId);
+    return this.reporting.getPaymentReconciliationReport(req.user.organizationId, query, allowedOutletIds);
+  }
+
+  @Get('reports/table-occupancy')
+  @RequirePermissions('reports.view')
+  @ApiOperation({ summary: 'Table Occupancy, Turnaround & Dining Type Revenue Report (Restaurant Mode)' })
+  getTableOccupancyReport(@Req() req: AuthenticatedRequest, @Query() query: ReportFilterDto) {
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, query.outletId);
+    return this.reporting.getTableOccupancyReport(req.user.organizationId, query, allowedOutletIds);
+  }
+
+  @Get('reports/kitchen-speed')
+  @RequirePermissions('reports.view')
+  @ApiOperation({ summary: 'Kitchen Prep Time, Station Bottleneck & Speed of Service Report (Restaurant Mode)' })
+  getKitchenSpeedReport(@Req() req: AuthenticatedRequest, @Query() query: ReportFilterDto) {
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, query.outletId);
+    return this.reporting.getKitchenSpeedReport(req.user.organizationId, query, allowedOutletIds);
+  }
+
+  @Get('reports/manufacturing')
+  @RequirePermissions('reports.view')
+  @ApiOperation({ summary: 'Manufacturing Order, Recipe Variance & Material Consumption Report' })
+  getManufacturingReport(@Req() req: AuthenticatedRequest, @Query() query: ReportFilterDto) {
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user, query.outletId);
+    return this.reporting.getManufacturingReport(req.user.organizationId, query, allowedOutletIds);
+  }
+
   @Get('marketing/insights')
   @RequirePermissions('reports.view')
   @ApiOperation({ summary: 'Smart Marketing Intelligence, Market Basket & Strategy Recommendations' })

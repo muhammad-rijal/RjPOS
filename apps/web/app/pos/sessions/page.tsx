@@ -1394,33 +1394,33 @@ export default function PosSessionsPage() {
                          (xReportData.restaurantSummary.foodWaste?.totalCount || 0) > 0 ||
                          (xReportData.restaurantSummary.voidedOrders?.totalCount || 0) > 0)
                       ) && (
-                        <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '10px 14px', marginBottom: '14px' }}>
-                          <div style={{ fontSize: '12px', fontWeight: 800, marginBottom: '8px', color: '#0f172a' }}>
+                        <div style={{ background: 'var(--bg-card-subtle)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '10px 14px', marginBottom: '14px' }}>
+                          <div style={{ fontSize: '12px', fontWeight: 800, marginBottom: '8px', color: 'var(--text-main)' }}>
                             {isId ? '🍽️ Rekapitulasi Operasional Restoran & F&B' : '🍽️ Restaurant & F&B Operations Summary'}
                           </div>
                           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px', fontSize: '11px' }}>
-                            <div style={{ background: '#fff', border: '1px solid #e2e8f0', padding: '6px 8px', borderRadius: '6px' }}>
-                              <div style={{ color: '#64748b', fontSize: '10px' }}>Dine-In ({xReportData.restaurantSummary.diningBreakdown?.dineIn?.orderCount || 0} Trx)</div>
+                            <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', padding: '6px 8px', borderRadius: '6px' }}>
+                              <div style={{ color: 'var(--text-muted)', fontSize: '10px' }}>Dine-In ({xReportData.restaurantSummary.diningBreakdown?.dineIn?.orderCount || 0} Trx)</div>
                               <div style={{ fontWeight: 800, color: '#0284c7', marginTop: '2px' }}>{formatCurrency(xReportData.restaurantSummary.diningBreakdown?.dineIn?.totalAmount || 0)}</div>
                             </div>
-                            <div style={{ background: '#fff', border: '1px solid #e2e8f0', padding: '6px 8px', borderRadius: '6px' }}>
-                              <div style={{ color: '#64748b', fontSize: '10px' }}>Takeaway ({xReportData.restaurantSummary.diningBreakdown?.takeaway?.orderCount || 0} Trx)</div>
+                            <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', padding: '6px 8px', borderRadius: '6px' }}>
+                              <div style={{ color: 'var(--text-muted)', fontSize: '10px' }}>Takeaway ({xReportData.restaurantSummary.diningBreakdown?.takeaway?.orderCount || 0} Trx)</div>
                               <div style={{ fontWeight: 800, color: '#d97706', marginTop: '2px' }}>{formatCurrency(xReportData.restaurantSummary.diningBreakdown?.takeaway?.totalAmount || 0)}</div>
                             </div>
-                            <div style={{ background: '#fff', border: '1px solid #e2e8f0', padding: '6px 8px', borderRadius: '6px' }}>
-                              <div style={{ color: '#64748b', fontSize: '10px' }}>Delivery ({xReportData.restaurantSummary.diningBreakdown?.delivery?.orderCount || 0} Trx)</div>
+                            <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', padding: '6px 8px', borderRadius: '6px' }}>
+                              <div style={{ color: 'var(--text-muted)', fontSize: '10px' }}>Delivery ({xReportData.restaurantSummary.diningBreakdown?.delivery?.orderCount || 0} Trx)</div>
                               <div style={{ fontWeight: 800, color: '#7c3aed', marginTop: '2px' }}>{formatCurrency(xReportData.restaurantSummary.diningBreakdown?.delivery?.totalAmount || 0)}</div>
                             </div>
-                            <div style={{ background: '#fff', border: '1px solid #e2e8f0', padding: '6px 8px', borderRadius: '6px' }}>
-                              <div style={{ color: '#64748b', fontSize: '10px' }}>Service Charge</div>
+                            <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', padding: '6px 8px', borderRadius: '6px' }}>
+                              <div style={{ color: 'var(--text-muted)', fontSize: '10px' }}>Service Charge</div>
                               <div style={{ fontWeight: 800, color: '#16a34a', marginTop: '2px' }}>{formatCurrency(xReportData.restaurantSummary.totalServiceCharge || 0)}</div>
                             </div>
-                            <div style={{ background: '#fff', border: '1px solid #e2e8f0', padding: '6px 8px', borderRadius: '6px' }}>
-                              <div style={{ color: '#64748b', fontSize: '10px' }}>{isId ? 'Biaya Kemasan Takeaway' : 'Takeaway Packaging Fee'}</div>
+                            <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', padding: '6px 8px', borderRadius: '6px' }}>
+                              <div style={{ color: 'var(--text-muted)', fontSize: '10px' }}>{isId ? 'Biaya Kemasan Takeaway' : 'Takeaway Packaging Fee'}</div>
                               <div style={{ fontWeight: 800, color: '#059669', marginTop: '2px' }}>{formatCurrency(xReportData.restaurantSummary.totalPackagingFee || 0)}</div>
                             </div>
-                            <div style={{ background: '#fff', border: '1px solid #e2e8f0', padding: '6px 8px', borderRadius: '6px' }}>
-                              <div style={{ color: '#64748b', fontSize: '10px' }}>{isId ? 'Limbah Dapur & Void' : 'Kitchen Waste & Void'}</div>
+                            <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', padding: '6px 8px', borderRadius: '6px' }}>
+                              <div style={{ color: 'var(--text-muted)', fontSize: '10px' }}>{isId ? 'Limbah Dapur & Void' : 'Kitchen Waste & Void'}</div>
                               <div style={{ fontWeight: 800, color: '#dc2626', marginTop: '2px' }}>
                                 {formatCurrency((xReportData.restaurantSummary.foodWaste?.totalCost || 0) + (xReportData.restaurantSummary.voidedOrders?.totalAmount || 0))}
                               </div>
@@ -1572,9 +1572,9 @@ export default function PosSessionsPage() {
                                 </div>
                               </div>
 
-                              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '9px', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '4px', marginBottom: '4px', tableLayout: 'fixed' }}>
+                              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '9px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: '4px', marginBottom: '4px', tableLayout: 'fixed' }}>
                                 <thead>
-                                  <tr style={{ background: '#f1f5f9', borderBottom: '1px solid #e2e8f0', color: '#475569' }}>
+                                  <tr style={{ background: 'var(--bg-card-subtle)', borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-muted)' }}>
                                     <th style={{ padding: '3px 4px', textAlign: 'center', width: '24px' }}>No</th>
                                     <th style={{ padding: '3px 6px', textAlign: 'left' }}>{isId ? 'Nama Produk / SKU' : 'Product / SKU'}</th>
                                     <th style={{ padding: '3px 4px', textAlign: 'center', width: '55px' }}>Qty</th>

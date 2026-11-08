@@ -103,7 +103,7 @@ export async function seedSettings(prisma: PrismaClient, organizationId: string)
         'attribute.view', 'attribute.manage', 'variant.view', 'variant.manage',
         'customer.view', 'customer.manage', 'supplier.view', 'supplier.manage', 'customer.view_sensitive', 'supplier.view_sensitive', 'sensitive_data.export',
         'member-level.manage', 'payment-method.manage', 'payment-term.manage', 'tax.manage', 'sales-channel.manage',
-        'inventory.view', 'inventory.manage', 'purchase.view', 'purchase.manage',
+        'inventory.view', 'inventory.manage', 'inventory.bom.view', 'inventory.bom.manage', 'purchase.view', 'purchase.manage',
         'promotion.view', 'promotion.manage', 'loyalty.view', 'loyalty.manage',
         'report.view', 'reports.view', 'reports.export', 'finance.view',
         'pos.view', 'pos.session.view', 'pos.reprint', 'user.view', 'audit.view',
@@ -115,58 +115,34 @@ export async function seedSettings(prisma: PrismaClient, organizationId: string)
       name: 'Admin Outlet (Kepala Cabang)',
       permissions: [
         'company.view', 'outlet.manage', 'warehouse.manage', 'register.manage',
-        'product.view', 'customer.view', 'customer.manage', 'supplier.view',
-        'inventory.view', 'inventory.manage', 'purchase.view',
+        'product.view', 'variant.view', 'attribute.view', 'customer.view', 'customer.manage', 'supplier.view',
+        'inventory.view', 'inventory.manage', 'inventory.bom.view', 'purchase.view',
         'pos.view', 'pos.manage', 'pos.session.open', 'pos.session.view', 'pos.session.close', 'pos.cash.adjust', 'pos.cart.manage', 'pos.checkout', 'pos.void', 'pos.return', 'pos.reprint', 'pos.supervisor_override',
+        'restaurant.tables.view', 'restaurant.tables.manage', 'restaurant.stations.manage', 'restaurant.table.view', 'restaurant.table.manage', 'restaurant.station.manage', 'restaurant.kds.view', 'restaurant.kds.manage', 'restaurant.reservations.view', 'restaurant.reservations.manage', 'restaurant.waste.view', 'restaurant.waste.manage',
         'promotion.view', 'loyalty.view', 'report.view', 'reports.view',
       ],
     },
     {
+      code: 'SUPERVISOR',
+      name: 'Supervisor Outlet (Floor Manager)',
+      permissions: [
+        'pos.view', 'pos.manage', 'pos.session.open', 'pos.session.view', 'pos.session.close', 'pos.cash.adjust', 'pos.cart.manage', 'pos.checkout', 'pos.void', 'pos.return', 'pos.reprint', 'pos.supervisor_override', 'pos.waiter.order', 'pos.table_order.manage',
+        'restaurant.tables.view', 'restaurant.tables.manage', 'restaurant.table.view', 'restaurant.table.manage', 'restaurant.station.manage', 'restaurant.kds.view', 'restaurant.kds.manage', 'restaurant.reservations.view', 'restaurant.reservations.manage', 'restaurant.waste.view', 'restaurant.waste.manage',
+        'product.view', 'variant.view', 'inventory.view', 'inventory.manage', 'inventory.bom.view', 'customer.view', 'customer.manage', 'report.view', 'reports.view', 'promotion.view', 'promotion.manage', 'loyalty.view', 'loyalty.manage',
+      ],
+    },
+    {
       code: 'CASHIER',
-      name: 'Kasir Toko (Beauty Advisor)',
+      name: 'Kasir POS (Retail & Resto)',
       permissions: [
         'pos.view', 'pos.session.open', 'pos.session.view', 'pos.session.close', 'pos.cash.adjust', 'pos.cart.manage', 'pos.checkout', 'pos.return', 'pos.reprint',
+        'restaurant.reservations.view', 'restaurant.reservations.manage',
         'product.view', 'customer.view', 'customer.manage', 'promotion.view', 'loyalty.view',
       ],
     },
     {
-      code: 'WAREHOUSE',
-      name: 'Staff Gudang & Logistik',
-      permissions: [
-        'inventory.view', 'inventory.manage', 'product.view', 'purchase.view', 'supplier.view', 'report.view', 'reports.view', 'reports.export',
-      ],
-    },
-    {
-      code: 'PROCUREMENT',
-      name: 'Purchasing & Pengadaan Kosmetik',
-      permissions: [
-        'purchase.view', 'purchase.manage', 'supplier.view', 'supplier.manage', 'supplier.view_sensitive', 'product.view', 'product.manage', 'inventory.view', 'report.view', 'reports.view', 'reports.export',
-      ],
-    },
-    {
-      code: 'FINANCE',
-      name: 'Finance & Pembayaran',
-      permissions: [
-        'finance.view', 'finance.manage', 'report.view', 'reports.view', 'reports.export', 'purchase.view', 'pos.view', 'pos.session.view', 'payment-method.manage', 'payment-term.manage', 'tax.manage', 'customer.view', 'supplier.view', 'customer.view_sensitive', 'supplier.view_sensitive', 'audit.view',
-      ],
-    },
-    {
-      code: 'ACCOUNTING',
-      name: 'Accounting & Akuntansi',
-      permissions: [
-        'finance.view', 'finance.manage', 'report.view', 'reports.view', 'reports.export', 'product.view', 'inventory.view', 'tax.manage', 'purchase.view', 'audit.view',
-      ],
-    },
-    {
-      code: 'SUPERVISOR',
-      name: 'Supervisor Outlet',
-      permissions: [
-        'pos.view', 'pos.manage', 'pos.session.open', 'pos.session.view', 'pos.session.close', 'pos.cash.adjust', 'pos.cart.manage', 'pos.checkout', 'pos.void', 'pos.return', 'pos.reprint', 'pos.supervisor_override', 'pos.waiter.order', 'pos.table_order.manage', 'restaurant.tables.view', 'restaurant.tables.manage', 'restaurant.table.view', 'restaurant.table.manage', 'restaurant.station.manage', 'restaurant.kds.view', 'restaurant.kds.manage', 'restaurant.reservations.view', 'restaurant.reservations.manage', 'restaurant.waste.view', 'restaurant.waste.manage', 'product.view', 'inventory.view', 'inventory.manage', 'inventory.bom.view', 'inventory.bom.manage', 'customer.view', 'customer.manage', 'report.view', 'reports.view', 'promotion.view', 'promotion.manage', 'loyalty.view', 'loyalty.manage',
-      ],
-    },
-    {
       code: 'WAITER',
-      name: 'Waiter / Pramusaji Restoran',
+      name: 'Pramusaji / Waiter Restoran',
       permissions: [
         'pos.view', 'pos.session.view', 'pos.cart.manage', 'pos.waiter.order', 'pos.table_order.manage',
         'restaurant.tables.view', 'restaurant.tables.manage', 'restaurant.table.view', 'restaurant.table.manage',
@@ -176,10 +152,68 @@ export async function seedSettings(prisma: PrismaClient, organizationId: string)
     },
     {
       code: 'KITCHEN_STAFF',
-      name: 'Koki / Staff Dapur & Bar (KDS)',
+      name: 'Staff KDS Dapur & Bar (Line Cook)',
       permissions: [
         'restaurant.kds.view', 'restaurant.kds.manage', 'restaurant.table.view',
-        'inventory.view', 'inventory.bom.view', 'inventory.bom.manage', 'product.view',
+        'inventory.bom.view', 'restaurant.waste.view', 'restaurant.waste.manage',
+        'product.view',
+      ],
+    },
+    {
+      code: 'KITCHEN_PRODUCTION',
+      name: 'Staff Produksi Dapur / Manufaktur',
+      permissions: [
+        'inventory.view', 'inventory.manage', 'inventory.bom.view', 'inventory.bom.manage',
+        'restaurant.waste.view', 'restaurant.waste.manage',
+        'product.view',
+      ],
+    },
+    {
+      code: 'KITCHEN_SUPERVISOR',
+      name: 'Supervisor Dapur / Head Chef',
+      permissions: [
+        'restaurant.kds.view', 'restaurant.kds.manage', 'restaurant.stations.manage', 'restaurant.station.manage',
+        'restaurant.table.view', 'restaurant.tables.view',
+        'inventory.view', 'inventory.manage', 'inventory.bom.view', 'inventory.bom.manage',
+        'restaurant.waste.view', 'restaurant.waste.manage',
+        'product.view', 'reports.view',
+      ],
+    },
+    {
+      code: 'WAREHOUSE',
+      name: 'Staff Gudang & Logistik',
+      permissions: [
+        'inventory.view', 'inventory.manage', 'inventory.bom.view', 'inventory.bom.manage',
+        'product.view', 'variant.view', 'purchase.view', 'purchase.manage', 'supplier.view',
+        'report.view', 'reports.view', 'reports.export', 'restaurant.waste.view',
+      ],
+    },
+    {
+      code: 'PROCUREMENT',
+      name: 'Purchasing & Pengadaan',
+      permissions: [
+        'purchase.view', 'purchase.manage', 'supplier.view', 'supplier.manage', 'supplier.view_sensitive',
+        'product.view', 'product.manage', 'variant.view', 'inventory.view',
+        'report.view', 'reports.view', 'reports.export', 'finance.view',
+      ],
+    },
+    {
+      code: 'FINANCE',
+      name: 'Finance & Pembayaran',
+      permissions: [
+        'finance.view', 'finance.manage', 'report.view', 'reports.view', 'reports.export',
+        'purchase.view', 'pos.view', 'pos.session.view', 'payment-method.manage', 'payment-term.manage', 'tax.manage',
+        'customer.view', 'supplier.view', 'customer.view_sensitive', 'supplier.view_sensitive', 'audit.view',
+        'restaurant.waste.view',
+      ],
+    },
+    {
+      code: 'ACCOUNTING',
+      name: 'Accounting & Perpajakan',
+      permissions: [
+        'finance.view', 'finance.manage', 'report.view', 'reports.view', 'reports.export',
+        'product.view', 'inventory.view', 'tax.manage', 'purchase.view', 'audit.view',
+        'restaurant.waste.view',
       ],
     },
   ];
@@ -193,15 +227,24 @@ export async function seedSettings(prisma: PrismaClient, organizationId: string)
     });
     roleMap.set(roleCfg.code, role.id);
 
-    for (const permCode of roleCfg.permissions) {
-      const permId = permissionMap.get(permCode);
-      if (permId) {
-        await prisma.rolePermission.upsert({
-          where: { roleId_permissionId: { roleId: role.id, permissionId: permId } },
-          update: {},
-          create: { roleId: role.id, permissionId: permId },
-        });
-      }
+    const currentPermIds = Array.from(roleCfg.permissions)
+      .map((p) => permissionMap.get(p))
+      .filter((id): id is string => Boolean(id));
+
+    // Sync: Remove obsolete permissions for this role
+    await prisma.rolePermission.deleteMany({
+      where: {
+        roleId: role.id,
+        permissionId: { notIn: currentPermIds },
+      },
+    });
+
+    for (const permId of currentPermIds) {
+      await prisma.rolePermission.upsert({
+        where: { roleId_permissionId: { roleId: role.id, permissionId: permId } },
+        update: {},
+        create: { roleId: role.id, permissionId: permId },
+      });
     }
   }
 

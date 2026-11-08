@@ -1865,7 +1865,7 @@ export default function StockOpnamePage() {
                     <th style={{ width: '120px' }}>{t('inventory.actualQty')} (Fisik)</th>
                     <th>{t('inventory.variance')}</th>
                     <th>{locale === 'id' ? 'Selisih Nilai (Rp)' : 'Valuation Diff (Rp)'}</th>
-                    <th style={{ width: '50px', textAlign: 'center' }}>Aksi</th>
+                    <th style={{ width: '50px', textAlign: 'center' }}>{locale === 'id' ? 'Aksi' : 'Action'}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2800,11 +2800,11 @@ export default function StockOpnamePage() {
                       <tr>
                         <th style={{ width: '40px' }}>#</th>
                         <th style={{ width: '80px' }}>Status</th>
-                        <th>SKU / Produk</th>
-                        <th style={{ textAlign: 'right' }}>Jumlah Fisik</th>
-                        <th>Tipe / Mode</th>
-                        <th>Nomor Lot / Exp</th>
-                        <th>Catatan</th>
+                        <th>{locale === 'id' ? 'SKU / Produk' : 'SKU / Product'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Jumlah Fisik' : 'Physical Qty'}</th>
+                        <th>{locale === 'id' ? 'Tipe / Mode' : 'Type / Mode'}</th>
+                        <th>{locale === 'id' ? 'Nomor Lot / Exp' : 'Lot / Exp #'}</th>
+                        <th>{locale === 'id' ? 'Catatan' : 'Notes'}</th>
                       </tr>
                     </thead>
                     <tbody>

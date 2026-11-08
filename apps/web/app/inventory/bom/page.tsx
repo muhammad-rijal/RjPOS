@@ -496,13 +496,13 @@ export default function BillOfMaterialsPage() {
         <table className="data-table">
           <thead>
             <tr>
-              <th>Kode & Nama Resep</th>
-              <th>Tipe BoM</th>
-              <th>Menu Tujuan / Output Produksi</th>
-              <th>Komponen Bahan Baku</th>
-              <th>Estimasi HPP</th>
-              <th>Ketersediaan Porsi / Batch</th>
-              <th style={{ textAlign: 'right' }}>Aksi</th>
+              <th>{locale === 'id' ? 'Kode & Nama Resep' : 'Recipe Code & Name'}</th>
+              <th>{locale === 'id' ? 'Tipe BoM' : 'BoM Type'}</th>
+              <th>{locale === 'id' ? 'Menu Tujuan / Output Produksi' : 'Target Menu / Output'}</th>
+              <th>{locale === 'id' ? 'Komponen Bahan Baku' : 'Raw Ingredients'}</th>
+              <th>{locale === 'id' ? 'Estimasi HPP' : 'Est. COGS'}</th>
+              <th>{locale === 'id' ? 'Ketersediaan Porsi / Batch' : 'Portion / Batch Yield'}</th>
+              <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Aksi' : 'Action'}</th>
             </tr>
           </thead>
           <tbody>
@@ -871,11 +871,11 @@ export default function BillOfMaterialsPage() {
                     <table className="data-table" style={{ fontSize: '12px', backgroundColor: 'var(--bg-surface)' }}>
                       <thead>
                         <tr>
-                          <th>Produk Output (WIP / Potongan)</th>
-                          <th style={{ width: '110px' }}>Target Hasil</th>
-                          <th style={{ width: '110px' }}>Satuan</th>
-                          <th style={{ width: '120px' }}>Alokasi Biaya (%)</th>
-                          <th style={{ width: '140px' }}>Estimasi HPP/Unit</th>
+                          <th>{locale === 'id' ? 'Produk Output (WIP / Potongan)' : 'Output Product (WIP / Cuts)'}</th>
+                          <th style={{ width: '110px' }}>{locale === 'id' ? 'Target Hasil' : 'Target Yield'}</th>
+                          <th style={{ width: '110px' }}>{locale === 'id' ? 'Satuan' : 'Unit'}</th>
+                          <th style={{ width: '120px' }}>{locale === 'id' ? 'Alokasi Biaya (%)' : 'Cost Allocation (%)'}</th>
+                          <th style={{ width: '140px' }}>{locale === 'id' ? 'Estimasi HPP/Unit' : 'Est. COGS/Unit'}</th>
                           <th style={{ width: '50px' }}></th>
                         </tr>
                       </thead>
@@ -982,11 +982,11 @@ export default function BillOfMaterialsPage() {
               <table className="data-table" style={{ fontSize: '12px' }}>
                 <thead>
                   <tr>
-                    <th>Produk Bahan Baku</th>
-                    <th style={{ width: '120px' }}>Takaran / Qty</th>
-                    <th style={{ width: '120px' }}>Satuan</th>
-                    <th style={{ width: '150px' }}>Estimasi Biaya</th>
-                    <th style={{ width: '160px' }}>Catatan</th>
+                    <th>{locale === 'id' ? 'Produk Bahan Baku' : 'Raw Material Product'}</th>
+                    <th style={{ width: '120px' }}>{locale === 'id' ? 'Takaran / Qty' : 'Portion / Qty'}</th>
+                    <th style={{ width: '120px' }}>{locale === 'id' ? 'Satuan' : 'Unit'}</th>
+                    <th style={{ width: '150px' }}>{locale === 'id' ? 'Estimasi Biaya' : 'Est. Cost'}</th>
+                    <th style={{ width: '160px' }}>{locale === 'id' ? 'Catatan' : 'Notes'}</th>
                     <th style={{ width: '50px' }}></th>
                   </tr>
                 </thead>

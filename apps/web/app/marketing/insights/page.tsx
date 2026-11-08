@@ -5,11 +5,13 @@ import Link from 'next/link';
 import { useI18n } from '@/lib/i18n';
 import { getApiUrl, getAuthHeaders } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
+import { useToast } from '@/lib/toast-context';
 
 type InsightTab = 'ALL' | 'CSAT_INSIGHTS' | 'PRODUCT_MATRIX' | 'BUNDLING' | 'RFM' | 'HOURLY' | 'STAFF' | 'PAYMENTS' | 'DEADSTOCK' | 'PROMO_ROI';
 
 export default function MarketingInsightsPage() {
   const { locale } = useI18n();
+  const { showToast } = useToast();
   const [loading, setLoading] = useState(true);
   const [marketingData, setMarketingData] = useState<any | null>(null);
   const [activeTab, setActiveTab] = useState<InsightTab>('ALL');
@@ -34,9 +36,12 @@ export default function MarketingInsightsPage() {
       const res = await fetch(url, { headers: getAuthHeaders() });
       if (res.ok) {
         setMarketingData(await res.json());
+      } else {
+        showToast(locale === 'id' ? 'Gagal memuat analitik marketing' : 'Failed to load marketing insights', 'error');
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error('Failed to load marketing insights:', e);
+      showToast(locale === 'id' ? 'Gagal memuat analitik marketing' : 'Failed to load marketing insights', 'error');
     } finally {
       setLoading(false);
     }

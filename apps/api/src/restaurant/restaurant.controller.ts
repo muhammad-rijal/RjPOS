@@ -469,6 +469,8 @@ export class RestaurantController {
   }
 
   @Get('kds/menu-availability')
+  @RequirePermissions('restaurant.kds.view')
+  @UseGuards(PermissionsGuard)
   @ApiOperation({ summary: 'List menu items with Sold Out ("86") availability status for an outlet' })
   listMenuAvailability(
     @Req() request: AuthenticatedRequest,
@@ -487,6 +489,8 @@ export class RestaurantController {
   }
 
   @Put('kds/menu-availability/:productId')
+  @RequirePermissions('restaurant.kds.manage')
+  @UseGuards(PermissionsGuard)
   @ApiOperation({ summary: 'Quick toggle Menu Sold Out ("86 / Habis Hari Ini") for an outlet' })
   @ApiBody({ type: ToggleMenuSoldOutDto })
   toggleMenuSoldOut(
@@ -507,6 +511,8 @@ export class RestaurantController {
   }
 
   @Get('food-waste')
+  @RequirePermissions('restaurant.waste.view')
+  @UseGuards(PermissionsGuard)
   @ApiOperation({ summary: 'List Food Waste Logs (voided cooked items & non-restocked returns)' })
   listFoodWasteLogs(
     @Req() request: AuthenticatedRequest,

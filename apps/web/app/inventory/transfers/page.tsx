@@ -1226,13 +1226,13 @@ export default function StockTransfersPage() {
         <table className="data-table">
           <thead>
             <tr>
-              <th>Nomor Transfer</th>
-              <th>Arah Dokumen</th>
+              <th>{isId ? 'Nomor Transfer' : 'Transfer Number'}</th>
+              <th>{isId ? 'Arah Dokumen' : 'Direction'}</th>
               <th>{isId ? "Gudang Asal" : "Origin Warehouse"}</th>
               <th>{isId ? "Gudang Tujuan" : "Destination Warehouse"}</th>
               <th style={{ textAlign: 'center' }}>Item</th>
               <th>Status</th>
-              <th>Permintaan / Batch</th>
+              <th>{isId ? 'Permintaan / Batch' : 'Requisition / Batch'}</th>
               <th style={{ textAlign: 'right' }}>{isId ? "Aksi" : "Actions"}</th>
             </tr>
           </thead>
@@ -1615,13 +1615,13 @@ export default function StockTransfersPage() {
                     <thead>
                       <tr>
                         <th style={{ width: '36px', textAlign: 'center' }}>#</th>
-                        <th>Produk & SKU</th>
-                        <th>Varian</th>
+                        <th>{isId ? 'Produk & SKU' : 'Product & SKU'}</th>
+                        <th>{isId ? 'Varian' : 'Variant'}</th>
                         <th>Lot / Batch</th>
-                        <th style={{ width: '90px', textAlign: 'center' }}>Qty Dikirim</th>
-                        <th style={{ width: '100px', textAlign: 'center' }}>Qty Diterima</th>
+                        <th style={{ width: '90px', textAlign: 'center' }}>{isId ? 'Qty Dikirim' : 'Sent Qty'}</th>
+                        <th style={{ width: '100px', textAlign: 'center' }}>{isId ? 'Qty Diterima' : 'Received Qty'}</th>
                         <th style={{ width: '130px', textAlign: 'center' }}>{isId ? "Qty Gagal & Retur" : "Failed & Returned Qty"}</th>
-                        <th style={{ width: '130px', textAlign: 'center' }}>Status Baris</th>
+                        <th style={{ width: '130px', textAlign: 'center' }}>{isId ? 'Status Baris' : 'Line Status'}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1909,12 +1909,12 @@ export default function StockTransfersPage() {
                 <thead>
                   <tr style={{ background: '#f1f5f9', borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
                     <th style={{ padding: '6px 8px', textAlign: 'center', width: '35px' }}>No</th>
-                    <th style={{ padding: '6px 8px', textAlign: 'left', width: '130px' }}>Kode / SKU</th>
-                    <th style={{ padding: '6px 8px', textAlign: 'left' }}>Nama Produk & Varian</th>
-                    <th style={{ padding: '6px 8px', textAlign: 'left', width: '120px' }}>Lot & Exp</th>
-                    <th style={{ padding: '6px 8px', textAlign: 'right', width: '70px' }}>Qty Kirim</th>
-                    <th style={{ padding: '6px 8px', textAlign: 'right', width: '70px' }}>Qty Terima</th>
-                    <th style={{ padding: '6px 8px', textAlign: 'right', width: '70px' }}>Qty Gagal</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'left', width: '130px' }}>{isId ? 'Kode / SKU' : 'Code / SKU'}</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'left' }}>{isId ? 'Nama Produk & Varian' : 'Product & Variant'}</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'left', width: '120px' }}>{isId ? 'Lot & Exp' : 'Lot & Exp'}</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'right', width: '70px' }}>{isId ? 'Qty Kirim' : 'Sent Qty'}</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'right', width: '70px' }}>{isId ? 'Qty Terima' : 'Received Qty'}</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'right', width: '70px' }}>{isId ? 'Qty Gagal' : 'Failed Qty'}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -3716,12 +3716,12 @@ export default function StockTransfersPage() {
                   <thead>
                     <tr>
                       <th style={{ width: '36px', textAlign: 'center' }}>#</th>
-                      <th>Produk & SKU</th>
+                      <th>{isId ? 'Produk & SKU' : 'Product & SKU'}</th>
                       <th>Lot / Batch</th>
-                      <th style={{ width: '90px', textAlign: 'center' }}>Qty Dikirim</th>
-                      <th style={{ width: '110px', textAlign: 'center' }}>Qty Diterima *</th>
-                      <th style={{ width: '100px', textAlign: 'center' }}>Qty Gagal</th>
-                      <th>Alasan Kendala / Gagal Kirim</th>
+                      <th style={{ width: '90px', textAlign: 'center' }}>{isId ? 'Qty Dikirim' : 'Sent Qty'}</th>
+                      <th style={{ width: '110px', textAlign: 'center' }}>{isId ? 'Qty Diterima *' : 'Received Qty *'}</th>
+                      <th style={{ width: '100px', textAlign: 'center' }}>{isId ? 'Qty Gagal' : 'Failed Qty'}</th>
+                      <th>{isId ? 'Alasan Kendala / Gagal Kirim' : 'Issue / Failure Reason'}</th>
                     </tr>
                   </thead>
                   <tbody>

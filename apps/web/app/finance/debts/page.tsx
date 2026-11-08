@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/auth-context';
 import { ModalPortal } from '@/components/common/Modal';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { Pagination } from '@/components/common/Pagination';
+import { useToast } from '@/lib/toast-context';
 import { getApiUrl, getAuthHeaders } from '@/lib/api';
 
 interface CustomerDebtItem {
@@ -36,6 +37,7 @@ interface CustomerDebtItem {
 export default function DebtsPage() {
   const { locale } = useI18n();
   const { activeOutlet } = useAuth();
+  const { showToast } = useToast();
   const searchParams = useSearchParams();
   const initialCustomerId = searchParams.get('customerId') || '';
 
@@ -45,7 +47,9 @@ export default function DebtsPage() {
   const [loading, setLoading] = useState(true);
   const [selectedCustomerId, setSelectedCustomerId] = useState(initialCustomerId);
   const [tableSearch, setTableSearch] = useState('');
-  const [toastMsg, setToastMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+  const setToastMsg = ({ text, type }: { text: string; type: 'success' | 'error' }) => {
+    showToast(text, type);
+  };
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -339,12 +343,6 @@ export default function DebtsPage() {
           </button>
         </div>
       </div>
-
-      {toastMsg && (
-        <div className={`alert ${toastMsg.type === 'success' ? 'alert-success' : 'alert-danger'}`} style={{ marginBottom: '16px' }}>
-          {toastMsg.text}
-        </div>
-      )}
 
       {/* Filter Bar */}
       <div className="card" style={{ padding: '16px', marginBottom: '20px' }}>

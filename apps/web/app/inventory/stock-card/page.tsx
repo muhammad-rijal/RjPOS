@@ -5,8 +5,10 @@ import { useAuth } from '@/lib/auth-context';
 import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
+import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { Pagination } from '@/components/common/Pagination';
+import { useToast } from '@/lib/toast-context';
 
 interface VariantStockCardSummaryItem {
   variantId: string;
@@ -81,7 +83,9 @@ interface StockCardLedgerEntry {
 
 export default function StockCardPage() {
   const { t, locale } = useI18n();
+  const { showToast } = useToast();
   const { activeOutlet, selectedOutletIds } = useAuth();
+  const [confirmSyncOpen, setConfirmSyncOpen] = useState(false);
 
   const [warehouses, setWarehouses] = useState<{ id: string; name: string; code: string; outletId?: string }[]>([]);
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
@@ -190,11 +194,13 @@ export default function StockCardPage() {
     setRecalculating(true);
     try {
       await api.post('/inventory/recalculate-all', {});
+      showToast(locale === 'id' ? 'Berhasil merekam & menyinkronkan ulang seluruh saldo stok' : 'Stock balances recalculated successfully', 'success');
       await loadStockCardSummary();
-    } catch (err) {
-      console.warn('Could not recalculate stock balances:', err);
+    } catch (err: any) {
+      showToast(err?.message || (locale === 'id' ? 'Gagal menyinkronkan saldo stok' : 'Failed to recalculate stock balances'), 'error');
     } finally {
       setRecalculating(false);
+      setConfirmSyncOpen(false);
     }
   };
 
@@ -294,7 +300,7 @@ export default function StockCardPage() {
         <div className="page-header-actions" style={{ display: 'flex', gap: '8px' }}>
           <button
             type="button"
-            onClick={handleRecalculateAll}
+            onClick={() => setConfirmSyncOpen(true)}
             disabled={recalculating}
             className="btn btn-primary"
             title="Sinkronisasi & Rekalkulasi Saldo Stok dari Buku Besar Ledger Mutasi (Single Source of Truth)"
@@ -967,6 +973,23 @@ export default function StockCardPage() {
           </div>
         )}
       </ModalPortal>
+
+      {/* Confirmation Modal for Recalculate/Sync Balances */}
+      <ConfirmationModal
+        isOpen={confirmSyncOpen}
+        title={locale === 'id' ? '⚡ Konfirmasi Sinkronisasi Saldo Stok' : '⚡ Confirm Stock Balance Synchronization'}
+        message={
+          locale === 'id'
+            ? 'Sistem akan menghitung ulang seluruh saldo fisik inventaris berdasarkan buku besar mutasi stok (Single Source of Truth). Proses ini aman dan memastikan integritas data stok. Lanjutkan?'
+            : 'The system will recalculate all inventory stock balances from the immutable movement ledger (Single Source of Truth). Continue?'
+        }
+        confirmLabel={locale === 'id' ? 'Ya, Sinkronkan Saldo' : 'Yes, Sync Balances'}
+        cancelLabel={locale === 'id' ? 'Batal' : 'Cancel'}
+        variant="primary"
+        isLoading={recalculating}
+        onConfirm={handleRecalculateAll}
+        onCancel={() => setConfirmSyncOpen(false)}
+      />
     </div>
   );
 }

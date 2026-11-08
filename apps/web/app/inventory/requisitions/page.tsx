@@ -652,14 +652,14 @@ export default function StockRequisitionsPage() {
         <table className="data-table">
           <thead>
             <tr>
-              <th>Nomor Permintaan</th>
-              <th>Tanggal & Kebutuhan</th>
-              <th>Outlet Peminta</th>
-              <th>Sumber (DC)</th>
-              <th style={{ textAlign: 'center' }}>Item Diminta</th>
-              <th>Status Otorisasi</th>
-              <th>Dokumen Transfer</th>
-              <th style={{ textAlign: 'right' }}>Aksi</th>
+              <th>{locale === 'id' ? 'Nomor Permintaan' : 'Requisition #'}</th>
+              <th>{locale === 'id' ? 'Tanggal & Kebutuhan' : 'Date & Need By'}</th>
+              <th>{locale === 'id' ? 'Outlet Peminta' : 'Requesting Outlet'}</th>
+              <th>{locale === 'id' ? 'Sumber (DC)' : 'Source (DC)'}</th>
+              <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Item Diminta' : 'Requested Items'}</th>
+              <th>{locale === 'id' ? 'Status Otorisasi' : 'Approval Status'}</th>
+              <th>{locale === 'id' ? 'Dokumen Transfer' : 'Transfer Document'}</th>
+              <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Aksi' : 'Action'}</th>
             </tr>
           </thead>
           <tbody>
@@ -1089,11 +1089,11 @@ export default function StockRequisitionsPage() {
                   <thead>
                     <tr>
                       <th style={{ width: '40px', textAlign: 'center' }}>#</th>
-                      <th>Produk & SKU *</th>
-                      <th style={{ width: '220px' }}>Pilihan Varian</th>
-                      <th style={{ width: '180px', textAlign: 'center' }}>Jumlah & Satuan *</th>
-                      <th>Catatan Khusus</th>
-                      <th style={{ width: '50px', textAlign: 'center' }}>Aksi</th>
+                      <th>{locale === 'id' ? 'Produk & SKU *' : 'Product & SKU *'}</th>
+                      <th style={{ width: '220px' }}>{locale === 'id' ? 'Pilihan Varian' : 'Variant Option'}</th>
+                      <th style={{ width: '180px', textAlign: 'center' }}>{locale === 'id' ? 'Jumlah & Satuan *' : 'Quantity & Unit *'}</th>
+                      <th>{locale === 'id' ? 'Catatan Khusus' : 'Special Notes'}</th>
+                      <th style={{ width: '50px', textAlign: 'center' }}>{locale === 'id' ? 'Aksi' : 'Action'}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1519,12 +1519,12 @@ export default function StockRequisitionsPage() {
                     <thead>
                       <tr>
                         <th style={{ width: '40px', textAlign: 'center' }}>#</th>
-                        <th>Produk</th>
-                        <th>Varian</th>
-                        <th style={{ width: '90px', textAlign: 'center' }}>Satuan</th>
-                        <th style={{ width: '110px', textAlign: 'center' }}>Qty Diminta</th>
-                        <th style={{ width: '140px', textAlign: 'center' }}>Qty Disetujui (DC)</th>
-                        <th>Catatan</th>
+                        <th>{locale === 'id' ? 'Produk' : 'Product'}</th>
+                        <th>{locale === 'id' ? 'Varian' : 'Variant'}</th>
+                        <th style={{ width: '90px', textAlign: 'center' }}>{locale === 'id' ? 'Satuan' : 'Unit'}</th>
+                        <th style={{ width: '110px', textAlign: 'center' }}>{locale === 'id' ? 'Qty Diminta' : 'Requested Qty'}</th>
+                        <th style={{ width: '140px', textAlign: 'center' }}>{locale === 'id' ? 'Qty Disetujui (DC)' : 'Approved Qty (DC)'}</th>
+                        <th>{locale === 'id' ? 'Catatan' : 'Notes'}</th>
                       </tr>
                     </thead>
                     <tbody>

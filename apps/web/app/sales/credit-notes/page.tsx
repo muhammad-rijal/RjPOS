@@ -1069,10 +1069,10 @@ export default function SalesCreditNotesPage() {
                       <table className="data-table" style={{ margin: 0 }}>
                         <thead>
                           <tr>
-                            <th style={{ width: '45%' }}>Deskripsi Item / Keterangan</th>
+                            <th style={{ width: '45%' }}>{locale === 'id' ? 'Deskripsi Item / Keterangan' : 'Item Description'}</th>
                             <th style={{ width: '15%', textAlign: 'center' }}>Qty</th>
-                            <th style={{ width: '22%', textAlign: 'right' }}>Harga Satuan (Rp)</th>
-                            <th style={{ width: '18%', textAlign: 'right' }}>Subtotal (Rp)</th>
+                            <th style={{ width: '22%', textAlign: 'right' }}>{locale === 'id' ? 'Harga Satuan (Rp)' : 'Unit Price (Rp)'}</th>
+                            <th style={{ width: '18%', textAlign: 'right' }}>{locale === 'id' ? 'Subtotal (Rp)' : 'Subtotal (Rp)'}</th>
                             <th style={{ width: '40px', textAlign: 'center' }}></th>
                           </tr>
                         </thead>
@@ -1324,12 +1324,12 @@ export default function SalesCreditNotesPage() {
                 <table className="data-table" style={{ margin: 0 }}>
                   <thead>
                     <tr>
-                      <th>No. Faktur</th>
-                      <th>Tanggal</th>
-                      <th>Pelanggan</th>
-                      <th style={{ textAlign: 'right' }}>Total Tagihan</th>
-                      <th style={{ textAlign: 'right' }}>Sisa Hutang (AR)</th>
-                      <th style={{ textAlign: 'center' }}>Aksi</th>
+                      <th>{locale === 'id' ? 'No. Faktur' : 'Invoice #'}</th>
+                      <th>{locale === 'id' ? 'Tanggal' : 'Date'}</th>
+                      <th>{locale === 'id' ? 'Pelanggan' : 'Customer'}</th>
+                      <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Total Tagihan' : 'Total Amount'}</th>
+                      <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Sisa Hutang (AR)' : 'Outstanding (AR)'}</th>
+                      <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Aksi' : 'Action'}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1442,9 +1442,9 @@ export default function SalesCreditNotesPage() {
                     <table className="data-table" style={{ margin: 0 }}>
                       <thead>
                         <tr>
-                          <th>Deskripsi</th>
+                          <th>{locale === 'id' ? 'Deskripsi' : 'Description'}</th>
                           <th style={{ textAlign: 'center' }}>Qty</th>
-                          <th style={{ textAlign: 'right' }}>Harga Satuan</th>
+                          <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Harga Satuan' : 'Unit Price'}</th>
                           <th style={{ textAlign: 'right' }}>Subtotal</th>
                         </tr>
                       </thead>

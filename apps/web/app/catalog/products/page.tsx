@@ -4453,10 +4453,10 @@ export default function ProductsPage() {
                                 <thead>
                                   <tr style={{ backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-subtle)' }}>
                                     <th style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--text-muted)', width: '36px' }}>#</th>
-                                    <th style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--text-muted)' }}>Kombinasi Opsi Varian</th>
-                                    <th style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--text-muted)' }}>SKU &amp; Barcode Otomatis</th>
-                                    <th style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--text-muted)', textAlign: 'right' }}>Penyesuaian (+/-)</th>
-                                    <th style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--text-muted)', textAlign: 'right' }}>Harga Jual Final</th>
+                                    <th style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--text-muted)' }}>{locale === 'id' ? 'Kombinasi Opsi Varian' : 'Variant Combination'}</th>
+                                    <th style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--text-muted)' }}>{locale === 'id' ? 'SKU & Barcode Otomatis' : 'Auto SKU & Barcode'}</th>
+                                    <th style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--text-muted)', textAlign: 'right' }}>{locale === 'id' ? 'Penyesuaian (+/-)' : 'Adjustment (+/-)'}</th>
+                                    <th style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--text-muted)', textAlign: 'right' }}>{locale === 'id' ? 'Harga Jual Final' : 'Final Selling Price'}</th>
                                   </tr>
                                 </thead>
                                 <tbody>

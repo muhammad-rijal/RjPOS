@@ -454,7 +454,7 @@ function SalesReturnsContent() {
                           ✓ {ret.authorizedBySupervisor?.displayName || ret.authorizedBySupervisor?.email || 'Supervisor'}
                         </div>
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                          Kasir: {ret.cashier?.displayName || '-'}
+                          {locale === 'id' ? 'Kasir:' : 'Cashier:'} {ret.cashier?.displayName || '-'}
                         </div>
                       </td>
                       <td style={{ textAlign: 'center' }}>
@@ -513,7 +513,7 @@ function SalesReturnsContent() {
                 options={completedOrders.map((o) => ({
                   value: o.id,
                   label: `📦 #${o.orderNumber} - ${o.customer?.name || 'Pelanggan Umum'} (${fmtCurrency(o.totalAmount)})`,
-                  subLabel: `Tgl: ${new Date(o.createdAt).toLocaleDateString()} • Kasir: ${o.cashier?.displayName || '-'}`,
+                  subLabel: `${locale === 'id' ? 'Tgl' : 'Date'}: ${new Date(o.createdAt).toLocaleDateString()} • ${locale === 'id' ? 'Kasir' : 'Cashier'}: ${o.cashier?.displayName || '-'}`,
                 }))}
                 value={selectedOrderId}
                 onChange={handleSelectOrderForReturn}
@@ -542,12 +542,12 @@ function SalesReturnsContent() {
                   <table className="data-table" style={{ margin: 0 }}>
                     <thead>
                       <tr>
-                        <th>Item Produk</th>
-                        <th style={{ textAlign: 'center' }}>Jml Dibeli</th>
-                        <th style={{ textAlign: 'center' }}>Sisa Retur</th>
-                        <th style={{ width: '130px', textAlign: 'center' }}>Jml Retur</th>
-                        <th style={{ textAlign: 'right' }}>Harga Satuan</th>
-                        <th style={{ textAlign: 'right' }}>Subtotal Refund</th>
+                        <th>{locale === 'id' ? 'Item Produk' : 'Product Item'}</th>
+                        <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Jml Dibeli' : 'Purchased Qty'}</th>
+                        <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Sisa Retur' : 'Remaining Returnable'}</th>
+                        <th style={{ width: '130px', textAlign: 'center' }}>{locale === 'id' ? 'Jml Retur' : 'Return Qty'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Harga Satuan' : 'Unit Price'}</th>
+                        <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Subtotal Refund' : 'Refund Subtotal'}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -746,9 +746,9 @@ function SalesReturnsContent() {
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px', marginBottom: '14px' }}>
                   <thead>
                     <tr style={{ background: '#f1f5f9', borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
-                      <th style={{ padding: '6px 8px', textAlign: 'left' }}>Item Produk</th>
-                      <th style={{ padding: '6px 8px', textAlign: 'center', width: '80px' }}>Jumlah</th>
-                      <th style={{ padding: '6px 8px', textAlign: 'right', width: '120px' }}>Harga Satuan</th>
+                      <th style={{ padding: '6px 8px', textAlign: 'left' }}>{locale === 'id' ? 'Item Produk' : 'Product Item'}</th>
+                      <th style={{ padding: '6px 8px', textAlign: 'center', width: '80px' }}>{locale === 'id' ? 'Jumlah' : 'Quantity'}</th>
+                      <th style={{ padding: '6px 8px', textAlign: 'right', width: '120px' }}>{locale === 'id' ? 'Harga Satuan' : 'Unit Price'}</th>
                       <th style={{ padding: '6px 8px', textAlign: 'right', width: '120px' }}>Subtotal</th>
                     </tr>
                   </thead>
@@ -792,7 +792,7 @@ function SalesReturnsContent() {
                   <div>
                     <div>Diterima Petugas,</div>
                     <div style={{ height: '45px' }} />
-                    <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( Admin / Kasir )</div>
+                    <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( {locale === 'id' ? 'Admin / Kasir' : 'Admin / Cashier'} )</div>
                   </div>
                   <div>
                     <div>Disetujui Oleh,</div>

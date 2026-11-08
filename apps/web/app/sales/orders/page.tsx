@@ -1371,16 +1371,16 @@ function SalesOrdersContent() {
                     <strong>{selectedOrder.customer?.name || 'Pelanggan Umum'}</strong>
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Waktu Transaksi</div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Waktu Transaksi' : 'Transaction Time'}</div>
                     <strong>{fmtDate(selectedOrder.createdAt)}</strong>
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Kasir & Register</div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Kasir & Register' : 'Cashier & Register'}</div>
                     <strong>{selectedOrder.cashier?.displayName || selectedOrder.cashier?.email}</strong>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{selectedOrder.register?.name || selectedOrder.outlet?.name}</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Status Transaksi</div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Status Transaksi' : 'Transaction Status'}</div>
                     {selectedOrder.status === 'VOIDED' ? (
                       <span className="badge badge-danger">VOIDED (Dibatalkan)</span>
                     ) : isFullyReturned ? (
@@ -3218,11 +3218,11 @@ function SalesOrdersContent() {
                   )}
                 </div>
                 <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Dibuat Oleh (Kasir)</div>
-                  <strong>{selectedReturn.cashier?.displayName || 'Kasir'}</strong>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Dibuat Oleh (Kasir)' : 'Created By (Cashier)'}</div>
+                  <strong>{selectedReturn.cashier?.displayName || (locale === 'id' ? 'Kasir' : 'Cashier')}</strong>
                 </div>
                 <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Otorisasi Supervisor</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Otorisasi Supervisor' : 'Supervisor Authorization'}</div>
                   <strong>{selectedReturn.authorizedBySupervisor?.displayName || selectedReturn.authorizedBySupervisor?.email || 'Supervisor'}</strong>
                 </div>
                 <div style={{ gridColumn: '1 / -1' }}>

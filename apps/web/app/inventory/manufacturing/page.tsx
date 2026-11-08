@@ -221,14 +221,14 @@ export default function ManufacturingOrdersPage() {
         <table className="data-table">
           <thead>
             <tr>
-              <th>Nomor MO & Waktu</th>
-              <th>Resep Produksi (BoM)</th>
-              <th>Gudang & Cabang</th>
-              <th>Jumlah Batch</th>
-              <th>Hasil Produksi & Nomor Lot</th>
-              <th>Total Biaya Bahan</th>
+              <th>{locale === 'id' ? 'Nomor MO & Waktu' : 'MO # & Date'}</th>
+              <th>{locale === 'id' ? 'Resep Produksi (BoM)' : 'Recipe (BoM)'}</th>
+              <th>{locale === 'id' ? 'Gudang & Cabang' : 'Warehouse & Outlet'}</th>
+              <th>{locale === 'id' ? 'Jumlah Batch' : 'Batch Count'}</th>
+              <th>{locale === 'id' ? 'Hasil Produksi & Nomor Lot' : 'Output & Lot #'}</th>
+              <th>{locale === 'id' ? 'Total Biaya Bahan' : 'Total Material Cost'}</th>
               <th>Status</th>
-              <th style={{ textAlign: 'right' }}>Aksi</th>
+              <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Aksi' : 'Action'}</th>
             </tr>
           </thead>
           <tbody>
@@ -559,11 +559,11 @@ export default function ManufacturingOrdersPage() {
                 <table className="data-table" style={{ fontSize: '12px' }}>
                   <thead>
                     <tr>
-                      <th>Bahan Baku</th>
-                      <th>Qty Dibutuhkan</th>
-                      <th>Qty Terpakai</th>
-                      <th>HPP / Unit</th>
-                      <th>Total Biaya</th>
+                      <th>{locale === 'id' ? 'Bahan Baku' : 'Raw Material'}</th>
+                      <th>{locale === 'id' ? 'Qty Dibutuhkan' : 'Required Qty'}</th>
+                      <th>{locale === 'id' ? 'Qty Terpakai' : 'Consumed Qty'}</th>
+                      <th>{locale === 'id' ? 'HPP / Unit' : 'Unit Cost'}</th>
+                      <th>{locale === 'id' ? 'Total Biaya' : 'Total Cost'}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -587,12 +587,12 @@ export default function ManufacturingOrdersPage() {
                 <table className="data-table" style={{ fontSize: '12px' }}>
                   <thead>
                     <tr>
-                      <th>Produk Output</th>
-                      <th>Qty Hasil</th>
-                      <th>Alokasi Biaya (%)</th>
-                      <th>HPP / Unit Hasil</th>
-                      <th>Total Nilai Alokasi</th>
-                      <th>Lot & Expiry</th>
+                      <th>{locale === 'id' ? 'Produk Output' : 'Output Product'}</th>
+                      <th>{locale === 'id' ? 'Qty Hasil' : 'Output Qty'}</th>
+                      <th>{locale === 'id' ? 'Alokasi Biaya (%)' : 'Cost Allocation (%)'}</th>
+                      <th>{locale === 'id' ? 'HPP / Unit Hasil' : 'Output Unit Cost'}</th>
+                      <th>{locale === 'id' ? 'Total Nilai Alokasi' : 'Total Allocated Value'}</th>
+                      <th>{locale === 'id' ? 'Lot & Expiry' : 'Lot & Expiry'}</th>
                     </tr>
                   </thead>
                   <tbody>

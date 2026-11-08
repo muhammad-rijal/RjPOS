@@ -632,14 +632,14 @@ export default function DeliveryBatchesPage() {
         <table className="data-table">
           <thead>
             <tr>
-              <th>Nomor Batch</th>
-              <th>DC Asal</th>
-              <th>Unit Armada & Plat Polisi</th>
-              <th>Sopir / Pengemudi</th>
-              <th style={{ textAlign: 'center' }}>Dokumen & Toko</th>
-              <th>Status Pengiriman</th>
-              <th>Jadwal Keberangkatan</th>
-              <th style={{ textAlign: 'right' }}>Aksi</th>
+              <th>{locale === 'id' ? 'Nomor Batch' : 'Batch Number'}</th>
+              <th>{locale === 'id' ? 'DC Asal' : 'Origin DC'}</th>
+              <th>{locale === 'id' ? 'Unit Armada & Plat Polisi' : 'Fleet & Plate No.'}</th>
+              <th>{locale === 'id' ? 'Sopir / Pengemudi' : 'Driver'}</th>
+              <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Dokumen & Toko' : 'Documents & Stores'}</th>
+              <th>{locale === 'id' ? 'Status Pengiriman' : 'Shipment Status'}</th>
+              <th>{locale === 'id' ? 'Jadwal Keberangkatan' : 'Departure Schedule'}</th>
+              <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Aksi' : 'Action'}</th>
             </tr>
           </thead>
           <tbody>
@@ -1315,14 +1315,14 @@ export default function DeliveryBatchesPage() {
                     <table className="data-table">
                       <thead>
                         <tr>
-                          <th>No. Transfer OUT</th>
-                          <th>Outlet Tujuan</th>
-                          <th>Gudang Tujuan</th>
-                          <th>Permintaan Asal</th>
-                          <th style={{ textAlign: 'center' }}>Total Item</th>
+                          <th>{locale === 'id' ? 'No. Transfer OUT' : 'Transfer OUT #'}</th>
+                          <th>{locale === 'id' ? 'Outlet Tujuan' : 'Destination Outlet'}</th>
+                          <th>{locale === 'id' ? 'Gudang Tujuan' : 'Destination Warehouse'}</th>
+                          <th>{locale === 'id' ? 'Permintaan Asal' : 'Requisition Ref'}</th>
+                          <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Total Item' : 'Total Items'}</th>
                           <th>Status</th>
                           {['DRAFT', 'READY_TO_DISPATCH'].includes(detailItem.status) && (
-                            <th style={{ textAlign: 'right' }}>Aksi</th>
+                            <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Aksi' : 'Action'}</th>
                           )}
                         </tr>
                       </thead>
@@ -1437,9 +1437,9 @@ export default function DeliveryBatchesPage() {
                   <thead>
                     <tr style={{ background: '#f1f5f9', borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
                       <th style={{ padding: '6px', textAlign: 'center', width: '30px' }}>No</th>
-                      <th style={{ padding: '6px', textAlign: 'left', width: '130px' }}>No. Transfer</th>
-                      <th style={{ padding: '6px', textAlign: 'left' }}>Outlet / Gudang Tujuan</th>
-                      <th style={{ padding: '6px', textAlign: 'center', width: '70px' }}>Jumlah SKU</th>
+                      <th style={{ padding: '6px', textAlign: 'left', width: '130px' }}>{locale === 'id' ? 'No. Transfer' : 'Transfer #'}</th>
+                      <th style={{ padding: '6px', textAlign: 'left' }}>{locale === 'id' ? 'Outlet / Gudang Tujuan' : 'Destination Outlet/Warehouse'}</th>
+                      <th style={{ padding: '6px', textAlign: 'center', width: '70px' }}>{locale === 'id' ? 'Jumlah SKU' : 'SKU Count'}</th>
                       <th style={{ padding: '6px', textAlign: 'center', width: '90px' }}>Status</th>
                     </tr>
                   </thead>
@@ -1468,11 +1468,11 @@ export default function DeliveryBatchesPage() {
                   <thead>
                     <tr style={{ background: '#f8fafc', borderTop: '1px solid #cbd5e1', borderBottom: '1px solid #cbd5e1' }}>
                       <th style={{ padding: '5px', textAlign: 'center', width: '25px' }}>#</th>
-                      <th style={{ padding: '5px', textAlign: 'left' }}>Nama Produk</th>
+                      <th style={{ padding: '5px', textAlign: 'left' }}>{locale === 'id' ? 'Nama Produk' : 'Product Name'}</th>
                       <th style={{ padding: '5px', textAlign: 'left', width: '100px' }}>SKU</th>
-                      <th style={{ padding: '5px', textAlign: 'center', width: '80px' }}>No. Transfer</th>
-                      <th style={{ padding: '5px', textAlign: 'center', width: '70px' }}>Qty Muat</th>
-                      <th style={{ padding: '5px', textAlign: 'center', width: '70px' }}>Cek Toko [v]</th>
+                      <th style={{ padding: '5px', textAlign: 'center', width: '80px' }}>{locale === 'id' ? 'No. Transfer' : 'Transfer #'}</th>
+                      <th style={{ padding: '5px', textAlign: 'center', width: '70px' }}>{locale === 'id' ? 'Qty Muat' : 'Loaded Qty'}</th>
+                      <th style={{ padding: '5px', textAlign: 'center', width: '70px' }}>{locale === 'id' ? 'Cek Toko [v]' : 'Store Check [v]'}</th>
                     </tr>
                   </thead>
                   <tbody>
